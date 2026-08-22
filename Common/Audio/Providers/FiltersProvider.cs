@@ -19,17 +19,17 @@ namespace Ciribob.DCS.SimpleRadio.Standalone.Common.Audio.Providers
 
         public WaveFormat WaveFormat => Source.WaveFormat;
 
-        public int Read(float[] buffer, int offset, int count)
+        public int Read(Span<float> buffer)
         {
-            var samplesRead = Source.Read(buffer, offset, count);
+            var samplesRead = Source.Read(buffer);
             foreach (var filter in Filters)
             {
                 for (int i = 0; i < samplesRead; ++i)
                 {
                     // ignore perfect silence.
-                    if (buffer[offset + i] != 0)
+                    if (buffer[i] != 0)
                     {
-                        buffer[offset + i] = filter.Transform(buffer[offset + i]);
+                        buffer[i] = filter.Transform(buffer[i]);
                     }
                     
                 }

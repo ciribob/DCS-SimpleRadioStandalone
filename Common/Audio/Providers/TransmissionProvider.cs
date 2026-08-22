@@ -16,15 +16,15 @@ namespace Ciribob.DCS.SimpleRadio.Standalone.Common.Audio.Providers
            Buffer = new Memory<float>(buffer, offset, count - offset);
         }
 
-        public int Read(float[] buffer, int offset, int count)
+        public int Read(Span<float> buffer)
         {
-            var available = Math.Min(Buffer.Length, count);
-            Buffer.Span.Slice(0, available).CopyTo(new Span<float>(buffer, offset, available));
-            if (available < count)
+            var available = Math.Min(Buffer.Length, buffer.Length);
+            Buffer.Span.Slice(0, available).CopyTo(buffer.Slice(0, available));
+            if (available < buffer.Length)
             {
-                Array.Clear(buffer, offset + available, count - available);
+                buffer.Slice(available).Clear();
             }
-            return count;
+            return buffer.Length;
         }
     }
 }

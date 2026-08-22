@@ -1,5 +1,6 @@
 ﻿using Ciribob.DCS.SimpleRadio.Standalone.Common.Audio.Models;
 using NAudio.Wave;
+using System;
 
 namespace Ciribob.DCS.SimpleRadio.Standalone.Common.Audio.Providers;
 
@@ -29,8 +30,8 @@ public class RadioFilter : ISampleProvider
 
     public WaveFormat WaveFormat => Arc210.TxEffectProvider.WaveFormat;
 
-    public int Read(float[] buffer, int offset, int sampleCount)
+    public int Read(Span<float> buffer)
     {
-        return Arc210.TxEffectProvider.Read(buffer, offset, sampleCount);
+        return Arc210.TxEffectProvider.Read(buffer);
     }
 }

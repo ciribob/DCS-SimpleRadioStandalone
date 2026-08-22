@@ -147,7 +147,7 @@ namespace Ciribob.DCS.SimpleRadio.Standalone.Common.Audio.Providers
             int samplesRead = 0;
             try
             {
-                samplesRead = finalProvider.Read(mixerBuffer.Array, 0, mixerBuffer.Length);
+                samplesRead = finalProvider.Read(mixerBuffer.Array.AsSpan(0, mixerBuffer.Length));
                 mixerBuffer.Array.AsSpan(0, samplesRead).CopyTo(audioOut);
             }
             catch (Exception e)

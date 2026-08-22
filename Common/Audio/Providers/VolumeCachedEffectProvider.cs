@@ -1,5 +1,6 @@
 ﻿using NAudio.Wave;
 using NAudio.Wave.SampleProviders;
+using System;
 
 namespace Ciribob.DCS.SimpleRadio.Standalone.Common.Audio.Providers
 {
@@ -10,9 +11,9 @@ namespace Ciribob.DCS.SimpleRadio.Standalone.Common.Audio.Providers
 
         public WaveFormat WaveFormat => volumeProvider.WaveFormat;
 
-        public int Read(float[] buffer, int offset, int count)
+        public int Read(Span<float> buffer)
         {
-            return volumeProvider.Read(buffer, offset, count);
+            return volumeProvider.Read(buffer);
         }
 
         public VolumeCachedEffectProvider(CachedEffectProvider effectProvider)

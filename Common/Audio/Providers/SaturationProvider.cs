@@ -42,9 +42,9 @@ namespace Ciribob.DCS.SimpleRadio.Standalone.Common.Audio.Providers
             this.source = source;
         }
 
-        public int Read(float[] buffer, int offset, int count)
+        public int Read(Span<float> buffer)
         {
-            var samplesRead = source.Read(buffer, offset, count);
+            var samplesRead = source.Read(buffer);
 
             // https://www.elementary.audio/docs/tutorials/distortion-saturation-wave-shaping
             // simple tanh() = (e^2x - 1) / (e^2x + 1)
@@ -57,7 +57,7 @@ namespace Ciribob.DCS.SimpleRadio.Standalone.Common.Audio.Providers
 
             for (var i = 0; i < samplesRead - remainder; i += vectorSize)
             {
-                var v_samples = Vector.LoadUnsafe(ref buffer[0], (nuint)(offset + i));
+                var v_samples = Vector.LoadUnsafe(ref buffer[0], (nuint)(i));
                 var v_samplesGain = v_samples * v_gain;
                 var v_e_2samples = Vector.Exp(2 * v_samplesGain);
 
@@ -65,23 +65,23 @@ namespace Ciribob.DCS.SimpleRadio.Standalone.Common.Audio.Providers
                 
                 var v_saturated = (v_e_2samples - v_one) / (v_e_2samples + v_one);
 
-                Vector.ConditionalSelect(v_passing, v_saturated, v_samplesGain).CopyTo(buffer, offset + i);
+                Vector.ConditionalSelect(v_passing, v_saturated, v_samplesGain).CopyTo(buffer.Slice(i));
             }
 
             // at most vectorSize - 1.
             for (var i = samplesRead - remainder; i < samplesRead; ++i)
             {
-                var sample = buffer[offset + i];
+                var sample = buffer[i];
                 var sampleGain = sample * _gainLinear;
                 var absSample = Math.Abs(sampleGain);
                 if (absSample > _thresholdLinear)
                 {
                     var e_2samples = (float)Math.Exp(2 * sampleGain);
-                    buffer[offset + i] = ((e_2samples - 1) / (e_2samples + 1));
+                    buffer[i] = ((e_2samples - 1) / (e_2samples + 1));
                 }
                 else
                 {
-                    buffer[offset + i] = sampleGain;
+                    buffer[i] = sampleGain;
                 }
 
             }

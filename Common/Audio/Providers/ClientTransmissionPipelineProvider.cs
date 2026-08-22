@@ -80,7 +80,7 @@ namespace Ciribob.DCS.SimpleRadio.Standalone.Common.Audio.Providers
             var mixerBuffer = floatPool.Rent(audioOut.Length);
             try
             {
-                int samplesRead = mixer.Read(mixerBuffer, 0, audioOut.Length);
+                int samplesRead = mixer.Read(mixerBuffer.AsSpan(0, audioOut.Length));
                 mixerBuffer.AsSpan(0, samplesRead).CopyTo(audioOut);
             }
             catch(Exception e)

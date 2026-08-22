@@ -26,9 +26,9 @@ namespace Ciribob.DCS.SimpleRadio.Standalone.Common.Audio.Providers
         }
         
 
-        public int Read(float[] buffer, int offset, int count)
+        public int Read(Span<float> buffer)
         {
-           return Source.Read(buffer, offset, count);
+           return Source.Read(buffer);
         }
     }
 }

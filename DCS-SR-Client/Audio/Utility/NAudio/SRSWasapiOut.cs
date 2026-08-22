@@ -221,7 +221,7 @@ public class SRSWasapiOut : IWavePlayer, IWavePosition
     {
         var buffer = renderClient.GetBuffer(frameCount);
         var readLength = frameCount * bytesPerFrame;
-        var read = playbackProvider.Read(readBuffer, 0, readLength);
+        var read = playbackProvider.Read(readBuffer.AsSpan(0, readLength));
         if (read == 0) playbackState = PlaybackState.Stopped;
         Marshal.Copy(readBuffer, 0, buffer, read);
         var actualFrameCount = read / bytesPerFrame;

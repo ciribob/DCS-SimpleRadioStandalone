@@ -11,9 +11,9 @@ namespace Ciribob.DCS.SimpleRadio.Standalone.Common.Audio.Providers
     {
         public WaveFormat WaveFormat {  get; set; }
 
-        public int Read(float[] buffer, int offset, int count)
+        public int Read(Span<float> buffer)
         {
-            return count;
+            return buffer.Length;
         }
     }
 }

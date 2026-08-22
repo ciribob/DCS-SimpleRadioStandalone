@@ -32,11 +32,10 @@ namespace Ciribob.DCS.SimpleRadio.Standalone.Common.Audio.Providers
             Dispose(false);
         }
 
-        public int Read(float[] buffer, int offset, int count)
+        public int Read(Span<float> samples)
         {
             // How many full frames we have available for processing
-            var frameCount = count / FRAME_SIZE;
-            var samples = new Span<float>(buffer, offset, count);
+            var frameCount = samples.Length / FRAME_SIZE;
             using var pooledShorts = new PooledArray<short>(FRAME_SIZE);
             var shortSegment = new ArraySegment<short>(pooledShorts.Array, 0, pooledShorts.Length);
             for (var frame = 0; frame < frameCount; ++frame)
@@ -55,7 +54,7 @@ namespace Ciribob.DCS.SimpleRadio.Standalone.Common.Audio.Providers
                 }
             }
 
-            return count;
+            return samples.Length;
         }
     }
 }

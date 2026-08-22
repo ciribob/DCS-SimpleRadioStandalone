@@ -67,12 +67,12 @@ public class RadioMixingProvider : ISampleProvider
     /// <param name="offset">Offset into sample buffer</param>
     /// <param name="count">Number of samples required</param>
     /// <returns>Number of samples read</returns>
-    public int Read(float[] buffer, int offset, int count)
+    public int Read(Span<float> buffer)
     {
         var floatPool = ArrayPool<float>.Shared;
         // Accumulate in local mono buffer before switching to stereo.
         //ask for count/2 as the source is MONO but the request for this is STEREO
-        var monoBufferLength = count / 2; // Array pool can give us an array that is larger.
+        var monoBufferLength = buffer.Length / 2; // Array pool can give us an array that is larger.
         var monoBuffer = floatPool.Rent(monoBufferLength);
        
         Array.Clear(monoBuffer, 0, monoBufferLength);
@@ -188,7 +188,7 @@ public class RadioMixingProvider : ISampleProvider
         if (monoOffset > 0)
         {
              // We have available data, make it stereo and copy to target.
-            SeparateAudio(monoBuffer, 0, monoOffset, buffer, offset, radioId);
+            SeparateAudio(monoBuffer.AsSpan(0, monoOffset), buffer, radioId);
         }
 
         floatPool.Return(monoBuffer);
@@ -391,7 +391,7 @@ public class RadioMixingProvider : ISampleProvider
     }
 
 
-    public void SeparateAudio(float[] srcFloat, int srcOffset, int srcCount, float[] dstFloat, int dstOffset,
+    public void SeparateAudio(ReadOnlySpan<float> srcFloat, Span<float> dstFloat,
         int radioId)
     {
         ProfileSettingsKeys? settingType = null;
@@ -445,21 +445,20 @@ public class RadioMixingProvider : ISampleProvider
             }
         }
 
-        CreateBalancedMix(srcFloat, srcOffset, srcCount, dstFloat, dstOffset, balance);
+        CreateBalancedMix(srcFloat, dstFloat, balance);
     }
 
-    public static void CreateBalancedMix(float[] srcFloat, int srcOffset, int srcCount, float[] dstFloat,
-        int dstOffset, float balance)
+    public static void CreateBalancedMix(ReadOnlySpan<float> srcFloat, Span<float> dstFloat, float balance)
     {
         balance = Math.Clamp(balance, -1f, 1f);
         var left = (1.0f - balance) / 2.0f;
         var right = 1.0f - left;
 
         //temp set of mono floats
-        for (var i = 0; i < srcCount; ++i)
+        for (var i = 0; i < srcFloat.Length; ++i)
         {
-            dstFloat[dstOffset + 2 * i] = srcFloat[srcOffset + i] * left;
-            dstFloat[dstOffset + 2 * i + 1] = srcFloat[srcOffset + i] * right;
+            dstFloat[2 * i] = srcFloat[i] * left;
+            dstFloat[2 * i + 1] = srcFloat[i] * right;
         }
     }
 }

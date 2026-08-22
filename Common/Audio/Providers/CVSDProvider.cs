@@ -1,5 +1,6 @@
 ﻿using Ciribob.DCS.SimpleRadio.Standalone.Common.Audio.Codecs;
 using NAudio.Wave;
+using System;
 
 namespace Ciribob.DCS.SimpleRadio.Standalone.Common.Audio.Providers
 {
@@ -15,12 +16,12 @@ namespace Ciribob.DCS.SimpleRadio.Standalone.Common.Audio.Providers
             this.source = source;
         }
 
-        public int Read(float[] buffer, int offset, int count)
+        public int Read(Span<float> buffer)
         {
-            var samplesRead = source.Read(buffer, offset, count);
+            var samplesRead = source.Read(buffer);
             for (int i = 0; i < samplesRead; ++i)
             {
-                buffer[offset + i] = cvsd.Transform(buffer[offset + i]);
+                buffer[i] = cvsd.Transform(buffer[i]);
             }
 
             return samplesRead;

@@ -67,20 +67,20 @@ public class SRSMixingSampleProvider : ISampleProvider
     /// <param name="offset">Offset into sample buffer</param>
     /// <param name="count">Number of samples required</param>
     /// <returns>Number of samples read</returns>
-    public int Read(float[] buffer, int offset, int count)
+    public int Read(Span<float> buffer)
     {
         var outputSamples = 0;
         var floatPool = ArrayPool<float>.Shared;
-        var sourceBuffer = floatPool.Rent(count);
+        var sourceBuffer = floatPool.Rent(buffer.Length);
         lock (sources)
         {
             var index = sources.Count - 1;
             while (index >= 0)
             {
                 var source = sources[index];
-                Array.Clear(sourceBuffer, 0, count);
-                var samplesRead = source.Read(sourceBuffer, 0, count);
-                var outIndex = offset;
+                Array.Clear(sourceBuffer, 0, buffer.Length);
+                var samplesRead = source.Read(sourceBuffer.AsSpan(0, buffer.Length));
+                var outIndex = buffer.Length;
                 for (var n = 0; n < samplesRead; n++)
                     if (n >= outputSamples)
                         buffer[outIndex++] = sourceBuffer[n];
@@ -88,7 +88,7 @@ public class SRSMixingSampleProvider : ISampleProvider
                         buffer[outIndex++] += sourceBuffer[n];
 
                 outputSamples = Math.Max(samplesRead, outputSamples);
-                if (samplesRead < count) MixerInputEnded?.Invoke(this, new SampleProviderEventArgs(source));
+                if (samplesRead < buffer.Length) MixerInputEnded?.Invoke(this, new SampleProviderEventArgs(source));
                 //  sources.RemoveAt(index);
                 index--;
             }
@@ -99,25 +99,25 @@ public class SRSMixingSampleProvider : ISampleProvider
         // #TODO: Vectorize?
         for (var i = 0; i < outputSamples; ++i)
         {
-            if (float.IsFinite(buffer[offset + i]))
+            if (float.IsFinite(buffer[i]))
             {
-                buffer[offset + i] = Math.Clamp(buffer[offset + i], -1f, 1f);
+                buffer[i] = Math.Clamp(buffer[i], -1f, 1f);
             }
             else
             {
-                buffer[offset + i] = 0;
+                buffer[i] = 0;
             }
         }
 
         // optionally ensure we return a full buffer
-        if (ReadFully && outputSamples < count)
+        if (ReadFully && outputSamples < buffer.Length)
         {
             // NB: Cannot use Array.Clear, as this is/may come from a WaveBuffer which does type punting.
-            for (var i = outputSamples; i < count; ++i)
+            for (var i = outputSamples; i < buffer.Length; ++i)
             {
-                buffer[offset + i] = 0;
+                buffer[i] = 0;
             }
-            outputSamples = count;
+            outputSamples = buffer.Length;
         }
 
         return outputSamples;

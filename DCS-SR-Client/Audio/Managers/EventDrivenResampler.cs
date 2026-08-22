@@ -58,7 +58,7 @@ public class EventDrivenResampler
 
         buf.AddSamples(inputByteArray, 0, length);
 
-        var read = waveOut.Read(outBuffer, 0, outBuffer.Length);
+        var read = waveOut.Read(outBuffer.AsSpan(0, outBuffer.Length));
 
         if (read == 0) return new byte[0];
 
@@ -101,7 +101,7 @@ public class EventDrivenResampler
 
         buf.AddSamples(inputByteArray, 0, length);
 
-        var read = waveOut.Read(outBuffer, 0, outBuffer.Length);
+        var read = waveOut.Read(outBuffer.AsSpan(0, outBuffer.Length));
 
         if (read == 0) return new short[0];
 

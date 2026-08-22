@@ -40,9 +40,9 @@ public class VolumeSampleProviderWithPeak : ISampleProvider
     /// <param name="offset">Offset into sample buffer</param>
     /// <param name="sampleCount">Number of samples desired</param>
     /// <returns>Number of samples read</returns>
-    public int Read(float[] buffer, int offset, int sampleCount)
+    public int Read(Span<float> buffer)
     {
-        var samplesRead = source.Read(buffer, offset, sampleCount);
+        var samplesRead = source.Read(buffer);
 
         var vectorSize = Vector<float>.Count;
         var v_volume = new Vector<float>(Volume);
@@ -54,15 +54,14 @@ public class VolumeSampleProviderWithPeak : ISampleProvider
 
         for (var i = 0; i < samplesRead - remainder; i += vectorSize)
         {
-            var v_samples = Vector.LoadUnsafe(ref buffer[0], (nuint)(offset + i));
+            var v_samples = Vector.LoadUnsafe(ref buffer[0], (nuint)(i));
             v_samples *= v_volume;
             // Clamp.
             v_samples = Vector.Max(v_min, Vector.Min(v_samples, v_max));
 
             // Find peaks per lane.
             v_peaks = Vector.Max(v_peaks, Vector.Abs(v_samples));
-
-            v_samples.StoreUnsafe(ref buffer[0], (nuint)(offset + i));
+            v_samples.CopyTo(buffer.Slice(i));
         }
 
         float peak = 0;
@@ -76,7 +75,7 @@ public class VolumeSampleProviderWithPeak : ISampleProvider
         // Process remainder.
         for (var n = samplesRead - remainder; n < samplesRead; n++)
         {
-            var sample = buffer[offset + n];
+            var sample = buffer[n];
             sample *= Volume;
 
             //stop over boosting
@@ -84,7 +83,7 @@ public class VolumeSampleProviderWithPeak : ISampleProvider
 
             peak = Math.Max(peak, Math.Abs(sample));
 
-            buffer[offset + n] = sample;
+            buffer[n] = sample;
         }
 
         _samplePeak(peak);

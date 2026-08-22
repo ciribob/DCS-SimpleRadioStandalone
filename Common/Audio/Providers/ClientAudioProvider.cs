@@ -325,7 +325,7 @@ public class ClientAudioProvider : AudioProvider
         if (transmission.PCMAudioLength == 0)
             return null;
 
-        preprocessProvider.Read(transmission.PCMMonoAudio, 0, transmission.PCMAudioLength);
+        preprocessProvider.Read(transmission.PCMMonoAudio.AsSpan(0, transmission.PCMAudioLength));
         var segment = new TransmissionSegment(transmission);
 
         var segmentAudio = segment.Audio.AsSpan();

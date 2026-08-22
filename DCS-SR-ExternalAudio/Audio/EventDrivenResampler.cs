@@ -79,7 +79,7 @@ namespace Ciribob.DCS.SimpleRadio.Standalone.ExternalAudioClient.Audio
 
             buf.AddSamples(inputByteArray, 0, length);
 
-            int read = waveOut.Read(outBuffer, 0, outBuffer.Length);
+            int read = waveOut.Read(outBuffer.AsSpan(9, outBuffer.Length));
 
             if (read == 0)
             {
@@ -145,7 +145,7 @@ namespace Ciribob.DCS.SimpleRadio.Standalone.ExternalAudioClient.Audio
 
             buf.AddSamples(inputByteArray, 0, length);
 
-            int read = waveOut.Read(outBuffer, 0, outBuffer.Length);
+            int read = waveOut.Read(outBuffer.AsSpan(0, outBuffer.Length));
 
             if (read == 0)
             {

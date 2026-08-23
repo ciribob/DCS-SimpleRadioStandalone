@@ -1,4 +1,5 @@
 ﻿using Ciribob.DCS.SimpleRadio.Standalone.Common.Audio.Dsp;
+using Ciribob.DCS.SimpleRadio.Standalone.Common.Audio.Effects;
 using Ciribob.DCS.SimpleRadio.Standalone.Common.Audio.Models.Dto;
 using Ciribob.DCS.SimpleRadio.Standalone.Common.Audio.Providers;
 using NAudio.Utils;
@@ -109,17 +110,16 @@ namespace Ciribob.DCS.SimpleRadio.Standalone.Common.Audio.Models
             public required IEffect[] Effects { get; set; }
             public override NAudio.Effects.IAudioEffect ToAudioEffect()
             {
-                // #FIXME: write my own fx chain, simple version.
-#if false
-                var chain = new EffectChain(source);
-                var last = source;
-                foreach (var effect in Effects)
+                NAudio.Effects.IAudioEffect[] effects = new NAudio.Effects.IAudioEffect[Effects.Length];
+                for (var i = 0; i < Effects.Length; ++i)
                 {
-                    chain.Add(effect.ToAudioEffect(source));
+                    effects[i] = Effects[i].ToAudioEffect();
                 }
-                return chain;
-#endif
-                throw new NotImplementedException();
+
+                return new EffectChain()
+                {
+                    Effects = effects
+                };
             }
         };
 
@@ -187,23 +187,16 @@ namespace Ciribob.DCS.SimpleRadio.Standalone.Common.Audio.Models
 
             public override NAudio.Effects.IAudioEffect ToAudioEffect()
             {
-                throw new NotImplementedException();
-#if false
                 return new SidechainCompressorProvider
                 {
-                    Compressor = new Dsp.SidechainCompressor(Attack * 1000, Release * 1000, source.WaveFormat.SampleRate)
+                    Compressor = new Dsp.SidechainCompressor(Attack * 1000, Release * 1000, Constants.OUTPUT_SAMPLE_RATE)
                     {
                         MakeUpGain = MakeUp,
                         Threshold = Threshold,
                         Ratio = Ratio,
                     },
-                    SignalProvider = source,
-                    SidechainProvider = SidechainEffect.ToSampleProvider(new NoopSampleProvider()
-                    {
-                        WaveFormat = source.WaveFormat
-                    })
+                    SidechainProvider = SidechainEffect.ToAudioEffect()
                 };
-#endif
             }
         }
 

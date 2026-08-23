@@ -30,7 +30,6 @@ internal class AudioPreview
     private BufferedWaveProvider _buffBufferedWaveProvider;
     private OpusDecoder _decoder;
     private OpusEncoder _encoder;
-    private BufferedWaveProvider _playBuffer;
 
     private float _speakerBoost = 1.0f;
 
@@ -66,11 +65,7 @@ internal class AudioPreview
     {
         try
         {
-            MMDevice speakers = null;
-            if (_audioOutputSingleton.SelectedAudioOutput.Value == null)
-                speakers = SRSWasapiOut.GetDefaultAudioEndpoint();
-            else
-                speakers = (MMDevice)_audioOutputSingleton.SelectedAudioOutput.Value;
+            MMDevice speakers = (MMDevice)_audioOutputSingleton.SelectedAudioOutput.Value;
 
             _wasapiPlayer = new WasapiPlayerBuilder()
                 .WithDevice(speakers)
@@ -98,15 +93,7 @@ internal class AudioPreview
                 Volume = SpeakerBoost
             };
 
-            if (speakers.CreateAudioClient().MixFormat.Channels == 1)
-            {
-                _wasapiPlayer.Init(_volumeSampleProvider.ToMono());
-            }
-            else
-            {
-                _wasapiPlayer.Init(_volumeSampleProvider.ToStereo());
-            }
-
+            _wasapiPlayer.Init(_volumeSampleProvider);
             _wasapiPlayer.Play();
         }
         catch (Exception ex)
@@ -344,20 +331,15 @@ internal class AudioPreview
             _wasapiRecorder?.Dispose();
             _wasapiRecorder = null;
 
+            _wasapiPlayer?.Stop();
             _wasapiPlayer?.Dispose();
             _wasapiPlayer = null;
-
-            _playBuffer?.ClearBuffer();
-            _playBuffer = null;
 
             _encoder?.Dispose();
             _encoder = null;
 
             _decoder?.Dispose();
             _decoder = null;
-
-            _playBuffer?.ClearBuffer();
-            _playBuffer = null;
 
             _speex?.Dispose();
             _speex = null;

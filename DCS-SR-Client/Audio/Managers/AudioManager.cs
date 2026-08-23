@@ -1,18 +1,13 @@
-﻿using System;
-using System.Collections.Concurrent;
-using System.Collections.Generic;
-using System.Diagnostics;
-using System.Net;
-using System.Threading;
-using System.Threading.Tasks;
-using Caliburn.Micro;
-using Ciribob.DCS.SimpleRadio.Standalone.Common.Audio.Utility;
+﻿using Caliburn.Micro;
+using Ciribob.DCS.SimpleRadio.Standalone.Client.Audio.Utility;
 using Ciribob.DCS.SimpleRadio.Standalone.Client.Singletons;
 using Ciribob.DCS.SimpleRadio.Standalone.Common;
 using Ciribob.DCS.SimpleRadio.Standalone.Common.Audio.Models;
 using Ciribob.DCS.SimpleRadio.Standalone.Common.Audio.Opus.Core;
 using Ciribob.DCS.SimpleRadio.Standalone.Common.Audio.Providers;
 using Ciribob.DCS.SimpleRadio.Standalone.Common.Audio.Recording;
+using Ciribob.DCS.SimpleRadio.Standalone.Common.Audio.Utility;
+using Ciribob.DCS.SimpleRadio.Standalone.Common.Helpers;
 using Ciribob.DCS.SimpleRadio.Standalone.Common.Models.EventMessages;
 using Ciribob.DCS.SimpleRadio.Standalone.Common.Models.Player;
 using Ciribob.DCS.SimpleRadio.Standalone.Common.Network.Client;
@@ -22,14 +17,19 @@ using NAudio.CoreAudioApi;
 using NAudio.Utils;
 using NAudio.Wave;
 using NLog;
+using System;
+using System.Buffers;
+using System.Collections.Concurrent;
+using System.Collections.Generic;
+using System.Diagnostics;
+using System.Net;
+using System.Runtime.InteropServices;
+using System.Threading;
+using System.Threading.Tasks;
+using System.Windows.Forms;
 using WebRtcVadSharp;
 using Application = Ciribob.DCS.SimpleRadio.Standalone.Common.Audio.Opus.Application;
 using LogManager = NLog.LogManager;
-using Ciribob.DCS.SimpleRadio.Standalone.Client.Audio.Utility;
-using System.Buffers;
-using System.Runtime.InteropServices;
-using System.Windows.Forms;
-using Ciribob.DCS.SimpleRadio.Standalone.Common.Helpers;
 
 namespace Ciribob.DCS.SimpleRadio.Standalone.Client.Audio.Managers;
 
@@ -69,13 +69,12 @@ public class AudioManager : IHandle<SRClientUpdateMessage>
 
     private SRSMixingSampleProvider _finalMixdown;
 
-    private SRSWasapiOut _micWaveOut;
+    private WasapiPlayer _micWasapiPlayer;
     private BufferedWaveProvider _micWaveOutBuffer;
 
     private ClientAudioProvider _passThroughAudioProvider;
 
     private List<RadioMixingProvider> _radioMixingProvider;
-    private EventDrivenResampler _resampler;
 
     private float _speakerBoost = 1.0f;
     private SpeexProcessor _speex;
@@ -90,7 +89,7 @@ public class AudioManager : IHandle<SRClientUpdateMessage>
 
     private WasapiRecorder _wasapiRecorder;
 
-    private SRSWasapiOut _waveOut;
+    private WasapiPlayer _wasapiPlayer;
 
     public AudioManager(bool windowsN)
     {
@@ -120,29 +119,26 @@ public class AudioManager : IHandle<SRClientUpdateMessage>
 
     public void InitWaveOut()
     {
-        MMDevice speakers = null;
-        if (_audioOutputSingleton.SelectedAudioOutput.Value == null)
-            speakers = SRSWasapiOut.GetDefaultAudioEndpoint();
-        else
-            speakers = (MMDevice)_audioOutputSingleton.SelectedAudioOutput.Value;
+        MMDevice speakers = (MMDevice)_audioOutputSingleton.SelectedAudioOutput.Value;
 
-        _waveOut = new SRSWasapiOut(speakers, AudioClientShareMode.Shared, true, 40, windowsN);
+        _wasapiPlayer = new WasapiPlayerBuilder()
+                .WithDevice(speakers)
+                .WithCategory(AudioStreamCategory.GameChat)
+                .WithLowLatency()
+                .WithEventSync()
+                .WithSharedMode()
+                .WithRawMode()
+                .Build();
 
         //add final volume boost to all mixed audio
         _volumeSampleProvider = new VolumeSampleProviderWithPeak(_finalMixdown,
-            peak => SpeakerMax = (float)VolumeConversionHelper.ConvertFloatToDB(peak));
-        _volumeSampleProvider.Volume = SpeakerBoost;
-
-        if (speakers.AudioClient.MixFormat.Channels == 1)
+            peak => SpeakerMax = (float)VolumeConversionHelper.ConvertFloatToDB(peak))
         {
-            _waveOut.Init(_volumeSampleProvider.ToMono());
-        }
-        else
-        {
-            _waveOut.Init(_volumeSampleProvider.ToStereo());
-        }
+            Volume = SpeakerBoost
+        };
 
-        _waveOut.Play();
+        _wasapiPlayer.Init(_volumeSampleProvider);
+        _wasapiPlayer.Play();
     }
 
     private void InitMicPassthrough()
@@ -152,33 +148,26 @@ public class AudioManager : IHandle<SRClientUpdateMessage>
         {
             micOutput = (MMDevice)_audioOutputSingleton.SelectedMicAudioOutput.Value;
 
-            _micWaveOut = new SRSWasapiOut(micOutput, AudioClientShareMode.Shared, true, 40, windowsN);
+            _micWasapiPlayer = new WasapiPlayerBuilder()
+                .WithDevice(micOutput)
+                .WithCategory(AudioStreamCategory.GameChat)
+                .WithLowLatency()
+                .WithEventSync()
+                .WithSharedMode()
+                .WithRawMode()
+                .Build();
 
             _micWaveOutBuffer =
-                new BufferedWaveProvider(WaveFormat.CreateIeeeFloatWaveFormat(Constants.OUTPUT_SAMPLE_RATE, 1));
-            _micWaveOutBuffer.ReadFully = true;
-            _micWaveOutBuffer.DiscardOnBufferOverflow = true;
+                new BufferedWaveProvider(WaveFormat.CreateIeeeFloatWaveFormat(Constants.OUTPUT_SAMPLE_RATE, 1))
+                {
+                    ReadFully = true,
+                    DiscardOnBufferOverflow = true
+                };
 
-            var sampleProvider = _micWaveOutBuffer.ToSampleProvider();
 
-            if (micOutput.AudioClient.MixFormat.Channels == 1)
-            {
-                if (sampleProvider.WaveFormat.Channels == 2)
-                    _micWaveOut.Init(sampleProvider.ToMono());
-                else
-                    //already mono
-                    _micWaveOut.Init(sampleProvider);
-            }
-            else
-            {
-                if (sampleProvider.WaveFormat.Channels == 1)
-                    _micWaveOut.Init(sampleProvider.ToStereo());
-                else
-                    //already stereo
-                    _micWaveOut.Init(sampleProvider);
-            }
+            _micWasapiPlayer.Init(_micWaveOutBuffer);
 
-            _micWaveOut.Play();
+            _micWasapiPlayer.Play();
         }
     }
 
@@ -199,13 +188,14 @@ public class AudioManager : IHandle<SRClientUpdateMessage>
         
         var device = (MMDevice)_audioInputSingleton.SelectedAudioInput.Value;
 
-        if (device == null) device = WasapiCapture.GetDefaultCaptureDevice();
-
         if (!WineDetector.IsRunningUnderWine())
         {
             try
             {
-                device.AudioEndpointVolume.Mute = false;
+                if (device != null)
+                {
+                    device.AudioEndpointVolume.Mute = false;
+                }
             }
             catch (Exception ex)
             {
@@ -214,7 +204,7 @@ public class AudioManager : IHandle<SRClientUpdateMessage>
         }
 
         _wasapiRecorder = new WasapiRecorderBuilder()
-                .WithDevice(device)
+                .WithDevice(device) // null is routed to default.
                 .WithLowLatency()
                 .WithCommunicationsMode()
                 .WithSharedMode()
@@ -351,7 +341,7 @@ public class AudioManager : IHandle<SRClientUpdateMessage>
                     {
                         var audioSpan = segment.Audio.AsSpan();
                         // passthrough, run without transforms.
-                        if (_micWaveOutBuffer != null && _micWaveOut != null)
+                        if (_micWaveOutBuffer != null && _micWasapiPlayer != null)
                         {
                             //now its a processed Mono audio
                             var audioSpanBytes = MemoryMarshal.AsBytes(audioSpan);
@@ -547,21 +537,19 @@ public class AudioManager : IHandle<SRClientUpdateMessage>
             _voxDetection?.Dispose();
             _voxDetection = null;
 
-            _resampler = null;
-
             //Debug Wav
             // _afterFileWriter?.Close();
             // _afterFileWriter?.Dispose();
             // _beforeWaveFile?.Close();
             // _beforeWaveFile?.Dispose();
 
-            _waveOut?.Stop();
-            _waveOut?.Dispose();
-            _waveOut = null;
+            _wasapiPlayer?.Stop();
+            _wasapiPlayer?.Dispose();
+            _wasapiPlayer = null;
 
-            _micWaveOut?.Stop();
-            _micWaveOut?.Dispose();
-            _micWaveOut = null;
+            _micWasapiPlayer?.Stop();
+            _micWasapiPlayer?.Dispose();
+            _micWasapiPlayer = null;
 
             _volumeSampleProvider = null;
 

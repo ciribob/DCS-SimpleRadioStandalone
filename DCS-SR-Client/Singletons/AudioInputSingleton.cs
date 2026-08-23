@@ -108,9 +108,9 @@ public class AudioInputSingleton
                     Value = item
                 };
 
-                Logger.Info("Audio Input - " + item.DeviceFriendlyName + " " + item.ID + " CHN:" +
-                            item.AudioClient.MixFormat.Channels + " Rate:" +
-                            item.AudioClient.MixFormat.SampleRate);
+                using var client = item.CreateAudioClient();
+                Logger.Info(
+                    $"Audio Input - {item.DeviceFriendlyName} {item.ID} CHN: {client.MixFormat.Channels} Rate: {client.MixFormat.SampleRate}");
 
                 inputs.Add(input);
 
@@ -123,7 +123,7 @@ public class AudioInputSingleton
             }
             catch (Exception ex)
             {
-                Logger.Error(ex, "Audio Input - " + item.DeviceFriendlyName);
+                Logger.Error(ex, $"Audio Input - {item.DeviceFriendlyName}");
             }
 
         MicrophoneAvailable = true;

@@ -145,9 +145,8 @@ public class AudioOutputSingleton
         foreach (var device in outputDeviceList)
             try
             {
-                Logger.Info("Audio Output - " + device.DeviceFriendlyName + " " + device.ID + " CHN:" +
-                            device.AudioClient.MixFormat.Channels + " Rate:" +
-                            device.AudioClient.MixFormat.SampleRate);
+                using var client = device.CreateAudioClient();
+                Logger.Info($"Audio Output - {device.DeviceFriendlyName} {device.ID} CHN: {client.MixFormat.Channels}  Rate: {client.MixFormat.SampleRate}");
 
                 outputs.Add(new AudioDeviceListItem
                 {

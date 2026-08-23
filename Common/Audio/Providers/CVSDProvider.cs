@@ -1,30 +1,30 @@
 ﻿using Ciribob.DCS.SimpleRadio.Standalone.Common.Audio.Codecs;
+using NAudio.Effects;
 using NAudio.Wave;
 using System;
 
 namespace Ciribob.DCS.SimpleRadio.Standalone.Common.Audio.Providers
 {
-    internal class CVSDProvider : ISampleProvider
+    internal sealed class CVSDProvider : AudioEffect
     {
-        private ISampleProvider source;
         private CVSD cvsd = new CVSD();
 
-        public WaveFormat WaveFormat => source.WaveFormat;
-
-        public CVSDProvider(ISampleProvider source)
+        protected override void OnConfigure(WaveFormat format)
         {
-            this.source = source;
         }
 
-        public int Read(Span<float> buffer)
+        protected override void ProcessBlock(Span<float> buffer)
         {
-            var samplesRead = source.Read(buffer);
-            for (int i = 0; i < samplesRead; ++i)
+            for (var i = 0; i < buffer.Length; ++i)
             {
                 buffer[i] = cvsd.Transform(buffer[i]);
             }
+        }
 
-            return samplesRead;
+        public override void Reset()
+        {
+            base.Reset();
+            cvsd = new();
         }
     }
 }

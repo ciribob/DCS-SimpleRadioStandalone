@@ -1,4 +1,5 @@
-﻿using NAudio.Wave;
+﻿using NAudio.Effects;
+using NAudio.Wave;
 using System;
 using System.Collections.Generic;
 using System.Linq;
@@ -7,24 +8,20 @@ using System.Threading.Tasks;
 
 namespace Ciribob.DCS.SimpleRadio.Standalone.Common.Audio.Providers
 {
-    internal class FiltersProvider : ISampleProvider
+    internal class FiltersProvider : AudioEffect
     {
         public Dsp.IFilter[] Filters { get; set; }
-        ISampleProvider Source;
 
-        public FiltersProvider(ISampleProvider source)
+        protected override void OnConfigure(WaveFormat format)
         {
-            Source = source;
+            
         }
 
-        public WaveFormat WaveFormat => Source.WaveFormat;
-
-        public int Read(Span<float> buffer)
+        protected override void ProcessBlock(Span<float> buffer)
         {
-            var samplesRead = Source.Read(buffer);
             foreach (var filter in Filters)
             {
-                for (int i = 0; i < samplesRead; ++i)
+                for (int i = 0; i < buffer.Length; ++i)
                 {
                     // ignore perfect silence.
                     if (buffer[i] != 0)
@@ -34,8 +31,6 @@ namespace Ciribob.DCS.SimpleRadio.Standalone.Common.Audio.Providers
                     
                 }
             }
-
-            return samplesRead;
         }
     }
 }

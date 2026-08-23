@@ -93,64 +93,69 @@ namespace Ciribob.DCS.SimpleRadio.Standalone.Common.Audio.Models
         [JsonDerivedType(typeof(CVSDEffect), typeDiscriminator: "cvsd")]
         internal abstract class IEffect
         {
-            public abstract ISampleProvider ToSampleProvider(ISampleProvider source);
+            public abstract NAudio.Effects.IAudioEffect ToAudioEffect();
         };
 
-        internal class CVSDEffect : IEffect
+        internal sealed class CVSDEffect : IEffect
         {
-            public override ISampleProvider ToSampleProvider(ISampleProvider source)
+            public override NAudio.Effects.IAudioEffect ToAudioEffect()
             {
-                return new CVSDProvider(source);
+                return new CVSDProvider();
             }
         };
 
-        internal class ChainEffect : IEffect
+        internal sealed class ChainEffect : IEffect
         {
             public required IEffect[] Effects { get; set; }
-            public override ISampleProvider ToSampleProvider(ISampleProvider source)
+            public override NAudio.Effects.IAudioEffect ToAudioEffect()
             {
+                // #FIXME: write my own fx chain, simple version.
+#if false
+                var chain = new EffectChain(source);
                 var last = source;
                 foreach (var effect in Effects)
                 {
-                    last = effect.ToSampleProvider(last);
+                    chain.Add(effect.ToAudioEffect(source));
                 }
-                return last;
+                return chain;
+#endif
+                throw new NotImplementedException();
             }
         };
 
-        internal class FiltersEffect : IEffect
+        internal sealed class FiltersEffect : IEffect
         {
             public required IFilter[] Filters { get; set; }
-            public override ISampleProvider ToSampleProvider(ISampleProvider source)
+            public override NAudio.Effects.IAudioEffect ToAudioEffect()
             {
                 var filters = new Dsp.IFilter[Filters.Length];
                 for (var i = 0; i < Filters.Length; ++i)
                 {
                     filters[i] = Filters[i].ToFilter();
                 }
-                return new FiltersProvider(source)
+                return new FiltersProvider()
                 {
                     Filters = filters
                 };
             }
         };
 
-        internal class SaturationEffect : IEffect
+        internal sealed class SaturationEffect : IEffect
         {
             public required float Gain { get; set; }
             public required float Threshold { get; set; }
 
-            public override ISampleProvider ToSampleProvider(ISampleProvider source)
+            public override NAudio.Effects.IAudioEffect ToAudioEffect()
             {
-                return new SaturationProvider(source)
+                return new NAudio.Effects.SaturationEffect()
                 {
-                    GainDB = Gain,
-                    ThresholdDB = Threshold
+                    DriveDb = Threshold,
+                    OutputGainDb = Gain
                 };
             }
         };
 
-        internal class CompressorEffect : IEffect
+        internal sealed class CompressorEffect : IEffect
         {
             public required float Attack { get; set; }
             public required float MakeUp { get; set; }
@@ -158,21 +163,20 @@ namespace Ciribob.DCS.SimpleRadio.Standalone.Common.Audio.Models
             public required float Threshold { get; set; }
             public required float Ratio { get; set; }
 
-            public override ISampleProvider ToSampleProvider(ISampleProvider source)
+            public override NAudio.Effects.IAudioEffect ToAudioEffect()
             {
-                return new SimpleCompressorEffect(source)
+                return new NAudio.Effects.CompressorEffect()
                 {
-                    Attack = Attack * 1000,
-                    MakeUpGain = MakeUp,
-                    Release = Release * 1000,
-                    Threshold = Threshold,
+                    AttackMs = Attack * 1000,
+                    MakeUpGainDb = MakeUp,
+                    ReleaseMs = Release * 1000,
+                    ThresholdDb = Threshold,
                     Ratio = Ratio,
-                    Enabled = true,
                 };
             }
         };
 
-        internal class SidechainCompressorEffect : IEffect
+        internal sealed class SidechainCompressorEffect : IEffect
         {
             public required float Attack { get; set; }
             public required float MakeUp { get; set; }
@@ -181,8 +185,10 @@ namespace Ciribob.DCS.SimpleRadio.Standalone.Common.Audio.Models
             public required float Ratio { get; set; }
             public required IEffect SidechainEffect {  get; set; }
 
-            public override ISampleProvider ToSampleProvider(ISampleProvider source)
+            public override NAudio.Effects.IAudioEffect ToAudioEffect()
             {
+                throw new NotImplementedException();
+#if false
                 return new SidechainCompressorProvider
                 {
                     Compressor = new Dsp.SidechainCompressor(Attack * 1000, Release * 1000, source.WaveFormat.SampleRate)
@@ -197,18 +203,19 @@ namespace Ciribob.DCS.SimpleRadio.Standalone.Common.Audio.Models
                         WaveFormat = source.WaveFormat
                     })
                 };
+#endif
             }
         }
 
-        internal class GainEffect : IEffect
+        internal sealed class GainEffect : IEffect
         {
             public required float Gain {  get; set; }
 
-            public override ISampleProvider ToSampleProvider(ISampleProvider source)
+            public override NAudio.Effects.IAudioEffect ToAudioEffect()
             {
-                return new VolumeSampleProvider(source)
+                return new NAudio.Effects.GainEffect()
                 {
-                    Volume = (float)Decibels.DecibelsToLinear(Gain),
+                    GainDb = Gain,
                 };
             }
         };
@@ -229,19 +236,19 @@ namespace Ciribob.DCS.SimpleRadio.Standalone.Common.Audio.Models
     {
         public DeferredSourceProvider TxSource { get; } = new DeferredSourceProvider();
 
-        public ISampleProvider TxEffectProvider { get; init; }
+        public NAudio.Effects.IAudioEffect TxEffectProvider { get; init; }
 
-        public ISampleProvider EncryptionProvider { get; init; }
+        public NAudio.Effects.IAudioEffect EncryptionProvider { get; init; }
 
         public float NoiseGain { get; init; }
 
         public TxRadioModel(Models.Dto.RadioModel dtoPreset)
         {
-            TxEffectProvider = dtoPreset.TxEffect.ToSampleProvider(TxSource);
+            TxEffectProvider = dtoPreset.TxEffect.ToAudioEffect();
 
             if (dtoPreset.EncryptionEffect != null)
             {
-                EncryptionProvider = dtoPreset.EncryptionEffect.ToSampleProvider(TxEffectProvider);
+                EncryptionProvider = dtoPreset.EncryptionEffect.ToAudioEffect();
             }
 
             NoiseGain = dtoPreset.NoiseGain;
@@ -252,11 +259,11 @@ namespace Ciribob.DCS.SimpleRadio.Standalone.Common.Audio.Models
     {
         public DeferredSourceProvider RxSource { get; } = new DeferredSourceProvider();
 
-        public ISampleProvider RxEffectProvider { get; init; }
+        public NAudio.Effects.IAudioEffect RxEffectProvider { get; init; }
 
         public RxRadioModel(Models.Dto.RadioModel dtoPreset)
         {
-            RxEffectProvider = dtoPreset.RxEffect.ToSampleProvider(RxSource);
+            RxEffectProvider = dtoPreset.RxEffect.ToAudioEffect();
         }
     }
 

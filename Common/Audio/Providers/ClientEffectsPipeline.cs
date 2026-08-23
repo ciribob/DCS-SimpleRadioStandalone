@@ -4,6 +4,7 @@ using Ciribob.DCS.SimpleRadio.Standalone.Common.Models.Player;
 using Ciribob.DCS.SimpleRadio.Standalone.Common.Network.Singletons;
 using Ciribob.DCS.SimpleRadio.Standalone.Common.Settings;
 using Ciribob.DCS.SimpleRadio.Standalone.Common.Settings.Setting;
+using NAudio.Effects;
 using NAudio.Wave;
 using NAudio.Wave.SampleProviders;
 using NLog;
@@ -74,9 +75,7 @@ namespace Ciribob.DCS.SimpleRadio.Standalone.Common.Audio.Providers
 
         private ISampleProvider BuildRXPipeline(ISampleProvider voiceProvider, RxRadioModel radioModel)
         {
-            radioModel.RxSource.Source = voiceProvider;
-            voiceProvider = radioModel.RxEffectProvider;
-            return voiceProvider;
+            return new EffectSampleProvider(voiceProvider, radioModel.RxEffectProvider);
         }
 
         public int ProcessSegments(Span<float> audioOut, IReadOnlyList<TransmissionSegment> segments, string modelName = null)

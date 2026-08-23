@@ -5,6 +5,7 @@ using Ciribob.DCS.SimpleRadio.Standalone.Common.NetCoreServer;
 using Ciribob.DCS.SimpleRadio.Standalone.Common.Network.Singletons;
 using Ciribob.DCS.SimpleRadio.Standalone.Common.Settings;
 using NAudio.Codecs;
+using NAudio.Effects;
 using NAudio.Utils;
 using NAudio.Wave;
 using NAudio.Wave.SampleProviders;
@@ -172,10 +173,10 @@ namespace Ciribob.DCS.SimpleRadio.Standalone.Common.Audio.Providers
                 };
             }
 
-            noiseProvider = new FiltersProvider(noiseProvider)
+            noiseProvider = new EffectSampleProvider(noiseProvider, new FiltersProvider()
             {
                 Filters = new Dsp.IFilter[] { Dsp.FirstOrderFilter.LowPass(voiceProvider.WaveFormat.SampleRate, 800) },
-            };
+            });
 
             if (transmission.Frequency <= hfNoiseFrequencyCutoff)
             {
@@ -227,18 +228,15 @@ namespace Ciribob.DCS.SimpleRadio.Standalone.Common.Audio.Providers
 
         private ISampleProvider BuildRadioPipeline(ISampleProvider voiceProvider, TxRadioModel radioModel, DeJitteredTransmission details)
         {
-            radioModel.TxSource.Source = voiceProvider;
             var encryptionEffects = RadioEncryptionEffect && (details.Modulation == Modulation.MIDS || details.Encryption > 0);
+            var fxChain = new EffectChain(voiceProvider);
+            fxChain.Add(radioModel.TxEffectProvider);
             if (encryptionEffects && radioModel.EncryptionProvider != null)
             {
-                voiceProvider = radioModel.EncryptionProvider;
-            }
-            else
-            {
-                voiceProvider = radioModel.TxEffectProvider;
+                fxChain.Add(radioModel.EncryptionProvider);
             }
 
-            return voiceProvider;
+            return fxChain;
         }
 
         private VolumeCachedEffectProvider GetToneProvider(Modulation modulation)

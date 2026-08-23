@@ -42,11 +42,12 @@ internal class AudioPreview
     private WasapiRecorder _wasapiRecorder;
 
     private WaveFileWriter _waveFile;
-    private SRSWasapiOut _waveOut;
+
+    private WasapiPlayer _wasapiPlayer;
 
     public float MicBoost { get; set; } = 1.0f;
 
-    public bool IsPreviewing => _waveOut != null;
+    public bool IsPreviewing => _wasapiPlayer != null;
 
     public float SpeakerBoost
     {
@@ -71,38 +72,42 @@ internal class AudioPreview
             else
                 speakers = (MMDevice)_audioOutputSingleton.SelectedAudioOutput.Value;
 
-            _waveOut = new SRSWasapiOut(speakers, AudioClientShareMode.Shared, true, 80, windowsN);
+            _wasapiPlayer = new WasapiPlayerBuilder()
+                .WithDevice(speakers)
+                .WithCategory(AudioStreamCategory.GameChat)
+                .WithLowLatency()
+                .WithEventSync()
+                .WithSharedMode()
+                .WithRawMode()
+                .Build();
 
             _buffBufferedWaveProvider =
-                new BufferedWaveProvider(new WaveFormat(Constants.OUTPUT_SAMPLE_RATE, 16, 1));
-            _buffBufferedWaveProvider.ReadFully = true;
-            _buffBufferedWaveProvider.DiscardOnBufferOverflow = true;
+                new BufferedWaveProvider(new WaveFormat(Constants.OUTPUT_SAMPLE_RATE, 16, 1))
+                {
+                    ReadFully = true,
+                    DiscardOnBufferOverflow = true
+                };
+            
 
             var filter = new RadioFilter(_buffBufferedWaveProvider.ToSampleProvider());
 
             //add final volume boost to all mixed audio
             _volumeSampleProvider = new VolumeSampleProviderWithPeak(filter,
-                peak => { SpeakerMax = (float)VolumeConversionHelper.ConvertFloatToDB(peak); });
-            _volumeSampleProvider.Volume = SpeakerBoost;
+                peak => { SpeakerMax = (float)VolumeConversionHelper.ConvertFloatToDB(peak); })
+            {
+                Volume = SpeakerBoost
+            };
 
             if (speakers.CreateAudioClient().MixFormat.Channels == 1)
             {
-                if (_volumeSampleProvider.WaveFormat.Channels == 2)
-                    _waveOut.Init(_volumeSampleProvider.ToMono());
-                else
-                    //already mono
-                    _waveOut.Init(_volumeSampleProvider);
+                _wasapiPlayer.Init(_volumeSampleProvider.ToMono());
             }
             else
             {
-                if (_volumeSampleProvider.WaveFormat.Channels == 1)
-                    _waveOut.Init(_volumeSampleProvider.ToStereo());
-                else
-                    //already stereo
-                    _waveOut.Init(_volumeSampleProvider);
+                _wasapiPlayer.Init(_volumeSampleProvider.ToStereo());
             }
 
-            _waveOut.Play();
+            _wasapiPlayer.Play();
         }
         catch (Exception ex)
         {
@@ -125,13 +130,15 @@ internal class AudioPreview
 
             var device = (MMDevice)_audioInputSingleton.SelectedAudioInput.Value;
 
-            if (device == null) device = WasapiCapture.GetDefaultCaptureDevice();
-
             if (!WineDetector.IsRunningUnderWine())
             {
                 try
                 {
-                    device.AudioEndpointVolume.Mute = false;
+                    if (device != null)
+                    {
+                        device.AudioEndpointVolume.Mute = false;
+                    }
+                    
                 }
                 catch (Exception ex)
                 {
@@ -140,7 +147,7 @@ internal class AudioPreview
             }
 
             _wasapiRecorder = new WasapiRecorderBuilder()
-                .WithDevice(device)
+                .WithDevice(device) // null is routed to default.
                 .WithLowLatency()
                 .WithCommunicationsMode()
                 .WithSharedMode()
@@ -337,8 +344,8 @@ internal class AudioPreview
             _wasapiRecorder?.Dispose();
             _wasapiRecorder = null;
 
-            _waveOut?.Dispose();
-            _waveOut = null;
+            _wasapiPlayer?.Dispose();
+            _wasapiPlayer = null;
 
             _playBuffer?.ClearBuffer();
             _playBuffer = null;

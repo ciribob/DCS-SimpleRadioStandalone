@@ -29,6 +29,7 @@ using Ciribob.DCS.SimpleRadio.Standalone.Client.Audio.Utility;
 using System.Buffers;
 using System.Runtime.InteropServices;
 using System.Windows.Forms;
+using Ciribob.DCS.SimpleRadio.Standalone.Common.Helpers;
 
 namespace Ciribob.DCS.SimpleRadio.Standalone.Client.Audio.Managers;
 
@@ -342,19 +343,16 @@ public class AudioManager : IHandle<SRClientUpdateMessage>
                     //convert to dB
                     MicMax = (float)VolumeConversionHelper.CalculateRMS(_pcmShort);
 
-                    //copy and overwrite with new PCM data post processing
-                    Buffer.BlockCopy(_pcmShort, 0, _pcmBytes, 0, _pcmBytes.Length);
-
                     //encode as opus bytes
-                    int len;
-                    var buff = _encoder.Encode(_pcmBytes, _pcmBytes.Length, out len);
+                    var buff = new PooledArray<byte>(_encoder.MaxDataBytes);
+                    var len = _encoder.Encode(_pcmShort, buff.Span);
 
-                    if (_udpVoiceHandler != null && buff != null && len > 0)
+                    if (_udpVoiceHandler != null && len > 0)
                     {
                         //create copy with small buffer
                         var encoded = new byte[len];
 
-                        Buffer.BlockCopy(buff, 0, encoded, 0, len);
+                        buff.Span.Slice(0, len).CopyTo(encoded);
 
                         // Console.WriteLine("Sending: " + e.BytesRecorded);
                         var clientAudio = _udpClientAudioProcessor?.Send(encoded, len, voice);

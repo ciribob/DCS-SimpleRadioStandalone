@@ -12,6 +12,8 @@ using NLog;
 using Application = Ciribob.DCS.SimpleRadio.Standalone.Common.Audio.Opus.Application;
 using Ciribob.DCS.SimpleRadio.Standalone.Client.Audio.Utility;
 using System.Windows.Forms;
+using System.Runtime.InteropServices;
+using Ciribob.DCS.SimpleRadio.Standalone.Common.Helpers;
 
 namespace Ciribob.DCS.SimpleRadio.Standalone.Client.Audio.Managers;
 
@@ -22,14 +24,13 @@ internal class AudioPreview
     private readonly AudioInputSingleton _audioInputSingleton = AudioInputSingleton.Instance;
     private readonly AudioOutputSingleton _audioOutputSingleton = AudioOutputSingleton.Instance;
 
-    private readonly Queue<short> _micInputQueue = new(Constants.MIC_SEGMENT_FRAMES * 3);
-
+    private short[] _bufferedInput = new short[Constants.MIC_SEGMENT_FRAMES];
+    private int _bufferedCount = 0;
     private readonly object lockob = new();
     private BufferedWaveProvider _buffBufferedWaveProvider;
     private OpusDecoder _decoder;
     private OpusEncoder _encoder;
     private BufferedWaveProvider _playBuffer;
-    private EventDrivenResampler _resampler;
 
     private float _speakerBoost = 1.0f;
 
@@ -38,12 +39,10 @@ internal class AudioPreview
 
     private VolumeSampleProviderWithPeak _volumeSampleProvider;
 
-    private WasapiCapture _wasapiCapture;
+    private WasapiRecorder _wasapiRecorder;
 
     private WaveFileWriter _waveFile;
     private SRSWasapiOut _waveOut;
-
-    private bool windowsN;
 
     public float MicBoost { get; set; } = 1.0f;
 
@@ -64,7 +63,6 @@ internal class AudioPreview
 
     public void StartPreview(bool windowsN)
     {
-        this.windowsN = windowsN;
         try
         {
             MMDevice speakers = null;
@@ -140,17 +138,26 @@ internal class AudioPreview
                     Logger.Warn(ex, "Failed to forcibly unmute: " + ex.Message);
                 }
             }
-            
 
-            _wasapiCapture = new WasapiCapture(device, true);
-            _wasapiCapture.ShareMode = AudioClientShareMode.Shared;
-            _wasapiCapture.DataAvailable += WasapiCaptureOnDataAvailable;
-            _wasapiCapture.RecordingStopped += WasapiCaptureOnRecordingStopped;
+            _wasapiRecorder = new WasapiRecorderBuilder()
+                .WithDevice(device)
+                .WithLowLatency()
+                .WithCommunicationsMode()
+                .WithSharedMode()
+                .WithEventSync()
+                .WithFormat(new WaveFormat(Constants.MIC_SAMPLE_RATE, 16, 1))
+                .Build();
+
+            _bufferedCount = 0;
+            _bufferedInput.AsSpan().Clear();
+
+            _wasapiRecorder.DataAvailable += WasapiCaptureOnDataAvailable;
+            _wasapiRecorder.RecordingStopped += WasapiCaptureOnRecordingStopped;
 
             //debug wave file
             //      _waveFile = new WaveFileWriter(@"C:\Temp\Test-Preview.wav", new WaveFormat(AudioManager.INPUT_SAMPLE_RATE, 16, 1));
 
-            _wasapiCapture.StartRecording();
+            _wasapiRecorder.StartRecording();
         }
         catch (Exception ex)
         {
@@ -247,99 +254,88 @@ internal class AudioPreview
 
     //Stopwatch _stopwatch = new Stopwatch();
 
-    private void WasapiCaptureOnDataAvailable(object sender, WaveInEventArgs e)
+    private void WasapiCaptureOnDataAvailable(ReadOnlySpan<byte> buffer, AudioClientBufferFlags flags, long devicePosition, long qpcPosition)
     {
-        if (_resampler == null)
-            _resampler = new EventDrivenResampler(windowsN, _wasapiCapture.WaveFormat,
-                new WaveFormat(Constants.MIC_SAMPLE_RATE, 16, 1));
 
-        if (e.BytesRecorded > 0)
+        var asShort = MemoryMarshal.Cast<byte, short>(buffer);
+
+        // https://learn.microsoft.com/en-us/windows/win32/api/audioclient/nf-audioclient-iaudiorenderclient-releasebuffer
+        // Treat as pure silence, ignore the values in the packet.
+        var forceSilence = (flags & AudioClientBufferFlags.Silent) != 0;
+
+        // We need to copy to an intermediate buffer, since the input one is RO.
+        while (!asShort.IsEmpty)
         {
-            //Logger.Info($"Time: {_stopwatch.ElapsedMilliseconds} - Bytes: {e.BytesRecorded}");
-            var resampledPCM16Bit = _resampler.Resample(e.Buffer.AsSpan(0, e.BytesRecorded));
-
-            // Logger.Info($"Time: {_stopwatch.ElapsedMilliseconds} - Bytes: {resampledPCM16Bit.Length}");
-
-
-            //fill sound buffer
-
-            short[] pcmShort = null;
-
-            for (var i = 0; i < resampledPCM16Bit.Length; i++) _micInputQueue.Enqueue(resampledPCM16Bit[i]);
-
-            //read out the queue
-            while (pcmShort != null || _micInputQueue.Count >= Constants.MIC_SEGMENT_FRAMES)
+            var samplesToCopy = Math.Min(_bufferedInput.Length - _bufferedCount, asShort.Length);
+            var destinationSpan = _bufferedInput.AsSpan(_bufferedCount, samplesToCopy);
+            if (!forceSilence)
             {
-                //null sound buffer so read from the queue
-                if (pcmShort == null)
-                {
-                    pcmShort = new short[Constants.MIC_SEGMENT_FRAMES];
+                asShort.Slice(0, samplesToCopy).CopyTo(destinationSpan);
+            }
+            else
+            {
+                destinationSpan.Clear();
+            }
 
-                    for (var i = 0; i < Constants.MIC_SEGMENT_FRAMES; i++)
-                        pcmShort[i] = _micInputQueue.Dequeue();
-                }
+            _bufferedCount += samplesToCopy;
+            if (_bufferedCount == _bufferedInput.Length)
+            {
+                ProcessFrame(_bufferedInput);
+                _bufferedCount = 0;
+            }
 
-                try
-                {
-                    //process with Speex
-                    _speex.Process(new ArraySegment<short>(pcmShort));
+            // Advance to the next slice to process.
+            asShort = asShort.Slice(samplesToCopy);
+        }
+    }
 
-                    var rms = VolumeConversionHelper.CalculateRMS(pcmShort);
+    private void ProcessFrame(Span<short> frame)
+    {
+        try
+        {
+            //process with Speex
+            _speex.Process(frame);
 
-                    //convert to dB
-                    MicMax = (float)rms;
+            var rms = VolumeConversionHelper.CalculateRMS(frame);
 
-                    var pcmBytes = new byte[pcmShort.Length * 2];
-                    Buffer.BlockCopy(pcmShort, 0, pcmBytes, 0, pcmBytes.Length);
+            //convert to dB
+            MicMax = (float)rms;
+            //                 _buffBufferedWaveProvider.AddSamples(pcmBytes, 0, pcmBytes.Length);
+            //encode as opus bytes
+            //need to get framing right for opus -
+            var encoded = new PooledArray<byte>(_encoder.MaxDataBytes);
+            var len = _encoder.Encode(frame, encoded.Span);
 
-                    //                 _buffBufferedWaveProvider.AddSamples(pcmBytes, 0, pcmBytes.Length);
-                    //encode as opus bytes
-                    int len;
-                    //need to get framing right for opus -
-                    var buff = _encoder.Encode(pcmBytes, pcmBytes.Length, out len);
+            if (len > 0)
+            {
+                //now decode. 120ms is absolute largest opus packet.
+                var decoded = new PooledArray<short>(_decoder.OutputSamplingRate * _decoder.OutputChannels * 120 / 1000);
+                var decodedLength = _decoder.Decode(encoded.Span.Slice(0, len), decoded.Span);
 
-                    if (buff != null && len > 0)
-                    {
-                        //create copy with small buffer
-                        var encoded = new byte[len];
+                var decodedBytes = MemoryMarshal.AsBytes(decoded.Span.Slice(0, decodedLength));
+                _buffBufferedWaveProvider.AddSamples(decodedBytes);
 
-                        Buffer.BlockCopy(buff, 0, encoded, 0, len);
-
-                        var decodedLength = 0;
-                        //now decode
-                        var decodedBytes = _decoder.Decode(encoded, len, out decodedLength);
-
-                        _buffBufferedWaveProvider.AddSamples(decodedBytes, 0, decodedLength);
-
-                        //            Logger.Info($"Time: {_stopwatch.ElapsedMilliseconds} - Added samples");
-                    }
-                    else
-                    {
-                        Logger.Error(
-                            $"Invalid Bytes for Encoding - {e.BytesRecorded} should be {Constants.MIC_SEGMENT_FRAMES} ");
-                    }
-                }
-                catch (Exception ex)
-                {
-                    Logger.Error(ex, "Error encoding Opus! " + ex.Message);
-                }
-
-                pcmShort = null;
+                //            Logger.Info($"Time: {_stopwatch.ElapsedMilliseconds} - Added samples");
+            }
+            else
+            {
+                Logger.Error(
+                    $"Invalid Bytes for Encoding - {frame.Length} should be {Constants.MIC_SEGMENT_FRAMES} ");
             }
         }
-
-        //   _stopwatch.Restart();
+        catch (Exception ex)
+        {
+            Logger.Error(ex, "Error encoding Opus! " + ex.Message);
+        }
     }
 
     public void StopEncoding()
     {
         lock (lockob)
         {
-            _wasapiCapture?.StopRecording();
-            _wasapiCapture?.Dispose();
-            _wasapiCapture = null;
-
-            _resampler = null;
+            _wasapiRecorder?.StopRecording();
+            _wasapiRecorder?.Dispose();
+            _wasapiRecorder = null;
 
             _waveOut?.Dispose();
             _waveOut = null;

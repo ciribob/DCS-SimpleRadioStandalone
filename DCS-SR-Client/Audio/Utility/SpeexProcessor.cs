@@ -40,7 +40,7 @@ namespace Ciribob.DCS.SimpleRadio.Standalone.Client.Audio.Utility
         }
 #endregion Disposable
 
-        public void Process(ArraySegment<short> frame)
+        public void Process(Span<short> frame)
         {
             RefreshSettings(false);
             speex.Process(frame);

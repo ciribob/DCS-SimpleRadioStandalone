@@ -18,7 +18,7 @@ internal static class DspNative
         public static extern int speex_preprocess_ctl(nint st, int id, ref float val);
 
         [DllImport("speexdsp", CallingConvention = CallingConvention.Cdecl)]
-        public static extern int speex_preprocess_run(nint st, nint ptr);
+        public static extern unsafe int speex_preprocess_run(nint st, short* ptr);
 
         [DllImport("speexdsp", CallingConvention = CallingConvention.Cdecl)]
         public static extern void speex_preprocess_state_destroy(nint st);

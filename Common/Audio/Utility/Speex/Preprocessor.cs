@@ -1,5 +1,6 @@
 ﻿using NAudio.Wave;
 using System;
+using System.Reflection.Metadata;
 
 namespace Ciribob.DCS.SimpleRadio.Standalone.Common.Audio.Utility.Speex
 {
@@ -22,15 +23,18 @@ namespace Ciribob.DCS.SimpleRadio.Standalone.Common.Audio.Utility.Speex
         /// </summary>
         /// <param name="frame"></param>
         /// <returns>Returns true iff VAD is enabled and speech is detected</returns>
-        public void Process(ArraySegment<short> frame)
+        public void Process(Span<short> frame)
         {
-            if (frame.Count != FrameSize)
+            if (frame.Length != FrameSize)
                 throw new ArgumentException(
-                    string.Format("Incorrect frame size, expected {0} but given {1}", FrameSize, frame.Count), "frame");
+                    $"Incorrect frame size, expected {FrameSize} but given {frame.Length}", "frame");
 
-            using (var handle = frame.Pin())
+            unsafe
             {
-                DspNative.Methods.speex_preprocess_run(_preprocessor, handle.Ptr);
+                fixed (short* framePointer = frame)
+                {
+                    DspNative.Methods.speex_preprocess_run(_preprocessor, framePointer);
+                }
             }
         }
 

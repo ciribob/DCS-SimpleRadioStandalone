@@ -80,7 +80,7 @@ public class SRSMixingSampleProvider : ISampleProvider
                 var source = sources[index];
                 Array.Clear(sourceBuffer, 0, buffer.Length);
                 var samplesRead = source.Read(sourceBuffer.AsSpan(0, buffer.Length));
-                var outIndex = buffer.Length;
+                var outIndex = 0;
                 for (var n = 0; n < samplesRead; n++)
                     if (n >= outputSamples)
                         buffer[outIndex++] = sourceBuffer[n];

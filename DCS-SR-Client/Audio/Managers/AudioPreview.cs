@@ -87,7 +87,7 @@ internal class AudioPreview
                 peak => { SpeakerMax = (float)VolumeConversionHelper.ConvertFloatToDB(peak); });
             _volumeSampleProvider.Volume = SpeakerBoost;
 
-            if (speakers.AudioClient.MixFormat.Channels == 1)
+            if (speakers.CreateAudioClient().MixFormat.Channels == 1)
             {
                 if (_volumeSampleProvider.WaveFormat.Channels == 2)
                     _waveOut.Init(_volumeSampleProvider.ToMono());
@@ -256,7 +256,7 @@ internal class AudioPreview
         if (e.BytesRecorded > 0)
         {
             //Logger.Info($"Time: {_stopwatch.ElapsedMilliseconds} - Bytes: {e.BytesRecorded}");
-            var resampledPCM16Bit = _resampler.Resample(e.Buffer, e.BytesRecorded);
+            var resampledPCM16Bit = _resampler.Resample(e.Buffer.AsSpan(0, e.BytesRecorded));
 
             // Logger.Info($"Time: {_stopwatch.ElapsedMilliseconds} - Bytes: {resampledPCM16Bit.Length}");
 
@@ -339,7 +339,6 @@ internal class AudioPreview
             _wasapiCapture?.Dispose();
             _wasapiCapture = null;
 
-            _resampler?.Dispose(true);
             _resampler = null;
 
             _waveOut?.Dispose();

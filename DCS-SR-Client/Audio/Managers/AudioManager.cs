@@ -310,7 +310,7 @@ public class AudioManager : IHandle<SRClientUpdateMessage>
         if (e.BytesRecorded > 0)
         {
             //Logger.Info($"Time: {_stopwatch.ElapsedMilliseconds} - Bytes: {e.BytesRecorded}");
-            var resampledPCM16Bit = _resampler.Resample(e.Buffer, e.BytesRecorded);
+            var resampledPCM16Bit = _resampler.Resample(e.Buffer.AsSpan(0, e.BytesRecorded));
 
             // Logger.Info($"Time: {_stopwatch.ElapsedMilliseconds} - Bytes: {resampledPCM16Bit.Length}");
             //fill sound buffer
@@ -542,7 +542,6 @@ public class AudioManager : IHandle<SRClientUpdateMessage>
             _voxDectection?.Dispose();
             _voxDectection = null;
 
-            _resampler?.Dispose(true);
             _resampler = null;
 
             //Debug Wav

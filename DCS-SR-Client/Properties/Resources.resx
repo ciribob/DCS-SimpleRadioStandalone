@@ -573,17 +573,11 @@ DCS In-game SRS Overlay</value>
   <data name="LotATCConnectionStatusLabel" xml:space="preserve">
     <value>LotATC</value>
   </data>
-  <data name="MicAGC" xml:space="preserve">
-    <value>Microphone Automatic Gain Control</value>
-  </data>
   <data name="IncomingAudioAGC" xml:space="preserve">
     <value>Incoming Audio Automatic Gain Control</value>
   </data>
   <data name="MicDenoise" xml:space="preserve">
     <value>Microphone Noise Suppression </value>
-  </data>
-  <data name="IncomingAudioDenoise" xml:space="preserve">
-    <value>Noise Suppression </value>
   </data>
   <data name="MicLabel" xml:space="preserve">
     <value>Microphone</value>
@@ -1261,33 +1255,19 @@ Requires Tx or Rx Effects On</value>
   <data name="OverlayHQ" xml:space="preserve">
     <value>HQ</value>
   </data>
-  <data name="MicAGCMaxDB" xml:space="preserve">
-    <value>Max Gain (dB)</value>
-    <comment>Automatic Control Maximum gain</comment>
-  </data>
   <data name="IncomingAudioAGCMaxDB" xml:space="preserve">
     <value>Max Gain (dB)</value>
     <comment>Automatic Control Maximum gain</comment>
   </data>
-  <data name="MicAGCTargetLevel" xml:space="preserve">
-    <value>Target Level ("loudness")</value>
-  </data>
   <data name="IncomingAudioAGCTargetLevel" xml:space="preserve">
-    <value>Target Level ("loudness")</value>
-  </data>
-  <data name="MicAGCMaxDBToolTip" xml:space="preserve">
-    <value>Amount of volume 'boost' your voice gets. Recommended: 40dB</value>
+    <value>Target Level ("loudness") (dBFS)</value>
   </data>
   <data name="IncomingAudioAGCMaxDBToolTip" xml:space="preserve">
     <value>Amount of volume 'boost' the incoming audio gets. Recommended: 40dB</value>
   </data>
-  <data name="MicAGCTargetLevelToolTip" xml:space="preserve">
-    <value>How much amplitude your voice will occupy.
-Recommended: 15000</value>
-  </data>
   <data name="IncomingAudioAGCTargetLevelToolTip" xml:space="preserve">
     <value>How much amplitude the incoming audio will occupy.
-Recommended: 20000</value>
+Recommended: -18 - -9</value>
   </data>
   <data name="InstructorTab" xml:space="preserve">
     <value>Instr.</value>

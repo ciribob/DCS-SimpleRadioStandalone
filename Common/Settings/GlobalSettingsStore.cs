@@ -59,9 +59,6 @@ public enum GlobalSettingsKeys
     IncomingAudioAGCTarget,
     IncomingAudioAGCDecrement,
     IncomingAudioAGCLevelMax,
-    
-    IncomingAudioDenoise,
-    IncomingAudioDenoiseAttenuation,
 
     LastSeenName,
 
@@ -309,9 +306,6 @@ public class GlobalSettingsStore
         { GlobalSettingsKeys.IncomingAudioAGCTarget.ToString(), "14000" },
         { GlobalSettingsKeys.IncomingAudioAGCDecrement.ToString(), "-60" },
         { GlobalSettingsKeys.IncomingAudioAGCLevelMax.ToString(), "40" },
-                             
-        { GlobalSettingsKeys.IncomingAudioDenoise.ToString(), "true" },
-        { GlobalSettingsKeys.IncomingAudioDenoiseAttenuation.ToString(), "-30" },
 
         { GlobalSettingsKeys.LastSeenName.ToString(), "" },
 
@@ -652,6 +646,7 @@ public class GlobalSettingsStore
     private void UpgradeSettings()
     {
         var loadedVersion = GetClientSettingInt(GlobalSettingsKeys.Version);
+
         if (loadedVersion == 0)
         {
             // Update to V1:
@@ -666,6 +661,18 @@ public class GlobalSettingsStore
 
             Save();
             loadedVersion = 1;
+        }
+
+        if (loadedVersion == 1)
+        {
+            // Change AGC system from Speex (and the weird 'target') to NAudio, which is expressed in dbFS.
+            // Speex's target _could_ be understood as simply a sample ratio between the desired target and max pcm16.
+            var agcTarget = GetClientSettingDouble(GlobalSettingsKeys.IncomingAudioAGCTarget);
+            var pcmRatio = agcTarget / short.MaxValue;
+            var targetDbFS = (int)Math.Floor(VolumeConversionHelper.LinearToDecibels(pcmRatio));
+            SetClientSetting(GlobalSettingsKeys.IncomingAudioAGCTarget, targetDbFS);
+            SetClientSetting(GlobalSettingsKeys.Version, 2);
+            loadedVersion = 2;
         }
     }
 }

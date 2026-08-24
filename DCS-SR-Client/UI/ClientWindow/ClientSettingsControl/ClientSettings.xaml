@@ -195,7 +195,6 @@
                                 <RowDefinition />
                                 <RowDefinition />
                                 <RowDefinition />
-
                             </Grid.RowDefinitions>
 
                             <Label Grid.Row="1"
@@ -242,20 +241,9 @@
                                     HorizontalContentAlignment="Center"
                                     VerticalContentAlignment="Center"
                                     ToolTip="{Binding IncomingAudioAGCTarget }"
-                                    Minimum="1000" Maximum="30000"
-                                    SmallChange="100" LargeChange="1000"
+                                    Minimum="-60" Maximum="0"
+                                    SmallChange="1" LargeChange="6"
                                     Value="{Binding IncomingAudioAGCTarget, Mode=TwoWay}" />
-
-                            <Label Grid.Row="4"
-                                    Grid.Column="0"
-                                    HorizontalContentAlignment="Center"
-                                    VerticalContentAlignment="Center"
-                                    Content="{x:Static p:Resources.IncomingAudioDenoise}" />
-
-                            <clientSettingsControl:SettingsToggleControl
-                                    Grid.Row="4"
-                                    Grid.Column="1"
-                                    ToggleValue="{Binding IncomingAudioDenoise, Mode=TwoWay}" />
                         </Grid>
                     </GroupBox>
                     <GroupBox Header="{x:Static p:Resources.VOXHeader}">

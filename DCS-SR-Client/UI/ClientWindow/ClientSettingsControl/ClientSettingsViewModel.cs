@@ -522,16 +522,6 @@ public class ClientSettingsViewModel : PropertyChangedBaseClass, IHandle<NewUnit
             NotifyPropertyChanged();
         }
     }
-
-    public bool IncomingAudioDenoise
-    {
-        get => _globalSettings.GetClientSettingBool(GlobalSettingsKeys.IncomingAudioDenoise);
-        set
-        {
-            _globalSettings.SetClientSetting(GlobalSettingsKeys.IncomingAudioDenoise, value);
-            NotifyPropertyChanged();
-        }
-    }
 #endregion Automatic Gain Control (Incoming Audio)
 
     public bool PlayConnectionSounds

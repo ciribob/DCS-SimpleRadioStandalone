@@ -1,5 +1,4 @@
 ﻿using Caliburn.Micro;
-using Ciribob.DCS.SimpleRadio.Standalone.Client.Audio.Utility;
 using Ciribob.DCS.SimpleRadio.Standalone.Client.Singletons;
 using Ciribob.DCS.SimpleRadio.Standalone.Common;
 using Ciribob.DCS.SimpleRadio.Standalone.Common.Audio.Models;
@@ -14,11 +13,11 @@ using Ciribob.DCS.SimpleRadio.Standalone.Common.Network.Client;
 using Ciribob.DCS.SimpleRadio.Standalone.Common.Network.Singletons;
 using Ciribob.DCS.SimpleRadio.Standalone.Common.Settings;
 using NAudio.CoreAudioApi;
-using NAudio.Utils;
+using NAudio.Dsp;
+using NAudio.Effects;
 using NAudio.Wave;
 using NLog;
 using System;
-using System.Buffers;
 using System.Collections.Concurrent;
 using System.Collections.Generic;
 using System.Diagnostics;
@@ -27,7 +26,6 @@ using System.Runtime.InteropServices;
 using System.Threading;
 using System.Threading.Tasks;
 using System.Windows.Forms;
-using WebRtcVadSharp;
 using Application = Ciribob.DCS.SimpleRadio.Standalone.Common.Audio.Opus.Application;
 using LogManager = NLog.LogManager;
 
@@ -49,19 +47,12 @@ public class AudioManager : IHandle<SRClientUpdateMessage>
 
     private readonly string _guid;
 
-    private readonly short[] _bufferedInput = new short[Constants.MIC_SEGMENT_FRAMES];
+    private readonly float[] _bufferedInput = new float[Constants.MIC_SEGMENT_FRAMES];
     private int _bufferedCount = 0;
 
     //Stopwatch _stopwatch = new Stopwatch();
 
     private readonly object lockObj = new();
-
-    //MIC SEGMENT FRAMES IS SHORTS not bytes - which is two bytes
-    //however we only want half of a frame IN BYTES not short - so its MIC_SEGMENT_FRAMES *2 (for bytes) then / 2 for bytes again
-    //declare here to save on garbage collection
-    private readonly byte[] tempBuffer20ms = new byte[Constants.MIC_SEGMENT_FRAMES * 2];
-
-    private readonly bool windowsN;
 
     private OpusEncoder _encoder;
 
@@ -77,7 +68,7 @@ public class AudioManager : IHandle<SRClientUpdateMessage>
     private List<RadioMixingProvider> _radioMixingProvider;
 
     private float _speakerBoost = 1.0f;
-    private SpeexProcessor _speex;
+    private NoiseSuppressionEffect _denoiser = new();
 
     //private Stopwatch _stopwatch = new();
 
@@ -85,15 +76,14 @@ public class AudioManager : IHandle<SRClientUpdateMessage>
     private UDPVoiceHandler _udpVoiceHandler;
     private VolumeSampleProviderWithPeak _volumeSampleProvider;
 
-    private WebRtcVad _voxDetection;
+    private VoiceActivityDetector _voxDetection = new(Constants.MIC_SAMPLE_RATE, Constants.MIC_INPUT_AUDIO_LENGTH_MS);
 
     private WasapiRecorder _wasapiRecorder;
 
     private WasapiPlayer _wasapiPlayer;
 
-    public AudioManager(bool windowsN)
+    public AudioManager()
     {
-        this.windowsN = windowsN;
         _guid = ClientStateSingleton.Instance.ShortGUID;
     }
 
@@ -171,14 +161,15 @@ public class AudioManager : IHandle<SRClientUpdateMessage>
         }
     }
 
-    public void InitEncodersSpeex()
+    private static readonly WaveFormat InpuWaveFormat = WaveFormat.CreateIeeeFloatWaveFormat(Constants.MIC_SAMPLE_RATE, 1);
+
+    public void InitEncoders()
     {
         //opus
         _encoder = OpusEncoder.Create(Constants.MIC_SAMPLE_RATE, 1, Application.Voip);
-        _encoder.ForwardErrorCorrection = false;
 
-        //speex
-        _speex = new SpeexProcessor(Constants.MIC_SEGMENT_FRAMES, Constants.MIC_SAMPLE_RATE);
+        _denoiser.Reset();
+        _denoiser.Configure(InpuWaveFormat);
     }
 
 
@@ -209,7 +200,7 @@ public class AudioManager : IHandle<SRClientUpdateMessage>
                 .WithCommunicationsMode()
                 .WithSharedMode()
                 .WithEventSync()
-                .WithFormat(new WaveFormat(Constants.MIC_SAMPLE_RATE, 16, 1))
+                .WithFormat(InpuWaveFormat)
                 .Build();
 
         _bufferedCount = 0;
@@ -224,11 +215,12 @@ public class AudioManager : IHandle<SRClientUpdateMessage>
     public void StartEncoding(string guid, InputDeviceManager inputManager,
         IPEndPoint endPoint)
     {
-        InitEncodersSpeex();
+        InitEncoders();
 
         try
         {
             _bufferedCount = 0;
+            _bufferedInput.AsSpan().Clear();
 
             InitMixers();
 
@@ -294,7 +286,7 @@ public class AudioManager : IHandle<SRClientUpdateMessage>
     // private WaveFileWriter _beforeWaveFile;
     // private WaveFileWriter _afterFileWriter;
 
-    private void ProcessFrame(Span<short> frame, bool recordAudio)
+    private void ProcessFrame(Span<float> frame, bool recordAudio)
     {
         try
         {
@@ -305,18 +297,18 @@ public class AudioManager : IHandle<SRClientUpdateMessage>
 
             if (_globalSettings.GetClientSettingBool(GlobalSettingsKeys.VOX))
             {
-                voice = DoesFrameContainSpeech(_bufferedInput);
+                voice = DoesFrameContainSpeech(frame);
             }
 
-            //process with Speex
-            _speex.Process(_bufferedInput);
+            _denoiser.Bypass = !_globalSettings.GetClientSettingBool(GlobalSettingsKeys.Denoise);
+            _denoiser.Process(frame);
 
             //convert to dB
-            MicMax = (float)VolumeConversionHelper.CalculateRMS(_bufferedInput);
+            MicMax = (float)VolumeConversionHelper.CalculateRMS(frame);
 
             //encode as opus bytes
             var encoded = new PooledArray<byte>(_encoder.MaxDataBytes);
-            var len = _encoder.Encode(_bufferedInput, encoded.Span);
+            var len = _encoder.Encode(frame, encoded.Span);
 
             if (_udpVoiceHandler != null && len > 0)
             {
@@ -364,7 +356,7 @@ public class AudioManager : IHandle<SRClientUpdateMessage>
             else
             {
                 Logger.Error(
-                    $"Invalid Bytes for Encoding - {_bufferedInput.Length} should be {Constants.MIC_SEGMENT_FRAMES} ");
+                    $"Invalid Bytes for Encoding - {frame.Length} should be {Constants.MIC_SEGMENT_FRAMES} ");
             }
 
             _errorCount = 0;
@@ -380,7 +372,7 @@ public class AudioManager : IHandle<SRClientUpdateMessage>
 
     private void WasapiCaptureOnDataAvailable(ReadOnlySpan<byte> buffer, AudioClientBufferFlags flags, long devicePosition, long qpcPosition)
     {
-        var asShort = MemoryMarshal.Cast<byte, short>(buffer);
+        var asSamples = MemoryMarshal.Cast<byte, float>(buffer);
 
         // https://learn.microsoft.com/en-us/windows/win32/api/audioclient/nf-audioclient-iaudiorenderclient-releasebuffer
         // Treat as pure silence, ignore the values in the packet.
@@ -388,13 +380,13 @@ public class AudioManager : IHandle<SRClientUpdateMessage>
 
         // We need to copy to an intermediate buffer, since the input one is RO.
         var recordAudio = GlobalSettingsStore.Instance.GetClientSettingBool(GlobalSettingsKeys.RecordAudio);
-        while (!asShort.IsEmpty)
+        while (!asSamples.IsEmpty)
         {
-            var samplesToCopy = Math.Min(_bufferedInput.Length - _bufferedCount, asShort.Length);
+            var samplesToCopy = Math.Min(_bufferedInput.Length - _bufferedCount, asSamples.Length);
             var destinationSpan = _bufferedInput.AsSpan(_bufferedCount, samplesToCopy);
             if (!forceSilence)
             {
-                asShort.Slice(0, samplesToCopy).CopyTo(destinationSpan);
+                asSamples.Slice(0, samplesToCopy).CopyTo(destinationSpan);
             }
             else
             {
@@ -409,7 +401,7 @@ public class AudioManager : IHandle<SRClientUpdateMessage>
             }
 
             // Advance to the next slice to process.
-            asShort = asShort.Slice(samplesToCopy);
+            asSamples = asSamples.Slice(samplesToCopy);
         }
     }
 
@@ -511,15 +503,7 @@ public class AudioManager : IHandle<SRClientUpdateMessage>
 
     private void InitVox()
     {
-        _voxDetection?.Dispose();
-        _voxDetection = null;
-
-        _voxDetection = new WebRtcVad
-        {
-            SampleRate = SampleRate.Is16kHz,
-            FrameLength = FrameLength.Is20ms,
-            OperatingMode = (OperatingMode)_globalSettings.GetClientSettingInt(GlobalSettingsKeys.VOXMode)
-        };
+        _voxDetection.Reset();
     }
 
     public void StopEncoding()
@@ -533,9 +517,6 @@ public class AudioManager : IHandle<SRClientUpdateMessage>
             _wasapiRecorder?.StopRecording();
             _wasapiRecorder?.Dispose();
             _wasapiRecorder = null;
-
-            _voxDetection?.Dispose();
-            _voxDetection = null;
 
             //Debug Wav
             // _afterFileWriter?.Close();
@@ -569,9 +550,6 @@ public class AudioManager : IHandle<SRClientUpdateMessage>
 
             _udpVoiceHandler?.RequestStop();
             _udpVoiceHandler = null;
-
-            _speex?.Dispose();
-            _speex = null;
 
             SpeakerMax = -100;
             MicMax = -100;
@@ -623,40 +601,18 @@ public class AudioManager : IHandle<SRClientUpdateMessage>
         }
     }
 
-    private bool DoesFrameContainSpeech(ReadOnlySpan<short> audioFrame)
+    private bool DoesFrameContainSpeech(ReadOnlySpan<float> audioFrame)
     {
-        var mode = (OperatingMode)_globalSettings.GetClientSettingInt(GlobalSettingsKeys.VOXMode);
+        // NAudio VAD works in dbFS - needs to translate relative to the floor.
+        var thresholdDb = (float)_globalSettings.GetClientSettingDouble(GlobalSettingsKeys.VOXMinimumDB);
+        _voxDetection.ThresholdDb = thresholdDb - _voxDetection.NoiseFloorDb;
 
-        if (_voxDetection.OperatingMode != mode)
+        foreach (var sample in audioFrame)
         {
-            InitVox();
+            _voxDetection.Process(sample);
         }
 
-        //frame size is 40 - this only supports 20
-        var asBytes = MemoryMarshal.Cast<short, byte>(audioFrame);
-        asBytes.Slice(0, tempBuffer20ms.Length).CopyTo(tempBuffer20ms);
-
-        var voice = _voxDetection.HasSpeech(tempBuffer20ms);
-
-        if (!voice)
-        {
-            // Move on to the second half is no speech was found in the first part.
-            asBytes.Slice(tempBuffer20ms.Length, tempBuffer20ms.Length).CopyTo(tempBuffer20ms);
-            voice = _voxDetection.HasSpeech(tempBuffer20ms);
-        }
-
-        if (voice)
-        {
-            //calculate the RMS and see if we're over it
-            //voice run first as it ignores background hums very well
-            var rms = VolumeConversionHelper.CalculateRMS(audioFrame);
-            var min = _globalSettings.GetClientSettingDouble(GlobalSettingsKeys.VOXMinimumDB);
-
-            return rms > min;
-        }
-
-        //no voice so dont bother with RMS
-        return false;
+        return _voxDetection.IsVoiceActive;
     }
 
     public void PlaySoundEffectStartTransmit(int sendingOn, bool enc, float volume, Modulation modulation)

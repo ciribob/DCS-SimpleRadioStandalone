@@ -13,6 +13,7 @@ using System.Windows.Forms;
 using System.Runtime.InteropServices;
 using Ciribob.DCS.SimpleRadio.Standalone.Common.Helpers;
 using NAudio.Effects;
+using Ciribob.DCS.SimpleRadio.Standalone.Common.Settings;
 
 namespace Ciribob.DCS.SimpleRadio.Standalone.Client.Audio.Managers;
 
@@ -63,7 +64,7 @@ internal class AudioPreview
     public float MicMax { get; set; } = -100;
     public float SpeakerMax { get; set; } = -100;
 
-    public void StartPreview(bool windowsN)
+    public void StartPreview()
     {
         try
         {
@@ -291,6 +292,7 @@ internal class AudioPreview
     {
         try
         {
+            denoiser.Bypass = !GlobalSettingsStore.Instance.GetClientSettingBool(GlobalSettingsKeys.Denoise);
             denoiser.Process(frame);
 
             var rms = VolumeConversionHelper.CalculateRMS(frame);

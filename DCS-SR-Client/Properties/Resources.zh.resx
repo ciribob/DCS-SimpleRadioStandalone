@@ -576,17 +576,11 @@ https://github.com/ciribob/DCS-SimpleRadioStandalone/releases/latest</value>
   <data name="LotATCConnectionStatusLabel" xml:space="preserve">
     <value>LotATC</value>
   </data>
-  <data name="MicAGC" xml:space="preserve">
-    <value>麦克风自动音量增益控制</value>
-  </data>
   <data name="IncomingAudioAGC" xml:space="preserve">
     <value>接收音频自动增益控制</value>
   </data>
   <data name="MicDenoise" xml:space="preserve">
     <value>麦克风噪音消除</value>
-  </data>
-  <data name="IncomingAudioDenoise" xml:space="preserve">
-    <value>噪声消除</value>
   </data>
   <data name="MicLabel" xml:space="preserve">
     <value>麦克风</value>
@@ -1268,26 +1262,14 @@ https://github.com/ciribob/DCS-SimpleRadioStandalone/releases/latest</value>
   <data name="OverlayHQ" xml:space="preserve">
     <value>HQ</value>
   </data>
-  <data name="MicAGCMaxDB" xml:space="preserve">
-    <value>最大增益（dB）</value>
-  </data>
   <data name="IncomingAudioAGCMaxDB" xml:space="preserve">
     <value>最大增益（dB）</value>
-  </data>
-  <data name="MicAGCTargetLevel" xml:space="preserve">
-    <value>目标音量（响度）</value>
   </data>
   <data name="IncomingAudioAGCTargetLevel" xml:space="preserve">
     <value>目标音量（响度）</value>
   </data>
-  <data name="MicAGCMaxDBToolTip" xml:space="preserve">
-    <value>对你的声音的音量放大，推荐40dB</value>
-  </data>
   <data name="IncomingAudioAGCMaxDBToolTip" xml:space="preserve">
     <value>对接收音频的音量放大，推荐40dB</value>
-  </data>
-  <data name="MicAGCTargetLevelToolTip" xml:space="preserve">
-    <value>你的声音可占据的振幅，推荐15000</value>
   </data>
   <data name="IncomingAudioAGCTargetLevelToolTip" xml:space="preserve">
     <value>接收音频可占据的振幅，推荐20000</value>

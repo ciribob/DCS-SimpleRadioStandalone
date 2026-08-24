@@ -83,14 +83,8 @@ public class AudioOutputSingleton
         }
     }
 
-
-    // Version of Windows without bundled multimedia stuff as part of European anti-trust settlement
-    // https://support.microsoft.com/en-us/help/11529/what-is-a-windows-7-n-edition
-    public bool WindowsN { get; set; }
-
     private AudioOutputSingleton()
     {
-        WindowsN = DetectWindowsN();
         OutputAudioDevices = BuildNormalAudioOutputs();
         MicOutputAudioDevices = BuildMicAudioOutputs();
     }
@@ -171,27 +165,5 @@ public class AudioOutputSingleton
 
         return outputs;
     }
-
-    private bool DetectWindowsN()
-    {
-        if (WineDetector.IsRunningUnderWine())
-        {
-            Logger.Warn("WINE / Linux Detected - using inbuilt resampler");
-            return true;
-        }
-
-        try
-        {
-            var dmoResampler = new DmoResampler();
-            dmoResampler.Dispose();
-            return false;
-        }
-        catch (Exception)
-        {
-            Logger.Warn("Windows N Detected - using inbuilt resampler");
-            return true;
-        }
-    }
-
     #endregion
 }

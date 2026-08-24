@@ -19,10 +19,13 @@ public class ClientAudioProvider : AudioProvider
     public static readonly int MaxSamples = Constants.OUTPUT_SAMPLE_RATE * 120 / 1000; // 120ms is the max opus frame size.
 
     //progress per radio
-    private readonly Dictionary<string, int>[] ambientEffectProgress;
+    private JitterBufferProviderInterface[] JitterBufferProviderInterface { get; } = new JitterBufferProviderInterface[Constants.MAX_RADIOS];
+    private Dictionary<string, int>[] AmbientEffectsProgress { get; } = new Dictionary<string, int>[Constants.MAX_RADIOS];
+    private AutomaticGainControlEffect[] AutomaticGainControls { get; } = new AutomaticGainControlEffect[Constants.MAX_RADIOS];
+    private ClientTransmissionPipelineProvider[] Pipelines { get; } = new ClientTransmissionPipelineProvider[Constants.MAX_RADIOS];
 
     private readonly CachedAudioEffectProvider audioEffectProvider = CachedAudioEffectProvider.Instance;
-    private readonly ClientTransmissionPipelineProvider pipeline = new ClientTransmissionPipelineProvider();
+    
 
     private readonly ProfileSettingsStore settingsStore = GlobalSettingsStore.Instance.ProfileSettingsStore;
     private bool ambientCockpitEffectEnabled = true;
@@ -30,32 +33,24 @@ public class ClientAudioProvider : AudioProvider
     private float ambientCockpitEffectVolume = 1.0f;
     private bool ambientCockpitIntercomEffectEnabled = true;
 
-    private readonly AutomaticGainControlEffect agcEffect = new();
-    private readonly NoiseSuppressionEffect denoiseEffect = new();
 
-    private readonly SpeexPreprocessorProvider preprocessProvider = new SpeexPreprocessorProvider();
+   
 
-    private double lastLoaded;
+    private long lastLoaded;
 
     //   private readonly WaveFileWriter waveWriter;
     public ClientAudioProvider()
     {
-        var radios = Constants.MAX_RADIOS;
-        JitterBufferProviderInterface =
-                new JitterBufferProviderInterface[radios];
-
-        for (var i = 0; i < radios; i++)
-            JitterBufferProviderInterface[i] =
-                new JitterBufferProviderInterface(new WaveFormat(Constants.OUTPUT_SAMPLE_RATE, 1));
-        //    waveWriter = new NAudio.Wave.WaveFileWriter($@"C:\\temp\\output{RandomFloat()}.wav", new WaveFormat(Constants.OUTPUT_SAMPLE_RATE, 1));
-
-
-        ambientEffectProgress = new Dictionary<string, int>[radios];
-
-        for (var i = 0; i < radios; i++) ambientEffectProgress[i] = new Dictionary<string, int>();
+        var waveFormat = WaveFormat.CreateIeeeFloatWaveFormat(Constants.OUTPUT_SAMPLE_RATE, 1);
+        for (var i = 0; i < JitterBufferProviderInterface.Length; ++i)
+        {
+            JitterBufferProviderInterface[i] = new(waveFormat);
+            AmbientEffectsProgress[i] = new();
+            AutomaticGainControls[i] = new();
+            AutomaticGainControls[i].Configure(waveFormat);
+            Pipelines[i] = new();
+        }
     }
-
-    private JitterBufferProviderInterface[] JitterBufferProviderInterface { get; }
 
     public override int AddClientAudioSamples(ClientAudio audio)
     {
@@ -127,7 +122,7 @@ public class ClientAudioProvider : AudioProvider
     private void ReLoadSettings()
     {
         var now = DateTime.Now.Ticks;
-        if (now - lastLoaded > 30000000)
+        if (TimeSpan.FromTicks(now - lastLoaded).TotalSeconds > 3)
         {
             lastLoaded = now;
             ambientCockpitEffectEnabled =
@@ -145,43 +140,16 @@ public class ClientAudioProvider : AudioProvider
             var agcDecrement = globalStore.GetClientSetting(GlobalSettingsKeys.IncomingAudioAGCDecrement).IntValue;
             var agcMaxGain = globalStore.GetClientSetting(GlobalSettingsKeys.IncomingAudioAGCLevelMax).IntValue;
 
-            var denoise = globalStore.GetClientSettingBool(GlobalSettingsKeys.IncomingAudioDenoise);
-            var denoiseAttenuation = globalStore.GetClientSetting(GlobalSettingsKeys.IncomingAudioDenoiseAttenuation).IntValue;
 
             //From https://github.com/mumble-voip/mumble/blob/a189969521081565b8bda93d253670370778d471/src/mumble/Settings.cpp
             //and  https://github.com/mumble-voip/mumble/blob/3ffd9ad3ed18176774d8e1c64a96dffe0de69655/src/mumble/AudioInput.cpp#L605
 
-            if (agc != preprocessProvider.Preprocessor.AutomaticGainControl)
+
+            foreach (var agcEffect in AutomaticGainControls)
             {
-                preprocessProvider.Preprocessor.AutomaticGainControl = agc;
                 agcEffect.Bypass = !agc;
-            }
-
-            if (agcTarget != preprocessProvider.Preprocessor.AutomaticGainControlTarget)
-            {
-                preprocessProvider.Preprocessor.AutomaticGainControlTarget = agcTarget;
-                agcEffect.TargetDb = 30;// agcTarget; // ??
-            }
-            if (agcDecrement != preprocessProvider.Preprocessor.AutomaticGainControlDecrement)
-            {
-                preprocessProvider.Preprocessor.AutomaticGainControlDecrement = agcDecrement;
-            }
-            if (agcMaxGain != preprocessProvider.Preprocessor.AutomaticGainControlMaxGain)
-            {
-                preprocessProvider.Preprocessor.AutomaticGainControlMaxGain = agcMaxGain;
                 agcEffect.MaxGainDb = agcMaxGain;
-            }
-
-            if (denoise != preprocessProvider.Preprocessor.Denoise)
-            {
-                preprocessProvider.Preprocessor.Denoise = denoise;
-                denoiseEffect.Bypass = !denoise;
-            }
-
-            if (denoiseAttenuation != preprocessProvider.Preprocessor.DenoiseAttenuation)
-            {
-                preprocessProvider.Preprocessor.DenoiseAttenuation = denoiseAttenuation;
-                // denoiseEffect.Aggressiveness = denoiseAttenuation; // ??
+                agcEffect.TargetDb = agcTarget;
             }
         }
     }
@@ -209,7 +177,7 @@ public class ClientAudioProvider : AudioProvider
         
         var vol = (float) VolumeConversionHelper.DecibelsToLinear(VolumeConversionHelper.GetTargetdB( effect.RMS,ambient.vol));
         
-        var ambientEffectProg = ambientEffectProgress[receiveRadio];
+        var ambientEffectProg = AmbientEffectsProgress[receiveRadio];
 
         if (effect.Loaded)
         {
@@ -354,17 +322,11 @@ public class ClientAudioProvider : AudioProvider
         if (transmission.PCMAudioLength == 0)
             return null;
 
-        var preprocess = new EffectChain(new TransmissionProvider(transmission.PCMMonoAudio, 0, transmission.PCMAudioLength));
-        preprocess.Add(denoiseEffect);
-        preprocess.Add(agcEffect);
+        var pcmSpan = transmission.PCMMonoAudio.AsSpan(0, transmission.PCMAudioLength);
+        AutomaticGainControls[radioId].Process(pcmSpan);
         
 
         var segment = new TransmissionSegment(transmission);
-        preprocess.Read(segment.Audio);
-
-        //preprocessProvider.Read(transmission.PCMMonoAudio.AsSpan(0, transmission.PCMAudioLength));
-        
-
         var segmentAudio = segment.Audio.AsSpan();
         if (transmission.Decryptable)
         {
@@ -378,7 +340,7 @@ public class ClientAudioProvider : AudioProvider
             AddEncryptionFailureEffect(segmentAudio);
         }
 
-        pipeline.Process(transmission, segmentAudio);
+        Pipelines[radioId].Process(transmission, segmentAudio);
 
         JitterBufferProviderInterface[radioId].Dispose(ref transmission);
         return segment;

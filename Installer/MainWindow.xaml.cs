@@ -207,7 +207,6 @@ namespace Installer
         private bool CheckExtracted()
         {
             return File.Exists(_currentDirectory + "\\Client\\opus.dll")
-                   && File.Exists(_currentDirectory + "\\Client\\speexdsp.dll")
                    && File.Exists(_currentDirectory + "\\Client\\awacs-radios.json")
                    && File.Exists(_currentDirectory + "\\Client\\SR-ClientRadio.exe")
                    && File.Exists(_currentDirectory + "\\Scripts\\DCS-SRS\\Scripts\\DCS-SimpleRadioStandalone.lua")

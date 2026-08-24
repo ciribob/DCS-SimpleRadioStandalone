@@ -66,7 +66,7 @@ public class MainWindowViewModel : PropertyChangedBaseClass, IHandle<TCPClientSt
 
     public MainWindowViewModel()
     {
-        _audioManager = new AudioManager(AudioOutput.WindowsN);
+        _audioManager = new AudioManager();
 
         PositionClickCommand = new DelegateCommand(() =>
         {
@@ -674,9 +674,11 @@ public class MainWindowViewModel : PropertyChangedBaseClass, IHandle<TCPClientSt
             {
                 Task.Run(async () => await ShowMicPassthroughWarningAsync()).Wait();
 
-                _audioPreview = new AudioPreview();
-                _audioPreview.SpeakerBoost = VolumeConversionHelper.ConvertVolumeSliderToScale((float)SpeakerBoost);
-                _audioPreview.StartPreview(AudioOutput.WindowsN);
+                _audioPreview = new AudioPreview()
+                {
+                    SpeakerBoost = VolumeConversionHelper.ConvertVolumeSliderToScale((float)SpeakerBoost)
+                };
+                _audioPreview.StartPreview();
             }
             catch (Exception ex)
             {

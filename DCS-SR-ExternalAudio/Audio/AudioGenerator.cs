@@ -16,6 +16,7 @@ using Ciribob.DCS.SimpleRadio.Standalone.Common;
 using System.Runtime.InteropServices;
 using NAudio.SoundFile;
 using System.Threading.Channels;
+using NAudio.Wave.SampleProviders;
 
 
 namespace Ciribob.DCS.SimpleRadio.Standalone.ExternalAudioClient.Audio
@@ -132,10 +133,10 @@ namespace Ciribob.DCS.SimpleRadio.Standalone.ExternalAudioClient.Audio
 
                 Logger.Info($"Success with Google TTS - read {response.AudioContent.Length} bytes");
 
-                var stream = new MemoryStream();
-                response.AudioContent.WriteTo(stream);
+                var content = new byte[response.AudioContent.Length];
+                response.AudioContent.CopyTo(content, 0);
 
-                var provider = new RawSourceWaveStream(stream, new WaveFormat(INPUT_SAMPLE_RATE, 1));
+                var provider = new RawSourceWaveStream(content, 0, content.Length, new WaveFormat(INPUT_SAMPLE_RATE, 1));
                 return provider;
             }
             catch (Exception ex)
@@ -206,7 +207,6 @@ namespace Ciribob.DCS.SimpleRadio.Standalone.ExternalAudioClient.Audio
                 {
                     speechSynthesizer.SelectVoice(opts.Voice);
                 }
-                
                     
                 speechSynthesizer.SetOutputToAudioStream(stream,
                     new SpeechAudioFormatInfo(INPUT_SAMPLE_RATE, AudioBitsPerSample.Sixteen, AudioChannel.Mono));
@@ -222,7 +222,8 @@ namespace Ciribob.DCS.SimpleRadio.Standalone.ExternalAudioClient.Audio
                     return null;
                 }
 
-                var waveSource = new RawSourceWaveStream(stream, new WaveFormat(INPUT_SAMPLE_RATE, 1));
+                var audioSamples = stream.ToArray();
+                var waveSource = new RawSourceWaveStream(audioSamples, 0, audioSamples.Length, new WaveFormat(INPUT_SAMPLE_RATE, 1));
 
                 return waveSource;
             }
@@ -237,10 +238,12 @@ namespace Ciribob.DCS.SimpleRadio.Standalone.ExternalAudioClient.Audio
         public async Task<ChannelReader<byte[]>> StartEncodingAsync()
         {
             IWaveProvider provider = null;
+            var wantsVolume = false;
             if (opts.File != null)
             {
                 Logger.Info($"Trying to read {opts.File}");
                 provider = GetFileProvider();
+                wantsVolume = true;
             }
             else
             {
@@ -290,6 +293,14 @@ namespace Ciribob.DCS.SimpleRadio.Standalone.ExternalAudioClient.Audio
                 {
                     sampleProvider = new Common.Audio.Shims.Wave.SampleProviders.WdlResamplingSampleProvider(sampleProvider, INPUT_SAMPLE_RATE);
                 }
+            }
+
+            if (wantsVolume)
+            {
+                sampleProvider = new VolumeSampleProvider(sampleProvider)
+                {
+                    Volume = opts.Volume
+                };
             }
 
             Logger.Info($"Encode as Opus");

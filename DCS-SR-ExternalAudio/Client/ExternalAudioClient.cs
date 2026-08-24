@@ -13,7 +13,6 @@ using Ciribob.DCS.SimpleRadio.Standalone.Common.Network.Singletons;
 using Ciribob.DCS.SimpleRadio.Standalone.ExternalAudioClient.Audio;
 using NLog;
 using LogManager = NLog.LogManager;
-using Timer = Cabhishek.Timers.Timer;
 
 namespace Ciribob.DCS.SimpleRadio.Standalone.ExternalAudioClient.Client;
 
@@ -132,24 +131,31 @@ public class ExternalAudioClient : IHandle<TCPClientStatusMessage>
         Logger.Info("Sending Audio... Please Wait");
         var audioGenerator = new AudioGenerator(opts);
         var count = 0;
+        var finishedToken = finished.Token;
        
         //Wait until voip is ready and we're not cancelled
-        while(!udpVoiceHandler.Ready && !finished.IsCancellationRequested)
+        while(!udpVoiceHandler.Ready && !finishedToken.IsCancellationRequested)
         {
-            finished.Token.ThrowIfCancellationRequested();
-            await Task.Delay(TimeSpan.FromMilliseconds(100), finished.Token);
+            finishedToken.ThrowIfCancellationRequested();
+            await Task.Delay(TimeSpan.FromMilliseconds(100), finishedToken);
         }
 
         var incomingPackets = await audioGenerator.StartEncodingAsync().ConfigureAwait(false);
 
         uint packetNumber = 1;
+        var requiredInterval = TimeSpan.FromMilliseconds(AudioGenerator.INPUT_AUDIO_LENGTH_MS);
 
         // Task.Delay() would be oh so very nice, but it doesn't have anywhere near the accuracy required.
         // See https://learn.microsoft.com/en-us/dotnet/api/system.threading.tasks.task.delay?view=net-10.0#remarks
         // Resolution is 15ms(!).
-        var requiredInterval = TimeSpan.FromMilliseconds(AudioGenerator.INPUT_AUDIO_LENGTH_MS);
-        var timer = new Timer(() =>
+        using var timer = new PeriodicTimer(requiredInterval);
+
+        var disposeTimer = Task.WhenAny([incomingPackets.Completion, completedTCS.Task]).ContinueWith((_) => timer.Dispose());
+        while (await timer.WaitForNextTickAsync(finishedToken).ConfigureAwait(false))
         {
+            finishedToken.ThrowIfCancellationRequested();
+            // We need to poll because our main driver is the timer, not the list.
+
             if (incomingPackets.TryRead(out var opusPacket))
             {
                 var udpVoicePacket = new UDPVoicePacket
@@ -170,12 +176,10 @@ public class ExternalAudioClient : IHandle<TCPClientStatusMessage>
                 {
                     Logger.Info($"Playing audio - sent {count * 40}ms");
                 }
-            }    
-        }, requiredInterval);
+            }
+        }
 
-        timer.Start();
-        await Task.WhenAny([incomingPackets.Completion, completedTCS.Task]).ConfigureAwait(false);
-        timer.Stop();
+        await disposeTimer.ConfigureAwait(false);
 
         Logger.Info("Finished Sending Audio");
         Disconnected();

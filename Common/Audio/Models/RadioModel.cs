@@ -227,8 +227,6 @@ namespace Ciribob.DCS.SimpleRadio.Standalone.Common.Audio.Models
 
     internal class TxRadioModel
     {
-        public DeferredSourceProvider TxSource { get; } = new DeferredSourceProvider();
-
         public NAudio.Effects.IAudioEffect TxEffectProvider { get; init; }
 
         public NAudio.Effects.IAudioEffect EncryptionProvider { get; init; }
@@ -250,8 +248,6 @@ namespace Ciribob.DCS.SimpleRadio.Standalone.Common.Audio.Models
 
     internal class RxRadioModel
     {
-        public DeferredSourceProvider RxSource { get; } = new DeferredSourceProvider();
-
         public NAudio.Effects.IAudioEffect RxEffectProvider { get; init; }
 
         public RxRadioModel(Models.Dto.RadioModel dtoPreset)

@@ -73,7 +73,7 @@ namespace Ciribob.DCS.SimpleRadio.Standalone.Common.Audio.Providers
             }
         }
 
-        private ISampleProvider BuildRXPipeline(ISampleProvider voiceProvider, RxRadioModel radioModel)
+        private EffectSampleProvider BuildRXPipeline(ISampleProvider voiceProvider, RxRadioModel radioModel)
         {
             return new EffectSampleProvider(voiceProvider, radioModel.RxEffectProvider);
         }
@@ -124,18 +124,23 @@ namespace Ciribob.DCS.SimpleRadio.Standalone.Common.Audio.Providers
             // Wet/effected provider: must use a separate buffer to avoid double-reading
            
             var dryProvider = new TransmissionProvider(drySourceBuffer.Array, 0, drySourceBuffer.Length);
+            var wetProvider = BuildRXPipeline(dryProvider, radioModel);
 
-            using var wetSourceBuffer = new PooledArray<float>(audioOut.Length);
-            var wetSpan = wetSourceBuffer.Array.AsSpan(0, wetSourceBuffer.Length);
-            drySpan.CopyTo(wetSpan);
-            var wetProvider = BuildRXPipeline(new TransmissionProvider(wetSourceBuffer.Array, 0, wetSourceBuffer.Length), radioModel);
-
-            // Set up volume providers for wet/dry mix
-            var dryVolume = new VolumeSampleProvider(dryProvider) { Volume = 1.0f - radioEffectRatio };
-            var wetVolume = new VolumeSampleProvider(wetProvider) { Volume = radioEffectRatio };
+            if (wetProvider.Effect is AudioEffect)
+            {
+                var audioEffect = wetProvider.Effect as AudioEffect;
+                if (radioEffectRatio != 0)
+                {
+                    audioEffect.Mix = radioEffectRatio;
+                }
+                else
+                {
+                    audioEffect.Bypass = true;
+                }
+            }
 
             // Mix dry and wet
-            var mixer = new MixingSampleProvider(new[] { dryVolume, wetVolume });
+            var mixer = wetProvider;
 
             // Wrap with ClippingProvider if needed
             ISampleProvider finalProvider = mixer;

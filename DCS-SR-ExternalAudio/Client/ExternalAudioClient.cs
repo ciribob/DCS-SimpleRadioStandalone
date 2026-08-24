@@ -1,6 +1,7 @@
 ﻿
 
 using System;
+using System.Diagnostics;
 using System.Net;
 using System.Threading;
 using System.Threading.Tasks;
@@ -141,32 +142,42 @@ public class ExternalAudioClient : IHandle<TCPClientStatusMessage>
             await Task.Delay(TimeSpan.FromMilliseconds(100), finished.Token);
         }
 
-        uint packetNumber = 1;
-        await foreach (var opusPacket in audioGenerator.GetOpusPacketsAsync().WithCancellation(finished.Token).ConfigureAwait(false))
-        {
-            finished.Token.ThrowIfCancellationRequested();
-            var delay = Task.Delay(TimeSpan.FromMilliseconds(AudioGenerator.INPUT_AUDIO_LENGTH_MS), finished.Token);
-            var udpVoicePacket = new UDPVoicePacket
-            {
-                AudioPart1Bytes = opusPacket,
-                AudioPart1Length = (ushort)opusPacket.Length,
-                Frequencies = freq,
-                UnitId = unitId,
-                Encryptions = encryptionBytes,
-                Modulations = modulationBytes,
-                RetransmissionCount = 0,
-                PacketNumber = packetNumber++
-            };
+        var incomingPackets = await audioGenerator.StartEncodingAsync().ConfigureAwait(false);
 
-            udpVoiceHandler.Send(udpVoicePacket);
-            count++;
-            if (count % 50 == 0)
+        uint packetNumber = 1;
+
+        // Task.Delay() would be oh so very nice, but it doesn't have anywhere near the accuracy required.
+        // See https://learn.microsoft.com/en-us/dotnet/api/system.threading.tasks.task.delay?view=net-10.0#remarks
+        // Resolution is 15ms(!).
+        var requiredInterval = TimeSpan.FromMilliseconds(AudioGenerator.INPUT_AUDIO_LENGTH_MS);
+        var timer = new Timer(() =>
+        {
+            if (incomingPackets.TryRead(out var opusPacket))
             {
-                Logger.Info($"Playing audio - sent {count * 40}ms");
-            }
-                
-            await delay.ConfigureAwait(false);
-        }
+                var udpVoicePacket = new UDPVoicePacket
+                {
+                    AudioPart1Bytes = opusPacket,
+                    AudioPart1Length = (ushort)opusPacket.Length,
+                    Frequencies = freq,
+                    UnitId = unitId,
+                    Encryptions = encryptionBytes,
+                    Modulations = modulationBytes,
+                    RetransmissionCount = 0,
+                    PacketNumber = packetNumber++
+                };
+
+                udpVoiceHandler.Send(udpVoicePacket);
+                count++;
+                if (count % 50 == 0)
+                {
+                    Logger.Info($"Playing audio - sent {count * 40}ms");
+                }
+            }    
+        }, requiredInterval);
+
+        timer.Start();
+        await Task.WhenAny([incomingPackets.Completion, completedTCS.Task]).ConfigureAwait(false);
+        timer.Stop();
 
         Logger.Info("Finished Sending Audio");
         Disconnected();

@@ -25,6 +25,8 @@ using Ciribob.DCS.SimpleRadio.Standalone.Common.Helpers;
 using Ciribob.DCS.SimpleRadio.Standalone.Common;
 using System.Runtime.InteropServices;
 using Ciribob.DCS.SimpleRadio.Standalone.Common.Audio.Utility;
+using NAudio.SoundFile;
+using System.Threading.Channels;
 
 
 namespace Ciribob.DCS.SimpleRadio.Standalone.ExternalAudioClient.Audio
@@ -268,7 +270,9 @@ namespace Ciribob.DCS.SimpleRadio.Standalone.ExternalAudioClient.Audio
             return fileSource;
         }
 
-        public async IAsyncEnumerable<byte[]> GetOpusPacketsAsync()
+        
+
+        public async Task<ChannelReader<byte[]>> StartEncodingAsync()
         {
             IWaveProvider provider = null;
 
@@ -333,27 +337,44 @@ namespace Ciribob.DCS.SimpleRadio.Standalone.ExternalAudioClient.Audio
             }
 
             Logger.Info($"Encode as Opus");
-            using var encoder = OpusEncoder.Create(INPUT_SAMPLE_RATE, 1, Common.Audio.Opus.Application.Voip);
-            var opusFrame = new byte[encoder.MaxDataBytes];
-            var samples = new float[SEGMENT_FRAMES];
 
-            for (var read = sampleProvider.Read(samples); read > 0; read = sampleProvider.Read(samples))
+            // Ensure continuous read.
+            var channel = System.Threading.Channels.Channel.CreateUnbounded<byte[]>(new UnboundedChannelOptions()
             {
-                var encodedLength = encoder.Encode(samples.AsSpan(0, read), opusFrame);
-                if (encodedLength > 0)
-                {
-                    yield return opusFrame.AsSpan(0, encodedLength).ToArray();
-                }
-            }
+                SingleReader = true,
+                SingleWriter = true,
+            });
 
-            Logger.Info($"Finished encoding as Opus");
+            // Encoding task.
+            _ = Task.Run(async () =>
+            {
+                using var encoder = OpusEncoder.Create(INPUT_SAMPLE_RATE, 1, Common.Audio.Opus.Application.Voip);
+                var opusFrame = new byte[encoder.MaxDataBytes];
+                var samples = new float[SEGMENT_FRAMES];
+                var writer = channel.Writer;
+                for (var read = sampleProvider.Read(samples); read > 0; read = sampleProvider.Read(samples))
+                {
+                    // We always want to have one full segment frame.
+                    // The last run may under read - make sure we zero out any samples in there.
+                    samples.AsSpan(read).Clear();
+                    var encodedLength = encoder.Encode(samples, opusFrame);
+                    if (encodedLength > 0)
+                    {
+                        await writer.WriteAsync(opusFrame.AsSpan(0, encodedLength).ToArray());
+                    }
+                }
+                Logger.Info($"Finished encoding as Opus");
+                writer.Complete();
+            });
+
+            return channel.Reader;
         }
 
         private IWaveProvider GetOggProvider()
         {
             Logger.Info($"Reading Ogg @ {opts.File}");
 
-            var oggReader = new VorbisWaveReader(opts.File);
+            var oggReader = new SoundFileReader(opts.File);
             Logger.Info($"Read Ogg - Sample Rate {oggReader.WaveFormat.SampleRate}");
 
             if (oggReader.WaveFormat.SampleRate < INPUT_SAMPLE_RATE)

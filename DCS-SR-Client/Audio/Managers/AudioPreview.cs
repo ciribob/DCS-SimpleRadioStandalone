@@ -1,5 +1,4 @@
 ﻿using System;
-using System.Collections.Generic;
 using System.Diagnostics;
 using Ciribob.DCS.SimpleRadio.Standalone.Common.Audio.Utility;
 using Ciribob.DCS.SimpleRadio.Standalone.Client.Singletons;
@@ -10,10 +9,10 @@ using NAudio.CoreAudioApi;
 using NAudio.Wave;
 using NLog;
 using Application = Ciribob.DCS.SimpleRadio.Standalone.Common.Audio.Opus.Application;
-using Ciribob.DCS.SimpleRadio.Standalone.Client.Audio.Utility;
 using System.Windows.Forms;
 using System.Runtime.InteropServices;
 using Ciribob.DCS.SimpleRadio.Standalone.Common.Helpers;
+using NAudio.Effects;
 
 namespace Ciribob.DCS.SimpleRadio.Standalone.Client.Audio.Managers;
 
@@ -24,16 +23,19 @@ internal class AudioPreview
     private readonly AudioInputSingleton _audioInputSingleton = AudioInputSingleton.Instance;
     private readonly AudioOutputSingleton _audioOutputSingleton = AudioOutputSingleton.Instance;
 
-    private short[] _bufferedInput = new short[Constants.MIC_SEGMENT_FRAMES];
+    private readonly WaveFormat TargetWaveFormat = WaveFormat.CreateIeeeFloatWaveFormat(Constants.MIC_SAMPLE_RATE, 1);
+
+    private readonly float[] _bufferedInput = new float[Constants.MIC_SEGMENT_FRAMES];
     private int _bufferedCount = 0;
     private readonly object lockob = new();
+
     private BufferedWaveProvider _buffBufferedWaveProvider;
     private OpusDecoder _decoder;
     private OpusEncoder _encoder;
 
     private float _speakerBoost = 1.0f;
 
-    private SpeexProcessor _speex;
+    private NoiseSuppressionEffect denoiser = new();
     //private readonly CircularBuffer _circularBuffer = new CircularBuffer();
 
     private VolumeSampleProviderWithPeak _volumeSampleProvider;
@@ -77,7 +79,7 @@ internal class AudioPreview
                 .Build();
 
             _buffBufferedWaveProvider =
-                new BufferedWaveProvider(new WaveFormat(Constants.OUTPUT_SAMPLE_RATE, 16, 1))
+                new BufferedWaveProvider(WaveFormat.CreateIeeeFloatWaveFormat(Constants.OUTPUT_SAMPLE_RATE, 1))
                 {
                     ReadFully = true,
                     DiscardOnBufferOverflow = true
@@ -107,12 +109,9 @@ internal class AudioPreview
 
         try
         {
-            _speex = new SpeexProcessor(Constants.MIC_SEGMENT_FRAMES, Constants.MIC_SAMPLE_RATE);
             //opus
             _encoder = OpusEncoder.Create(Constants.MIC_SAMPLE_RATE, 1, Application.Voip);
-            _encoder.ForwardErrorCorrection = false;
             _decoder = OpusDecoder.Create(Constants.OUTPUT_SAMPLE_RATE, 1);
-            _decoder.ForwardErrorCorrection = false;
             _decoder.MaxDataBytes = Constants.OUTPUT_SAMPLE_RATE * 4;
 
             var device = (MMDevice)_audioInputSingleton.SelectedAudioInput.Value;
@@ -139,8 +138,13 @@ internal class AudioPreview
                 .WithCommunicationsMode()
                 .WithSharedMode()
                 .WithEventSync()
-                .WithFormat(new WaveFormat(Constants.MIC_SAMPLE_RATE, 16, 1))
+                .WithFormat(TargetWaveFormat)
                 .Build();
+
+            Logger.Info($"Recorder format: {_wasapiRecorder.WaveFormat}");
+
+            denoiser.Configure(TargetWaveFormat);
+            denoiser.Reset();
 
             _bufferedCount = 0;
             _bufferedInput.AsSpan().Clear();
@@ -250,21 +254,21 @@ internal class AudioPreview
 
     private void WasapiCaptureOnDataAvailable(ReadOnlySpan<byte> buffer, AudioClientBufferFlags flags, long devicePosition, long qpcPosition)
     {
-
-        var asShort = MemoryMarshal.Cast<byte, short>(buffer);
+        var asSamples = MemoryMarshal.Cast<byte, float>(buffer);
 
         // https://learn.microsoft.com/en-us/windows/win32/api/audioclient/nf-audioclient-iaudiorenderclient-releasebuffer
         // Treat as pure silence, ignore the values in the packet.
         var forceSilence = (flags & AudioClientBufferFlags.Silent) != 0;
 
         // We need to copy to an intermediate buffer, since the input one is RO.
-        while (!asShort.IsEmpty)
+        
+        while (!asSamples.IsEmpty)
         {
-            var samplesToCopy = Math.Min(_bufferedInput.Length - _bufferedCount, asShort.Length);
+            var samplesToCopy = Math.Min(_bufferedInput.Length - _bufferedCount, asSamples.Length);
             var destinationSpan = _bufferedInput.AsSpan(_bufferedCount, samplesToCopy);
             if (!forceSilence)
             {
-                asShort.Slice(0, samplesToCopy).CopyTo(destinationSpan);
+                asSamples.Slice(0, samplesToCopy).CopyTo(destinationSpan);
             }
             else
             {
@@ -279,16 +283,15 @@ internal class AudioPreview
             }
 
             // Advance to the next slice to process.
-            asShort = asShort.Slice(samplesToCopy);
+            asSamples = asSamples.Slice(samplesToCopy);
         }
     }
 
-    private void ProcessFrame(Span<short> frame)
+    private void ProcessFrame(Span<float> frame)
     {
         try
         {
-            //process with Speex
-            _speex.Process(frame);
+            denoiser.Process(frame);
 
             var rms = VolumeConversionHelper.CalculateRMS(frame);
 
@@ -303,8 +306,8 @@ internal class AudioPreview
             if (len > 0)
             {
                 //now decode. 120ms is absolute largest opus packet.
-                var decoded = new PooledArray<short>(_decoder.OutputSamplingRate * _decoder.OutputChannels * 120 / 1000);
-                var decodedLength = _decoder.Decode(encoded.Span.Slice(0, len), decoded.Span);
+                var decoded = new PooledArray<float>(_decoder.OutputSamplingRate * _decoder.OutputChannels * 120 / 1000);
+                var decodedLength = _decoder.DecodeFloat(encoded.Span.Slice(0, len), decoded.Span);
 
                 var decodedBytes = MemoryMarshal.AsBytes(decoded.Span.Slice(0, decodedLength));
                 _buffBufferedWaveProvider.AddSamples(decodedBytes);
@@ -340,9 +343,6 @@ internal class AudioPreview
 
             _decoder?.Dispose();
             _decoder = null;
-
-            _speex?.Dispose();
-            _speex = null;
 
             _waveFile?.Flush();
             _waveFile?.Dispose();

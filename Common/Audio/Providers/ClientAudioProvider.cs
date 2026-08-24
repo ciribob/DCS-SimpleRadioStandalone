@@ -9,6 +9,7 @@ using System.Numerics;
 using System.Runtime.InteropServices;
 using Ciribob.DCS.SimpleRadio.Standalone.Common.Audio.Utility;
 using Ciribob.DCS.SimpleRadio.Standalone.Common.Helpers;
+using NAudio.Effects;
 
 namespace Ciribob.DCS.SimpleRadio.Standalone.Common.Audio.Providers;
 
@@ -28,6 +29,9 @@ public class ClientAudioProvider : AudioProvider
 
     private float ambientCockpitEffectVolume = 1.0f;
     private bool ambientCockpitIntercomEffectEnabled = true;
+
+    private readonly AutomaticGainControlEffect agcEffect = new();
+    private readonly NoiseSuppressionEffect denoiseEffect = new();
 
     private readonly SpeexPreprocessorProvider preprocessProvider = new SpeexPreprocessorProvider();
 
@@ -67,7 +71,7 @@ public class ClientAudioProvider : AudioProvider
         // Target buffer contains at least one frame.
         try
         {
-            decodedLength = _decoder.DecodeFloat(audio.EncodedAudio, new Memory<float>(pcmFloats.Array, 0, pcmFloats.Length), newTransmission);
+            decodedLength = _decoder.DecodeFloat(audio.EncodedAudio, pcmFloats.Span, newTransmission);
             if (decodedLength <= 0)
             {
                 Logger.Info("Failed to decode audio from Packet for client");
@@ -147,13 +151,38 @@ public class ClientAudioProvider : AudioProvider
             //From https://github.com/mumble-voip/mumble/blob/a189969521081565b8bda93d253670370778d471/src/mumble/Settings.cpp
             //and  https://github.com/mumble-voip/mumble/blob/3ffd9ad3ed18176774d8e1c64a96dffe0de69655/src/mumble/AudioInput.cpp#L605
 
-            if (agc != preprocessProvider.Preprocessor.AutomaticGainControl) preprocessProvider.Preprocessor.AutomaticGainControl = agc;
-            if (agcTarget != preprocessProvider.Preprocessor.AutomaticGainControlTarget) preprocessProvider.Preprocessor.AutomaticGainControlTarget = agcTarget;
-            if (agcDecrement != preprocessProvider.Preprocessor.AutomaticGainControlDecrement) preprocessProvider.Preprocessor.AutomaticGainControlDecrement = agcDecrement;
-            if (agcMaxGain != preprocessProvider.Preprocessor.AutomaticGainControlMaxGain) preprocessProvider.Preprocessor.AutomaticGainControlMaxGain = agcMaxGain;
+            if (agc != preprocessProvider.Preprocessor.AutomaticGainControl)
+            {
+                preprocessProvider.Preprocessor.AutomaticGainControl = agc;
+                agcEffect.Bypass = !agc;
+            }
 
-            if (denoise != preprocessProvider.Preprocessor.Denoise) preprocessProvider.Preprocessor.Denoise = denoise;
-            if (denoiseAttenuation != preprocessProvider.Preprocessor.DenoiseAttenuation) preprocessProvider.Preprocessor.DenoiseAttenuation = denoiseAttenuation;
+            if (agcTarget != preprocessProvider.Preprocessor.AutomaticGainControlTarget)
+            {
+                preprocessProvider.Preprocessor.AutomaticGainControlTarget = agcTarget;
+                agcEffect.TargetDb = 30;// agcTarget; // ??
+            }
+            if (agcDecrement != preprocessProvider.Preprocessor.AutomaticGainControlDecrement)
+            {
+                preprocessProvider.Preprocessor.AutomaticGainControlDecrement = agcDecrement;
+            }
+            if (agcMaxGain != preprocessProvider.Preprocessor.AutomaticGainControlMaxGain)
+            {
+                preprocessProvider.Preprocessor.AutomaticGainControlMaxGain = agcMaxGain;
+                agcEffect.MaxGainDb = agcMaxGain;
+            }
+
+            if (denoise != preprocessProvider.Preprocessor.Denoise)
+            {
+                preprocessProvider.Preprocessor.Denoise = denoise;
+                denoiseEffect.Bypass = !denoise;
+            }
+
+            if (denoiseAttenuation != preprocessProvider.Preprocessor.DenoiseAttenuation)
+            {
+                preprocessProvider.Preprocessor.DenoiseAttenuation = denoiseAttenuation;
+                // denoiseEffect.Aggressiveness = denoiseAttenuation; // ??
+            }
         }
     }
 
@@ -325,8 +354,16 @@ public class ClientAudioProvider : AudioProvider
         if (transmission.PCMAudioLength == 0)
             return null;
 
-        preprocessProvider.Read(transmission.PCMMonoAudio.AsSpan(0, transmission.PCMAudioLength));
+        var preprocess = new EffectChain(new TransmissionProvider(transmission.PCMMonoAudio, 0, transmission.PCMAudioLength));
+        preprocess.Add(denoiseEffect);
+        preprocess.Add(agcEffect);
+        
+
         var segment = new TransmissionSegment(transmission);
+        preprocess.Read(segment.Audio);
+
+        //preprocessProvider.Read(transmission.PCMMonoAudio.AsSpan(0, transmission.PCMAudioLength));
+        
 
         var segmentAudio = segment.Audio.AsSpan();
         if (transmission.Decryptable)

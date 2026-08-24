@@ -5,18 +5,16 @@ using NAudio.Wave;
 using Ciribob.DCS.SimpleRadio.Standalone.Common.Helpers;
 using Ciribob.DCS.SimpleRadio.Standalone.Common.Audio.Shims.Wave.SampleProviders;
 
-namespace Ciribob.DCS.SimpleRadio.Standalone.Client.Audio.Managers;
+namespace Ciribob.DCS.SimpleRadio.Standalone.Common.Audio.Utility;
 
 public sealed class EventDrivenResampler
 {
     private readonly BufferedWaveProvider buf;
     private readonly int bufferMultiplier = 1;
     private readonly IWaveProvider waveOut;
-    private readonly bool windowsN;
 
-    public EventDrivenResampler(bool windowsN, WaveFormat input, WaveFormat output)
+    public EventDrivenResampler(WaveFormat input, WaveFormat output)
     {
-        this.windowsN = windowsN;
         buf = new BufferedWaveProvider(input)
         {
             ReadFully = false
@@ -24,14 +22,20 @@ public sealed class EventDrivenResampler
 
         if (output.BitsPerSample > input.BitsPerSample) bufferMultiplier = 2;
 
-        if (this.windowsN)
+        try
         {
+            if (!RuntimeInformation.IsOSPlatform(OSPlatform.Windows))
+            {
+                throw new NotSupportedException();
+            }
+
+            waveOut = new MediaFoundationResampler(buf, output);
+        }
+        catch (Exception)
+        {
+            // just eat the error, and let it fallback to WDL if that happens.
             var wdlResampler = new WdlResamplingSampleProvider(buf.ToSampleProvider(), output.SampleRate);
             waveOut = wdlResampler.ToMono().ToWaveProvider16();
-        }
-        else
-        {
-            waveOut = new MediaFoundationResampler(buf, output);
         }
     }
 

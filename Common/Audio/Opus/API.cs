@@ -18,8 +18,7 @@ internal class API
     internal static extern unsafe int opus_encode(IntPtr st, short* pcm, int frame_size, byte* data, int max_data_bytes);
 
     [DllImport("opus", CallingConvention = CallingConvention.Cdecl)]
-    internal static extern int opus_encode_float(IntPtr st, byte[] pcm, int frame_size, IntPtr data,
-        int max_data_bytes);
+    internal static extern unsafe int opus_encode_float(IntPtr st, float* pcm, int frame_size, byte* data, int max_data_bytes);
 
     [DllImport("opus", CallingConvention = CallingConvention.Cdecl)]
     internal static extern IntPtr opus_decoder_create(int Fs, int channels, out IntPtr error);

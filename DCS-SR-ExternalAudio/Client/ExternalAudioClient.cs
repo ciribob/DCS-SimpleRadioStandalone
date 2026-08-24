@@ -5,6 +5,7 @@ using System.Net;
 using System.Threading;
 using System.Threading.Tasks;
 using Caliburn.Micro;
+using Ciribob.DCS.SimpleRadio.Standalone.Common;
 using Ciribob.DCS.SimpleRadio.Standalone.Common.Models;
 using Ciribob.DCS.SimpleRadio.Standalone.Common.Models.EventMessages;
 using Ciribob.DCS.SimpleRadio.Standalone.Common.Models.Player;
@@ -131,7 +132,6 @@ public class ExternalAudioClient : IHandle<TCPClientStatusMessage>
     {
         Logger.Info("Sending Audio... Please Wait");
         var audioGenerator = new AudioGenerator(opts);
-        var opusBytes = audioGenerator.GetOpusBytes();
         var count = 0;
        
         //Wait until voip is ready and we're not cancelled
@@ -141,54 +141,32 @@ public class ExternalAudioClient : IHandle<TCPClientStatusMessage>
             await Task.Delay(TimeSpan.FromMilliseconds(100), finished.Token);
         }
 
-        var audioSentTCS = new TaskCompletionSource();
-        uint _packetNumber = 1;
-        //get all the audio as Opus frames of 40 ms
-        //send on 40 ms timer 
-
-        //when empty - disconnect
-        //user timer for accurate sending
-        var _timer = new Timer(() =>
+        uint packetNumber = 1;
+        await foreach (var opusPacket in audioGenerator.GetOpusPacketsAsync().WithCancellation(finished.Token).ConfigureAwait(false))
         {
-            if (!finished.IsCancellationRequested)
+            finished.Token.ThrowIfCancellationRequested();
+            var delay = Task.Delay(TimeSpan.FromMilliseconds(AudioGenerator.INPUT_AUDIO_LENGTH_MS), finished.Token);
+            var udpVoicePacket = new UDPVoicePacket
             {
-                if (count < opusBytes.Count)
-                {
-                    var udpVoicePacket = new UDPVoicePacket
-                    {
-                        AudioPart1Bytes = opusBytes[count],
-                        AudioPart1Length = (ushort)opusBytes[count].Length,
-                        Frequencies = freq,
-                        UnitId = unitId,
-                        Encryptions = encryptionBytes,
-                        Modulations = modulationBytes,
-                        RetransmissionCount = 0,
-                        PacketNumber = _packetNumber++
-                    };
+                AudioPart1Bytes = opusPacket,
+                AudioPart1Length = (ushort)opusPacket.Length,
+                Frequencies = freq,
+                UnitId = unitId,
+                Encryptions = encryptionBytes,
+                Modulations = modulationBytes,
+                RetransmissionCount = 0,
+                PacketNumber = packetNumber++
+            };
 
-                    udpVoiceHandler.Send(udpVoicePacket);
-                    count++;
-
-                    if (count % 50 == 0)
-                        Logger.Info(
-                            $"Playing audio - sent {count * 40}ms - {count / (float)opusBytes.Count * 100.0:F0}% ");
-                }
-                else
-                {
-                    audioSentTCS.SetResult();
-                }
-            }
-            else
+            udpVoiceHandler.Send(udpVoicePacket);
+            count++;
+            if (count % 50 == 0)
             {
-                Logger.Error("Client Disconnected");
-                audioSentTCS.SetCanceled();
+                Logger.Info($"Playing audio - sent {count * 40}ms");
             }
-        }, TimeSpan.FromMilliseconds(40));
-        _timer.Start();
-
-        await audioSentTCS.Task;
-
-        _timer.Stop();
+                
+            await delay.ConfigureAwait(false);
+        }
 
         Logger.Info("Finished Sending Audio");
         Disconnected();

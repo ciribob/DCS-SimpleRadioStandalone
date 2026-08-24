@@ -40,6 +40,7 @@
           <IncludeAssets>runtime; build; native; contentfiles; analyzers; buildtransitive</IncludeAssets>
         </PackageReference>
         <PackageReference Include="NAudio.Core" Version="3.0.1" />
+        <PackageReference Include="NAudio.Wasapi" Version="3.0.1" />
         <PackageReference Include="NLog" Version="6.2.1" />
         <PackageReference Include="Octokit" Version="14.0.0" />
         <PackageReference Include="OggVorbisEncoder" Version="1.2.2" />

@@ -1,4 +1,5 @@
 ﻿using System;
+using System.ComponentModel.DataAnnotations;
 using System.Runtime.InteropServices;
 
 namespace Ciribob.DCS.SimpleRadio.Standalone.Common.Audio.Opus.Core;
@@ -167,7 +168,37 @@ public class OpusEncoder : IDisposable
         }
 
         if (length < 0)
-            throw new Exception("Encoding failed - " + (Errors)length);
+            throw new Exception($"Encoding failed - {(Errors)length}");
+
+        return length;
+    }
+
+    public int Encode(ReadOnlySpan<float> samples, Span<byte> encoded)
+    {
+        if (disposed)
+        {
+            throw new ObjectDisposedException("OpusEncoder");
+        }
+            
+
+        var frames = samples.Length;
+        var length = 0;
+
+        unsafe
+        {
+            fixed(float* input = samples)
+            {
+                fixed(byte* benc = encoded)
+                {
+                    length = API.opus_encode_float(_encoder, input, frames, benc, encoded.Length); 
+                }
+            }
+        }
+
+        if (length < 0)
+        {
+            throw new Exception($"Encoding failed - {(Errors)length}");
+        }
 
         return length;
     }

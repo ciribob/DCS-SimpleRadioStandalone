@@ -234,46 +234,13 @@ namespace Ciribob.DCS.SimpleRadio.Standalone.ExternalAudioClient.Audio
             return null;
         }
 
-        private IWaveProvider GetMP3Provider()
-        {
-            Logger.Info($"Reading MP3 @ {opts.File}");
-            IWaveProvider fileSource;
-            try
-            {
-                // First, try with MediaFoundation.
-                fileSource = new MediaFoundationReader(opts.File);
-            }
-            catch (Exception)
-            {
-                // Fallback to Mp3FileReader.
-                fileSource = new Mp3FileReader(opts.File);
-            }
-
-            Logger.Info($"Read MP3 @ {fileSource.WaveFormat.SampleRate}");
-            if (fileSource.WaveFormat.SampleRate < INPUT_SAMPLE_RATE)
-            {
-                Logger.Error($"MP3 Sample rate must be at least 16000 but is {fileSource.WaveFormat.SampleRate} - Quitting. Use Audacity or another tool to resample as 16000 or Higher");
-                throw new NotSupportedException("Sample rate too low.");
-            }
-
-            return fileSource;
-        }
-
-        
-
         public async Task<ChannelReader<byte[]>> StartEncodingAsync()
         {
             IWaveProvider provider = null;
-
-            if (opts.File != null && opts.File.ToLowerInvariant().EndsWith(".mp3"))
+            if (opts.File != null)
             {
-                Logger.Info($"Reading MP3 it looks like a file");
-                provider = GetMP3Provider();
-            }
-            else if (opts.File != null && opts.File.ToLowerInvariant().EndsWith(".ogg"))
-            {
-                Logger.Info($"Reading OGG it looks like a file");
-                provider = GetOggProvider();
+                Logger.Info($"Trying to read {opts.File}");
+                provider = GetFileProvider();
             }
             else
             {
@@ -359,20 +326,20 @@ namespace Ciribob.DCS.SimpleRadio.Standalone.ExternalAudioClient.Audio
             return channel.Reader;
         }
 
-        private IWaveProvider GetOggProvider()
+        private IWaveProvider GetFileProvider()
         {
-            Logger.Info($"Reading Ogg @ {opts.File}");
+            Logger.Info($"Reading @ {opts.File}");
 
-            var oggReader = new SoundFileReader(opts.File);
-            Logger.Info($"Read Ogg - Sample Rate {oggReader.WaveFormat.SampleRate}");
+            var reader = new SoundFileReader(opts.File);
+            Logger.Info($"Read file - Sample Rate {reader.WaveFormat.SampleRate}");
 
-            if (oggReader.WaveFormat.SampleRate < INPUT_SAMPLE_RATE)
+            if (reader.WaveFormat.SampleRate < INPUT_SAMPLE_RATE)
             {
-                Logger.Error($"Ogg Sample rate must be at least 16000 but is {oggReader.WaveFormat.SampleRate} - Quitting. Use Audacity or another tool to resample as 16000 or Higher");
+                Logger.Error($"File sample rate must be at least 16000 but is {reader.WaveFormat.SampleRate} - Quitting. Use Audacity or another tool to resample as 16000 or Higher");
                 throw new NotSupportedException("Sample rate too low.");
             }
 
-            return oggReader;
+            return reader;
         }
     }
 }

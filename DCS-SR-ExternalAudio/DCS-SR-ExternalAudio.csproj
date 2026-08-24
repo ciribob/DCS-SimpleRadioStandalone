@@ -34,6 +34,9 @@
     <DebugSymbols>False</DebugSymbols>
     <DebugType>None</DebugType>
   </PropertyGroup>
+  <PropertyGroup Condition="'$(Configuration)|$(Platform)'=='Release|AnyCPU'">
+    <DebugType>full</DebugType>
+  </PropertyGroup>
   <ItemGroup>
     <ProjectReference Include="..\Common\Common.csproj" />
     <ProjectReference Include="..\SharedAudio\SharedAudio.csproj" />
@@ -41,6 +44,9 @@
   <ItemGroup>
     <None Update="FodyWeavers.xml">
       <SubType>Designer</SubType>
+    </None>
+    <None Update="sndfile.dll">
+      <CopyToOutputDirectory>Always</CopyToOutputDirectory>
     </None>
   </ItemGroup>
   <ItemGroup>

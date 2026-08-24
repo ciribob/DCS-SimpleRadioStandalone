@@ -291,7 +291,8 @@ namespace Ciribob.DCS.SimpleRadio.Standalone.ExternalAudioClient.Audio
                 }
                 catch (Exception)
                 {
-                    sampleProvider = new Common.Audio.Shims.Wave.SampleProviders.WdlResamplingSampleProvider(sampleProvider, INPUT_SAMPLE_RATE);
+                    Logger.Warn("MediaFoundationResampler not available. Using WDL.");
+                    sampleProvider = new WdlResamplingSampleProvider(sampleProvider, INPUT_SAMPLE_RATE);
                 }
             }
 

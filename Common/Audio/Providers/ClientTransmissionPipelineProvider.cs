@@ -1,5 +1,7 @@
-﻿using Ciribob.DCS.SimpleRadio.Standalone.Common.Audio.Models;
+﻿using Ciribob.DCS.SimpleRadio.Standalone.Common.Audio.Effects;
+using Ciribob.DCS.SimpleRadio.Standalone.Common.Audio.Models;
 using Ciribob.DCS.SimpleRadio.Standalone.Common.Audio.Models.Dto;
+using Ciribob.DCS.SimpleRadio.Standalone.Common.Helpers;
 using Ciribob.DCS.SimpleRadio.Standalone.Common.Models.Player;
 using Ciribob.DCS.SimpleRadio.Standalone.Common.NetCoreServer;
 using Ciribob.DCS.SimpleRadio.Standalone.Common.Network.Singletons;
@@ -33,56 +35,68 @@ namespace Ciribob.DCS.SimpleRadio.Standalone.Common.Audio.Providers
 
         public void Process(DeJitteredTransmission transmission, Span<float> audioOut)
         {
+            // transmission here is only used for the settings - audioOut has the audio we want to process.
             RefreshSettings();
             if (transmission.NoAudioEffects)
                 return;
 
-            // Copy to regular array for compatibility with ISampleProvider.
-            var floatPool = ArrayPool<float>.Shared;
-            var drySourceBuffer = floatPool.Rent(audioOut.Length);
-            audioOut.CopyTo(drySourceBuffer);
-
             // Dry/original provider
-            var dryProvider = new TransmissionProvider(drySourceBuffer, 0, audioOut.Length);
+            using var dryBuffer = new PooledArray<float>(audioOut.Length);
+            audioOut.CopyTo(dryBuffer.Span);
+            ISampleProvider provider = new TransmissionProvider(dryBuffer.Array.AsMemory(0, dryBuffer.Length));
 
-            // Wet/effected provider: must use a separate buffer to avoid double-reading
-            var wetSourceBuffer = floatPool.Rent(audioOut.Length);
-            audioOut.CopyTo(wetSourceBuffer);
-            ISampleProvider wetProvider = new TransmissionProvider(wetSourceBuffer, 0, audioOut.Length);
 
-            if (RadioEffectsRatio > 0f)
+            TxRadioModel radioModel = null;
+
+            // Always run so we keep the effects chain warm.
+            if (IsIntercomLike(transmission.Modulation))
             {
-                if (IsIntercomLike(transmission.Modulation))
+                if (!TxRadioModels.TryGetValue("intercom", out radioModel))
                 {
-                    if (!TxRadioModels.TryGetValue("intercom", out var intercomModel))
-                    {
-                        intercomModel = RadioModelFactory.Instance.LoadTxOrDefaultIntercom("intercom");
-                        TxRadioModels.Add("intercom", intercomModel);
-                    }
-                    wetProvider = BuildRadioPipeline(wetProvider, intercomModel, transmission);
+                    radioModel = RadioModelFactory.Instance.LoadTxOrDefaultIntercom("intercom");
+                    TxRadioModels.Add("intercom", radioModel);
+                }
+            }
+            else
+            {
+                radioModel = GetRadioModel(transmission);
+                provider = BuildRadioEffectsChain(provider, radioModel, transmission);
+                
+            }
+            
+            if (radioModel != null)
+            {
+                if (RadioEffectsRatio != 0)
+                {
+                    radioModel.TxEffectProvider.Mix = RadioEffectsRatio;
                 }
                 else
                 {
-                    var preset = GetRadioModel(transmission);
-                    wetProvider = BuildRadioEffectsChain(wetProvider, preset, transmission);
+                    radioModel.TxEffectProvider.Bypass = true;
                 }
             }
 
-            // Set up volume providers for wet/dry mix
-            var dryVolume = new VolumeSampleProvider(dryProvider) { Volume = Math.Max(1.0f - RadioEffectsRatio, 0.0f) };
-            var wetVolume = new VolumeSampleProvider(wetProvider) { Volume = RadioEffectsRatio };
+            // Apply the transmission model.
+            using var wetBuffer = new PooledArray<float>(dryBuffer.Length);
+            var samplesRead = provider.Read(wetBuffer.Span);
+            radioModel?.TxEffectProvider.Process(wetBuffer.Span.Slice(0, samplesRead));
 
+            // Now finalize.
+            ISampleProvider wetProvider = new TransmissionProvider(wetBuffer.Array.AsMemory(0, samplesRead));
+
+            wetProvider = new ClippingProvider(wetProvider, -1, 1);
             // Mix dry and wet, and apply volume on the end result.
-            var mixer = new VolumeSampleProvider(new MixingSampleProvider(new[] { dryVolume, wetVolume }))
+            var mixer = new VolumeSampleProvider(wetProvider)
             {
                 Volume = transmission.Volume
             };
 
-            var mixerBuffer = floatPool.Rent(audioOut.Length);
+
+            using var mixerBuffer = new PooledArray<float>(wetBuffer.Length);
             try
             {
-                int samplesRead = mixer.Read(mixerBuffer.AsSpan(0, audioOut.Length));
-                mixerBuffer.AsSpan(0, samplesRead).CopyTo(audioOut);
+                samplesRead = mixer.Read(mixerBuffer.Span);
+                mixerBuffer.Span.Slice(0, samplesRead).CopyTo(audioOut);
             }
             catch(Exception e)
             {
@@ -90,13 +104,6 @@ namespace Ciribob.DCS.SimpleRadio.Standalone.Common.Audio.Providers
                 // Something borked - reset for the next packet(s).
                 TxRadioModels.Clear();
             }
-            finally
-            {
-                floatPool.Return(mixerBuffer);
-            }
-
-            floatPool.Return(drySourceBuffer);
-            floatPool.Return(wetSourceBuffer);
         }
 
         private static bool IsIntercomLike(Modulation modulation)
@@ -119,15 +126,6 @@ namespace Ciribob.DCS.SimpleRadio.Standalone.Common.Audio.Providers
             {
                 voiceProvider = BuildBackgroundNoiseEffect(voiceProvider, radioModel, transmission);
             }
-
-            // Only apply radio pipeline if effect amount > 0
-            if (RadioEffectsRatio > 0f)
-            {
-                voiceProvider = BuildRadioPipeline(voiceProvider, radioModel, transmission);
-            }
-
-            voiceProvider = new ClippingProvider(voiceProvider, -1, 1);
-
             return voiceProvider;
         }
 
@@ -189,13 +187,12 @@ namespace Ciribob.DCS.SimpleRadio.Standalone.Common.Audio.Providers
 
                 if (hfNoise != null)
                 {
-                    var noiseTransmission = 
-                    noiseProvider = BuildRadioPipeline(noiseProvider, hfNoise, new DeJitteredTransmission
+                    noiseProvider = new EffectSampleProvider(noiseProvider, BuildRadioPipeline(hfNoise, new DeJitteredTransmission
                     {
                         Frequency = transmission.Frequency,
                         Modulation = transmission.Modulation,
                         Encryption = transmission.Encryption,
-                    });
+                    }));
                 }
 
                 noiseProvider = new VolumeSampleProvider(noiseProvider)
@@ -226,17 +223,10 @@ namespace Ciribob.DCS.SimpleRadio.Standalone.Common.Audio.Providers
             return backgroundEffectsProvider;
         }
 
-        private ISampleProvider BuildRadioPipeline(ISampleProvider voiceProvider, TxRadioModel radioModel, DeJitteredTransmission details)
+        private RadioEffect BuildRadioPipeline(TxRadioModel radioModel, DeJitteredTransmission details)
         {
-            var encryptionEffects = RadioEncryptionEffect && (details.Modulation == Modulation.MIDS || details.Encryption > 0);
-            var fxChain = new EffectChain(voiceProvider);
-            fxChain.Add(radioModel.TxEffectProvider);
-            if (encryptionEffects && radioModel.EncryptionProvider != null)
-            {
-                fxChain.Add(radioModel.EncryptionProvider);
-            }
-
-            return fxChain;
+            radioModel.TxEffectProvider.Encryption = RadioEncryptionEffect && (details.Modulation == Modulation.MIDS || details.Encryption > 0);
+            return radioModel.TxEffectProvider;
         }
 
         private VolumeCachedEffectProvider GetToneProvider(Modulation modulation)

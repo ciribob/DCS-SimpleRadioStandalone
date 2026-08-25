@@ -1,8 +1,6 @@
 ﻿using NAudio.Effects;
 using NAudio.Wave;
 using System;
-using System.Collections.Generic;
-using System.Text;
 
 namespace Ciribob.DCS.SimpleRadio.Standalone.Common.Audio.Effects
 {

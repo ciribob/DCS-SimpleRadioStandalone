@@ -227,20 +227,19 @@ namespace Ciribob.DCS.SimpleRadio.Standalone.Common.Audio.Models
 
     internal class TxRadioModel
     {
-        public NAudio.Effects.IAudioEffect TxEffectProvider { get; init; }
-
-        public NAudio.Effects.IAudioEffect EncryptionProvider { get; init; }
+        public RadioEffect TxEffectProvider { get; init; }
 
         public float NoiseGain { get; init; }
 
         public TxRadioModel(Models.Dto.RadioModel dtoPreset)
         {
-            TxEffectProvider = dtoPreset.TxEffect.ToAudioEffect();
-
-            if (dtoPreset.EncryptionEffect != null)
+            TxEffectProvider = new()
             {
-                EncryptionProvider = dtoPreset.EncryptionEffect.ToAudioEffect();
-            }
+                TransmissionEffect = dtoPreset.TxEffect.ToAudioEffect(),
+                EncryptionEffect = dtoPreset.EncryptionEffect != null ? dtoPreset.EncryptionEffect.ToAudioEffect() : null
+            };
+
+            TxEffectProvider.Configure(WaveFormat.CreateIeeeFloatWaveFormat(Constants.OUTPUT_SAMPLE_RATE, 1));
 
             NoiseGain = dtoPreset.NoiseGain;
         }
@@ -248,11 +247,16 @@ namespace Ciribob.DCS.SimpleRadio.Standalone.Common.Audio.Models
 
     internal class RxRadioModel
     {
-        public NAudio.Effects.IAudioEffect RxEffectProvider { get; init; }
+        public RadioEffect RxEffectProvider { get; init; }
 
         public RxRadioModel(Models.Dto.RadioModel dtoPreset)
         {
-            RxEffectProvider = dtoPreset.RxEffect.ToAudioEffect();
+            RxEffectProvider = new()
+            {
+                TransmissionEffect = dtoPreset.RxEffect.ToAudioEffect()
+            };
+
+            RxEffectProvider.Configure(WaveFormat.CreateIeeeFloatWaveFormat(Constants.OUTPUT_SAMPLE_RATE, 1));
         }
     }
 

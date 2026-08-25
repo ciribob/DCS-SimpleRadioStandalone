@@ -7,24 +7,31 @@ using System.Threading.Tasks;
 
 namespace Ciribob.DCS.SimpleRadio.Standalone.Common.Audio.Providers
 {
-    internal class TransmissionProvider : ISampleProvider
+    internal sealed class TransmissionProvider : ISampleProvider
     {
         public WaveFormat WaveFormat { get; } = WaveFormat.CreateIeeeFloatWaveFormat(Constants.OUTPUT_SAMPLE_RATE, 1);
         private Memory<float> Buffer { get; set; }
-        public TransmissionProvider(float[] buffer, int offset, int count)
+
+        public TransmissionProvider(Memory<float> buffer)
         {
-           Buffer = new Memory<float>(buffer, offset, count - offset);
+            Buffer = buffer;
         }
 
         public int Read(Span<float> buffer)
         {
+            if (buffer.IsEmpty)
+            {
+                return 0;
+            }
+
             var available = Math.Min(Buffer.Length, buffer.Length);
             Buffer.Span.Slice(0, available).CopyTo(buffer.Slice(0, available));
             if (available < buffer.Length)
             {
-                buffer.Slice(available).Clear();
+                Buffer = Buffer.Slice(available);
             }
-            return buffer.Length;
+
+            return available;
         }
     }
 }

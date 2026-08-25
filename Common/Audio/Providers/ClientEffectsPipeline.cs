@@ -1,4 +1,5 @@
-﻿using Ciribob.DCS.SimpleRadio.Standalone.Common.Audio.Models;
+﻿using Ciribob.DCS.SimpleRadio.Standalone.Common.Audio.Effects;
+using Ciribob.DCS.SimpleRadio.Standalone.Common.Audio.Models;
 using Ciribob.DCS.SimpleRadio.Standalone.Common.Helpers;
 using Ciribob.DCS.SimpleRadio.Standalone.Common.Models.Player;
 using Ciribob.DCS.SimpleRadio.Standalone.Common.Network.Singletons;
@@ -73,16 +74,11 @@ namespace Ciribob.DCS.SimpleRadio.Standalone.Common.Audio.Providers
             }
         }
 
-        private EffectSampleProvider BuildRXPipeline(ISampleProvider voiceProvider, RxRadioModel radioModel)
-        {
-            return new EffectSampleProvider(voiceProvider, radioModel.RxEffectProvider);
-        }
-
         public int ProcessSegments(Span<float> audioOut, IReadOnlyList<TransmissionSegment> segments, string modelName = null)
         {
             RefreshSettings();
             using var drySourceBuffer = new PooledArray<float>(audioOut.Length);
-            var drySpan = drySourceBuffer.Array.AsSpan(0, drySourceBuffer.Length);
+            var drySpan = drySourceBuffer.Span;
             drySpan.Clear();
 
             TransmissionSegment capturedFMSegment = null;
@@ -119,40 +115,30 @@ namespace Ciribob.DCS.SimpleRadio.Standalone.Common.Audio.Providers
                 radioModel = RadioModelFactory.Instance.LoadRxOrDefaultIntercom(desiredName);
                 RxRadioModels.Add(desiredName, radioModel);
             }
-
-            // Create dry and wet providers
-            // Wet/effected provider: must use a separate buffer to avoid double-reading
            
-            var dryProvider = new TransmissionProvider(drySourceBuffer.Array, 0, drySourceBuffer.Length);
-            var wetProvider = BuildRXPipeline(dryProvider, radioModel);
+            
 
-            if (wetProvider.Effect is AudioEffect)
+            if (radioEffectRatio != 0)
             {
-                var audioEffect = wetProvider.Effect as AudioEffect;
-                if (radioEffectRatio != 0)
-                {
-                    audioEffect.Mix = radioEffectRatio;
-                }
-                else
-                {
-                    audioEffect.Bypass = true;
-                }
+                radioModel.RxEffectProvider.Mix = radioEffectRatio;
+            }
+            else
+            {
+                radioModel.RxEffectProvider.Bypass = true;
             }
 
-            // Mix dry and wet
-            var mixer = wetProvider;
+            // Apply the effect pre-clipping.
+            radioModel.RxEffectProvider.Process(drySpan);
 
             // Wrap with ClippingProvider if needed
-            ISampleProvider finalProvider = mixer;
+            ISampleProvider finalProvider = new TransmissionProvider(drySourceBuffer.Array.AsMemory(0, drySourceBuffer.Length));
             if (clippingEnabled && radioEffectRatio > 0f)
-                finalProvider = new ClippingProvider(mixer, -1f, 1f);
+                finalProvider = new ClippingProvider(finalProvider, -1f, 1f);
 
-            using var mixerBuffer = new PooledArray<float>(audioOut.Length);
             int samplesRead = 0;
             try
             {
-                samplesRead = finalProvider.Read(mixerBuffer.Array.AsSpan(0, mixerBuffer.Length));
-                mixerBuffer.Array.AsSpan(0, samplesRead).CopyTo(audioOut);
+                samplesRead = finalProvider.Read(audioOut);
             }
             catch (Exception e)
             {

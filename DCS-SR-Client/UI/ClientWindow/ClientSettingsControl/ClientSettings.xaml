@@ -399,9 +399,6 @@
                                 <RowDefinition />
                                 <RowDefinition />
                                 <RowDefinition />
-                                <RowDefinition />
-                                <RowDefinition />
-                                <RowDefinition />
                             </Grid.RowDefinitions>
                             <Label Grid.Row="0"
                                    Grid.Column="0"
@@ -448,43 +445,8 @@
                                    VerticalAlignment="Top"
                                    ItemsSource="{Binding RecordingFormats}"
                                    SelectedItem="{Binding SelectedRecordingFormat, Mode=TwoWay}" />     
+
                             <Label Grid.Row="4"
-                                   Grid.Column="0"
-                                   HorizontalContentAlignment="Center"
-                                   VerticalContentAlignment="Center"
-                                   Content="{x:Static p:Resources.RecordingQuality}" />
-                            <StackPanel Grid.Row="4"
-                                        Grid.Column="1" Margin="10">
-
-                                <Slider x:Name="RecordingQuality"
-                                        TickPlacement="BottomRight"
-                                        SmallChange="1"
-                                        LargeChange="3"
-                                        IsSnapToTickEnabled="True"
-                                        TickFrequency="1"
-                                        VerticalAlignment="Center"
-                                        VerticalContentAlignment="Center"
-                                        Maximum="9"
-                                        Value="{Binding RecordingQuality, Mode=TwoWay}"
-                                        Minimum="0"
-                                        IsEnabled="True"
-                                        ToolTip="{x:Static p:Resources.ToolTipRecordQuality}"
-                                        ToolTipService.ShowOnDisabled="True" />
-                                <Grid>
-                                    <Grid.ColumnDefinitions>
-                                        <ColumnDefinition Width="*" />
-                                        <ColumnDefinition Width="*" />
-                                    </Grid.ColumnDefinitions>
-                                    <Label Grid.Column="0" FontSize="10"
-                                           Content="{x:Static p:Resources.RecordingQuality0}"
-                                           HorizontalAlignment="Left" />
-                                    <Label Grid.Column="1" FontSize="10"
-                                           Content="{x:Static p:Resources.RecordingQuality9}"
-                                           HorizontalAlignment="Right" />
-                                </Grid>
-                            </StackPanel>
-
-                            <Label Grid.Row="5"
                                    Grid.Column="0"
                                    HorizontalContentAlignment="Center"
                                    VerticalContentAlignment="Center"

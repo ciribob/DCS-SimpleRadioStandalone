@@ -45,9 +45,6 @@
     <None Update="FodyWeavers.xml">
       <SubType>Designer</SubType>
     </None>
-    <None Update="sndfile.dll">
-      <CopyToOutputDirectory>Always</CopyToOutputDirectory>
-    </None>
   </ItemGroup>
   <ItemGroup>
     <PackageReference Include="CommandLineParser" Version="2.9.1" />

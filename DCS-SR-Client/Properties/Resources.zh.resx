@@ -934,15 +934,6 @@ https://github.com/ciribob/DCS-SimpleRadioStandalone/releases/latest</value>
   <data name="RecordingHeader" xml:space="preserve">
     <value>录音</value>
   </data>
-  <data name="RecordingQuality" xml:space="preserve">
-    <value>录音质量</value>
-  </data>
-  <data name="RecordingQuality0" xml:space="preserve">
-    <value>0 - 最高</value>
-  </data>
-  <data name="RecordingQuality9" xml:space="preserve">
-    <value>最低 - 9</value>
-  </data>
   <data name="RecordTransmissions" xml:space="preserve">
     <value>录制无线电传输</value>
   </data>

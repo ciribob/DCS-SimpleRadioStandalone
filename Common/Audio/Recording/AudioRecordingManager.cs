@@ -1,5 +1,6 @@
 ﻿using System;
 using System.Buffers;
+using System.Collections.Frozen;
 using System.Collections.Generic;
 using System.Diagnostics;
 using System.Threading;
@@ -8,6 +9,7 @@ using Ciribob.DCS.SimpleRadio.Standalone.Common.Audio.Providers;
 using Ciribob.DCS.SimpleRadio.Standalone.Common.Audio.Utility;
 using Ciribob.DCS.SimpleRadio.Standalone.Common.Network.Singletons;
 using Ciribob.DCS.SimpleRadio.Standalone.Common.Settings;
+using NAudio.SoundFile;
 using NAudio.Wave;
 using NAudio.Wave.SampleProviders;
 using NLog;
@@ -55,23 +57,19 @@ public class AudioRecordingManager
         _radioFullQueues = new List<AudioRecordingStream>();
     }
 
-    public IReadOnlyList<string> AvailableFormats { get; } = new List<string>() { "mp3", "opus" };
-
-    public static AudioRecordingManager Instance
+    public static IReadOnlyList<string> GetAvailableFormats()
     {
-        get
+        var supported = new List<string>()
         {
-            if (_instance == null)
-                lock (_lock)
-                {
-                    if (_instance == null)
-                        _instance = new AudioRecordingManager();
-                }
+            "opus"
+        };
 
-            return _instance;
-        }
+        supported.AddRange(AudioRecordingSoundFileWriter.GetSupportedExtensions());
+
+        return supported;
     }
 
+    public static AudioRecordingManager Instance { get; } = new();
     private void ProcessQueues()
     {
         var timer = new Stopwatch();
@@ -189,15 +187,20 @@ public class AudioRecordingManager
     private static AudioRecordingWriterBase CreateWriter(IReadOnlyList<AudioRecordingStream> streams, int sampleRate, int maxSamples)
     {
         var desired = GlobalSettingsStore.Instance.GetClientSetting(GlobalSettingsKeys.RecordingFormat).StringValue;
-        switch (desired)
-        {
-            case "mp3":
-                return new AudioRecordingLameWriter(streams, sampleRate, maxSamples);
 
-            case "opus":
-            default:
-                return new AudioRecordingOpusWriter(streams, sampleRate, maxSamples);
-        }
+            if (desired != "opus")
+            {
+                try
+                {
+                    return new AudioRecordingSoundFileWriter(streams, sampleRate, maxSamples, desired);
+                }
+                catch (Exception e)
+                {
+                    _logger.Warn(e, $"Cannot setup recording for type {desired} - falling back to opus.");
+                }
+            }
+
+            return new AudioRecordingOpusWriter(streams, sampleRate, maxSamples);
     }
 
     public void Start(string clientGuid)

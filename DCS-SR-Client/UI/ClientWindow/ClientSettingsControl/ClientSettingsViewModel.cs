@@ -364,16 +364,6 @@ public class ClientSettingsViewModel : PropertyChangedBaseClass, IHandle<NewUnit
         }
     }
 
-    public int RecordingQuality
-    {
-        get => int.Parse(_globalSettings.GetClientSetting(GlobalSettingsKeys.RecordingQuality).StringValue.TrimStart('V'));
-        set
-        {
-            _globalSettings.SetClientSetting(GlobalSettingsKeys.RecordingQuality, $"V{value}");
-            NotifyPropertyChanged();
-        }
-    }
-
     public bool SingleFileMixdown
     {
         get => _globalSettings.GetClientSettingBool(GlobalSettingsKeys.SingleFileMixdown);
@@ -384,7 +374,7 @@ public class ClientSettingsViewModel : PropertyChangedBaseClass, IHandle<NewUnit
         }
     }
 
-    public IReadOnlyList<string> RecordingFormats => AudioRecordingManager.Instance.AvailableFormats;
+    public IReadOnlyList<string> RecordingFormats { get; } = AudioRecordingManager.GetAvailableFormats();
 
     public string SelectedRecordingFormat
     {
@@ -1149,7 +1139,6 @@ public class ClientSettingsViewModel : PropertyChangedBaseClass, IHandle<NewUnit
         NotifyPropertyChanged(nameof(AllowTransmissionsRecording));
         NotifyPropertyChanged(nameof(RecordTransmissions));
         NotifyPropertyChanged(nameof(SingleFileMixdown));
-        NotifyPropertyChanged(nameof(RecordingQuality));
 
         NotifyPropertyChanged(nameof(AutoSelectInputProfile));
         NotifyPropertyChanged(nameof(CheckForBetaUpdates));

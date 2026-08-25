@@ -2584,33 +2584,6 @@ namespace Ciribob.DCS.SimpleRadio.Standalone.Client.Properties {
         }
         
         /// <summary>
-        ///   Looks up a localized string similar to Recording Quality (mp3 only).
-        /// </summary>
-        public static string RecordingQuality {
-            get {
-                return ResourceManager.GetString("RecordingQuality", resourceCulture);
-            }
-        }
-        
-        /// <summary>
-        ///   Looks up a localized string similar to 0 - Highest.
-        /// </summary>
-        public static string RecordingQuality0 {
-            get {
-                return ResourceManager.GetString("RecordingQuality0", resourceCulture);
-            }
-        }
-        
-        /// <summary>
-        ///   Looks up a localized string similar to Lowest - 9.
-        /// </summary>
-        public static string RecordingQuality9 {
-            get {
-                return ResourceManager.GetString("RecordingQuality9", resourceCulture);
-            }
-        }
-        
-        /// <summary>
         ///   Looks up a localized string similar to Record Transmissions.
         /// </summary>
         public static string RecordTransmissions {

@@ -334,7 +334,6 @@ public class GlobalSettingsStore
         { GlobalSettingsKeys.AllowRecording.ToString(), "false" },
         { GlobalSettingsKeys.RecordAudio.ToString(), "false" },
         { GlobalSettingsKeys.SingleFileMixdown.ToString(), "false" },
-        { GlobalSettingsKeys.RecordingQuality.ToString(), "V3" },
         { GlobalSettingsKeys.RecordingFormat.ToString(), "mp3" },
         { GlobalSettingsKeys.DisallowedAudioTone.ToString(), "false" },
 

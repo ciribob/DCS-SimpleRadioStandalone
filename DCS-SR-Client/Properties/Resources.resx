@@ -927,15 +927,6 @@ Requires Tx or Rx Effects On</value>
   <data name="RecordingHeader" xml:space="preserve">
     <value>Recording</value>
   </data>
-  <data name="RecordingQuality" xml:space="preserve">
-    <value>Recording Quality (mp3 only)</value>
-  </data>
-  <data name="RecordingQuality0" xml:space="preserve">
-    <value>0 - Highest</value>
-  </data>
-  <data name="RecordingQuality9" xml:space="preserve">
-    <value>Lowest - 9</value>
-  </data>
   <data name="RecordTransmissions" xml:space="preserve">
     <value>Record Transmissions</value>
   </data>

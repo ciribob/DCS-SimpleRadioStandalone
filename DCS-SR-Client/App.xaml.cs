@@ -67,7 +67,7 @@ public partial class App : Application
         var location = AppDomain.CurrentDomain.BaseDirectory;
         //var location = Assembly.GetExecutingAssembly().Location;
 
-        var dllsToValidate = new[] { "opus.dll" };
+        var dllsToValidate = new[] { "opus.dll", "sndfile.dll" };
         foreach (var dll in dllsToValidate)
         {
             if (!File.Exists(location + "\\" + dll))

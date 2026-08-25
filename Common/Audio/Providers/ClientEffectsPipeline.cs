@@ -115,17 +115,10 @@ namespace Ciribob.DCS.SimpleRadio.Standalone.Common.Audio.Providers
                 radioModel = RadioModelFactory.Instance.LoadRxOrDefaultIntercom(desiredName);
                 RxRadioModels.Add(desiredName, radioModel);
             }
-           
-            
 
-            if (radioEffectRatio != 0)
-            {
-                radioModel.RxEffectProvider.Mix = radioEffectRatio;
-            }
-            else
-            {
-                radioModel.RxEffectProvider.Bypass = true;
-            }
+
+            radioModel.RxEffectProvider.Bypass = radioEffectRatio == 0;
+            radioModel.RxEffectProvider.Mix = radioEffectRatio;
 
             // Apply the effect pre-clipping.
             radioModel.RxEffectProvider.Process(drySpan);

@@ -66,14 +66,8 @@ namespace Ciribob.DCS.SimpleRadio.Standalone.Common.Audio.Providers
             
             if (radioModel != null)
             {
-                if (RadioEffectsRatio != 0)
-                {
-                    radioModel.TxEffectProvider.Mix = RadioEffectsRatio;
-                }
-                else
-                {
-                    radioModel.TxEffectProvider.Bypass = true;
-                }
+                radioModel.TxEffectProvider.Bypass = RadioEffectsRatio == 0;
+                radioModel.TxEffectProvider.Mix = RadioEffectsRatio;
             }
 
             // Apply the transmission model.

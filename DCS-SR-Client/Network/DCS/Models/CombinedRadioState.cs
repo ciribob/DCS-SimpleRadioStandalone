@@ -15,4 +15,6 @@ public struct CombinedRadioState
     public int ClientCountConnected;
 
     public int[] TunedClients;
+
+    public bool AllowRecord;
 }

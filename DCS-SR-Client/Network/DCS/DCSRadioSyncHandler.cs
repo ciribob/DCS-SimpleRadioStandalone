@@ -221,7 +221,8 @@ public class DCSRadioSyncHandler : IHandle<EAMConnectedMessage>, IHandle<EAMDisc
                 RadioSendingState = _clientStateSingleton.RadioSendingState,
                 RadioReceivingState = _clientStateSingleton.RadioReceivingState,
                 ClientCountConnected = _clients.Total,
-                TunedClients = tunedClients
+                TunedClients = tunedClients,
+                AllowRecord = _globalSettings.GetClientSettingBool(GlobalSettingsKeys.AllowRecording)
             };
 
             var message = JsonSerializer.Serialize(combinedState, new JsonSerializerOptions()

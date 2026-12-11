@@ -33,7 +33,7 @@
         </WrapPanel.LayoutTransform>
 
         <TextBlock Name="ControlText"
-                   Width="118"
+                   Width="88"
                    Height="12"
                    Margin="5,0,0,0"
                    VerticalAlignment="Top"
@@ -41,6 +41,22 @@
                    Foreground="#E7E7E7"
                    Padding="0"
                    Text="" />
+        <Button x:Name="AllowRecordingButton"
+                Width="28"
+                Margin="0,0,2,0"
+                Click="Button_ToggleAllowRecording"
+                ToolTip="{x:Static p:Resources.ToolTipAllowRecordingToggle}"
+                Style="{StaticResource DarkStyle-Button}">
+            <Button.Content>
+                <TextBlock x:Name="AllowRecordingIndicator"
+                           HorizontalAlignment="Center"
+                           VerticalAlignment="Center"
+                           FontWeight="Bold"
+                           FontSize="9"
+                           Padding="0"
+                           Text="REC" />
+            </Button.Content>
+        </Button>
         <Button Margin="0,0,0,0"
                 Click="Button_About"
                 Style="{StaticResource DarkStyle-Button}">

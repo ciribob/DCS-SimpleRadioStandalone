@@ -183,6 +183,10 @@
                                                       ControlInputBinding="AwacsOverlayToggle"
                                                       InputName="{x:Static p:Resources.InputAwacsOverlay}" />
 
+            <inputSettingsControl:InputBindingControl x:Name="AllowRecordingToggle"
+                                                      ControlInputBinding="AllowRecordingToggle"
+                                                      InputName="{x:Static p:Resources.InputAllowRecordingToggle}" />
+
 
         </StackPanel>
     </ScrollViewer>

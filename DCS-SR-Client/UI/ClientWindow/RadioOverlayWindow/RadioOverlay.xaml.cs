@@ -6,11 +6,13 @@ using System.Threading.Tasks;
 using System.Windows;
 using System.Windows.Input;
 using System.Windows.Interop;
+using System.Windows.Media;
 using System.Windows.Threading;
 using Caliburn.Micro;
 using Ciribob.DCS.SimpleRadio.Standalone.Client.Network.DCS.Models.DCSState;
 using Ciribob.DCS.SimpleRadio.Standalone.Client.Singletons;
 using Ciribob.DCS.SimpleRadio.Standalone.Client.UI.ClientWindow.ClientSettingsControl.Model;
+using Ciribob.DCS.SimpleRadio.Standalone.Client.Utils;
 using Ciribob.DCS.SimpleRadio.Standalone.Common.Models.Player;
 using Ciribob.DCS.SimpleRadio.Standalone.Common.Settings;
 using NLog;
@@ -107,6 +109,7 @@ public partial class RadioOverlayWindow : Window,IHandle<CloseRadioOverlayMessag
 
         Intercom.RepaintRadioStatus();
         TransponderPanel.RepaintTransponderStatus();
+        RepaintAllowRecordingStatus();
 
         if (dcsPlayerRadioInfo != null && dcsPlayerRadioInfo.IsCurrent())
         {
@@ -231,6 +234,23 @@ public partial class RadioOverlayWindow : Window,IHandle<CloseRadioOverlayMessag
         base.OnClosing(e);
 
         _updateTimer.Stop();
+    }
+
+    private void RepaintAllowRecordingStatus()
+    {
+        var allowRecord = _globalSettings.GetClientSettingBool(GlobalSettingsKeys.AllowRecording);
+        AllowRecordingIndicator.Foreground = allowRecord
+            ? Brushes.LimeGreen
+            : Brushes.Gray;
+        AllowRecordingButton.ToolTip = allowRecord
+            ? Properties.Resources.AllowRecordingOn
+            : Properties.Resources.AllowRecordingOff;
+    }
+
+    private void Button_ToggleAllowRecording(object sender, RoutedEventArgs e)
+    {
+        RecordingConsentHelper.ToggleAllowRecording();
+        RepaintAllowRecordingStatus();
     }
 
     private void Button_Minimise(object sender, RoutedEventArgs e)

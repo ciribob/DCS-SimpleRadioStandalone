@@ -1112,6 +1112,42 @@ namespace Ciribob.DCS.SimpleRadio.Standalone.Client.Properties {
         }
         
         /// <summary>
+        ///   Looks up a localized string similar to Allow Recording Toggle.
+        /// </summary>
+        public static string InputAllowRecordingToggle {
+            get {
+                return ResourceManager.GetString("InputAllowRecordingToggle", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Allow Recording: ON.
+        /// </summary>
+        public static string AllowRecordingOn {
+            get {
+                return ResourceManager.GetString("AllowRecordingOn", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Allow Recording: OFF.
+        /// </summary>
+        public static string AllowRecordingOff {
+            get {
+                return ResourceManager.GetString("AllowRecordingOff", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Toggle permission for other clients to record your transmissions.
+        /// </summary>
+        public static string ToolTipAllowRecordingToggle {
+            get {
+                return ResourceManager.GetString("ToolTipAllowRecordingToggle", resourceCulture);
+            }
+        }
+        
+        /// <summary>
         ///   Looks up a localized string similar to Down 0.001MHz.
         /// </summary>
         public static string InputDown0001 {

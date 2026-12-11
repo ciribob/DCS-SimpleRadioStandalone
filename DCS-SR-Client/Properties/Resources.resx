@@ -438,6 +438,18 @@ DCS In-game SRS Overlay</value>
   <data name="InputAwacsOverlay" xml:space="preserve">
     <value>Awacs Toggle</value>
   </data>
+  <data name="InputAllowRecordingToggle" xml:space="preserve">
+    <value>Allow Recording Toggle</value>
+  </data>
+  <data name="AllowRecordingOn" xml:space="preserve">
+    <value>Allow Recording: ON</value>
+  </data>
+  <data name="AllowRecordingOff" xml:space="preserve">
+    <value>Allow Recording: OFF</value>
+  </data>
+  <data name="ToolTipAllowRecordingToggle" xml:space="preserve">
+    <value>Toggle permission for other clients to record your transmissions</value>
+  </data>
   <data name="InputDown0001" xml:space="preserve">
     <value>Down 0.001MHz</value>
   </data>

@@ -11,6 +11,7 @@ using System.Windows.Input;
 using Caliburn.Micro;
 using Ciribob.DCS.SimpleRadio.Standalone.Client.Network.DCS;
 using Ciribob.DCS.SimpleRadio.Standalone.Client.Properties;
+using Ciribob.DCS.SimpleRadio.Standalone.Client.Singletons;
 using Ciribob.DCS.SimpleRadio.Standalone.Client.UI.ClientWindow.ClientSettingsControl.Model;
 using Ciribob.DCS.SimpleRadio.Standalone.Client.UI.ClientWindow.RadioOverlayWindow.PresetChannels;
 using Ciribob.DCS.SimpleRadio.Standalone.Client.Utils;
@@ -18,6 +19,8 @@ using Ciribob.DCS.SimpleRadio.Standalone.Common.Audio.Models;
 using Ciribob.DCS.SimpleRadio.Standalone.Common.Audio.Providers;
 using Ciribob.DCS.SimpleRadio.Standalone.Common.Audio.Recording;
 using Ciribob.DCS.SimpleRadio.Standalone.Common.Helpers;
+using Ciribob.DCS.SimpleRadio.Standalone.Common.Models.EventMessages;
+using Ciribob.DCS.SimpleRadio.Standalone.Common.Models.Player;
 using Ciribob.DCS.SimpleRadio.Standalone.Common.Network.Singletons;
 using Ciribob.DCS.SimpleRadio.Standalone.Common.Settings;
 using Microsoft.Win32;
@@ -362,7 +365,42 @@ public class ClientSettingsViewModel : PropertyChangedBaseClass, IHandle<NewUnit
         {
             _globalSettings.SetClientSetting(GlobalSettingsKeys.AllowRecording, value);
             NotifyPropertyChanged();
+            PublishRecordingConsentUpdate();
         }
+    }
+
+    public bool AllowIntercomRecording
+    {
+        get => _globalSettings.GetClientSettingBool(GlobalSettingsKeys.AllowIntercomRecording);
+        set
+        {
+            _globalSettings.SetClientSetting(GlobalSettingsKeys.AllowIntercomRecording, value);
+            NotifyPropertyChanged();
+            PublishRecordingConsentUpdate();
+        }
+    }
+
+    private void PublishRecordingConsentUpdate()
+    {
+        var clientState = ClientStateSingleton.Instance;
+        if (!clientState.IsConnected)
+            return;
+
+        EventBus.Instance.PublishOnBackgroundThreadAsync(new UnitUpdateMessage
+        {
+            FullUpdate = false,
+            UnitUpdate = new SRClientBase
+            {
+                ClientGuid = clientState.ShortGUID,
+                Coalition = clientState.PlayerCoaltionLocationMetadata.side,
+                LatLngPosition = clientState.PlayerCoaltionLocationMetadata.LngLngPosition,
+                Seat = clientState.PlayerCoaltionLocationMetadata.seat,
+                Name = clientState.LastSeenName,
+                AllowRecord = _globalSettings.GetClientSettingBool(GlobalSettingsKeys.AllowRecording),
+                AllowIntercomRecord = _globalSettings.GetClientSettingBool(GlobalSettingsKeys.AllowIntercomRecording),
+                DISEntityId = _globalSettings.GetClientSettingInt(GlobalSettingsKeys.DISEntityID)
+            }
+        });
     }
 
     public bool RecordTransmissions
@@ -1168,6 +1206,7 @@ public class ClientSettingsViewModel : PropertyChangedBaseClass, IHandle<NewUnit
         NotifyPropertyChanged(nameof(VOXMinimumRMS));
 
         NotifyPropertyChanged(nameof(AllowTransmissionsRecording));
+        NotifyPropertyChanged(nameof(AllowIntercomRecording));
         NotifyPropertyChanged(nameof(RecordTransmissions));
         NotifyPropertyChanged(nameof(SingleFileMixdown));
         NotifyPropertyChanged(nameof(RecordingQuality));

@@ -129,6 +129,9 @@
   <data name="AllowTransmissionsRecord" xml:space="preserve">
     <value>Allow Transmissions To Be Recorded</value>
   </data>
+  <data name="AllowIntercomRecord" xml:space="preserve">
+    <value>Allow Intercom (ICS) To Be Recorded</value>
+  </data>
   <data name="AllowXInputController" xml:space="preserve">
     <value>Allow XInput Controller (Xbox controller)</value>
   </data>

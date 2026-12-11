@@ -1,0 +1,75 @@
+using Ciribob.DCS.SimpleRadio.Standalone.Common.Audio.Recording;
+using Ciribob.DCS.SimpleRadio.Standalone.Common.Models.Player;
+using Microsoft.VisualStudio.TestTools.UnitTesting;
+
+namespace Ciribob.DCS.SimpleRadio.Standalone.Common.Tests.Audio;
+
+[TestClass]
+public class AudioRecordingConsentTests
+{
+    private const string LocalGuid = "local-client";
+    private const string RemoteGuid = "remote-client";
+
+    [TestMethod]
+    public void MasterDisabled_DisallowsRadioAndIntercom()
+    {
+        var client = new SRClientBase { ClientGuid = RemoteGuid, AllowRecord = false, AllowIntercomRecord = true };
+
+        Assert.IsFalse(AudioRecordingManager.IsClientRecordingAllowed(client, 1, Modulation.AM, RemoteGuid, LocalGuid));
+        Assert.IsFalse(AudioRecordingManager.IsClientRecordingAllowed(client, 0, Modulation.INTERCOM, RemoteGuid, LocalGuid));
+        Assert.AreEqual("-", client.AllowRecordingStatus);
+    }
+
+    [TestMethod]
+    public void MasterEnabled_IntercomDisabled_AllowsRadioOnly()
+    {
+        var client = new SRClientBase { ClientGuid = RemoteGuid, AllowRecord = true, AllowIntercomRecord = false };
+
+        Assert.IsTrue(AudioRecordingManager.IsClientRecordingAllowed(client, 1, Modulation.AM, RemoteGuid, LocalGuid));
+        Assert.IsTrue(AudioRecordingManager.IsClientRecordingAllowed(client, 2, Modulation.FM, RemoteGuid, LocalGuid));
+        Assert.IsFalse(AudioRecordingManager.IsClientRecordingAllowed(client, 0, Modulation.INTERCOM, RemoteGuid, LocalGuid));
+        Assert.IsFalse(AudioRecordingManager.IsClientRecordingAllowed(client, 0, Modulation.AM, RemoteGuid, LocalGuid));
+        Assert.IsFalse(AudioRecordingManager.IsClientRecordingAllowed(client, 1, Modulation.INTERCOM, RemoteGuid, LocalGuid));
+        Assert.AreEqual("R", client.AllowRecordingStatus);
+    }
+
+    [TestMethod]
+    public void MasterEnabled_IntercomEnabled_AllowsRadioAndIntercom()
+    {
+        var client = new SRClientBase { ClientGuid = RemoteGuid, AllowRecord = true, AllowIntercomRecord = true };
+
+        Assert.IsTrue(AudioRecordingManager.IsClientRecordingAllowed(client, 1, Modulation.AM, RemoteGuid, LocalGuid));
+        Assert.IsTrue(AudioRecordingManager.IsClientRecordingAllowed(client, 0, Modulation.INTERCOM, RemoteGuid, LocalGuid));
+        Assert.AreEqual("R+I", client.AllowRecordingStatus);
+    }
+
+    [TestMethod]
+    public void LocalClientOwnAudio_AlwaysAllowed()
+    {
+        var client = new SRClientBase { ClientGuid = LocalGuid, AllowRecord = false, AllowIntercomRecord = false };
+
+        Assert.IsTrue(AudioRecordingManager.IsClientRecordingAllowed(client, 1, Modulation.AM, LocalGuid, LocalGuid));
+        Assert.IsTrue(AudioRecordingManager.IsClientRecordingAllowed(client, 0, Modulation.INTERCOM, LocalGuid, LocalGuid));
+    }
+
+    [TestMethod]
+    public void SRClientBase_MetaDataEqualsAndDeepClone_PreserveAllowIntercomRecord()
+    {
+        var original = new SRClientBase
+        {
+            ClientGuid = RemoteGuid,
+            Name = "Pilot",
+            Coalition = 2,
+            Seat = 0,
+            AllowRecord = true,
+            AllowIntercomRecord = true
+        };
+
+        var clone = original.DeepClone();
+        Assert.IsTrue(clone.AllowIntercomRecord);
+        Assert.IsTrue(original.MetaDataEquals(clone, false));
+
+        clone.AllowIntercomRecord = false;
+        Assert.IsFalse(original.MetaDataEquals(clone, false));
+    }
+}

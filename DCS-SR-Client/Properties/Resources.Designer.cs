@@ -1139,7 +1139,7 @@ namespace Ciribob.DCS.SimpleRadio.Standalone.Client.Properties {
         }
         
         /// <summary>
-        ///   Looks up a localized string similar to Toggle permission to record transmissions (locally and by other clients).
+        ///   Looks up a localized string similar to Toggle permission to record your transmissions (locally and by other clients).
         /// </summary>
         public static string ToolTipAllowRecordingToggle {
             get {

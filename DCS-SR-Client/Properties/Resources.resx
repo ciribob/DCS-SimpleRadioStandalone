@@ -448,7 +448,7 @@ DCS In-game SRS Overlay</value>
     <value>Allow Recording: OFF</value>
   </data>
   <data name="ToolTipAllowRecordingToggle" xml:space="preserve">
-    <value>Toggle permission to record transmissions (locally and by other clients)</value>
+    <value>Toggle permission to record your transmissions (locally and by other clients)</value>
   </data>
   <data name="InputDown0001" xml:space="preserve">
     <value>Down 0.001MHz</value>

@@ -20,6 +20,7 @@ public class AudioRecordingConsentTests
         Assert.IsFalse(AudioRecordingManager.IsClientRecordingAllowed(client, 1, Modulation.AM, RemoteGuid, LocalGuid));
         Assert.IsFalse(AudioRecordingManager.IsClientRecordingAllowed(client, 0, Modulation.INTERCOM, RemoteGuid, LocalGuid));
         Assert.AreEqual("-", client.AllowRecordingStatus);
+        Assert.AreEqual("-", client.AllowIntercomRecordingStatus);
     }
 
     [TestMethod]
@@ -33,6 +34,7 @@ public class AudioRecordingConsentTests
         Assert.IsFalse(AudioRecordingManager.IsClientRecordingAllowed(client, 0, Modulation.AM, RemoteGuid, LocalGuid));
         Assert.IsFalse(AudioRecordingManager.IsClientRecordingAllowed(client, 1, Modulation.INTERCOM, RemoteGuid, LocalGuid));
         Assert.AreEqual("R", client.AllowRecordingStatus);
+        Assert.AreEqual("-", client.AllowIntercomRecordingStatus);
     }
 
     [TestMethod]
@@ -42,7 +44,8 @@ public class AudioRecordingConsentTests
 
         Assert.IsTrue(AudioRecordingManager.IsClientRecordingAllowed(client, 1, Modulation.AM, RemoteGuid, LocalGuid));
         Assert.IsTrue(AudioRecordingManager.IsClientRecordingAllowed(client, 0, Modulation.INTERCOM, RemoteGuid, LocalGuid));
-        Assert.AreEqual("R+I", client.AllowRecordingStatus);
+        Assert.AreEqual("R", client.AllowRecordingStatus);
+        Assert.AreEqual("ICS", client.AllowIntercomRecordingStatus);
     }
 
     [TestMethod]

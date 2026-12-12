@@ -55,7 +55,9 @@ public class SRClientBase : PropertyChangedBaseClass
 
     public LatLngPosition LatLngPosition { get; set; }
 
-    [JsonIgnore] public string AllowRecordingStatus => AllowRecord ? (AllowIntercomRecord ? "R+I" : "R") : "-";
+    [JsonIgnore] public string AllowRecordingStatus => AllowRecord ? "R" : "-";
+
+    [JsonIgnore] public string AllowIntercomRecordingStatus => AllowRecord && AllowIntercomRecord ? "ICS" : "-";
 
     [JsonIgnore] public bool Muted { get; set; }
 

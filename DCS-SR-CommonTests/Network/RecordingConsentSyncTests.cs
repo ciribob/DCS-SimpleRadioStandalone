@@ -1,4 +1,5 @@
 using System.Text.Json;
+using Ciribob.DCS.SimpleRadio.Standalone.Common.Audio.Recording;
 using Ciribob.DCS.SimpleRadio.Standalone.Common.Models;
 using Ciribob.DCS.SimpleRadio.Standalone.Common.Models.Player;
 using Microsoft.VisualStudio.TestTools.UnitTesting;
@@ -41,5 +42,14 @@ public class RecordingConsentSyncTests
         Assert.IsNotNull(decoded);
         Assert.IsNotNull(decoded.Client);
         Assert.IsTrue(decoded.Client.AllowRecord);
+    }
+
+    [TestMethod]
+    public void AudioRecordingManager_IsLocalRecordingPermitted_RequiresBothRecordAudioAndAllowRecording()
+    {
+        Assert.IsFalse(AudioRecordingManager.IsLocalRecordingPermitted(recordAudio: false, allowRecording: false));
+        Assert.IsFalse(AudioRecordingManager.IsLocalRecordingPermitted(recordAudio: false, allowRecording: true));
+        Assert.IsFalse(AudioRecordingManager.IsLocalRecordingPermitted(recordAudio: true, allowRecording: false));
+        Assert.IsTrue(AudioRecordingManager.IsLocalRecordingPermitted(recordAudio: true, allowRecording: true));
     }
 }

@@ -46,12 +46,22 @@ public class AudioRecordingConsentTests
     }
 
     [TestMethod]
-    public void LocalClientOwnAudio_AlwaysAllowed()
+    public void LocalClientOwnAudio_RespectsLocalConsentSettings()
     {
         var client = new SRClientBase { ClientGuid = LocalGuid, AllowRecord = false, AllowIntercomRecord = false };
 
-        Assert.IsTrue(AudioRecordingManager.IsClientRecordingAllowed(client, 1, Modulation.AM, LocalGuid, LocalGuid));
-        Assert.IsTrue(AudioRecordingManager.IsClientRecordingAllowed(client, 0, Modulation.INTERCOM, LocalGuid, LocalGuid));
+        Assert.IsFalse(AudioRecordingManager.IsClientRecordingAllowed(client, 1, Modulation.AM, LocalGuid, LocalGuid, localAllowRecord: false, localAllowIntercomRecord: true));
+        Assert.IsFalse(AudioRecordingManager.IsClientRecordingAllowed(client, 0, Modulation.INTERCOM, LocalGuid, LocalGuid, localAllowRecord: false, localAllowIntercomRecord: true));
+
+        Assert.IsTrue(AudioRecordingManager.IsClientRecordingAllowed(client, 1, Modulation.AM, LocalGuid, LocalGuid, localAllowRecord: true, localAllowIntercomRecord: false));
+        Assert.IsFalse(AudioRecordingManager.IsClientRecordingAllowed(client, 0, Modulation.INTERCOM, LocalGuid, LocalGuid, localAllowRecord: true, localAllowIntercomRecord: false));
+
+        Assert.IsTrue(AudioRecordingManager.IsClientRecordingAllowed(client, 0, Modulation.INTERCOM, LocalGuid, LocalGuid, localAllowRecord: true, localAllowIntercomRecord: true));
+
+        Assert.IsFalse(AudioRecordingManager.IsPlayerRecordingAllowed(1, allowRecord: false, allowIntercomRecord: true));
+        Assert.IsTrue(AudioRecordingManager.IsPlayerRecordingAllowed(1, allowRecord: true, allowIntercomRecord: false));
+        Assert.IsFalse(AudioRecordingManager.IsPlayerRecordingAllowed(0, allowRecord: true, allowIntercomRecord: false));
+        Assert.IsTrue(AudioRecordingManager.IsPlayerRecordingAllowed(0, allowRecord: true, allowIntercomRecord: true));
     }
 
     [TestMethod]

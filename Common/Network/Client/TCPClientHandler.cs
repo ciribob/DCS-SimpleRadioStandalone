@@ -23,7 +23,8 @@ using Timer = System.Timers.Timer;
 namespace Ciribob.DCS.SimpleRadio.Standalone.Common.Network.Client;
 
 public class TCPClientHandler : IHandle<DisconnectRequestMessage>, IHandle<UnitUpdateMessage>,
-    IHandle<EAMConnectRequestMessage>, IHandle<GatewayUnitUpdateMessage>, IHandle<GatewayUnitDisconnectedMessage>
+    IHandle<EAMConnectRequestMessage>, IHandle<GatewayUnitUpdateMessage>, IHandle<GatewayUnitDisconnectedMessage>,
+    IHandle<RecordingConsentUpdateMessage>
 {
     private static readonly Logger Logger = LogManager.GetCurrentClassLogger();
 
@@ -131,6 +132,15 @@ public class TCPClientHandler : IHandle<DisconnectRequestMessage>, IHandle<UnitU
             await ClientRadioUpdatedAsync(message.UnitUpdate);
         else
             await ClientCoalitionUpdateAsync(message.UnitUpdate);
+    }
+
+    public async Task HandleAsync(RecordingConsentUpdateMessage message, CancellationToken cancellationToken)
+    {
+        var updated = _playerUnitState.DeepClone();
+        if (message.AllowRecord.HasValue)
+            updated.AllowRecord = message.AllowRecord.Value;
+
+        await ClientCoalitionUpdateAsync(updated);
     }
 
     private async Task CheckIfIdleTimeOutAsync()

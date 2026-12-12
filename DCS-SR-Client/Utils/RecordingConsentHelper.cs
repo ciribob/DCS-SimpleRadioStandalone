@@ -1,6 +1,5 @@
 using Ciribob.DCS.SimpleRadio.Standalone.Client.Singletons;
 using Ciribob.DCS.SimpleRadio.Standalone.Common.Models.EventMessages;
-using Ciribob.DCS.SimpleRadio.Standalone.Common.Models.Player;
 using Ciribob.DCS.SimpleRadio.Standalone.Common.Network.Singletons;
 using Ciribob.DCS.SimpleRadio.Standalone.Common.Settings;
 
@@ -18,25 +17,13 @@ public static class RecordingConsentHelper
 
     public static void SetAllowRecording(bool allowRecording)
     {
-        var settings = GlobalSettingsStore.Instance;
-        settings.SetClientSetting(GlobalSettingsKeys.AllowRecording, allowRecording);
+        GlobalSettingsStore.Instance.SetClientSetting(GlobalSettingsKeys.AllowRecording, allowRecording);
 
-        var clientState = ClientStateSingleton.Instance;
-        if (clientState.IsConnected)
+        if (ClientStateSingleton.Instance.IsConnected)
         {
-            EventBus.Instance.PublishOnBackgroundThreadAsync(new UnitUpdateMessage
+            EventBus.Instance.PublishOnBackgroundThreadAsync(new RecordingConsentUpdateMessage
             {
-                FullUpdate = false,
-                UnitUpdate = new SRClientBase
-                {
-                    ClientGuid = clientState.ShortGUID,
-                    Coalition = clientState.PlayerCoaltionLocationMetadata.side,
-                    LatLngPosition = clientState.PlayerCoaltionLocationMetadata.LngLngPosition,
-                    Seat = clientState.PlayerCoaltionLocationMetadata.seat,
-                    Name = clientState.LastSeenName,
-                    AllowRecord = allowRecording,
-                    DISEntityId = settings.GetClientSettingInt(GlobalSettingsKeys.DISEntityID)
-                }
+                AllowRecord = allowRecording
             });
         }
 

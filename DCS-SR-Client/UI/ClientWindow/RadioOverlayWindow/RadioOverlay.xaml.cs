@@ -13,6 +13,7 @@ using Ciribob.DCS.SimpleRadio.Standalone.Client.Network.DCS.Models.DCSState;
 using Ciribob.DCS.SimpleRadio.Standalone.Client.Singletons;
 using Ciribob.DCS.SimpleRadio.Standalone.Client.UI.ClientWindow.ClientSettingsControl.Model;
 using Ciribob.DCS.SimpleRadio.Standalone.Client.Utils;
+using Ciribob.DCS.SimpleRadio.Standalone.Common.Audio.Recording;
 using Ciribob.DCS.SimpleRadio.Standalone.Common.Models.Player;
 using Ciribob.DCS.SimpleRadio.Standalone.Common.Settings;
 using NLog;
@@ -239,12 +240,17 @@ public partial class RadioOverlayWindow : Window,IHandle<CloseRadioOverlayMessag
     private void RepaintAllowRecordingStatus()
     {
         var allowRecord = _globalSettings.GetClientSettingBool(GlobalSettingsKeys.AllowRecording);
+        AllowRecordingIndicator.Text = allowRecord ? "Allow Rec: ON" : "Allow Rec: OFF";
         AllowRecordingIndicator.Foreground = allowRecord
             ? Brushes.LimeGreen
             : Brushes.Gray;
         AllowRecordingButton.ToolTip = allowRecord
             ? Properties.Resources.AllowRecordingOn
             : Properties.Resources.AllowRecordingOff;
+
+        ActiveRecordingIndicator.Visibility = AudioRecordingManager.Instance.IsRecording
+            ? Visibility.Visible
+            : Visibility.Collapsed;
     }
 
     private void Button_ToggleAllowRecording(object sender, RoutedEventArgs e)

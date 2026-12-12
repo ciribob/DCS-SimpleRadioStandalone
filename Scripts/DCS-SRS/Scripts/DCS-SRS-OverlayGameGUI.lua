@@ -325,10 +325,14 @@ function srsOverlay.updateRadio()
             table.insert(_listMessages, countMsg)
         end
 
-        if _radioState.AllowRecord == true then
+        if _radioState.IsRecording == true then
             table.insert(_listMessages, {message = "● REC", skin = typesMessage.guard, height = 20 })
+        end
+
+        if _radioState.AllowRecord == true then
+            table.insert(_listMessages, {message = "ALLOW REC: ON", skin = typesMessage.receive, height = 20 })
         elseif _radioState.AllowRecord == false and srsOverlay.getMode() ~= _modes.txrx_only then
-            table.insert(_listMessages, {message = "○ REC OFF", skin = typesMessage.normal, height = 20 })
+            table.insert(_listMessages, {message = "ALLOW REC: OFF", skin = typesMessage.normal, height = 20 })
         end
 
         
@@ -654,7 +658,7 @@ function srsOverlay.createWindow()
     
     _listStatics = {}
     
-    for i = 1, 9 do
+    for i = 1, 10 do
         local staticNew = Static.new()
         table.insert(_listStatics, staticNew)
         box:insertWidget(staticNew)

@@ -57,6 +57,8 @@ public class AudioRecordingManager
 
     public IReadOnlyList<string> AvailableFormats { get; } = new List<string>() { "mp3", "opus" };
 
+    public bool IsRecording => !_stop && GlobalSettingsStore.Instance.GetClientSettingBool(GlobalSettingsKeys.RecordAudio);
+
     public static AudioRecordingManager Instance
     {
         get

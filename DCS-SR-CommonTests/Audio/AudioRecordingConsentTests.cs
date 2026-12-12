@@ -1,4 +1,6 @@
+using System.Text.Json;
 using Ciribob.DCS.SimpleRadio.Standalone.Common.Audio.Recording;
+using Ciribob.DCS.SimpleRadio.Standalone.Common.Models;
 using Ciribob.DCS.SimpleRadio.Standalone.Common.Models.Player;
 using Microsoft.VisualStudio.TestTools.UnitTesting;
 
@@ -71,5 +73,41 @@ public class AudioRecordingConsentTests
 
         clone.AllowIntercomRecord = false;
         Assert.IsFalse(original.MetaDataEquals(clone, false));
+    }
+
+    [TestMethod]
+    public void SRClientBase_MetaDataEquals_NullLatLngPosition_IsSafe()
+    {
+        var a = new SRClientBase { ClientGuid = RemoteGuid, AllowRecord = true, AllowIntercomRecord = false, LatLngPosition = null };
+        var b = new SRClientBase { ClientGuid = RemoteGuid, AllowRecord = true, AllowIntercomRecord = false, LatLngPosition = null };
+        var c = new SRClientBase { ClientGuid = RemoteGuid, AllowRecord = true, AllowIntercomRecord = true, LatLngPosition = new LatLngPosition() };
+
+        Assert.IsTrue(a.MetaDataEquals(b, true));
+        Assert.IsFalse(a.MetaDataEquals(c, true));
+    }
+
+    [TestMethod]
+    public void NetworkMessage_JsonRoundTrip_PreservesAllowRecordAndAllowIntercomRecord()
+    {
+        var msg = new NetworkMessage
+        {
+            MsgType = NetworkMessage.MessageType.UPDATE,
+            Client = new SRClientBase
+            {
+                ClientGuid = RemoteGuid,
+                Name = "Pilot",
+                Coalition = 2,
+                AllowRecord = true,
+                AllowIntercomRecord = true
+            }
+        };
+
+        var json = msg.Encode().Trim();
+        var decoded = JsonSerializer.Deserialize<NetworkMessage>(json, new JsonSerializerOptions { IncludeFields = true });
+
+        Assert.IsNotNull(decoded);
+        Assert.IsNotNull(decoded.Client);
+        Assert.IsTrue(decoded.Client.AllowRecord);
+        Assert.IsTrue(decoded.Client.AllowIntercomRecord);
     }
 }

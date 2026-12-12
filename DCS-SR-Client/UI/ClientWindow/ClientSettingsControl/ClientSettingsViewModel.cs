@@ -20,7 +20,6 @@ using Ciribob.DCS.SimpleRadio.Standalone.Common.Audio.Providers;
 using Ciribob.DCS.SimpleRadio.Standalone.Common.Audio.Recording;
 using Ciribob.DCS.SimpleRadio.Standalone.Common.Helpers;
 using Ciribob.DCS.SimpleRadio.Standalone.Common.Models.EventMessages;
-using Ciribob.DCS.SimpleRadio.Standalone.Common.Models.Player;
 using Ciribob.DCS.SimpleRadio.Standalone.Common.Network.Singletons;
 using Ciribob.DCS.SimpleRadio.Standalone.Common.Settings;
 using Microsoft.Win32;
@@ -382,24 +381,13 @@ public class ClientSettingsViewModel : PropertyChangedBaseClass, IHandle<NewUnit
 
     private void PublishRecordingConsentUpdate()
     {
-        var clientState = ClientStateSingleton.Instance;
-        if (!clientState.IsConnected)
+        if (!ClientStateSingleton.Instance.IsConnected)
             return;
 
-        EventBus.Instance.PublishOnBackgroundThreadAsync(new UnitUpdateMessage
+        EventBus.Instance.PublishOnBackgroundThreadAsync(new RecordingConsentUpdateMessage
         {
-            FullUpdate = false,
-            UnitUpdate = new SRClientBase
-            {
-                ClientGuid = clientState.ShortGUID,
-                Coalition = clientState.PlayerCoaltionLocationMetadata.side,
-                LatLngPosition = clientState.PlayerCoaltionLocationMetadata.LngLngPosition,
-                Seat = clientState.PlayerCoaltionLocationMetadata.seat,
-                Name = clientState.LastSeenName,
-                AllowRecord = _globalSettings.GetClientSettingBool(GlobalSettingsKeys.AllowRecording),
-                AllowIntercomRecord = _globalSettings.GetClientSettingBool(GlobalSettingsKeys.AllowIntercomRecording),
-                DISEntityId = _globalSettings.GetClientSettingInt(GlobalSettingsKeys.DISEntityID)
-            }
+            AllowRecord = _globalSettings.GetClientSettingBool(GlobalSettingsKeys.AllowRecording),
+            AllowIntercomRecord = _globalSettings.GetClientSettingBool(GlobalSettingsKeys.AllowIntercomRecording)
         });
     }
 

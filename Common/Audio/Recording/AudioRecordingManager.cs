@@ -295,12 +295,10 @@ public class AudioRecordingManager
 
     internal void AppendClientAudio(int radioId, IReadOnlyList<TransmissionSegment> segments)
     {
-        var localAllowRecord = GlobalSettingsStore.Instance.GetClientSettingBool(GlobalSettingsKeys.AllowRecording);
-        if (_stop
-            || GlobalSettingsStore.Instance.GetClientSettingBool(GlobalSettingsKeys.RecordAudio) == false
-            || !localAllowRecord)
+        if (_stop || GlobalSettingsStore.Instance.GetClientSettingBool(GlobalSettingsKeys.RecordAudio) == false)
             return;
 
+        var localAllowRecord = GlobalSettingsStore.Instance.GetClientSettingBool(GlobalSettingsKeys.AllowRecording);
         var localAllowIntercomRecord = GlobalSettingsStore.Instance.GetClientSettingBool(GlobalSettingsKeys.AllowIntercomRecording);
         
         // Audio is preprocessed, all we need to do is run the filtering and mixdown.

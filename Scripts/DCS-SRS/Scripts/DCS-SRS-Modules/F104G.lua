@@ -19,6 +19,8 @@ function exportRadioF104G(_data, SR)
     end
 
     -- TR-3 emergency UHF radio
+    -- In the module this radio is only powered (is_on) with the guarded RCV - RCV/XMT switch
+    -- at argument 597 = 1; with the switch at 0 it shows as off on every channel
     _data.radios[3].name = "TR-3"
     _data.radios[3].freq = SR.getRadioFrequency(7)
     _data.radios[3].modulation = 0

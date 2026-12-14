@@ -105,6 +105,15 @@ namespace Ciribob.DCS.SimpleRadio.Standalone.Client.Properties {
         }
         
         /// <summary>
+        ///   Looks up a localized string similar to Allow Intercom (ICS) To Be Recorded.
+        /// </summary>
+        public static string AllowIntercomRecord {
+            get {
+                return ResourceManager.GetString("AllowIntercomRecord", resourceCulture);
+            }
+        }
+        
+        /// <summary>
         ///   Looks up a localized string similar to Allow XInput Controller (Xbox controller).
         /// </summary>
         public static string AllowXInputController {

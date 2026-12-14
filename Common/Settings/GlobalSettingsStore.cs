@@ -97,6 +97,7 @@ public enum GlobalSettingsKeys
     AutoConnect,
 
     AllowRecording,
+    AllowIntercomRecording,
     RecordAudio,
     SingleFileMixdown,
     RecordingQuality,
@@ -343,6 +344,7 @@ public class GlobalSettingsStore
         { GlobalSettingsKeys.IdleTimeOut.ToString(), "600" }, // 10 mins
 
         { GlobalSettingsKeys.AllowRecording.ToString(), "false" },
+        { GlobalSettingsKeys.AllowIntercomRecording.ToString(), "false" },
         { GlobalSettingsKeys.RecordAudio.ToString(), "false" },
         { GlobalSettingsKeys.SingleFileMixdown.ToString(), "false" },
         { GlobalSettingsKeys.RecordingQuality.ToString(), "V3" },

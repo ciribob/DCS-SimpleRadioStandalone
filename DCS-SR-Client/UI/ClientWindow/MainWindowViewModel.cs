@@ -541,6 +541,8 @@ public class MainWindowViewModel : PropertyChangedBaseClass, IHandle<TCPClientSt
                             LatLngPosition = new LatLngPosition(),
                             AllowRecord =
                                 GlobalSettingsStore.Instance.GetClientSettingBool(GlobalSettingsKeys.AllowRecording),
+                            AllowIntercomRecord =
+                                GlobalSettingsStore.Instance.GetClientSettingBool(GlobalSettingsKeys.AllowIntercomRecording),
                             ClientGuid = ClientStateSingleton.Instance.ShortGUID,
                             Coalition = 0,
                             Name = ClientStateSingleton.Instance.LastSeenName,

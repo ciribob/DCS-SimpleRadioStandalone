@@ -241,6 +241,7 @@ public class ServerState : IHandle<StartServerMessage>, IHandle<StopServerMessag
                                         LatLngPosition = srClient?.LatLngPosition,
                                         Seat = srClient.Seat,
                                         AllowRecord = srClient.AllowRecord,
+                                        AllowIntercomRecord = srClient.AllowIntercomRecord,
                                         Gateway = srClient.Gateway,
                                         DISEntityId = srClient.DISEntityId
                                     };

@@ -466,7 +466,7 @@ A voice datagram has the layout below. Offsets are in bytes from the start of th
 
 | Offset | Size | Type | Field |
 | --- | --- | --- | --- |
-| 0 | 2 | `uint16` | `PacketLength`: total datagram length. |
+| 0 | 2 | `uint16` | `PacketLength`: reserved. Ignore its value (Section 5.3). |
 | 2 | 2 | `uint16` | `AudioPart1Length`: length of the Opus payload. |
 | 4 | 2 | `uint16` | `FrequencyPartLength`: bytes used by the frequency segments. |
 | 6 | `AudioPart1Length` | bytes | Opus audio payload. |
@@ -516,8 +516,7 @@ The total size is:
 6 + AudioPart1Length + FrequencyPartLength + 57
 ```
 
-`PacketLength` MUST equal the datagram size. Receivers MAY discard datagrams whose `PacketLength`
-does not match.
+The datagram size reported by the transport, not `PacketLength`, is authoritative (Section 5.3).
 
 The smallest valid voice datagram has one frequency segment and no audio:
 
@@ -530,6 +529,12 @@ ignored; a 22-byte datagram is a ping (Section 5.1); datagrams between 23 and 72
 MUST be discarded.
 
 ### 5.3 Field Semantics
+
+`PacketLength`
+: Reserved. It occupies the first two bytes of every datagram. Senders SHOULD write the total
+  datagram size there for diagnostic value, but receivers MUST NOT depend on it: the size reported
+  by the transport is authoritative. A datagram whose `PacketLength` does not match its actual size
+  is still valid, and receivers MUST NOT discard it on that basis alone.
 
 `PacketNumber`
 : A 64-bit sequence number. The first voice datagram of a session SHOULD use `1`, and each
@@ -637,7 +642,7 @@ encryption, unit id `1`, packet number `1`, retransmission count `4`, and both G
 `ufYS_WlLVkmFPjqCgxz6GA`:
 
 ```text
-4F 00                         PacketLength = 79
+4F 00                         PacketLength = 79 (reserved)
 06 00                         AudioPart1Length = 6
 0A 00                         FrequencyPartLength = 10
 00 01 02 03 04 05             audio
@@ -788,8 +793,8 @@ and `RadioBase.Name` are lower-cased, stripped of non-alphanumeric characters, a
   Datagrams shorter than 22 bytes are ignored. The router decodes voice datagrams with error
   handling and drops malformed ones.
 - The encoder writes fields with `BitConverter`, which is little-endian on supported platforms.
-  The decoder reads `PacketLength` but does not validate it, and the client's receive path requires
-  at least 73 bytes before decoding.
+  The decoder reads `PacketLength` into a property that no consumer reads and never validates it.
+  The client's receive path requires at least 73 bytes before decoding.
 - GUIDs are generated with `ShortGuid`: base64 of the 16 GUID bytes, `/` replaced by `_`, `+`
   replaced by `-`, truncated to 22 characters. Peers treat the result as opaque.
 - A relay constructs a new datagram using the relay radio's `freq`, `modulation`, its `encKey`
@@ -825,4 +830,5 @@ passwords.
 
 `DCS-SR-CommonTests/Network/UDPVoicePacketTests.cs` contains encode and decode tests for the
 79-byte example in Section 5.6, including the exact byte sequence, GUID placement, and
-retransmission count.
+retransmission count. These tests are the only code that reads `PacketLength`; production code
+ignores it.

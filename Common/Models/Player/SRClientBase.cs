@@ -116,7 +116,7 @@ public class SRClientBase : PropertyChangedBaseClass
         if (ReferenceEquals(this, other)) return true;
         if (other.GetType() != GetType()) return false;
 
-        if (usePosition && !LatLngPosition.Equals(other.LatLngPosition)) return false;
+        if (usePosition && !Equals(LatLngPosition, other.LatLngPosition)) return false;
 
         return Coalition == other.Coalition
                && Seat == other.Seat

@@ -579,6 +579,28 @@ Audio
   per-packet codec negotiation, and no codec identifier in the datagram. The application profile
   uses 16 kHz mono input in 40 ms frames and 48 kHz mono playback.
 
+#### 5.3.1 Transmission Rate
+
+Each voice datagram carries one audio frame of known duration. In the application profile a frame
+is 40 ms (Section 5.3, `Audio`), so a stream produces at most 25 datagrams per second.
+
+Senders SHOULD pace voice datagrams at the frame interval implied by their audio: a 40 ms frame is
+sent once per 40 ms. A sender MUST NOT sustain a rate above real time; over any interval of at
+least one second, the audio duration it sends MUST NOT exceed the elapsed time. A short burst
+caused by scheduling jitter is acceptable, but frames MUST NOT be sent ahead of the wall clock that
+produced them.
+
+Real-time pacing is what keeps a receiver's jitter buffer shallow. A sender that bursts frames
+forces the buffer to grow or to discard audio, and a server that forwards the burst multiplies it
+across every recipient.
+
+A datagram with an empty audio payload, such as one used to initialise a voice path, carries no
+duration and does not count toward the limit. The 22-byte ping (Section 5.1) is not a voice
+datagram and is likewise unconstrained.
+
+A receiver MAY discard voice datagrams that arrive in excess of this rate. A server MAY rate-limit
+a client that exceeds it.
+
 ### 5.4 Server Forwarding
 
 For a voice datagram, the server:
@@ -674,6 +696,7 @@ ASCII bytes without quotes or a terminator.
 | Frequency match tolerance | strictly less than 500 Hz |
 | Minimum radio frequency for matching | greater than 10 kHz |
 | Default maximum relay hops | 0 (relaying disabled) |
+| Voice transmission rate | At most real time; a 40 ms frame once per 40 ms |
 | Voice payload | Opus; 16 kHz mono input, 40 ms frames; 48 kHz mono playback |
 
 ## 7. Security Considerations
@@ -792,6 +815,9 @@ and `RadioBase.Name` are lower-cased, stripped of non-alphanumeric characters, a
 - The server routes datagrams by length: exactly 22 bytes is a ping; more than 22 bytes is voice.
   Datagrams shorter than 22 bytes are ignored. The router decodes voice datagrams with error
   handling and drops malformed ones.
+- Both the client and the external audio client send one datagram per encoded 40 ms frame; the
+  external audio client drives it from a 40 ms timer. Both therefore meet the rate requirement in
+  Section 5.3.1.
 - The encoder writes fields with `BitConverter`, which is little-endian on supported platforms.
   The decoder reads `PacketLength` into a property that no consumer reads and never validates it.
   The client's receive path requires at least 73 bytes before decoding.

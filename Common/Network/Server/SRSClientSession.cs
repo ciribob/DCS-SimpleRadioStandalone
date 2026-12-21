@@ -1,4 +1,5 @@
 ﻿using System;
+using System.Buffers;
 using System.Collections.Concurrent;
 using System.Collections.Generic;
 using System.Net;
@@ -19,8 +20,11 @@ public class SRSClientSession : TcpSession
     private static readonly Logger Logger = LogManager.GetCurrentClassLogger();
     private readonly HashSet<IPAddress> _bannedIps;
 
-    // Received data string.
-    private readonly StringBuilder _receiveBuffer = new();
+    // Far more than any real message; stops a connection that never sends a newline from using up the memory
+    private const int MaxMessageBytes = 1024 * 1024;
+
+    // The start of a message whose end hasn't arrived yet
+    private readonly ArrayBufferWriter<byte> _partialLine = new();
 
     private string _ip;
     private long _lastFullRadioSent;
@@ -108,61 +112,66 @@ public class SRSClientSession : TcpSession
             ClientIP = $"{_ip}:{_port}"
         });
 
-        _receiveBuffer.Clear();
         ((ServerSync)Server).HandleDisconnect(this);
     }
 
-    private List<NetworkMessage> GetNetworkMessage()
-    {
-        var messages = new List<NetworkMessage>();
-        //search for a \n, extract up to that \n and then remove from buffer
-        var content = _receiveBuffer.ToString();
-        while (content.Length > 2 && content.Contains("\n"))
-        {
-            //extract message
-            var message = content.Substring(0, content.IndexOf("\n", StringComparison.Ordinal) + 1);
-
-            //now clear from buffer
-            _receiveBuffer.Remove(0, message.Length);
-
-            try
-            {
-                var networkMessage = NetworkMessage.Decode(message.Trim());
-                //trim the received part
-                messages.Add(networkMessage);
-            }
-            catch (Exception ex)
-            {
-                // Can be extremely noisy, use only for debugging!
-                // We conditionally check the trace to avoid building a string with a potentially really long message.
-                if (Logger.IsTraceEnabled)
-                {
-                    Logger.Trace(ex, $"Unable to process JSON: \n {message}");
-                }
-                
-            }
-
-
-            //load in next part
-            content = _receiveBuffer.ToString();
-        }
-
-        return messages;
-    }
-
+    /// <summary>
+    ///     Splits the stream into lines, one JSON message each. This works on bytes, because a read can end in the
+    ///     middle of a UTF-8 character.
+    /// </summary>
     protected override void OnReceived(byte[] buffer, long offset, long size)
     {
-        _receiveBuffer.Append(Encoding.UTF8.GetString(buffer, (int)offset, (int)size));
+        LastMessageReceived = MonotonicClock.Ticks;
 
-        LastMessageReceived = DateTime.Now.Ticks;
-
-        foreach (var s in GetNetworkMessage())
+        ReadOnlySpan<byte> received = buffer.AsSpan((int)offset, (int)size);
+        int newLine;
+        while ((newLine = received.IndexOf((byte)'\n')) >= 0)
         {
-            ((ServerSync)Server).HandleMessage(this, s);
+            var line = received[..newLine];
+            received = received[(newLine + 1)..];
+
+            if (_partialLine.WrittenCount > 0)
+            {
+                _partialLine.Write(line);
+                line = _partialLine.WrittenSpan;
+            }
+
+            var message = Decode(line);
+            _partialLine.Clear();
+
+            if (message != null) ((ServerSync)Server).HandleMessage(this, message);
+
+            // kicked, banned or rejected: whatever else it sent no longer counts
+            if (!IsConnected) return;
         }
-           
+
+        if (_partialLine.WrittenCount + received.Length > MaxMessageBytes)
+        {
+            Logger.Warn($"Disconnecting {_ip}:{_port} - sent more than {MaxMessageBytes} bytes without ending a message");
+            Disconnect();
+            return;
+        }
+
+        _partialLine.Write(received);
     }
 
+    private static NetworkMessage Decode(ReadOnlySpan<byte> line)
+    {
+        var json = Encoding.UTF8.GetString(line).Trim();
+        if (json.Length == 0) return null;
+
+        try
+        {
+            return NetworkMessage.Decode(json);
+        }
+        catch (Exception ex)
+        {
+            // Can be extremely noisy, use only for debugging!
+            // We conditionally check the trace to avoid building a string with a potentially really long message.
+            if (Logger.IsTraceEnabled) Logger.Trace(ex, $"Unable to process JSON: \n {json}");
+            return null;
+        }
+    }
     protected override void OnTrySendException(Exception ex)
     {
         Logger.Error(ex, "Caught Client Session Exception");
@@ -179,13 +188,13 @@ public class SRSClientSession : TcpSession
      */
     public bool ShouldSendFullRadioUpdate()
     {
-        var lastSent = new TimeSpan(DateTime.Now.Ticks - LastFullRadioSent);
+        var lastSent = new TimeSpan(MonotonicClock.Ticks - LastFullRadioSent);
         return lastSent.TotalSeconds > Constants.CLIENT_UPDATE_INTERVAL_LIMIT - 5;
     }
 
     public bool ShouldSendMetadataUpdate()
     {
-        var lastSent = new TimeSpan(DateTime.Now.Ticks - LastMetaDataSent);
+        var lastSent = new TimeSpan(MonotonicClock.Ticks - LastMetaDataSent);
         return lastSent.TotalSeconds > Constants.CLIENT_UPDATE_INTERVAL_LIMIT - 5;
     }
 }

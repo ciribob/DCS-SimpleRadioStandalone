@@ -120,6 +120,31 @@ public class ServerVoiceAddressTests
     }
 
     [TestMethod]
+    public void APingThatArrivesBeforeTheTcpSyncStillCounts() // was known bug #16
+    {
+        var listener = RawSrsConnection.NewClient("EarlyBird");
+        using var early = Udp(Home);
+        using var attacker = Udp(Elsewhere);
+        Ping(early, listener.ClientGuid);
+        Ping(attacker, listener.ClientGuid);
+        Assert.AreEqual(22, Receive(early, 3000)?.Length, "ping reply");
+        Assert.AreEqual(22, Receive(attacker, 3000)?.Length, "ping reply");
+
+        using var listenerConn = new RawSrsConnection();
+        listenerConn.Send(new NetworkMessage
+            { MsgType = NetworkMessage.MessageType.SYNC, Client = listener, Version = "2.4.1.0" });
+        listenerConn.WaitFor(m => m.MsgType == NetworkMessage.MessageType.SYNC, "SYNC reply");
+
+        using var speakerConn = new RawSrsConnection();
+        var speaker = speakerConn.Join("Speaker");
+        using var voice = ConnectVoice(speaker);
+        Speak(voice, speaker.ClientGuid);
+
+        Assert.AreEqual(speaker.ClientGuid, SpeakerIn(Receive(early, 3000)), "heard without another ping");
+        Assert.IsNull(Receive(attacker, 300), "an early ping from another IP doesn't count");
+    }
+
+    [TestMethod]
     public void TheCheckCanBeTurnedOffInServerCfg()
     {
         using var conn = new RawSrsConnection();

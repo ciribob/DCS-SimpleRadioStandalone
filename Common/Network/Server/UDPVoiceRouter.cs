@@ -36,6 +36,11 @@ internal class UDPVoiceRouter : IHandle<ServerFrequenciesChanged>, IHandle<Serve
     // Client GUIDs and IPs already logged for sending voice from the wrong address
     private readonly ConcurrentDictionary<(string guid, IPAddress address), byte> _reportedMismatches = new();
 
+    // Pings from GUIDs the TCP side doesn't know yet, by GUID and IP
+    private const int MaxEarlyPings = 1000;
+    private static readonly long EarlyPingLifetime = TimeSpan.FromSeconds(30).Ticks;
+    private readonly ConcurrentDictionary<(string guid, IPAddress address), (IPEndPoint From, long At)> _earlyPings = new();
+
     private CancellationTokenSource _stopCancellationToken;
 
     private readonly ServerSettingsStore _serverSettings = ServerSettingsStore.Instance;
@@ -211,6 +216,11 @@ internal class UDPVoiceRouter : IHandle<ServerFrequenciesChanged>, IHandle<Serve
 
                                 client.VoipPort = receivedFromEP;
                             }
+                            else
+                            {
+                                RememberEarlyPing(guid, receivedFromEP);
+                            }
+
                             //send back ping UDP, don't care much about the result.
                             var pong = Task.Run(async Task () => await listener.SendAsync(rawBytes, rawBytes.Length, receivedFromEP), _stopCancellationToken.Token);
                            
@@ -241,6 +251,36 @@ internal class UDPVoiceRouter : IHandle<ServerFrequenciesChanged>, IHandle<Serve
 
             Logger.Info("UDP Voice Router Listener stopped.");
         }
+    }
+
+    /// <summary>
+    ///     A joining client starts voice right after sending its TCP sync, so its first ping can get here before the
+    ///     sync has been processed. The next ping is 15 seconds later, and until then it would hear nobody.
+    /// </summary>
+    private void RememberEarlyPing(string guid, IPEndPoint from)
+    {
+        var now = MonotonicClock.Ticks;
+        if (_earlyPings.Count >= MaxEarlyPings)
+        {
+            foreach (var ping in _earlyPings)
+                if (now - ping.Value.At > EarlyPingLifetime)
+                    _earlyPings.TryRemove(ping);
+
+            if (_earlyPings.Count >= MaxEarlyPings) return;
+        }
+
+        _earlyPings[(guid, from.Address)] = (from, now);
+    }
+
+    private IPEndPoint UseEarlyPing(SRClientBase client)
+    {
+        if (_earlyPings.IsEmpty || client.SessionAddress == null
+                                || !_earlyPings.TryRemove((client.ClientGuid, client.SessionAddress), out var ping)
+                                || MonotonicClock.Ticks - ping.At > EarlyPingLifetime)
+            return null;
+
+        client.VoipPort = ping.From;
+        return ping.From;
     }
 
     /// <summary>
@@ -355,9 +395,11 @@ internal class UDPVoiceRouter : IHandle<ServerFrequenciesChanged>, IHandle<Serve
         foreach (var client in _clientsList)
             if (!client.Key.Equals(sendingClientGuid))
             {
-                var ip = client.Value.VoipPort;
+                if (client.Value.GatewayClient) continue;
+
+                var ip = client.Value.VoipPort ?? UseEarlyPing(client.Value);
                 var global = false;
-                if (client.Value.GatewayClient || ip == null) continue;
+                if (ip == null) continue;
                 
                 for (var i = 0; i < udpVoice.Frequencies.Length; i++)
                     foreach (var testFrequency in _globalFrequencies)

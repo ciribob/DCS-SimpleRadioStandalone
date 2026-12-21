@@ -318,9 +318,9 @@ public class ServerSyncTests
         c.WaitFor(m => m.MsgType == MessageType.VERSION_MISMATCH, "VERSION_MISMATCH");
         AssertUntouched(victim, "an old version");
     }
+
     [TestMethod]
-    [TestCategory("KnownBug")] // known-bugs.md #23
-    public void MultiByteCharacterSplitAcrossTcpReadsIsCorrupted()
+    public void MultiByteCharacterSplitAcrossTcpReadsArrivesIntact() // was known bug #23
     {
         using var c = new RawSrsConnection();
         var client = RawSrsConnection.NewClient("Pilöt 飞行员");
@@ -338,9 +338,64 @@ public class ServerSyncTests
         c.SendBytes(bytes[split..]);
 
         TestServer.WaitFor(() => TestServer.Clients.ContainsKey(client.ClientGuid), "join");
-        var name = TestServer.Clients[client.ClientGuid].Name;
-        Assert.AreNotEqual(client.Name, name, "KnownBug #23: name should be corrupted today");
-        StringAssert.Contains(name, "\uFFFD");
+        Assert.AreEqual(client.Name, TestServer.Clients[client.ClientGuid].Name);
+    }
+
+    [TestMethod]
+    public void MessagesSplitAndJoinedAnywhereAllArrive()
+    {
+        using var c = new RawSrsConnection();
+        var client = c.Join("Fragmented");
+        var bytes = Encoding.UTF8.GetBytes(string.Concat(Enumerable.Range(1, 5).Select(i =>
+        {
+            client.Name = $"Name {i}";
+            client.Seat = i;
+            return System.Text.Json.JsonSerializer.Serialize(Msg(MessageType.UPDATE, client),
+                new System.Text.Json.JsonSerializerOptions { IncludeFields = true }) + "\r\n\n";
+        })));
+
+        for (var i = 0; i < bytes.Length; i += 97)
+        {
+            c.SendBytes(bytes[i..Math.Min(i + 97, bytes.Length)]);
+            if (i % 5 == 0) System.Threading.Thread.Sleep(1);
+        }
+
+        TestServer.WaitFor(() => TestServer.Clients[client.ClientGuid].Name == "Name 5", "the last update");
+    }
+
+    [TestMethod]
+    public void AConnectionThatNeverEndsItsMessageIsDropped() // was known bug #24
+    {
+        using var c = new RawSrsConnection();
+        var chunk = new byte[64 * 1024];
+        Array.Fill(chunk, (byte)'x');
+        try
+        {
+            for (var sent = 0; sent < 4 * 1024 * 1024 && !c.Closed; sent += chunk.Length) c.SendBytes(chunk);
+        }
+        catch (System.IO.IOException)
+        {
+            // dropped while we were still sending
+        }
+
+        TestServer.WaitFor(() => c.Closed, "the server to drop the connection");
+    }
+
+    [TestMethod]
+    public void NothingSentAfterARejectedMessageCounts()
+    {
+        using var c = new RawSrsConnection();
+        var client = RawSrsConnection.NewClient("Ghost");
+        var options = new System.Text.Json.JsonSerializerOptions { IncludeFields = true };
+        // both in one read: the first gets the connection closed, the second would have joined a dead session
+        c.SendRaw(System.Text.Json.JsonSerializer.Serialize(new NetworkMessage
+                      { MsgType = MessageType.SYNC, Client = client, Version = "1.8.0.0" }, options) + "\n" +
+                  System.Text.Json.JsonSerializer.Serialize(new NetworkMessage
+                      { MsgType = MessageType.SYNC, Client = client, Version = "2.4.1.0" }, options) + "\n");
+
+        TestServer.WaitFor(() => c.Closed, "the connection to close");
+        System.Threading.Thread.Sleep(200);
+        Assert.IsFalse(TestServer.Clients.ContainsKey(client.ClientGuid));
     }
 
     [TestMethod]

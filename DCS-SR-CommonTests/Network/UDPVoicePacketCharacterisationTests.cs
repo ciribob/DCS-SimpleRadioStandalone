@@ -139,18 +139,27 @@ public class UDPVoicePacketCharacterisationTests
     }
 
     [TestMethod]
-    public void LengthHeadersThatLieAreNotChecked()
+    public void LengthHeadersThatLieAreRejected() // was known bug #9
     {
-        // KnownBug candidate (see known-bugs.md): the decoder trusts the header lengths and doesn't compare
-        // them with the real size. A header claiming more frequencies than the packet holds still decodes,
-        // reading the fixed segment from the wrong place. Pinned as current behaviour.
+        var valid = Golden.ReadBytes("voice_two_freq.hex");
+
+        foreach (var (offset, change) in new[] { (2, 1), (2, -1), (2, 10), (4, 10), (4, -10), (4, 1), (3, 1), (5, 1) })
+        {
+            var bytes = (byte[])valid.Clone();
+            bytes[offset] = (byte)(bytes[offset] + change);
+            Assert.IsNull(UDPVoicePacket.DecodeVoicePacket(bytes), $"byte {offset} changed by {change}");
+        }
+
+        Assert.IsNull(UDPVoicePacket.DecodeVoicePacket(valid[..^1]), "truncated");
+        Assert.IsNull(UDPVoicePacket.DecodeVoicePacket(valid.Append((byte)0).ToArray()), "extra byte");
+    }
+
+    [TestMethod]
+    public void TheTotalLengthFieldIsIgnored()
+    {
+        // nothing has ever read it, so a third-party client that sets it wrongly keeps working
         var bytes = Golden.ReadBytes("voice_two_freq.hex");
-        bytes[0] = 0xFF; // packet length
-        bytes[1] = 0xFF;
-
-        var decoded = UDPVoicePacket.DecodeVoicePacket(bytes);
-
-        Assert.IsNotNull(decoded);
-        Assert.AreEqual((ushort)0xFFFF, decoded.PacketLength);
+        bytes[0] = bytes[1] = 0xFF;
+        Assert.IsNotNull(UDPVoicePacket.DecodeVoicePacket(bytes));
     }
 }

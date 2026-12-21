@@ -498,7 +498,7 @@ public class ServerSync : TcpServer, IHandle<ServerSettingsChangedMessage>
                     {
                         //Client state updated
                         Multicast(replyMessage.Encode());
-                        session.LastMetaDataSent = DateTime.Now.Ticks;
+                        session.LastMetaDataSent = MonotonicClock.Ticks;
                         _eventAggregator.PublishOnUIThreadAsync(new ServerStateMessage(true,
                             new List<SRClientBase>(_clients.Values)));
                     }
@@ -567,7 +567,7 @@ public class ServerSync : TcpServer, IHandle<ServerSettingsChangedMessage>
 
                 client.RadioInfo = message.Client.RadioInfo;
 
-                var lastSent = new TimeSpan(DateTime.Now.Ticks - session.LastFullRadioSent);
+                var lastSent = new TimeSpan(MonotonicClock.Ticks - session.LastFullRadioSent);
 
                 //send update to everyone
                 if (send || changed || lastSent.TotalSeconds > Constants.CLIENT_UPDATE_INTERVAL_LIMIT - 5)
@@ -595,7 +595,7 @@ public class ServerSync : TcpServer, IHandle<ServerSettingsChangedMessage>
         };
         Multicast(replyMessage.Encode());
         //marks both as metadata is included in full radio
-        session.LastFullRadioSent = DateTime.Now.Ticks;
+        session.LastFullRadioSent = MonotonicClock.Ticks;
         _eventAggregator.PublishOnUIThreadAsync(new ServerStateMessage(true,
             new List<SRClientBase>(_clients.Values)));
     }

@@ -193,8 +193,25 @@ public class UDPVoicePacket
         return combinedBytes;
     }
 
+    /// <summary>
+    ///     Whether the audio and frequency lengths in the header add up to the real size. Not logged, so junk can't
+    ///     flood the log. The total length field is ignored, as it always has been.
+    /// </summary>
+    private static bool LengthsMatch(byte[] packet)
+    {
+        if (packet == null || packet.Length < PacketHeaderLength + FixedPacketLength) return false;
+
+        var audioLength = BitConverter.ToUInt16(packet, 2);
+        var frequencyLength = BitConverter.ToUInt16(packet, 4);
+
+        return frequencyLength % FrequencySegmentLength == 0
+               && PacketHeaderLength + audioLength + frequencyLength + FixedPacketLength == packet.Length;
+    }
+
     public static UDPVoicePacket DecodeVoicePacket(byte[] encodedOpusAudio, bool decode = true)
     {
+        if (!LengthsMatch(encodedOpusAudio)) return null;
+
         try
         {
             // Last 22 bytes of packet are always the client GUID

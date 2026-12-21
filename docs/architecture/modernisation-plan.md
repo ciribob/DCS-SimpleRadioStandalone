@@ -1,6 +1,6 @@
 # SRS modernisation and split plan
 
-Status: draft for discussion, December 2026. Nothing in here has been started.
+Status: draft for discussion, December 2026. Phase 1 (characterisation tests) is under way on `modernisation/phase1-tests`: 103 tests, 30 bugs logged in `known-bugs.md`.
 
 ## 1. Goals
 

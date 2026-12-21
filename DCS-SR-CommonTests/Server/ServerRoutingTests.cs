@@ -1,4 +1,4 @@
-using System;
+﻿using System;
 using System.Collections.Generic;
 using System.Diagnostics;
 using System.IO;
@@ -13,6 +13,7 @@ using Ciribob.DCS.SimpleRadio.Standalone.Common.Network.Server;
 using Ciribob.DCS.SimpleRadio.Standalone.Common.Network.Singletons;
 using Ciribob.DCS.SimpleRadio.Standalone.Common.Settings;
 using Ciribob.DCS.SimpleRadio.Standalone.Common.Settings.Setting;
+using Ciribob.DCS.SimpleRadio.Standalone.Common.Tests.Support;
 using Microsoft.VisualStudio.TestTools.UnitTesting;
 
 namespace Ciribob.DCS.SimpleRadio.Standalone.Common.Tests.Server;
@@ -29,68 +30,24 @@ namespace Ciribob.DCS.SimpleRadio.Standalone.Common.Tests.Server;
 [TestCategory("Integration")]
 public class ServerRoutingTests
 {
-    private static string _dir;
-    private static ServerState _server;
-    private static IPEndPoint _endpoint;
     private static readonly List<(TCPClientHandler tcp, UDPVoiceHandler udp)> Clients = new();
+    private static IPEndPoint _endpoint;
 
     [ClassInitialize]
     public static void StartServer(TestContext _)
     {
-        _dir = Path.Combine(Path.GetTempPath(), "srs-server-tests-" + Guid.NewGuid().ToString("N"));
-        Directory.CreateDirectory(_dir);
-        ServerSettingsStore.CFG_FILE_NAME = Path.Combine(_dir, "server.cfg");
-
-        var port = FreePort();
-        _endpoint = new IPEndPoint(IPAddress.Loopback, port);
-        var settings = ServerSettingsStore.Instance;
-        settings.SetServerSetting(ServerSettingsKeys.SERVER_PORT, port.ToString());
-        settings.SetServerSetting(ServerSettingsKeys.UPNP_ENABLED, false);
-        settings.SetGeneralSetting(ServerSettingsKeys.COALITION_AUDIO_SECURITY, false);
-
-        _server = new ServerState(new Caliburn.Micro.EventAggregator()); // as ServerCommandLine does
+        TestServer.EnsureStarted();
+        _endpoint = TestServer.Endpoint;
     }
 
     [ClassCleanup]
-    public static void StopServer()
+    public static void DisconnectClients()
     {
         foreach (var (tcp, udp) in Clients)
         {
             udp.RequestStop();
             tcp.RequestDisconnectAsync().Wait(2000);
         }
-
-        _server?.StopServer();
-        try
-        {
-            Directory.Delete(_dir, true);
-        }
-        catch (IOException)
-        {
-            // the server may still hold a log or export file briefly
-        }
-    }
-
-    private static int FreePort()
-    {
-        // TCP and UDP use the same port number, so find one free for both
-        for (var attempt = 0; attempt < 20; attempt++)
-        {
-            var tcp = new TcpListener(IPAddress.Loopback, 0);
-            tcp.Start();
-            var port = ((IPEndPoint)tcp.LocalEndpoint).Port;
-            tcp.Stop();
-            try
-            {
-                using var udp = new UdpClient(new IPEndPoint(IPAddress.Loopback, port));
-                return port;
-            }
-            catch (SocketException)
-            {
-            }
-        }
-
-        throw new InvalidOperationException("no free port");
     }
 
     private static (string guid, UDPVoiceHandler udp) Join(string name, int coalition, double freq,
@@ -120,23 +77,8 @@ public class ServerRoutingTests
         return (guid, udp);
     }
 
-    private static System.Collections.Concurrent.ConcurrentDictionary<string, SRClientBase> ServerClients()
-    {
-        return (System.Collections.Concurrent.ConcurrentDictionary<string, SRClientBase>)typeof(ServerState)
-            .GetField("_connectedClients",
-                System.Reflection.BindingFlags.NonPublic | System.Reflection.BindingFlags.Instance)!
-            .GetValue(_server);
-    }
-
-    private static void WaitFor(Func<bool> condition, string what, int ms = 10000)
-    {
-        var sw = Stopwatch.StartNew();
-        while (!condition())
-        {
-            if (sw.ElapsedMilliseconds > ms) Assert.Fail($"Timed out waiting for {what}");
-            Thread.Sleep(20);
-        }
-    }
+    private static System.Collections.Concurrent.ConcurrentDictionary<string, SRClientBase> ServerClients() => TestServer.Clients;
+    private static void WaitFor(Func<bool> condition, string what, int ms = 10000) => TestServer.WaitFor(condition, what, ms);
 
     private static void Drain(UDPVoiceHandler udp)
     {

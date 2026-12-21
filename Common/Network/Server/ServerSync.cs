@@ -114,10 +114,9 @@ public class ServerSync : TcpServer, IHandle<ServerSettingsChangedMessage>
         if (state != null && state.SRSGuid != null)
         {
             //removed
-            SRClientBase client;
-            _clients.TryRemove(state.SRSGuid, out client);
-
-            if (client != null)
+            // unless a reconnect has already replaced it
+            if (_clients.TryGetValue(state.SRSGuid, out var client) && client.ClientSession == state.Id
+                                                                    && _clients.TryRemove(state.SRSGuid, out _))
             {
                 Logger.Info("Removed Disconnected Client " + state.SRSGuid);
 
@@ -304,6 +303,14 @@ public class ServerSync : TcpServer, IHandle<ServerSettingsChangedMessage>
         }
         else if (message.MsgType == NetworkMessage.MessageType.GATEWAY_CLIENT_FULL_UPDATE)
         {
+            client.Name = message.Client.Name;
+            client.Coalition = message.Client.Coalition;
+            client.LatLngPosition = message.Client.LatLngPosition;
+            client.Seat = message.Client.Seat;
+            client.AllowRecord = message.Client.AllowRecord;
+            client.DISEntityId = message.Client.DISEntityId;
+            client.RadioInfo = message.Client.RadioInfo ?? client.RadioInfo;
+
             var replyMessage = new NetworkMessage
             {
                 MsgType = NetworkMessage.MessageType.RADIO_UPDATE,
@@ -400,9 +407,20 @@ public class ServerSync : TcpServer, IHandle<ServerSettingsChangedMessage>
         //add to proper list
         if (TryAddClient(state, srClient)) return true;
 
-        // The GUID belongs to another session: an impostor, or the same client reconnecting before the server
-        // noticed its old connection die. Answer a SYNC so a reconnecting client can carry on, but don't let
-        // it change or announce anything until the old session has gone.
+        // The GUID belongs to another session. From the same IP it's the client reconnecting before the server
+        // noticed its old connection die (GUIDs are new on every launch), so it replaces that session. This has
+        // to happen now: the DIS gateway registers each of its clients only once, right after connecting.
+        if (_clients.TryGetValue(srClient.ClientGuid, out var existing)
+            && Equals(existing.SessionAddress, RemoteAddress(state))
+            && FindSession(existing.ClientSession) is { } oldSession)
+        {
+            Logger.Info($"{srClient.ClientGuid} reconnected - closing its old session");
+            oldSession.Disconnect();
+            if (TryAddClient(state, srClient)) return true;
+        }
+
+        // From elsewhere it's an impostor, or a client whose IP changed. Answer a SYNC so a real client can carry
+        // on, but don't let it change or announce anything until the old session has gone.
         if (message.MsgType == NetworkMessage.MessageType.SYNC)
         {
             state.PendingClient = srClient;

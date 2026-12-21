@@ -232,32 +232,67 @@ public class ServerSyncTests
     }
 
     [TestMethod]
-    [TestCategory("KnownBug")] // known-bugs.md #31
-    public void GatewayFullUpdateDoesNotChangeAnExistingClientsRadios()
+    public void GatewayFullUpdateChangesAnExistingClient() // was known bug #31
     {
+        using var watcher = new RawSrsConnection();
+        watcher.Join("Watcher4");
         using var gateway = new RawSrsConnection();
         var self = gateway.Join("Gateway");
         var dummy = RawSrsConnection.NewClient("Dummy");
         gateway.Send(Msg(MessageType.GATEWAY_CLIENT_FULL_UPDATE, dummy));
 
-        dummy.RadioInfo.radios[1].freq = 260e6;
+        dummy.RadioInfo.radios[1].freq = 260e6; // the player retunes, changes side, seat and name
+        dummy.Name = "Retuned";
+        dummy.Coalition = 1;
+        dummy.Seat = 1;
+        gateway.Send(Msg(MessageType.GATEWAY_CLIENT_FULL_UPDATE, dummy));
+
+        watcher.WaitFor(m => m.MsgType == MessageType.RADIO_UPDATE && m.Client?.ClientGuid == dummy.ClientGuid
+                                                                   && m.Client.RadioInfo.radios[1].freq == 260e6
+                                                                   && m.Client.Name == "Retuned",
+            "the retune to reach other clients");
+        AssertUntouched(dummy, "its own update");
+        Assert.AreEqual(1, TestServer.Clients[dummy.ClientGuid].Seat);
+        Assert.AreEqual(260e6, TestServer.Clients[dummy.ClientGuid].RadioInfo.radios[1].freq);
+
+        // an update without radios keeps the ones it had
+        dummy.RadioInfo = null;
         gateway.Send(Msg(MessageType.GATEWAY_CLIENT_FULL_UPDATE, dummy));
         Flush(gateway, self);
+        Assert.AreEqual(260e6, TestServer.Clients[dummy.ClientGuid].RadioInfo.radios[1].freq);
+    }
+    [TestMethod]
+    public void AGatewayReconnectingBeforeItsOldSessionDiesTakesOverAtOnce()
+    {
+        using var old = new RawSrsConnection();
+        var gateway = old.Join("Gateway");
+        var oldDummy = RawSrsConnection.NewClient("OldDummy");
+        old.Send(Msg(MessageType.GATEWAY_CLIENT_FULL_UPDATE, oldDummy));
+        TestServer.WaitFor(() => TestServer.Clients.ContainsKey(oldDummy.ClientGuid), "old dummy");
 
-        Assert.AreEqual(251e6, TestServer.Clients[dummy.ClientGuid].RadioInfo.radios[1].freq,
-            "KnownBug #31: still the first frequency");
+        // like the DIS gateway: same GUID, new dummies, each registered once
+        using var again = new RawSrsConnection();
+        var dummy = RawSrsConnection.NewClient("NewDummy");
+        again.Send(Msg(MessageType.SYNC, gateway));
+        again.Send(Msg(MessageType.GATEWAY_CLIENT_FULL_UPDATE, dummy));
+
+        TestServer.WaitFor(() => TestServer.Clients.ContainsKey(dummy.ClientGuid), "new dummy");
+        TestServer.WaitFor(() => old.Closed, "the old session to be closed");
+        Assert.IsTrue(TestServer.Clients.ContainsKey(gateway.ClientGuid), "the new session's client stays");
+        Assert.IsFalse(TestServer.Clients.ContainsKey(oldDummy.ClientGuid));
     }
 
     [TestMethod]
-    public void AClientReconnectingBeforeItsOldSessionDiesTakesOverOnceItHasGone()
+    public void AClientReconnectingFromAnotherIpTakesOverOnceItsOldSessionHasGone()
     {
         var old = new RawSrsConnection();
         var client = old.Join("Reconnector");
 
-        using var again = new RawSrsConnection();
+        using var again = new RawSrsConnection("127.0.0.2");
         again.Send(Msg(MessageType.SYNC, client));
         var reply = again.WaitFor(m => m.MsgType == MessageType.SYNC, "SYNC reply while the old session lives");
         Assert.IsNotNull(reply.ServerSettings);
+        Assert.IsFalse(old.Closed, "another IP must not end the session");
 
         old.Dispose();
         TestServer.WaitFor(() => !TestServer.Clients.ContainsKey(client.ClientGuid), "old session to go");

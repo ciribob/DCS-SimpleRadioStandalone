@@ -124,14 +124,16 @@ public static class TestServer
 /// </summary>
 public sealed class RawSrsConnection : IDisposable
 {
-    private readonly TcpClient _tcp = new();
+    private readonly TcpClient _tcp;
     private readonly List<NetworkMessage> _received = new();
     private readonly Thread _reader;
     private readonly NetworkStream _stream;
 
-    public RawSrsConnection()
+    /// <param name="from">Local address to connect from; 127.0.0.2 looks like another machine to the server.</param>
+    public RawSrsConnection(string from = "127.0.0.1")
     {
         TestServer.EnsureStarted();
+        _tcp = new TcpClient(new IPEndPoint(IPAddress.Parse(from), 0));
         _tcp.Connect(TestServer.Endpoint);
         _stream = _tcp.GetStream();
         _reader = new Thread(Read) { IsBackground = true };

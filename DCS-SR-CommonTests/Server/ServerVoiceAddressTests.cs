@@ -4,6 +4,7 @@ using System.Net.Sockets;
 using System.Text;
 using Ciribob.DCS.SimpleRadio.Standalone.Common.Models;
 using Ciribob.DCS.SimpleRadio.Standalone.Common.Models.Player;
+using Ciribob.DCS.SimpleRadio.Standalone.Common.Settings.Setting;
 using Ciribob.DCS.SimpleRadio.Standalone.Common.Tests.Support;
 using Microsoft.VisualStudio.TestTools.UnitTesting;
 using static Ciribob.DCS.SimpleRadio.Standalone.Common.Models.NetworkMessage;
@@ -116,6 +117,29 @@ public class ServerVoiceAddressTests
         using var victimVoice = Udp(Home);
         Speak(victimVoice, victim.ClientGuid);
         Assert.AreEqual(victim.ClientGuid, SpeakerIn(Receive(listener, 3000)), "the player's own voice");
+    }
+
+    [TestMethod]
+    public void TheCheckCanBeTurnedOffInServerCfg()
+    {
+        using var conn = new RawSrsConnection();
+        using var listenerConn = new RawSrsConnection();
+        var client = conn.Join("SplitTunnel");
+        using var listener = ConnectVoice(listenerConn.Join("Listener"));
+        using var voice = Udp(Elsewhere);
+
+        TestServer.Settings.SetServerSetting(ServerSettingsKeys.ALLOW_VOICE_FROM_OTHER_IPS, true);
+        try
+        {
+            Ping(voice, client.ClientGuid);
+            Assert.AreEqual(22, Receive(voice, 3000)?.Length, "ping reply");
+            Speak(voice, client.ClientGuid);
+            Assert.AreEqual(client.ClientGuid, SpeakerIn(Receive(listener, 3000)));
+        }
+        finally
+        {
+            TestServer.Settings.SetServerSetting(ServerSettingsKeys.ALLOW_VOICE_FROM_OTHER_IPS, false);
+        }
     }
 
     [TestMethod]

@@ -69,6 +69,18 @@ public class SRSClientSession : TcpSession
         _ip = clientIp.Address.ToString();
         _port = clientIp.Port;
 
+        // notice a client that vanished (power, network) in about 45 s; the OS default is two hours
+        try
+        {
+            Socket.SetSocketOption(SocketOptionLevel.Tcp, SocketOptionName.TcpKeepAliveTime, 30);
+            Socket.SetSocketOption(SocketOptionLevel.Tcp, SocketOptionName.TcpKeepAliveInterval, 5);
+            Socket.SetSocketOption(SocketOptionLevel.Tcp, SocketOptionName.TcpKeepAliveRetryCount, 3);
+        }
+        catch (Exception e)
+        {
+            Logger.Warn(e, "Unable to set TCP keepalive times");
+        }
+
         if (_bannedIps.Contains(clientIp.Address))
         {
             Logger.Warn("Disconnecting Banned Client -  " + clientIp.Address + " " + clientIp.Port);

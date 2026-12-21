@@ -58,6 +58,10 @@ internal class UDPVoiceRouter : IHandle<ServerFrequenciesChanged>, IHandle<Serve
         var globalFreqString =
             _serverSettings.GetGeneralSetting(ServerSettingsKeys.GLOBAL_LOBBY_FREQUENCIES).StringValue;
         UpdateGlobalLobbyFrequencies(globalFreqString);
+
+        // reading it also writes the default to server.cfg, so owners can find it
+        if (_serverSettings.GetServerSetting(ServerSettingsKeys.ALLOW_VOICE_FROM_OTHER_IPS).BoolValue)
+            Logger.Warn("ALLOW_VOICE_FROM_OTHER_IPS is on: players' voice can be redirected or impersonated");
     }
 
     public Task HandleAsync(ServerFrequenciesChanged message, CancellationToken cancellationToken)
@@ -247,10 +251,13 @@ internal class UDPVoiceRouter : IHandle<ServerFrequenciesChanged>, IHandle<Serve
     {
         if (from.Address.Equals(client.SessionAddress)) return true;
 
+        if (_serverSettings.GetServerSetting(ServerSettingsKeys.ALLOW_VOICE_FROM_OTHER_IPS).BoolValue) return true;
+
         // once per client and address, so forged traffic can't flood the log
         if (_reportedMismatches.Count < 1000 && _reportedMismatches.TryAdd((client.ClientGuid, from.Address), 0))
             Logger.Warn($"Ignoring voice for {client.Name} ({client.ClientGuid}) from {from.Address}: " +
-                        $"their connection is from {client.SessionAddress}");
+                        $"their connection is from {client.SessionAddress}. If this is a real player, " +
+                        "ALLOW_VOICE_FROM_OTHER_IPS in server.cfg turns this check off");
         return false;
     }
 

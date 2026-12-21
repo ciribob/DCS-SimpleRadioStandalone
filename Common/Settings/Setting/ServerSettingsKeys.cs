@@ -45,6 +45,7 @@ public enum ServerSettingsKeys
     SERVER_EAM_RADIO_PRESET = 36,
     ALLOW_INSTRUCTOR_MODE = 37,
     HTTP_SERVER_ADDRESS = 38,
+    ALLOW_VOICE_FROM_OTHER_IPS = 39, // turns off the check that voice comes from the client's TCP address
 }
 
 public class DefaultServerSettings
@@ -121,5 +122,6 @@ public class DefaultServerSettings
         { ServerSettingsKeys.SERVER_EAM_RADIO_PRESET_ENABLED.ToString(), "false" },
         { ServerSettingsKeys.ALLOW_INSTRUCTOR_MODE.ToString(), "false" },
         { ServerSettingsKeys.HTTP_SERVER_ADDRESS.ToString(), "localhost" },
+        { ServerSettingsKeys.ALLOW_VOICE_FROM_OTHER_IPS.ToString(), "false" },
     };
 }

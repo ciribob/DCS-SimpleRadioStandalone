@@ -15,9 +15,9 @@ public readonly record struct ReceiveSettings(
     bool IrlRadioTx);
 
 /// <summary>
-///     Which of our radios hear an incoming voice packet, in playback priority order. Extracted unchanged from
+///     Which of our radios hear an incoming voice packet, in playback priority order. Kept separate from
 ///     <see cref="UDPClientAudioProcessor" /> so it can be tested without sockets, audio or singletons.
-///     Quirks are kept on purpose (see docs/architecture/known-bugs.md); fixes come in their own changes.
+///     Remaining quirks are listed in docs/architecture/known-bugs.md.
 /// </summary>
 public static class ReceiveDecision
 {
@@ -99,26 +99,24 @@ public static class ReceiveDecision
         //Currently transmitting - PTT must be true - figure out if we can hear on those radios
         var currentRadio = myRadios.radios[myRadios.selected];
 
-        if (currentRadio.modulation == Modulation.FM
-            || currentRadio.modulation == Modulation.SINCGARS
-            || currentRadio.modulation == Modulation.AM
-            || currentRadio.modulation == Modulation.MIDS
-            || currentRadio.modulation == Modulation.HAVEQUICK)
-            //only AM and FM block - SATCOM etc dont
-            transmitting.Add(myRadios.selected);
+        if (BlocksWhileTransmitting(currentRadio.modulation)) transmitting.Add(myRadios.selected);
 
         if (myRadios.simultaneousTransmission)
             // Skip intercom
             for (var i = 1; i < 11; i++)
             {
                 var radio = myRadios.radios[i];
-                if ((radio.modulation == Modulation.FM || radio.modulation == Modulation.SINCGARS ||
-                     radio.modulation == Modulation.AM) && radio.simul &&
-                    i != myRadios.selected)
+                if (BlocksWhileTransmitting(radio.modulation) && radio.simul && i != myRadios.selected)
                     transmitting.Add(i);
             }
 
         return transmitting;
+    }
+
+    /// <summary>Half-duplex radios. HAVEQUICK, SATCOM and intercom can receive while transmitting.</summary>
+    private static bool BlocksWhileTransmitting(Modulation modulation)
+    {
+        return modulation is Modulation.AM or Modulation.FM or Modulation.SINCGARS or Modulation.MIDS;
     }
 
     public static int Compare(RadioReceivingPriority x, RadioReceivingPriority y, int selectedRadio)

@@ -101,29 +101,22 @@ public class CanHearTransmissionTests
     }
 
     [TestMethod]
-    public void GuardIgnoresTheTransmissionsModulation()
+    public void GuardUsesTheRadiosModulation() // was known bug #10
     {
-        // Pinned current behaviour (question for review): an FM transmission on 243 MHz is heard on an AM
-        // radio's guard, because the guard check doesn't compare modulation.
-        var (radio, state, _) = Hear(Receiver(), 243e6, Modulation.FM);
-
-        Assert.IsNotNull(radio);
-        Assert.IsTrue(state.IsSecondary);
+        Assert.IsNull(Hear(Receiver(), 243e6, Modulation.FM).radio);
     }
 
     [TestMethod]
-    public void GuardIgnoresBlockedRadios()
+    public void BlockedRadioOnGuardIsOnlyABestMatch() // was known bug #10
     {
-        // Pinned current behaviour (question for review): a blocked radio is skipped on its main frequency,
-        // but still hears its guard frequency.
+        var rx = Receiver();
         var blocked = new List<int> { 1 };
+        Assert.AreEqual(1, Hear(rx, 243e6, Modulation.AM, blocked: blocked).state.ReceivedOn);
 
-        var (radio, state, _) = Hear(Receiver(), 243e6, Modulation.AM, blocked: blocked);
-        Assert.IsNotNull(radio);
-        Assert.AreEqual(1, state.ReceivedOn);
-        Assert.IsTrue(state.IsSecondary);
+        // another radio on guard that isn't blocked wins
+        rx.radios[4] = new RadioBase { freq = 260e6, modulation = Modulation.AM, secFreq = 243e6 };
+        Assert.AreEqual(4, Hear(rx, 243e6, Modulation.AM, blocked: blocked).state.ReceivedOn);
     }
-
     // ---- encryption ----
 
     [DataTestMethod]

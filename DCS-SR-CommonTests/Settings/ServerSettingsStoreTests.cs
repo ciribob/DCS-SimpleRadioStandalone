@@ -96,6 +96,18 @@ public class ServerSettingsStoreTests
     }
 
     [TestMethod]
+    public void AFreshServerSendsEveryClientSettingAndNoSecrets() // was known bug #14
+    {
+        var settings = new ServerSettingsStore().ToDictionary();
+
+        foreach (var key in DefaultServerSettings.SentToClients)
+            Assert.AreEqual(DefaultServerSettings.Defaults[key.ToString()], settings[key.ToString()], key.ToString());
+
+        foreach (var name in settings.Keys)
+            Assert.IsFalse(name.Contains("PASSWORD") || name.Contains("API_KEY") || name.Contains("HTTP"), name);
+    }
+
+    [TestMethod]
     public void ExistingFileLoadsAndSavesUnchanged()
     {
         var original = Golden.ReadText("existing_server.cfg");

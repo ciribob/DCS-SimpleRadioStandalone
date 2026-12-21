@@ -187,19 +187,52 @@ public class ReceiveDecisionTests
     }
 
     [TestMethod]
-    [TestCategory("KnownBug")] // known-bugs.md #30
-    public void TwoOfOurRadiosOnOneFrequencyAlwaysReceiveOnTheLowestNumbered()
+    [DataRow(3, 1f, 1f, 3, DisplayName = "selected wins")]
+    [DataRow(3, 1f, 0f, 3, DisplayName = "selected wins even when muted")]
+    [DataRow(2, 0f, 1f, 3, DisplayName = "then an audible one")]
+    [DataRow(2, 1f, 1f, 1, DisplayName = "then the lowest numbered")]
+    public void TwoOfOurRadiosOnOneFrequency(int selected, float volume1, float volume3, int expected) // was bug #30
     {
-        // radio 1 is muted (volume 0); radio 3, on the same frequency, is selected and audible
         var radios = Radios((251e6, Modulation.AM), (30e6, Modulation.FM), (251e6, Modulation.AM));
-        radios.selected = 3;
-        radios.radios[1].volume = 0;
+        radios.selected = (short)selected;
+        radios.radios[1].volume = volume1;
+        radios.radios[3].volume = volume3;
 
         var result = ReceiveDecision.Decide(Packet(251e6, Modulation.AM), radios, Batumi, null, NoneBlocked, Open);
 
-        // CanHearTransmission returns the first matching radio, so the audio plays on muted radio 1: silence
         Assert.AreEqual(1, result.Count);
-        Assert.AreEqual(1, result[0].ReceivingState.ReceivedOn, "KnownBug #30");
+        Assert.AreEqual(expected, result[0].ReceivingState.ReceivedOn);
+    }
+
+    [TestMethod]
+    public void SelectedRadioThatCannotReceiveDoesNotWin()
+    {
+        var radios = Radios((251e6, Modulation.AM), (30e6, Modulation.FM), (251e6, Modulation.AM));
+        radios.selected = 3;
+
+        var blocked = ReceiveDecision.Decide(Packet(251e6, Modulation.AM), radios, Batumi, null,
+            new List<int> { 3 }, Open);
+        Assert.AreEqual(1, blocked[0].ReceivingState.ReceivedOn);
+
+        radios.radios[3].enc = true;
+        radios.radios[3].encKey = 7;
+        var wrongKey = ReceiveDecision.Decide(Packet(251e6, Modulation.AM), radios, Batumi, null, NoneBlocked,
+            Open with { StrictEncryption = true });
+        Assert.AreEqual(1, wrongKey[0].ReceivingState.ReceivedOn);
+    }
+
+    [TestMethod]
+    public void GuardNeedsTheRadiosModulationAndAnUnblockedRadio() // was bug #10
+    {
+        var radios = Radios((251e6, Modulation.AM));
+        radios.radios[1].secFreq = 243e6;
+
+        var heard = ReceiveDecision.Decide(Packet(243e6, Modulation.AM), radios, Batumi, null, NoneBlocked, Open);
+        Assert.IsTrue(heard.Single().ReceivingState.IsSecondary);
+        Assert.AreEqual(0, ReceiveDecision.Decide(Packet(243e6, Modulation.FM), radios, Batumi, null, NoneBlocked,
+            Open).Count);
+        Assert.AreEqual(0, ReceiveDecision.Decide(Packet(243e6, Modulation.AM), radios, Batumi, null,
+            new List<int> { 1 }, Open).Count);
     }
     [TestMethod]
     public void CompareOrdersDecryptableThenSelectedThenVolume()
@@ -241,16 +274,19 @@ public class ReceiveDecisionTests
     }
 
     [TestMethod]
-    [TestCategory("KnownBug")] // known-bugs.md #29
-    public void SimultaneousTransmitBlocksAmAndFmButNotHaveQuickOrMids()
-    {
-        var radios = Radios((251e6, Modulation.AM), (30e6, Modulation.FM), (300e6, Modulation.HAVEQUICK),
+    public void MidsBlocksWhileTransmittingButHaveQuickDoesNot() // was bug #29
+    {        var radios = Radios((251e6, Modulation.AM), (30e6, Modulation.FM), (300e6, Modulation.HAVEQUICK),
             (1030e6, Modulation.MIDS));
         radios.simultaneousTransmission = true;
         foreach (var r in radios.radios) r.simul = true;
 
-        // selected radio 1 blocks; simultaneous adds radio 2 (FM) but not 3 (HAVEQUICK) or 4 (MIDS),
-        // although a selected HAVEQUICK or MIDS radio does block
-        CollectionAssert.AreEqual(new[] { 1, 2 }, ReceiveDecision.BlockedRadios(radios, true, true));
+        // the same rule whether the radio is selected or transmitting simultaneously
+        CollectionAssert.AreEqual(new[] { 1, 2, 4 }, ReceiveDecision.BlockedRadios(radios, true, true));
+
+        radios.simultaneousTransmission = false;
+        radios.selected = 3;
+        CollectionAssert.AreEqual(new int[0], ReceiveDecision.BlockedRadios(radios, true, true));
+        radios.selected = 4;
+        CollectionAssert.AreEqual(new[] { 4 }, ReceiveDecision.BlockedRadios(radios, true, true));
     }
 }

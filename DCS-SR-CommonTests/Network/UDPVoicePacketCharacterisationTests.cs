@@ -79,13 +79,12 @@ public class UDPVoicePacketCharacterisationTests
     [TestMethod]
     public void MissingModulationsAndEncryptionsGetDefaults()
     {
-        // KnownBug candidate (see known-bugs.md): the encoder's comment says a missing modulation defaults
-        // to AM, but it writes 4 (HAVEQUICK). Pinned as-is until confirmed.
+        // was known bug #8: a missing modulation is AM, no encryption
         var bytes = Packet(new byte[] { 1, 2, 3 }, new[] { 251e6, 243e6 }, new byte[] { 1 }, Array.Empty<byte>())
             .EncodePacket();
         var decoded = UDPVoicePacket.DecodeVoicePacket(bytes);
 
-        CollectionAssert.AreEqual(new byte[] { 1, 4 }, decoded.Modulations);
+        CollectionAssert.AreEqual(new byte[] { 1, 0 }, decoded.Modulations);
         CollectionAssert.AreEqual(new byte[] { 0, 0 }, decoded.Encryptions);
     }
 

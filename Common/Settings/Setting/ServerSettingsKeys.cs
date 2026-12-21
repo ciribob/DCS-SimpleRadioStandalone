@@ -49,6 +49,39 @@ public enum ServerSettingsKeys
 
 public class DefaultServerSettings
 {
+    /// <summary>
+    ///     General settings every client is always sent, with defaults filled in. Never add passwords, the API key
+    ///     or anything else from the other sections here: this goes to everyone who connects.
+    /// </summary>
+    public static readonly IReadOnlyList<ServerSettingsKeys> SentToClients = new[]
+    {
+        ServerSettingsKeys.ALLOW_INSTRUCTOR_MODE,
+        ServerSettingsKeys.ALLOW_RADIO_ENCRYPTION,
+        ServerSettingsKeys.CLIENT_EXPORT_ENABLED,
+        ServerSettingsKeys.COALITION_AUDIO_SECURITY,
+        ServerSettingsKeys.DISTANCE_ENABLED,
+        ServerSettingsKeys.EXTERNAL_AWACS_MODE,
+        ServerSettingsKeys.GLOBAL_LOBBY_FREQUENCIES,
+        ServerSettingsKeys.IRL_RADIO_RX_INTERFERENCE,
+        ServerSettingsKeys.IRL_RADIO_TX,
+        ServerSettingsKeys.LOS_ENABLED,
+        ServerSettingsKeys.LOTATC_EXPORT_ENABLED,
+        ServerSettingsKeys.LOTATC_EXPORT_IP,
+        ServerSettingsKeys.LOTATC_EXPORT_PORT,
+        ServerSettingsKeys.RADIO_EFFECT_OVERRIDE,
+        ServerSettingsKeys.RADIO_EXPANSION,
+        ServerSettingsKeys.RETRANSMISSION_NODE_LIMIT,
+        ServerSettingsKeys.SERVER_EAM_RADIO_PRESET_ENABLED,
+        ServerSettingsKeys.SERVER_PRESETS_ENABLED,
+        ServerSettingsKeys.SHOW_TRANSMITTER_NAME,
+        ServerSettingsKeys.SHOW_TUNED_COUNT,
+        ServerSettingsKeys.SPECTATORS_AUDIO_DISABLED,
+        ServerSettingsKeys.STRICT_RADIO_ENCRYPTION,
+        ServerSettingsKeys.TEST_FREQUENCIES,
+        ServerSettingsKeys.TRANSMISSION_LOG_ENABLED,
+        ServerSettingsKeys.TRANSMISSION_LOG_RETENTION
+    };
+
     public static readonly Dictionary<string, string> Defaults = new()
     {
         { ServerSettingsKeys.CLIENT_EXPORT_ENABLED.ToString(), "false" },

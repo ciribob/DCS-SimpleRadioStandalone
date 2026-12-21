@@ -214,6 +214,10 @@ public class ServerSettingsStore
         var settings =
             new Dictionary<string, string>(_configuration["General Settings"].SettingCount);
 
+        // defaults first, then whatever server.cfg sets, so clients never have to guess
+        foreach (var key in DefaultServerSettings.SentToClients)
+            settings[key.ToString()] = DefaultServerSettings.Defaults[key.ToString()];
+
         foreach (var setting in _configuration["General Settings"]) settings[setting.Name] = setting.StringValue;
 
         if (GetGeneralSetting(ServerSettingsKeys.SERVER_PRESETS_ENABLED).BoolValue)

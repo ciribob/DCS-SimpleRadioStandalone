@@ -228,6 +228,26 @@ public class DCSPlayerRadioInfo
         RadioReceivingState bestMatchingRadioState = null;
         var bestMatchingDecryptable = false;
 
+        // Of the radios that can play this, prefer the selected one, then an audible one, then the lowest numbered
+        DCSRadio bestUsableRadio = null;
+        RadioReceivingState bestUsableState = null;
+        var bestUsableScore = -1;
+
+        void Usable(int index, bool secondary)
+        {
+            var score = (index == selected ? 2 : 0) + (radios[index].volume > 0 ? 1 : 0);
+            if (score <= bestUsableScore) return;
+
+            bestUsableScore = score;
+            bestUsableRadio = radios[index];
+            bestUsableState = new RadioReceivingState
+            {
+                IsSecondary = secondary,
+                LastReceivedAt = DateTime.Now.Ticks,
+                ReceivedOn = index
+            };
+        }
+
         for (var i = 0; i < radios.Length; i++)
         {
             var receivingRadio = radios[i];
@@ -247,14 +267,7 @@ public class DCSPlayerRadioInfo
                                    && unitId == sendingUnitId)
                             || (sendingUnitId > 0 && receivingRadio.IntercomUnitId == sendingUnitId))
                     {
-                        receivingState = new RadioReceivingState
-                        {
-                            IsSecondary = false,
-                            LastReceivedAt = DateTime.Now.Ticks,
-                            ReceivedOn = i
-                        };
-                        decryptable = true;
-                        return receivingRadio;
+                        Usable(i, false);
                     }
 
                     // decryptable = false;
@@ -274,14 +287,8 @@ public class DCSPlayerRadioInfo
 
                     if (isDecryptable && !blockedRadios.Contains(i))
                     {
-                        receivingState = new RadioReceivingState
-                        {
-                            IsSecondary = false,
-                            LastReceivedAt = DateTime.Now.Ticks,
-                            ReceivedOn = i
-                        };
-                        decryptable = true;
-                        return receivingRadio;
+                        Usable(i, false);
+                        continue;
                     }
 
                     bestMatchingRadio = receivingRadio;
@@ -296,19 +303,16 @@ public class DCSPlayerRadioInfo
 
                 //within 1khz
                 if (RadioBase.FreqCloseEnough(receivingRadio.secFreq, frequency)
+                    && receivingRadio.modulation == modulation
                     && receivingRadio.secFreq > 10000)
                 {
-                    if ((receivingRadio.enc ? receivingRadio.encKey : 0) == encryptionKey ||
-                        (!strictEncryption && encryptionKey == 0))
+                    var isDecryptable = (receivingRadio.enc ? receivingRadio.encKey : 0) == encryptionKey ||
+                                        (!strictEncryption && encryptionKey == 0);
+
+                    if (isDecryptable && !blockedRadios.Contains(i))
                     {
-                        receivingState = new RadioReceivingState
-                        {
-                            IsSecondary = true,
-                            LastReceivedAt = DateTime.Now.Ticks,
-                            ReceivedOn = i
-                        };
-                        decryptable = true;
-                        return receivingRadio;
+                        Usable(i, true);
+                        continue;
                     }
 
                     bestMatchingRadio = receivingRadio;
@@ -318,8 +322,16 @@ public class DCSPlayerRadioInfo
                         LastReceivedAt = DateTime.Now.Ticks,
                         ReceivedOn = i
                     };
+                    bestMatchingDecryptable = isDecryptable;
                 }
             }
+        }
+
+        if (bestUsableRadio != null)
+        {
+            decryptable = true;
+            receivingState = bestUsableState;
+            return bestUsableRadio;
         }
 
         decryptable = bestMatchingDecryptable;

@@ -189,10 +189,13 @@ public class PlayerRadioInfoBase
 
                 //within 1khz on guard
                 if (RadioBase.FreqCloseEnough(receivingRadio.secFreq, frequency)
+                    && receivingRadio.modulation == modulation
                     && receivingRadio.secFreq > 10000)
                 {
-                    if ((receivingRadio.enc ? receivingRadio.encKey : 0) == encryptionKey ||
-                        (!strictEncryption && encryptionKey == 0))
+                    var isDecryptable = (receivingRadio.enc ? receivingRadio.encKey : 0) == encryptionKey ||
+                                        (!strictEncryption && encryptionKey == 0);
+
+                    if (isDecryptable && !blockedRadios.Contains(i))
                     {
                         receivingState = new RadioReceivingState
                         {
@@ -211,6 +214,7 @@ public class PlayerRadioInfoBase
                         LastReceivedAt = DateTime.Now.Ticks,
                         ReceivedOn = i
                     };
+                    bestMatchingDecryptable = isDecryptable;
                 }
             }
         }

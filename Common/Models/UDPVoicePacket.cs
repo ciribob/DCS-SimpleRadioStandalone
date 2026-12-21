@@ -145,7 +145,7 @@ public class UDPVoicePacket
             combinedBytes[frequencyOffset + 7] = freq[7];
 
             // Radio modulation (1 byte), defaults to AM if not defined for all frequencies
-            var mod = Modulations.Length > i ? Modulations[i] : (byte)4;
+            var mod = Modulations.Length > i ? Modulations[i] : (byte)Player.Modulation.AM;
             combinedBytes[frequencyOffset + 8] = mod;
 
             // Radio encryption (1 byte), defaults to disabled if not defined for all frequencies

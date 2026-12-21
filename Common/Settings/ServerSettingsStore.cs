@@ -15,7 +15,6 @@ namespace Ciribob.DCS.SimpleRadio.Standalone.Common.Settings;
 public class ServerSettingsStore
 {
     public static readonly string AWACS_RADIOS_CUSTOM_FILE = "awacs-radios-custom.json";
-    public static readonly string CFG_BACKUP_FILE_NAME = "server.cfg.bak";
 
     private static ServerSettingsStore instance;
     private static readonly object _lock = new();
@@ -54,7 +53,7 @@ public class ServerSettingsStore
 
             try
             {
-                File.Copy(CFG_FILE_NAME, CFG_BACKUP_FILE_NAME, true);
+                File.Copy(CFG_FILE_NAME, CFG_FILE_NAME + ".bak", true);
             }
             catch (Exception e)
             {
@@ -100,7 +99,7 @@ public class ServerSettingsStore
 
     public void SetGeneralSetting(ServerSettingsKeys key, bool value)
     {
-        SetSetting("General Settings", key.ToString(), value.ToString(CultureInfo.InvariantCulture));
+        SetSetting("General Settings", key.ToString(), value ? "true" : "false");
     }
 
     public void SetGeneralSetting(ServerSettingsKeys key, string value)
@@ -115,7 +114,7 @@ public class ServerSettingsStore
 
     public void SetServerSetting(ServerSettingsKeys key, bool value)
     {
-        SetSetting("Server Settings", key.ToString(), value.ToString(CultureInfo.InvariantCulture));
+        SetSetting("Server Settings", key.ToString(), value ? "true" : "false");
     }
 
     public void SetServerSetting(ServerSettingsKeys key, string value)

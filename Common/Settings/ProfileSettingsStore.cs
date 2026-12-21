@@ -165,6 +165,13 @@ public class ProfileSettingsStore
         { ProfileSettingsKeys.IntercomChannel.ToString(), "0" },
     };
 
+    private static readonly HashSet<string> ReservedNames = new(StringComparer.OrdinalIgnoreCase)
+    {
+        "default", "global", "global_profile", "CON", "PRN", "AUX", "NUL",
+        "COM1", "COM2", "COM3", "COM4", "COM5", "COM6", "COM7", "COM8", "COM9",
+        "LPT1", "LPT2", "LPT3", "LPT4", "LPT5", "LPT6", "LPT7", "LPT8", "LPT9",
+    };
+
     public static readonly List<string> ServerPresetSettings;
 
     private readonly GlobalSettingsStore _globalSettings;
@@ -224,8 +231,16 @@ public class ProfileSettingsStore
             }
             catch (ParserException)
             {
-                Logger.Info(
-                    "Error with input config - creating a new default ");
+                var file = Path + GetProfileCfgFileName(profile);
+                Logger.Error($"Unable to read profile {file} - keeping it as {file}.bak and creating a new default");
+                try
+                {
+                    File.Copy(file, file + ".bak", true);
+                }
+                catch (Exception e)
+                {
+                    Logger.Error(e, "Failed to create backup of corrupted profile, ignoring");
+                }
             }
 
             if (_configuration == null)
@@ -246,7 +261,7 @@ public class ProfileSettingsStore
             var inputProfile = new Dictionary<InputBinding, InputDevice>();
             InputProfiles[GetProfileName("default")] = inputProfile;
 
-            InputConfigs[GetProfileCfgFileName("default")].SaveToFile(GetProfileCfgFileName("default"), new UTF8Encoding(false, true));
+            InputConfigs[GetProfileCfgFileName("default")].SaveToFile(Path + GetProfileCfgFileName("default"), new UTF8Encoding(false, true));
         }
     }
 
@@ -281,19 +296,53 @@ public class ProfileSettingsStore
 
     public List<string> GetProfiles()
     {
-        var profiles = _globalSettings.GetClientSetting(GlobalSettingsKeys.SettingsProfiles).StringValueArray;
+        var setting = _globalSettings.GetClientSetting(GlobalSettingsKeys.SettingsProfiles);
+        // a hand-edited list can be a single name without the braces
+        var saved = setting.IsArray ? setting.StringValueArray : new[] { setting.StringValue };
 
-        if (profiles == null || profiles.Length == 0 || !profiles.Contains("default"))
-        {
-            profiles = new[] { "default" };
-            _globalSettings.SetClientSetting(GlobalSettingsKeys.SettingsProfiles, profiles);
-        }
+        // "Hornet.cfg" and "Hornet" are the same profile, and so are names that differ only in case
+        var profiles = saved.Select(GetProfileName)
+            .Where(name => !string.IsNullOrWhiteSpace(name) &&
+                           !name.Equals("default", StringComparison.OrdinalIgnoreCase))
+            .Distinct(StringComparer.OrdinalIgnoreCase)
+            .ToList();
 
-        return new List<string>(profiles);
+        // there is always a default profile, wherever the file lists it
+        var position = Array.FindIndex(saved,
+            name => GetProfileName(name).Equals("default", StringComparison.OrdinalIgnoreCase));
+        profiles.Insert(Math.Clamp(position, 0, profiles.Count), "default");
+
+        if (!profiles.SequenceEqual(saved))
+            _globalSettings.SetClientSetting(GlobalSettingsKeys.SettingsProfiles, profiles.ToArray());
+
+        return profiles;
     }
 
+    /// <summary>
+    ///     Makes what the user typed usable as a profile name, and so as a file name. Empty if nothing is left of it.
+    /// </summary>
+    public static string CleanProfileName(string name)
+    {
+        var cleaned = new string((name ?? "").Where(c => !char.IsControl(c) && !"<>:\"/\\|?*".Contains(c)).ToArray())
+            .Replace(".cfg", "", StringComparison.OrdinalIgnoreCase)
+            .Trim();
+
+        // default always exists, global.cfg is the client's own settings, and Windows reserves the others
+        return ReservedNames.Contains(cleaned) ? cleaned + " 1" : cleaned;
+    }
+
+    public bool ProfileExists(string profileName)
+    {
+        return InputProfiles.Keys.Contains(GetProfileName(profileName), StringComparer.OrdinalIgnoreCase);
+    }
     public void AddNewProfile(string profileName)
     {
+        if (ProfileExists(profileName))
+        {
+            Logger.Warn($"Not adding profile {profileName} - it already exists");
+            return;
+        }
+
         var profiles = InputProfiles.Keys.ToList();
         profiles.Add(profileName);
 
@@ -305,20 +354,20 @@ public class ProfileSettingsStore
         InputProfiles[GetProfileName(profileName)] = inputProfile;
     }
 
-    private string GetProfileCfgFileName(string prof)
+    private static string GetProfileCfgFileName(string prof)
     {
-        if (prof.Contains(".cfg")) return prof;
+        var name = GetProfileName(prof);
 
-        return prof + ".cfg";
+        // global.cfg, in the same folder, holds the client's own settings
+        if (name.Equals("global", StringComparison.OrdinalIgnoreCase)) name = "global_profile";
+
+        return name + ".cfg";
     }
 
-    private string GetProfileName(string cfg)
+    private static string GetProfileName(string cfg)
     {
-        if (cfg.Contains(".cfg")) return cfg.Replace(".cfg", "");
-
-        return cfg;
+        return cfg.EndsWith(".cfg", StringComparison.OrdinalIgnoreCase) ? cfg[..^4] : cfg;
     }
-
     public InputDevice GetControlSetting(InputBinding key, Configuration configuration)
     {
         if (!configuration.Contains(key.ToString())) return null;
@@ -532,6 +581,16 @@ public class ProfileSettingsStore
 
     public void RenameProfile(string oldName, string newName)
     {
+        if (oldName == newName) return;
+
+        // a change of case only: the same file on Windows
+        var sameFile = oldName.Equals(newName, StringComparison.OrdinalIgnoreCase);
+        if (!sameFile && ProfileExists(newName))
+        {
+            Logger.Warn($"Not renaming profile {oldName} to {newName} - it already exists");
+            return;
+        }
+
         InputConfigs[GetProfileCfgFileName(newName)] = InputConfigs[GetProfileCfgFileName(oldName)];
         InputProfiles[GetProfileName(newName)] = InputProfiles[GetProfileName(oldName)];
 
@@ -543,7 +602,10 @@ public class ProfileSettingsStore
 
         CurrentProfileName = "default";
 
-        InputConfigs[GetProfileCfgFileName(newName)].SaveToFile(GetProfileCfgFileName(newName));
+        InputConfigs[GetProfileCfgFileName(newName)]
+            .SaveToFile(Path + GetProfileCfgFileName(newName), new UTF8Encoding(false, true));
+
+        if (sameFile) return;
 
         try
         {
@@ -556,6 +618,12 @@ public class ProfileSettingsStore
 
     public void CopyProfile(string profileToCopy, string profileName)
     {
+        if (ProfileExists(profileName))
+        {
+            Logger.Warn($"Not copying to profile {profileName} - it already exists");
+            return;
+        }
+
         var config = Configuration.LoadFromFile(Path + GetProfileCfgFileName(profileToCopy));
         InputConfigs[GetProfileCfgFileName(profileName)] = config;
 

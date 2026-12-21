@@ -127,15 +127,11 @@ public class ServerSettingsStoreTests
     public void CorruptFileIsBackedUpAndReplacedWithDefaults()
     {
         File.WriteAllText(ServerSettingsStore.CFG_FILE_NAME, "[General Settings\nthis is = not\n\"valid");
-        var cwdBackup = Path.Combine(Environment.CurrentDirectory, ServerSettingsStore.CFG_BACKUP_FILE_NAME);
-        var hadBackupBefore = File.Exists(cwdBackup);
+        var corrupt = File.ReadAllText(ServerSettingsStore.CFG_FILE_NAME);
 
         var store = new ServerSettingsStore();
 
         Assert.AreEqual(5002, store.GetServerPort());
-        // KnownBug candidate (known-bugs.md #12): the backup goes to the *current directory* as server.cfg.bak,
-        // not next to a config given with a full path.
-        Assert.IsFalse(File.Exists(Path.Combine(_dir, ServerSettingsStore.CFG_BACKUP_FILE_NAME)));
-        if (!hadBackupBefore && File.Exists(cwdBackup)) File.Delete(cwdBackup);
+        Assert.AreEqual(corrupt, File.ReadAllText(ServerSettingsStore.CFG_FILE_NAME + ".bak")); // was known bug #12
     }
 }

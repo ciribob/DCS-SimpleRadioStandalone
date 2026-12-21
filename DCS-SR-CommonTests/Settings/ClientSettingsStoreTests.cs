@@ -115,30 +115,93 @@ public class ClientSettingsStoreTests
     }
 
     [TestMethod]
-    [TestCategory("KnownBug")] // known-bugs.md #25
-    public void CorruptProfileFileIsReplacedWithoutBackup()
+    public void CorruptProfileFileIsBackedUpNextToIt() // was known bug #25
     {
+        const string corrupt = "[Client Settings\nRadioEncryptionEffects = \"broken";
         File.WriteAllText(Path.Combine(_dir, "global.cfg"), Golden.ReadText("existing_global.cfg"));
-        File.WriteAllText(Path.Combine(_dir, "Hornet.cfg"), "[Client Settings\nRadioEncryptionEffects = \"broken");
+        File.WriteAllText(Path.Combine(_dir, "Hornet.cfg"), corrupt);
 
         NewStore();
 
-        // the player's keybinds and settings for this profile are gone, and nothing was kept
+        Assert.AreEqual(corrupt, Read("Hornet.cfg.bak"));
         Assert.AreEqual("", Read("Hornet.cfg").Trim());
-        Assert.IsFalse(Directory.GetFiles(_dir, "Hornet.cfg*").Any(f => f.EndsWith(".bak")));
     }
 
     [TestMethod]
-    [TestCategory("KnownBug")] // known-bugs.md #26
-    public void ProfileNamedGlobalSharesTheGlobalSettingsFile()
+    public void ProfileNamedGlobalLeavesTheGlobalSettingsAlone() // was known bug #26
     {
         var store = NewStore();
         store.ProfileSettingsStore.AddNewProfile("global");
         store.ProfileSettingsStore.CurrentProfileName = "global";
         store.ProfileSettingsStore.SetClientSettingBool(ProfileSettingsKeys.RadioEncryptionEffects, false);
 
-        // profile files are named <profile>.cfg next to global.cfg, so this profile overwrote global.cfg
-        StringAssert.DoesNotMatch(Read("global.cfg"), new System.Text.RegularExpressions.Regex("SettingsProfiles"),
-            "KnownBug #26: global.cfg replaced by the profile's contents");
+        StringAssert.Contains(Read("global.cfg"), "SettingsProfiles");
+        StringAssert.Contains(Read("global_profile.cfg"), "RadioEncryptionEffects");
+
+        store.ProfileSettingsStore.RemoveProfile("global");
+        Assert.IsTrue(File.Exists(Path.Combine(_dir, "global.cfg")));
+        Assert.IsFalse(File.Exists(Path.Combine(_dir, "global_profile.cfg")));
     }
-}
+
+    [TestMethod]
+    [DataRow("Hornet", "Hornet")]
+    [DataRow("  My Hornet.cfg ", "My Hornet")]
+    [DataRow("..\\..\\evil", "....evil")]
+    [DataRow("a/b:c", "abc")]
+    [DataRow(" Default ", "Default 1")]
+    [DataRow("GLOBAL", "GLOBAL 1")]
+    [DataRow("nul", "nul 1")]
+    [DataRow("???", "")]
+    [DataRow(null, "")]
+    public void ProfileNamesAreMadeSafe(string typed, string expected)
+    {
+        Assert.AreEqual(expected, ProfileSettingsStore.CleanProfileName(typed));
+    }
+
+    [TestMethod]
+    [DataRow("{default.cfg,Hornet.cfg}", "default,Hornet")]
+    [DataRow("{Hornet}", "default,Hornet")]
+    [DataRow("{Hornet,default,hornet}", "Hornet,default")]
+    [DataRow("default.cfg", "default")]
+    public void ProfilesAreKeptHoweverTheListIsWritten(string saved, string expected) // was known bug #27
+    {
+        File.WriteAllText(Path.Combine(_dir, "global.cfg"), $"[Client Settings]\nSettingsProfiles = {saved}\n");
+        Assert.AreEqual(expected, string.Join(",", NewStore().ProfileSettingsStore.ProfileNames));
+    }
+
+    private ProfileSettingsStore StoreWithHornet()
+    {
+        var profiles = NewStore().ProfileSettingsStore;
+        profiles.AddNewProfile("Hornet");
+        profiles.CurrentProfileName = "Hornet";
+        profiles.SetClientSettingFloat(ProfileSettingsKeys.NATOToneVolume, 0.7f);
+        return profiles;
+    }
+
+    private void AssertHasHornetSettings(string name)
+    {
+        var reloaded = NewStore().ProfileSettingsStore;
+        CollectionAssert.AreEquivalent(new[] { "default", name }, reloaded.ProfileNames);
+        reloaded.CurrentProfileName = name;
+        Assert.AreEqual(0.7f, reloaded.GetClientSettingFloat(ProfileSettingsKeys.NATOToneVolume));
+    }
+
+    [TestMethod]
+    [DataRow("Viper")]
+    [DataRow("HORNET")] // the same file on Windows
+    [DataRow("Hornet")]
+    public void RenamingAProfileKeepsItsSettings(string newName) // was known bug #35
+    {
+        StoreWithHornet().RenameProfile("Hornet", newName);
+        AssertHasHornetSettings(newName);
+    }
+
+    [TestMethod]
+    public void AnExistingProfileIsNeverOverwritten() // was known bug #36
+    {
+        var profiles = StoreWithHornet();
+        profiles.AddNewProfile("hornet");
+        profiles.CopyProfile("default", "Hornet");
+        profiles.RenameProfile("default", "Hornet");
+        AssertHasHornetSettings("Hornet");
+    }}

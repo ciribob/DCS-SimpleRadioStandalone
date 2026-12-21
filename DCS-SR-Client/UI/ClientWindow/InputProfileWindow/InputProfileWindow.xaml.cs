@@ -1,6 +1,6 @@
-﻿using System.IO;
-using System.Text.RegularExpressions;
+﻿using System;
 using System.Windows;
+using Ciribob.DCS.SimpleRadio.Standalone.Common.Settings;
 using MahApps.Metro.Controls;
 
 namespace Ciribob.DCS.SimpleRadio.Standalone.Client.UI.ClientWindow.InputProfileWindow;
@@ -13,6 +13,7 @@ public partial class InputProfileWindow : MetroWindow
     public delegate void CreateProfileCallback(string profileName);
 
     private readonly CreateProfileCallback _callback;
+    private readonly string _currentName;
 
 
     public InputProfileWindow(CreateProfileCallback callback, bool rename = false, string initialText = "")
@@ -21,25 +22,26 @@ public partial class InputProfileWindow : MetroWindow
         _callback = callback;
         if (rename)
         {
+            _currentName = initialText;
             ProfileName.Text = initialText;
             CreateRename.Content = "Rename";
         }
     }
 
-    private static string CleanString(string str)
-    {
-        var regexSearch = new string(Path.GetInvalidFileNameChars()) + new string(Path.GetInvalidPathChars());
-        var r = new Regex(string.Format("[{0}]", Regex.Escape(regexSearch)));
-        str = r.Replace(str, "").Replace(".cfg", "");
-
-        if (str.Equals("default")) return str + " 1";
-
-        return str.Trim();
-    }
-
     private void CreateOrRename_Click(object sender, RoutedEventArgs e)
     {
-        _callback(CleanString(ProfileName.Text));
+        var name = ProfileSettingsStore.CleanProfileName(ProfileName.Text);
+
+        // renaming may keep the name or change only its case
+        if (!name.Equals(_currentName, StringComparison.OrdinalIgnoreCase)
+            && GlobalSettingsStore.Instance.ProfileSettingsStore.ProfileExists(name))
+        {
+            MessageBox.Show(this, $"There is already a profile called {name}. Please choose another name.",
+                "Error", MessageBoxButton.OK, MessageBoxImage.Error);
+            return;
+        }
+
+        _callback(name);
         Close();
     }
 

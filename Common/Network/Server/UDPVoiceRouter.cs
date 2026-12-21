@@ -33,6 +33,9 @@ internal class UDPVoiceRouter : IHandle<ServerFrequenciesChanged>, IHandle<Serve
     private readonly ConcurrentDictionary<string, SRClientBase> _clientsList;
     private readonly IEventAggregator _eventAggregator;
 
+    // Client GUIDs and IPs already logged for sending voice from the wrong address
+    private readonly ConcurrentDictionary<(string guid, IPAddress address), byte> _reportedMismatches = new();
+
     private CancellationTokenSource _stopCancellationToken;
 
     private readonly ServerSettingsStore _serverSettings = ServerSettingsStore.Instance;
@@ -199,6 +202,9 @@ internal class UDPVoiceRouter : IHandle<ServerFrequenciesChanged>, IHandle<Serve
 
                             if (_clientsList.TryGetValue(guid, out var client))
                             {
+                                // no reply either, so a real client caught by this shows voice as disconnected
+                                if (!IsFromClient(client, receivedFromEP)) continue;
+
                                 client.VoipPort = receivedFromEP;
                             }
                             //send back ping UDP, don't care much about the result.
@@ -233,6 +239,21 @@ internal class UDPVoiceRouter : IHandle<ServerFrequenciesChanged>, IHandle<Serve
         }
     }
 
+    /// <summary>
+    ///     GUIDs are public, so a GUID alone doesn't prove who sent a packet: it must also come from the same IP as
+    ///     the client's TCP connection. Gateways send voice for all their clients from their own IP.
+    /// </summary>
+    private bool IsFromClient(SRClientBase client, IPEndPoint from)
+    {
+        if (from.Address.Equals(client.SessionAddress)) return true;
+
+        // once per client and address, so forged traffic can't flood the log
+        if (_reportedMismatches.Count < 1000 && _reportedMismatches.TryAdd((client.ClientGuid, from.Address), 0))
+            Logger.Warn($"Ignoring voice for {client.Name} ({client.ClientGuid}) from {from.Address}: " +
+                        $"their connection is from {client.SessionAddress}");
+        return false;
+    }
+
     private async Task ProcessPendingPacketAsync(UdpClient listener, PendingPacket udpPacket)
     {
         if (udpPacket == null)
@@ -246,7 +267,7 @@ internal class UDPVoiceRouter : IHandle<ServerFrequenciesChanged>, IHandle<Serve
             var guid = Encoding.ASCII.GetString(
                 udpPacket.RawBytes, udpPacket.RawBytes.Length - 22, 22);
 
-            if (_clientsList.TryGetValue(guid, out var client))
+            if (_clientsList.TryGetValue(guid, out var client) && IsFromClient(client, udpPacket.ReceivedFrom))
             {
                 if(!client.GatewayClient)
                     client.VoipPort = udpPacket.ReceivedFrom;

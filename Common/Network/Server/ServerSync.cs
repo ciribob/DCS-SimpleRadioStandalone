@@ -250,6 +250,7 @@ public class ServerSync : TcpServer, IHandle<ServerSettingsChangedMessage>
         if (!_clients.TryGetValue(guid, out var client))
         {
             client = message.Client.DeepClone();
+            client.SessionAddress = RemoteAddress(state);
             if (!_clients.TryAdd(guid, client)) return; // someone else took the GUID just now
 
             state.GatewayClients[guid] = guid;
@@ -337,9 +338,15 @@ public class ServerSync : TcpServer, IHandle<ServerSettingsChangedMessage>
         return state.SRSGuid != null;
     }
 
+    private static IPAddress RemoteAddress(SRSClientSession state)
+    {
+        return ((IPEndPoint)state.Socket.RemoteEndPoint)?.Address;
+    }
+
     private bool TryAddClient(SRSClientSession state, SRClientBase client)
     {
         client.ClientSession = state.Id;
+        client.SessionAddress = RemoteAddress(state);
         if (!_clients.TryAdd(client.ClientGuid, client)) return false;
 
         state.SRSGuid = client.ClientGuid;

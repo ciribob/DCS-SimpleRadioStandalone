@@ -90,6 +90,13 @@ public class SRClientBase : PropertyChangedBaseClass
     [JsonIgnore] public DateTime LastTransmissionReceived { get; set; }
 
     [JsonIgnore] public Guid ClientSession { get; set; }
+
+    /// <summary>
+    ///     Server only: the IP of the TCP connection this client belongs to (for a gateway's clients, the gateway's).
+    ///     Voice is only accepted from here.
+    /// </summary>
+    [JsonIgnore] public IPAddress SessionAddress { get; set; }
+
     public bool Gateway { get; set; } = false;
 
     public int DISEntityId { get; set; } = -1;

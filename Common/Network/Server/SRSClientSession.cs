@@ -7,6 +7,7 @@ using System.Text;
 using System.Text.Json;
 using Ciribob.DCS.SimpleRadio.Standalone.Common.Models;
 using Ciribob.DCS.SimpleRadio.Standalone.Common.Models.EventMessages;
+using Ciribob.DCS.SimpleRadio.Standalone.Common.Models.Player;
 using Ciribob.DCS.SimpleRadio.Standalone.Common.NetCoreServer;
 using Ciribob.DCS.SimpleRadio.Standalone.Common.Network.Singletons;
 using NLog;
@@ -25,7 +26,11 @@ public class SRSClientSession : TcpSession
     private long _lastFullRadioSent;
     private int _port;
 
+    // Gateway clients this session created. Only this session may update or remove them.
     public ConcurrentDictionary<string, string> GatewayClients { get; set; } = new();
+
+    // Set when the session tried to join with a GUID another session still holds
+    public SRClientBase PendingClient { get; set; }
 
     public SRSClientSession(ServerSync server,
         HashSet<IPAddress> bannedIps) : base(server)
@@ -141,10 +146,6 @@ public class SRSClientSession : TcpSession
 
         foreach (var s in GetNetworkMessage())
         {
-            if (s.MsgType is NetworkMessage.MessageType.GATEWAY_CLIENT_FULL_UPDATE or NetworkMessage.MessageType.GATEWAY_CLIENT_METADATA_UPDATE)
-            {
-                GatewayClients[s.Client.ClientGuid] = s.Client.ClientGuid;
-            }
             ((ServerSync)Server).HandleMessage(this, s);
         }
            

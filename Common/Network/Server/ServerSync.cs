@@ -147,11 +147,22 @@ public class ServerSync : TcpServer, IHandle<ServerSettingsChangedMessage>
         {
             Logger.Debug($"Received:  Msg - {message.MsgType} from {state.SRSGuid}");
 
-            if (message.MsgType != NetworkMessage.MessageType.GATEWAY_CLIENT_FULL_UPDATE &&
-                message.MsgType != NetworkMessage.MessageType.GATEWAY_CLIENT_METADATA_UPDATE)
+            // GUIDs are public (everyone gets the client list), so a GUID in a message proves nothing.
+            // A session may only act for the client it joined as, or for gateway clients it created itself.
+            if (message.MsgType is NetworkMessage.MessageType.GATEWAY_CLIENT_FULL_UPDATE
+                or NetworkMessage.MessageType.GATEWAY_CLIENT_METADATA_UPDATE
+                or NetworkMessage.MessageType.GATEWAY_CLIENT_DISCONNECT)
             {
-                if (!HandleConnectedClient(state, message))
-                    Logger.Info($"Invalid Client - disconnecting {state.SRSGuid}");
+                if (!HasJoined(state))
+                {
+                    Logger.Warn($"Ignoring {message.MsgType} from a connection that hasn't joined");
+                    return;
+                }
+            }
+            else if (!HandleConnectedClient(state, message))
+            {
+                Logger.Info($"Ignoring {message.MsgType} for {message.Client?.ClientGuid} from {state.SRSGuid}");
+                return;
             }
 
             switch (message.MsgType)
@@ -184,7 +195,7 @@ public class ServerSync : TcpServer, IHandle<ServerSettingsChangedMessage>
                 case NetworkMessage.MessageType.GATEWAY_CLIENT_FULL_UPDATE:
                 case NetworkMessage.MessageType.GATEWAY_CLIENT_METADATA_UPDATE:
                     //Update Metadata data and send metadata update
-                    HandleGatewayClientUpdate(message);
+                    HandleGatewayClientUpdate(state, message);
                     break;
                 case NetworkMessage.MessageType.GATEWAY_CLIENT_DISCONNECT:
                     HandleGatewayClientDisconnect(state, message.Client);
@@ -202,7 +213,13 @@ public class ServerSync : TcpServer, IHandle<ServerSettingsChangedMessage>
 
     private void HandleGatewayClientDisconnect(SRSClientSession state, SRClientBase disconnectedClient)
     {
-        state.GatewayClients.TryRemove(disconnectedClient.ClientGuid, out _);
+        // only the gateway that created a client may remove it
+        if (!state.GatewayClients.TryRemove(disconnectedClient.ClientGuid, out _))
+        {
+            Logger.Warn($"Ignoring gateway disconnect for {disconnectedClient.ClientGuid} - not created by {state.SRSGuid}");
+            return;
+        }
+
         if (_clients.TryRemove(disconnectedClient.ClientGuid, out _))
         {
             Logger.Info("Removed Disconnected Gateway Client " + disconnectedClient.ClientGuid);
@@ -227,13 +244,21 @@ public class ServerSync : TcpServer, IHandle<ServerSettingsChangedMessage>
         }
     }
 
-    private void HandleGatewayClientUpdate(NetworkMessage message)
+    private void HandleGatewayClientUpdate(SRSClientSession state, NetworkMessage message)
     {
-        SRClientBase client;
-        if (!_clients.TryGetValue(message.Client.ClientGuid, out client))
+        var guid = message.Client.ClientGuid;
+        if (!_clients.TryGetValue(guid, out var client))
         {
             client = message.Client.DeepClone();
-            _clients[message.Client.ClientGuid] = client;
+            if (!_clients.TryAdd(guid, client)) return; // someone else took the GUID just now
+
+            state.GatewayClients[guid] = guid;
+        }
+        else if (!state.GatewayClients.ContainsKey(guid))
+        {
+            // a real player, or another gateway's client
+            Logger.Warn($"Ignoring gateway update for {guid} - not created by {state.SRSGuid}");
+            return;
         }
 
         if (message.Client.LatLngPosition == null) message.Client.LatLngPosition = new LatLngPosition();
@@ -301,47 +326,83 @@ public class ServerSync : TcpServer, IHandle<ServerSettingsChangedMessage>
         }
     }
 
+    /// <summary>
+    ///     Whether this session has joined as a client. If its GUID was still held by an old session when it
+    ///     joined (a reconnect the server hasn't noticed yet), it joins here once that session has gone.
+    /// </summary>
+    private bool HasJoined(SRSClientSession state)
+    {
+        if (state.SRSGuid == null && state.PendingClient != null) TryAddClient(state, state.PendingClient);
+
+        return state.SRSGuid != null;
+    }
+
+    private bool TryAddClient(SRSClientSession state, SRClientBase client)
+    {
+        client.ClientSession = state.Id;
+        if (!_clients.TryAdd(client.ClientGuid, client)) return false;
+
+        state.SRSGuid = client.ClientGuid;
+        state.PendingClient = null;
+
+        _eventAggregator.PublishOnUIThreadAsync(new ServerStateMessage(true,
+            new List<SRClientBase>(_clients.Values)));
+        return true;
+    }
+
+    /// <summary>
+    ///     Checks the message is about the client this session joined as, joining it first if it's new.
+    ///     Returns false if the message must not be processed.
+    /// </summary>
     private bool HandleConnectedClient(SRSClientSession state, NetworkMessage message)
     {
         var srClient = message.Client;
-        if (!_clients.ContainsKey(srClient.ClientGuid))
+        if (string.IsNullOrEmpty(srClient?.ClientGuid)) return false; // a PING, or junk
+
+        // one session, one client
+        if (state.SRSGuid != null)
+            return state.SRSGuid == srClient.ClientGuid && _clients.ContainsKey(srClient.ClientGuid);
+
+        var clientIp = (IPEndPoint)state.Socket.RemoteEndPoint;
+        if (message.Version == null)
         {
-            var clientIp = (IPEndPoint)state.Socket.RemoteEndPoint;
-            if (message.Version == null)
-            {
-                Logger.Warn("Disconnecting Unversioned Client -  " + clientIp.Address + " " +
-                            clientIp.Port);
-                state.Disconnect();
-                return false;
-            }
-
-            var clientVersion = Version.Parse(message.Version);
-            var protocolVersion = Version.Parse(UpdaterChecker.MINIMUM_PROTOCOL_VERSION);
-
-            if (clientVersion < protocolVersion)
-            {
-                Logger.Warn(
-                    $"Disconnecting Unsupported  Client Version - Version {clientVersion} IP {clientIp.Address} Port {clientIp.Port}");
-                HandleVersionMismatch(state);
-
-                //close socket after
-                state.Disconnect();
-
-                return false;
-            }
-
-            //add to proper list
-            _clients[srClient.ClientGuid] = srClient;
-
-            state.SRSGuid = srClient.ClientGuid;
-            srClient.ClientSession = state.Id;
-
-
-            _eventAggregator.PublishOnUIThreadAsync(new ServerStateMessage(true,
-                new List<SRClientBase>(_clients.Values)));
+            Logger.Warn("Disconnecting Unversioned Client -  " + clientIp.Address + " " +
+                        clientIp.Port);
+            state.Disconnect();
+            return false;
         }
 
-        return true;
+        var clientVersion = Version.Parse(message.Version);
+        var protocolVersion = Version.Parse(UpdaterChecker.MINIMUM_PROTOCOL_VERSION);
+
+        if (clientVersion < protocolVersion)
+        {
+            Logger.Warn(
+                $"Disconnecting Unsupported  Client Version - Version {clientVersion} IP {clientIp.Address} Port {clientIp.Port}");
+            HandleVersionMismatch(state);
+
+            //close socket after
+            state.Disconnect();
+
+            return false;
+        }
+
+        // metadata updates carry no radios, so use the ones from the SYNC if we were waiting to join
+        srClient.RadioInfo ??= state.PendingClient?.RadioInfo ?? new PlayerRadioInfoBase();
+
+        //add to proper list
+        if (TryAddClient(state, srClient)) return true;
+
+        // The GUID belongs to another session: an impostor, or the same client reconnecting before the server
+        // noticed its old connection die. Answer a SYNC so a reconnecting client can carry on, but don't let
+        // it change or announce anything until the old session has gone.
+        if (message.MsgType == NetworkMessage.MessageType.SYNC)
+        {
+            state.PendingClient = srClient;
+            SendSyncReply(state);
+        }
+
+        return false;
     }
 
     private void HandleServerSettingsMessage()
@@ -514,9 +575,8 @@ public class ServerSync : TcpServer, IHandle<ServerSettingsChangedMessage>
             new List<SRClientBase>(_clients.Values)));
     }
 
-    private void HandleRadioClientsSync(SRSClientSession session, NetworkMessage message)
+    private void SendSyncReply(SRSClientSession session)
     {
-        //store new client
         var replyMessage = new NetworkMessage
         {
             MsgType = NetworkMessage.MessageType.SYNC,
@@ -526,6 +586,11 @@ public class ServerSync : TcpServer, IHandle<ServerSettingsChangedMessage>
         };
 
         session.Send(replyMessage.Encode());
+    }
+
+    private void HandleRadioClientsSync(SRSClientSession session, NetworkMessage message)
+    {
+        SendSyncReply(session);
 
         //send update to everyone
         var update = new NetworkMessage

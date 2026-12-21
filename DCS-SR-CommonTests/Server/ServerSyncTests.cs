@@ -72,8 +72,7 @@ public class ServerSyncTests
     }
 
     [TestMethod]
-    [TestCategory("KnownBug")] // known-bugs.md #20
-    public void RejectedClientsMessageIsStillProcessed()
+    public void RejectedClientIsNotAnnounced() // was known bug #20
     {
         using var watcher = new RawSrsConnection();
         watcher.Join("Watcher2");
@@ -82,13 +81,9 @@ public class ServerSyncTests
         var client = RawSrsConnection.NewClient("Rejected");
         c.Send(new NetworkMessage { MsgType = MessageType.SYNC, Client = client, Version = "1.8.0.0" });
 
-        // the version check disconnects the client but then falls through to the SYNC handler, which
-        // announces the rejected client to everyone
-        Assert.IsTrue(watcher.Saw(m => m.MsgType == MessageType.RADIO_UPDATE
-                                       && m.Client?.ClientGuid == client.ClientGuid, 2000),
-            "KnownBug #20: rejected client announced");
+        TestServer.WaitFor(() => c.Closed, "the server to close the connection");
+        Assert.IsFalse(watcher.Saw(m => m.Client?.ClientGuid == client.ClientGuid, 500));
     }
-
     [TestMethod]
     public void ExternalAwacsPasswordsSetCoalition()
     {
@@ -119,74 +114,175 @@ public class ServerSyncTests
         }
     }
 
-    [TestMethod]
-    [TestCategory("KnownBug")] // known-bugs.md #21
-    public void AnyClientCanResetAnotherClientsCoalitionWithEamDisconnect()
+    // ---- a session can only act for itself (was known bugs #21 and #22) ----
+
+    private static NetworkMessage Msg(MessageType type, SRClientBase client)
     {
-        using var victimConn = new RawSrsConnection();
-        var victim = victimConn.Join("Victim", 2);
-
-        using var attacker = new RawSrsConnection();
-        var attackerClient = attacker.Join("Attacker", 1);
-
-        // the attacker names the victim's GUID (visible to everyone in the SYNC client list)
-        attacker.Send(new NetworkMessage
+        return new NetworkMessage
         {
-            MsgType = MessageType.EXTERNAL_AWACS_MODE_DISCONNECT,
-            Client = new SRClientBase { ClientGuid = victim.ClientGuid, Name = attackerClient.Name },
-            Version = "2.4.1.0",
-        });
+            MsgType = type, Client = client, Version = "2.4.1.0", ExternalAWACSModePassword = "wrong",
+        };
+    }
 
-        TestServer.WaitFor(() => TestServer.Clients[victim.ClientGuid].Coalition == 0,
-            "KnownBug #21: victim's coalition reset");
-        Assert.AreEqual("---", TestServer.Clients[victim.ClientGuid].Name); // "" is stored as "---"
+    private static SRClientBase Forged(SRClientBase victim)
+    {
+        var forged = RawSrsConnection.NewClient("Hijacked", 1);
+        forged.ClientGuid = victim.ClientGuid;
+        return forged;
+    }
+
+    private static void AssertUntouched(SRClientBase victim, string by)
+    {
+        Assert.IsTrue(TestServer.Clients.TryGetValue(victim.ClientGuid, out var now), $"removed by {by}");
+        Assert.AreEqual(victim.Name, now.Name, $"renamed by {by}");
+        Assert.AreEqual(victim.Coalition, now.Coalition, $"coalition changed by {by}");
+    }
+
+    /// <summary>The server handles a connection's messages in order, so once this returns, earlier ones are done.</summary>
+    private static void Flush(RawSrsConnection connection, SRClientBase self)
+    {
+        self.Name = "Flush " + Guid.NewGuid().ToString("N")[..8];
+        connection.Send(Msg(MessageType.UPDATE, self));
+        TestServer.WaitFor(() => TestServer.Clients[self.ClientGuid].Name == self.Name, "own update to apply");
     }
 
     [TestMethod]
-    [TestCategory("KnownBug")] // known-bugs.md #22
-    public void AnyConnectionCanRemoveAnotherClientWithGatewayDisconnect()
+    [DataRow(MessageType.UPDATE)]
+    [DataRow(MessageType.RADIO_UPDATE)]
+    [DataRow(MessageType.SYNC)]
+    [DataRow(MessageType.EXTERNAL_AWACS_MODE_PASSWORD)]
+    [DataRow(MessageType.EXTERNAL_AWACS_MODE_DISCONNECT)]
+    [DataRow(MessageType.GATEWAY_CLIENT_FULL_UPDATE)]
+    [DataRow(MessageType.GATEWAY_CLIENT_METADATA_UPDATE)]
+    [DataRow(MessageType.GATEWAY_CLIENT_DISCONNECT)]
+    public void AJoinedClientCannotTouchAnotherClient(MessageType type)
     {
         using var victimConn = new RawSrsConnection();
-        var victim = victimConn.Join("GatewayVictim", 2);
+        var victim = victimConn.Join("Victim");
 
-        // no SYNC, no version: gateway messages skip the connected-client check entirely
-        using var attacker = new RawSrsConnection();
-        attacker.Send(new NetworkMessage
+        using (var attacker = new RawSrsConnection())
         {
-            MsgType = MessageType.GATEWAY_CLIENT_DISCONNECT,
-            Client = new SRClientBase { ClientGuid = victim.ClientGuid },
-        });
+            var self = attacker.Join("Attacker", 1);
+            attacker.Send(Msg(type, Forged(victim)));
+            Flush(attacker, self);
+            AssertUntouched(victim, type.ToString());
+            Assert.IsFalse(victimConn.Saw(m => m.Client?.ClientGuid == victim.ClientGuid
+                                               && (m.MsgType == MessageType.CLIENT_DISCONNECT
+                                                   || m.Client.Name == "Hijacked"), 200), "forgery broadcast");
+        }
 
-        TestServer.WaitFor(() => !TestServer.Clients.ContainsKey(victim.ClientGuid),
-            "KnownBug #22: victim removed from the server's client list");
-        victimConn.WaitFor(m => m.MsgType == MessageType.CLIENT_DISCONNECT
-                                && m.Client?.ClientGuid == victim.ClientGuid,
-            "everyone told the victim left");
+        // nor may the attacker leaving take the victim with it
+        System.Threading.Thread.Sleep(200);
+        AssertUntouched(victim, type + " then disconnecting");
     }
 
     [TestMethod]
-    [TestCategory("KnownBug")] // known-bugs.md #22
-    public void AnyConnectionCanRenameAnotherClientWithGatewayMetadataUpdate()
+    [DataRow(MessageType.GATEWAY_CLIENT_FULL_UPDATE)]
+    [DataRow(MessageType.GATEWAY_CLIENT_METADATA_UPDATE)]
+    [DataRow(MessageType.GATEWAY_CLIENT_DISCONNECT)]
+    public void AConnectionThatNeverJoinedCannotUseGatewayMessages(MessageType type)
     {
         using var victimConn = new RawSrsConnection();
-        var victim = victimConn.Join("RenameVictim", 2);
+        var victim = victimConn.Join("Victim");
+        var dummy = RawSrsConnection.NewClient("Dummy");
 
         using var attacker = new RawSrsConnection();
-        attacker.Send(new NetworkMessage
-        {
-            MsgType = MessageType.GATEWAY_CLIENT_METADATA_UPDATE,
-            Client = new SRClientBase
-            {
-                ClientGuid = victim.ClientGuid, Name = "Hijacked", Coalition = 1,
-                LatLngPosition = new LatLngPosition(),
-            },
-        });
+        attacker.Send(Msg(type, Forged(victim)));
+        attacker.Send(Msg(type, dummy));
+        attacker.Join("LateJoin");
 
-        TestServer.WaitFor(() => TestServer.Clients[victim.ClientGuid].Name == "Hijacked",
-            "KnownBug #22: victim renamed");
-        Assert.AreEqual(1, TestServer.Clients[victim.ClientGuid].Coalition);
+        AssertUntouched(victim, type.ToString());
+        Assert.IsFalse(TestServer.Clients.ContainsKey(dummy.ClientGuid));
     }
 
+    [TestMethod]
+    public void AGatewayManagesItsOwnClientsButNotAnotherGateways()
+    {
+        using var other = new RawSrsConnection();
+        var otherSelf = other.Join("Gateway B");
+        var dummy = RawSrsConnection.NewClient("Dummy");
+        var second = RawSrsConnection.NewClient("Second");
+
+        using (var gateway = new RawSrsConnection())
+        {
+            var self = gateway.Join("Gateway A");
+            gateway.Send(Msg(MessageType.GATEWAY_CLIENT_FULL_UPDATE, dummy));
+            gateway.Send(Msg(MessageType.GATEWAY_CLIENT_FULL_UPDATE, second));
+            other.WaitFor(m => m.MsgType == MessageType.RADIO_UPDATE && m.Client?.ClientGuid == dummy.ClientGuid,
+                "dummy announced");
+
+            other.Send(Msg(MessageType.GATEWAY_CLIENT_METADATA_UPDATE, Forged(dummy)));
+            other.Send(Msg(MessageType.GATEWAY_CLIENT_DISCONNECT, Forged(dummy)));
+            Flush(other, otherSelf);
+            AssertUntouched(dummy, "another gateway");
+
+            dummy.Name = "Renamed";
+            gateway.Send(Msg(MessageType.GATEWAY_CLIENT_METADATA_UPDATE, dummy));
+            Flush(gateway, self);
+            AssertUntouched(dummy, "its own gateway's update");
+
+            gateway.Send(Msg(MessageType.GATEWAY_CLIENT_DISCONNECT, dummy));
+            Flush(gateway, self);
+            Assert.IsFalse(TestServer.Clients.ContainsKey(dummy.ClientGuid));
+            Assert.IsTrue(TestServer.Clients.ContainsKey(second.ClientGuid));
+        }
+
+        TestServer.WaitFor(() => !TestServer.Clients.ContainsKey(second.ClientGuid),
+            "a gateway's clients to leave with it");
+    }
+
+    [TestMethod]
+    [TestCategory("KnownBug")] // known-bugs.md #31
+    public void GatewayFullUpdateDoesNotChangeAnExistingClientsRadios()
+    {
+        using var gateway = new RawSrsConnection();
+        var self = gateway.Join("Gateway");
+        var dummy = RawSrsConnection.NewClient("Dummy");
+        gateway.Send(Msg(MessageType.GATEWAY_CLIENT_FULL_UPDATE, dummy));
+
+        dummy.RadioInfo.radios[1].freq = 260e6;
+        gateway.Send(Msg(MessageType.GATEWAY_CLIENT_FULL_UPDATE, dummy));
+        Flush(gateway, self);
+
+        Assert.AreEqual(251e6, TestServer.Clients[dummy.ClientGuid].RadioInfo.radios[1].freq,
+            "KnownBug #31: still the first frequency");
+    }
+
+    [TestMethod]
+    public void AClientReconnectingBeforeItsOldSessionDiesTakesOverOnceItHasGone()
+    {
+        var old = new RawSrsConnection();
+        var client = old.Join("Reconnector");
+
+        using var again = new RawSrsConnection();
+        again.Send(Msg(MessageType.SYNC, client));
+        var reply = again.WaitFor(m => m.MsgType == MessageType.SYNC, "SYNC reply while the old session lives");
+        Assert.IsNotNull(reply.ServerSettings);
+
+        old.Dispose();
+        TestServer.WaitFor(() => !TestServer.Clients.ContainsKey(client.ClientGuid), "old session to go");
+
+        // the client's next periodic update carries no radios
+        again.Send(Msg(MessageType.UPDATE, new SRClientBase
+        {
+            ClientGuid = client.ClientGuid, Name = client.Name, Coalition = client.Coalition, RadioInfo = null,
+            LatLngPosition = new LatLngPosition(),
+        }));
+        TestServer.WaitFor(() => TestServer.Clients.ContainsKey(client.ClientGuid), "rejoin");
+        Assert.AreEqual(251e6, TestServer.Clients[client.ClientGuid].RadioInfo.radios[1].freq);
+    }
+
+    [TestMethod]
+    public void AnOldVersionCannotQueueForATakenGuid()
+    {
+        using var victimConn = new RawSrsConnection();
+        var victim = victimConn.Join("Victim");
+
+        using var c = new RawSrsConnection();
+        c.Send(new NetworkMessage { MsgType = MessageType.SYNC, Client = Forged(victim), Version = "1.8.0.0" });
+        c.WaitFor(m => m.MsgType == MessageType.VERSION_MISMATCH, "VERSION_MISMATCH");
+        AssertUntouched(victim, "an old version");
+    }
     [TestMethod]
     [TestCategory("KnownBug")] // known-bugs.md #23
     public void MultiByteCharacterSplitAcrossTcpReadsIsCorrupted()

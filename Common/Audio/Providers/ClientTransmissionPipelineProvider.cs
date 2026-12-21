@@ -294,7 +294,7 @@ namespace Ciribob.DCS.SimpleRadio.Standalone.Common.Audio.Providers
 
         private void RefreshSettings()
         {
-            long now = DateTime.Now.Ticks;
+            long now = MonotonicClock.Ticks;
 
             if (TimeSpan.FromTicks(now - LastRefresh).TotalSeconds <= 3)
                 return;

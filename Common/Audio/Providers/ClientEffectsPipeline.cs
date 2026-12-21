@@ -57,7 +57,7 @@ namespace Ciribob.DCS.SimpleRadio.Standalone.Common.Audio.Providers
         private void RefreshSettings()
         {
             //only get settings every 3 seconds - and cache them - issues with performance
-            long now = DateTime.Now.Ticks;
+            long now = MonotonicClock.Ticks;
 
             if (TimeSpan.FromTicks(now - lastRefresh).TotalSeconds > 3) //3 seconds since last refresh
             {

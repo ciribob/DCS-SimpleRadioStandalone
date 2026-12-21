@@ -57,7 +57,8 @@ public static class ReceiveDecision
                 if (radio.modulation == Modulation.INTERCOM
                     || radio.modulation == Modulation.MIDS // ignore LOS and distance: assume a Link16 network
                     || globalFrequency
-                    || (HasLineOfSight(packet, myPosition, transmitter, settings, out losLoss)
+                    || (HasLineOfSight(packet.Frequencies[i], (Modulation)packet.Modulations[i], myPosition,
+                            transmitter, settings, out losLoss)
                         && InRange(packet.Frequencies[i], myPosition, transmitter, settings,
                             out receivePowerLossPercent)
                         && !blockedRadios.Contains(state.ReceivedOn)))
@@ -143,18 +144,17 @@ public static class ReceiveDecision
         return yScore - xScore;
     }
 
-    public static bool HasLineOfSight(UDPVoicePacket packet, LatLngPosition myPosition, SRClientBase transmitter,
+    public static bool HasLineOfSight(double frequency, Modulation modulation, LatLngPosition myPosition,
+        SRClientBase transmitter,
         ReceiveSettings settings, out float losLoss)
     {
         losLoss = 0; //0 is NO LOSS
         if (!settings.LineOfSightEnabled) return true;
 
         //anything below 30 MHz and AM ignore (AM stand-in for actual HF modulations)
-        for (var i = 0; i < packet.Frequencies.Length; i++)
-            if (packet.Modulations[i] == (int)Modulation.AM
-                && packet.Frequencies[i] <= RadioCalculator.HF_FREQUENCY_LOS_IGNORED)
-                //assume HF is bouncing off the sky for now
-                return true;
+        if (modulation == Modulation.AM && frequency <= RadioCalculator.HF_FREQUENCY_LOS_IGNORED)
+            //assume HF is bouncing off the sky for now
+            return true;
 
         if (transmitter != null)
         {

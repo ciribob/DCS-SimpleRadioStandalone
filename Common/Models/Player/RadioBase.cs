@@ -84,7 +84,7 @@ public partial class RadioBase
 
     public override int GetHashCode() => HashCode.Combine(freq, modulation, enc, encKey, retransmit, secFreq, Name, IntercomUnitId);
 
-    //comparing doubles is risky - check that we're close enough to hear (within 100hz)
+    //comparing doubles is risky - check that we're close enough to hear (within 500 Hz)
 
     public static bool FreqCloseEnough(double freq1, double freq2)
     {

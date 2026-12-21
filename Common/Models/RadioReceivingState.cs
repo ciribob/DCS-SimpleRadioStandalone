@@ -14,5 +14,5 @@ public class RadioReceivingState
 
     public string SentBy { get; set; }
 
-    public bool IsReceiving => TimeSpan.FromTicks(DateTime.Now.Ticks - LastReceivedAt).TotalMilliseconds < 350;
+    public bool IsReceiving => TimeSpan.FromTicks(MonotonicClock.Ticks - LastReceivedAt).TotalMilliseconds < 350;
 }

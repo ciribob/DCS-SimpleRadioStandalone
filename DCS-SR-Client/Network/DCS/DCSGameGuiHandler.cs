@@ -97,7 +97,7 @@ public class DCSGameGuiHandler
                             }
                         });
                         
-                        _clientStateSingleton.DcsGameGuiLastReceived = DateTime.Now.Ticks;
+                        _clientStateSingleton.DcsGameGuiLastReceived = Common.MonotonicClock.Ticks;
                     }
                 }
                 catch (SocketException e)

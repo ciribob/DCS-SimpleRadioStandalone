@@ -462,9 +462,9 @@ public class MainWindowViewModel : PropertyChangedBaseClass, IHandle<TCPClientSt
 
     public Task HandleAsync(ToggleSingleStackRadioOverlayMessage message, CancellationToken cancellationToken)
     {
-        if (TimeSpan.FromTicks(DateTime.Now.Ticks - lastRadioToggleTime).TotalMilliseconds > OVERLAY_DEBOUNCE)
+        if (TimeSpan.FromTicks(Common.MonotonicClock.Ticks - lastRadioToggleTime).TotalMilliseconds > OVERLAY_DEBOUNCE)
         {
-            lastRadioToggleTime = DateTime.Now.Ticks;
+            lastRadioToggleTime = Common.MonotonicClock.Ticks;
             // Even though it should be the UI thread - it wasnt working so this forces the UI / STA thread
             App.Current.Dispatcher.Invoke(DispatcherPriority.Normal, new Action(ToggleSingleRadioStack));
         }
@@ -474,9 +474,9 @@ public class MainWindowViewModel : PropertyChangedBaseClass, IHandle<TCPClientSt
 
     public Task HandleAsync(ToogleAwacsRadioOverlayMessage message, CancellationToken cancellationToken)
     {
-        if (TimeSpan.FromTicks(DateTime.Now.Ticks - lastAwacsToggleTime).TotalMilliseconds > OVERLAY_DEBOUNCE)
+        if (TimeSpan.FromTicks(Common.MonotonicClock.Ticks - lastAwacsToggleTime).TotalMilliseconds > OVERLAY_DEBOUNCE)
         {
-            lastAwacsToggleTime = DateTime.Now.Ticks;
+            lastAwacsToggleTime = Common.MonotonicClock.Ticks;
             //Debounce
             // Even though it should be the UI thread - it wasnt working so this forces the UI / STA thread
             App.Current.Dispatcher.Invoke(DispatcherPriority.Normal, new Action(MultiRadioOverlay));

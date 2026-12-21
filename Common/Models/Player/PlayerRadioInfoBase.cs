@@ -143,7 +143,7 @@ public class PlayerRadioInfoBase
                         receivingState = new RadioReceivingState
                         {
                             IsSecondary = false,
-                            LastReceivedAt = DateTime.Now.Ticks,
+                            LastReceivedAt = MonotonicClock.Ticks,
                             ReceivedOn = i
                         };
                         decryptable = true;
@@ -157,7 +157,7 @@ public class PlayerRadioInfoBase
                 }
 
 
-                //within 1khz
+                //within 500 Hz
                 if (RadioBase.FreqCloseEnough(receivingRadio.freq, frequency)
                     && receivingRadio.modulation == modulation
                     && receivingRadio.freq > 10000)
@@ -170,7 +170,7 @@ public class PlayerRadioInfoBase
                         receivingState = new RadioReceivingState
                         {
                             IsSecondary = false,
-                            LastReceivedAt = DateTime.Now.Ticks,
+                            LastReceivedAt = MonotonicClock.Ticks,
                             ReceivedOn = i
                         };
                         decryptable = true;
@@ -181,13 +181,13 @@ public class PlayerRadioInfoBase
                     bestMatchingRadioState = new RadioReceivingState
                     {
                         IsSecondary = false,
-                        LastReceivedAt = DateTime.Now.Ticks,
+                        LastReceivedAt = MonotonicClock.Ticks,
                         ReceivedOn = i
                     };
                     bestMatchingDecryptable = isDecryptable;
                 }
 
-                //within 1khz on guard
+                //within 500 Hz on guard
                 if (RadioBase.FreqCloseEnough(receivingRadio.secFreq, frequency)
                     && receivingRadio.modulation == modulation
                     && receivingRadio.secFreq > 10000)
@@ -200,7 +200,7 @@ public class PlayerRadioInfoBase
                         receivingState = new RadioReceivingState
                         {
                             IsSecondary = true,
-                            LastReceivedAt = DateTime.Now.Ticks,
+                            LastReceivedAt = MonotonicClock.Ticks,
                             ReceivedOn = i
                         };
                         decryptable = true;
@@ -211,7 +211,7 @@ public class PlayerRadioInfoBase
                     bestMatchingRadioState = new RadioReceivingState
                     {
                         IsSecondary = true,
-                        LastReceivedAt = DateTime.Now.Ticks,
+                        LastReceivedAt = MonotonicClock.Ticks,
                         ReceivedOn = i
                     };
                     bestMatchingDecryptable = isDecryptable;

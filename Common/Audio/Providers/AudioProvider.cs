@@ -26,7 +26,7 @@ public abstract class AudioProvider
     protected bool LikelyNewTransmission()
     {
         //400 ms since last update
-        var now = DateTime.Now.Ticks;
+        var now = MonotonicClock.Ticks;
 
         return TimeSpan.FromTicks(now - LastUpdate) > JitterBufferProviderInterface.JITTER_MS;
     }

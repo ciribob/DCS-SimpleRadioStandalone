@@ -211,7 +211,7 @@ public class UDPClientAudioProcessor : IDisposable
         sendingOn = -1;
         if (_clientStateSingleton.InhibitTX.InhibitTX)
         {
-            var time = new TimeSpan(DateTime.Now.Ticks - _clientStateSingleton.InhibitTX.LastReceivedAt);
+            var time = new TimeSpan(Common.MonotonicClock.Ticks - _clientStateSingleton.InhibitTX.LastReceivedAt);
 
             //inhibit for up to 5 seconds since the last message from VAICOM
             if (time.TotalSeconds < 5) return new List<DCSRadio>();
@@ -241,13 +241,13 @@ public class UDPClientAudioProcessor : IDisposable
                     //only send on hotmic and voice 
                     //voice is always true is voice detection is disabled
                     //now check for lastHotmicVoice
-                    _lastVOXSend = DateTime.Now.Ticks;
+                    _lastVOXSend = Common.MonotonicClock.Ticks;
                     return intercom;
                 }
 
                 if (radioInfo.intercomHotMic && !voice)
                 {
-                    var lastVOXSendDiff = new TimeSpan(DateTime.Now.Ticks - _lastVOXSend);
+                    var lastVOXSendDiff = new TimeSpan(Common.MonotonicClock.Ticks - _lastVOXSend);
                     if (lastVOXSendDiff.TotalMilliseconds <
                         _globalSettings.GetClientSettingInt(GlobalSettingsKeys.VOXMinimumTime)) return intercom;
 
@@ -403,7 +403,7 @@ public class UDPClientAudioProcessor : IDisposable
                     _clientStateSingleton.RadioSendingState = new RadioSendingState
                     {
                         IsSending = true,
-                        LastSentAt = DateTime.Now.Ticks,
+                        LastSentAt = Common.MonotonicClock.Ticks,
                         SendingOn = sendingOn
                     };
 
@@ -418,7 +418,7 @@ public class UDPClientAudioProcessor : IDisposable
                         RecevingPower = 0,
                         ReceivedRadio = sendingOn,
                         PacketNumber = _packetNumber,
-                        ReceiveTime = DateTime.Now.Ticks,
+                        ReceiveTime = Common.MonotonicClock.Ticks,
                         OriginalClientGuid = _guid,
                         Ambient = _clientStateSingleton.DcsPlayerRadioInfo.ambient
                     };
@@ -502,7 +502,7 @@ public class UDPClientAudioProcessor : IDisposable
                                             ClientGuid = udpVoicePacket.Guid,
                                             EncodedAudio = udpVoicePacket.AudioPart1Bytes,
                                             //Convert to Shorts!
-                                            ReceiveTime = DateTime.Now.Ticks,
+                                            ReceiveTime = Common.MonotonicClock.Ticks,
                                             Frequency = destinationRadio.Frequency,
                                             Modulation = destinationRadio.Modulation,
                                             Volume = VolumeConversionHelper.ConvertRadioVolumeSlider(destinationRadio
@@ -554,7 +554,7 @@ public class UDPClientAudioProcessor : IDisposable
                                         {
                                             IsSecondary = destinationRadio.ReceivingState.IsSecondary,
                                             IsSimultaneous = isSimultaneousTransmission,
-                                            LastReceivedAt = DateTime.Now.Ticks,
+                                            LastReceivedAt = Common.MonotonicClock.Ticks,
                                             ReceivedOn = destinationRadio.ReceivingState.ReceivedOn,
                                             SentBy = transmitterName
                                         };
@@ -636,7 +636,7 @@ public class UDPClientAudioProcessor : IDisposable
                             //turn on PTT
                             if (radioSwitchPttWhenValid || radioSwitchPtt)
                             {
-                                _lastPTTPress = DateTime.Now.Ticks;
+                                _lastPTTPress = Common.MonotonicClock.Ticks;
                                 ptt = true;
                                 //Store last release time
                             }
@@ -646,7 +646,7 @@ public class UDPClientAudioProcessor : IDisposable
                             //turn on PTT even if not valid radio switch
                             if (radioSwitchPtt)
                             {
-                                _lastPTTPress = DateTime.Now.Ticks;
+                                _lastPTTPress = Common.MonotonicClock.Ticks;
                                 ptt = true;
                             }
                         }
@@ -654,7 +654,7 @@ public class UDPClientAudioProcessor : IDisposable
                 }
                 else if (inputBindState.MainDevice.InputBind == InputBinding.Ptt)
                 {
-                    _lastPTTPress = DateTime.Now.Ticks;
+                    _lastPTTPress = Common.MonotonicClock.Ticks;
                     ptt = true;
                 }
                 else if (inputBindState.MainDevice.InputBind == InputBinding.IntercomPTT)
@@ -671,12 +671,12 @@ public class UDPClientAudioProcessor : IDisposable
             //reset
             _firstPTTPress = -1;
 
-        if (_firstPTTPress == -1 && ptt) _firstPTTPress = DateTime.Now.Ticks;
+        if (_firstPTTPress == -1 && ptt) _firstPTTPress = Common.MonotonicClock.Ticks;
 
         if (ptt)
         {
             //should inhibit for a bit
-            var startDiff = new TimeSpan(DateTime.Now.Ticks - _firstPTTPress);
+            var startDiff = new TimeSpan(Common.MonotonicClock.Ticks - _firstPTTPress);
 
             var startInhibit = _globalSettings.ProfileSettingsStore
                 .GetClientSettingFloat(ProfileSettingsKeys.PTTStartDelay);
@@ -699,7 +699,7 @@ public class UDPClientAudioProcessor : IDisposable
          */
 
         //if length is zero - no keybinds or no PTT pressed set to false
-        var diff = new TimeSpan(DateTime.Now.Ticks - _lastPTTPress);
+        var diff = new TimeSpan(Common.MonotonicClock.Ticks - _lastPTTPress);
 
         //Release the PTT ONLY if X ms have passed and we didnt switch radios to handle
         //shitty buttons

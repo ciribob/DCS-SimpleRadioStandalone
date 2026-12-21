@@ -66,7 +66,7 @@ public class SRClientBase : PropertyChangedBaseClass
         get
         {
             if (_lineOfSightLoss == 0) return 0;
-            if (LatLngPosition?.lat == 0 && LatLngPosition?.lat == 0) return 0;
+            if (LatLngPosition is { lat: 0, lng: 0 }) return 0;
             return _lineOfSightLoss;
         }
         set => _lineOfSightLoss = value;

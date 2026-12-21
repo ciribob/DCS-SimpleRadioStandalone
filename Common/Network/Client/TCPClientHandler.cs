@@ -136,7 +136,7 @@ public class TCPClientHandler : IHandle<DisconnectRequestMessage>, IHandle<UnitU
     private async Task CheckIfIdleTimeOutAsync()
     {
         var timeout = GlobalSettingsStore.Instance.GetClientSetting(GlobalSettingsKeys.IdleTimeOut).IntValue;
-        if (_lastSent > 1 && TimeSpan.FromTicks(DateTime.Now.Ticks - _lastSent).TotalSeconds > timeout)
+        if (_lastSent > 1 && TimeSpan.FromTicks(MonotonicClock.Ticks - _lastSent).TotalSeconds > timeout)
         {
             Logger.Warn("Disconnecting - Idle Time out");
             await RequestDisconnectAsync();
@@ -164,7 +164,7 @@ public class TCPClientHandler : IHandle<DisconnectRequestMessage>, IHandle<UnitU
 
     private async void Connect()
     {
-        _lastSent = DateTime.Now.Ticks;
+        _lastSent = MonotonicClock.Ticks;
         using (_cts = new CancellationTokenSource())
         {
             var token = _cts.Token;
@@ -235,7 +235,7 @@ public class TCPClientHandler : IHandle<DisconnectRequestMessage>, IHandle<UnitU
 
         //Only send if there is an actual change
         if (!updatedUnitState.Equals(_playerUnitState)
-            || TimeSpan.FromTicks(DateTime.Now.Ticks - _lastSent).TotalSeconds > Constants.CLIENT_UPDATE_INTERVAL_LIMIT)
+            || TimeSpan.FromTicks(MonotonicClock.Ticks - _lastSent).TotalSeconds > Constants.CLIENT_UPDATE_INTERVAL_LIMIT)
         {
             _playerUnitState = updatedUnitState;
             var message = new NetworkMessage
@@ -266,7 +266,7 @@ public class TCPClientHandler : IHandle<DisconnectRequestMessage>, IHandle<UnitU
 
         //only send if there is an actual change to metadata or 60 seconds have passed since last update
         if (!_playerUnitState.MetaDataEquals(updatedMetadata, needValidPosition)
-            || TimeSpan.FromTicks(DateTime.Now.Ticks - _lastSent).TotalSeconds > Constants.CLIENT_UPDATE_INTERVAL_LIMIT)
+            || TimeSpan.FromTicks(MonotonicClock.Ticks - _lastSent).TotalSeconds > Constants.CLIENT_UPDATE_INTERVAL_LIMIT)
         {
             _playerUnitState.AllowRecord = updatedMetadata.AllowRecord;
             _playerUnitState.Coalition = updatedMetadata.Coalition;
@@ -529,7 +529,7 @@ public class TCPClientHandler : IHandle<DisconnectRequestMessage>, IHandle<UnitU
     {
         try
         {
-            _lastSent = DateTime.Now.Ticks;
+            _lastSent = MonotonicClock.Ticks;
             message.Version = UpdaterChecker.VERSION;
 
             var json = message.Encode();
@@ -572,7 +572,7 @@ public class TCPClientHandler : IHandle<DisconnectRequestMessage>, IHandle<UnitU
         Logger.Info("Disconnecting from server...");
         EventBus.Instance.Unsubscribe(this);
 
-        _lastSent = DateTime.Now.Ticks;
+        _lastSent = MonotonicClock.Ticks;
 
         try
         {

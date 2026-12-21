@@ -159,11 +159,11 @@ public sealed class ClientStateSingleton : PropertyChangedBaseClass, IHandle<TCP
         }
     }
 
-    public bool IsLotATCConnected => LotATCLastReceived >= DateTime.Now.Ticks - 50000000;
+    public bool IsLotATCConnected => LotATCLastReceived >= Common.MonotonicClock.Ticks - 50000000;
 
-    public bool IsGameGuiConnected => DcsGameGuiLastReceived >= DateTime.Now.Ticks - 100000000;
+    public bool IsGameGuiConnected => DcsGameGuiLastReceived >= Common.MonotonicClock.Ticks - 100000000;
 
-    public bool IsGameExportConnected => DcsExportLastReceived >= DateTime.Now.Ticks - 100000000;
+    public bool IsGameExportConnected => DcsExportLastReceived >= Common.MonotonicClock.Ticks - 100000000;
 
     // Indicates an active game connection has been detected (1 tick = 100ns, 100000000 ticks = 10s stale timer), not updated by EAM
     public bool IsGameConnected => IsGameGuiConnected && IsGameExportConnected;

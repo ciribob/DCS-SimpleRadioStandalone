@@ -108,7 +108,7 @@ public class LotATCSyncHandler
 
     private async Task HandleLotATCUpdateAsync(LotATCMessageWrapper.LotATCPosition controller)
     {
-        _clientStateSingleton.LotATCLastReceived = DateTime.Now.Ticks;
+        _clientStateSingleton.LotATCLastReceived = Common.MonotonicClock.Ticks;
 
         // Check if the external tool provided a display name in the JSON payload
         if (!string.IsNullOrEmpty(controller.displayName))
@@ -124,12 +124,12 @@ public class LotATCSyncHandler
         {
             _clientStateSingleton.UpdatePlayerPosition(new LatLngPosition
                 { lat = controller.latitude, lng = controller.longitude, alt = controller.altitude + _heightOffset });
-            var diff = DateTime.Now.Ticks - _lastSent;
+            var diff = Common.MonotonicClock.Ticks - _lastSent;
 
             if (diff > UPDATE_SYNC_RATE &&
                 shouldUpdate) // There are 10,000 ticks in a millisecond, or 10 million ticks in a second. Update ever 5 seconds
             {
-                _lastSent = DateTime.Now.Ticks;
+                _lastSent = Common.MonotonicClock.Ticks;
               
                 await EventBus.Instance.PublishOnCurrentThreadAsync(new UnitUpdateMessage()
                 {

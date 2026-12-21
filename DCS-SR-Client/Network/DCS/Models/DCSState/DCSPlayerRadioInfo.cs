@@ -152,10 +152,10 @@ public class DCSPlayerRadioInfo
 
     public bool IsCurrent()
     {
-        return LastUpdate > DateTime.Now.Ticks - 100000000;
+        return LastUpdate > Common.MonotonicClock.Ticks - 100000000;
     }
 
-    //comparing doubles is risky - check that we're close enough to hear (within 100hz)
+    //comparing doubles is risky - check that we're close enough to hear (within 500 Hz)
     public static bool FreqCloseEnough(double freq1, double freq2)
     {
         var diff = Math.Abs(freq1 - freq2);
@@ -243,7 +243,7 @@ public class DCSPlayerRadioInfo
             bestUsableState = new RadioReceivingState
             {
                 IsSecondary = secondary,
-                LastReceivedAt = DateTime.Now.Ticks,
+                LastReceivedAt = Common.MonotonicClock.Ticks,
                 ReceivedOn = index
             };
         }
@@ -277,7 +277,7 @@ public class DCSPlayerRadioInfo
                 }
 
 
-                //within 1khz
+                //within 500 Hz
                 if (RadioBase.FreqCloseEnough(receivingRadio.freq, frequency)
                     && receivingRadio.modulation == modulation
                     && receivingRadio.freq > 10000)
@@ -295,13 +295,13 @@ public class DCSPlayerRadioInfo
                     bestMatchingRadioState = new RadioReceivingState
                     {
                         IsSecondary = false,
-                        LastReceivedAt = DateTime.Now.Ticks,
+                        LastReceivedAt = Common.MonotonicClock.Ticks,
                         ReceivedOn = i
                     };
                     bestMatchingDecryptable = isDecryptable;
                 }
 
-                //within 1khz
+                //within 500 Hz
                 if (RadioBase.FreqCloseEnough(receivingRadio.secFreq, frequency)
                     && receivingRadio.modulation == modulation
                     && receivingRadio.secFreq > 10000)
@@ -319,7 +319,7 @@ public class DCSPlayerRadioInfo
                     bestMatchingRadioState = new RadioReceivingState
                     {
                         IsSecondary = true,
-                        LastReceivedAt = DateTime.Now.Ticks,
+                        LastReceivedAt = Common.MonotonicClock.Ticks,
                         ReceivedOn = i
                     };
                     bestMatchingDecryptable = isDecryptable;

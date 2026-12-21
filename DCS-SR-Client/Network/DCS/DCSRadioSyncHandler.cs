@@ -122,7 +122,7 @@ public class DCSRadioSyncHandler : IHandle<EAMConnectedMessage>, IHandle<EAMDisc
                         message.name != _clientStateSingleton.LastSeenName)
                         _clientStateSingleton.LastSeenName = message.name;
 
-                    _clientStateSingleton.DcsExportLastReceived = DateTime.Now.Ticks;
+                    _clientStateSingleton.DcsExportLastReceived = Common.MonotonicClock.Ticks;
                     
                     //Ignore DCS if we're in EAM mode
                     if (!_clientStateSingleton.ExternalAWACSModelSelected)
@@ -164,14 +164,14 @@ public class DCSRadioSyncHandler : IHandle<EAMConnectedMessage>, IHandle<EAMDisc
 
         Logger.Debug("Update sent to DCS");
 
-        var diff = new TimeSpan(DateTime.Now.Ticks - _clientStateSingleton.LastSent);
+        var diff = new TimeSpan(Common.MonotonicClock.Ticks - _clientStateSingleton.LastSent);
 
         if (update
             || _clientStateSingleton.LastSent < 1
             || diff.TotalSeconds > RADIO_UPDATE_PING_INTERVAL)
         {
             Logger.Debug("Sending Radio Info To Server - Update");
-            _clientStateSingleton.LastSent = DateTime.Now.Ticks;
+            _clientStateSingleton.LastSent = Common.MonotonicClock.Ticks;
 
             //TODO do this through the singleton so its not a mess
             //Full Update send over TCP
@@ -576,9 +576,9 @@ public class DCSRadioSyncHandler : IHandle<EAMConnectedMessage>, IHandle<EAMDisc
         //Handle IDENT only lasting for 40 seconds at most - need to toggle it
         if (playerRadioInfo.iff.status == Transponder.IFFStatus.IDENT)
         {
-            if (_identStart == 0) _identStart = DateTime.Now.Ticks;
+            if (_identStart == 0) _identStart = Common.MonotonicClock.Ticks;
 
-            if (TimeSpan.FromTicks(DateTime.Now.Ticks - _identStart).TotalSeconds > 40)
+            if (TimeSpan.FromTicks(Common.MonotonicClock.Ticks - _identStart).TotalSeconds > 40)
                 playerRadioInfo.iff.status = Transponder.IFFStatus.NORMAL;
         }
         else
@@ -590,7 +590,7 @@ public class DCSRadioSyncHandler : IHandle<EAMConnectedMessage>, IHandle<EAMDisc
         //            }
 
         //update
-        playerRadioInfo.LastUpdate = DateTime.Now.Ticks;
+        playerRadioInfo.LastUpdate = Common.MonotonicClock.Ticks;
 
         return !beforeUpdate.Equals(playerRadioInfo);
     }
@@ -663,7 +663,7 @@ public class DCSRadioSyncHandler : IHandle<EAMConnectedMessage>, IHandle<EAMDisc
 
         // Force an immediate update of radio information
         _clientStateSingleton.LastSent = 0;
-        _clientStateSingleton.DcsPlayerRadioInfo.LastUpdate = DateTime.Now.Ticks;
+        _clientStateSingleton.DcsPlayerRadioInfo.LastUpdate = Common.MonotonicClock.Ticks;
         Task.Run(async Task () =>
         {
             _clientStateSingleton.ExternalAWACSModelSelected = true;

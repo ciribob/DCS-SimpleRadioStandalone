@@ -209,8 +209,8 @@ public partial class RadioOverlayWindow : Window,IHandle<CloseRadioOverlayMessag
                 //either DCS is in focus OR Overlay window is not in focus
                 if (foreGround == localByName[0].MainWindowHandle || overlayWindow != foreGround ||
                     IsMouseOver)
-                    _lastFocus = DateTime.Now.Ticks;
-                else if (DateTime.Now.Ticks > _lastFocus + 20000000 && overlayWindow == foreGround)
+                    _lastFocus = Common.MonotonicClock.Ticks;
+                else if (Common.MonotonicClock.Ticks > _lastFocus + 20000000 && overlayWindow == foreGround)
                     WindowHelper.BringProcessToFront(localByName[0]);
             }
         }
@@ -305,7 +305,7 @@ public partial class RadioOverlayWindow : Window,IHandle<CloseRadioOverlayMessag
     private void RadioOverlayWindow_OnLocationChanged(object sender, EventArgs e)
     {
         //reset last focus so we dont switch back to dcs while dragging
-        _lastFocus = DateTime.Now.Ticks;
+        _lastFocus = Common.MonotonicClock.Ticks;
     }
 
     #region ScaleValue Depdency Property //StackOverflow: http://stackoverflow.com/questions/3193339/tips-on-developing-resolution-independent-application/5000120#5000120

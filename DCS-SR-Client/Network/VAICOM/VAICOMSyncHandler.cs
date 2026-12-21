@@ -60,7 +60,7 @@ public class VAICOMSyncHandler
                         if (vaicomMessageWrapper.MessageType == 1)
                             if (_globalSettings.GetClientSettingBool(GlobalSettingsKeys.VAICOMTXInhibitEnabled))
                             {
-                                vaicomMessageWrapper.LastReceivedAt = DateTime.Now.Ticks;
+                                vaicomMessageWrapper.LastReceivedAt = Common.MonotonicClock.Ticks;
                                 _clientStateSingleton.InhibitTX = vaicomMessageWrapper;
                             }
                 }

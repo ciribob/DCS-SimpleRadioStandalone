@@ -67,7 +67,7 @@ public class LatLngPosition
 
     public bool IsValid()
     {
-        return lat != 0 && lng != 0;
+        return lat != 0 || lng != 0; // 0,0 means "no position"
     }
 
     public override string ToString()

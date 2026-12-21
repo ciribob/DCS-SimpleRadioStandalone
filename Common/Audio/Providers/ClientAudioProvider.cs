@@ -88,7 +88,7 @@ public class ClientAudioProvider : AudioProvider
             decrytable =
                 audio.Decryptable /* || (audio.Encryption == 0) <--- this test has already been performed by all callers and would require another call to check for STRICT_AUDIO_ENCRYPTION */;
 
-        LastUpdate = DateTime.Now.Ticks;
+        LastUpdate = MonotonicClock.Ticks;
 
         // Give it a 'real' array for returning.
         // Most of the time, we shouldn't need 120ms of audio, typically more 20-40ms.
@@ -122,7 +122,7 @@ public class ClientAudioProvider : AudioProvider
     //high throughput - cache these settings for 3 seconds
     private void ReLoadSettings()
     {
-        var now = DateTime.Now.Ticks;
+        var now = MonotonicClock.Ticks;
         if (now - lastLoaded > 30000000)
         {
             lastLoaded = now;

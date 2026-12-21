@@ -132,16 +132,15 @@ public class ReceiveDecisionTests
     }
 
     [TestMethod]
-    [TestCategory("KnownBug")] // known-bugs.md #28
-    public void HfOnAnyFrequencyInThePacketSkipsLineOfSightForAllOfThem()
+    public void HfOnlySkipsLineOfSightForItself() // was known bug #28
     {
-        // the sender transmits on HF and VHF at once; our VHF radio should be blocked by terrain, but isn't
+        // the sender transmits on HF and VHF at once; terrain blocks only the VHF
         var packet = Packet(new[] { 5e6, 251e6 }, new[] { Modulation.AM, Modulation.AM }, new byte[] { 0, 0 });
-        var result = ReceiveDecision.Decide(packet, Radios((251e6, Modulation.AM)), Batumi,
+        var result = ReceiveDecision.Decide(packet, Radios((251e6, Modulation.AM), (5e6, Modulation.AM)), Batumi,
             Transmitter(Kutaisi, 1.0f), NoneBlocked, Realistic);
 
-        Assert.AreEqual(1, result.Count, "KnownBug #28: VHF heard despite total LOS loss");
-        Assert.AreEqual(251e6, result[0].Frequency);
+        Assert.AreEqual(1, result.Count);
+        Assert.AreEqual(5e6, result[0].Frequency);
     }
 
     [TestMethod]

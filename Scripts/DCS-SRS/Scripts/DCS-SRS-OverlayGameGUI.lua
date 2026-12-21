@@ -22,6 +22,9 @@ local string            = base.string
 local math              = base.math
 local assert            = base.assert
 local pairs             = base.pairs
+local ipairs            = base.ipairs
+local pcall             = base.pcall
+local tostring          = base.tostring
 
 local lfs               = require('lfs')
 local socket            = require("socket") 
@@ -266,7 +269,6 @@ function srsOverlay.loadConfiguration()
         srsOverlay.config = {
             mode = "full",
             restoreAfterRestart = true,
-            hotkey = "Ctrl+Shift+escape",
             windowPosition = { x = 200, y = 200 }
         }
         srsOverlay.saveConfiguration()
@@ -274,6 +276,11 @@ function srsOverlay.loadConfiguration()
     -- migration for config values added during an update
     if srsOverlay.config and srsOverlay.config.restoreAfterRestart == nil then
         srsOverlay.config.restoreAfterRestart = true
+        srsOverlay.saveConfiguration()
+    end
+    -- the overlay hotkey moved to the DCS-SRS page in Options > Controls
+    if srsOverlay.config and srsOverlay.config.hotkey ~= nil then
+        srsOverlay.config.hotkey = nil
         srsOverlay.saveConfiguration()
     end
 end
@@ -632,8 +639,6 @@ function srsOverlay.createWindow()
     pNoVisible  = window.pNoVisible --PlaceHolder - Not Visible
    -- pDown       = box.pDown
 
-    window:addHotKeyCallback(srsOverlay.config.hotkey, srsOverlay.onHotkey)
-    
     window:setVisible(true) -- if you make the window invisible, its destroyed
     
     skinModeFull = pNoVisible.windowModeFull:getSkin()
@@ -750,7 +755,7 @@ function srsOverlay.getMode()
     return srsOverlay.config.mode
 end
 
-function srsOverlay.onHotkey()
+function srsOverlay.cycleMode()
 
     if (srsOverlay.getMode() == _modes.full) then
         srsOverlay.setMode(_modes.minimum)
@@ -763,6 +768,227 @@ function srsOverlay.onHotkey()
     else
         srsOverlay.setMode(_modes.full)
     end 
+end
+
+function srsOverlay.toggleVisible()
+    if srsOverlay.getMode() == _modes.hidden then
+        srsOverlay.setMode(srsOverlay.lastVisibleMode or _modes.full)
+    else
+        srsOverlay.lastVisibleMode = srsOverlay.getMode()
+        srsOverlay.setMode(_modes.hidden)
+    end
+end
+
+---------------------------------------------------------------------------------------------
+-- DCS Controls bindings
+-- entry.lua declares an InputProfiles entry, so DCS shows a "DCS-SRS" page in Options > Controls
+-- (Input/keyboard|joystick/default.lua). DCS doesn't tell Lua when those commands fire, so we read
+-- the player's bindings, build our own input layer from them, add it to the layer stack and poll
+-- its actions each frame, in the main menu as well as in missions.
+-- Mirrors Scripts/Input/Loader.lua createInputLayer.
+
+local BIND_PROFILE   = 'DCS-SRS'
+local BIND_LAYER     = 'DCS-SRS'
+local BIND_MENU_LAYERS = { InputOptionsView = true } -- leave the stack alone while the Controls menu is open
+
+local _bindActions = {
+    [-9101] = function() srsOverlay.cycleMode() end,
+    [-9102] = function() srsOverlay.toggleVisible() end,
+    [-9103] = function() srsOverlay.setMode(_modes.full) end,
+    [-9104] = function() srsOverlay.setMode(_modes.minimum) end,
+    [-9105] = function() srsOverlay.setMode(_modes.minimum_vol) end,
+    [-9106] = function() srsOverlay.setMode(_modes.txrx_only) end,
+}
+
+srsOverlay.bindings = {
+    active = false,   -- our layer is built and in the stack
+    built = false,
+    menuOpen = false,
+    lastCheck = 0,
+}
+
+local Input, InputData, InputProfiles, InputUtils
+
+local function bindRequire()
+    if Input then return true end
+    local ok, err = pcall(function()
+        Input         = require('Input')
+        InputData     = require('Input.Data')
+        InputProfiles = require('Input.ProfileDatabase')
+        InputUtils    = require('Input.Utils')
+    end)
+    if not ok then
+        srsOverlay.error("DCS Controls bindings unavailable: " .. tostring(err))
+        Input = nil
+        return false
+    end
+    -- the profile files call _(), which this Lua state may not define
+    if base._ == nil then
+        base._ = function(s) return s end
+    end
+    return true
+end
+
+local function bindReformers(names, modifiers)
+    if not names then return nil end
+    local r = {}
+    for _i, n in ipairs(names) do
+        local m = modifiers[n]
+        if m then r[#r + 1] = { key = m.event, deviceId = m.deviceId } end
+    end
+    return r
+end
+
+local function bindLoadProfile()
+    if InputData.getProfileUnitName and InputData.getProfileUnitName(BIND_PROFILE) then
+        -- already known in this Lua state: drop the cached copy so the saved bindings are re-read
+        InputData.unloadProfile(BIND_PROFILE)
+        return
+    end
+    if not srsOverlay.bindings.dataInitialized then
+        InputData.initialize(lfs.writedir() .. 'Config/Input/', './Config/Input/')
+        srsOverlay.bindings.dataInitialized = true
+    end
+    local folder = lfs.writedir() .. 'Mods/Services/DCS-SRS/Input'
+    InputData.createProfile(InputProfiles.createProfileInfo(BIND_PROFILE, folder))
+end
+
+local function bindBuildLayer()
+    bindLoadProfile()
+
+    local cmds = InputData.getProfileKeyCommands(BIND_PROFILE) or {}
+    local mods = InputData.getProfileModifiers(BIND_PROFILE) or {}
+
+    Input.deleteLayer(BIND_LAYER)
+    Input.createLayer(BIND_LAYER)
+
+    for _i, m in pairs(mods) do
+        Input.addReformer(BIND_LAYER, m.event, m.deviceId, m.switch)
+    end
+
+    local bound = 0
+    for _i, c in ipairs(cmds) do
+        -- the profile can pick up a few shared commands from DCS's defaults; only bind ours
+        if _bindActions[c.down] then
+            for devName, combos in pairs(c.combos or {}) do
+                local devId = Input.getDeviceId(devName)
+                for _j, combo in ipairs(combos) do
+                    if combo.valid then
+                        Input.addKeyCombo(BIND_LAYER,
+                            InputUtils.getInputEvent(combo.key), devId,
+                            bindReformers(combo.reformers, mods),
+                            c.down, c.pressed, c.up, c.cockpit_device_id,
+                            c.value_down, c.value_pressed, c.value_up)
+                        bound = bound + 1
+                    end
+                end
+            end
+        end
+    end
+    srsOverlay.bindings.built = true
+    srsOverlay.log("DCS Controls bindings: layer built with " .. bound .. " bindings")
+end
+
+local function bindEnsureInStack()
+    local st = Input.getLayerStack() or {}
+    local menu, present = false, false
+    for _i, n in ipairs(st) do
+        if n == BIND_LAYER then present = true end
+        if BIND_MENU_LAYERS[n] then menu = true end
+    end
+    srsOverlay.bindings.menuOpen = menu
+    if present then
+        srsOverlay.bindings.active = true
+        return
+    end
+    srsOverlay.bindings.active = false
+    if menu then return end
+    st[#st + 1] = BIND_LAYER
+    Input.setLayerStack(st)
+    srsOverlay.bindings.active = true
+end
+
+local function bindRemove()
+    local st = Input.getLayerStack() or {}
+    local out = {}
+    for _i, n in ipairs(st) do
+        if n ~= BIND_LAYER then out[#out + 1] = n end
+    end
+    Input.setLayerStack(out)
+    Input.deleteLayer(BIND_LAYER)
+end
+
+local function bindPoll()
+    local acts = Input.getInputActions()
+    if not acts then return end
+    -- this also returns the sim's own actions (stick axes and so on); we only read ours
+    for _i, a in ipairs(acts) do
+        local fn = _bindActions[a.action]
+        if fn then fn() end
+    end
+end
+
+-- The layer is (re)built lazily from bindingsFrame, which runs in the main menu as well as in
+-- missions. Entering or leaving a mission, or closing the Controls menu, triggers a rebuild so the
+-- layer follows the current layer stack and the player's latest bindings.
+local function bindRebuild()
+    srsOverlay.bindings.active = false
+    srsOverlay.bindings.built = false
+    srsOverlay.bindings.nextAttempt = 0
+end
+
+function srsOverlay.onSimulationStart()
+    bindRebuild()
+end
+
+function srsOverlay.onSimulationStop()
+    if Input and srsOverlay.bindings.built then
+        pcall(bindRemove)
+    end
+    bindRebuild()
+end
+
+function srsOverlay.bindingsFrame()
+    local b = srsOverlay.bindings
+    if b.unavailable then return end
+    if not Input and not bindRequire() then
+        b.unavailable = true
+        return
+    end
+
+    local now = os.clock()
+
+    if not b.built then
+        if now < (b.nextAttempt or 0) then return end
+        local ok, err = pcall(bindBuildLayer)
+        if not ok then
+            b.nextAttempt = now + 10
+            srsOverlay.error("DCS Controls bindings failed, retrying in 10s: " .. tostring(err))
+            return
+        end
+        b.lastCheck = -math.huge -- check the stack straight away
+    end
+
+    -- re-add the layer if something (the Controls menu, a slot change) rebuilt the stack
+    if now - b.lastCheck > 1 then
+        b.lastCheck = now
+        local wasMenuOpen = b.menuOpen
+        local ok, err = pcall(bindEnsureInStack)
+        if not ok then
+            srsOverlay.error("DCS Controls bindings: layer stack update failed: " .. tostring(err))
+            bindRebuild()
+            b.nextAttempt = now + 10
+            return
+        end
+        if wasMenuOpen and not b.menuOpen then
+            bindRebuild() -- the player may have changed bindings; pick them up next frame
+            return
+        end
+    end
+
+    if b.active and not b.menuOpen then
+        bindPoll()
+    end
 end
 
 function srsOverlay.resize(w, h)
@@ -845,6 +1071,8 @@ function srsOverlay.onSimulationFrame()
         -- init connection
         srsOverlay.initListener()
     end
+
+    srsOverlay.bindingsFrame()
 
     if srsOverlay.listen() then
 

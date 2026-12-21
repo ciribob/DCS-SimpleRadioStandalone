@@ -1,4 +1,4 @@
-using System;
+﻿using System;
 using System.Collections.Generic;
 using System.Text.Json;
 using Ciribob.DCS.SimpleRadio.Standalone.Common.Models;
@@ -96,12 +96,14 @@ public static class VoiceChatMessages
             room.TryGetProperty("roomName", out var roomName) && roomName.GetString() is { } rn &&
             rn.StartsWith(IntercomRoomPrefix, StringComparison.Ordinal) &&
             room.TryGetProperty("roomKey", out var roomKey) &&
-            roomKey.TryGetProperty("roomType", out var roomType) && roomType.TryGetInt32(out var rt) && rt == MulticrewRoom &&
+            roomKey.TryGetProperty("roomType", out var roomType) && roomType.TryGetInt32(out var rt) &&
+            rt == MulticrewRoom &&
             roomKey.TryGetProperty("unitID", out var roomUnit) && roomUnit.TryGetInt32(out var ru) && ru != 0)
         {
             aircraftTypes[ru] = rn[IntercomRoomPrefix.Length..].Trim();
             foreach (var p in peers)
-                if (p.SlotUnitId == ru) p.AircraftType = aircraftTypes[ru];
+                if (p.SlotUnitId == ru)
+                    p.AircraftType = aircraftTypes[ru];
             return peerId;
         }
 
@@ -125,7 +127,8 @@ public static class VoiceChatMessages
                 peer.Seat = seat;
         }
 
-        if (type == SetHumanRadio && data.TryGetProperty("unitID", out var unitEl) && unitEl.TryGetInt32(out var slotUnit))
+        if (type == SetHumanRadio && data.TryGetProperty("unitID", out var unitEl) &&
+            unitEl.TryGetInt32(out var slotUnit))
         {
             peer.SlotUnitId = slotUnit;
             peer.AircraftType = aircraftTypes.TryGetValue(slotUnit, out var t) ? t : "";

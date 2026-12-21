@@ -1,4 +1,4 @@
-using System.Collections.Generic;
+﻿using System.Collections.Generic;
 using System.Text.Json;
 using Ciribob.DCS.SimpleRadio.Standalone.Common.Models;
 using Ciribob.DCS.SimpleRadio.Standalone.Common.Models.Player;
@@ -29,9 +29,12 @@ public class NetworkMessageDecodeTests
         radio.iff.mode3 = 4321;
         radio.iff.mode4 = true;
         radio.iff.mic = 2;
-        radio.radios[0] = new RadioBase { freq = 100, modulation = Modulation.INTERCOM, Name = "INTERCOM", IntercomUnitId = 7 };
-        radio.radios[1] = new RadioBase { freq = 251e6, modulation = Modulation.AM, enc = true, encKey = 7, Name = "AN/ARC-51BX", secFreq = 243e6 };
-        radio.radios[2] = new RadioBase { freq = 30.025e6, modulation = Modulation.FM, retransmit = true, Name = "AN/ARC-131" };
+        radio.radios[0] = new RadioBase
+            { freq = 100, modulation = Modulation.INTERCOM, Name = "INTERCOM", IntercomUnitId = 7 };
+        radio.radios[1] = new RadioBase
+            { freq = 251e6, modulation = Modulation.AM, enc = true, encKey = 7, Name = "AN/ARC-51BX", secFreq = 243e6 };
+        radio.radios[2] = new RadioBase
+            { freq = 30.025e6, modulation = Modulation.FM, retransmit = true, Name = "AN/ARC-131" };
 
         return new SRClientBase
         {
@@ -89,7 +92,8 @@ public class NetworkMessageDecodeTests
                 FullClient("ufYS_WlLVkmFPjqCgxz6GA", "Pilot", 2, 16777474),
                 FullClient("ekQoBgYx4U-XJIOL3g0CCA", "[DCS] Wingman", 1, 16777475),
             },
-            ServerSettings = new Dictionary<string, string> { ["COALITION_AUDIO_SECURITY"] = "true", ["LOS_ENABLED"] = "false" },
+            ServerSettings = new Dictionary<string, string>
+                { ["COALITION_AUDIO_SECURITY"] = "true", ["LOS_ENABLED"] = "false" },
             ExternalAWACSModePassword = "x",
         }.Encode();
 
@@ -101,10 +105,10 @@ public class NetworkMessageDecodeTests
     {
         // as other SRS versions might send it: fields missing, extra fields, numbers in other forms
         const string wire = """
-            {"Version":"2.4.0.0","MsgType":2,"Future":{"a":1},"Client":{"ClientGuid":"abc","Name":"Old client","Coalition":1,
-             "RadioInfo":{"unit":"F-16C_50","unitId":5,"radios":[{"freq":1.0,"modulation":2},{"freq":2.51E8,"modulation":0,"enc":true,"encKey":3}],
-             "iff":{"control":0,"mode3":1200}},"LatLngPosition":{"lat":1,"lng":2,"alt":3}}}
-            """;
+                            {"Version":"2.4.0.0","MsgType":2,"Future":{"a":1},"Client":{"ClientGuid":"abc","Name":"Old client","Coalition":1,
+                             "RadioInfo":{"unit":"F-16C_50","unitId":5,"radios":[{"freq":1.0,"modulation":2},{"freq":2.51E8,"modulation":0,"enc":true,"encKey":3}],
+                             "iff":{"control":0,"mode3":1200}},"LatLngPosition":{"lat":1,"lng":2,"alt":3}}}
+                            """;
 
         AssertSameDecode(wire);
     }

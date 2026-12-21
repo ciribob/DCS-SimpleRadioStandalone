@@ -1,4 +1,4 @@
-using System;
+﻿using System;
 using System.IO;
 using System.Runtime.InteropServices;
 using System.Text;
@@ -65,7 +65,8 @@ public static unsafe class Native
             Logger.Error(e, "SRS gateway stop failed");
         }
 
-        LogManager.Flush(TimeSpan.FromSeconds(1)); // the file target is async: write out the last lines before DCS unloads us
+        // the file target is async: write out the last lines before DCS unloads us
+        LogManager.Flush(TimeSpan.FromSeconds(1));
     }
 
     /// <summary>A VoiceChat JSON message (UTF-8, not necessarily NUL-terminated).</summary>
@@ -158,7 +159,9 @@ public static unsafe class Native
         try
         {
             var probe = Path.Combine(dir, "srs-gateway.log");
-            using (new FileStream(probe, FileMode.Append, FileAccess.Write, FileShare.ReadWrite)) { }
+            using (new FileStream(probe, FileMode.Append, FileAccess.Write, FileShare.ReadWrite))
+            {
+            }
         }
         catch (Exception)
         {
@@ -171,7 +174,8 @@ public static unsafe class Native
             FileName = Path.Combine(logDir, "srs-gateway.log"),
             ArchiveAboveSize = 10 * 1024 * 1024,
             MaxArchiveFiles = 2,
-            Layout = "${longdate} | ${level:uppercase=true} | ${logger:shortName=true} | ${message} ${exception:format=toString}"
+            Layout =
+                "${longdate} | ${level:uppercase=true} | ${logger:shortName=true} | ${message} ${exception:format=toString}"
         };
         // async: log writes happen on NLog's own thread, never on a DCS thread or the gateway worker
         var async = new AsyncTargetWrapper("async", file)

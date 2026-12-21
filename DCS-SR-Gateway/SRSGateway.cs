@@ -1,4 +1,4 @@
-using System;
+﻿using System;
 using System.Buffers;
 using System.Collections.Generic;
 using System.Diagnostics;
@@ -100,7 +100,8 @@ public sealed class SRSGateway
     {
         _config = config;
         if (!config.WithdrawForRealSRSClients)
-            Logger.Warn("WithdrawForRealSRSClients is off: DCS players are relayed even when they also run SRS (testing only)");
+            Logger.Warn(
+                "WithdrawForRealSRSClients is off: DCS players are relayed even when they also run SRS (testing only)");
         _queue = Channel.CreateBounded<GatewayEvent>(
             new BoundedChannelOptions(QueueCapacity)
             {
@@ -354,15 +355,17 @@ public sealed class SRSGateway
     /// </summary>
     // debug: SRS_GATEWAY_DUMP=1 logs every voice packet the server sends us (timing and header fields)
     private static readonly bool DumpPackets = Environment.GetEnvironmentVariable("SRS_GATEWAY_DUMP") == "1";
+
     private readonly Stopwatch _dumpClock = Stopwatch.StartNew();
 
     private void DumpPacket(byte[] bytes, string guid)
     {
         var p = UDPVoicePacket.DecodeVoicePacket(bytes);
         if (p == null) return;
-        Logger.Info($"DUMP t={_dumpClock.ElapsedMilliseconds} guid={guid} orig={p.OriginalClientGuid} pkt={p.PacketNumber} " +
-                    $"len={p.AudioPart1Length} f={string.Join(",", p.Frequencies)} m={string.Join(",", p.Modulations)} " +
-                    $"e={string.Join(",", p.Encryptions)} unit={p.UnitId} rtx={p.RetransmissionCount} bytes={bytes.Length}");
+        Logger.Info(
+            $"DUMP t={_dumpClock.ElapsedMilliseconds} guid={guid} orig={p.OriginalClientGuid} pkt={p.PacketNumber} " +
+            $"len={p.AudioPart1Length} f={string.Join(",", p.Frequencies)} m={string.Join(",", p.Modulations)} " +
+            $"e={string.Join(",", p.Encryptions)} unit={p.UnitId} rtx={p.RetransmissionCount} bytes={bytes.Length}");
     }
 
     private void DrainReturnedAudio()
@@ -484,7 +487,9 @@ public sealed class SRSGateway
             if (current == null || !current.MetaDataEquals(dummy, false) || !Equals(current.RadioInfo, dummy.RadioInfo))
             {
                 if (current == null) Logger.Info($"Registering {dummy.Name} (unit {peer.ObjectId}, seat {peer.Seat})");
-                else Logger.Info($"Updating {dummy.Name}: " + (current.MetaDataEquals(dummy, false) ? "radios changed" : "details changed"));
+                else
+                    Logger.Info($"Updating {dummy.Name}: " +
+                                (current.MetaDataEquals(dummy, false) ? "radios changed" : "details changed"));
                 _registered[peer.PeerId] = dummy;
                 if (current == null) _registeredAt[peer.PeerId] = DateTime.UtcNow;
                 _ = EventBus.Instance.PublishOnBackgroundThreadAsync(new GatewayUnitUpdateMessage
@@ -570,7 +575,8 @@ public sealed class SRSGateway
             GuidBytes = guid,
             OriginalClientGuidBytes = guid,
             RetransmissionCount = 0,
-            PacketNumber = encoder.NextPacketNumber++ // per dummy, like a real client: never reset between transmissions
+            PacketNumber =
+                encoder.NextPacketNumber++ // per dummy, like a real client: never reset between transmissions
         }, true);
     }
 
@@ -586,7 +592,8 @@ public sealed class SRSGateway
         var wanted = new HashSet<int>();
         if (_state == ConnectionState.Connected)
             foreach (var peer in _peers.Values)
-                if (CurrentTransmission(peer) != null || RelayTransmission(peer, _encoders.GetValueOrDefault(peer.PeerId)) != null)
+                if (CurrentTransmission(peer) != null ||
+                    RelayTransmission(peer, _encoders.GetValueOrDefault(peer.PeerId)) != null)
                     wanted.Add(peer.PeerId);
 
         foreach (var (peerId, encoder) in _encoders)
@@ -614,6 +621,7 @@ public sealed class SRSGateway
             encoder.TailUntil = now + TransmissionTail;
             return current;
         }
+
         return encoder.Relaying && now < encoder.TailUntil && _registered.ContainsKey(peer.PeerId)
             ? encoder.LastTransmission
             : null;
@@ -748,7 +756,8 @@ public sealed class SRSGateway
         public Task HandleAsync(SRClientUpdateMessage message, CancellationToken cancellationToken)
         {
             if (DumpPackets)
-                Logger.Info($"CLIENT {(message.Connected ? "update" : "DISCONNECT")} {message.SrClient?.Name} guid={message.SrClient?.ClientGuid} gw={message.SrClient?.GatewayClient}");
+                Logger.Info(
+                    $"CLIENT {(message.Connected ? "update" : "DISCONNECT")} {message.SrClient?.Name} guid={message.SrClient?.ClientGuid} gw={message.SrClient?.GatewayClient}");
             return Task.CompletedTask;
         }
     }

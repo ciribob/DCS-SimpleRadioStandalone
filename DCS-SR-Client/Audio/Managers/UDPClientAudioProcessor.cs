@@ -190,61 +190,18 @@ public class UDPClientAudioProcessor : IDisposable
 
     private List<int> CurrentlyBlockedRadios()
     {
-        var transmitting = new List<int>();
-        if (!_serverSettings.GetSettingAsBool(ServerSettingsKeys.IRL_RADIO_TX)) return transmitting;
-
-        if (!_ptt && !_clientStateSingleton.DcsPlayerRadioInfo.ptt) return transmitting;
-
-        //Currently transmitting - PTT must be true - figure out if we can hear on those radios
-
-        var currentRadio =
-            _clientStateSingleton.DcsPlayerRadioInfo.radios[_clientStateSingleton.DcsPlayerRadioInfo.selected];
-
-        if (currentRadio.modulation == Modulation.FM
-            || currentRadio.modulation == Modulation.SINCGARS
-            || currentRadio.modulation == Modulation.AM
-            || currentRadio.modulation == Modulation.MIDS
-            || currentRadio.modulation == Modulation.HAVEQUICK)
-            //only AM and FM block - SATCOM etc dont
-            transmitting.Add(_clientStateSingleton.DcsPlayerRadioInfo.selected);
-
-
-        if (_clientStateSingleton.DcsPlayerRadioInfo.simultaneousTransmission)
-            // Skip intercom
-            for (var i = 1; i < 11; i++)
-            {
-                var radio = _clientStateSingleton.DcsPlayerRadioInfo.radios[i];
-                if ((radio.modulation == Modulation.FM || radio.modulation == Modulation.SINCGARS ||
-                     radio.modulation == Modulation.AM) && radio.simul &&
-                    i != _clientStateSingleton.DcsPlayerRadioInfo.selected)
-                    transmitting.Add(i);
-            }
-
-        return transmitting;
+        return ReceiveDecision.BlockedRadios(_clientStateSingleton.DcsPlayerRadioInfo, _ptt,
+            _serverSettings.GetSettingAsBool(ServerSettingsKeys.IRL_RADIO_TX));
     }
 
-    private int SortRadioReceivingPriorities(RadioReceivingPriority x, RadioReceivingPriority y)
+    private ReceiveSettings CurrentReceiveSettings()
     {
-        var xScore = 0;
-        var yScore = 0;
-
-        if (x.ReceivingRadio == null || x.ReceivingState == null) return 1;
-
-        if ((y.ReceivingRadio == null) | (y.ReceivingState == null)) return -1;
-
-        if (x.Decryptable) xScore += 16;
-
-        if (y.Decryptable) yScore += 16;
-
-        if (_clientStateSingleton.DcsPlayerRadioInfo.selected == x.ReceivingState.ReceivedOn) xScore += 8;
-
-        if (_clientStateSingleton.DcsPlayerRadioInfo.selected == y.ReceivingState.ReceivedOn) yScore += 8;
-
-        if (x.ReceivingRadio.volume > 0) xScore += 4;
-
-        if (y.ReceivingRadio.volume > 0) yScore += 4;
-
-        return yScore - xScore;
+        return new ReceiveSettings(
+            _serverSettings.GlobalFrequencies,
+            _serverSettings.GetSettingAsBool(ServerSettingsKeys.STRICT_RADIO_ENCRYPTION),
+            _serverSettings.GetSettingAsBool(ServerSettingsKeys.LOS_ENABLED),
+            _serverSettings.GetSettingAsBool(ServerSettingsKeys.DISTANCE_ENABLED),
+            _serverSettings.GetSettingAsBool(ServerSettingsKeys.IRL_RADIO_TX));
     }
 
     //TODO add support for HotMic and Intercom PTT
@@ -523,76 +480,13 @@ public class UDPClientAudioProcessor : IDisposable
 
                             if (udpVoicePacket != null)
                             {
-                                var globalFrequencies = _serverSettings.GlobalFrequencies;
-
-                                var frequencyCount = udpVoicePacket.Frequencies.Length;
-
-                                var radioReceivingPriorities =
-                                    new List<RadioReceivingPriority>(frequencyCount);
                                 var blockedRadios = CurrentlyBlockedRadios();
+                                _clients.TryGetValue(udpVoicePacket.Guid, out var transmitter);
 
-                                var strictEncryption =
-                                    _serverSettings.GetSettingAsBool(ServerSettingsKeys.STRICT_RADIO_ENCRYPTION);
-
-                                // Parse frequencies into receiving radio priority for selection below
-                                for (var i = 0; i < frequencyCount; i++)
-                                {
-                                    RadioReceivingState state = null;
-                                    bool decryptable;
-
-                                    //Check if Global
-                                    var globalFrequency = globalFrequencies.Contains(udpVoicePacket.Frequencies[i]);
-
-                                    if (globalFrequency)
-                                        //remove encryption for global
-                                        udpVoicePacket.Encryptions[i] = 0;
-
-                                    var radio = _clientStateSingleton.DcsPlayerRadioInfo.CanHearTransmission(
-                                        udpVoicePacket.Frequencies[i],
-                                        (Modulation)udpVoicePacket.Modulations[i],
-                                        udpVoicePacket.Encryptions[i],
-                                        strictEncryption,
-                                        udpVoicePacket.UnitId,
-                                        blockedRadios,
-                                        out state,
-                                        out decryptable);
-
-                                    var losLoss = 0.0f;
-                                    var receivPowerLossPercent = 0.0;
-
-                                    if (radio != null && state != null)
-                                        if (
-                                                radio.modulation == Modulation.INTERCOM
-                                                || radio.modulation ==
-                                                Modulation
-                                                    .MIDS // IGNORE LOS and Distance for MIDS - we assume a Link16 Network is in place
-                                                || globalFrequency
-                                                || (
-                                                    HasLineOfSight(udpVoicePacket, out losLoss)
-                                                    && InRange(udpVoicePacket.Guid, udpVoicePacket.Frequencies[i],
-                                                        out receivPowerLossPercent)
-                                                    && !blockedRadios.Contains(state.ReceivedOn)
-                                                )
-                                            )
-                                            // This is already done in CanHearTransmission!!
-                                            //decryptable =
-                                            //    (udpVoicePacket.Encryptions[i] == radio.encKey && radio.enc) ||
-                                            //    (!strictEncryption && udpVoicePacket.Encryptions[i] == 0);
-                                            radioReceivingPriorities.Add(new RadioReceivingPriority
-                                            {
-                                                Decryptable = decryptable,
-                                                Encryption = udpVoicePacket.Encryptions[i],
-                                                Frequency = udpVoicePacket.Frequencies[i],
-                                                LineOfSightLoss = losLoss,
-                                                Modulation = udpVoicePacket.Modulations[i],
-                                                ReceivingPowerLossPercent = receivPowerLossPercent,
-                                                ReceivingRadio = radio,
-                                                ReceivingState = state
-                                            });
-                                }
-
-                                // Sort receiving radios to play audio on correct one
-                                radioReceivingPriorities.Sort(SortRadioReceivingPriorities);
+                                var radioReceivingPriorities = ReceiveDecision.Decide(udpVoicePacket,
+                                    _clientStateSingleton.DcsPlayerRadioInfo,
+                                    _clientStateSingleton.PlayerCoaltionLocationMetadata.LngLngPosition,
+                                    transmitter, blockedRadios, CurrentReceiveSettings());
 
                                 if (radioReceivingPriorities.Count > 0)
                                 {
@@ -705,62 +599,6 @@ public class UDPClientAudioProcessor : IDisposable
                 
             }
         }
-    }
-
-    private bool HasLineOfSight(UDPVoicePacket udpVoicePacket, out float losLoss)
-    {
-        losLoss = 0; //0 is NO LOSS
-        if (!_serverSettings.GetSettingAsBool(ServerSettingsKeys.LOS_ENABLED)) return true;
-
-        //anything below 30 MHz and AM ignore (AM stand-in for actual HF modulations)
-        for (var i = 0; i < udpVoicePacket.Frequencies.Length; i++)
-            if (udpVoicePacket.Modulations[i] == (int)Modulation.AM
-                && udpVoicePacket.Frequencies[i] <= RadioCalculator.HF_FREQUENCY_LOS_IGNORED)
-                //assume HF is bouncing off the sky for now
-                return true;
-
-        SRClientBase transmittingClient;
-        if (_clients.TryGetValue(udpVoicePacket.Guid, out transmittingClient))
-        {
-            var myLatLng = _clientStateSingleton.PlayerCoaltionLocationMetadata.LngLngPosition;
-            var clientLatLng = transmittingClient.LatLngPosition;
-            if (myLatLng == null || clientLatLng == null || !myLatLng.IsValid() || !clientLatLng.IsValid()) return true;
-
-            losLoss = transmittingClient.LineOfSightLoss;
-            return transmittingClient.LineOfSightLoss < 1.0f; // 1.0 or greater  is TOTAL loss
-        }
-
-        losLoss = 0;
-        return false;
-    }
-
-    private bool InRange(string transmissingClientGuid, double frequency, out double signalStrength)
-    {
-        signalStrength = 0;
-        if (!_serverSettings.GetSettingAsBool(ServerSettingsKeys.DISTANCE_ENABLED)) return true;
-
-        SRClientBase transmittingClient;
-        if (_clients.TryGetValue(transmissingClientGuid, out transmittingClient))
-        {
-            double dist = 0;
-
-            var myLatLng = _clientStateSingleton.PlayerCoaltionLocationMetadata.LngLngPosition;
-            var clientLatLng = transmittingClient.LatLngPosition;
-            //No DCS Position - do we have LotATC Position?
-            if (myLatLng == null || clientLatLng == null || !myLatLng.IsValid() || !clientLatLng.IsValid()) return true;
-
-            //Calculate with Haversine (distance over ground) + Pythagoras (crow flies distance)
-            dist = RadioCalculator.CalculateDistanceHaversine(myLatLng, clientLatLng);
-
-            var max = RadioCalculator.FriisMaximumTransmissionRange(frequency);
-            // % loss of signal
-            // 0 is no loss 1.0 is full loss
-            signalStrength = dist / max;
-
-            return max > dist;
-        }
-
-        return false;
     }
 
     private void PTTHandler(List<InputBindState> pressed)

@@ -1,0 +1,256 @@
+﻿using System.Collections.Generic;
+using System.Linq;
+using Ciribob.DCS.SimpleRadio.Standalone.Client.Audio.Managers;
+using Ciribob.DCS.SimpleRadio.Standalone.Client.Network.DCS.Models.DCSState;
+using Ciribob.DCS.SimpleRadio.Standalone.Common.Helpers;
+using Ciribob.DCS.SimpleRadio.Standalone.Common.Models;
+using Ciribob.DCS.SimpleRadio.Standalone.Common.Models.Player;
+using Microsoft.VisualStudio.TestTools.UnitTesting;
+
+namespace Ciribob.DCS.SimpleRadio.Standalone.Client.Tests.Audio;
+
+/// <summary>
+///     The desktop client's receive decision: which of our radios hear a voice packet, and in which order.
+///     Tests tagged KnownBug pin today's behaviour; see docs/architecture/known-bugs.md.
+/// </summary>
+[TestClass]
+public class ReceiveDecisionTests
+{
+    private static readonly ReceiveSettings Open = new(new List<double>(), false, false, false, false);
+    private static readonly ReceiveSettings Realistic = new(new List<double>(), false, true, true, false);
+
+    private static readonly LatLngPosition Batumi = new() { lat = 41.6, lng = 41.6, alt = 1000 };
+    private static readonly LatLngPosition Kutaisi = new() { lat = 42.18, lng = 42.48, alt = 1000 }; // ~95 km
+    private static readonly LatLngPosition FarAway = new() { lat = 10, lng = 10, alt = 1000 }; // thousands of km
+
+    private static DCSPlayerRadioInfo Radios(params (double freq, Modulation mod)[] radios)
+    {
+        var info = new DCSPlayerRadioInfo { unitId = 100, selected = 1 };
+        for (var i = 0; i < radios.Length; i++)
+        {
+            info.radios[i + 1].freq = radios[i].freq;
+            info.radios[i + 1].modulation = radios[i].mod;
+        }
+
+        return info;
+    }
+
+    private static UDPVoicePacket Packet(double freq, Modulation mod, byte enc = 0, uint unitId = 200)
+    {
+        return Packet(new[] { freq }, new[] { mod }, new[] { enc }, unitId);
+    }
+
+    private static UDPVoicePacket Packet(double[] freqs, Modulation[] mods, byte[] encs, uint unitId = 200)
+    {
+        return new UDPVoicePacket
+        {
+            Frequencies = freqs, Modulations = mods.Select(m => (byte)m).ToArray(), Encryptions = encs,
+            UnitId = unitId,
+        };
+    }
+
+    private static SRClientBase Transmitter(LatLngPosition at, float losLoss = 0)
+    {
+        return new SRClientBase { LatLngPosition = at, LineOfSightLoss = losLoss };
+    }
+
+    private static List<int> NoneBlocked => new();
+
+    [TestMethod]
+    public void TunedRadioHears()
+    {
+        var result = ReceiveDecision.Decide(Packet(251e6, Modulation.AM), Radios((251e6, Modulation.AM)), Batumi,
+            null, NoneBlocked, Open);
+
+        Assert.AreEqual(1, result.Count);
+        Assert.AreEqual(1, result[0].ReceivingState.ReceivedOn);
+        Assert.IsTrue(result[0].Decryptable);
+        Assert.AreEqual(251e6, result[0].Frequency);
+    }
+
+    [TestMethod]
+    public void UntunedRadioDoesNotHear()
+    {
+        Assert.AreEqual(0, ReceiveDecision.Decide(Packet(252e6, Modulation.AM), Radios((251e6, Modulation.AM)),
+            Batumi, null, NoneBlocked, Open).Count);
+    }
+
+    [TestMethod]
+    public void UnknownTransmitterIsNotHeardWhenLineOfSightIsOn()
+    {
+        Assert.AreEqual(0, ReceiveDecision.Decide(Packet(251e6, Modulation.AM), Radios((251e6, Modulation.AM)),
+            Batumi, null, NoneBlocked, Realistic).Count);
+    }
+
+    [TestMethod]
+    public void UnknownTransmitterIsHeardWhenOnlyDistanceIsOn()
+    {
+        var distanceOnly = Open with { DistanceEnabled = true };
+        // InRange also returns false for an unknown transmitter
+        Assert.AreEqual(0, ReceiveDecision.Decide(Packet(251e6, Modulation.AM), Radios((251e6, Modulation.AM)),
+            Batumi, null, NoneBlocked, distanceOnly).Count);
+    }
+
+    [TestMethod]
+    public void LineOfSightLossIsReportedAndTotalLossBlocks()
+    {
+        var radios = Radios((251e6, Modulation.AM));
+
+        var partial = ReceiveDecision.Decide(Packet(251e6, Modulation.AM), radios, Batumi,
+            Transmitter(Kutaisi, 0.5f), NoneBlocked, Realistic);
+        Assert.AreEqual(1, partial.Count);
+        Assert.AreEqual(0.5f, partial[0].LineOfSightLoss);
+        Assert.IsTrue(partial[0].ReceivingPowerLossPercent is > 0 and < 1);
+
+        Assert.AreEqual(0, ReceiveDecision.Decide(Packet(251e6, Modulation.AM), radios, Batumi,
+            Transmitter(Kutaisi, 1.0f), NoneBlocked, Realistic).Count);
+    }
+
+    [TestMethod]
+    public void OutOfRangeIsNotHeard()
+    {
+        Assert.AreEqual(0, ReceiveDecision.Decide(Packet(251e6, Modulation.AM), Radios((251e6, Modulation.AM)),
+            Batumi, Transmitter(FarAway), NoneBlocked, Realistic).Count);
+    }
+
+    [TestMethod]
+    public void MissingPositionsSkipLineOfSightAndRange()
+    {
+        var noPosition = new LatLngPosition();
+        Assert.AreEqual(1, ReceiveDecision.Decide(Packet(251e6, Modulation.AM), Radios((251e6, Modulation.AM)),
+            noPosition, Transmitter(FarAway, 1.0f), NoneBlocked, Realistic).Count);
+    }
+
+    [TestMethod]
+    public void HfAmIgnoresLineOfSightButNotRange()
+    {
+        var hf = 5e6;
+        var result = ReceiveDecision.Decide(Packet(hf, Modulation.AM), Radios((hf, Modulation.AM)), Batumi,
+            Transmitter(Kutaisi, 1.0f), NoneBlocked, Realistic);
+        Assert.AreEqual(1, result.Count);
+        Assert.AreEqual(0f, result[0].LineOfSightLoss);
+    }
+
+    [TestMethod]
+    [TestCategory("KnownBug")] // known-bugs.md #28
+    public void HfOnAnyFrequencyInThePacketSkipsLineOfSightForAllOfThem()
+    {
+        // the sender transmits on HF and VHF at once; our VHF radio should be blocked by terrain, but isn't
+        var packet = Packet(new[] { 5e6, 251e6 }, new[] { Modulation.AM, Modulation.AM }, new byte[] { 0, 0 });
+        var result = ReceiveDecision.Decide(packet, Radios((251e6, Modulation.AM)), Batumi,
+            Transmitter(Kutaisi, 1.0f), NoneBlocked, Realistic);
+
+        Assert.AreEqual(1, result.Count, "KnownBug #28: VHF heard despite total LOS loss");
+        Assert.AreEqual(251e6, result[0].Frequency);
+    }
+
+    [TestMethod]
+    public void GlobalFrequencyIgnoresLineOfSightRangeAndEncryption()
+    {
+        var settings = Realistic with { GlobalFrequencies = new List<double> { 248.22e6 } };
+        var packet = Packet(248.22e6, Modulation.AM, enc: 7);
+
+        var result = ReceiveDecision.Decide(packet, Radios((248.22e6, Modulation.AM)), Batumi, null, NoneBlocked,
+            settings);
+
+        Assert.AreEqual(1, result.Count);
+        Assert.AreEqual(0, result[0].Encryption);
+        Assert.AreEqual(0, packet.Encryptions[0], "encryption is cleared in the packet itself");
+    }
+
+    [TestMethod]
+    public void IntercomIgnoresLineOfSightAndRange()
+    {
+        var radios = Radios();
+        radios.radios[0].modulation = Modulation.INTERCOM;
+        radios.radios[0].freq = 100;
+        var result = ReceiveDecision.Decide(Packet(100, Modulation.INTERCOM, unitId: 100), radios, Batumi, null,
+            NoneBlocked, Realistic);
+        Assert.AreEqual(1, result.Count);
+        Assert.AreEqual(0, result[0].ReceivingState.ReceivedOn);
+    }
+
+    [TestMethod]
+    public void MidsIgnoresLineOfSightAndRange()
+    {
+        var mids = 1030e6;
+        var result = ReceiveDecision.Decide(Packet(mids, Modulation.MIDS), Radios((mids, Modulation.MIDS)), Batumi,
+            Transmitter(FarAway, 1.0f), NoneBlocked, Realistic);
+        Assert.AreEqual(1, result.Count);
+    }
+
+    [TestMethod]
+    public void BlockedRadioDoesNotHear()
+    {
+        Assert.AreEqual(0, ReceiveDecision.Decide(Packet(251e6, Modulation.AM), Radios((251e6, Modulation.AM)),
+            Batumi, null, new List<int> { 1 }, Open).Count);
+    }
+
+    [TestMethod]
+    [TestCategory("KnownBug")] // known-bugs.md #30
+    public void TwoOfOurRadiosOnOneFrequencyAlwaysReceiveOnTheLowestNumbered()
+    {
+        // radio 1 is muted (volume 0); radio 3, on the same frequency, is selected and audible
+        var radios = Radios((251e6, Modulation.AM), (30e6, Modulation.FM), (251e6, Modulation.AM));
+        radios.selected = 3;
+        radios.radios[1].volume = 0;
+
+        var result = ReceiveDecision.Decide(Packet(251e6, Modulation.AM), radios, Batumi, null, NoneBlocked, Open);
+
+        // CanHearTransmission returns the first matching radio, so the audio plays on muted radio 1: silence
+        Assert.AreEqual(1, result.Count);
+        Assert.AreEqual(1, result[0].ReceivingState.ReceivedOn, "KnownBug #30");
+    }
+    [TestMethod]
+    public void CompareOrdersDecryptableThenSelectedThenVolume()
+    {
+        RadioReceivingPriority P(int on, bool decryptable, float volume)
+        {
+            return new RadioReceivingPriority
+            {
+                Decryptable = decryptable, ReceivingRadio = new DCSRadio { volume = volume },
+                ReceivingState = new RadioReceivingState { ReceivedOn = on },
+            };
+        }
+
+        var list = new List<RadioReceivingPriority>
+        {
+            P(1, false, 1), P(2, true, 0), P(3, false, 1), P(4, true, 1),
+        };
+        list.Sort((x, y) => ReceiveDecision.Compare(x, y, 3));
+
+        // decryptable 16, selected 8, volume 4: r4=20, r2=16, r3=12, r1=4
+        CollectionAssert.AreEqual(new[] { 4, 2, 3, 1 }, list.Select(p => p.ReceivingState.ReceivedOn).ToArray());
+    }
+
+    [TestMethod]
+    public void BlockedRadiosOnlyWhenTransmittingWithRealisticTx()
+    {
+        var radios = Radios((251e6, Modulation.AM), (30e6, Modulation.FM), (300e6, Modulation.SATCOM));
+
+        CollectionAssert.AreEqual(new int[0], ReceiveDecision.BlockedRadios(radios, true, false), "setting off");
+        CollectionAssert.AreEqual(new int[0], ReceiveDecision.BlockedRadios(radios, false, true), "not transmitting");
+        CollectionAssert.AreEqual(new[] { 1 }, ReceiveDecision.BlockedRadios(radios, true, true));
+
+        radios.selected = 3;
+        CollectionAssert.AreEqual(new int[0], ReceiveDecision.BlockedRadios(radios, true, true), "SATCOM doesn't block");
+
+        radios.ptt = true; // PTT from the cockpit counts too
+        radios.selected = 2;
+        CollectionAssert.AreEqual(new[] { 2 }, ReceiveDecision.BlockedRadios(radios, false, true));
+    }
+
+    [TestMethod]
+    [TestCategory("KnownBug")] // known-bugs.md #29
+    public void SimultaneousTransmitBlocksAmAndFmButNotHaveQuickOrMids()
+    {
+        var radios = Radios((251e6, Modulation.AM), (30e6, Modulation.FM), (300e6, Modulation.HAVEQUICK),
+            (1030e6, Modulation.MIDS));
+        radios.simultaneousTransmission = true;
+        foreach (var r in radios.radios) r.simul = true;
+
+        // selected radio 1 blocks; simultaneous adds radio 2 (FM) but not 3 (HAVEQUICK) or 4 (MIDS),
+        // although a selected HAVEQUICK or MIDS radio does block
+        CollectionAssert.AreEqual(new[] { 1, 2 }, ReceiveDecision.BlockedRadios(radios, true, true));
+    }
+}

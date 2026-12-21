@@ -43,6 +43,8 @@ Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "DCS-SR-Lua", "DCS-SR-Lua\DC
 EndProject
 Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "DCS-SR-Gateway", "DCS-SR-Gateway\DCS-SR-Gateway.csproj", "{5330F4FD-498D-4D9E-9B63-A778A6A86999}"
 EndProject
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "DCS-SR-ClientTests", "DCS-SR-ClientTests\DCS-SR-ClientTests.csproj", "{01592F91-5E5E-41E8-8594-0BFD3547B007}"
+EndProject
 Global
 	GlobalSection(SolutionConfigurationPlatforms) = preSolution
 		Debug|x64 = Debug|x64
@@ -65,6 +67,10 @@ Global
 		{11D3407F-95CB-53D8-CE84-55CDB0CC7249}.Debug|x64.Build.0 = Debug|Any CPU
 		{11D3407F-95CB-53D8-CE84-55CDB0CC7249}.Release|x64.ActiveCfg = Release|Any CPU
 		{11D3407F-95CB-53D8-CE84-55CDB0CC7249}.Release|x64.Build.0 = Release|Any CPU
+		{01592F91-5E5E-41E8-8594-0BFD3547B007}.Debug|x64.ActiveCfg = Debug|x64
+		{01592F91-5E5E-41E8-8594-0BFD3547B007}.Debug|x64.Build.0 = Debug|x64
+		{01592F91-5E5E-41E8-8594-0BFD3547B007}.Release|x64.ActiveCfg = Release|x64
+		{01592F91-5E5E-41E8-8594-0BFD3547B007}.Release|x64.Build.0 = Release|x64
 		{932B21B4-B831-7A90-9E84-ABE4158F0914}.Debug|x64.ActiveCfg = Debug|Any CPU
 		{932B21B4-B831-7A90-9E84-ABE4158F0914}.Debug|x64.Build.0 = Debug|Any CPU
 		{932B21B4-B831-7A90-9E84-ABE4158F0914}.Release|x64.ActiveCfg = Release|Any CPU

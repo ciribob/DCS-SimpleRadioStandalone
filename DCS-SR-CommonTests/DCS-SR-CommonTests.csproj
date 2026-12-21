@@ -22,12 +22,18 @@
         <CodeAnalysisRuleSet>MinimumRecommendedRules.ruleset</CodeAnalysisRuleSet>
     </PropertyGroup>
     <ItemGroup>
+        <PackageReference Include="coverlet.collector" Version="10.1.1" />
+        <PackageReference Include="FsCheck" Version="3.6.0" />
         <PackageReference Include="Microsoft.NET.Test.Sdk" Version="18.10.1" />
-        <PackageReference Include="MSTest.TestAdapter" Version="4.5.1" />
-        <PackageReference Include="MSTest.TestFramework" Version="4.5.1" />
+        <PackageReference Include="MSTest.TestAdapter" Version="4.5.3" />
+        <PackageReference Include="MSTest.TestFramework" Version="4.5.3" />
     </ItemGroup>
     <ItemGroup>
         <ProjectReference Include="..\Common\Common.csproj" />
+    </ItemGroup>
+    <ItemGroup>
+        <!-- golden files, also copied to the output for builds whose source paths are mapped -->
+        <None Include="**\Golden\**" Exclude="bin\**;obj\**" CopyToOutputDirectory="PreserveNewest" />
     </ItemGroup>
     <Choose>
         <When Condition="'$(VisualStudioVersion)' == '10.0' And '$(IsCodedUITest)' == 'True'">

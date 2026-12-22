@@ -4,7 +4,10 @@ using System.IO;
 using System.Linq;
 using System.Text.Json;
 using System.Threading;
+using Ciribob.DCS.SimpleRadio.Standalone.Client.Settings.RadioChannels;
+using Ciribob.DCS.SimpleRadio.Standalone.Client.Singletons;
 using Ciribob.DCS.SimpleRadio.Standalone.Client.State;
+using Ciribob.DCS.SimpleRadio.Standalone.Common.Settings;
 using Ciribob.DCS.SimpleRadio.Standalone.Common.Models.Player;
 using Microsoft.VisualStudio.TestTools.UnitTesting;
 
@@ -46,6 +49,24 @@ public class RadioControlTests
         _player.ChannelDown(1);
         Assert.AreEqual(2, _player.Radios.radios[1].channel);
         Assert.AreEqual(251500000, _player.Radios.radios[1].freq);
+    }
+
+    [TestMethod]
+    [DataRow("no folder")]
+    [DataRow("no access")]
+    public void TheRadiosWorkWithoutReadablePresets(string problem) // was known bug #134
+    {
+        var folder = problem == "no folder" ? Path.Combine(_presets, "gone") : _presets;
+        ClientSettingsStore.Instance.Update(s => s with { LastPresetsFolder = folder });
+        using var locked = File.Open(Path.Combine(_presets, "UHF.txt"), FileMode.Open, FileAccess.Read, FileShare.None);
+
+        _player.Receive(Aircraft());
+        Assert.IsTrue(_player.Radios.IsCurrent());
+        Assert.AreEqual(260000000, _player.Radios.radios[1].freq);
+        Assert.AreEqual(Modulation.AM, _player.Radios.radios[2].modulation, "the radios after it, too");
+        Assert.IsEmpty(CurrentClient.Presets[0].Channels);
+        if (problem == "no folder")
+            Assert.IsNull(new FilePresetChannelsStore(ClientSettingsStore.Instance).CreatePresetFile("VHF"));
     }
 
     [TestMethod]

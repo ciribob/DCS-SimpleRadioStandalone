@@ -31,43 +31,40 @@ public partial class FilePresetChannelsStore : IPresetChannelsStore
         }
     }
 
+    /// <summary>None if there is no file, or if it or the folder can't be read: the radio has to work without them.</summary>
     public IEnumerable<PresetChannel> LoadFromStore(string radioName, bool mids = false)
     {
-        var file = FindRadioFile(NormaliseString(radioName));
-
-        if (file != null)
+        try
         {
-            if (mids) return ReadMidsFrequenciesFromFile(file);
+            var file = FindRadioFile(NormaliseString(radioName));
+            if (file == null) return [];
 
-            return ReadFrequenciesFromFile(file);
+            return mids ? ReadMidsFrequenciesFromFile(file) : ReadFrequenciesFromFile(file);
         }
-
-        return new List<PresetChannel>();
+        catch (Exception ex) when (ex is IOException or UnauthorizedAccessException or ArgumentException)
+        {
+            Logger.Error(ex, $"Unable to read the presets for {radioName} in {PresetsFolder}");
+            return [];
+        }
     }
 
     public string CreatePresetFile(string radioName)
     {
         var normalisedName = NormaliseString(radioName);
-        var file = FindRadioFile(normalisedName);
-
-        if (file == null)
+        var path = Path.ChangeExtension(Path.Combine(PresetsFolder, normalisedName), "txt");
+        try
         {
-            var path = Path.ChangeExtension(Path.Combine(PresetsFolder, normalisedName), "txt");
-            try
-            {
-                File.Create(path).Dispose();
-                Logger.Log(LogLevel.Info, $"Created radio file {path} ");
-                return path;
-            }
-            catch
-            {
-                Logger.Log(LogLevel.Error, $"Error creating radio file {path} ");
-            }
+            if (FindRadioFile(normalisedName) is { } file) return file;
 
+            File.Create(path).Dispose();
+            Logger.Log(LogLevel.Info, $"Created radio file {path} ");
+            return path;
+        }
+        catch (Exception ex)
+        {
+            Logger.Error(ex, $"Error creating radio file {path} ");
             return null;
         }
-
-        return file;
     }
 
     private List<PresetChannel> ReadFrequenciesFromFile(string filePath)

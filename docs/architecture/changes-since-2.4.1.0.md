@@ -105,6 +105,7 @@ GitHub rate limits, F-104G) aren't listed: they need their own check.
 | The buttons for 0.001 MHz in the AWACS overlay say 0.01 MHz | They say 0.001 MHz | | Fix | Point at them | |
 | Changing the profile always reads the preset files again and clears the chosen preset in the list | Only if "server presets" is different in the two profiles. "Reload" still does it | | Review | Change the profile with a preset chosen | |
 | The question about an update is a plain Windows message | A Windows dialog with the same words and answers | | Fix | Only with a new release | |
+| If the presets folder is gone, or a preset file can't be read, radios that are tuned in the overlay stop every update from DCS | The radios work, without presets. The log says why | 134 | Fix | Choose a presets folder, rename it, and connect in an aircraft with such a radio | |
 
 ### External AWACS mode
 

@@ -1,87 +1,123 @@
 # What behaves differently from 2.4.1.0
 
-Release 2.4.1.0 is commit `f7bdcd42`. This lists what users, server owners and other programs can notice on
-`modernisation/phase1-tests`, as raw material for release notes. Numbers refer to [known-bugs.md](known-bugs.md). Changes that
-came from other branches (such as the DCS voice gateway and dark mode) aren't listed. Anything not listed here is meant to behave
-the same: if it doesn't, that's a bug.
+Every change that users, server owners or other programs can notice on `modernisation/phase1-tests`, compared with release
+2.4.1.0 (`f7bdcd42`). It is the checklist for comparing both versions before a release, and raw material for its notes.
+
+**Anything not listed here must behave the same. If it doesn't, that's a bug.** A commit that changes behaviour adds its row here.
+
+- **#** refers to [known-bugs.md](known-bugs.md).
+- **Kind:** *Agreed*: decided by Ciaran. *Fix*: 2.4.1.0 clearly did something wrong. *Review*: a choice made during the rewrite
+  that people may be used to having otherwise; needs a yes or no.
+- **Checked:** fill in when both versions have been compared by hand. Automated tests don't count here.
+
+Changes from other branches since 2.4.1.0 (the DCS voice gateway, dark mode, JF-17 datalink, `lua-srs.dll`, overlay keybinds,
+GitHub rate limits) aren't listed: they need their own check.
+
+## Kept as in 2.4.1.0 on purpose
+
+| What | # | How to compare |
+|---|---|---|
+| **Loudness of weak signals.** 2.4.1.0 applies range and terrain losses twice by accident, so the voice drops off much faster than the code meant: at 90% of the range it is at 1% (-40 dB), not 10% (-20 dB). The rewrite fixed that for a while, which made weak signals louder; it now has the same curve as 2.4.1.0, written down as `VoiceMath.VolumeAfterLoss`. `WeakSignalsAreAsLoudAsIn2410` compares it with the released code | 42 | Fly out to 80–100% of the range, and behind a ridge, with both versions. To change the drop-off, change that one function |
+| Fields meant to be left out of the messages to DCS are still sent | 58 | |
+| `SERVER_IP` limits voice only, not TCP | 63 | Open question |
 
 ## Compatibility
 
 - The network protocol is unchanged. Older clients can use a new server and the other way round.
 - Compiled DIS Gateway builds 1.0.0.0 and 1.1.0.0 were run against the new server and work. (For 1.0.0.0, only DIS to SRS could be
-  checked.)
+  checked.) Its source needs changes to compile against this branch.
 - Existing `server.cfg`, `global.cfg` and profile files are read as they are. The first time a file from an older version is
   changed, the original is kept next to it as `.pre-2.5.bak`. Older versions can read the new files, except for the few values
   they never handled (#17, #18).
 
-## Players
+## What players hear
 
-| Change | Bug |
-|---|---|
-| Weak signals are louder: losses to range and terrain are applied once, not twice, as before 2.3.0.1 | #42 |
-| Audio settings apply immediately instead of after 3 to 5 seconds | |
-| Incoming MIDS calls play the MIDS tones again instead of the normal radio ones | #44 |
-| With betas allowed, the update prompt offers the newest release, not an older beta | #45 |
-| A radio's guard receiver only hears its own modulation, and nothing while the radio is blocked. A HAVEQUICK radio no longer hears AM calls on 243 | #10 |
-| With realistic TX, MIDS always stops receiving while transmitting, and HAVEQUICK never does | #29 |
-| With two radios on one frequency, audio plays on the selected one, then on one that can be heard, then on the lowest numbered | #30 |
-| Transmitting on HF and VHF together no longer lets the VHF through terrain | #28 |
-| Players exactly on the equator or the Greenwich meridian get terrain losses like everyone else | #6 |
-| No more missing audio for up to 15 s after joining | #16 |
-| Global lobby frequencies work on Windows versions that use a decimal comma | #38 |
-| Changing the PC's clock (daylight saving, time sync) no longer affects DCS and LotATC status, PTT delays or receive lights | #1 |
-| The TX end effect switch changes the TX end effect, not the RX one | #40 |
-| The settings window shows all of the new profile's values after switching profiles | #41 |
+| 2.4.1.0 | Now | # | Kind | How to check | Checked |
+|---|---|---|---|---|---|
+| Audio settings apply after 3 to 5 s | At once | 15 | Fix | Change an effect while someone talks | |
+| Incoming MIDS calls start and end with normal radio tones, unless the player last transmitted on MIDS | No start tone and the MIDS end tone, as before August 2025 | 44 | Review | Receive a MIDS call without having transmitted | |
+| Guard hears any modulation, even while its radio is blocked | Only the modulation of its radio, and nothing while blocked. A HAVEQUICK radio no longer hears AM on 243 | 10 | Agreed | FM on 243 to an AM radio with guard | |
+| Realistic TX: a selected HAVEQUICK radio stops receiving while transmitting; MIDS only if selected | HAVEQUICK keeps receiving, MIDS always stops | 29 | Agreed | Transmit on each with realistic TX on, also with simultaneous transmission | |
+| Two radios on one frequency: always the lowest numbered, even if muted | The selected one, then an audible one, then the lowest numbered | 30 | Agreed | Mute radio 1, select radio 2, same frequency | |
+| HF and VHF sent together: VHF is heard through terrain | Terrain counts for VHF | 28 | Fix | Simultaneous HF and VHF behind a ridge | |
+| Exactly on the equator or Greenwich meridian: no terrain or range loss | As everywhere else | 6 | Fix | Tests only | |
+| Up to 15 s without audio after joining | Audio from the start | 16 | Fix | Join a busy frequency several times | |
+| Lobby frequencies don't work across sides on Windows with a decimal comma | They do | 38 | Fix | German or French region settings | |
+| A cockpit sound can click where it repeats | It doesn't | 43 | Fix | Ambient cockpit sounds on, listen for a minute | |
 
-## Client settings and profiles
+## The client
 
-| Change | Bug |
-|---|---|
-| Names and passwords with quotes or `{ }` are kept exactly | #17, #18 |
-| One bad value falls back to its own default. An unreadable line no longer resets the whole file | |
-| A profile that can't be read is kept as `.cfg.bak` | #25 |
-| A profile called `global` no longer overwrites `global.cfg` | #26 |
-| A profile list without `default` is no longer reset | #27 |
-| Renaming a profile works with `-cfg=`, and an existing profile is never overwritten | #35, #36 |
-| Adding a profile whose file already exists opens that file instead of starting empty | |
+| 2.4.1.0 | Now | # | Kind | How to check | Checked |
+|---|---|---|---|---|---|
+| Changing the PC's clock upsets DCS and LotATC status, PTT delays and receive lights | No effect | 1 | Fix | Change the clock by an hour while connected | |
+| Channel down from beyond the last preset does nothing | Goes to the last preset | 55 | Fix | Shorten a preset file, then channel down | |
+| Radios stay encrypted when the server forbids it, and can't be switched off | Encryption ends and the key is cleared | 59 | Fix | Turn off encryption on the server while it is on | |
+| The TX end effect switch changes the RX end effect | It changes the TX one | 40 | Fix | Toggle it, look at the profile file | |
+| The settings window keeps some values of the previous profile | Shows all of the new one's | 41 | Fix | Switch between two different profiles | |
+| With betas allowed, an old beta is offered over a newer release | The newest is offered | 45 | Fix | Tests only | |
+
+### External AWACS mode
+
+| 2.4.1.0 | Now | # | Kind | How to check | Checked |
+|---|---|---|---|---|---|
+| A channel without a preset in the radio file stops all updates | It is ignored | 56 | Fix | Channel 0 in `awacs-radios-custom.json`, automatic presets off | |
+| The radio file is read once, until SRS restarts | Read at every connection | 57 | Fix | Edit it, disconnect and connect the mode | |
+| Reconnecting quickly can switch the player between both sides | It can't | 60 | Fix | Disconnect and connect the mode at once, with the other side's password | |
+
+### Settings files and profiles
+
+| 2.4.1.0 | Now | # | Kind | How to check | Checked |
+|---|---|---|---|---|---|
+| Names, passwords and device names lose quotes, and `{x}` causes errors | Kept exactly | 17, 18, 19 | Fix | Use `{x}` and `"x"` as name and password, restart | |
+| A bad value counts as false or 0; an unreadable line resets the whole file | A bad value gets its default; other lines are kept | | Fix | Break one line by hand | |
+| Settings appear in the file once used | All are written at the start | | Review | Start with empty files and compare them | |
+| `ClientIdLong`, `MicBoost` and `RadioSize` are written, but unused | Not added; left alone if there | | Review | As above | |
+| A profile that can't be read is emptied | Kept as `.cfg.bak` | 25 | Fix | Put rubbish in a profile file | |
+| A profile called `global` overwrites `global.cfg` | It doesn't | 26 | Fix | Add one | |
+| A profile list without `default` is reset | It is kept | 27 | Fix | Edit the list in `global.cfg` | |
+| Renaming with `-cfg=` loses the profile | It works | 35 | Fix | Start with `-cfg=`, rename a profile | |
+| Adding, copying or renaming to an existing name overwrites that profile | The name is refused | 36 | Fix | Try each | |
+| Adding a profile whose file exists starts empty and overwrites it | Opens the file | | Review | Remove a profile from the list only, add it again | |
 
 ## Server owners
 
-| Change | Bug |
-|---|---|
-| Clients always receive every rule, with defaults filled in, so a new server and its clients agree | #14 |
-| Changes to the test and lobby frequencies reach connected clients at once | #39 |
-| Players who vanish without disconnecting are removed after about 45 s (not yet tried with a machine that really drops off) | #2 |
-| A corrupt `server.cfg` is backed up next to itself | #12 |
-| `true` and `false` are always written in lower case | #13 |
-| New setting `ALLOW_VOICE_FROM_OTHER_IPS`, off by default. See the next section | #32 |
+| 2.4.1.0 | Now | # | Kind | How to check | Checked |
+|---|---|---|---|---|---|
+| Clients get only the rules written in `server.cfg`, and use their own defaults for the rest | Always every rule | 14 | Agreed | New server without a `server.cfg` | |
+| `server.cfg` lists settings once used | Lists every setting from the start | 15 | Review | Start without a file and compare | |
+| Unknown keys in `[General Settings]` are passed on to clients | Kept in the file, not passed on | | Review | Does any tool rely on it? | |
+| One bad line resets the file or stops the server | Only that line is ignored | | Fix | Break one line by hand | |
+| Changed test and lobby frequencies reach clients later | At once | 39 | Fix | Change one while a client is connected | |
+| Players who vanish stay listed for up to two hours | About 45 s | 2 | Review | Pull a client's network cable | |
+| A corrupt `server.cfg` is backed up to the current folder | Next to the file | 12 | Fix | With `-cfg=` elsewhere | |
+| Booleans are sometimes `True`, sometimes `true` | Always lower case, also towards clients and the HTTP API | 13 | Review | Does any tool compare text exactly? | |
+| No such setting | `ALLOW_VOICE_FROM_OTHER_IPS`, off by default | 32 | Agreed | See Security | |
+| Nobody can connect until UPnP has finished; ports can stay open after exit | Clients connect at once; stopping waits up to 4 s to close the ports | 54 | Review | A router with UPnP | |
+| A port in use ends the program silently with code 0, or leaves it without voice | The window shows why; the command line exits with code 1 | 51 | Fix | Start two servers | |
+| A relative client list path stops the server from starting | It works | 52 | Fix | Set one | |
+| Quick restarts leave old exports running | They end with their run | 48 | Fix | Stop and start several times | |
+| The server window uses more and more memory | It doesn't | 53 | Fix | Leave it running with players for hours | |
 
 ## Security
 
-| Change | Bug |
-|---|---|
-| A connection can only change the player it joined as, and a gateway only its own clients | #21, #22 |
-| Voice is only accepted from the IP address of the player's TCP connection. Players whose voice and TCP leave from different addresses lose voice unless the server allows it | #32 |
-| A client that fails the version check is ignored completely | #20, #37 |
-| A connection that sends over 1 MB without finishing a message is dropped | #24 |
-| Malformed voice packets are dropped without filling the log | #9 |
-| A reconnect from the same IP replaces the old connection at once | #34 |
+| 2.4.1.0 | Now | # | Kind | How to check | Checked |
+|---|---|---|---|---|---|
+| Any connection can change, rename or remove any player | Only the player it joined as; a gateway only its own clients | 21, 22 | Agreed | Tests | |
+| Voice is accepted from any address | Only from the IP of the player's TCP connection. **Players whose voice and TCP leave from different addresses lose voice** unless the server allows it | 32 | Agreed | A client behind a VPN or a mobile network | |
+| A rejected client's messages still count | Ignored | 20, 37 | Fix | Tests | |
+| Messages can grow without limit | Dropped after 1 MB | 24 | Fix | Tests | |
+| Bad voice packets fill the log, and can decode wrongly | Dropped quietly | 9 | Fix | Tests | |
+| Two connections can use one ID at the same time | A reconnect from the same IP replaces the old one; from another IP it waits | 21, 34 | Review | Kill a client and start it again | |
 
 ## Other programs
 
-| Change | Bug |
-|---|---|
-| A voice packet with fewer modulations than frequencies counts as AM for the rest, not HAVEQUICK | #8 |
-| Voice packets whose audio and frequency lengths don't add up to the packet's size are rejected | #9 |
-| A gateway can change its clients' radios, name, side and seat after registering them | #31 |
-| Names with accents or other alphabets are no longer corrupted at random on the way through the server | #23 |
-| Stopping the server with the HTTP API on no longer crashes it, and a taken HTTP port no longer stops the server from starting. Players connecting while it stops can no longer crash it either | #46, #49, #50 |
-| The HTTP API also accepts `/client/kick/guid/<guid>` and names with spaces; the old form without the slash still works | #47 |
-| A port in use is reported: the server window shows a message and the command line exits with code 1, instead of ending silently with 0 | #51 |
-| The server accepts clients at once, without waiting for UPnP | #54 |
-| A relative client list path in `server.cfg` works | #52 |
-| External AWACS mode keeps working if the radio file has a channel without a preset | #56 |
-| External AWACS mode reads the radio file again at every connection | #57 |
-| Reconnecting quickly in External AWACS mode no longer switches the player between both sides | #60 |
-| Radios stop being encrypted when the server forbids encryption | #59 |
-| External Audio plays files longer than 10 minutes to the end | #61 |
+| 2.4.1.0 | Now | # | Kind | How to check | Checked |
+|---|---|---|---|---|---|
+| Missing modulations in a voice packet count as HAVEQUICK | As AM | 8 | Agreed | Tests | |
+| A gateway can't change its clients after registering them | It can change radios, name, side and seat | 31 | Agreed | Retune through a gateway | |
+| Names with accents or other alphabets are sometimes corrupted | They aren't | 23 | Fix | Several players with such names | |
+| HTTP kick and ban need an ID straight after the path, and fail for names with spaces | A slash and spaces work too; the old form still does | 47 | Fix | Kick `/client/kick/name/Two%20Words` | |
+| Stopping the server with the HTTP API on, or while someone connects, can crash it | It doesn't | 46, 50 | Fix | Stop it with clients connecting | |
+| A taken HTTP port stops the server from starting | It logs an error and runs without the API | 49 | Fix | Occupy the port | |
+| External Audio stops after 10 minutes, and can report an error when it disconnects at the end | It plays to the end | 61, 64 | Fix | Play a 12 minute file | |
+| A client sends updates before the server has accepted it | Only after joining | | Fix | Tests | |

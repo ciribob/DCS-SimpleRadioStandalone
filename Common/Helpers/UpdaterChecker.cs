@@ -15,7 +15,16 @@ public class UpdaterChecker
 {
     public static readonly string MINIMUM_PROTOCOL_VERSION = "1.9.0.0";
 
-    public static readonly string VERSION = Assembly.GetEntryAssembly().GetName().Version.ToString();
+    // GetEntryAssembly() is null inside a native host (the NativeAOT DLLs DCS loads, such as lua-srs),
+    // which sets its own version with SetHostVersion before connecting.
+    public static string VERSION { get; private set; } =
+        Assembly.GetEntryAssembly()?.GetName().Version?.ToString() ?? "0.0.0.0";
+
+    /// <summary>For a native host with no entry assembly: report this assembly's version instead.</summary>
+    public static void SetHostVersion(Assembly hostAssembly)
+    {
+        VERSION = hostAssembly.GetName().Version?.ToString() ?? VERSION;
+    }
 
     private static readonly Logger _logger = LogManager.GetCurrentClassLogger();
 

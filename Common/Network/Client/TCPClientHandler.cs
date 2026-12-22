@@ -321,10 +321,7 @@ public class TCPClientHandler : IHandle<DisconnectRequestMessage>, IHandle<UnitU
                 while ((line = await reader.ReadLineAsync(_cts.Token)) != null)
                     try
                     {
-                        var serverMessage = JsonSerializer.Deserialize<NetworkMessage>(line, new JsonSerializerOptions()
-                        {
-                            IncludeFields = true
-                        });
+                        var serverMessage = NetworkMessage.Decode(line);
                         decodeErrors = 0; //reset counter
                         if (serverMessage != null)
                             Logger.Debug("Received " + serverMessage.MsgType);

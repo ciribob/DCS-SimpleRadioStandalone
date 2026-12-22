@@ -2,9 +2,10 @@
 using Ciribob.DCS.SimpleRadio.Standalone.Common.Settings;
 using System;
 
-namespace Ciribob.DCS.SimpleRadio.Standalone.Client.Audio.Utility
+namespace Ciribob.DCS.SimpleRadio.Standalone.Common.Audio.Utility
 {
-    internal class SpeexProcessor : IDisposable
+    /// <summary>Noise suppression for the microphone, with the player's settings.</summary>
+    public class SpeexProcessor : IDisposable
     {
         private Preprocessor speex;
         private readonly ISettingsStore<ClientSettings> store;

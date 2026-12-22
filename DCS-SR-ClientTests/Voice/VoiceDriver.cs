@@ -4,13 +4,14 @@ using System.Collections.Generic;
 using System.Linq;
 using System.Net;
 using System.Net.Sockets;
-using System.Reflection;
 using System.Text;
 using System.Threading;
+using Ciribob.DCS.SimpleRadio.Standalone.Client.Network.DCS.Models.DCSState;
 using Ciribob.DCS.SimpleRadio.Standalone.Client.Audio.Managers;
 using Ciribob.DCS.SimpleRadio.Standalone.Client.Audio.Utility;
-using Ciribob.DCS.SimpleRadio.Standalone.Client.Network.DCS.Models.DCSState;
 using Ciribob.DCS.SimpleRadio.Standalone.Client.Singletons;
+using Ciribob.DCS.SimpleRadio.Standalone.Client.Voice;
+using Ciribob.DCS.SimpleRadio.Standalone.Common.Audio.Recording;
 using Ciribob.DCS.SimpleRadio.Standalone.Common;
 using Ciribob.DCS.SimpleRadio.Standalone.Common.Audio.Models;
 using Ciribob.DCS.SimpleRadio.Standalone.Common.Models;
@@ -28,9 +29,11 @@ namespace Ciribob.DCS.SimpleRadio.Standalone.Client.Tests.Voice;
 /// </summary>
 internal sealed class VoiceDriver : IDisposable
 {
-    private const BindingFlags Private = BindingFlags.Instance | BindingFlags.NonPublic;
-    private readonly Manager _manager;
-    private readonly UDPClientAudioProcessor _processor;
+    private readonly PushToTalk _ptt;
+    private readonly VoiceReceiver _receiver;
+    private readonly VoiceTransmitter _transmitter;
+    private Microphone _microphone;
+    private VoiceMixer _mixer;
     private readonly FakeServer _server = new();
     private readonly ClientSession _session = CurrentClient.Session;
     private readonly Client.Network.Models.RadioSendingState _oldSending;
@@ -51,12 +54,13 @@ internal sealed class VoiceDriver : IDisposable
         _session.Clients.Clear();
         _session.Clients[Guid] = new SRClientBase { ClientGuid = Guid, Name = "Me" };
 
-        typeof(AudioInputSingleton).GetProperty("MicrophoneAvailable")!.SetValue(AudioInputSingleton.Instance, true);
         _udp = new UDPVoiceHandler(Guid, _server.Endpoint);
         _udp.Connect();
-        _manager = new Manager(this);
-        _processor = new UDPClientAudioProcessor(_udp, _manager, Guid);
-        new Thread(() => Call(_processor, "UdpAudioDecode")) { IsBackground = true }.Start();
+        var output = new Output(this);
+        _ptt = new PushToTalk(_session);
+        _transmitter = new VoiceTransmitter(_session, _ptt, _udp, output);
+        _receiver = new VoiceReceiver(_session, _ptt, _udp, output);
+        _receiver.Start();
         if (!SpinWait.SpinUntil(() => _udp.Ready, 5000)) throw new TimeoutException("no answer from the server");
     }
 
@@ -72,8 +76,8 @@ internal sealed class VoiceDriver : IDisposable
 
     public void Dispose()
     {
-        Set(_manager, "_udpVoiceHandler", null);
-        ((CancellationTokenSource)Get(_processor, "_stopFlag"))?.Cancel();
+        _receiver.Stop();
+        _microphone?.Dispose();
         _udp.RequestStop();
         _server.Dispose();
         _session.Clients.Clear();
@@ -99,17 +103,10 @@ internal sealed class VoiceDriver : IDisposable
     public void Inhibit(bool on) => _session.InhibitTransmit(on);
 
     /// <summary>The keys that are down.</summary>
-    public void Press(params InputBinding[] bindings)
-    {
-        var pressed = bindings.Select(binding => new InputBindState
-        {
-            IsActive = true, MainDevice = new InputDevice { InputBind = binding }
-        }).ToList();
-        Call(_processor, "PTTHandler", pressed);
-    }
+    public void Press(params InputBinding[] bindings) => _ptt.Update(bindings);
 
     /// <summary>One frame from the microphone, already encoded.</summary>
-    public ClientAudio Talk(byte[] opus, bool voice) => _processor.Send(opus, opus.Length, voice);
+    public ClientAudio Talk(byte[] opus, bool voice) => _transmitter.Send(opus, voice);
 
     /// <summary>The server sends a packet.</summary>
     public void Receive(UDPVoicePacket packet) => _udp.EncodedAudio.Add(packet.EncodePacket());
@@ -120,81 +117,49 @@ internal sealed class VoiceDriver : IDisposable
     /// <summary>Microphone audio as Windows delivers it: 32 bit float, 48 kHz, stereo.</summary>
     public void Capture(IEnumerable<float[]> buffers)
     {
-        _manager.InitEncodersSpeex();
-        Call(_manager, "InitVox");
-        Set(_manager, "_udpVoiceHandler", _udp);
-        Set(_manager, "_udpClientAudioProcessor", _processor);
-        Set(_manager, "_resampler", new EventDrivenResampler(false, WaveFormat.CreateIeeeFloatWaveFormat(48000, 2),
-            new WaveFormat(Constants.MIC_SAMPLE_RATE, 16, 1)));
+        var context = new SessionAudioContext(_session);
+        using var detector = new WebRtcVoiceDetector();
+        _microphone?.Dispose();
+        _microphone = new Microphone(_session, context, new AudioRecordingManager(context), detector,
+            _transmitter.Send);
+        var resampler = new EventDrivenResampler(false, WaveFormat.CreateIeeeFloatWaveFormat(48000, 2),
+            new WaveFormat(Constants.MIC_SAMPLE_RATE, 16, 1));
         foreach (var buffer in buffers)
         {
             var bytes = new byte[buffer.Length * 4];
             Buffer.BlockCopy(buffer, 0, bytes, 0, bytes.Length);
-            Call(_manager, "WasapiCaptureOnDataAvailable", null, new WaveInEventArgs(bytes, bytes.Length));
+            _microphone.Add(resampler.Resample(bytes, bytes.Length));
         }
     }
 
-    public float MicrophoneLevel => _manager.MicMax;
+    public float MicrophoneLevel => _microphone.Level;
 
-    /// <summary>Mixes with the real mixer. Afterwards the driver hears and does nothing else.</summary>
     public void StartMixing()
     {
-        Call(_manager, "InitMixers");
-        _manager.Mixing = true;
+        var context = new SessionAudioContext(_session);
+        _mixer = new VoiceMixer(context, new AudioRecordingManager(context));
     }
 
-    public void Play(ClientAudio audio) => _manager.AddClientAudio(audio);
-
-    public void RemoveSender(string guid) =>
-        Call(_manager, "RemoveClientBuffer", new SRClientBase { ClientGuid = guid });
+    public void Play(ClientAudio audio) => _mixer.Play(audio);
+    public void RemoveSender(string guid) => _mixer.RemoveSender(guid);
 
     /// <summary>What goes to the speakers next: 48 kHz, stereo.</summary>
     public float[] Hear(int milliseconds)
     {
         var samples = new float[milliseconds * 96];
-        ((ISampleProvider)Get(_manager, "_finalMixdown")).Read(samples, 0, samples.Length);
+        _mixer.Output.Read(samples, 0, samples.Length);
         return samples;
     }
 
-    private static object Call(object target, string method, params object[] arguments)
+    private sealed class Output(VoiceDriver driver) : IVoiceOutput
     {
-        return Declaring(target, type => type.GetMethod(method, Private)).Invoke(target, arguments);
-    }
+        public void Play(ClientAudio audio) => driver.Played.Enqueue(audio);
 
-    private static object Get(object target, string field)
-    {
-        return Declaring(target, type => type.GetField(field, Private)).GetValue(target);
-    }
+        public void TransmissionStarted(int radio, bool encrypted, float volume, Modulation modulation) =>
+            driver.Tones.Enqueue($"start {radio} encrypted={encrypted} {modulation}");
 
-    private static void Set(object target, string field, object value)
-    {
-        Declaring(target, type => type.GetField(field, Private)).SetValue(target, value);
-    }
-
-    private static T Declaring<T>(object target, Func<Type, T> find) where T : class
-    {
-        for (var type = target.GetType(); type != null; type = type.BaseType)
-            if (find(type) is { } found)
-                return found;
-        throw new MissingMemberException();
-    }
-
-    private sealed class Manager(VoiceDriver driver) : AudioManager(false)
-    {
-        public bool Mixing { get; set; }
-
-        public override void AddClientAudio(ClientAudio audio)
-        {
-            if (Mixing) base.AddClientAudio(audio);
-            else driver.Played.Enqueue(audio);
-        }
-
-        public override void
-            PlaySoundEffectStartTransmit(int sendingOn, bool enc, float volume, Modulation modulation) =>
-            driver.Tones.Enqueue($"start {sendingOn} encrypted={enc} {modulation}");
-
-        public override void PlaySoundEffectEndTransmit(int sendingOn, float radioVolume, Modulation radioModulation) =>
-            driver.Tones.Enqueue($"end {sendingOn} {radioModulation}");
+        public void TransmissionEnded(int radio, float volume, Modulation modulation) =>
+            driver.Tones.Enqueue($"end {radio} {modulation}");
     }
 
     /// <summary>Answers pings and keeps every voice packet.</summary>

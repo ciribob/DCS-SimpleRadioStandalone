@@ -6,10 +6,12 @@ using System.Threading;
 using System.Threading.Tasks;
 using Ciribob.DCS.SimpleRadio.Standalone.Client;
 using Ciribob.DCS.SimpleRadio.Standalone.Client.Network.DCS;
+using Ciribob.DCS.SimpleRadio.Standalone.Client.Voice;
 using Ciribob.DCS.SimpleRadio.Standalone.Client.Network.DCS.Models.DCSState;
 using Ciribob.DCS.SimpleRadio.Standalone.Common.Models.Player;
 using Ciribob.DCS.SimpleRadio.Standalone.Common.Network.Client;
 using Ciribob.DCS.SimpleRadio.Standalone.Common.Settings;
+using Ciribob.DCS.SimpleRadio.Standalone.Common.Settings.Input;
 using Ciribob.DCS.SimpleRadio.Standalone.Common.Tests.Support;
 using Microsoft.VisualStudio.TestTools.UnitTesting;
 
@@ -56,6 +58,53 @@ public class ClientSessionTests
                 "Anna's change");
             Assert.AreEqual("Ben", ben.Name);
             Assert.AreEqual(251000000, ben.Player.Radios.radios[1].freq);
+        }
+        finally
+        {
+            await annasConnection.RequestDisconnectAsync();
+            await bensConnection.RequestDisconnectAsync();
+        }
+    }
+
+    [TestMethod]
+    public async Task ClientsWithoutAWindowTalkToEachOther()
+    {
+        TestServer.EnsureStarted();
+        var (anna, annasConnection) = Connect("Anna");
+        var (ben, bensConnection) = Connect("Ben");
+        using var annasVoice = new VoiceClient(anna, TestServer.Endpoint);
+        using var bensVoice = new VoiceClient(ben, TestServer.Endpoint);
+        try
+        {
+            await anna.UpdateRadiosAsync(Aircraft("Anna", 251000000));
+            await ben.UpdateRadiosAsync(Aircraft("Ben", 251000000));
+            TestServer.WaitFor(() => Radio(ben, anna)?.freq == 251000000 && Radio(anna, ben)?.freq == 251000000,
+                "each other's radios");
+            annasVoice.Start();
+            bensVoice.Start();
+            TestServer.WaitFor(() => annasVoice.Ready && bensVoice.Ready, "voice");
+
+            var ownVoice = 0;
+            annasVoice.Microphone.Sent += samples => ownVoice += samples.Length;
+            annasVoice.Microphone.Add(Tone(500));
+            Assert.AreEqual(0, ownVoice, "she isn't talking yet");
+            Assert.IsGreaterThan(-70f, annasVoice.Microphone.Level, "but the level shows");
+
+            annasVoice.PushToTalk.Update([InputBinding.Ptt]);
+            annasVoice.Microphone.Add(Tone(1000));
+            annasVoice.PushToTalk.Update([]);
+            Assert.IsTrue(anna.Player.Sending.IsSending);
+            Assert.IsGreaterThan(24000, ownVoice);
+
+            var samples = new float[4800];
+            var loudest = 0f;
+            TestServer.WaitFor(() =>
+            {
+                bensVoice.Mixer.Output.Read(samples, 0, samples.Length);
+                loudest = Math.Max(loudest, samples.Max(Math.Abs));
+                return loudest > 0.05f && ben.Player.Receiving[1] != null;
+            }, "Ben to hear Anna");
+            Assert.IsNull(anna.Player.Receiving[1], "she doesn't hear herself");
         }
         finally
         {
@@ -140,6 +189,14 @@ public class ClientSessionTests
             sender.Send([1], 1, "127.0.0.1", port);
             return Volatile.Read(ref received) > 0;
         }, "a message once the port is free");
+    }
+
+    /// <summary>16 kHz, changing all the time so the noise suppression leaves it alone.</summary>
+    private static short[] Tone(int milliseconds)
+    {
+        return Enumerable.Range(0, milliseconds * 16)
+            .Select(i => (short)(8000 * Math.Sin(i * 0.17 + 3 * Math.Sin(i * 0.002)) * (1 + Math.Sin(i * 0.0016)) / 2))
+            .ToArray();
     }
 
     private ClientSession Session(string name)

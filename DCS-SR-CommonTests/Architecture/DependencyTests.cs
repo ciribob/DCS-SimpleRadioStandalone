@@ -33,7 +33,8 @@ public class DependencyTests
     [TestMethod]
     public void AudioDoesNotDependOnNetworkingOrDevices()
     {
-        AssertDependsOnlyOn(typeof(IClientAudioContext), "SRS.Audio", "SRS.Protocol", "SRS.Settings", "NLog", "NAudio.Core",
+        AssertDependsOnlyOn(typeof(IClientAudioContext), "SRS.Audio", "SRS.Protocol", "SRS.Settings", "NLog",
+            "NAudio.Core",
             "Concentus", "Concentus.Oggfile", "OggVorbisEncoder");
     }
 
@@ -46,7 +47,8 @@ public class DependencyTests
     [TestMethod]
     public void TheServerDoesNotDependOnAudioOrTheClient()
     {
-        AssertDependsOnlyOn(typeof(SRSServer), "SRS.Server.Core", "SRS.Protocol", "SRS.Settings", "NLog", "SharpOpenNat",
+        AssertDependsOnlyOn(typeof(SRSServer), "SRS.Server.Core", "SRS.Protocol", "SRS.Settings", "NLog",
+            "SharpOpenNat",
             "Microsoft.Extensions.DependencyInjection.Abstractions", "Microsoft.Extensions.Hosting.Abstractions");
     }
 
@@ -65,8 +67,9 @@ public class DependencyTests
     [TestMethod]
     public void AClientSessionKnowsNoGameOrWindow()
     {
-        AssertDependsOnlyOn(typeof(ClientSession), "SRS.Client.Core", "SRS.Client.Net", "SRS.Protocol", "SRS.Radio", "SRS.Settings",
-            "NLog");
+        AssertDependsOnlyOn(typeof(ClientSession), "SRS.Client.Core", "SRS.Audio", "SRS.Client.Net", "SRS.Protocol",
+            "SRS.Radio", "SRS.Settings",
+            "NAudio.Core", "NLog");
     }
 
     [TestMethod]
@@ -83,7 +86,8 @@ public class DependencyTests
         Assert.AreEqual(library, type.Assembly.GetName().Name);
 
         var others = type.Assembly.GetReferencedAssemblies().Select(reference => reference.Name)
-            .Where(name => !name.StartsWith("System") && !name.StartsWith("Microsoft.Win32") && !allowed.Contains(name)).ToList();
+            .Where(name => !name.StartsWith("System") && !name.StartsWith("Microsoft.Win32") && !allowed.Contains(name))
+            .ToList();
         Assert.AreEqual(0, others.Count, $"{library} references {string.Join(", ", others)}");
     }
 }

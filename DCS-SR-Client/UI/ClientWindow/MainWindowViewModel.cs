@@ -161,8 +161,6 @@ public class MainWindowViewModel : PropertyChangedBaseClass, IHandle<TCPClientSt
     public AudioInputSingleton AudioInput { get; } = AudioInputSingleton.Instance;
     public AudioOutputSingleton AudioOutput { get; } = AudioOutputSingleton.Instance;
 
-    public InputDeviceManager InputManager { get; set; }
-
     public bool IsEAMAvailable => _session.Player.IsConnected &&
                                   _session.Server.Current.ExternalAwacsMode;
 
@@ -702,7 +700,7 @@ public class MainWindowViewModel : PropertyChangedBaseClass, IHandle<TCPClientSt
         {
             try
             {
-                _audioManager.StartEncoding(_session.Guid, InputManager, endPoint);
+                _audioManager.StartEncoding(endPoint);
             }
             catch (Exception ex)
             {

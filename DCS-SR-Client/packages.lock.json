@@ -487,7 +487,9 @@
       "srs.client.core": {
         "type": "Project",
         "dependencies": {
+          "NAudio.Core": "[2.4.0, )",
           "NLog": "[6.2.1, )",
+          "SRS.Audio": "[1.0.0, )",
           "SRS.Client.Net": "[1.0.0, )",
           "SRS.Protocol": "[1.0.0, )",
           "SRS.Radio": "[1.0.0, )",

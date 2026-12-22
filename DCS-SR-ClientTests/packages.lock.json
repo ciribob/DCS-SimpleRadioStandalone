@@ -40,6 +40,12 @@
           "MSTest.Analyzers": "4.5.3"
         }
       },
+      "WebRtcVadSharp": {
+        "type": "Direct",
+        "requested": "[1.3.2, )",
+        "resolved": "1.3.2",
+        "contentHash": "OzGRrbWRCAaH5bN81wO0VtUcGLfH+oneY6XwjRqLDdYJX7GqJGJ2o+GH0kdcP3Hc1uXrqKx/TEe+Uw29b1L9mw=="
+      },
       "Caliburn.Micro.Core": {
         "type": "Transitive",
         "resolved": "5.0.258",
@@ -500,11 +506,6 @@
         "type": "Transitive",
         "resolved": "8.1.2",
         "contentHash": "FziIBleSpygZOBudSeMkawLgfarnSam7paGkTtV9ITyTmw/TdEqB+moS0TeApmNfAMWGbcWXDXr3djckuLgGDg=="
-      },
-      "WebRtcVadSharp": {
-        "type": "Transitive",
-        "resolved": "1.3.2",
-        "contentHash": "OzGRrbWRCAaH5bN81wO0VtUcGLfH+oneY6XwjRqLDdYJX7GqJGJ2o+GH0kdcP3Hc1uXrqKx/TEe+Uw29b1L9mw=="
       },
       "sharedaudio": {
         "type": "Project"

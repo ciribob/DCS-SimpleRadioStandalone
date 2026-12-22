@@ -43,7 +43,7 @@ public class MainWindowViewModel : PropertyChangedBaseClass, IHandle<TCPClientSt
     private static readonly long OVERLAY_DEBOUNCE = 500;
     private readonly AudioManager _audioManager;
 
-    private readonly GlobalSettingsStore _globalSettings = GlobalSettingsStore.Instance;
+    private readonly ClientSettingsStore _globalSettings = ClientSettingsStore.Instance;
 
     private readonly DispatcherTimer _updateTimer;
     private readonly Logger Logger = LogManager.GetCurrentClassLogger();
@@ -225,15 +225,14 @@ public class MainWindowViewModel : PropertyChangedBaseClass, IHandle<TCPClientSt
     {
         get
         {
-            var boost = _globalSettings.GetClientSetting(GlobalSettingsKeys.SpeakerBoost).DoubleValue;
+            var boost = _globalSettings.Current.SpeakerBoost;
             _audioManager.SpeakerBoost = VolumeConversionHelper.ConvertVolumeSliderToScale((float)boost);
             if (_audioPreview != null) _audioPreview.SpeakerBoost = _audioManager.SpeakerBoost;
             return boost;
         }
         set
         {
-            _globalSettings.SetClientSetting(GlobalSettingsKeys.SpeakerBoost,
-                value.ToString(CultureInfo.InvariantCulture));
+            _globalSettings.Update(s => s with { SpeakerBoost = value });
             _audioManager.SpeakerBoost = VolumeConversionHelper.ConvertVolumeSliderToScale((float)value);
 
             if (_audioPreview != null) _audioPreview.SpeakerBoost = _audioManager.SpeakerBoost;
@@ -264,17 +263,13 @@ public class MainWindowViewModel : PropertyChangedBaseClass, IHandle<TCPClientSt
     {
         get
         {
-            var savedAddress = _globalSettings.GetClientSetting(GlobalSettingsKeys.LastServer);
-
-            if (savedAddress == null)
-                return "127.0.0.1:5002";
-            return savedAddress.RawValue;
+            return _globalSettings.Current.LastServer;
         }
         set
         {
             if (value != null)
             {
-                _globalSettings.SetClientSetting(GlobalSettingsKeys.LastServer, value);
+                _globalSettings.Update(s => s with { LastServer = value });
                 NotifyPropertyChanged();
             }
         }
@@ -304,7 +299,7 @@ public class MainWindowViewModel : PropertyChangedBaseClass, IHandle<TCPClientSt
 
     public String CurrentProfile
     {
-        get { return _globalSettings.ProfileSettingsStore.CurrentProfileName; }
+        get { return _globalSettings.Profiles.SelectedName; }
     }
 
     public bool ConnectIsEnabled { get; set; } = true;
@@ -344,7 +339,7 @@ public class MainWindowViewModel : PropertyChangedBaseClass, IHandle<TCPClientSt
             else
             {
                 // Show auto connect mismatch prompt if setting has been enabled (default), otherwise automatically switch server
-                bool showPrompt = _globalSettings.GetClientSettingBool(GlobalSettingsKeys.AutoConnectMismatchPrompt);
+                bool showPrompt = _globalSettings.Current.AutoConnectMismatchPrompt;
 
                 bool switchServer = !showPrompt;
                 if (showPrompt)
@@ -427,7 +422,7 @@ public class MainWindowViewModel : PropertyChangedBaseClass, IHandle<TCPClientSt
                 //TODO dont let this trigger again
                 IsConnected = true;
                 //connection sound
-                if (_globalSettings.GetClientSettingBool(GlobalSettingsKeys.PlayConnectionSounds))
+                if (_globalSettings.Current.PlayConnectionSounds)
                     try
                     {
                         Sounds.BeepConnected.Play();
@@ -538,7 +533,7 @@ public class MainWindowViewModel : PropertyChangedBaseClass, IHandle<TCPClientSt
                         {
                             LatLngPosition = new LatLngPosition(),
                             AllowRecord =
-                                GlobalSettingsStore.Instance.GetClientSettingBool(GlobalSettingsKeys.AllowRecording),
+                                ClientSettingsStore.Instance.Current.AllowRecording,
                             ClientGuid = ClientStateSingleton.Instance.ShortGUID,
                             Coalition = 0,
                             Name = ClientStateSingleton.Instance.LastSeenName,
@@ -582,7 +577,7 @@ public class MainWindowViewModel : PropertyChangedBaseClass, IHandle<TCPClientSt
 
     private void Stop(TCPClientStatusMessage.ErrorCode connectionError = TCPClientStatusMessage.ErrorCode.TIMEOUT)
     {
-        if (IsConnected && _globalSettings.GetClientSettingBool(GlobalSettingsKeys.PlayConnectionSounds))
+        if (IsConnected && _globalSettings.Current.PlayConnectionSounds)
             try
             {
                 Sounds.BeepDisconnected.Play();
@@ -642,8 +637,8 @@ public class MainWindowViewModel : PropertyChangedBaseClass, IHandle<TCPClientSt
 
     private async Task ShowMicPassthroughWarningAsync()
     {
-        if (_globalSettings.GetClientSetting(GlobalSettingsKeys.MicAudioOutputDeviceId).RawValue
-            .Equals(_globalSettings.GetClientSetting(GlobalSettingsKeys.AudioOutputDeviceId).RawValue))
+        if (_globalSettings.Current.MicOutputDeviceId
+            .Equals(_globalSettings.Current.AudioOutputDeviceId))
         {
             await TaskDialog.ShowDialogAsync(new TaskDialogPage
             {
@@ -748,7 +743,7 @@ public class MainWindowViewModel : PropertyChangedBaseClass, IHandle<TCPClientSt
 
 
             _singleRadioOverlay.ShowInTaskbar =
-                !_globalSettings.GetClientSettingBool(GlobalSettingsKeys.RadioOverlayTaskbarHide);
+                !_globalSettings.Current.RadioOverlayTaskbarHide;
             _singleRadioOverlay.Show();
         }
         else
@@ -776,7 +771,7 @@ public class MainWindowViewModel : PropertyChangedBaseClass, IHandle<TCPClientSt
 
             _awacsRadioOverlay = new AwaRadioOverlayWindow();
             _awacsRadioOverlay.ShowInTaskbar =
-                !_globalSettings.GetClientSettingBool(GlobalSettingsKeys.RadioOverlayTaskbarHide);
+                !_globalSettings.Current.RadioOverlayTaskbarHide;
             _awacsRadioOverlay.Show();
         }
         else

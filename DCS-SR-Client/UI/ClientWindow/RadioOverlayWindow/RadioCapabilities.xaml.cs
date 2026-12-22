@@ -33,7 +33,7 @@ public partial class RadioCapabilities : MetroWindow
     {
         var radioInfo = ClientStateSingleton.Instance.DcsPlayerRadioInfo;
 
-        var profile = GlobalSettingsStore.Instance.ProfileSettingsStore;
+        var profile = ClientSettingsStore.Instance.Profiles;
 
         try
         {
@@ -45,7 +45,7 @@ public partial class RadioCapabilities : MetroWindow
                 {
                     DCSPTT.Content = Properties.Resources.OverlayAvailableCockpit;
 
-                    if (!profile.GetClientSettingBool(ProfileSettingsKeys.AllowDCSPTT))
+                    if (!profile.Current.AllowDCSPtt)
                         DCSPTT.Content += " " + Properties.Resources.OverlayDisabledSRS;
                 }
                 else
@@ -57,7 +57,7 @@ public partial class RadioCapabilities : MetroWindow
                 {
                     DCSRadioSwitch.Content = Properties.Resources.OverlayAvailableCockpit;
 
-                    if (profile.GetClientSettingBool(ProfileSettingsKeys.AlwaysAllowHotasControls))
+                    if (profile.Current.AlwaysAllowHotasControls)
                         DCSRadioSwitch.Content += " " + Properties.Resources.OverlayDisabledSRS;
                 }
                 else
@@ -69,7 +69,7 @@ public partial class RadioCapabilities : MetroWindow
                 {
                     DCSIFF.Content = Properties.Resources.OverlayAvailableCockpit;
 
-                    if (profile.GetClientSettingBool(ProfileSettingsKeys.AlwaysAllowTransponderOverlay))
+                    if (profile.Current.AlwaysAllowTransponderOverlay)
                         DCSIFF.Content += " " + Properties.Resources.OverlayDisabledSRS;
                 }
                 else
@@ -81,8 +81,8 @@ public partial class RadioCapabilities : MetroWindow
                 {
                     IntercomHotMic.Content = Properties.Resources.OverlayAvailableCockpit;
 
-                    if (!profile.GetClientSettingBool(ProfileSettingsKeys.AllowDCSPTT) ||
-                        profile.GetClientSettingBool(ProfileSettingsKeys.AlwaysAllowHotasControls))
+                    if (!profile.Current.AllowDCSPtt ||
+                        profile.Current.AlwaysAllowHotasControls)
                         IntercomHotMic.Content += " " + Properties.Resources.OverlayDisabledSRS;
                 }
                 else

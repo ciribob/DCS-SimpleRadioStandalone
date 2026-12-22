@@ -36,7 +36,7 @@ public class DCSAutoConnectHandler
                 try
                 {
                     var localEp = new IPEndPoint(IPAddress.Any,
-                        GlobalSettingsStore.Instance.GetNetworkSetting(GlobalSettingsKeys.DCSAutoConnectUDP));
+                        ClientSettingsStore.Instance.Current.DCSAutoConnectPort);
                     _dcsUdpListener = new UdpClient(localEp);
                     Logger.Info("DCS AutoConnect Listener Started.");
                     break;
@@ -44,7 +44,7 @@ public class DCSAutoConnectHandler
                 catch (Exception ex)
                 {
                     Logger.Warn(ex,
-                        $"Unable to bind to the AutoConnect Socket Port: {GlobalSettingsStore.Instance.GetNetworkSetting(GlobalSettingsKeys.DCSAutoConnectUDP)}");
+                        $"Unable to bind to the AutoConnect Socket Port: {ClientSettingsStore.Instance.Current.DCSAutoConnectPort}");
                     await Task.Delay(TimeSpan.FromMilliseconds(500));
                 }
             }

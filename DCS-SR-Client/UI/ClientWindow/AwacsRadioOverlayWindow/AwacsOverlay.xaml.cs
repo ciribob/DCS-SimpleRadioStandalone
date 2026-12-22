@@ -25,7 +25,7 @@ public partial class AwaRadioOverlayWindow : Window
 
     private readonly ClientStateSingleton _clientStateSingleton = ClientStateSingleton.Instance;
 
-    private readonly GlobalSettingsStore _globalSettings = GlobalSettingsStore.Instance;
+    private readonly ClientSettingsStore _globalSettings = ClientSettingsStore.Instance;
 
     private readonly DispatcherTimer _updateTimer;
     private readonly Logger Logger = LogManager.GetCurrentClassLogger();
@@ -42,8 +42,8 @@ public partial class AwaRadioOverlayWindow : Window
         InitializeComponent();
 
         WindowStartupLocation = WindowStartupLocation.Manual;
-        Left = _globalSettings.GetPositionSetting(GlobalSettingsKeys.AwacsX).DoubleValue;
-        Top = _globalSettings.GetPositionSetting(GlobalSettingsKeys.AwacsY).DoubleValue;
+        Left = _globalSettings.Current.AwacsX;
+        Top = _globalSettings.Current.AwacsY;
 
         _aspectRatio = MinWidth / MinHeight;
 
@@ -136,8 +136,7 @@ public partial class AwaRadioOverlayWindow : Window
 
     protected override void OnClosing(CancelEventArgs e)
     {
-        _globalSettings.SetPositionSetting(GlobalSettingsKeys.AwacsX, Left);
-        _globalSettings.SetPositionSetting(GlobalSettingsKeys.AwacsY, Top);
+        _globalSettings.Update(s => s with { AwacsX = Left, AwacsY = Top });
 
         base.OnClosing(e);
 
@@ -155,7 +154,7 @@ public partial class AwaRadioOverlayWindow : Window
     {
         // Minimising a window without a taskbar icon leads to the window's menu bar still showing up in the bottom of screen
         // Since controls are unusable, but a very small portion of the always-on-top window still showing, we're closing it instead, similar to toggling the overlay
-        if (_globalSettings.GetClientSettingBool(GlobalSettingsKeys.RadioOverlayTaskbarHide))
+        if (_globalSettings.Current.RadioOverlayTaskbarHide)
             Close();
         else
             WindowState = WindowState.Minimized;

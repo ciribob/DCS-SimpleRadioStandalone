@@ -1,0 +1,301 @@
+﻿using System;
+using System.Collections.Generic;
+using System.Collections.Immutable;
+using System.Globalization;
+using System.IO;
+using System.Linq;
+using Ciribob.DCS.SimpleRadio.Standalone.Common.Settings.Files;
+using Ciribob.DCS.SimpleRadio.Standalone.Common.Settings.Input;
+using NLog;
+
+namespace Ciribob.DCS.SimpleRadio.Standalone.Common.Settings;
+
+/// <summary>
+///     The client's profiles, one file each. As a settings store it's always the selected profile, so selecting
+///     another one raises Changed too.
+/// </summary>
+public sealed class ProfileStore : ISettingsStore<ProfileSettings>, IDisposable
+{
+    public const string DefaultName = "default";
+
+    private static readonly Logger Logger = LogManager.GetCurrentClassLogger();
+
+    private static readonly HashSet<string> ReservedNames = new(StringComparer.OrdinalIgnoreCase)
+    {
+        DefaultName, "global", "global_profile", "CON", "PRN", "AUX", "NUL",
+        "COM1", "COM2", "COM3", "COM4", "COM5", "COM6", "COM7", "COM8", "COM9",
+        "LPT1", "LPT2", "LPT3", "LPT4", "LPT5", "LPT6", "LPT7", "LPT8", "LPT9"
+    };
+
+    private readonly string _folder;
+    private readonly ISettingsStore<ClientSettings> _settings;
+    private volatile ImmutableList<Profile> _profiles;
+    private volatile Profile _selected;
+
+    public ProfileStore(string folder, ISettingsStore<ClientSettings> settings)
+    {
+        _folder = folder;
+        _settings = settings;
+        _profiles = CleanList(settings.Current.ProfileNames).Select(Open).ToImmutableList();
+        _selected = Default;
+        SaveList();
+    }
+
+    public IReadOnlyList<string> Names => _profiles.Select(p => p.Name).ToList();
+    public string SelectedName => _selected.Name;
+
+    /// <summary>The selected profile's keys and buttons. Never changes; a new one replaces it.</summary>
+    public IReadOnlyDictionary<InputBinding, InputDevice> Bindings => _selected.Bindings;
+
+    private Profile Default => Find(DefaultName);
+
+    public void Dispose()
+    {
+        foreach (var profile in _profiles) profile.Dispose();
+    }
+
+    public ProfileSettings Current => _selected.Current;
+
+    public event Action<ProfileSettings, ProfileSettings> Changed;
+
+    public void Update(Func<ProfileSettings, ProfileSettings> change)
+    {
+        _selected.Update(change);
+    }
+
+    public bool Exists(string name)
+    {
+        return Find(name) != null;
+    }
+
+    public void Select(string name)
+    {
+        Select(Find(name) ?? Default);
+    }
+
+    public void SetBinding(InputDevice device)
+    {
+        _selected.SetBinding(device);
+    }
+
+    public void RemoveBinding(InputBinding binding)
+    {
+        _selected.RemoveBinding(binding);
+    }
+
+    /// <summary>
+    ///     Adds an empty profile, or if there's already a file for one of that name, such as one copied there from
+    ///     another PC, that.
+    /// </summary>
+    public void Add(string name)
+    {
+        if (!CanUse(name)) return;
+
+        _profiles = _profiles.Add(Open(name));
+        SaveList();
+    }
+
+    public void Copy(string from, string to)
+    {
+        var source = Find(from);
+        if (source == null || !CanUse(to)) return;
+
+        source.Flush();
+        File.Copy(FileName(from), FileName(to), true);
+        _profiles = _profiles.Add(Open(to));
+        SaveList();
+        Select(Default);
+    }
+
+    public void Rename(string from, string to)
+    {
+        var profile = Find(from);
+        if (profile == null || profile == Default || from == to) return;
+
+        // changing only the case is fine: it's the same file on Windows
+        if (!from.Equals(to, StringComparison.OrdinalIgnoreCase) && !CanUse(to)) return;
+
+        Select(Default);
+        profile.Dispose();
+        try
+        {
+            File.Move(FileName(from), FileName(to), true);
+        }
+        catch (Exception e) when (e is IOException or UnauthorizedAccessException)
+        {
+            Logger.Error(e, $"Unable to rename profile {from} to {to}");
+            to = from;
+        }
+
+        _profiles = _profiles.Replace(profile, Open(to));
+        SaveList();
+    }
+
+    public void Remove(string name)
+    {
+        var profile = Find(name);
+        if (profile == null || profile == Default) return;
+
+        Select(Default);
+        _profiles = _profiles.Remove(profile);
+        profile.Dispose();
+        SaveList();
+        try
+        {
+            File.Delete(FileName(name));
+        }
+        catch (Exception e) when (e is IOException or UnauthorizedAccessException)
+        {
+            Logger.Error(e, $"Unable to delete profile {name}");
+        }
+    }
+
+    /// <summary>
+    ///     Makes what the user typed usable as a profile name, and so as a file name. Empty if nothing is left of it.
+    /// </summary>
+    public static string CleanName(string name)
+    {
+        var cleaned = new string((name ?? "").Where(c => !char.IsControl(c) && !"<>:\"/\\|?*".Contains(c)).ToArray())
+            .Replace(".cfg", "", StringComparison.OrdinalIgnoreCase)
+            .Trim();
+
+        // default always exists, global.cfg is the client's own settings, and Windows reserves the others
+        return ReservedNames.Contains(cleaned) ? cleaned + " 1" : cleaned;
+    }
+
+    private bool CanUse(string name)
+    {
+        if (!Exists(name)) return true;
+        Logger.Warn($"There already is a profile {name}");
+        return false;
+    }
+
+    private void Select(Profile profile)
+    {
+        var old = _selected;
+        _selected = profile;
+        if (old != profile) Changed?.Invoke(old.Current, profile.Current);
+    }
+
+    private Profile Find(string name)
+    {
+        return _profiles.Find(p => p.Name.Equals(WithoutExtension(name), StringComparison.OrdinalIgnoreCase));
+    }
+
+    private Profile Open(string name)
+    {
+        var profile = new Profile(name, FileName(name));
+        profile.Changed += (old, now) =>
+        {
+            if (profile == _selected) Changed?.Invoke(old, now);
+        };
+        return profile;
+    }
+
+    private void SaveList()
+    {
+        var names = Names;
+        if (!names.SequenceEqual(_settings.Current.ProfileNames))
+            _settings.Update(s => s with { ProfileNames = names });
+    }
+
+    private string FileName(string profile)
+    {
+        // global.cfg, in the same folder, holds the client's own settings
+        if (profile.Equals("global", StringComparison.OrdinalIgnoreCase)) profile = "global_profile";
+        return Path.Combine(_folder, profile + ".cfg");
+    }
+
+    private static string WithoutExtension(string name)
+    {
+        return name.EndsWith(".cfg", StringComparison.OrdinalIgnoreCase) ? name[..^4] : name;
+    }
+
+    private static List<string> CleanList(IReadOnlyList<string> saved)
+    {
+        // "Hornet.cfg" and "Hornet" are the same profile, and so are names that differ only in case
+        var all = saved.Select(WithoutExtension).ToList();
+        var names = all.Where(name => !string.IsNullOrWhiteSpace(name) && !IsDefault(name))
+            .Distinct(StringComparer.OrdinalIgnoreCase).ToList();
+
+        // there is always a default profile, wherever the file lists it
+        names.Insert(Math.Clamp(all.FindIndex(IsDefault), 0, names.Count), DefaultName);
+        return names;
+
+        static bool IsDefault(string name)
+        {
+            return name.Equals(DefaultName, StringComparison.OrdinalIgnoreCase);
+        }
+    }
+
+    private sealed class Profile : FileSettingsStore<ProfileSettings>, IDisposable
+    {
+        private volatile IReadOnlyDictionary<InputBinding, InputDevice> _bindings;
+
+        public Profile(string name, string path) : base(new SettingsFile(path, "Client Settings", "Version"),
+            ProfileSettings.Map, new ProfileSettings())
+        {
+            Name = name;
+            _bindings = File.Read(f => Enum.GetValues<InputBinding>().Select(b => ReadBinding(f, b))
+                .Where(d => d != null).ToDictionary(d => d.InputBind));
+            Flush();
+        }
+
+        public string Name { get; }
+        public IReadOnlyDictionary<InputBinding, InputDevice> Bindings => _bindings;
+
+        public void Dispose()
+        {
+            File.Dispose();
+        }
+
+        public void SetBinding(InputDevice device)
+        {
+            device.DeviceName = device.DeviceName.Replace("\0", "");
+            var section = device.InputBind.ToString();
+            File.Change(f =>
+            {
+                f.RemoveSection(section);
+                f.Set(section, "name", device.DeviceName);
+                f.Set(section, "button", device.Button.ToString(CultureInfo.InvariantCulture));
+                f.Set(section, "value", device.ButtonValue.ToString(CultureInfo.InvariantCulture));
+                f.Set(section, "guid", device.InstanceGuid.ToString());
+                _bindings = new Dictionary<InputBinding, InputDevice>(_bindings) { [device.InputBind] = device };
+            });
+        }
+
+        public void RemoveBinding(InputBinding binding)
+        {
+            File.Change(f =>
+            {
+                f.RemoveSection(binding.ToString());
+                var bindings = new Dictionary<InputBinding, InputDevice>(_bindings);
+                bindings.Remove(binding);
+                _bindings = bindings;
+            });
+        }
+
+        private static InputDevice ReadBinding(ConfigFile file, InputBinding binding)
+        {
+            var section = binding.ToString();
+            if (!file.HasSection(section)) return null;
+
+            if (Number("button", out var button) && Number("value", out var value) &&
+                Guid.TryParse(file.Get(section, "guid"), out var guid))
+                return new InputDevice
+                {
+                    InputBind = binding, DeviceName = file.Get(section, "name") ?? "", Button = button,
+                    ButtonValue = value, InstanceGuid = guid
+                };
+
+            Logger.Error($"Can't read the binding for {section}");
+            return null;
+
+            bool Number(string key, out int number)
+            {
+                return int.TryParse(file.Get(section, key), NumberStyles.Integer, CultureInfo.InvariantCulture,
+                    out number);
+            }
+        }
+    }
+}

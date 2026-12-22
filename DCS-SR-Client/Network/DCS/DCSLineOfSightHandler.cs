@@ -21,7 +21,7 @@ public class DCSLineOfSightHandler
 {
     private static readonly Logger Logger = LogManager.GetCurrentClassLogger();
     private readonly ConnectedClientsSingleton _clients = ConnectedClientsSingleton.Instance;
-    private readonly GlobalSettingsStore _globalSettings = GlobalSettingsStore.Instance;
+    private readonly ClientSettingsStore _globalSettings = ClientSettingsStore.Instance;
     private readonly string _guid;
     private readonly SyncedServerSettings _serverSettings = SyncedServerSettings.Instance;
     private UdpClient _dcsLOSListener;
@@ -47,14 +47,14 @@ public class DCSLineOfSightHandler
                 try
                 {
                     var localEp = new IPEndPoint(IPAddress.Any,
-                        _globalSettings.GetNetworkSetting(GlobalSettingsKeys.DCSLOSIncomingUDP));
+                        _globalSettings.Current.DCSLineOfSightIncomingPort);
                     _dcsLOSListener = new UdpClient(localEp);
                     break;
                 }
                 catch (Exception ex)
                 {
                     Logger.Warn(ex,
-                        $"Unable to bind to the DCS LOS Listner Socket Port: {_globalSettings.GetNetworkSetting(GlobalSettingsKeys.DCSLOSIncomingUDP)}");
+                        $"Unable to bind to the DCS LOS Listner Socket Port: {_globalSettings.Current.DCSLineOfSightIncomingPort}");
                     await Task.Delay(TimeSpan.FromMilliseconds(500));
                 }
 
@@ -104,7 +104,7 @@ public class DCSLineOfSightHandler
     {
         var _udpSocket = new UdpClient();
         var _host = new IPEndPoint(IPAddress.Loopback,
-            _globalSettings.GetNetworkSetting(GlobalSettingsKeys.DCSLOSOutgoingUDP));
+            _globalSettings.Current.DCSLineOfSightOutgoingPort);
 
 
         Task.Run(async Task () =>

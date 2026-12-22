@@ -14,7 +14,7 @@ namespace Ciribob.DCS.SimpleRadio.Standalone.Client.Network;
 public class UDPCommandHandler
 {
     private static readonly Logger Logger = LogManager.GetCurrentClassLogger();
-    private readonly GlobalSettingsStore _globalSettings = GlobalSettingsStore.Instance;
+    private readonly ClientSettingsStore _globalSettings = ClientSettingsStore.Instance;
     private volatile bool _stop;
     private UdpClient _udpCommandListener;
 
@@ -31,14 +31,14 @@ public class UDPCommandHandler
                 try
                 {
                     var localEp = new IPEndPoint(IPAddress.Any,
-                        _globalSettings.GetNetworkSetting(GlobalSettingsKeys.CommandListenerUDP));
+                        _globalSettings.Current.CommandListenerPort);
                     _udpCommandListener = new UdpClient(localEp);
                     break;
                 }
                 catch (Exception ex)
                 {
                     Logger.Warn(ex,
-                        $"Unable to bind to the UDP Command Listener Socket Port: {_globalSettings.GetNetworkSetting(GlobalSettingsKeys.CommandListenerUDP)}");
+                        $"Unable to bind to the UDP Command Listener Socket Port: {_globalSettings.Current.CommandListenerPort}");
                     await Task.Delay(TimeSpan.FromMilliseconds(500));
                 }
 

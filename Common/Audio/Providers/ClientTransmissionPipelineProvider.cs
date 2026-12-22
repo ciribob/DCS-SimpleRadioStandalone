@@ -302,24 +302,24 @@ namespace Ciribob.DCS.SimpleRadio.Standalone.Common.Audio.Providers
             //3 seconds since last refresh
             LastRefresh = now;
 
-            var profileSettings = GlobalSettingsStore.Instance.ProfileSettingsStore;
-            PerRadioModelEffect = profileSettings.GetClientSettingBool(ProfileSettingsKeys.PerRadioModelEffects);
+            var profileSettings = ClientSettingsStore.Instance.Profiles;
+            PerRadioModelEffect = profileSettings.Current.PerRadioModelEffects;
 
             // Use RadioEffectsAmount as float (0..1), clamp for safety
-            RadioEffectsRatio = Math.Clamp(profileSettings.GetClientSettingFloat(ProfileSettingsKeys.RadioEffectsRatio), 0f, 1f);
+            RadioEffectsRatio = Math.Clamp(profileSettings.Current.RadioEffectsRatio, 0f, 1f);
 
-            RadioEncryptionEffect = profileSettings.GetClientSettingBool(ProfileSettingsKeys.RadioEncryptionEffects);
-            clippingEnabled = profileSettings.GetClientSettingBool(ProfileSettingsKeys.RadioEffectsClipping);
-            BackgroundNoiseEffect = profileSettings.GetClientSettingBool(ProfileSettingsKeys.RadioBackgroundNoiseEffect);
+            RadioEncryptionEffect = profileSettings.Current.RadioEncryptionEffects;
+            clippingEnabled = profileSettings.Current.RadioEffectsClipping;
+            BackgroundNoiseEffect = profileSettings.Current.RadioBackgroundNoise;
 
-            NoiseGainOffsetDB = profileSettings.GetClientSettingFloat(ProfileSettingsKeys.NoiseGainDB);
-            HFNoiseGainOffsetDB = profileSettings.GetClientSettingFloat(ProfileSettingsKeys.HFNoiseGainDB);
+            NoiseGainOffsetDB = profileSettings.Current.NoiseGainDb;
+            HFNoiseGainOffsetDB = profileSettings.Current.HfNoiseGainDb;
 
-            ToneProviders[CachedAudioEffect.AudioEffectTypes.NATO_TONE].Enabled = profileSettings.GetClientSettingBool(ProfileSettingsKeys.NATOTone);
-            ToneProviders[CachedAudioEffect.AudioEffectTypes.NATO_TONE].Volume = profileSettings.GetClientSettingFloat(ProfileSettingsKeys.NATOToneVolume);
+            ToneProviders[CachedAudioEffect.AudioEffectTypes.NATO_TONE].Enabled = profileSettings.Current.NatoTone;
+            ToneProviders[CachedAudioEffect.AudioEffectTypes.NATO_TONE].Volume = profileSettings.Current.NatoToneVolume;
 
-            ToneProviders[CachedAudioEffect.AudioEffectTypes.HAVEQUICK_TONE].Enabled = profileSettings.GetClientSettingBool(ProfileSettingsKeys.HAVEQUICKTone);
-            ToneProviders[CachedAudioEffect.AudioEffectTypes.HAVEQUICK_TONE].Volume = profileSettings.GetClientSettingFloat(ProfileSettingsKeys.HQToneVolume);
+            ToneProviders[CachedAudioEffect.AudioEffectTypes.HAVEQUICK_TONE].Enabled = profileSettings.Current.HaveQuickTone;
+            ToneProviders[CachedAudioEffect.AudioEffectTypes.HAVEQUICK_TONE].Volume = profileSettings.Current.HaveQuickToneVolume;
 
         }
 

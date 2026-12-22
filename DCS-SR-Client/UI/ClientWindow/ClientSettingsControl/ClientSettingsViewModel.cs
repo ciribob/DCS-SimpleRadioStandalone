@@ -28,7 +28,8 @@ namespace Ciribob.DCS.SimpleRadio.Standalone.Client.UI.ClientWindow.ClientSettin
 
 public class ClientSettingsViewModel : PropertyChangedBaseClass, IHandle<NewUnitEnteredMessage>
 {
-    private readonly GlobalSettingsStore _globalSettings = GlobalSettingsStore.Instance;
+    private readonly ClientSettingsStore _globalSettings = ClientSettingsStore.Instance;
+    private static readonly ProfileSettings DefaultProfile = new();
     private readonly Logger Logger = LogManager.GetCurrentClassLogger();
 
 
@@ -50,11 +51,7 @@ public class ClientSettingsViewModel : PropertyChangedBaseClass, IHandle<NewUnit
         {
             EventBus.Instance.PublishOnUIThreadAsync(new CloseRadioOverlayMessage());
 
-            _globalSettings.SetPositionSetting(GlobalSettingsKeys.RadioX, 300);
-            _globalSettings.SetPositionSetting(GlobalSettingsKeys.RadioY, 300);
-            _globalSettings.SetPositionSetting(GlobalSettingsKeys.RadioWidth, 122);
-            _globalSettings.SetPositionSetting(GlobalSettingsKeys.RadioHeight, 270);
-            _globalSettings.SetPositionSetting(GlobalSettingsKeys.RadioOpacity, 1.0);
+            _globalSettings.Update(s => s with { RadioX = 300, RadioY = 300, RadioWidth = 122, RadioHeight = 270, RadioOpacity = 1.0 });
         });
 
         CreateProfileCommand = new DelegateCommand(() =>
@@ -63,7 +60,7 @@ public class ClientSettingsViewModel : PropertyChangedBaseClass, IHandle<NewUnit
             {
                 if (name.Trim().Length > 0)
                 {
-                    _globalSettings.ProfileSettingsStore.AddNewProfile(name);
+                    _globalSettings.Profiles.Add(name);
 
                     NotifyPropertyChanged(nameof(AvailableProfiles));
                     ReloadSettings();
@@ -76,12 +73,12 @@ public class ClientSettingsViewModel : PropertyChangedBaseClass, IHandle<NewUnit
 
         CopyProfileCommand = new DelegateCommand(() =>
         {
-            var current = _globalSettings.ProfileSettingsStore.CurrentProfileName;
+            var current = _globalSettings.Profiles.SelectedName;
             var inputProfileWindow = new InputProfileWindow.InputProfileWindow(name =>
             {
                 if (name.Trim().Length > 0)
                 {
-                    _globalSettings.ProfileSettingsStore.CopyProfile(current, name);
+                    _globalSettings.Profiles.Copy(current, name);
                     NotifyPropertyChanged(nameof(AvailableProfiles));
                     ReloadSettings();
                 }
@@ -93,7 +90,7 @@ public class ClientSettingsViewModel : PropertyChangedBaseClass, IHandle<NewUnit
 
         RenameProfileCommand = new DelegateCommand(() =>
         {
-            var current = _globalSettings.ProfileSettingsStore.CurrentProfileName;
+            var current = _globalSettings.Profiles.SelectedName;
             if (current.Equals("default"))
             {
                 MessageBox.Show(Application.Current.MainWindow,
@@ -109,8 +106,8 @@ public class ClientSettingsViewModel : PropertyChangedBaseClass, IHandle<NewUnit
                 {
                     if (name.Trim().Length > 0)
                     {
-                        _globalSettings.ProfileSettingsStore.RenameProfile(oldName, name);
-                        SelectedProfile = _globalSettings.ProfileSettingsStore.CurrentProfileName;
+                        _globalSettings.Profiles.Rename(oldName, name);
+                        SelectedProfile = _globalSettings.Profiles.SelectedName;
                         NotifyPropertyChanged(nameof(AvailableProfiles));
                         ReloadSettings();
                     }
@@ -123,7 +120,7 @@ public class ClientSettingsViewModel : PropertyChangedBaseClass, IHandle<NewUnit
 
         DeleteProfileCommand = new DelegateCommand(() =>
         {
-            var current = _globalSettings.ProfileSettingsStore.CurrentProfileName;
+            var current = _globalSettings.Profiles.SelectedName;
 
             if (current.Equals("default"))
             {
@@ -143,8 +140,8 @@ public class ClientSettingsViewModel : PropertyChangedBaseClass, IHandle<NewUnit
 
                 if (result == MessageBoxResult.Yes)
                 {
-                    _globalSettings.ProfileSettingsStore.RemoveProfile(current);
-                    SelectedProfile = _globalSettings.ProfileSettingsStore.CurrentProfileName;
+                    _globalSettings.Profiles.Remove(current);
+                    SelectedProfile = _globalSettings.Profiles.SelectedName;
                     NotifyPropertyChanged(nameof(AvailableProfiles));
                     ReloadSettings();
                 }
@@ -169,10 +166,10 @@ public class ClientSettingsViewModel : PropertyChangedBaseClass, IHandle<NewUnit
 
     public bool ExpandInputDevices
     {
-        get => _globalSettings.GetClientSettingBool(GlobalSettingsKeys.ExpandControls);
+        get => _globalSettings.Current.ExpandControls;
         set
         {
-            _globalSettings.SetClientSetting(GlobalSettingsKeys.ExpandControls, value);
+            _globalSettings.Update(s => s with { ExpandControls = value });
             NotifyPropertyChanged();
             MessageBox.Show(
                 Resources.MsgBoxRestartExpandText,
@@ -183,153 +180,146 @@ public class ClientSettingsViewModel : PropertyChangedBaseClass, IHandle<NewUnit
 
     public bool AutoConnectEnabled
     {
-        get => _globalSettings.GetClientSettingBool(GlobalSettingsKeys.AutoConnect);
+        get => _globalSettings.Current.AutoConnect;
         set
         {
-            _globalSettings.SetClientSetting(GlobalSettingsKeys.AutoConnect, value);
+            _globalSettings.Update(s => s with { AutoConnect = value });
             NotifyPropertyChanged();
         }
     }
 
     public bool AutoConnectPrompt
     {
-        get => _globalSettings.GetClientSettingBool(GlobalSettingsKeys.AutoConnectPrompt);
+        get => _globalSettings.Current.AutoConnectPrompt;
         set
         {
-            _globalSettings.SetClientSetting(GlobalSettingsKeys.AutoConnectPrompt, value);
+            _globalSettings.Update(s => s with { AutoConnectPrompt = value });
             NotifyPropertyChanged();
         }
     }
 
     public bool AutoConnectMismatchPrompt
     {
-        get => _globalSettings.GetClientSettingBool(GlobalSettingsKeys.AutoConnectMismatchPrompt);
+        get => _globalSettings.Current.AutoConnectMismatchPrompt;
         set
         {
-            _globalSettings.SetClientSetting(GlobalSettingsKeys.AutoConnectMismatchPrompt, value);
+            _globalSettings.Update(s => s with { AutoConnectMismatchPrompt = value });
             NotifyPropertyChanged();
         }
     }
 
     public bool RadioOverlayTaskbarItem
     {
-        get => _globalSettings.GetClientSettingBool(GlobalSettingsKeys.RadioOverlayTaskbarHide);
+        get => _globalSettings.Current.RadioOverlayTaskbarHide;
         set
         {
-            _globalSettings.SetClientSetting(GlobalSettingsKeys.RadioOverlayTaskbarHide, value);
+            _globalSettings.Update(s => s with { RadioOverlayTaskbarHide = value });
             NotifyPropertyChanged();
         }
     }
 
     public bool RefocusDCS
     {
-        get => _globalSettings.GetClientSettingBool(GlobalSettingsKeys.RefocusDCS);
+        get => _globalSettings.Current.RefocusDCS;
         set
         {
-            _globalSettings.SetClientSetting(GlobalSettingsKeys.RefocusDCS, value);
+            _globalSettings.Update(s => s with { RefocusDCS = value });
             NotifyPropertyChanged();
         }
     }
 
     public bool ShowTransmitterName
     {
-        get => _globalSettings.GetClientSettingBool(GlobalSettingsKeys.ShowTransmitterName);
+        get => _globalSettings.Current.ShowTransmitterName;
         set
         {
-            _globalSettings.SetClientSetting(GlobalSettingsKeys.ShowTransmitterName, value);
+            _globalSettings.Update(s => s with { ShowTransmitterName = value });
             NotifyPropertyChanged();
         }
     }
 
     public bool DisallowedAudioTone
     {
-        get => _globalSettings.GetClientSettingBool(GlobalSettingsKeys.DisallowedAudioTone);
+        get => _globalSettings.Current.DisallowedAudioTone;
         set
         {
-            _globalSettings.SetClientSetting(GlobalSettingsKeys.DisallowedAudioTone, value);
+            _globalSettings.Update(s => s with { DisallowedAudioTone = value });
             NotifyPropertyChanged();
         }
     }
 
     public bool DisableExpansionRadios
     {
-        get => _globalSettings.ProfileSettingsStore.GetClientSettingBool(
-            ProfileSettingsKeys.DisableExpansionRadios);
+        get => _globalSettings.Profiles.Current.DisableExpansionRadios;
         set
         {
-            _globalSettings.ProfileSettingsStore.SetClientSettingBool(ProfileSettingsKeys.DisableExpansionRadios,
-                value);
+            _globalSettings.Profiles.Update(s => s with { DisableExpansionRadios = value });
             NotifyPropertyChanged();
         }
     }
 
     public bool DarkModeEnabled
     {
-        get => _globalSettings.GetClientSettingBool(GlobalSettingsKeys.DarkMode);
+        get => _globalSettings.Current.DarkMode;
         set
         {
-            _globalSettings.SetClientSetting(GlobalSettingsKeys.DarkMode, value);
+            _globalSettings.Update(s => s with { DarkMode = value });
             ThemeHelper.ApplyTheme(value);
             NotifyPropertyChanged();
         }
     }
 
-    public List<string> ServerPresetConfigurations => ProfileSettingsStore.ServerPresetSettings;
+    public IReadOnlyList<ServerPresetConfiguration> ServerPresetConfigurations { get; } =
+        Enum.GetValues<ServerPresetConfiguration>();
 
-    public string SelectedServerPresetConfiguration
+    public ServerPresetConfiguration SelectedServerPresetConfiguration
     {
         set
         {
-            GlobalSettingsStore.Instance.ProfileSettingsStore.SetClientSettingString(
-                ProfileSettingsKeys.ServerPresetSelection, value);
+            ClientSettingsStore.Instance.Profiles.Update(s => s with { ServerPresets = value });
             NotifyPropertyChanged();
             EventBus.Instance.PublishOnUIThreadAsync(new ServerSettingsPresetsSettingChangedMessage());
         }
         get =>
-            GlobalSettingsStore.Instance.ProfileSettingsStore.GetClientSettingString(ProfileSettingsKeys
-                .ServerPresetSelection);
+            ClientSettingsStore.Instance.Profiles.Current.ServerPresets;
     }
 
     public bool ServerEAMRadioPresetEnabled
     {
-        get =>   GlobalSettingsStore.Instance.ProfileSettingsStore.GetClientSettingBool(
-            ProfileSettingsKeys.AllowServerEAMRadioPreset);
+        get =>   ClientSettingsStore.Instance.Profiles.Current.AllowServerEamRadioPreset;
         set
         {
-            _globalSettings.ProfileSettingsStore.SetClientSettingBool(ProfileSettingsKeys.AllowServerEAMRadioPreset,
-                value);
+            _globalSettings.Profiles.Update(s => s with { AllowServerEamRadioPreset = value });
             NotifyPropertyChanged();
         }
     }
     
     public bool InstructorModeEnabled
     {
-        get =>   GlobalSettingsStore.Instance.ProfileSettingsStore.GetClientSettingBool(
-            ProfileSettingsKeys.InstructorMode);
+        get =>   ClientSettingsStore.Instance.Profiles.Current.InstructorMode;
         set
         {
-            _globalSettings.ProfileSettingsStore.SetClientSettingBool(ProfileSettingsKeys.InstructorMode,
-                value);
+            _globalSettings.Profiles.Update(s => s with { InstructorMode = value });
             NotifyPropertyChanged();
         }
     }
     
     public bool VOXEnabled
     {
-        get => _globalSettings.GetClientSettingBool(GlobalSettingsKeys.VOX);
+        get => _globalSettings.Current.Vox;
         set
         {
-            _globalSettings.SetClientSetting(GlobalSettingsKeys.VOX, value);
+            _globalSettings.Update(s => s with { Vox = value });
             NotifyPropertyChanged();
         }
     }
 
     public int VOXMinimimumTXTime
     {
-        get => _globalSettings.GetClientSettingInt(GlobalSettingsKeys.VOXMinimumTime);
+        get => _globalSettings.Current.VoxMinimumTime;
         set
         {
-            _globalSettings.SetClientSetting(GlobalSettingsKeys.VOXMinimumTime, value);
+            _globalSettings.Update(s => s with { VoxMinimumTime = value });
             NotifyPropertyChanged();
         }
     }
@@ -337,60 +327,60 @@ public class ClientSettingsViewModel : PropertyChangedBaseClass, IHandle<NewUnit
 
     public int VOXMode
     {
-        get => _globalSettings.GetClientSettingInt(GlobalSettingsKeys.VOXMode);
+        get => _globalSettings.Current.VoxMode;
         set
         {
-            _globalSettings.SetClientSetting(GlobalSettingsKeys.VOXMode, value);
+            _globalSettings.Update(s => s with { VoxMode = value });
             NotifyPropertyChanged();
         }
     }
 
     public double VOXMinimumRMS
     {
-        get => _globalSettings.GetClientSettingDouble(GlobalSettingsKeys.VOXMinimumDB);
+        get => _globalSettings.Current.VoxMinimumDb;
         set
         {
-            _globalSettings.SetClientSetting(GlobalSettingsKeys.VOXMinimumDB, value);
+            _globalSettings.Update(s => s with { VoxMinimumDb = value });
             NotifyPropertyChanged();
         }
     }
 
     public bool AllowTransmissionsRecording
     {
-        get => _globalSettings.GetClientSettingBool(GlobalSettingsKeys.AllowRecording);
+        get => _globalSettings.Current.AllowRecording;
         set
         {
-            _globalSettings.SetClientSetting(GlobalSettingsKeys.AllowRecording, value);
+            _globalSettings.Update(s => s with { AllowRecording = value });
             NotifyPropertyChanged();
         }
     }
 
     public bool RecordTransmissions
     {
-        get => _globalSettings.GetClientSettingBool(GlobalSettingsKeys.RecordAudio);
+        get => _globalSettings.Current.RecordAudio;
         set
         {
-            _globalSettings.SetClientSetting(GlobalSettingsKeys.RecordAudio, value);
+            _globalSettings.Update(s => s with { RecordAudio = value });
             NotifyPropertyChanged();
         }
     }
 
     public int RecordingQuality
     {
-        get => int.Parse(_globalSettings.GetClientSetting(GlobalSettingsKeys.RecordingQuality).StringValue.TrimStart('V'));
+        get => int.Parse(_globalSettings.Current.RecordingQuality.TrimStart('V'));
         set
         {
-            _globalSettings.SetClientSetting(GlobalSettingsKeys.RecordingQuality, $"V{value}");
+            _globalSettings.Update(s => s with { RecordingQuality = $"V{value}" });
             NotifyPropertyChanged();
         }
     }
 
     public bool SingleFileMixdown
     {
-        get => _globalSettings.GetClientSettingBool(GlobalSettingsKeys.SingleFileMixdown);
+        get => _globalSettings.Current.SingleFileMixdown;
         set
         {
-            _globalSettings.SetClientSetting(GlobalSettingsKeys.SingleFileMixdown, value);
+            _globalSettings.Update(s => s with { SingleFileMixdown = value });
             NotifyPropertyChanged();
         }
     }
@@ -399,37 +389,37 @@ public class ClientSettingsViewModel : PropertyChangedBaseClass, IHandle<NewUnit
 
     public string SelectedRecordingFormat
     {
-        get => _globalSettings.GetClientSetting(GlobalSettingsKeys.RecordingFormat).StringValue;
+        get => _globalSettings.Current.RecordingFormat;
         set
         {
-            _globalSettings.SetClientSetting(GlobalSettingsKeys.RecordingFormat, value);
+            _globalSettings.Update(s => s with { RecordingFormat = value });
             NotifyPropertyChanged();
         }
     }
 
     public bool AutoSelectInputProfile
     {
-        get => _globalSettings.GetClientSettingBool(GlobalSettingsKeys.AutoSelectSettingsProfile);
+        get => _globalSettings.Current.AutoSelectProfile;
         set
         {
-            _globalSettings.SetClientSetting(GlobalSettingsKeys.AutoSelectSettingsProfile, value);
+            _globalSettings.Update(s => s with { AutoSelectProfile = value });
             NotifyPropertyChanged();
         }
     }
 
     public bool CheckForBetaUpdates
     {
-        get => _globalSettings.GetClientSettingBool(GlobalSettingsKeys.CheckForBetaUpdates);
+        get => _globalSettings.Current.CheckForBetaUpdates;
         set
         {
-            _globalSettings.SetClientSetting(GlobalSettingsKeys.CheckForBetaUpdates, value);
+            _globalSettings.Update(s => s with { CheckForBetaUpdates = value });
             NotifyPropertyChanged();
         }
     }
 
     public bool RequireAdminToggle
     {
-        get => _globalSettings.GetClientSettingBool(GlobalSettingsKeys.RequireAdmin);
+        get => _globalSettings.Current.RequireAdmin;
         set
         {
             if (value)
@@ -443,51 +433,51 @@ public class ClientSettingsViewModel : PropertyChangedBaseClass, IHandle<NewUnit
                     value = false;
                 }
             }
-            _globalSettings.SetClientSetting(GlobalSettingsKeys.RequireAdmin, value);
+            _globalSettings.Update(s => s with { RequireAdmin = value });
             NotifyPropertyChanged();
         }
     }
 
     public bool VAICOMTXInhibitEnabled
     {
-        get => _globalSettings.GetClientSettingBool(GlobalSettingsKeys.VAICOMTXInhibitEnabled);
+        get => _globalSettings.Current.VaicomTxInhibit;
         set
         {
-            _globalSettings.SetClientSetting(GlobalSettingsKeys.VAICOMTXInhibitEnabled, value);
+            _globalSettings.Update(s => s with { VaicomTxInhibit = value });
             NotifyPropertyChanged();
         }
     }
 
     public bool AllowXInputController
     {
-        get => _globalSettings.GetClientSettingBool(GlobalSettingsKeys.AllowXInputController);
+        get => _globalSettings.Current.AllowXInputController;
         set
         {
             MessageBox.Show(
                 Resources.MsgBoxRestartXInputText,
                 Resources.MsgBoxRestart, MessageBoxButton.OK,
                 MessageBoxImage.Warning);
-            _globalSettings.SetClientSetting(GlobalSettingsKeys.AllowXInputController, value);
+            _globalSettings.Update(s => s with { AllowXInputController = value });
             NotifyPropertyChanged();
         }
     }
 
     public bool MinimiseToTray
     {
-        get => _globalSettings.GetClientSettingBool(GlobalSettingsKeys.MinimiseToTray);
+        get => _globalSettings.Current.MinimiseToTray;
         set
         {
-            _globalSettings.SetClientSetting(GlobalSettingsKeys.MinimiseToTray, value);
+            _globalSettings.Update(s => s with { MinimiseToTray = value });
             NotifyPropertyChanged();
         }
     }
 
     public bool StartMinimised
     {
-        get => _globalSettings.GetClientSettingBool(GlobalSettingsKeys.StartMinimised);
+        get => _globalSettings.Current.StartMinimised;
         set
         {
-            _globalSettings.SetClientSetting(GlobalSettingsKeys.StartMinimised, value);
+            _globalSettings.Update(s => s with { StartMinimised = value });
             NotifyPropertyChanged();
         }
     }
@@ -495,10 +485,10 @@ public class ClientSettingsViewModel : PropertyChangedBaseClass, IHandle<NewUnit
 
     public bool MicDenoise
     {
-        get => _globalSettings.GetClientSettingBool(GlobalSettingsKeys.Denoise);
+        get => _globalSettings.Current.Denoise;
         set
         {
-            _globalSettings.SetClientSetting(GlobalSettingsKeys.Denoise, value);
+            _globalSettings.Update(s => s with { Denoise = value });
             NotifyPropertyChanged();
         }
     }
@@ -506,40 +496,40 @@ public class ClientSettingsViewModel : PropertyChangedBaseClass, IHandle<NewUnit
     #region Automatic Gain Control (Incoming Audio)
     public bool IncomingAudioAGC
     {
-        get => _globalSettings.GetClientSettingBool(GlobalSettingsKeys.IncomingAudioAGC);
+        get => _globalSettings.Current.IncomingAudioAgc;
         set
         {
-            _globalSettings.SetClientSetting(GlobalSettingsKeys.IncomingAudioAGC, value);
+            _globalSettings.Update(s => s with { IncomingAudioAgc = value });
             NotifyPropertyChanged();
         }
     }
 
     public int IncomingAudioAGCMaxDB
     {
-        get => _globalSettings.GetClientSettingInt(GlobalSettingsKeys.IncomingAudioAGCLevelMax);
+        get => _globalSettings.Current.IncomingAudioAgcLevelMax;
         set
         {
-            _globalSettings.SetClientSetting(GlobalSettingsKeys.IncomingAudioAGCLevelMax, value);
+            _globalSettings.Update(s => s with { IncomingAudioAgcLevelMax = value });
             NotifyPropertyChanged();
         }
     }
 
     public int IncomingAudioAGCTarget
     {
-        get => _globalSettings.GetClientSettingInt(GlobalSettingsKeys.IncomingAudioAGCTarget);
+        get => _globalSettings.Current.IncomingAudioAgcTarget;
         set
         {
-            _globalSettings.SetClientSetting(GlobalSettingsKeys.IncomingAudioAGCTarget, value);
+            _globalSettings.Update(s => s with { IncomingAudioAgcTarget = value });
             NotifyPropertyChanged();
         }
     }
 
     public bool IncomingAudioDenoise
     {
-        get => _globalSettings.GetClientSettingBool(GlobalSettingsKeys.IncomingAudioDenoise);
+        get => _globalSettings.Current.IncomingAudioDenoise;
         set
         {
-            _globalSettings.SetClientSetting(GlobalSettingsKeys.IncomingAudioDenoise, value);
+            _globalSettings.Update(s => s with { IncomingAudioDenoise = value });
             NotifyPropertyChanged();
         }
     }
@@ -547,10 +537,10 @@ public class ClientSettingsViewModel : PropertyChangedBaseClass, IHandle<NewUnit
 
     public bool PlayConnectionSounds
     {
-        get => _globalSettings.GetClientSettingBool(GlobalSettingsKeys.PlayConnectionSounds);
+        get => _globalSettings.Current.PlayConnectionSounds;
         set
         {
-            _globalSettings.SetClientSetting(GlobalSettingsKeys.PlayConnectionSounds, value);
+            _globalSettings.Update(s => s with { PlayConnectionSounds = value });
             NotifyPropertyChanged();
         }
     }
@@ -561,170 +551,150 @@ public class ClientSettingsViewModel : PropertyChangedBaseClass, IHandle<NewUnit
 
     public bool RadioSwitchIsPTT
     {
-        get => _globalSettings.ProfileSettingsStore.GetClientSettingBool(ProfileSettingsKeys.RadioSwitchIsPTT);
+        get => _globalSettings.Profiles.Current.RadioSwitchIsPtt;
         set
         {
-            _globalSettings.ProfileSettingsStore.SetClientSettingBool(ProfileSettingsKeys.RadioSwitchIsPTT, value);
+            _globalSettings.Profiles.Update(s => s with { RadioSwitchIsPtt = value });
             NotifyPropertyChanged();
         }
     }
 
     public bool AutoSelectChannel
     {
-        get => _globalSettings.ProfileSettingsStore.GetClientSettingBool(
-            ProfileSettingsKeys.AutoSelectPresetChannel);
+        get => _globalSettings.Profiles.Current.AutoSelectPresetChannel;
         set
         {
-            _globalSettings.ProfileSettingsStore.SetClientSettingBool(ProfileSettingsKeys.AutoSelectPresetChannel,
-                value);
+            _globalSettings.Profiles.Update(s => s with { AutoSelectPresetChannel = value });
             NotifyPropertyChanged();
         }
     }
 
     public float PTTReleaseDelay
     {
-        get => _globalSettings.ProfileSettingsStore.GetClientSettingFloat(ProfileSettingsKeys.PTTReleaseDelay);
+        get => _globalSettings.Profiles.Current.PttReleaseDelay;
         set
         {
-            _globalSettings.ProfileSettingsStore.SetClientSettingFloat(ProfileSettingsKeys.PTTReleaseDelay, value);
+            _globalSettings.Profiles.Update(s => s with { PttReleaseDelay = value });
             NotifyPropertyChanged();
         }
     }
 
     public float PTTStartDelay
     {
-        get => _globalSettings.ProfileSettingsStore.GetClientSettingFloat(ProfileSettingsKeys.PTTStartDelay);
+        get => _globalSettings.Profiles.Current.PttStartDelay;
         set
         {
-            _globalSettings.ProfileSettingsStore.SetClientSettingFloat(ProfileSettingsKeys.PTTStartDelay, value);
+            _globalSettings.Profiles.Update(s => s with { PttStartDelay = value });
             NotifyPropertyChanged();
         }
     }
 
     public bool RadioRxStart
     {
-        get => _globalSettings.ProfileSettingsStore.GetClientSettingBool(ProfileSettingsKeys.RadioRxEffects_Start);
+        get => _globalSettings.Profiles.Current.RadioRxStartEffect;
         set
         {
-            _globalSettings.ProfileSettingsStore.SetClientSettingBool(ProfileSettingsKeys.RadioRxEffects_Start,
-                value);
+            _globalSettings.Profiles.Update(s => s with { RadioRxStartEffect = value });
             NotifyPropertyChanged();
         }
     }
 
     public bool RadioRxEnd
     {
-        get => _globalSettings.ProfileSettingsStore.GetClientSettingBool(ProfileSettingsKeys.RadioRxEffects_End);
+        get => _globalSettings.Profiles.Current.RadioRxEndEffect;
         set
         {
-            _globalSettings.ProfileSettingsStore.SetClientSettingBool(ProfileSettingsKeys.RadioRxEffects_End,
-                value);
+            _globalSettings.Profiles.Update(s => s with { RadioRxEndEffect = value });
             NotifyPropertyChanged();
         }
     }
 
     public bool RadioTxStart
     {
-        get => _globalSettings.ProfileSettingsStore.GetClientSettingBool(ProfileSettingsKeys.RadioTxEffects_Start);
+        get => _globalSettings.Profiles.Current.RadioTxStartEffect;
         set
         {
-            _globalSettings.ProfileSettingsStore.SetClientSettingBool(ProfileSettingsKeys.RadioTxEffects_Start,
-                value);
+            _globalSettings.Profiles.Update(s => s with { RadioTxStartEffect = value });
             NotifyPropertyChanged();
         }
     }
 
     public bool RadioTxEnd
     {
-        get => _globalSettings.ProfileSettingsStore.GetClientSettingBool(ProfileSettingsKeys.RadioRxEffects_End);
+        get => _globalSettings.Profiles.Current.RadioRxEndEffect;
         set
         {
-            _globalSettings.ProfileSettingsStore.SetClientSettingBool(ProfileSettingsKeys.RadioRxEffects_End,
-                value);
+            _globalSettings.Profiles.Update(s => s with { RadioRxEndEffect = value });
             NotifyPropertyChanged();
         }
     }
 
     public bool AlwaysAllowHotasControls
     {
-        get => _globalSettings.ProfileSettingsStore.GetClientSettingBool(
-            ProfileSettingsKeys.AlwaysAllowHotasControls);
+        get => _globalSettings.Profiles.Current.AlwaysAllowHotasControls;
         set
         {
-            _globalSettings.ProfileSettingsStore.SetClientSettingBool(ProfileSettingsKeys.AlwaysAllowHotasControls,
-                value);
+            _globalSettings.Profiles.Update(s => s with { AlwaysAllowHotasControls = value });
             NotifyPropertyChanged();
         }
     }
 
     public bool AlwaysAllowTransponderOverlayControls
     {
-        get => _globalSettings.ProfileSettingsStore.GetClientSettingBool(
-            ProfileSettingsKeys.AlwaysAllowTransponderOverlay);
+        get => _globalSettings.Profiles.Current.AlwaysAllowTransponderOverlay;
         set
         {
-            _globalSettings.ProfileSettingsStore.SetClientSettingBool(ProfileSettingsKeys.AlwaysAllowTransponderOverlay,
-                value);
+            _globalSettings.Profiles.Update(s => s with { AlwaysAllowTransponderOverlay = value });
             NotifyPropertyChanged();
         }
     }
 
     public bool AllowDCSPTT
     {
-        get => _globalSettings.ProfileSettingsStore.GetClientSettingBool(
-            ProfileSettingsKeys.AllowDCSPTT);
+        get => _globalSettings.Profiles.Current.AllowDCSPtt;
         set
         {
-            _globalSettings.ProfileSettingsStore.SetClientSettingBool(ProfileSettingsKeys.AllowDCSPTT,
-                value);
+            _globalSettings.Profiles.Update(s => s with { AllowDCSPtt = value });
             NotifyPropertyChanged();
         }
     }
 
     public bool AllowRotaryIncrement
     {
-        get => _globalSettings.ProfileSettingsStore.GetClientSettingBool(
-            ProfileSettingsKeys.RotaryStyleIncrement);
+        get => _globalSettings.Profiles.Current.RotaryStyleIncrement;
         set
         {
-            _globalSettings.ProfileSettingsStore.SetClientSettingBool(ProfileSettingsKeys.RotaryStyleIncrement,
-                value);
+            _globalSettings.Profiles.Update(s => s with { RotaryStyleIncrement = value });
             NotifyPropertyChanged();
         }
     }
 
     public bool RadioEncryptionEffectsToggle
     {
-        get => _globalSettings.ProfileSettingsStore.GetClientSettingBool(
-            ProfileSettingsKeys.RadioEncryptionEffects);
+        get => _globalSettings.Profiles.Current.RadioEncryptionEffects;
         set
         {
-            _globalSettings.ProfileSettingsStore.SetClientSettingBool(ProfileSettingsKeys.RadioEncryptionEffects,
-                value);
+            _globalSettings.Profiles.Update(s => s with { RadioEncryptionEffects = value });
             NotifyPropertyChanged();
         }
     }
 
     public bool RadioMIDSToggle
     {
-        get => _globalSettings.ProfileSettingsStore.GetClientSettingBool(
-            ProfileSettingsKeys.MIDSRadioEffect);
+        get => _globalSettings.Profiles.Current.MidsRadioEffect;
         set
         {
-            _globalSettings.ProfileSettingsStore.SetClientSettingBool(ProfileSettingsKeys.MIDSRadioEffect,
-                value);
+            _globalSettings.Profiles.Update(s => s with { MidsRadioEffect = value });
             NotifyPropertyChanged();
         }
     }
 
     public bool HQEffectToggle
     {
-        get => _globalSettings.ProfileSettingsStore.GetClientSettingBool(
-            ProfileSettingsKeys.HAVEQUICKTone);
+        get => _globalSettings.Profiles.Current.HaveQuickTone;
         set
         {
-            _globalSettings.ProfileSettingsStore.SetClientSettingBool(ProfileSettingsKeys.HAVEQUICKTone,
-                value);
+            _globalSettings.Profiles.Update(s => s with { HaveQuickTone = value });
             NotifyPropertyChanged();
         }
     }
@@ -733,44 +703,35 @@ public class ClientSettingsViewModel : PropertyChangedBaseClass, IHandle<NewUnit
     public float HQEffectVolume
     {
         get =>
-            (float)((_globalSettings.ProfileSettingsStore.GetClientSettingFloat(ProfileSettingsKeys.HQToneVolume)
-                     / double.Parse(
-                         ProfileSettingsStore.DefaultSettingsProfileSettings
-                             [ProfileSettingsKeys.HQToneVolume.ToString()], CultureInfo.InvariantCulture)) * 100.0f);
+            (float)((_globalSettings.Profiles.Current.HaveQuickToneVolume
+                     / DefaultProfile.HaveQuickToneVolume) * 100.0f);
         set
         {
-            var orig = double.Parse(
-                ProfileSettingsStore.DefaultSettingsProfileSettings[ProfileSettingsKeys.HQToneVolume.ToString()],
-                CultureInfo.InvariantCulture);
+            var orig = DefaultProfile.HaveQuickToneVolume;
 
             var vol = orig * (value / 100.0f);
 
-            _globalSettings.ProfileSettingsStore.SetClientSettingFloat(ProfileSettingsKeys.HQToneVolume, (float)vol);
+            _globalSettings.Profiles.Update(s => s with { HaveQuickToneVolume = (float)vol });
             NotifyPropertyChanged();
         }
     }
 
     public bool AmbientEffectToggle
     {
-        get => _globalSettings.ProfileSettingsStore.GetClientSettingBool(
-            ProfileSettingsKeys.AmbientCockpitNoiseEffect);
+        get => _globalSettings.Profiles.Current.AmbientCockpitNoise;
         set
         {
-            _globalSettings.ProfileSettingsStore.SetClientSettingBool(ProfileSettingsKeys.AmbientCockpitNoiseEffect,
-                value);
+            _globalSettings.Profiles.Update(s => s with { AmbientCockpitNoise = value });
             NotifyPropertyChanged();
         }
     }
 
     public bool AmbientEffectIntercomToggle
     {
-        get => _globalSettings.ProfileSettingsStore.GetClientSettingBool(
-            ProfileSettingsKeys.AmbientCockpitIntercomNoiseEffect);
+        get => _globalSettings.Profiles.Current.AmbientCockpitIntercomNoise;
         set
         {
-            _globalSettings.ProfileSettingsStore.SetClientSettingBool(
-                ProfileSettingsKeys.AmbientCockpitIntercomNoiseEffect,
-                value);
+            _globalSettings.Profiles.Update(s => s with { AmbientCockpitIntercomNoise = value });
             NotifyPropertyChanged();
         }
     }
@@ -778,22 +739,15 @@ public class ClientSettingsViewModel : PropertyChangedBaseClass, IHandle<NewUnit
 
     public float AmbientEffectVolume
     {
-        get => (float)((_globalSettings.ProfileSettingsStore.GetClientSettingFloat(ProfileSettingsKeys
-                            .AmbientCockpitNoiseEffectVolume)
-                        / double.Parse(
-                            ProfileSettingsStore.DefaultSettingsProfileSettings[
-                                ProfileSettingsKeys.AmbientCockpitNoiseEffectVolume.ToString()],
-                            CultureInfo.InvariantCulture)) * 100.0f);
+        get => (float)((_globalSettings.Profiles.Current.AmbientCockpitNoiseVolume
+                        / DefaultProfile.AmbientCockpitNoiseVolume) * 100.0f);
         set
         {
-            var orig = double.Parse(
-                ProfileSettingsStore.DefaultSettingsProfileSettings[
-                    ProfileSettingsKeys.AmbientCockpitNoiseEffectVolume.ToString()], CultureInfo.InvariantCulture);
+            var orig = DefaultProfile.AmbientCockpitNoiseVolume;
 
             var vol = orig * (value / 100.0f);
 
-            _globalSettings.ProfileSettingsStore.SetClientSettingFloat(
-                ProfileSettingsKeys.AmbientCockpitNoiseEffectVolume, (float)vol);
+            _globalSettings.Profiles.Update(s => s with { AmbientCockpitNoiseVolume = (float)vol });
             NotifyPropertyChanged();
         }
     }
@@ -807,8 +761,7 @@ public class ClientSettingsViewModel : PropertyChangedBaseClass, IHandle<NewUnit
     {
         set
         {
-            GlobalSettingsStore.Instance.ProfileSettingsStore.SetClientSettingString(
-                ProfileSettingsKeys.RadioTransmissionStartSelection, value.FileName);
+            ClientSettingsStore.Instance.Profiles.Update(s => s with { RadioStartSound = value.FileName });
             NotifyPropertyChanged();
         }
         get => CachedAudioEffectProvider.Instance.SelectedRadioTransmissionStartEffect;
@@ -820,8 +773,7 @@ public class ClientSettingsViewModel : PropertyChangedBaseClass, IHandle<NewUnit
     {
         set
         {
-            GlobalSettingsStore.Instance.ProfileSettingsStore.SetClientSettingString(
-                ProfileSettingsKeys.RadioTransmissionEndSelection, value.FileName);
+            ClientSettingsStore.Instance.Profiles.Update(s => s with { RadioEndSound = value.FileName });
             NotifyPropertyChanged();
         }
         get => CachedAudioEffectProvider.Instance.SelectedRadioTransmissionEndEffect;
@@ -840,8 +792,7 @@ public class ClientSettingsViewModel : PropertyChangedBaseClass, IHandle<NewUnit
     {
         set
         {
-            GlobalSettingsStore.Instance.ProfileSettingsStore.SetClientSettingString(
-                ProfileSettingsKeys.IntercomTransmissionStartSelection, value.FileName);
+            ClientSettingsStore.Instance.Profiles.Update(s => s with { IntercomStartSound = value.FileName });
             NotifyPropertyChanged();
         }
         get => CachedAudioEffectProvider.Instance.SelectedIntercomTransmissionStartEffect;
@@ -854,8 +805,7 @@ public class ClientSettingsViewModel : PropertyChangedBaseClass, IHandle<NewUnit
     {
         set
         {
-            GlobalSettingsStore.Instance.ProfileSettingsStore.SetClientSettingString(
-                ProfileSettingsKeys.IntercomTransmissionEndSelection, value.FileName);
+            ClientSettingsStore.Instance.Profiles.Update(s => s with { IntercomEndSound = value.FileName });
             NotifyPropertyChanged();
         }
         get => CachedAudioEffectProvider.Instance.SelectedIntercomTransmissionEndEffect;
@@ -866,96 +816,88 @@ public class ClientSettingsViewModel : PropertyChangedBaseClass, IHandle<NewUnit
     {
         get
         {
-            float value = _globalSettings.ProfileSettingsStore.GetClientSettingFloat(ProfileSettingsKeys.RadioEffectsRatio);
+            float value = _globalSettings.Profiles.Current.RadioEffectsRatio;
             value = Math.Clamp(value, 0f, 1f);
             return value * 100f; // 0.0–1.0 → 0–100%
         }
         set
         {
             float clamped = Math.Clamp(value, 0f, 100f) / 100f; // 0–100% → 0.0–1.0
-            _globalSettings.ProfileSettingsStore.SetClientSettingFloat(ProfileSettingsKeys.RadioEffectsRatio, clamped);
+            _globalSettings.Profiles.Update(s => s with { RadioEffectsRatio = clamped });
             NotifyPropertyChanged();
         }
     }
 
     public bool RadioSoundEffectsClipping
     {
-        get => _globalSettings.ProfileSettingsStore.GetClientSettingBool(ProfileSettingsKeys.RadioEffectsClipping);
+        get => _globalSettings.Profiles.Current.RadioEffectsClipping;
         set
         {
-            _globalSettings.ProfileSettingsStore.SetClientSettingBool(ProfileSettingsKeys.RadioEffectsClipping,
-                value);
+            _globalSettings.Profiles.Update(s => s with { RadioEffectsClipping = value });
             NotifyPropertyChanged();
         }
     }
 
     public bool NATORadioToneToggle
     {
-        get => _globalSettings.ProfileSettingsStore.GetClientSettingBool(ProfileSettingsKeys.NATOTone);
+        get => _globalSettings.Profiles.Current.NatoTone;
         set
         {
-            _globalSettings.ProfileSettingsStore.SetClientSettingBool(ProfileSettingsKeys.NATOTone, value);
+            _globalSettings.Profiles.Update(s => s with { NatoTone = value });
             NotifyPropertyChanged();
         }
     }
 
     public double NATORadioToneVolume
     {
-        get => _globalSettings.ProfileSettingsStore.GetClientSettingFloat(ProfileSettingsKeys.NATOToneVolume)
-            / double.Parse(
-                ProfileSettingsStore.DefaultSettingsProfileSettings[ProfileSettingsKeys.NATOToneVolume.ToString()],
-                CultureInfo.InvariantCulture) * 100.0f;
+        get => _globalSettings.Profiles.Current.NatoToneVolume
+            / DefaultProfile.NatoToneVolume * 100.0f;
         set
         {
-            var orig = double.Parse(
-                ProfileSettingsStore.DefaultSettingsProfileSettings[ProfileSettingsKeys.NATOToneVolume.ToString()],
-                CultureInfo.InvariantCulture);
+            var orig = DefaultProfile.NatoToneVolume;
             var vol = orig * (value / 100.0f);
 
-            _globalSettings.ProfileSettingsStore.SetClientSettingFloat(ProfileSettingsKeys.NATOToneVolume,
-                (float)vol);
+            _globalSettings.Profiles.Update(s => s with { NatoToneVolume = (float)vol });
             NotifyPropertyChanged();
         }
     }
 
     public bool BackgroundRadioNoiseToggle
     {
-        get => _globalSettings.ProfileSettingsStore.GetClientSettingBool(ProfileSettingsKeys
-            .RadioBackgroundNoiseEffect);
+        get => _globalSettings.Profiles.Current.RadioBackgroundNoise;
         set
         {
-            _globalSettings.ProfileSettingsStore.SetClientSettingBool(
-                ProfileSettingsKeys.RadioBackgroundNoiseEffect, value);
+            _globalSettings.Profiles.Update(s => s with { RadioBackgroundNoise = value });
             NotifyPropertyChanged();
         }
     }
 
     public bool PerRadioModelEffects
     {
-        get => _globalSettings.ProfileSettingsStore.GetClientSettingBool(ProfileSettingsKeys.PerRadioModelEffects);
+        get => _globalSettings.Profiles.Current.PerRadioModelEffects;
         set
         {
-            _globalSettings.ProfileSettingsStore.SetClientSettingBool(ProfileSettingsKeys.PerRadioModelEffects, value);
+            _globalSettings.Profiles.Update(s => s with { PerRadioModelEffects = value });
             NotifyPropertyChanged();
         }
     }
 
     public float NoiseGainDB
     {
-        get => _globalSettings.ProfileSettingsStore.GetClientSettingFloat(ProfileSettingsKeys.NoiseGainDB);
+        get => _globalSettings.Profiles.Current.NoiseGainDb;
         set
         {
-            _globalSettings.ProfileSettingsStore.SetClientSettingFloat(ProfileSettingsKeys.NoiseGainDB, value);
+            _globalSettings.Profiles.Update(s => s with { NoiseGainDb = value });
             NotifyPropertyChanged();
         }
     }
 
     public float HFNoiseGainDB
     {
-        get => _globalSettings.ProfileSettingsStore.GetClientSettingFloat(ProfileSettingsKeys.HFNoiseGainDB);
+        get => _globalSettings.Profiles.Current.HfNoiseGainDb;
         set
         {
-            _globalSettings.ProfileSettingsStore.SetClientSettingFloat(ProfileSettingsKeys.HFNoiseGainDB, value);
+            _globalSettings.Profiles.Update(s => s with { HfNoiseGainDb = value });
             NotifyPropertyChanged();
         }
     }
@@ -967,110 +909,110 @@ public class ClientSettingsViewModel : PropertyChangedBaseClass, IHandle<NewUnit
 
     public float RadioChannel1
     {
-        get => _globalSettings.ProfileSettingsStore.GetClientSettingFloat(ProfileSettingsKeys.Radio1Channel);
+        get => _globalSettings.Profiles.Current.Balance(1);
         set
         {
-            _globalSettings.ProfileSettingsStore.SetClientSettingFloat(ProfileSettingsKeys.Radio1Channel, value);
+            _globalSettings.Profiles.Update(s => s.WithBalance(1, value));
             NotifyPropertyChanged();
         }
     }
 
     public float RadioChannel2
     {
-        get => _globalSettings.ProfileSettingsStore.GetClientSettingFloat(ProfileSettingsKeys.Radio2Channel);
+        get => _globalSettings.Profiles.Current.Balance(2);
         set
         {
-            _globalSettings.ProfileSettingsStore.SetClientSettingFloat(ProfileSettingsKeys.Radio2Channel, value);
+            _globalSettings.Profiles.Update(s => s.WithBalance(2, value));
             NotifyPropertyChanged();
         }
     }
 
     public float RadioChannel3
     {
-        get => _globalSettings.ProfileSettingsStore.GetClientSettingFloat(ProfileSettingsKeys.Radio3Channel);
+        get => _globalSettings.Profiles.Current.Balance(3);
         set
         {
-            _globalSettings.ProfileSettingsStore.SetClientSettingFloat(ProfileSettingsKeys.Radio3Channel, value);
+            _globalSettings.Profiles.Update(s => s.WithBalance(3, value));
             NotifyPropertyChanged();
         }
     }
 
     public float RadioChannel4
     {
-        get => _globalSettings.ProfileSettingsStore.GetClientSettingFloat(ProfileSettingsKeys.Radio4Channel);
+        get => _globalSettings.Profiles.Current.Balance(4);
         set
         {
-            _globalSettings.ProfileSettingsStore.SetClientSettingFloat(ProfileSettingsKeys.Radio4Channel, value);
+            _globalSettings.Profiles.Update(s => s.WithBalance(4, value));
             NotifyPropertyChanged();
         }
     }
 
     public float RadioChannel5
     {
-        get => _globalSettings.ProfileSettingsStore.GetClientSettingFloat(ProfileSettingsKeys.Radio5Channel);
+        get => _globalSettings.Profiles.Current.Balance(5);
         set
         {
-            _globalSettings.ProfileSettingsStore.SetClientSettingFloat(ProfileSettingsKeys.Radio5Channel, value);
+            _globalSettings.Profiles.Update(s => s.WithBalance(5, value));
             NotifyPropertyChanged();
         }
     }
 
     public float RadioChannel6
     {
-        get => _globalSettings.ProfileSettingsStore.GetClientSettingFloat(ProfileSettingsKeys.Radio6Channel);
+        get => _globalSettings.Profiles.Current.Balance(6);
         set
         {
-            _globalSettings.ProfileSettingsStore.SetClientSettingFloat(ProfileSettingsKeys.Radio6Channel, value);
+            _globalSettings.Profiles.Update(s => s.WithBalance(6, value));
             NotifyPropertyChanged();
         }
     }
 
     public float RadioChannel7
     {
-        get => _globalSettings.ProfileSettingsStore.GetClientSettingFloat(ProfileSettingsKeys.Radio7Channel);
+        get => _globalSettings.Profiles.Current.Balance(7);
         set
         {
-            _globalSettings.ProfileSettingsStore.SetClientSettingFloat(ProfileSettingsKeys.Radio7Channel, value);
+            _globalSettings.Profiles.Update(s => s.WithBalance(7, value));
             NotifyPropertyChanged();
         }
     }
 
     public float RadioChannel8
     {
-        get => _globalSettings.ProfileSettingsStore.GetClientSettingFloat(ProfileSettingsKeys.Radio8Channel);
+        get => _globalSettings.Profiles.Current.Balance(8);
         set
         {
-            _globalSettings.ProfileSettingsStore.SetClientSettingFloat(ProfileSettingsKeys.Radio8Channel, value);
+            _globalSettings.Profiles.Update(s => s.WithBalance(8, value));
             NotifyPropertyChanged();
         }
     }
 
     public float RadioChannel9
     {
-        get => _globalSettings.ProfileSettingsStore.GetClientSettingFloat(ProfileSettingsKeys.Radio9Channel);
+        get => _globalSettings.Profiles.Current.Balance(9);
         set
         {
-            _globalSettings.ProfileSettingsStore.SetClientSettingFloat(ProfileSettingsKeys.Radio9Channel, value);
+            _globalSettings.Profiles.Update(s => s.WithBalance(9, value));
             NotifyPropertyChanged();
         }
     }
 
     public float RadioChannel10
     {
-        get => _globalSettings.ProfileSettingsStore.GetClientSettingFloat(ProfileSettingsKeys.Radio10Channel);
+        get => _globalSettings.Profiles.Current.Balance(10);
         set
         {
-            _globalSettings.ProfileSettingsStore.SetClientSettingFloat(ProfileSettingsKeys.Radio10Channel, value);
+            _globalSettings.Profiles.Update(s => s.WithBalance(10, value));
             NotifyPropertyChanged();
         }
     }
 
     public float Intercom
     {
-        get => _globalSettings.ProfileSettingsStore.GetClientSettingFloat(ProfileSettingsKeys.IntercomChannel);
+        get => _globalSettings.Profiles.Current.Balance(0);
         set
         {
-            _globalSettings.ProfileSettingsStore.SetClientSettingFloat(ProfileSettingsKeys.IntercomChannel, value);
+            _globalSettings.Profiles.Update(s => s.WithBalance(0, value));
             NotifyPropertyChanged();
         }
     }
@@ -1081,22 +1023,22 @@ public class ClientSettingsViewModel : PropertyChangedBaseClass, IHandle<NewUnit
         {
             if (value != null)
             {
-                _globalSettings.ProfileSettingsStore.CurrentProfileName = value;
+                _globalSettings.Profiles.Select(value);
                 ReloadSettings();
             }
 
             NotifyPropertyChanged();
         }
-        get => _globalSettings.ProfileSettingsStore.CurrentProfileName;
+        get => _globalSettings.Profiles.SelectedName;
     }
 
-    public List<string> AvailableProfiles
+    public IReadOnlyList<string> AvailableProfiles
     {
         set
         {
             //do nothing
         }
-        get => _globalSettings.ProfileSettingsStore.ProfileNames;
+        get => _globalSettings.Profiles.Names;
     }
 
 
@@ -1110,8 +1052,8 @@ public class ClientSettingsViewModel : PropertyChangedBaseClass, IHandle<NewUnit
             //add one to seat so seat_2 is copilot
             var nameSeat = $"_{seat + 1}";
 
-            foreach (var profileName in GlobalSettingsStore.Instance.ProfileSettingsStore
-                         .ProfileNames)
+            foreach (var profileName in ClientSettingsStore.Instance.Profiles
+                         .Names)
             {
                 //find matching seat
                 var splitName = profileName.Trim().ToLowerInvariant().Split('_')
@@ -1124,8 +1066,8 @@ public class ClientSettingsViewModel : PropertyChangedBaseClass, IHandle<NewUnit
                 }
             }
 
-            foreach (var profileName in GlobalSettingsStore.Instance.ProfileSettingsStore
-                         .ProfileNames)
+            foreach (var profileName in ClientSettingsStore.Instance.Profiles
+                         .Names)
             {
                 //find matching seat
                 if (name.StartsWith(Regex.Replace(profileName.Trim().ToLower(),

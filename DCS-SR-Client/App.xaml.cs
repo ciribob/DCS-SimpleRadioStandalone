@@ -107,7 +107,7 @@ public partial class App : Application
                     }
                 }
 
-                if (GlobalSettingsStore.Instance.GetClientSettingBool(GlobalSettingsKeys.AllowMultipleInstances) || allowMultiple)
+                if (ClientSettingsStore.Instance.Current.AllowMultipleInstances || allowMultiple)
                 {
                     Logger.Warn("Another SRS instance is already running, allowing multiple instances due to config setting");
                 }
@@ -148,14 +148,14 @@ public partial class App : Application
         var hasAdministrativeRight = principal.IsInRole(WindowsBuiltInRole.Administrator);
         
         Logger.Info($"User running as admin: {hasAdministrativeRight}");
-        if (!GlobalSettingsStore.Instance.GetClientSettingBool(GlobalSettingsKeys.RequireAdmin))
+        if (!ClientSettingsStore.Instance.Current.RequireAdmin)
         {
             Logger.Info("Admin rights not required");
             return;
         }
 
         if (!hasAdministrativeRight &&
-            GlobalSettingsStore.Instance.GetClientSettingBool(GlobalSettingsKeys.RequireAdmin))
+            ClientSettingsStore.Instance.Current.RequireAdmin)
         {
             Logger.Info($"Attempting to elevate to admin");
 
@@ -324,7 +324,7 @@ public partial class App : Application
     }
     protected override void OnStartup(StartupEventArgs e)
     {
-        ThemeHelper.ApplyTheme(GlobalSettingsStore.Instance.GetClientSettingBool(GlobalSettingsKeys.DarkMode));
+        ThemeHelper.ApplyTheme(ClientSettingsStore.Instance.Current.DarkMode);
         base.OnStartup(e);
     }
 

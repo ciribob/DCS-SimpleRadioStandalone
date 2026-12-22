@@ -39,7 +39,7 @@ public class AudioOutputSingleton
 
     #region Instance Definition
 
-    private GlobalSettingsStore _globalSettings = GlobalSettingsStore.Instance;
+    private ClientSettingsStore _globalSettings = ClientSettingsStore.Instance;
 
     public List<AudioDeviceListItem> OutputAudioDevices { get; }
 
@@ -50,12 +50,12 @@ public class AudioOutputSingleton
         {
             if (value == null || value.Value == null)
             {
-                _globalSettings.SetClientSetting(GlobalSettingsKeys.AudioOutputDeviceId, "default");
+                _globalSettings.Update(s => s with { AudioOutputDeviceId = "default" });
             }
             else
             {
                 var output = (MMDevice)value.Value;
-                _globalSettings.SetClientSetting(GlobalSettingsKeys.AudioOutputDeviceId, output.ID);
+                _globalSettings.Update(s => s with { AudioOutputDeviceId = output.ID });
             }
 
             field = value;
@@ -71,12 +71,12 @@ public class AudioOutputSingleton
         {
             if (value == null || value.Value == null)
             {
-                _globalSettings.SetClientSetting(GlobalSettingsKeys.MicAudioOutputDeviceId, "");
+                _globalSettings.Update(s => s with { MicOutputDeviceId = "" });
             }
             else
             {
                 var micOutput = (MMDevice)value.Value;
-                _globalSettings.SetClientSetting(GlobalSettingsKeys.MicAudioOutputDeviceId, micOutput.ID);
+                _globalSettings.Update(s => s with { MicOutputDeviceId = micOutput.ID });
             }
 
             field = value;
@@ -99,7 +99,7 @@ public class AudioOutputSingleton
     {
         Logger.Info("Building Normal Audio Outputs");
         Logger.Info("Audio Output - Saved ID " +
-                    GlobalSettingsStore.Instance.GetClientSetting(GlobalSettingsKeys.AudioOutputDeviceId).RawValue);
+                    ClientSettingsStore.Instance.Current.AudioOutputDeviceId);
 
         return BuildAudioOutputs(Resources.DefaultSpeakers, false);
     }
@@ -108,7 +108,7 @@ public class AudioOutputSingleton
     {
         Logger.Info("Building Microphone Audio Outputs");
         Logger.Info("Mic Audio Output - Saved ID " +
-                    GlobalSettingsStore.Instance.GetClientSetting(GlobalSettingsKeys.MicAudioOutputDeviceId).RawValue);
+                    ClientSettingsStore.Instance.Current.MicOutputDeviceId);
 
         return BuildAudioOutputs(Resources.DefaultNoPassthru, true);
     }
@@ -127,14 +127,12 @@ public class AudioOutputSingleton
         string savedDeviceId;
         if (micOutput)
         {
-            savedDeviceId = GlobalSettingsStore.Instance.GetClientSetting(GlobalSettingsKeys.MicAudioOutputDeviceId)
-                .RawValue;
+            savedDeviceId = ClientSettingsStore.Instance.Current.MicOutputDeviceId;
             SelectedMicAudioOutput = outputs[0];
         }
         else
         {
-            savedDeviceId = GlobalSettingsStore.Instance.GetClientSetting(GlobalSettingsKeys.AudioOutputDeviceId)
-                .RawValue;
+            savedDeviceId = ClientSettingsStore.Instance.Current.AudioOutputDeviceId;
             SelectedAudioOutput = outputs[0];
         }
 

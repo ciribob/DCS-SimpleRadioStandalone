@@ -62,7 +62,7 @@ public class InputDeviceManager : IDisposable
 
     private readonly DirectInput _directInput;
 
-    private readonly GlobalSettingsStore _globalSettings = GlobalSettingsStore.Instance;
+    private readonly ClientSettingsStore _globalSettings = ClientSettingsStore.Instance;
     private readonly Dictionary<Guid, dynamic> _inputDevices = new();
 
     private volatile bool _detectPtt;
@@ -108,9 +108,9 @@ public class InputDeviceManager : IDisposable
 
     public void InitDevices()
     {
-        var allowXInput = _globalSettings.GetClientSettingBool(GlobalSettingsKeys.AllowXInputController);
+        var allowXInput = _globalSettings.Current.AllowXInputController;
         Logger.Info("Starting Device Search. Expand Search: " +
-                    _globalSettings.GetClientSettingBool(GlobalSettingsKeys.ExpandControls) +
+                    _globalSettings.Current.ExpandControls +
                     ". Use XInput (for Xbox controllers): " + allowXInput);
 
 
@@ -186,7 +186,7 @@ public class InputDeviceManager : IDisposable
 
                 _inputDevices.Add(deviceInstance.InstanceGuid, device);
             }
-            else if (GlobalSettingsStore.Instance.GetClientSettingBool(GlobalSettingsKeys.ExpandControls))
+            else if (ClientSettingsStore.Instance.Current.ExpandControls)
             {
                 Logger.Info("Adding (Expanded Devices) ID:" + deviceInstance.ProductGuid + " " +
                             deviceInstance.ProductName.Trim().Replace("\0", ""));
@@ -773,7 +773,7 @@ public class InputDeviceManager : IDisposable
     public List<InputBindState> GenerateBindStateList()
     {
         var bindStates = new List<InputBindState>();
-        var currentInputProfile = _globalSettings.ProfileSettingsStore.GetCurrentInputProfile();
+        var currentInputProfile = _globalSettings.Profiles.Bindings;
 
         //REMEMBER TO UPDATE THIS WHEN NEW BINDINGS ARE ADDED
         //MIN + MAX bind numbers

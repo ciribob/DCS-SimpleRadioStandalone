@@ -28,7 +28,7 @@ public class LotATCSyncHandler
 
     private readonly ConnectedClientsSingleton _clients = ConnectedClientsSingleton.Instance;
     private readonly ClientStateSingleton _clientStateSingleton;
-    private readonly GlobalSettingsStore _globalSettings = GlobalSettingsStore.Instance;
+    private readonly ClientSettingsStore _globalSettings = ClientSettingsStore.Instance;
     private readonly string _guid;
 
     private readonly double _heightOffset;
@@ -42,7 +42,7 @@ public class LotATCSyncHandler
         _guid = guid;
         _clientStateSingleton = ClientStateSingleton.Instance;
 
-        _heightOffset = _globalSettings.GetClientSetting(GlobalSettingsKeys.LotATCHeightOffset).DoubleValue;
+        _heightOffset = _globalSettings.Current.LotATCHeightOffset;
     }
 
     public void Start()
@@ -53,14 +53,14 @@ public class LotATCSyncHandler
                 try
                 {
                     var localEp = new IPEndPoint(IPAddress.Any,
-                        _globalSettings.GetNetworkSetting(GlobalSettingsKeys.LotATCIncomingUDP));
+                        _globalSettings.Current.LotATCIncomingPort);
                     _lotATCPositionListener = new UdpClient(localEp);
                     break;
                 }
                 catch (Exception ex)
                 {
                     Logger.Warn(ex,
-                        $"Unable to bind to the LotATC Export Listener Socket Port: {_globalSettings.GetNetworkSetting(GlobalSettingsKeys.LotATCIncomingUDP)}");
+                        $"Unable to bind to the LotATC Export Listener Socket Port: {_globalSettings.Current.LotATCIncomingPort}");
                     await Task.Delay(TimeSpan.FromMilliseconds(500));
                 }
 
@@ -140,8 +140,8 @@ public class LotATCSyncHandler
                         LatLngPosition = _clientStateSingleton.PlayerCoaltionLocationMetadata.LngLngPosition,
                         Seat = _clientStateSingleton.PlayerCoaltionLocationMetadata.seat,
                         Name = _clientStateSingleton.LastSeenName,
-                        AllowRecord = _globalSettings.GetClientSettingBool(GlobalSettingsKeys.AllowRecording),
-                        DISEntityId = _globalSettings.GetClientSettingInt(GlobalSettingsKeys.DISEntityID)
+                        AllowRecord = _globalSettings.Current.AllowRecording,
+                        DISEntityId = _globalSettings.Current.DisEntityId
                     }
                 });
             }
@@ -162,7 +162,7 @@ public class LotATCSyncHandler
     {
         var _udpSocket = new UdpClient();
         var _host = new IPEndPoint(IPAddress.Loopback,
-            _globalSettings.GetNetworkSetting(GlobalSettingsKeys.LotATCOutgoingUDP));
+            _globalSettings.Current.LotATCOutgoingPort);
 
 
         Task.Run(async Task () =>

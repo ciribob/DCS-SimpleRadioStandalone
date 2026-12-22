@@ -14,7 +14,7 @@ namespace Ciribob.DCS.SimpleRadio.Standalone.Client.UI.ClientWindow.Favourites;
 public class FavouriteServersViewModel
 {
     private readonly IFavouriteServerStore _favouriteServerStore;
-    private readonly GlobalSettingsStore _globalSettings = GlobalSettingsStore.Instance;
+    private readonly ClientSettingsStore _globalSettings = ClientSettingsStore.Instance;
 
     public FavouriteServersViewModel(IFavouriteServerStore favouriteServerStore)
     {
@@ -73,11 +73,11 @@ public class FavouriteServersViewModel
         Addresses.Remove(SelectedItem);
 
         if (Addresses.Count == 0 &&
-            !string.IsNullOrEmpty(_globalSettings.GetClientSetting(GlobalSettingsKeys.LastServer).StringValue))
+            !string.IsNullOrEmpty(_globalSettings.Current.LastServer))
         {
             var oldAddress = new ServerAddress(
-                _globalSettings.GetClientSetting(GlobalSettingsKeys.LastServer).StringValue,
-                _globalSettings.GetClientSetting(GlobalSettingsKeys.LastServer).StringValue, null, true);
+                _globalSettings.Current.LastServer,
+                _globalSettings.Current.LastServer, null, true);
             Addresses.Add(oldAddress);
         }
 

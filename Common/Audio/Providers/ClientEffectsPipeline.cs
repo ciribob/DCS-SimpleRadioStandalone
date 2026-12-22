@@ -60,14 +60,14 @@ namespace Ciribob.DCS.SimpleRadio.Standalone.Common.Audio.Providers
 
             if (TimeSpan.FromTicks(now - lastRefresh).TotalSeconds > 3) //3 seconds since last refresh
             {
-                var profileSettings = GlobalSettingsStore.Instance.ProfileSettingsStore;
+                var profileSettings = ClientSettingsStore.Instance.Profiles;
                 var serverSettings = SyncedServerSettings.Instance;
                 lastRefresh = now;
 
-                perRadioModelEffect = profileSettings.GetClientSettingBool(ProfileSettingsKeys.PerRadioModelEffects);
+                perRadioModelEffect = profileSettings.Current.PerRadioModelEffects;
                 irlRadioRXInterference = serverSettings.Current.RealisticRadioRxInterference;
-                clippingEnabled = profileSettings.GetClientSettingBool(ProfileSettingsKeys.RadioEffectsClipping);
-                radioEffectRatio = Math.Clamp(profileSettings.GetClientSettingFloat(ProfileSettingsKeys.RadioEffectsRatio), 0f, 1f);
+                clippingEnabled = profileSettings.Current.RadioEffectsClipping;
+                radioEffectRatio = Math.Clamp(profileSettings.Current.RadioEffectsRatio, 0f, 1f);
             }
         }
 

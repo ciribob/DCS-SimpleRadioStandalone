@@ -7,7 +7,7 @@ namespace Ciribob.DCS.SimpleRadio.Standalone.Common.Tests.Support;
 
 /// <summary>
 ///     Golden-file assertions: compares output with a file checked in next to the test, under Golden\.
-///     A missing golden file, or SRS_UPDATE_GOLDEN=1, writes the current output instead (and fails, so a new or
+///     A missing golden file, or a different one with SRS_UPDATE_GOLDEN=1, is written instead (and fails, so a new or
 ///     changed golden file is always reviewed before it is committed).
 /// </summary>
 public static class Golden
@@ -20,17 +20,18 @@ public static class Golden
         actual = Normalise(actual);
         var path = PathFor(name, testFile);
 
-        if (Updating || !File.Exists(path))
+        var expected = File.Exists(path) ? Normalise(File.ReadAllText(path)) : null;
+        if (expected == actual) return;
+
+        if (Updating || expected == null)
         {
             Directory.CreateDirectory(Path.GetDirectoryName(path)!);
             File.WriteAllText(path, actual);
             Assert.Fail($"Golden file written: {path}. Review it, then run the test again.");
         }
 
-        var expected = Normalise(File.ReadAllText(path));
-        if (expected != actual)
-            Assert.Fail($"Output differs from golden file {path}.\nExpected:\n{expected}\nActual:\n{actual}\n" +
-                        "If the change is intended, rerun with SRS_UPDATE_GOLDEN=1 and review the diff.");
+        Assert.Fail($"Output differs from golden file {path}.\nExpected:\n{expected}\nActual:\n{actual}\n" +
+                    "If the change is intended, rerun with SRS_UPDATE_GOLDEN=1 and review the diff.");
     }
 
     /// <summary>Binary output, stored as hex, 32 bytes per line, so diffs stay readable.</summary>

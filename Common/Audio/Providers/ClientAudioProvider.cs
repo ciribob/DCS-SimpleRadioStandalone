@@ -23,7 +23,7 @@ public class ClientAudioProvider : AudioProvider
     private readonly CachedAudioEffectProvider audioEffectProvider = CachedAudioEffectProvider.Instance;
     private readonly ClientTransmissionPipelineProvider pipeline = new ClientTransmissionPipelineProvider();
 
-    private readonly ProfileSettingsStore settingsStore = GlobalSettingsStore.Instance.ProfileSettingsStore;
+    private readonly ProfileStore settingsStore = ClientSettingsStore.Instance.Profiles;
     private bool ambientCockpitEffectEnabled = true;
 
     private float ambientCockpitEffectVolume = 1.0f;
@@ -127,22 +127,22 @@ public class ClientAudioProvider : AudioProvider
         {
             lastLoaded = now;
             ambientCockpitEffectEnabled =
-                settingsStore.GetClientSettingBool(ProfileSettingsKeys.AmbientCockpitNoiseEffect);
+                settingsStore.Current.AmbientCockpitNoise;
             ambientCockpitEffectVolume =
                 VolumeConversionHelper.ConvertRadioVolumeSlider(
-                    settingsStore.GetClientSettingFloat(ProfileSettingsKeys.AmbientCockpitNoiseEffectVolume), true);
+                    settingsStore.Current.AmbientCockpitNoiseVolume, true);
             ambientCockpitIntercomEffectEnabled =
-                settingsStore.GetClientSettingBool(ProfileSettingsKeys.AmbientCockpitIntercomNoiseEffect);
+                settingsStore.Current.AmbientCockpitIntercomNoise;
 
-            var globalStore = GlobalSettingsStore.Instance;
+            var globalStore = ClientSettingsStore.Instance;
 
-            var agc = globalStore.GetClientSettingBool(GlobalSettingsKeys.IncomingAudioAGC);
-            var agcTarget = globalStore.GetClientSetting(GlobalSettingsKeys.IncomingAudioAGCTarget).IntValue;
-            var agcDecrement = globalStore.GetClientSetting(GlobalSettingsKeys.IncomingAudioAGCDecrement).IntValue;
-            var agcMaxGain = globalStore.GetClientSetting(GlobalSettingsKeys.IncomingAudioAGCLevelMax).IntValue;
+            var agc = globalStore.Current.IncomingAudioAgc;
+            var agcTarget = globalStore.Current.IncomingAudioAgcTarget;
+            var agcDecrement = globalStore.Current.IncomingAudioAgcDecrement;
+            var agcMaxGain = globalStore.Current.IncomingAudioAgcLevelMax;
 
-            var denoise = globalStore.GetClientSettingBool(GlobalSettingsKeys.IncomingAudioDenoise);
-            var denoiseAttenuation = globalStore.GetClientSetting(GlobalSettingsKeys.IncomingAudioDenoiseAttenuation).IntValue;
+            var denoise = globalStore.Current.IncomingAudioDenoise;
+            var denoiseAttenuation = globalStore.Current.IncomingAudioDenoiseAttenuation;
 
             //From https://github.com/mumble-voip/mumble/blob/a189969521081565b8bda93d253670370778d471/src/mumble/Settings.cpp
             //and  https://github.com/mumble-voip/mumble/blob/3ffd9ad3ed18176774d8e1c64a96dffe0de69655/src/mumble/AudioInput.cpp#L605

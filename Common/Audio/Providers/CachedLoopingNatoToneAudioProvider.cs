@@ -28,7 +28,7 @@ public class CachedLoopingNatoToneAudioProvider : IWaveProvider
     {
         var read = source.Read(buffer, offset, count);
 
-        if (!GlobalSettingsStore.Instance.ProfileSettingsStore.GetClientSettingBool(ProfileSettingsKeys.NATOTone) ||
+        if (!ClientSettingsStore.Instance.Profiles.Current.NatoTone ||
             _audioEffectShort == null) return read;
 
         var effectBytes = GetEffect(read / 2);

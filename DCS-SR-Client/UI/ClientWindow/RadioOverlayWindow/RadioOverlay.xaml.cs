@@ -25,7 +25,7 @@ public partial class RadioOverlayWindow : Window,IHandle<CloseRadioOverlayMessag
 {
     private readonly ClientStateSingleton _clientStateSingleton = ClientStateSingleton.Instance;
 
-    private readonly GlobalSettingsStore _globalSettings = GlobalSettingsStore.Instance;
+    private readonly ClientSettingsStore _globalSettings = ClientSettingsStore.Instance;
 
     private readonly double _originalMinHeight;
 
@@ -60,7 +60,7 @@ public partial class RadioOverlayWindow : Window,IHandle<CloseRadioOverlayMessag
         _radioHeight = Radio1.Height;
 
         AllowsTransparency = true;
-        Opacity = _globalSettings.GetPositionSetting(GlobalSettingsKeys.RadioOpacity).DoubleValue;
+        Opacity = _globalSettings.Current.RadioOpacity;
         WindowOpacitySlider.Value = Opacity;
 
         radioControlGroup[0] = Radio1;
@@ -72,11 +72,11 @@ public partial class RadioOverlayWindow : Window,IHandle<CloseRadioOverlayMessag
         //allows click and drag anywhere on the window
         ContainerPanel.MouseLeftButtonDown += WrapPanel_MouseLeftButtonDown;
 
-        Left = _globalSettings.GetPositionSetting(GlobalSettingsKeys.RadioX).DoubleValue;
-        Top = _globalSettings.GetPositionSetting(GlobalSettingsKeys.RadioY).DoubleValue;
+        Left = _globalSettings.Current.RadioX;
+        Top = _globalSettings.Current.RadioY;
 
-        Width = _globalSettings.GetPositionSetting(GlobalSettingsKeys.RadioWidth).DoubleValue;
-        Height = _globalSettings.GetPositionSetting(GlobalSettingsKeys.RadioHeight).DoubleValue;
+        Width = _globalSettings.Current.RadioWidth;
+        Height = _globalSettings.Current.RadioHeight;
 
         //  Window_Loaded(null, null);
         CalculateScale();
@@ -195,7 +195,7 @@ public partial class RadioOverlayWindow : Window,IHandle<CloseRadioOverlayMessag
 
     private void FocusDCS()
     {
-        if (_globalSettings.GetClientSettingBool(GlobalSettingsKeys.RefocusDCS))
+        if (_globalSettings.Current.RefocusDCS)
         {
             var overlayWindow = new WindowInteropHelper(this).Handle;
 
@@ -223,11 +223,7 @@ public partial class RadioOverlayWindow : Window,IHandle<CloseRadioOverlayMessag
 
     protected override void OnClosing(CancelEventArgs e)
     {
-        _globalSettings.SetPositionSetting(GlobalSettingsKeys.RadioWidth, Width);
-        _globalSettings.SetPositionSetting(GlobalSettingsKeys.RadioHeight, Height);
-        _globalSettings.SetPositionSetting(GlobalSettingsKeys.RadioOpacity, Opacity);
-        _globalSettings.SetPositionSetting(GlobalSettingsKeys.RadioX, Left);
-        _globalSettings.SetPositionSetting(GlobalSettingsKeys.RadioY, Top);
+        _globalSettings.Update(s => s with { RadioWidth = Width, RadioHeight = Height, RadioOpacity = Opacity, RadioX = Left, RadioY = Top });
         base.OnClosing(e);
 
         _updateTimer.Stop();
@@ -237,7 +233,7 @@ public partial class RadioOverlayWindow : Window,IHandle<CloseRadioOverlayMessag
     {
         // Minimising a window without a taskbar icon leads to the window's menu bar still showing up in the bottom of screen
         // Since controls are unusable, but a very small portion of the always-on-top window still showing, we're closing it instead, similar to toggling the overlay
-        if (_globalSettings.GetClientSettingBool(GlobalSettingsKeys.RadioOverlayTaskbarHide))
+        if (_globalSettings.Current.RadioOverlayTaskbarHide)
             Close();
         else
             WindowState = WindowState.Minimized;
@@ -354,11 +350,7 @@ public partial class RadioOverlayWindow : Window,IHandle<CloseRadioOverlayMessag
     public Task HandleAsync(CloseRadioOverlayMessage message, CancellationToken cancellationToken)
     {
         Close();
-        _globalSettings.SetPositionSetting(GlobalSettingsKeys.RadioX, 300);
-        _globalSettings.SetPositionSetting(GlobalSettingsKeys.RadioY, 300);
-        _globalSettings.SetPositionSetting(GlobalSettingsKeys.RadioWidth, 122);
-        _globalSettings.SetPositionSetting(GlobalSettingsKeys.RadioHeight, 270);
-        _globalSettings.SetPositionSetting(GlobalSettingsKeys.RadioOpacity, 1.0);
+        _globalSettings.Update(s => s with { RadioX = 300, RadioY = 300, RadioWidth = 122, RadioHeight = 270, RadioOpacity = 1.0 });
         
         return Task.CompletedTask;
         

@@ -29,7 +29,7 @@ public class PresetChannelsViewModel : INotifyPropertyChanged, IHandle<ProfileCh
     private ObservableCollection<PresetChannel> _presetChannels;
     private int _radioId;
     private Visibility _showPresetCreate = Visibility.Visible;
-    private ProfileSettingsStore _profileSettings = GlobalSettingsStore.Instance.ProfileSettingsStore;
+    private ProfileStore _profileSettings = ClientSettingsStore.Instance.Profiles;
 
     public PresetChannelsViewModel(IPresetChannelsStore channels, int radioId)
     {
@@ -103,12 +103,7 @@ public class PresetChannelsViewModel : INotifyPropertyChanged, IHandle<ProfileCh
 
         var radio = radios[_radioId];
         
-        var presetChannelSettingsEnum = ServerPresetConfiguration.USE_CLIENT_AND_SERVER_IF_SET;
-            
-        if (!ServerPresetConfiguration.TryParse(_profileSettings.GetClientSettingString(ProfileSettingsKeys.ServerPresetSelection), out presetChannelSettingsEnum))
-        {
-            presetChannelSettingsEnum = ServerPresetConfiguration.USE_CLIENT_AND_SERVER_IF_SET;
-        }
+        var presetChannelSettingsEnum = _profileSettings.Current.ServerPresets;
         var presetChannelsClientList = new List<PresetChannel>();
         var presetChannelServerList = new List<PresetChannel>();
         

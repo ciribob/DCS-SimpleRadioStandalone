@@ -54,10 +54,10 @@ namespace Ciribob.DCS.SimpleRadio.Standalone.Client.Audio.Utility
                 speex.AutomaticGainControl = false;
                 
                 //only check settings store every 5 seconds
-                var settingsStore = GlobalSettingsStore.Instance;
+                var settingsStore = ClientSettingsStore.Instance;
 
-                var denoise = settingsStore.GetClientSettingBool(GlobalSettingsKeys.Denoise);
-                var denoiseAttenuation = settingsStore.GetClientSetting(GlobalSettingsKeys.DenoiseAttenuation).IntValue;
+                var denoise = settingsStore.Current.Denoise;
+                var denoiseAttenuation = settingsStore.Current.DenoiseAttenuation;
                 
                 if (denoise != speex.Denoise) speex.Denoise = denoise;
                 if (denoiseAttenuation != speex.DenoiseAttenuation) speex.DenoiseAttenuation = denoiseAttenuation;

@@ -48,7 +48,7 @@ internal class AudioRecordingLameWriter : AudioRecordingWriterBase
         var filePathBase = $"Recordings\\{sanitisedDate}-{sanitisedTime}";
 
         var lamePreset = (LAMEPreset)Enum.Parse(typeof(LAMEPreset),
-            GlobalSettingsStore.Instance.GetClientSetting(GlobalSettingsKeys.RecordingQuality).RawValue);
+            ClientSettingsStore.Instance.Current.RecordingQuality);
 
         for (var i = 0; i < Streams.Count; i++)
         {

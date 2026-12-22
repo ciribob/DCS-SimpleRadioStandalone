@@ -30,11 +30,11 @@ public partial class InputProfileWindow : MetroWindow
 
     private void CreateOrRename_Click(object sender, RoutedEventArgs e)
     {
-        var name = ProfileSettingsStore.CleanProfileName(ProfileName.Text);
+        var name = ProfileStore.CleanName(ProfileName.Text);
 
         // renaming may keep the name or change only its case
         if (!name.Equals(_currentName, StringComparison.OrdinalIgnoreCase)
-            && GlobalSettingsStore.Instance.ProfileSettingsStore.ProfileExists(name))
+            && ClientSettingsStore.Instance.Profiles.Exists(name))
         {
             MessageBox.Show(this, $"There is already a profile called {name}. Please choose another name.",
                 "Error", MessageBoxButton.OK, MessageBoxImage.Error);

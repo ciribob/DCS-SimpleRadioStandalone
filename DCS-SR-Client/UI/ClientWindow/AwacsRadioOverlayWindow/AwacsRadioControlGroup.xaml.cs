@@ -24,7 +24,7 @@ public partial class RadioControlGroup : UserControl
 {
     private const int MaxSimultaneousTransmissions = 3;
     private readonly ClientStateSingleton _clientStateSingleton = ClientStateSingleton.Instance;
-    private readonly ProfileSettingsStore _profileSettingsStore = GlobalSettingsStore.Instance.ProfileSettingsStore;
+    private readonly ProfileStore _profileSettingsStore = ClientSettingsStore.Instance.Profiles;
     private bool _dragging;
 
     private int _radioId;
@@ -474,7 +474,7 @@ public partial class RadioControlGroup : UserControl
         if (dcsPlayerRadioInfo != null
             && dcsPlayerRadioInfo.IsCurrent()
             && serverSettings.Current.InstructorModeAllowed
-            && _profileSettingsStore.GetClientSettingBool(ProfileSettingsKeys.InstructorMode)
+            && _profileSettingsStore.Current.InstructorMode
             && ClientStateSingleton.Instance.ExternalAWACSModeConnected)
         {
             var currentRadio = dcsPlayerRadioInfo.radios[RadioId];

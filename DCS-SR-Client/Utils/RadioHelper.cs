@@ -72,8 +72,7 @@ public static class RadioHelper
                             break; 
                         
                         default:
-                            if (GlobalSettingsStore.Instance.ProfileSettingsStore.GetClientSettingBool(ProfileSettingsKeys
-                                    .RotaryStyleIncrement))
+                            if (ClientSettingsStore.Instance.Profiles.Current.RotaryStyleIncrement)
                             {
                                 // Easier to simply shift the decimal place value to the ones position for finding numeral at specific position
                                 double adjustedFrequency = Math.Abs((int)Math.Round(radio.freq / frequency));

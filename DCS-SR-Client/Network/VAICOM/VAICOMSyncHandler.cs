@@ -17,7 +17,7 @@ public class VAICOMSyncHandler
 {
     private static readonly Logger Logger = LogManager.GetCurrentClassLogger();
     private readonly ClientStateSingleton _clientStateSingleton;
-    private readonly GlobalSettingsStore _globalSettings = GlobalSettingsStore.Instance;
+    private readonly ClientSettingsStore _globalSettings = ClientSettingsStore.Instance;
     private readonly SyncedServerSettings _serverSettings = SyncedServerSettings.Instance;
     private volatile bool _stop;
     private UdpClient _vaicomUDPListener;
@@ -35,14 +35,14 @@ public class VAICOMSyncHandler
                 try
                 {
                     var localEp = new IPEndPoint(IPAddress.Any,
-                        _globalSettings.GetNetworkSetting(GlobalSettingsKeys.VAICOMIncomingUDP));
+                        _globalSettings.Current.VaicomIncomingPort);
                     _vaicomUDPListener = new UdpClient(localEp);
                     break;
                 }
                 catch (Exception ex)
                 {
                     Logger.Warn(ex,
-                        $"Unable to bind to the VAICOM Listener Socket Port: {_globalSettings.GetNetworkSetting(GlobalSettingsKeys.VAICOMIncomingUDP)}");
+                        $"Unable to bind to the VAICOM Listener Socket Port: {_globalSettings.Current.VaicomIncomingPort}");
                     await Task.Delay(TimeSpan.FromMilliseconds(500));
                 }
 
@@ -58,7 +58,7 @@ public class VAICOMSyncHandler
 
                     if (vaicomMessageWrapper != null)
                         if (vaicomMessageWrapper.MessageType == 1)
-                            if (_globalSettings.GetClientSettingBool(GlobalSettingsKeys.VAICOMTXInhibitEnabled))
+                            if (_globalSettings.Current.VaicomTxInhibit)
                             {
                                 vaicomMessageWrapper.LastReceivedAt = Common.MonotonicClock.Ticks;
                                 _clientStateSingleton.InhibitTX = vaicomMessageWrapper;

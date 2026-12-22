@@ -36,7 +36,7 @@ public partial class MainWindow : MetroWindow
     // }
     //
 
-    private readonly GlobalSettingsStore _globalSettings = GlobalSettingsStore.Instance;
+    private readonly ClientSettingsStore _globalSettings = ClientSettingsStore.Instance;
     private readonly Logger Logger = LogManager.GetCurrentClassLogger();
 
     public MainWindow()
@@ -52,12 +52,12 @@ public partial class MainWindow : MetroWindow
         Sounds.Init();
 
         WindowStartupLocation = WindowStartupLocation.Manual;
-        Left = _globalSettings.GetPositionSetting(GlobalSettingsKeys.ClientX).DoubleValue;
-        Top = _globalSettings.GetPositionSetting(GlobalSettingsKeys.ClientY).DoubleValue;
+        Left = _globalSettings.Current.ClientX;
+        Top = _globalSettings.Current.ClientY;
 
         Title = Title + " - " + UpdaterChecker.VERSION;
 
-        if (_globalSettings.GetClientSettingBool(GlobalSettingsKeys.StartMinimised))
+        if (_globalSettings.Current.StartMinimised)
         {
             Hide();
             WindowState = WindowState.Minimized;
@@ -77,7 +77,7 @@ public partial class MainWindow : MetroWindow
         FavouriteServersView.DataContext = ((MainWindowViewModel)DataContext).FavouriteServersViewModel;
 
         //TODO make this a singleton with a callback to check for updates
-        var updateStatus = Task.Run(async () => await UpdaterChecker.Instance.CheckForUpdateAsync(_globalSettings.GetClientSettingBool(GlobalSettingsKeys.CheckForBetaUpdates)));
+        var updateStatus = Task.Run(async () => await UpdaterChecker.Instance.CheckForUpdateAsync(_globalSettings.Current.CheckForBetaUpdates));
         updateStatus.Wait();
         var result = updateStatus.Result;
         if (result.UpdateAvailable)
@@ -157,18 +157,18 @@ public partial class MainWindow : MetroWindow
 
     private void CheckWindowVisibility()
     {
-        if (_globalSettings.GetClientSettingBool(GlobalSettingsKeys.DisableWindowVisibilityCheck))
+        if (_globalSettings.Current.DisableWindowVisibilityCheck)
         {
             Logger.Info("Window visibility check is disabled, skipping");
             return;
         }
 
-        var mainWindowX = (int)_globalSettings.GetPositionSetting(GlobalSettingsKeys.ClientX).DoubleValue;
-        var mainWindowY = (int)_globalSettings.GetPositionSetting(GlobalSettingsKeys.ClientY).DoubleValue;
-        var radioWindowX = (int)_globalSettings.GetPositionSetting(GlobalSettingsKeys.RadioX).DoubleValue;
-        var radioWindowY = (int)_globalSettings.GetPositionSetting(GlobalSettingsKeys.RadioY).DoubleValue;
-        var awacsWindowX = (int)_globalSettings.GetPositionSetting(GlobalSettingsKeys.AwacsX).DoubleValue;
-        var awacsWindowY = (int)_globalSettings.GetPositionSetting(GlobalSettingsKeys.AwacsY).DoubleValue;
+        var mainWindowX = (int)_globalSettings.Current.ClientX;
+        var mainWindowY = (int)_globalSettings.Current.ClientY;
+        var radioWindowX = (int)_globalSettings.Current.RadioX;
+        var radioWindowY = (int)_globalSettings.Current.RadioY;
+        var awacsWindowX = (int)_globalSettings.Current.AwacsX;
+        var awacsWindowY = (int)_globalSettings.Current.AwacsY;
 
         Logger.Info($"Checking window visibility for main client window {{X={mainWindowX},Y={mainWindowY}}}");
         Logger.Info($"Checking window visibility for radio overlay {{X={radioWindowX},Y={radioWindowY}}}");
@@ -210,8 +210,7 @@ public partial class MainWindow : MetroWindow
             Logger.Warn(
                 $"Main client window outside visible area of monitors, resetting position ({mainWindowX},{mainWindowY}) to defaults");
 
-            _globalSettings.SetPositionSetting(GlobalSettingsKeys.ClientX, defaultMainX);
-            _globalSettings.SetPositionSetting(GlobalSettingsKeys.ClientY, defaultMainY);
+            _globalSettings.Update(s => s with { ClientX = defaultMainX, ClientY = defaultMainY });
 
             Left = defaultMainX;
             Top = defaultMainY;
@@ -230,8 +229,7 @@ public partial class MainWindow : MetroWindow
 
             EventBus.Instance.PublishOnUIThreadAsync(new CloseRadioOverlayMessage());
 
-            _globalSettings.SetPositionSetting(GlobalSettingsKeys.RadioX, defaultOverlayX);
-            _globalSettings.SetPositionSetting(GlobalSettingsKeys.RadioY, defaultOverlayY);
+            _globalSettings.Update(s => s with { RadioX = defaultOverlayX, RadioY = defaultOverlayY });
         }
 
         if (!awacsWindowVisible)
@@ -245,8 +243,7 @@ public partial class MainWindow : MetroWindow
             Logger.Warn(
                 $"AWACS overlay window outside visible area of monitors, resetting position ({awacsWindowX},{awacsWindowY}) to defaults");
 
-            _globalSettings.SetPositionSetting(GlobalSettingsKeys.AwacsX, defaultOverlayX);
-            _globalSettings.SetPositionSetting(GlobalSettingsKeys.AwacsY, defaultOverlayY);
+            _globalSettings.Update(s => s with { AwacsX = defaultOverlayX, AwacsY = defaultOverlayY });
         }
     }
 
@@ -254,8 +251,7 @@ public partial class MainWindow : MetroWindow
     {
         ((MainWindowViewModel)DataContext).OnClosing();
 
-        _globalSettings.SetPositionSetting(GlobalSettingsKeys.ClientX, Left);
-        _globalSettings.SetPositionSetting(GlobalSettingsKeys.ClientY, Top);
+        _globalSettings.Update(s => s with { ClientX = Left, ClientY = Top });
 
         //save window position
         base.OnClosing(e);
@@ -264,7 +260,7 @@ public partial class MainWindow : MetroWindow
     protected override void OnStateChanged(EventArgs e)
     {
         if (WindowState == WindowState.Minimized &&
-            _globalSettings.GetClientSettingBool(GlobalSettingsKeys.MinimiseToTray)) Hide();
+            _globalSettings.Current.MinimiseToTray) Hide();
 
         base.OnStateChanged(e);
     }
@@ -276,7 +272,7 @@ public partial class MainWindow : MetroWindow
 
     private void UpdatePresetsFolderLabel()
     {
-        var presetsFolder = _globalSettings.GetClientSetting(GlobalSettingsKeys.LastPresetsFolder).RawValue;
+        var presetsFolder = _globalSettings.Current.LastPresetsFolder;
         if (!string.IsNullOrWhiteSpace(presetsFolder))
         {
             PresetsFolderLabel.Content = Path.GetFileName(presetsFolder);
@@ -295,14 +291,14 @@ public partial class MainWindow : MetroWindow
         selectPresetsFolder.SelectedPath = PresetsFolderLabel.ToolTip.ToString();
         if (selectPresetsFolder.ShowDialog() == System.Windows.Forms.DialogResult.OK)
         {
-            _globalSettings.SetClientSetting(GlobalSettingsKeys.LastPresetsFolder, selectPresetsFolder.SelectedPath);
+            _globalSettings.Update(s => s with { LastPresetsFolder = selectPresetsFolder.SelectedPath });
             UpdatePresetsFolderLabel();
         }
     }
 
     private void PresetsFolderResetButton_Click(object sender, RoutedEventArgs e)
     {
-        _globalSettings.SetClientSetting(GlobalSettingsKeys.LastPresetsFolder, string.Empty);
+        _globalSettings.Update(s => s with { LastPresetsFolder = string.Empty });
         UpdatePresetsFolderLabel();
     }
 

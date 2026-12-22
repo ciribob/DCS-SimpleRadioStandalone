@@ -188,7 +188,7 @@ public class AudioRecordingManager
 
     private static AudioRecordingWriterBase CreateWriter(IReadOnlyList<AudioRecordingStream> streams, int sampleRate, int maxSamples)
     {
-        var desired = GlobalSettingsStore.Instance.GetClientSetting(GlobalSettingsKeys.RecordingFormat).StringValue;
+        var desired = ClientSettingsStore.Instance.Current.RecordingFormat;
         switch (desired)
         {
             case "mp3":
@@ -203,7 +203,7 @@ public class AudioRecordingManager
     public void Start(string clientGuid)
     {
         _clientGuid = clientGuid;
-        if (!GlobalSettingsStore.Instance.GetClientSettingBool(GlobalSettingsKeys.RecordAudio))
+        if (!ClientSettingsStore.Instance.Current.RecordAudio)
         {
             _processThreadDone = true;
             _logger.Info("Transmission recording disabled");
@@ -244,7 +244,7 @@ public class AudioRecordingManager
 
         _audioRecordingWriter?.Stop();
 
-        if (GlobalSettingsStore.Instance.GetClientSettingBool(GlobalSettingsKeys.SingleFileMixdown))
+        if (ClientSettingsStore.Instance.Current.SingleFileMixdown)
         {
             // write single mixed file. create a writer with a single stream source: a mixer
             // that combines all per-radio streams.
@@ -284,13 +284,13 @@ public class AudioRecordingManager
     public void AppendPlayerAudio(float[] transmission, int length, int radioId)
     {
         //only record if we need too
-        if (!_stop && GlobalSettingsStore.Instance.GetClientSettingBool(GlobalSettingsKeys.RecordAudio))
+        if (!_stop && ClientSettingsStore.Instance.Current.RecordAudio)
             _playerRawQueues[radioId]?.Write(transmission, 0, length);
     }
 
     internal void AppendClientAudio(int radioId, IReadOnlyList<TransmissionSegment> segments)
     {
-        if (_stop || GlobalSettingsStore.Instance.GetClientSettingBool(GlobalSettingsKeys.RecordAudio) == false)
+        if (_stop || ClientSettingsStore.Instance.Current.RecordAudio == false)
             return;
         
         // Audio is preprocessed, all we need to do is run the filtering and mixdown.
@@ -298,7 +298,7 @@ public class AudioRecordingManager
 
         var mixLength = 0;
         float[] mixBuffer = null;
-        var disallowedTone = GlobalSettingsStore.Instance.GetClientSettingBool(GlobalSettingsKeys.DisallowedAudioTone);
+        var disallowedTone = ClientSettingsStore.Instance.Current.DisallowedAudioTone;
         foreach (var segment in segments)
         {
             if (_connectedClientsSingleton.TryGetValue(segment.OriginalClientGuid, out var client))

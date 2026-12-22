@@ -16,7 +16,7 @@ public class CsvFavouriteServerStore : IFavouriteServerStore
 
     public CsvFavouriteServerStore()
     {
-        // var path = GlobalSettingsStore.Instance.Path;
+        // var path = ClientSettingsStore.Instance.Path;
         //
         // if (path.Length == 0)
         // {

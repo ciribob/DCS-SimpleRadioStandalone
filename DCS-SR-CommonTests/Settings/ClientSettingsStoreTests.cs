@@ -2,52 +2,54 @@
 using System.Collections.Generic;
 using System.IO;
 using System.Linq;
-using System.Reflection;
 using Ciribob.DCS.SimpleRadio.Standalone.Common.Settings;
+using Ciribob.DCS.SimpleRadio.Standalone.Common.Settings.Files;
+using Ciribob.DCS.SimpleRadio.Standalone.Common.Settings.Input;
 using Ciribob.DCS.SimpleRadio.Standalone.Common.Tests.Support;
 using Microsoft.VisualStudio.TestTools.UnitTesting;
 
 namespace Ciribob.DCS.SimpleRadio.Standalone.Common.Tests.Settings;
 
 /// <summary>
-///     Characterisation tests for the client's global.cfg and per-profile .cfg files. Players' existing files
-///     must keep loading with the same meaning after the settings redesign.
-///     GlobalSettingsStore is a singleton with a private constructor and a static Path, so each test builds a
-///     fresh instance by reflection against its own temp folder.
+///     The client's global.cfg and profile files. Files written by older versions must keep their meaning.
 /// </summary>
 [TestClass]
-[DoNotParallelize] // GlobalSettingsStore.Path is static
 public class ClientSettingsStoreTests
 {
+    private readonly List<ClientSettingsStore> _stores = new();
     private string _dir;
-    private string _originalPath;
 
     [TestInitialize]
     public void Init()
     {
-        _dir = Path.Combine(Path.GetTempPath(), "srs-client-tests-" + Guid.NewGuid().ToString("N")) +
-               Path.DirectorySeparatorChar;
+        _dir = Path.Combine(Path.GetTempPath(), "srs-client-tests-" + Guid.NewGuid().ToString("N"));
         Directory.CreateDirectory(_dir);
-        _originalPath = GlobalSettingsStore.Path;
-        GlobalSettingsStore.Path = _dir;
     }
 
     [TestCleanup]
     public void Cleanup()
     {
-        GlobalSettingsStore.Path = _originalPath;
+        foreach (var store in _stores) store.Dispose();
         Directory.Delete(_dir, true);
     }
 
-    private static GlobalSettingsStore NewStore()
+    private ClientSettingsStore NewStore()
     {
-        return (GlobalSettingsStore)Activator.CreateInstance(typeof(GlobalSettingsStore), true);
+        // saves the changes made so far, as closing the client does
+        foreach (var store in _stores) store.Dispose();
+        _stores.Add(new ClientSettingsStore(_dir));
+        return _stores[^1];
     }
 
-    private static string Sorted(IEnumerable<KeyValuePair<string, string>> settings)
+    private static string Defaults<T>(SettingsMap<T> map, T settings) where T : class
     {
-        return string.Join("\n",
-            settings.OrderBy(kv => kv.Key, StringComparer.Ordinal).Select(kv => $"{kv.Key}={kv.Value}"));
+        return string.Join("\n", map.ToDictionary(settings, map.Keys.ToHashSet())
+            .OrderBy(kv => kv.Key, StringComparer.Ordinal).Select(kv => $"{kv.Key}={kv.Value}"));
+    }
+
+    private void Write(string file, string text)
+    {
+        File.WriteAllText(Path.Combine(_dir, file), text);
     }
 
     private string Read(string file)
@@ -58,18 +60,13 @@ public class ClientSettingsStoreTests
     [TestMethod]
     public void GlobalDefaults()
     {
-        var defaults = (Dictionary<string, string>)typeof(GlobalSettingsStore)
-            .GetField("defaultGlobalSettings", BindingFlags.NonPublic | BindingFlags.Instance)!
-            .GetValue(NewStore());
-        // ClientIdLong is a new GUID per install
-        defaults = defaults.ToDictionary(kv => kv.Key, kv => kv.Key == "ClientIdLong" ? "<random guid>" : kv.Value);
-        Golden.AssertText("client_global_defaults.txt", Sorted(defaults));
+        Golden.AssertText("client_global_defaults.txt", Defaults(ClientSettings.Map, new ClientSettings()));
     }
 
     [TestMethod]
     public void ProfileDefaults()
     {
-        Golden.AssertText("client_profile_defaults.txt", Sorted(ProfileSettingsStore.DefaultSettingsProfileSettings));
+        Golden.AssertText("client_profile_defaults.txt", Defaults(ProfileSettings.Map, new ProfileSettings()));
     }
 
     [TestMethod]
@@ -83,61 +80,60 @@ public class ClientSettingsStoreTests
     }
 
     [TestMethod]
-    public void ExistingFilesLoadAndSaveUnchanged()
+    public void ExistingFilesKeepTheirMeaning()
     {
-        File.WriteAllText(Path.Combine(_dir, "global.cfg"), Golden.ReadText("existing_global.cfg"));
-        File.WriteAllText(Path.Combine(_dir, "default.cfg"), Golden.ReadText("existing_default_profile.cfg"));
-        File.WriteAllText(Path.Combine(_dir, "Hornet.cfg"), Golden.ReadText("existing_hornet_profile.cfg"));
+        Write("global.cfg", Golden.ReadText("existing_global.cfg"));
+        Write("default.cfg", Golden.ReadText("existing_default_profile.cfg"));
+        Write("Hornet.cfg", Golden.ReadText("existing_hornet_profile.cfg"));
 
         var store = NewStore();
 
-        Assert.AreEqual("-=JTF=- Viper", store.GetClientSetting(GlobalSettingsKeys.LastSeenName).RawValue);
-        CollectionAssert.AreEquivalent(new[] { "default", "Hornet" }, store.ProfileSettingsStore.ProfileNames);
-        store.ProfileSettingsStore.CurrentProfileName = "Hornet";
-        Assert.IsTrue(store.ProfileSettingsStore.GetClientSettingBool(ProfileSettingsKeys.RadioEncryptionEffects) == false);
+        Assert.AreEqual("-=JTF=- Viper", store.Current.LastSeenName);
+        Assert.AreEqual(120, store.Current.ClientX);
+        CollectionAssert.AreEqual(new[] { "default", "Hornet" }, store.Profiles.Names.ToArray());
+        Assert.IsTrue(store.Profiles.Current.RadioEncryptionEffects);
 
-        // writing any setting saves the whole file
-        store.SetClientSetting(GlobalSettingsKeys.LastSeenName, "-=JTF=- Viper", true);
+        store.Profiles.Select("Hornet");
+        Assert.IsFalse(store.Profiles.Current.RadioEncryptionEffects);
+        Assert.AreEqual(0.6f, store.Profiles.Current.NatoToneVolume);
+        var ptt = store.Profiles.Bindings[InputBinding.Switch1];
+        Assert.AreEqual("Joystick - HOTAS Warthog", ptt.DeviceName);
+        Assert.AreEqual((3, -1), (ptt.Button, ptt.ButtonValue));
+
         Golden.AssertText("existing_global_after_save.cfg", Read("global.cfg"));
         Golden.AssertText("existing_hornet_profile_after_load.cfg", Read("Hornet.cfg"));
+        Assert.AreEqual(Golden.ReadText("existing_hornet_profile.cfg"), Read("Hornet.cfg.pre-2.5.bak"));
     }
 
     [TestMethod]
-    public void CorruptGlobalFileIsBackedUpNextToIt()
-    {
-        File.WriteAllText(Path.Combine(_dir, "global.cfg"), "[Client Settings\nbroken = \"x");
-
-        NewStore();
-
-        Assert.IsTrue(File.Exists(Path.Combine(_dir, "global.cfg.bak")));
-        Golden.AssertText("fresh_global.cfg", Read("global.cfg"));
-    }
-
-    [TestMethod]
-    public void CorruptProfileFileIsBackedUpNextToIt() // was known bug #25
+    public void AFileThatCantBeReadIsKept() // was known bug #25
     {
         const string corrupt = "[Client Settings\nRadioEncryptionEffects = \"broken";
-        File.WriteAllText(Path.Combine(_dir, "global.cfg"), Golden.ReadText("existing_global.cfg"));
-        File.WriteAllText(Path.Combine(_dir, "Hornet.cfg"), corrupt);
+        Write("global.cfg", "[Client Settings]\nSettingsProfiles={default,Hornet}\nwhat is this\nDarkMode=true\n");
+        Write("Hornet.cfg", corrupt);
 
-        NewStore();
+        var store = NewStore();
 
+        // the lines that can be read still count
+        Assert.IsTrue(store.Current.DarkMode);
+        StringAssert.Contains(Read("global.cfg.bak"), "what is this");
+        Assert.IsTrue(store.Profiles.Exists("Hornet"));
         Assert.AreEqual(corrupt, Read("Hornet.cfg.bak"));
-        Assert.AreEqual("", Read("Hornet.cfg").Trim());
     }
 
     [TestMethod]
     public void ProfileNamedGlobalLeavesTheGlobalSettingsAlone() // was known bug #26
     {
         var store = NewStore();
-        store.ProfileSettingsStore.AddNewProfile("global");
-        store.ProfileSettingsStore.CurrentProfileName = "global";
-        store.ProfileSettingsStore.SetClientSettingBool(ProfileSettingsKeys.RadioEncryptionEffects, false);
+        store.Profiles.Add("global");
+        store.Profiles.Select("global");
+        store.Profiles.Update(s => s with { RadioEncryptionEffects = false });
+        store = NewStore();
 
         StringAssert.Contains(Read("global.cfg"), "SettingsProfiles");
-        StringAssert.Contains(Read("global_profile.cfg"), "RadioEncryptionEffects");
+        StringAssert.Contains(Read("global_profile.cfg"), "RadioEncryptionEffects=false");
 
-        store.ProfileSettingsStore.RemoveProfile("global");
+        store.Profiles.Remove("global");
         Assert.IsTrue(File.Exists(Path.Combine(_dir, "global.cfg")));
         Assert.IsFalse(File.Exists(Path.Combine(_dir, "global_profile.cfg")));
     }
@@ -154,7 +150,7 @@ public class ClientSettingsStoreTests
     [DataRow(null, "")]
     public void ProfileNamesAreMadeSafe(string typed, string expected)
     {
-        Assert.AreEqual(expected, ProfileSettingsStore.CleanProfileName(typed));
+        Assert.AreEqual(expected, ProfileStore.CleanName(typed));
     }
 
     [TestMethod]
@@ -164,25 +160,25 @@ public class ClientSettingsStoreTests
     [DataRow("default.cfg", "default")]
     public void ProfilesAreKeptHoweverTheListIsWritten(string saved, string expected) // was known bug #27
     {
-        File.WriteAllText(Path.Combine(_dir, "global.cfg"), $"[Client Settings]\nSettingsProfiles = {saved}\n");
-        Assert.AreEqual(expected, string.Join(",", NewStore().ProfileSettingsStore.ProfileNames));
+        Write("global.cfg", $"[Client Settings]\nSettingsProfiles = {saved}\n");
+        Assert.AreEqual(expected, string.Join(",", NewStore().Profiles.Names));
     }
 
-    private ProfileSettingsStore StoreWithHornet()
+    private ProfileStore StoreWithHornet()
     {
-        var profiles = NewStore().ProfileSettingsStore;
-        profiles.AddNewProfile("Hornet");
-        profiles.CurrentProfileName = "Hornet";
-        profiles.SetClientSettingFloat(ProfileSettingsKeys.NATOToneVolume, 0.7f);
+        var profiles = NewStore().Profiles;
+        profiles.Add("Hornet");
+        profiles.Select("Hornet");
+        profiles.Update(s => s with { NatoToneVolume = 0.7f });
         return profiles;
     }
 
     private void AssertHasHornetSettings(string name)
     {
-        var reloaded = NewStore().ProfileSettingsStore;
-        CollectionAssert.AreEquivalent(new[] { "default", name }, reloaded.ProfileNames);
-        reloaded.CurrentProfileName = name;
-        Assert.AreEqual(0.7f, reloaded.GetClientSettingFloat(ProfileSettingsKeys.NATOToneVolume));
+        var reloaded = NewStore().Profiles;
+        CollectionAssert.AreEquivalent(new[] { "default", name }, reloaded.Names.ToArray());
+        reloaded.Select(name);
+        Assert.AreEqual(0.7f, reloaded.Current.NatoToneVolume);
     }
 
     [TestMethod]
@@ -191,7 +187,10 @@ public class ClientSettingsStoreTests
     [DataRow("Hornet")]
     public void RenamingAProfileKeepsItsSettings(string newName) // was known bug #35
     {
-        StoreWithHornet().RenameProfile("Hornet", newName);
+        var profiles = StoreWithHornet();
+        profiles.Rename("Hornet", newName);
+        profiles.Select(newName);
+        Assert.AreEqual(0.7f, profiles.Current.NatoToneVolume);
         AssertHasHornetSettings(newName);
     }
 
@@ -199,8 +198,117 @@ public class ClientSettingsStoreTests
     public void AnExistingProfileIsNeverOverwritten() // was known bug #36
     {
         var profiles = StoreWithHornet();
-        profiles.AddNewProfile("hornet");
-        profiles.CopyProfile("default", "Hornet");
-        profiles.RenameProfile("default", "Hornet");
+        profiles.Add("hornet");
+        profiles.Copy("default", "Hornet");
+        profiles.Rename("default", "Hornet");
         AssertHasHornetSettings("Hornet");
-    }}
+    }
+
+    [TestMethod]
+    public void ACopyHasTheSameSettingsAndItsOwnFile()
+    {
+        var profiles = StoreWithHornet();
+        profiles.SetBinding(Stick(InputBinding.Ptt));
+        profiles.Copy("Hornet", "Viper");
+        profiles.Select("Hornet");
+        profiles.Update(s => s with { NatoToneVolume = 0.1f });
+
+        profiles.Select("Viper");
+        Assert.AreEqual(0.7f, profiles.Current.NatoToneVolume);
+        Assert.AreEqual("Stick", profiles.Bindings[InputBinding.Ptt].DeviceName);
+    }
+
+    [TestMethod]
+    public void TheDefaultProfileCantBeRemoved()
+    {
+        var profiles = StoreWithHornet();
+        profiles.Remove("default");
+        profiles.Remove("Hornet");
+        CollectionAssert.AreEqual(new[] { "default" }, profiles.Names.ToArray());
+        Assert.AreEqual("default", profiles.SelectedName);
+        Assert.IsFalse(File.Exists(Path.Combine(_dir, "Hornet.cfg")));
+    }
+
+    private static InputDevice Stick(InputBinding binding)
+    {
+        return new InputDevice
+        {
+            InputBind = binding, DeviceName = "Stick\0", Button = 130, ButtonValue = 4500, InstanceGuid = Guid.NewGuid()
+        };
+    }
+
+    [TestMethod]
+    public void BindingsAreSavedInTheProfile()
+    {
+        var saved = Stick(InputBinding.Switch1);
+        var profiles = StoreWithHornet();
+        profiles.SetBinding(saved);
+        profiles.SetBinding(Stick(InputBinding.Ptt));
+        profiles.RemoveBinding(InputBinding.Ptt);
+
+        profiles = NewStore().Profiles;
+        Assert.AreEqual(0, profiles.Bindings.Count);
+        profiles.Select("Hornet");
+        var loaded = profiles.Bindings.Single().Value;
+        Assert.IsTrue(loaded.IsSameBind(saved));
+        Assert.AreEqual((InputBinding.Switch1, "Stick"), (loaded.InputBind, loaded.DeviceName));
+    }
+
+    [TestMethod]
+    public void SelectingAProfileRaisesChanged()
+    {
+        var profiles = StoreWithHornet();
+        var changes = new List<(float, float)>();
+        profiles.Changed += (old, now) => changes.Add((old.NatoToneVolume, now.NatoToneVolume));
+
+        profiles.Select("default");
+        profiles.Select("default");
+        profiles.Update(s => s with { NatoToneVolume = 1 });
+        profiles.Select("gone"); // selects the default
+
+        CollectionAssert.AreEqual(new[] { (0.7f, 1.2f), (1.2f, 1f) }, changes);
+    }
+
+    [TestMethod]
+    [DataRow("{x}")] // was known bug #17
+    [DataRow("\"Quoted\" Pilot")] // was known bug #18
+    [DataRow("-=JTF=- Viper #1; {a,b}")]
+    [DataRow("飞行员")]
+    public void AnyTextSurvives(string text)
+    {
+        var device = Stick(InputBinding.Ptt);
+        device.DeviceName = text;
+        var store = NewStore();
+        store.Update(s => s with { LastSeenName = text, AudioInputDeviceId = text });
+        store.Profiles.Add(ProfileStore.CleanName(text)); // was known bug #19
+        store.Profiles.SetBinding(device);
+
+        store = NewStore();
+        Assert.AreEqual(text, store.Current.LastSeenName);
+        Assert.AreEqual(text, store.Current.AudioInputDeviceId);
+        Assert.IsTrue(store.Profiles.Exists(ProfileStore.CleanName(text)));
+        Assert.AreEqual(text, store.Profiles.Bindings[InputBinding.Ptt].DeviceName);
+    }
+
+    [TestMethod]
+    public void EachRadioHasItsOwnBalance()
+    {
+        var profiles = NewStore().Profiles;
+        profiles.Update(s => s.WithBalance(0, -1).WithBalance(10, 0.5f));
+
+        var settings = NewStore().Profiles.Current;
+        CollectionAssert.AreEqual(new[] { -1f, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0.5f, 0 },
+            Enumerable.Range(0, 12).Select(settings.Balance).ToArray());
+        StringAssert.Contains(Read("default.cfg"), "IntercomChannel=-1");
+        StringAssert.Contains(Read("default.cfg"), "Radio10Channel=0.5");
+    }
+
+    [TestMethod]
+    public void ABadValueOnlyResetsThatSetting()
+    {
+        Write("global.cfg",
+            "[Client Settings]\nVOXMode=loud\nDarkMode=true\n[Network Settings]\nDCSIncomingUDP=99999\n");
+        var settings = NewStore().Current;
+        Assert.AreEqual((3, true, 9084), (settings.VoxMode, settings.DarkMode, settings.DCSIncomingPort));
+    }
+}

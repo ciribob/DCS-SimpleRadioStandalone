@@ -37,7 +37,7 @@ public class DCSRadioSyncHandler : IHandle<EAMConnectedMessage>, IHandle<EAMDisc
 
     private readonly ClientStateSingleton _clientStateSingleton = ClientStateSingleton.Instance;
 
-    private readonly GlobalSettingsStore _globalSettings = GlobalSettingsStore.Instance;
+    private readonly ClientSettingsStore _globalSettings = ClientSettingsStore.Instance;
 
     private readonly SyncedServerSettings _serverSettings = SyncedServerSettings.Instance;
     private UdpClient _dcsRadioUpdateSender;
@@ -55,7 +55,7 @@ public class DCSRadioSyncHandler : IHandle<EAMConnectedMessage>, IHandle<EAMDisc
     {
     }
 
-    private string PresetsFolder => _globalSettings.GetClientSetting(GlobalSettingsKeys.LastPresetsFolder).RawValue;
+    private string PresetsFolder => _globalSettings.Current.LastPresetsFolder;
 
     public Task HandleAsync(EAMConnectedMessage message, CancellationToken cancellationToken)
     {
@@ -92,14 +92,14 @@ public class DCSRadioSyncHandler : IHandle<EAMConnectedMessage>, IHandle<EAMDisc
                 try
                 {
                     var localEp = new IPEndPoint(IPAddress.Any,
-                        _globalSettings.GetNetworkSetting(GlobalSettingsKeys.DCSIncomingUDP));
+                        _globalSettings.Current.DCSIncomingPort);
                     _dcsUdpListener = new UdpClient(localEp);
                     break;
                 }
                 catch (Exception ex)
                 {
                     Logger.Warn(ex,
-                        $"Unable to bind to the DCS Export Listener Socket Port: {_globalSettings.GetNetworkSetting(GlobalSettingsKeys.DCSIncomingUDP)}");
+                        $"Unable to bind to the DCS Export Listener Socket Port: {_globalSettings.Current.DCSIncomingPort}");
                     await Task.Delay(TimeSpan.FromMilliseconds(500));
                 }
 
@@ -185,8 +185,8 @@ public class DCSRadioSyncHandler : IHandle<EAMConnectedMessage>, IHandle<EAMDisc
                     LatLngPosition = _clientStateSingleton.PlayerCoaltionLocationMetadata.LngLngPosition,
                     Seat = _clientStateSingleton.PlayerCoaltionLocationMetadata.seat,
                     Name = _clientStateSingleton.LastSeenName,
-                    AllowRecord = _globalSettings.GetClientSettingBool(GlobalSettingsKeys.AllowRecording),
-                    DISEntityId = _globalSettings.GetClientSettingInt(GlobalSettingsKeys.DISEntityID)
+                    AllowRecord = _globalSettings.Current.AllowRecording,
+                    DISEntityId = _globalSettings.Current.DisEntityId
                 }
             });
         }
@@ -241,11 +241,10 @@ public class DCSRadioSyncHandler : IHandle<EAMConnectedMessage>, IHandle<EAMDisc
 
             await _dcsRadioUpdateSender.SendAsync(byteData, byteData.Length,
                 new IPEndPoint(IPAddress.Parse("127.0.0.1"),
-                    _globalSettings.GetNetworkSetting(GlobalSettingsKeys.OutgoingDCSUDPInfo))); //send to DCS
+                    _globalSettings.Current.DCSOutgoingInfoPort)); //send to DCS
             await _dcsRadioUpdateSender.SendAsync(byteData, byteData.Length,
                 new IPEndPoint(IPAddress.Parse("127.0.0.1"),
-                    _globalSettings.GetNetworkSetting(GlobalSettingsKeys
-                        .OutgoingDCSUDPOther))); // send to Flight Control Panels
+                    _globalSettings.Current.DCSOutgoingOtherPort)); // send to Flight Control Panels
         }
         catch (ObjectDisposedException) when (_stop)
         {
@@ -263,8 +262,7 @@ public class DCSRadioSyncHandler : IHandle<EAMConnectedMessage>, IHandle<EAMDisc
 
         if (expansion)
             //override the server side setting
-            expansion = !_globalSettings.ProfileSettingsStore.GetClientSettingBool(ProfileSettingsKeys
-                .DisableExpansionRadios);
+            expansion = !_globalSettings.Profiles.Current.DisableExpansionRadios;
 
         var playerRadioInfo = _clientStateSingleton.DcsPlayerRadioInfo;
 
@@ -285,7 +283,7 @@ public class DCSRadioSyncHandler : IHandle<EAMConnectedMessage>, IHandle<EAMDisc
             message.ambient
                 .vol; // (float)(Math.Round(playerRadioInfo.ambient.vol / 10f, MidpointRounding.AwayFromZero) * 10.0f);
 
-        if (_globalSettings.ProfileSettingsStore.GetClientSettingBool(ProfileSettingsKeys.AlwaysAllowHotasControls))
+        if (_globalSettings.Profiles.Current.AlwaysAllowHotasControls)
         {
             message.control = DCSPlayerRadioInfo.RadioSwitchControls.HOTAS;
             playerRadioInfo.control = DCSPlayerRadioInfo.RadioSwitchControls.HOTAS;
@@ -316,7 +314,7 @@ public class DCSRadioSyncHandler : IHandle<EAMConnectedMessage>, IHandle<EAMDisc
 
         if (newAircraft)
         {
-            if (_globalSettings.GetClientSettingBool(GlobalSettingsKeys.AutoSelectSettingsProfile))
+            if (_globalSettings.Current.AutoSelectProfile)
             {
                 //TODO handle profile selection when switching aircraft
                 //  _newAircraftCallback(message.unit, message.seat);
@@ -520,8 +518,7 @@ public class DCSRadioSyncHandler : IHandle<EAMConnectedMessage>, IHandle<EAMDisc
 
                         clientRadio.channel = -1; //reset channel
 
-                        if (_globalSettings.ProfileSettingsStore.GetClientSettingBool(ProfileSettingsKeys
-                                .AutoSelectPresetChannel))
+                        if (_globalSettings.Profiles.Current.AutoSelectPresetChannel)
                             RadioHelper.RadioChannelUp(i);
                         else if (_clientStateSingleton.ExternalAWACSModeConnected)
                             if (preselectedChannel != -1)
@@ -547,7 +544,7 @@ public class DCSRadioSyncHandler : IHandle<EAMConnectedMessage>, IHandle<EAMDisc
             playerRadioInfo.simultaneousTransmission = simul;
 
         //change PTT last
-        if (!_globalSettings.ProfileSettingsStore.GetClientSettingBool(ProfileSettingsKeys.AllowDCSPTT))
+        if (!_globalSettings.Profiles.Current.AllowDCSPtt)
             playerRadioInfo.ptt = false;
         else
             playerRadioInfo.ptt = message.ptt;
@@ -556,8 +553,7 @@ public class DCSRadioSyncHandler : IHandle<EAMConnectedMessage>, IHandle<EAMDisc
         //TODO tidy up the IFF/Transponder handling and this giant function in general as its silly big :(
 
 
-        if (_globalSettings.ProfileSettingsStore.GetClientSettingBool(ProfileSettingsKeys
-                .AlwaysAllowTransponderOverlay))
+        if (_globalSettings.Profiles.Current.AlwaysAllowTransponderOverlay)
             if (message.iff.control != Transponder.IFFControlMode.DISABLED)
             {
                 playerRadioInfo.iff.control = Transponder.IFFControlMode.OVERLAY;
@@ -626,8 +622,7 @@ public class DCSRadioSyncHandler : IHandle<EAMConnectedMessage>, IHandle<EAMDisc
 
     
 
-        if (_globalSettings.ProfileSettingsStore.GetClientSettingBool(ProfileSettingsKeys
-                .AllowServerEAMRadioPreset))
+        if (_globalSettings.Profiles.Current.AllowServerEamRadioPreset)
         {
             _awacsRadios = processServerCustomEAMRadio(_serverSettings.CustomEAMRadios);
         }

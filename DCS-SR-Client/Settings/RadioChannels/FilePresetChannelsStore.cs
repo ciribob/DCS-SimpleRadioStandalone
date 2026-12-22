@@ -13,13 +13,13 @@ namespace Ciribob.DCS.SimpleRadio.Standalone.Client.Settings.RadioChannels;
 public partial class FilePresetChannelsStore : IPresetChannelsStore
 {
     private static readonly Logger Logger = LogManager.GetCurrentClassLogger();
-    private static readonly GlobalSettingsStore _globalSettings = GlobalSettingsStore.Instance;
+    private static readonly ClientSettingsStore _globalSettings = ClientSettingsStore.Instance;
 
     private string PresetsFolder
     {
         get
         {
-            var folder = _globalSettings.GetClientSetting(GlobalSettingsKeys.LastPresetsFolder).RawValue;
+            var folder = _globalSettings.Current.LastPresetsFolder;
             if (string.IsNullOrWhiteSpace(folder)) folder = Directory.GetCurrentDirectory();
 
             return folder;

@@ -25,8 +25,8 @@ public class RadioMixingProvider : ISampleProvider
 
     private readonly ClientEffectsPipeline pipeline = new();
 
-    private readonly ProfileSettingsStore profileSettings =
-        GlobalSettingsStore.Instance.ProfileSettingsStore;
+    private readonly ProfileStore profileSettings =
+        ClientSettingsStore.Instance.Profiles;
 
     private readonly int radioId;
     private readonly List<ClientAudioProvider> sources;
@@ -282,9 +282,9 @@ public class RadioMixingProvider : ISampleProvider
 
     private void PlaySoundEffectEndReceive(Modulation modulation)
     {
-        if (!profileSettings.GetClientSettingBool(ProfileSettingsKeys.RadioRxEffects_End)) return;
+        if (!profileSettings.Current.RadioRxEndEffect) return;
 
-        var midsTone = profileSettings.GetClientSettingBool(ProfileSettingsKeys.MIDSRadioEffect);
+        var midsTone = profileSettings.Current.MidsRadioEffect;
 
         if (radioId == 0)
         {
@@ -306,9 +306,9 @@ public class RadioMixingProvider : ISampleProvider
 
     public void PlaySoundEffectStartReceive(bool encrypted, Modulation modulation)
     {
-        if (!profileSettings.GetClientSettingBool(ProfileSettingsKeys.RadioRxEffects_Start)) return;
+        if (!profileSettings.Current.RadioRxStartEffect) return;
 
-        var midsTone = profileSettings.GetClientSettingBool(ProfileSettingsKeys.MIDSRadioEffect);
+        var midsTone = profileSettings.Current.MidsRadioEffect;
 
         if (modulation == Modulation.MIDS && midsTone)
             //no tone for MIDS
@@ -321,8 +321,7 @@ public class RadioMixingProvider : ISampleProvider
             if (effect.Loaded) effectsBuffer.Write(effect.AudioEffectFloat, 0, effect.AudioEffectFloat.Length);
         }
         else if (encrypted &&
-                 profileSettings.GetClientSettingBool(ProfileSettingsKeys
-                     .RadioEncryptionEffects))
+                 profileSettings.Current.RadioEncryptionEffects)
         {
             var effect = _cachedAudioEffectsProvider.KY58EncryptionEndTone;
             if (effect.Loaded) effectsBuffer.Write(effect.AudioEffectFloat, 0, effect.AudioEffectFloat.Length);
@@ -338,16 +337,16 @@ public class RadioMixingProvider : ISampleProvider
     {
         lastModulation = modulation;
 
-        if (!profileSettings.GetClientSettingBool(ProfileSettingsKeys.RadioTxEffects_Start)) return;
+        if (!profileSettings.Current.RadioTxStartEffect) return;
 
-        var midsTone = profileSettings.GetClientSettingBool(ProfileSettingsKeys.MIDSRadioEffect);
+        var midsTone = profileSettings.Current.MidsRadioEffect;
 
         if (radioId == 0)
         {
             var effect = _cachedAudioEffectsProvider.SelectedIntercomTransmissionStartEffect;
             if (effect.Loaded) effectsBuffer.Write(effect.AudioEffectFloat, 0, effect.AudioEffectFloat.Length);
         }
-        else if (encrypted && profileSettings.GetClientSettingBool(ProfileSettingsKeys.RadioEncryptionEffects))
+        else if (encrypted && profileSettings.Current.RadioEncryptionEffects)
         {
             var effect = _cachedAudioEffectsProvider.KY58EncryptionTransmitTone;
             if (effect.Loaded) effectsBuffer.Write(effect.AudioEffectFloat, 0, effect.AudioEffectFloat.Length);
@@ -369,9 +368,9 @@ public class RadioMixingProvider : ISampleProvider
     {
         lastModulation = modulation;
 
-        if (!profileSettings.GetClientSettingBool(ProfileSettingsKeys.RadioTxEffects_End)) return;
+        if (!profileSettings.Current.RadioTxEndEffect) return;
 
-        var midsTone = profileSettings.GetClientSettingBool(ProfileSettingsKeys.MIDSRadioEffect);
+        var midsTone = profileSettings.Current.MidsRadioEffect;
 
         if (radioId == 0)
         {
@@ -394,58 +393,7 @@ public class RadioMixingProvider : ISampleProvider
     public void SeparateAudio(float[] srcFloat, int srcOffset, int srcCount, float[] dstFloat, int dstOffset,
         int radioId)
     {
-        ProfileSettingsKeys? settingType = null;
-        switch (radioId)
-        {
-            case 0:
-                settingType = ProfileSettingsKeys.IntercomChannel;
-                break;
-            case 1:
-                settingType = ProfileSettingsKeys.Radio1Channel;
-                break;
-            case 2:
-                settingType = ProfileSettingsKeys.Radio2Channel;
-                break;
-            case 3:
-                settingType = ProfileSettingsKeys.Radio3Channel;
-                break;
-            case 4:
-                settingType = ProfileSettingsKeys.Radio4Channel;
-                break;
-            case 5:
-                settingType = ProfileSettingsKeys.Radio5Channel;
-                break;
-            case 6:
-                settingType = ProfileSettingsKeys.Radio6Channel;
-                break;
-            case 7:
-                settingType = ProfileSettingsKeys.Radio7Channel;
-                break;
-            case 8:
-                settingType = ProfileSettingsKeys.Radio8Channel;
-                break;
-            case 9:
-                settingType = ProfileSettingsKeys.Radio9Channel;
-                break;
-            case 10:
-                settingType = ProfileSettingsKeys.Radio10Channel;
-                break;
-        };
-
-        float balance = 0f;
-        if (settingType.HasValue)
-        {
-            try
-            {
-                balance = profileSettings.GetClientSettingFloat(settingType.Value);
-            }
-            catch (Exception)
-            {
-                //ignore
-            }
-        }
-
-        CreateBalancedMix(srcFloat, srcOffset, srcCount, dstFloat, dstOffset, balance);
+        CreateBalancedMix(srcFloat, srcOffset, srcCount, dstFloat, dstOffset, profileSettings.Current.Balance(radioId));
     }
 
     public static void CreateBalancedMix(float[] srcFloat, int srcOffset, int srcCount, float[] dstFloat,

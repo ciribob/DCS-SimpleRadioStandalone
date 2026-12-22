@@ -44,7 +44,7 @@ public class AudioManager : IHandle<SRClientUpdateMessage>
 
     private readonly ClientStateSingleton _clientStateSingleton = ClientStateSingleton.Instance;
 
-    private readonly GlobalSettingsStore _globalSettings = GlobalSettingsStore.Instance;
+    private readonly ClientSettingsStore _globalSettings = ClientSettingsStore.Instance;
 
     private readonly string _guid;
 
@@ -316,7 +316,7 @@ public class AudioManager : IHandle<SRClientUpdateMessage>
             //fill sound buffer
             for (var i = 0; i < resampledPCM16Bit.Length; i++) _micInputQueue.Enqueue(resampledPCM16Bit[i]);
 
-            var recordAudio = GlobalSettingsStore.Instance.GetClientSettingBool(GlobalSettingsKeys.RecordAudio);
+            var recordAudio = ClientSettingsStore.Instance.Current.RecordAudio;
             var floatPool = ArrayPool<float>.Shared;
             //read out the queue
             while (_micInputQueue.Count >= Constants.MIC_SEGMENT_FRAMES)
@@ -330,7 +330,7 @@ public class AudioManager : IHandle<SRClientUpdateMessage>
                     //check for voice before any pre-processing
                     var voice = true;
 
-                    if (_globalSettings.GetClientSettingBool(GlobalSettingsKeys.VOX))
+                    if (_globalSettings.Current.Vox)
                     {
                         Buffer.BlockCopy(_pcmShort, 0, _pcmBytes, 0, _pcmBytes.Length);
                         voice = DoesFrameContainSpeech(_pcmBytes, _pcmShort);
@@ -523,7 +523,7 @@ public class AudioManager : IHandle<SRClientUpdateMessage>
         {
             SampleRate = SampleRate.Is16kHz,
             FrameLength = FrameLength.Is20ms,
-            OperatingMode = (OperatingMode)_globalSettings.GetClientSettingInt(GlobalSettingsKeys.VOXMode)
+            OperatingMode = (OperatingMode)_globalSettings.Current.VoxMode
         };
     }
 
@@ -637,7 +637,7 @@ public class AudioManager : IHandle<SRClientUpdateMessage>
         Buffer.BlockCopy(audioFrame, Constants.MIC_SEGMENT_FRAMES, tempBuffferSecond20ms, 0,
             Constants.MIC_SEGMENT_FRAMES);
 
-        var mode = (OperatingMode)_globalSettings.GetClientSettingInt(GlobalSettingsKeys.VOXMode);
+        var mode = (OperatingMode)_globalSettings.Current.VoxMode;
 
         if (_voxDectection.OperatingMode != mode) InitVox();
 
@@ -649,7 +649,7 @@ public class AudioManager : IHandle<SRClientUpdateMessage>
             //calculate the RMS and see if we're over it
             //voice run first as it ignores background hums very well
             var rms = VolumeConversionHelper.CalculateRMS(pcmShort);
-            var min = _globalSettings.GetClientSettingDouble(GlobalSettingsKeys.VOXMinimumDB);
+            var min = _globalSettings.Current.VoxMinimumDb;
 
             return rms > min;
         }

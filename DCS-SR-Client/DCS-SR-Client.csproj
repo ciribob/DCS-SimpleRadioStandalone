@@ -507,8 +507,6 @@
     <ItemGroup>
         <Compile Remove="Audio\BufferedSampleProvider.cs" />
         <Compile Remove="DejitterBuffer.cs" />
-        <Compile Remove="UI\ClientWindow\InputBindingListControl.xaml.cs" />
-        <Page Remove="UI\ClientWindow\InputBindingListControl.xaml" />
         <Compile Update="Properties\Resources.Designer.cs">
           <DesignTime>True</DesignTime>
           <AutoGen>True</AutoGen>

@@ -37,7 +37,7 @@ public class AudioInputSingleton
 
     #region Instance Definition
 
-    private GlobalSettingsStore _globalSettings = GlobalSettingsStore.Instance;
+    private ClientSettingsStore _globalSettings = ClientSettingsStore.Instance;
 
     public List<AudioDeviceListItem> InputAudioDevices { get; }
 
@@ -54,12 +54,12 @@ public class AudioInputSingleton
 
             if (value == null || value.Value == null)
             {
-                _globalSettings.SetClientSetting(GlobalSettingsKeys.AudioInputDeviceId, "default");
+                _globalSettings.Update(s => s with { AudioInputDeviceId = "default" });
             }
             else
             {
                 var input = ((MMDevice)value.Value).ID;
-                _globalSettings.SetClientSetting(GlobalSettingsKeys.AudioInputDeviceId, input);
+                _globalSettings.Update(s => s with { AudioInputDeviceId = input });
             }
 
             field = value;
@@ -77,7 +77,7 @@ public class AudioInputSingleton
     private List<AudioDeviceListItem> BuildAudioInputs()
     {
         Logger.Info("Audio Input - Saved ID " +
-                    GlobalSettingsStore.Instance.GetClientSetting(GlobalSettingsKeys.AudioInputDeviceId).RawValue);
+                    ClientSettingsStore.Instance.Current.AudioInputDeviceId);
 
         var inputs = new List<AudioDeviceListItem>();
 
@@ -114,8 +114,8 @@ public class AudioInputSingleton
 
                 inputs.Add(input);
 
-                if (item.ID.Trim().Equals(GlobalSettingsStore.Instance
-                        .GetClientSetting(GlobalSettingsKeys.AudioInputDeviceId).RawValue.Trim()))
+                if (item.ID.Trim().Equals(ClientSettingsStore.Instance
+                        .Current.AudioInputDeviceId.Trim()))
                 {
                     SelectedAudioInput = input;
                     Logger.Info("Audio Input - Found Saved ");

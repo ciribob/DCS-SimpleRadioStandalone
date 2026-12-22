@@ -83,7 +83,7 @@ public sealed class ClientStateSingleton : PropertyChangedBaseClass, IHandle<TCP
         IsConnected = false;
         ExternalAWACSModelSelected = false;
 
-        LastSeenName = GlobalSettingsStore.Instance.GetClientSetting(GlobalSettingsKeys.LastSeenName).RawValue;
+        LastSeenName = ClientSettingsStore.Instance.Current.LastSeenName;
 
         EventBus.Instance.SubscribeOnUIThread(this);
 
@@ -171,7 +171,7 @@ public sealed class ClientStateSingleton : PropertyChangedBaseClass, IHandle<TCP
     {
         get
         {
-            var name = GlobalSettingsStore.Instance.GetClientSetting(GlobalSettingsKeys.LastSeenName).RawValue;
+            var name = ClientSettingsStore.Instance.Current.LastSeenName;
             if (string.IsNullOrEmpty(name))
             {
                 name = "SRS Client";
@@ -179,7 +179,7 @@ public sealed class ClientStateSingleton : PropertyChangedBaseClass, IHandle<TCP
 
             return name;
         }
-        set => GlobalSettingsStore.Instance.SetClientSetting(GlobalSettingsKeys.LastSeenName, value, true);
+        set => ClientSettingsStore.Instance.Update(s => s with { LastSeenName = value });
     }
 
     public VAICOMMessageWrapper InhibitTX { get; set; } = new(); //used to temporarily stop PTT for VAICOM

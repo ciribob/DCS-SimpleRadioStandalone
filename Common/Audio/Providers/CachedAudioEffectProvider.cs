@@ -46,8 +46,8 @@ public class CachedAudioEffectProvider
     {
         get
         {
-            var selectedTone = GlobalSettingsStore.Instance.ProfileSettingsStore
-                .GetClientSettingString(ProfileSettingsKeys.RadioTransmissionStartSelection).ToLowerInvariant();
+            var selectedTone = ClientSettingsStore.Instance.Profiles
+                .Current.RadioStartSound.ToLowerInvariant();
 
             foreach (var startEffect in RadioTransmissionStart)
                 if (startEffect.FileName.ToLowerInvariant().Equals(selectedTone))
@@ -61,8 +61,8 @@ public class CachedAudioEffectProvider
     {
         get
         {
-            var selectedTone = GlobalSettingsStore.Instance.ProfileSettingsStore
-                .GetClientSettingString(ProfileSettingsKeys.RadioTransmissionEndSelection).ToLowerInvariant();
+            var selectedTone = ClientSettingsStore.Instance.Profiles
+                .Current.RadioEndSound.ToLowerInvariant();
 
             foreach (var endEffect in RadioTransmissionEnd)
                 if (endEffect.FileName.ToLowerInvariant().Equals(selectedTone))
@@ -76,8 +76,8 @@ public class CachedAudioEffectProvider
     {
         get
         {
-            var selectedTone = GlobalSettingsStore.Instance.ProfileSettingsStore
-                .GetClientSettingString(ProfileSettingsKeys.IntercomTransmissionStartSelection).ToLowerInvariant();
+            var selectedTone = ClientSettingsStore.Instance.Profiles
+                .Current.IntercomStartSound.ToLowerInvariant();
 
             foreach (var startEffect in IntercomTransmissionStart)
                 if (startEffect.FileName.ToLowerInvariant().Equals(selectedTone))
@@ -91,8 +91,8 @@ public class CachedAudioEffectProvider
     {
         get
         {
-            var selectedTone = GlobalSettingsStore.Instance.ProfileSettingsStore
-                .GetClientSettingString(ProfileSettingsKeys.IntercomTransmissionEndSelection).ToLowerInvariant();
+            var selectedTone = ClientSettingsStore.Instance.Profiles
+                .Current.IntercomEndSound.ToLowerInvariant();
 
             foreach (var endEffect in IntercomTransmissionEnd)
                 if (endEffect.FileName.ToLowerInvariant().Equals(selectedTone))

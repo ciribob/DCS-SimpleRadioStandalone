@@ -1,6 +1,6 @@
 # SRS modernisation and split plan
 
-Status: draft for discussion, December 2026. Phase 1 (characterisation tests) is under way on `modernisation/phase1-tests`: 103 tests, 30 bugs logged in `known-bugs.md`.
+Status: draft for discussion, December 2026. Phase 1 (characterisation tests) and the settings redesign (section 3.2) are on `modernisation/phase1-tests`. Bugs found on the way are in `known-bugs.md`.
 
 ## 1. Goals
 
@@ -189,7 +189,7 @@ SRS is used well beyond DCS, mostly in EAM mode (Arma, Star Citizen, and ATC and
 8. **Server-controlled settings are one shared, typed model** in `SRS.Protocol`. The server always sends the **full** set, defaults included, and the client applies it as a whole (fixes #14). The wire stays the same `Dictionary<string,string>`, produced from the model, so old clients are unaffected.
 9. **Versioned files.** `global.cfg` already has a version number. Every file gets one, and migrations are small, tested functions (v1 → v2), so renames and changes of meaning are handled explicitly rather than by ad hoc key checks.
 
-**Status:** done for the server (`Common/Settings/Files`, `ServerSettings`, `ServerSettingsStore`), including what clients receive. Point 5 (environment variables, and command-line options that aren't saved) is still to do: for now the options are saved to `server.cfg`, as in the release.
+**Status:** done for the server (`ServerSettingsStore`), including what clients receive, and for the client (`ClientSettingsStore`, `ProfileStore`), on the same building blocks in `Common/Settings/Files`. The client still finds its store through `ClientSettingsStore.Instance`, which goes with dependency injection in phase 4. Point 5 (environment variables, and command-line options that aren't saved) is still to do: for now the options are saved to `server.cfg`, as in the release.
 
 **Migration order:**
 1. The characterisation tests (done for the server; client global and profile next).

@@ -6,6 +6,7 @@ using Caliburn.Micro;
 using Ciribob.DCS.SimpleRadio.Standalone.Client.Singletons;
 using Ciribob.DCS.SimpleRadio.Standalone.Common.Network.Singletons;
 using Ciribob.DCS.SimpleRadio.Standalone.Common.Settings;
+using Ciribob.DCS.SimpleRadio.Standalone.Common.Settings.Input;
 using SharpDX.DirectInput;
 
 namespace Ciribob.DCS.SimpleRadio.Standalone.Client.UI.ClientWindow.InputSettingsControl;
@@ -71,7 +72,7 @@ public partial class InputBindingControl : UserControl, IHandle<ProfileChangedMe
         ModifierLabel.Content = InputName + " " + Properties.Resources.InputModifier;
         ModifierBinding = (InputBinding)(int)ControlInputBinding + 100; //add 100 gets the enum of the modifier
 
-        var currentInputProfile = GlobalSettingsStore.Instance.ProfileSettingsStore.GetCurrentInputProfile();
+        var currentInputProfile = ClientSettingsStore.Instance.Profiles.Bindings;
 
         if (currentInputProfile != null)
         {
@@ -134,14 +135,14 @@ public partial class InputBindingControl : UserControl, IHandle<ProfileChangedMe
 
             device.InputBind = ControlInputBinding;
 
-            GlobalSettingsStore.Instance.ProfileSettingsStore.SetControlSetting(device);
+            ClientSettingsStore.Instance.Profiles.SetBinding(device);
         });
     }
 
 
     private void DeviceClear_Click(object sender, RoutedEventArgs e)
     {
-        GlobalSettingsStore.Instance.ProfileSettingsStore.RemoveControlSetting(ControlInputBinding);
+        ClientSettingsStore.Instance.Profiles.RemoveBinding(ControlInputBinding);
 
         Device.Text = Properties.Resources.InputTextNone;
         DeviceText.Text = Properties.Resources.InputTextNone;
@@ -161,14 +162,14 @@ public partial class InputBindingControl : UserControl, IHandle<ProfileChangedMe
             ModifierText.Text = GetDeviceText(device.Button, device.DeviceName);
             device.InputBind = ModifierBinding;
 
-            GlobalSettingsStore.Instance.ProfileSettingsStore.SetControlSetting(device);
+            ClientSettingsStore.Instance.Profiles.SetBinding(device);
         });
     }
 
 
     private void ModifierClear_Click(object sender, RoutedEventArgs e)
     {
-        GlobalSettingsStore.Instance.ProfileSettingsStore.RemoveControlSetting(ModifierBinding);
+        ClientSettingsStore.Instance.Profiles.RemoveBinding(ModifierBinding);
         ModifierDevice.Text = Properties.Resources.InputTextNone;
         ModifierText.Text = Properties.Resources.InputTextNone;
     }

@@ -20,7 +20,7 @@ public class DCSGameGuiHandler
     private static readonly Logger Logger = LogManager.GetCurrentClassLogger();
 
     private readonly ClientStateSingleton _clientStateSingleton = ClientStateSingleton.Instance;
-    private readonly GlobalSettingsStore _globalSettings = GlobalSettingsStore.Instance;
+    private readonly ClientSettingsStore _globalSettings = ClientSettingsStore.Instance;
     private UdpClient _dcsGameGuiUdpListener;
     private volatile bool _stop;
 
@@ -38,7 +38,7 @@ public class DCSGameGuiHandler
                 try
                 {
                     var localEp = new IPEndPoint(IPAddress.Any,
-                        _globalSettings.GetNetworkSetting(GlobalSettingsKeys.DCSIncomingGameGUIUDP));
+                        _globalSettings.Current.DCSIncomingGameGuiPort);
 
                     _dcsGameGuiUdpListener = new UdpClient(localEp);
                     break;
@@ -46,7 +46,7 @@ public class DCSGameGuiHandler
                 catch (Exception ex)
                 {
                     Logger.Warn(ex,
-                        $"Unable to bind to the DCS GameGUI Socket Port: {_globalSettings.GetNetworkSetting(GlobalSettingsKeys.DCSIncomingGameGUIUDP)}");
+                        $"Unable to bind to the DCS GameGUI Socket Port: {_globalSettings.Current.DCSIncomingGameGuiPort}");
                     await Task.Delay(TimeSpan.FromMilliseconds(500));
                 }
 
@@ -92,8 +92,8 @@ public class DCSGameGuiHandler
                                 LatLngPosition = _clientStateSingleton.PlayerCoaltionLocationMetadata.LngLngPosition,
                                 Seat = _clientStateSingleton.PlayerCoaltionLocationMetadata.seat,
                                 Name = _clientStateSingleton.LastSeenName,
-                                AllowRecord = _globalSettings.GetClientSettingBool(GlobalSettingsKeys.AllowRecording),
-                                DISEntityId = _globalSettings.GetClientSettingInt(GlobalSettingsKeys.DISEntityID)
+                                AllowRecord = _globalSettings.Current.AllowRecording,
+                                DISEntityId = _globalSettings.Current.DisEntityId
                             }
                         });
                         

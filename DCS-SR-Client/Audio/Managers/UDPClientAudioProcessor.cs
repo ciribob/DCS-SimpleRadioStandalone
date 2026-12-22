@@ -34,7 +34,7 @@ public class UDPClientAudioProcessor : IDisposable
     private readonly AudioManager _audioManager;
     private readonly ConnectedClientsSingleton _clients = ConnectedClientsSingleton.Instance;
     private readonly ClientStateSingleton _clientStateSingleton = ClientStateSingleton.Instance;
-    private readonly GlobalSettingsStore _globalSettings = GlobalSettingsStore.Instance;
+    private readonly ClientSettingsStore _globalSettings = ClientSettingsStore.Instance;
     private readonly string _guid;
     private readonly byte[] _guidAsciiBytes;
     private readonly RadioReceivingState[] _radioReceivingState;
@@ -248,7 +248,7 @@ public class UDPClientAudioProcessor : IDisposable
                 {
                     var lastVOXSendDiff = new TimeSpan(Common.MonotonicClock.Ticks - _lastVOXSend);
                     if (lastVOXSendDiff.TotalMilliseconds <
-                        _globalSettings.GetClientSettingInt(GlobalSettingsKeys.VOXMinimumTime)) return intercom;
+                        _globalSettings.Current.VoxMinimumTime) return intercom;
 
                     //VOX no longer detected
                     return new List<DCSRadio>();
@@ -527,8 +527,7 @@ public class UDPClientAudioProcessor : IDisposable
                                         if (_clients.TryGetValue(udpVoicePacket.Guid, out var transmittingClient))
                                         {
                                             if (_serverSettings.Current.ShowTransmitterName
-                                                && _globalSettings.GetClientSettingBool(GlobalSettingsKeys
-                                                    .ShowTransmitterName))
+                                                && _globalSettings.Current.ShowTransmitterName)
                                                 transmitterName = transmittingClient.Name;
 
                                             if (transmittingClient.RadioInfo?.ambient == null)
@@ -602,10 +601,9 @@ public class UDPClientAudioProcessor : IDisposable
         var radios = _clientStateSingleton.DcsPlayerRadioInfo;
 
         var radioSwitchPtt =
-            _globalSettings.ProfileSettingsStore.GetClientSettingBool(ProfileSettingsKeys.RadioSwitchIsPTT);
+            _globalSettings.Profiles.Current.RadioSwitchIsPtt;
         var radioSwitchPttWhenValid =
-            _globalSettings.ProfileSettingsStore.GetClientSettingBool(ProfileSettingsKeys
-                .RadioSwitchIsPTTOnlyWhenValid);
+            _globalSettings.Profiles.Current.RadioSwitchIsPttOnlyWhenValid;
 
         //store the current PTT state and radios
         var currentRadioId = radios.selected;
@@ -674,8 +672,8 @@ public class UDPClientAudioProcessor : IDisposable
             //should inhibit for a bit
             var startDiff = new TimeSpan(Common.MonotonicClock.Ticks - _firstPTTPress);
 
-            var startInhibit = _globalSettings.ProfileSettingsStore
-                .GetClientSettingFloat(ProfileSettingsKeys.PTTStartDelay);
+            var startInhibit = _globalSettings.Profiles
+                .Current.PttStartDelay;
 
             if (startDiff.TotalMilliseconds < startInhibit)
             {
@@ -699,8 +697,8 @@ public class UDPClientAudioProcessor : IDisposable
 
         //Release the PTT ONLY if X ms have passed and we didnt switch radios to handle
         //shitty buttons
-        var releaseTime = _globalSettings.ProfileSettingsStore
-            .GetClientSettingFloat(ProfileSettingsKeys.PTTReleaseDelay);
+        var releaseTime = _globalSettings.Profiles
+            .Current.PttReleaseDelay;
 
         if (!ptt
             && releaseTime > 0

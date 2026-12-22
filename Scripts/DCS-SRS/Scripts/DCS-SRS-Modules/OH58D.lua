@@ -150,8 +150,8 @@ function exportRadioOH58D(_data, SR)
     -- ENCRYPTION END
 
     -- FM RETRAN START
-    if _mpdLeft ~= nil then
-        if _mpdRight["R4_TEXT"] then
+    if _mpdLeft ~= nil or _mpdRight ~= nil then
+        if _mpdRight and _mpdRight["R4_TEXT"] then
             if _mpdRight["R4_TEXT"] == 'FM' and _mpdRight["R4_BORDERCONTAINER"] then
                 _oh58RetranPersist = true
             elseif _mpdRight["R4_TEXT"] == 'FM' and _mpdRight["R4_BORDERCONTAINER"] == nil then
@@ -159,7 +159,7 @@ function exportRadioOH58D(_data, SR)
             end
         end
 
-        if _mpdLeft["R4_TEXT"] then
+        if _mpdLeft and _mpdLeft["R4_TEXT"] then
             if _mpdLeft["R4_TEXT"] == 'FM' and _mpdLeft["R4_BORDERCONTAINER"] then
                 _oh58RetranPersist = true
             elseif _mpdLeft["R4_TEXT"] == 'FM' and _mpdLeft["R4_BORDERCONTAINER"] == nil then

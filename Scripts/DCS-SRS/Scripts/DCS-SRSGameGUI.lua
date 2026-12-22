@@ -1,6 +1,5 @@
 -- Version VersionPrefix
--- Make sure you COPY this file to the same location as the Export.lua as well! 
--- Otherwise the Radio Might not work
+-- Loaded by Scripts\Hooks\DCS-SRS-hook.lua
 
 log.write('SRS-GameGUI', log.INFO, "Loading - DCS-SRS GameGUI - Ciribob: VersionPrefix")
 
@@ -51,6 +50,28 @@ SRS.UDPSendSocket:settimeout(0)
 
 local _lastSent = 0;
 
+-- Reads the aircraft's radios and sends them to the client
+local cockpit = nil
+local _loaded, _loadResult = pcall(dofile, lfs.writedir()..[[Mods\Services\DCS-SRS\Scripts\DCS-SRS-CockpitGameGUI.lua]])
+
+if _loaded then
+	cockpit = _loadResult
+else
+	SRS.error("Couldnt load the radio export: "..tostring(_loadResult))
+end
+
+SRS.onSimulationStart = function()
+	if cockpit then
+		cockpit.start()
+	end
+end
+
+SRS.onSimulationStop = function()
+	if cockpit then
+		cockpit.stop()
+	end
+end
+
 SRS.onPlayerChangeSlot = function(_id)
 
     -- send when there are changes
@@ -66,6 +87,10 @@ SRS.onSimulationFrame = function()
 
     local _now = DCS.getRealTime()
 
+    if cockpit then
+        cockpit.frame(_now)
+    end
+
     -- send every 5 seconds
     if _now > _lastSent + 5.0 then
         _lastSent = _now 
@@ -75,42 +100,54 @@ SRS.onSimulationFrame = function()
 
 end
 
-SRS.sendUpdate = function(playerID)
-  
-    local _update = {
-        name = "",
-        side = 0,
-        seat = 0,
-		slot = "",
-    }
-
-    _update.name = net.get_player_info(playerID, "name" )
-	_update.side = net.get_player_info(playerID, "side")
+-- returns the slot, and the seat it implies: 0 is the first
+SRS.getSlot = function(playerID)
 
 	local slot = net.get_player_info(playerID, "slot")
 
-	if slot and slot ~= '' then
-		slot = tostring(slot)
+	if not slot or slot == '' then
+		return "", 0
+	end
 
-		_update.slot = slot
+	slot = tostring(slot)
 
-		-- Slot 2744_2 -- backseat slot is Unit ID  _2 
-	    if string.find(tostring(slot), "_", 1, true) then
-			--extract substring - get the seat ID
-			slot = string.sub(slot, string.find(slot, "_", 1, true) + 1, string.len(slot))
+	-- Slot 2744_2 -- backseat slot is Unit ID  _2 
+	local separator = string.find(slot, "_", 1, true)
 
-			local slotNum = tonumber(slot)
+	if separator then
+		--extract substring - get the seat ID
+		local slotNum = tonumber(string.sub(slot, separator + 1))
 
-			if slotNum ~= nil and slotNum >= 1 then
-				_update.seat = slotNum - 1 -- -1 as seat starts at 2
-			end
+		if slotNum ~= nil and slotNum >= 1 then
+			return slot, slotNum - 1 -- -1 as seat starts at 2
 		end
 	end
+
+	return slot, 0
+end
+
+SRS.sendUpdate = function(playerID)
+
+	local slot, seat = SRS.getSlot(playerID)
+
+	local _update = {
+		name = net.get_player_info(playerID, "name"),
+		side = net.get_player_info(playerID, "side"),
+		-- the same seat as the radio export sends, which can be more accurate than the slot
+		seat = cockpit and cockpit.getSeat() or seat,
+		slot = slot,
+	}
 
 	local _jsonUpdate = SRS.JSON:encode(_update).." \n"
 	--SRS.log("Update -  Slot  ID:"..playerID.." Name: ".._update.name.." Side: ".._update.side)
 	socket.try(SRS.UDPSendSocket:sendto(_jsonUpdate, "127.0.0.1", 5068))
-	socket.try(SRS.UDPSendSocket:sendto(_jsonUpdate, "127.0.0.1", 9087))
+end
+
+if cockpit then
+	cockpit.init(
+		function() return SRS.getSlot(net.get_my_player_id()) end,
+		function() SRS.sendUpdate(net.get_my_player_id()) end
+	)
 end
 
 SRS.MESSAGE_PATTERN_OLDER = "This server is running SRS on - ([%w%.%-_:]+)" -- DO NOT MODIFY!!!

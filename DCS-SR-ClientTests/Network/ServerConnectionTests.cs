@@ -27,7 +27,9 @@ public class ServerConnectionTests : IHandle<TCPClientStatusMessage>, IHandle<SR
 {
     private readonly ConcurrentQueue<string> _events = new();
 
-    public Task HandleAsync(TCPClientStatusMessage m, CancellationToken _) => Add(m.Connected ? "connected" : "disconnected");
+    public Task HandleAsync(TCPClientStatusMessage m, CancellationToken _) =>
+        Add(m.Connected ? "connected" : "disconnected");
+
     public Task HandleAsync(SRClientUpdateMessage m, CancellationToken _) => Add($"{m.SrClient.Name} {m.Connected}");
     public Task HandleAsync(EAMConnectedMessage m, CancellationToken _) => Add($"awacs {m.ClientCoalition}");
     public Task HandleAsync(EAMDisconnectMessage m, CancellationToken _) => Add("awacs off");
@@ -42,7 +44,8 @@ public class ServerConnectionTests : IHandle<TCPClientStatusMessage>, IHandle<SR
         listener.Start();
         try
         {
-            var connection = new ServerConnection(Player("Me"));
+            await using var client = new SRSClient(CurrentClient.Session);
+            var connection = new ServerConnection(client);
             connection.Connect((IPEndPoint)listener.LocalEndpoint);
             using var server = await listener.AcceptTcpClientAsync();
             server.ReceiveTimeout = 5000;
@@ -59,7 +62,8 @@ public class ServerConnectionTests : IHandle<TCPClientStatusMessage>, IHandle<SR
             await CurrentClient.Session.SendPlayerAsync();
             Assert.AreEqual("Me 2", Decode(reader.ReadLine()).Client.Name);
 
-            await bus.PublishOnBackgroundThreadAsync(new EAMConnectRequestMessage { Name = "Overlord", Password = "secret" });
+            await bus.PublishOnBackgroundThreadAsync(new EAMConnectRequestMessage
+                { Name = "Overlord", Password = "secret" });
             Assert.AreEqual("secret", Decode(reader.ReadLine()).ExternalAWACSModePassword);
             var answer = Player("Overlord");
             answer.Coalition = 2;
@@ -108,7 +112,8 @@ public class ServerConnectionTests : IHandle<TCPClientStatusMessage>, IHandle<SR
     {
         return new SRClientBase
         {
-            ClientGuid = "guid-" + name, Name = name, RadioInfo = new PlayerRadioInfoBase(), LatLngPosition = new LatLngPosition()
+            ClientGuid = "guid-" + name, Name = name, RadioInfo = new PlayerRadioInfoBase(),
+            LatLngPosition = new LatLngPosition()
         };
     }
 }

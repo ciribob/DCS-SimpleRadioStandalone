@@ -1,12 +1,8 @@
 ﻿using System;
 using System.Diagnostics;
 using System.Linq;
-using System.Net;
 using System.Runtime.InteropServices;
-using System.Threading;
-using System.Threading.Tasks;
 using System.Windows.Forms;
-using Caliburn.Micro;
 using Ciribob.DCS.SimpleRadio.Standalone.Client.Audio.Utility;
 using Ciribob.DCS.SimpleRadio.Standalone.Client.Singletons;
 using Ciribob.DCS.SimpleRadio.Standalone.Client.Voice;
@@ -25,7 +21,7 @@ namespace Ciribob.DCS.SimpleRadio.Standalone.Client.Audio.Managers;
 ///     Connects a <see cref="VoiceClient" /> to the Windows audio devices the player has chosen. Everything about voice that
 ///     isn't Windows is in there.
 /// </summary>
-public class AudioManager : IHandle<SRClientUpdateMessage>
+public class AudioManager
 {
     private static readonly Logger Logger = LogManager.GetCurrentClassLogger();
     private readonly AudioInputSingleton _audioInputSingleton = AudioInputSingleton.Instance;
@@ -33,7 +29,6 @@ public class AudioManager : IHandle<SRClientUpdateMessage>
     private readonly object _lock = new();
     private readonly bool _windowsN;
 
-    private WebRtcVoiceDetector _detector;
     private byte[] _micOutputBytes = [];
     private SRSWasapiOut _micWaveOut;
     private BufferedWaveProvider _micWaveOutBuffer;
@@ -61,17 +56,8 @@ public class AudioManager : IHandle<SRClientUpdateMessage>
         }
     }
 
-    public Task HandleAsync(SRClientUpdateMessage message, CancellationToken cancellationToken)
+    public void StartEncoding(VoiceClient voice)
     {
-        if (!message.Connected) _voice?.Mixer.RemoveSender(message.SrClient.ClientGuid);
-
-        return Task.CompletedTask;
-    }
-
-    public void StartEncoding(IPEndPoint endPoint)
-    {
-        _detector = new WebRtcVoiceDetector();
-        var voice = new VoiceClient(CurrentClient.Session, endPoint, _detector);
         voice.Mixer.Boost = SpeakerBoost;
         voice.ReadyChanged += ready => EventBus.Instance.PublishOnUIThreadAsync(new VOIPStatusMessage(ready));
         _voice = voice;
@@ -110,11 +96,8 @@ public class AudioManager : IHandle<SRClientUpdateMessage>
                 Environment.Exit(1);
             }
 
-        voice.Start();
         InputDeviceManager.Instance.StartPTTListening(pressed => voice.PushToTalk.Update(pressed
             .Where(binding => binding.IsActive).Select(binding => binding.MainDevice.InputBind)));
-
-        EventBus.Instance.SubscribeOnBackgroundThread(this);
     }
 
     private void StartSpeakers()
@@ -295,13 +278,7 @@ public class AudioManager : IHandle<SRClientUpdateMessage>
             _micWaveOut?.Dispose();
             _micWaveOut = null;
 
-            _voice?.Dispose();
             _voice = null;
-
-            _detector?.Dispose();
-            _detector = null;
-
-            EventBus.Instance.Unsubscribe(this);
         }
     }
 }

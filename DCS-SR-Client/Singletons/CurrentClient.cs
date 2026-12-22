@@ -1,6 +1,9 @@
 ﻿using System.Collections.Generic;
 using System.Linq;
+using Ciribob.DCS.SimpleRadio.Standalone.Client.Audio.Utility;
 using Ciribob.DCS.SimpleRadio.Standalone.Client.Network.DCS;
+using Ciribob.DCS.SimpleRadio.Standalone.Client.Network.LotATC;
+using Ciribob.DCS.SimpleRadio.Standalone.Client.Network.VAICOM;
 using Ciribob.DCS.SimpleRadio.Standalone.Client.Settings.RadioChannels;
 using Ciribob.DCS.SimpleRadio.Standalone.Client.UI.ClientWindow.RadioOverlayWindow.PresetChannels;
 using Ciribob.DCS.SimpleRadio.Standalone.Common.Models.EventMessages;
@@ -16,6 +19,11 @@ public static class CurrentClient
     {
         Session = new ClientSession(ClientSettingsStore.Instance, (session, radio) => new PresetChannelsViewModel(
             new FilePresetChannelsStore(session.Settings), radio, session.Player, session.Controls, session.Server));
+        Client = new SRSClient(Session, session => new DCSAdapter(session), session => new LotATCAdapter(session),
+            session => new VAICOMAdapter(session), session => new UDPCommandListener(session))
+        {
+            VoiceDetector = () => new WebRtcVoiceDetector()
+        };
         Presets = Session.Presets.Cast<PresetChannelsViewModel>().ToList();
 
         Session.Server.Updated += () =>
@@ -29,6 +37,9 @@ public static class CurrentClient
     }
 
     public static ClientSession Session { get; }
+
+    /// <summary>Connects the session to servers.</summary>
+    public static ISRSClient Client { get; }
 
     /// <summary>The presets of each radio, starting with radio 1.</summary>
     public static IReadOnlyList<PresetChannelsViewModel> Presets { get; }

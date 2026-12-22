@@ -53,10 +53,10 @@ public class MainWindowViewModel : PropertyChangedBaseClass, IHandle<TCPClientSt
 
     private AudioPreview _audioPreview;
     private AwaRadioOverlayWindow _awacsRadioOverlay;
-    private ServerConnection _client;
+    private readonly ServerConnection _server = new(CurrentClient.Client);
+    private Task _leaving = Task.CompletedTask;
 
     private ClientListWindow _clientListWindow;
-    private GameLinks _games;
     private readonly DCSAutoConnect _autoConnect;
     private readonly ClientSession _session = CurrentClient.Session;
     private ServerAddress _selectedServerAddress;
@@ -268,10 +268,7 @@ public class MainWindowViewModel : PropertyChangedBaseClass, IHandle<TCPClientSt
 
     public string ServerAddress
     {
-        get
-        {
-            return _globalSettings.Current.LastServer;
-        }
+        get { return _globalSettings.Current.LastServer; }
         set
         {
             if (value != null)
@@ -440,14 +437,9 @@ public class MainWindowViewModel : PropertyChangedBaseClass, IHandle<TCPClientSt
                     }
 
                 if (obj.Address != null)
-                    StartAudio(obj.Address);
+                    StartAudio();
                 else
                     Logger.Error("TCPClientStatusMessage - Connect sent without address and safely ignored.");
-
-                _games?.Dispose();
-                _games = new GameLinks(_session, new DCSAdapter(_session), new LotATCAdapter(_session),
-                    new VAICOMAdapter(_session), new UDPCommandListener(_session));
-                _games.Start();
             }
             else
             {
@@ -517,6 +509,8 @@ public class MainWindowViewModel : PropertyChangedBaseClass, IHandle<TCPClientSt
             _audioPreview?.StopEncoding();
             _audioPreview = null;
 
+            // or the end of the last connection would end this one too
+            await _leaving;
             IsConnected = true;
             await ShowMicPassthroughWarningAsync();
 
@@ -535,18 +529,7 @@ public class MainWindowViewModel : PropertyChangedBaseClass, IHandle<TCPClientSt
                     var port = GetPortFromTextBox();
 
 
-                    _client = new ServerConnection(new SRClientBase
-                        {
-                            LatLngPosition = new LatLngPosition(),
-                            AllowRecord =
-                                ClientSettingsStore.Instance.Current.AllowRecording,
-                            ClientGuid = _session.Guid,
-                            Coalition = 0,
-                            Name = _session.Name,
-                            RadioInfo = _session.Player.Radios.ConvertToRadioBase(),
-                            Seat = 0
-                        });
-                    _client.Connect(new IPEndPoint(resolvedIp, port));
+                    _server.Connect(new IPEndPoint(resolvedIp, port));
                 }
                 else
                 {
@@ -605,11 +588,7 @@ public class MainWindowViewModel : PropertyChangedBaseClass, IHandle<TCPClientSt
         }
 
 
-        _games?.Dispose();
-        _games = null;
-
-        _client?.DisconnectAsync();
-        _client = null;
+        _leaving = _server.DisconnectAsync();
 
         _session.Player.Radios.Reset();
         _session.Player.Side.Reset();
@@ -693,14 +672,14 @@ public class MainWindowViewModel : PropertyChangedBaseClass, IHandle<TCPClientSt
         NotifyPropertyChanged(nameof(AudioSettingsEnabled));
     }
 
-    private void StartAudio(IPEndPoint endPoint)
+    private void StartAudio()
     {
         //Must be main thread
         App.Current.Dispatcher.Invoke(delegate
         {
             try
             {
-                _audioManager.StartEncoding(endPoint);
+                if (CurrentClient.Client.Voice is { } voice) _audioManager.StartEncoding(voice);
             }
             catch (Exception ex)
             {
@@ -831,9 +810,6 @@ public class MainWindowViewModel : PropertyChangedBaseClass, IHandle<TCPClientSt
         //stop timer
         _updateTimer?.Stop();
         _autoConnect.Dispose();
-
-        _client?.DisconnectAsync();
-        _client = null;
 
         Stop();
 

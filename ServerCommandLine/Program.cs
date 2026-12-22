@@ -25,6 +25,9 @@ internal static class Program
 
     private static async Task<int> RunAsync(Options options)
     {
+        // first: the settings report lines they can't use
+        SetupLogging();
+
         using var settings = new ServerSettingsStore(string.IsNullOrWhiteSpace(options.ConfigFile)
             ? ServerSettingsStore.DefaultFileName
             : options.ConfigFile.Trim());
@@ -38,7 +41,6 @@ internal static class Program
         Console.WriteLine($"Settings From Command Line: \n{options}");
 
         SentrySdk.Init("https://0935ffeb7f9c46e28a420775a7f598f4@o414743.ingest.sentry.io/5315043");
-        SetupLogging();
 
         settings.Update(options.ApplyTo);
 

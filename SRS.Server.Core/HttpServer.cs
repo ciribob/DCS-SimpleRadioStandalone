@@ -45,14 +45,14 @@ internal class HttpServer
         if (_enabled)
         {
             _listener = new HttpListener();
-            _listener.Prefixes.Add($"http://{_address}:{_port}/");
             try
             {
+                _listener.Prefixes.Add($"http://{_address}:{_port}/");
                 _listener.Start();
             }
-            catch (HttpListenerException ex)
+            catch (Exception ex) when (ex is HttpListenerException or ArgumentException)
             {
-                // port in use, or an address Windows wants a reservation for; voice works without the API
+                // port in use, no address, or one Windows wants a reservation for; voice works without the API
                 Logger.Error(ex, $"Unable to start the HTTP Server on {_address}:{_port}");
                 _listener = null;
                 return;

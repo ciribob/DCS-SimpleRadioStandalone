@@ -14,7 +14,7 @@ public class UpdaterChecker
 {
     private static readonly Logger _logger = LogManager.GetCurrentClassLogger();
 
-    private static readonly TimeSpan MaximumWait = TimeSpan.FromSeconds(5);
+    private static readonly TimeSpan MaximumWait = TimeSpan.FromMinutes(1);
 
     public static UpdaterChecker Instance { get; } = new();
 
@@ -33,7 +33,7 @@ public class UpdaterChecker
 #else
         try
         {
-            // programs wait for this before they show their window, and GitHub can ask us to wait for up to an hour
+            // GitHub can ask us to wait for up to an hour. Long enough for a slow connection: nothing waits for this
             using var enough = new CancellationTokenSource(MaximumWait);
             var releases = await GitHubUpdater.GetAllReleasesAsync(null, SRSVersion.Current, cancellationToken: enough.Token)
                 .WaitAsync(enough.Token);

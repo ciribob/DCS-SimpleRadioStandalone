@@ -32,7 +32,12 @@ public sealed partial class ConnectionViewModel : ObservableObject
     [ObservableProperty] private bool _isConnected;
 
     [ObservableProperty] private bool _isVoiceConnected;
+    private int _attempt;
     private Task _leaving = Task.CompletedTask;
+    private int _preparing;
+
+    /// <summary>Finds the addresses of a server name.</summary>
+    internal Func<string, Task<IPAddress[]>> Lookup { get; set; } = Dns.GetHostAddressesAsync;
 
     /// <summary>Make it on the thread of the user interface.</summary>
     public ConnectionViewModel(ISRSClient client, AudioViewModel audio, IClientDialogs dialogs)
@@ -62,6 +67,7 @@ public sealed partial class ConnectionViewModel : ObservableObject
     {
         if (IsConnected || !CanConnect) return;
 
+        _preparing++;
         CanConnect = false;
         try
         {
@@ -69,7 +75,7 @@ public sealed partial class ConnectionViewModel : ObservableObject
         }
         finally
         {
-            CanConnect = true;
+            CanConnect = --_preparing == 0;
         }
     }
 
@@ -97,6 +103,7 @@ public sealed partial class ConnectionViewModel : ObservableObject
 
             Logger.Info($"Switching from {ServerAddress} to {address}");
             ServerAddress = address;
+            _preparing++;
             CanConnect = false;
             try
             {
@@ -106,7 +113,7 @@ public sealed partial class ConnectionViewModel : ObservableObject
             }
             finally
             {
-                CanConnect = true;
+                CanConnect = --_preparing == 0;
             }
         });
     }
@@ -134,6 +141,7 @@ public sealed partial class ConnectionViewModel : ObservableObject
         IsConnected = _audio.IsConnected = true;
         await _audio.WarnAboutSameDeviceAsync();
 
+        var attempt = ++_attempt;
         IPEndPoint server = null;
         try
         {
@@ -143,6 +151,9 @@ public sealed partial class ConnectionViewModel : ObservableObject
         {
             Logger.Info($"Not a server address: {ex.Message}");
         }
+
+        // in the meantime the user left, or the game wants another server
+        if (attempt != _attempt || !IsConnected) return;
 
         if (server != null)
         {
@@ -225,14 +236,14 @@ public sealed partial class ConnectionViewModel : ObservableObject
     }
 
     /// <summary>Null when there is no IPv4 address.</summary>
-    private static async Task<IPEndPoint> ResolveAsync(string address)
+    private async Task<IPEndPoint> ResolveAsync(string address)
     {
         var parts = address.Trim().Split(':');
         var port = DefaultPort;
         if (parts.Length > 1 && !int.TryParse(parts[1], out port))
             throw new ArgumentException("The port is not a number");
 
-        var ip = (await Dns.GetHostAddressesAsync(parts[0]))
+        var ip = (await Lookup(parts[0]))
             .FirstOrDefault(ip => ip.AddressFamily == AddressFamily.InterNetwork);
         return ip == null ? null : new IPEndPoint(ip, port);
     }

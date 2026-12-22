@@ -27,7 +27,8 @@ public class ClientAudioProvider : AudioProvider
     private readonly SpeexPreprocessorProvider preprocessProvider = new SpeexPreprocessorProvider();
 
     //   private readonly WaveFileWriter waveWriter;
-    public ClientAudioProvider(IClientAudioContext context)
+    /// <param name="own">For our own voice, which has no lost packets.</param>
+    public ClientAudioProvider(IClientAudioContext context, bool own = false)
     {
         _context = context;
         pipeline = new ClientTransmissionPipelineProvider(context);
@@ -38,7 +39,7 @@ public class ClientAudioProvider : AudioProvider
 
         for (var i = 0; i < radios; i++)
             JitterBufferProviderInterface[i] =
-                new JitterBufferProviderInterface(new WaveFormat(Constants.OUTPUT_SAMPLE_RATE, 1));
+                new JitterBufferProviderInterface(new WaveFormat(Constants.OUTPUT_SAMPLE_RATE, 1)) { NeverLoses = own };
         //    waveWriter = new NAudio.Wave.WaveFileWriter($@"C:\\temp\\output{RandomFloat()}.wav", new WaveFormat(Constants.OUTPUT_SAMPLE_RATE, 1));
 
 

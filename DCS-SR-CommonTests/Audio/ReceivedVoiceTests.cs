@@ -115,6 +115,18 @@ public class ReceivedVoiceTests
     }
 
     [TestMethod]
+    public void OurOwnVoiceIsNotLateAfterTalkingOnAnotherRadio() // was known bug #127
+    {
+        using var client = new Listener(Plain, own: true);
+        for (var packet = 0; packet < 40; packet++)
+        {
+            var other = packet is >= 20 and < 23;
+            var played = client.TalkAndRead(packet, other ? 2 : Radio);
+            if (packet > 2) Assert.IsGreaterThan(0.05, played.Length == 0 ? 0 : Loudness(played), $"packet {packet}");
+        }
+    }
+
+    [TestMethod]
     public void ALostPacketIsNotTheEndOfATransmission() // was known bug #87
     {
         // the tone would play in the middle
@@ -156,12 +168,12 @@ public class ReceivedVoiceTests
         private readonly RadioMixingProvider _radio;
         private readonly ClientAudioProvider _voice;
 
-        public Listener(ProfileSettings profile, bool clean = false)
+        public Listener(ProfileSettings profile, bool clean = false, bool own = false)
         {
             Context = new TestAudioContext(profile);
             Context.Settings.Update(s => s with { IncomingAudioAgc = clean, IncomingAudioDenoise = clean });
             Recording = new AudioRecordingManager(Context);
-            _voice = new ClientAudioProvider(Context);
+            _voice = new ClientAudioProvider(Context, own);
             _radio = new RadioMixingProvider(WaveFormat.CreateIeeeFloatWaveFormat(Constants.OUTPUT_SAMPLE_RATE, 2),
                 Radio, Context, Recording);
             _radio.AddMixerInput(_voice);
@@ -176,7 +188,8 @@ public class ReceivedVoiceTests
         }
 
         /// <summary>Packets of 40 ms, as the microphone sends them.</summary>
-        public void Receive(int packets, Modulation modulation = Modulation.AM, int first = 0, bool lost = false)
+        public void Receive(int packets, Modulation modulation = Modulation.AM, int first = 0, bool lost = false,
+            int radio = Radio)
         {
             for (var packet = first; packet < first + packets; packet++)
             {
@@ -194,10 +207,17 @@ public class ReceivedVoiceTests
                 {
                     EncodedAudio = encoded.AsSpan(0, length).ToArray(), ClientGuid = Sender,
                     OriginalClientGuid = Sender,
-                    ReceivedRadio = Radio, Frequency = 251e6, Modulation = (short)modulation, Volume = 1,
+                    ReceivedRadio = radio, Frequency = 251e6, Modulation = (short)modulation, Volume = 1,
                     Decryptable = true, PacketNumber = (ulong)packet + 1, Ambient = new Ambient()
                 });
             }
+        }
+
+        /// <summary>As the microphone does it with our own voice: a packet goes in, and one comes out.</summary>
+        public float[] TalkAndRead(int packet, int radio)
+        {
+            Receive(1, first: packet, radio: radio);
+            return _voice.Read(radio, Constants.OUTPUT_SEGMENT_FRAMES)?.Audio ?? [];
         }
 
         public (float[] Left, float[] Right) Listen(int buffers, int frames = 0)

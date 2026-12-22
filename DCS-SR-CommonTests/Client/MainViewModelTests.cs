@@ -176,6 +176,40 @@ public class MainViewModelTests
     }
 
     [TestMethod]
+    public async Task TheGameCanChooseAnotherServerDuringTheNameLookup() // was known bug #128
+    {
+        var slow = new TaskCompletionSource<IPAddress[]>();
+        Connection.Lookup = _ => slow.Task;
+        Connection.ServerAddress = "slow:6000";
+        var connecting = Connection.ConnectAsync();
+
+        Connection.Lookup = _ => Task.FromResult(new[] { IPAddress.Loopback });
+        _desktop.Answer = true;
+        var switching = Connection.OfferAsync("127.0.0.1:7000");
+        slow.SetResult([IPAddress.Loopback]);
+        await connecting;
+        Assert.IsEmpty(_client.Servers, "nobody wants that one any more");
+        Assert.IsFalse(Connection.CanConnect, "it is still switching");
+
+        await switching;
+        Assert.AreEqual("127.0.0.1:7000", _client.Servers.Single().ToString());
+        Assert.IsTrue(Connection is { IsConnected: true, CanConnect: true });
+    }
+
+    [TestMethod]
+    public async Task ItCanBeStoppedDuringTheNameLookup()
+    {
+        var slow = new TaskCompletionSource<IPAddress[]>();
+        Connection.Lookup = _ => slow.Task;
+        var connecting = Connection.ConnectAsync();
+        Connection.Leave();
+        slow.SetResult([IPAddress.Loopback]);
+        await connecting;
+        Assert.IsEmpty(_client.Servers);
+        Assert.IsFalse(Connection.IsConnected);
+    }
+
+    [TestMethod]
     public async Task ThePreviewEndsWhenConnecting()
     {
         _main.Audio.OwnVoiceOutput = _desktop.OwnVoiceOutputs[1];

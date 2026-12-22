@@ -11,6 +11,9 @@
         <RuntimeIdentifiers>win-x64;linux-x64</RuntimeIdentifiers>
     </PropertyGroup>
     <ItemGroup>
+        <InternalsVisibleTo Include="DCS-SR-CommonTests" />
+    </ItemGroup>
+    <ItemGroup>
         <PackageReference Include="CommunityToolkit.Mvvm" Version="8.4.0" />
         <PackageReference Include="NLog" Version="6.2.1" />
     </ItemGroup>

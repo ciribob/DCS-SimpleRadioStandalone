@@ -1,5 +1,6 @@
 ﻿using System;
 using System.Collections.Generic;
+using System.Linq;
 using System.Threading;
 using System.Threading.Tasks;
 using System.Windows;
@@ -27,12 +28,17 @@ public sealed class WindowsInput : IKeys
         {
             var devices = new InputDevices(new DirectInputBackend(new WindowInteropHelper(window).Handle,
                 () => session.Settings.Current, Environment.CurrentDirectory));
-            devices.Failed += device => window.Dispatcher.BeginInvoke(() => ShowError(device));
+            devices.Failed += device =>
+            {
+                // without keys on it there is nothing to miss
+                if (session.Settings.Profiles.Bindings.Values.Any(key => key.InstanceGuid == device.Id))
+                    window.Dispatcher.BeginInvoke(() => ShowError(device));
+            };
 
             var listener = new KeyListener(session, devices);
             listener.Controls.Pressed += binding => Pressed?.Invoke(binding);
             return (devices, listener);
-        });
+        }, LazyThreadSafetyMode.PublicationOnly); // tries again after an error
     }
 
     public IReadOnlyList<KeyAction> Actions { get; } =

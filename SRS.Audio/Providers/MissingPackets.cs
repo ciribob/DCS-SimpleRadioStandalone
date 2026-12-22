@@ -20,43 +20,32 @@ internal sealed class MissingPackets
     // 80 ms, enough for one packet and what it is uneven by
     private const int Patience = 3840;
 
-    // how far numbers can be ahead of the clock when packets only arrive unevenly
-    private const int Ahead = 9600;
+    // Losing every other packet for this long is as good as impossible
+    private const int Skipping = 8;
 
     private readonly float[] _tail = new float[FadeOut];
     private bool _fadeIn;
-    private bool _numbersLie;
-    private long _lastArrival;
+    private long _lastEnd;
     private long _silence = long.MaxValue / 2;
-    private long _start;
-    private long _startedAt;
+    private int _skips;
 
     /// <summary>
-    ///     Some programs might skip numbers without losing anything. Then the numbers run faster than time does, and gaps
-    ///     mean nothing.
+    ///     Some programs might skip numbers without losing anything. Then hardly any packet has the number after the last
+    ///     one, and gaps mean nothing.
     /// </summary>
-    /// <param name="end">Where the packet ends, by its number.</param>
-    /// <param name="now">How much sound the device has asked for until now.</param>
-    public void Arrived(long end, long now)
+    /// <param name="start">Where the packet starts, by its number.</param>
+    public void Arrived(long start, long end)
     {
-        // another transmission, or somebody who starts counting again
-        if (now - _lastArrival > Longest || end < _start)
-        {
-            _start = end;
-            _startedAt = now;
-        }
-        else if (end - _start > now - _startedAt + Ahead)
-        {
-            _numbersLie = true;
-        }
+        if (start == _lastEnd) _skips = 0;
+        else if (start > _lastEnd) _skips++;
 
-        _lastArrival = now;
+        _lastEnd = end;
     }
 
     /// <summary>How much silence there has to be before the next packet.</summary>
     public int Fill(long gap)
     {
-        if (_numbersLie || gap <= 0 || gap > Longest) return 0;
+        if (_skips >= Skipping || gap <= 0 || gap > Longest) return 0;
         return (int)Math.Clamp(gap - _silence, 0, Step);
     }
 

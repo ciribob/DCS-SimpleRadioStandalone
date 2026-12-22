@@ -34,7 +34,7 @@ public sealed class Microphone : IDisposable
         _recording = recording;
         _detector = detector;
         _send = send;
-        _own = new ClientAudioProvider(context);
+        _own = new ClientAudioProvider(context, true);
         _speex = new SpeexProcessor(session.Settings, Constants.MIC_SAMPLE_RATE);
     }
 

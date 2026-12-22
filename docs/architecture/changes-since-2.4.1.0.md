@@ -12,7 +12,7 @@ Every change that users, server owners or other programs can notice on `modernis
   that people may be used to having otherwise; needs a yes or no.
 - **Checked:** fill in when both versions have been compared by hand. Automated tests don't count here.
 
-Changes from other branches since 2.4.1.0 (the DCS voice gateway, dark mode, JF-17 datalink, `lua-srs.dll`, overlay keybinds, the radio export from GameGUI instead of `Export.lua` (pull request 1046),
+Changes from other branches since 2.4.1.0 (the DCS voice gateway, dark mode, a list of clients that is up to 720 high instead of 500, JF-17 datalink, `lua-srs.dll`, overlay keybinds, the radio export from GameGUI instead of `Export.lua` (pull request 1046),
 GitHub rate limits, F-104G) aren't listed: they need their own check.
 
 ## Kept as in 2.4.1.0 on purpose
@@ -51,8 +51,8 @@ GitHub rate limits, F-104G) aren't listed: they need their own check.
 | Noise suppression needed about 3 seconds to remove a constant hum or tone | About 2 seconds. Voices sound the same: at most 0.4 dB off the original instead of 0.8 | 82 | Review | Talk with a fan or engine noise in the background, also for long without a pause | |
 | After packets were late once, the rest of the transmission played late | The delay goes back to normal within a few seconds, because pauses between words get up to half as long. Words stay whole. With noise suppression off and a loud background there are no quiet places, and it stays late | 86 | Review | Listen to somebody on Wi-Fi who talks for long. Pauses should sound natural | |
 | On uneven connections, words lost 40 ms now and then | Much less often. On a connection that stalls every few seconds there can be one more short hole, before SRS notices that catching up doesn't work there | 86 | Review | Listen to somebody with a bad connection | |
-| A lost packet moved the words around it together. Often it also played the end and start tones in the middle of a sentence | 40 ms of silence, faded in and out, and no tones | 85, 87 | Fix | Listen to somebody on bad Wi-Fi | |
-| The end tone came as soon as the voice stopped | 80 ms later, because it could have been a lost packet | 87 | Review | Listen to the end of several transmissions | |
+| A lost packet moved the words around it together. Often it also played the end and start tones in the middle of a sentence | 40 ms of silence, faded in and out, and no tones | 85, 87, 126 | Fix | Listen to somebody on bad Wi-Fi, who was already talking before you joined | |
+| The end tone came as soon as the voice stopped | 80 ms later, because it could have been a lost packet. With interference on, a weaker FM voice is also heard 80 ms later | 87 | Review | Listen to the end of several transmissions | |
 | "Transponder Power" did nothing when pressed | It turns the transponder on and off | 88 | Fix | Assign it, connect, press it in an aircraft with IFF controlled by the overlay | |
 | Two control keys held together repeated all the time. A held overlay key made the overlay flicker | Each acts once when it is pressed. Two pressed at the same moment both act | 89 | Fix | Hold two frequency keys, then the overlay key | |
 | Letting go of a hat, mouse or Xbox button could assign it. A hat could end up bound to its centre | Only pressing assigns. **A binding to the centre of a hat no longer does anything**, and has to be assigned again | 90 | Fix | Hold a hat, click "Set", let go: nothing. Press it: assigned | |
@@ -101,6 +101,10 @@ GitHub rate limits, F-104G) aren't listed: they need their own check.
 | The TX end effect switch changes the RX end effect | It changes the TX one | 40 | Fix | Toggle it, look at the profile file | |
 | The settings window keeps some values of the previous profile | Shows all of the new one's | 41 | Fix | Switch between two different profiles | |
 | With betas allowed, an old beta is offered over a newer release | The newest is offered | 45 | Fix | Tests only | |
+| Emptying the intercom number in the AWACS overlay probably crashes the client | It is ignored | 145 | Fix | AWACS overlay, External AWACS mode: select the intercom number and press Delete | |
+| The buttons for 0.001 MHz in the AWACS overlay say 0.01 MHz | They say 0.001 MHz | | Fix | Point at them | |
+| Changing the profile always reads the preset files again and clears the chosen preset in the list | Only if "server presets" is different in the two profiles. "Reload" still does it | | Review | Change the profile with a preset chosen | |
+| The question about an update is a plain Windows message | A Windows dialog with the same words and answers | | Fix | Only with a new release | |
 
 ### External AWACS mode
 
@@ -143,6 +147,12 @@ GitHub rate limits, F-104G) aren't listed: they need their own check.
 | A relative client list path stops the server from starting | It works | 52 | Fix | Set one | |
 | Quick restarts leave old exports running | They end with their run | 48 | Fix | Stop and start several times | |
 | The server window uses more and more memory | It doesn't | 53 | Fix | Leave it running with players for hours | |
+| `HTTP_SERVER_ENABLED=true` without an address crashes the server | It runs without the API, and the log says why | 129 | Fix | Tests | |
+| `HTTP_SERVER_API_KEY=` left empty lets anybody in who sends an empty key | The server makes a key and saves it. Tools that send an empty one get 401 | | Fix | Empty it and start the server | |
+| A number that can't be read, such as `SERVER_PORT=54O2`, crashes the server | The default is used, and the log says so | 130 | Fix | Try it, and read `serverlog.txt` | |
+| With a `SERVER_IP` that isn't on the computer, the server runs without voice | It says why it can't start. The command line exits with code 1 | 63 | Fix | Set it to an address of another computer | |
+| The question before a kick is titled "Ban Confirmation" | "Kick Confirmation" | | Fix | Kick somebody in the server window | |
+| Settings that SRS doesn't know in `[General Settings]` are sent to clients | Only the known ones are. SRS clients ignored the others | | Fix | Tests | |
 
 ## Security
 
@@ -168,6 +178,7 @@ GitHub rate limits, F-104G) aren't listed: they need their own check.
 | A taken HTTP port stops the server from starting | It logs an error and runs without the API | 49 | Fix | Occupy the port | |
 | External Audio stops after 10 minutes, and can report an error when it disconnects at the end | It plays to the end | 61, 64 | Fix | Play a 12 minute file | |
 | An update can reach the server before the message that joins it | The join always goes first | | Fix | Tests | |
-| External Audio never ends if the file can't be read or voice is blocked | It says why, and ends with exit code 1 | 96 | Fix | Play a file that doesn't exist | |
+| External Audio never ends if the file can't be read or voice is blocked | It says why, and ends with exit code 1. Not when text to speech fails (143) | 96 | Fix | Play a file that doesn't exist | |
 | External Audio ends with exit code 0 when there is no server | Exit code 1. Scripts that check it will notice | 97 | Fix | Run it without a server | |
 | The last moment of External Audio can be cut off | It leaves half a second later, so that others hear the end. The program takes that much longer | 99 | Fix | Play a file that ends abruptly | |
+| A program that joins without radios can't be heard: each of its updates fails | It gets empty radios until it sends some | 144 | Fix | Compared with the 2.4.1.0 server | |

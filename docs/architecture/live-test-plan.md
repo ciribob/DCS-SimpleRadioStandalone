@@ -18,6 +18,9 @@ full checklist: tick a row there once it is checked. Numbers such as #44 are bug
 The test build is in `install-build`, made by `publish.ps1 -NoSign -NoRedist`. It isn't in git. Running `publish.ps1` again
 **deletes the folder**, with the settings and logs of the test.
 
+**This build is older than the review of 22 December.** Without the fix for #126, lost packets are hardly ever filled, so don't judge bad
+connections with it (part D). A new build has it.
+
 1. Close the installed SRS client **and** server. Both versions use the same ports. Both also show 2.4.1.0, so check which one
    is running by its folder.
 2. Start `install-build\Server\SRS-Server.exe`. It makes a new `server.cfg` with the default settings.
@@ -73,7 +76,8 @@ Open questions, where nothing has changed yet:
 | 76 | When the chosen **microphone** is unplugged, the default one, such as a webcam, transmits meanwhile. Keep that, or stay silent? | Stay silent: nobody expects another microphone to be live |
 | 121 | With profiles `F-1` and `F-16`, an F-16 can get `F-1`. Choose the longest match? | Yes |
 | 65 | "Disconnect" in External AWACS mode doesn't tell the server. Should it? | Yes |
-| 63 | Should `SERVER_IP` limit TCP as well as voice? | Not in this release: it could cut off servers with a wrong address there |
+| 136 | "Auto Connect" and "Auto Connect Prompt" do nothing. Make them work, or remove them? | Make them work: whoever switched them off expects that |
+| 63 | Should `SERVER_IP` limit TCP as well as voice? | Not in this release: it could cut off servers that players reach at another address |
 | 68 | The start tone of your own transmission ignores the volume curve, so it is louder than the end tone below full volume. Fix it? | Yes, if you notice it |
 
 ## B. Alone, without DCS

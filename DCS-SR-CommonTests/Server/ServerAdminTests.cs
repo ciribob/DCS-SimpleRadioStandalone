@@ -35,6 +35,15 @@ public class ServerAdminTests
     }
 
     [TestMethod]
+    public void VoiceWorksWithoutAUsableApiAddress() // was known bug #129
+    {
+        using var server = new OwnServer(s => s with { HttpServerAddress = "" });
+        Assert.IsTrue(server.Server.IsRunning);
+        using var viper = server.Connect();
+        viper.Join("Viper");
+    }
+
+    [TestMethod]
     [DataRow("/client/kick/guid{0}", DisplayName = "GUID straight after the path, as 2.4.1.0 wanted it")]
     [DataRow("/client/kick/guid/{0}", DisplayName = "GUID after a slash")]
     [DataRow("/client/kick/name{1}", DisplayName = "name straight after the path, as 2.4.1.0 wanted it")]

@@ -84,13 +84,16 @@ public class CatchUpTests
     }
 
     [TestMethod]
-    [DataRow(0, DisplayName = "nothing in reserve")]
-    [DataRow(60, DisplayName = "something in reserve")]
-    public void ALostPacketLeavesItsPlaceEmpty(int reserve) // was known bug #85
+    [DataRow(0, 1, 0, DisplayName = "nothing in reserve")]
+    [DataRow(60, 1, 0, DisplayName = "something in reserve")]
+    [DataRow(60, 5000, 0, DisplayName = "somebody who has talked before")] // was known bug #126
+    [DataRow(0, 5000, 300, DisplayName = "after an encryption tone")]
+    public void ALostPacketLeavesItsPlaceEmpty(int reserve, int first, int tone) // was known bug #85
     {
         // a tone, so that it doesn't catch up
-        var tone = Enumerable.Range(0, Packets * Frame).Select(Tone).ToArray();
-        var played = Play(tone, packet => Hiccup(packet - 5, reserve), 10, packet => packet >= 100 && packet % 50 == 0);
+        var sound = Enumerable.Range(0, Packets * Frame).Select(Tone).ToArray();
+        var played = Play(sound, packet => Hiccup(packet - 5, reserve), 10,
+            packet => packet >= 100 && packet % 50 == 0, first: first, pause: tone);
 
         Assert.AreEqual(played.Delay(3), played.Delay(27), 1, "it stays as late as it was");
         Assert.AreEqual(0, played.Holes, "the transmission goes on");
@@ -148,7 +151,7 @@ public class CatchUpTests
     }
 
     private static Played Play(float[] sound, Func<int, double> late, int read, Func<int, bool> lost = null,
-        int numbers = 1)
+        int numbers = 1, int first = 1, int pause = 0)
     {
         var buffer = new JitterBufferProviderInterface(new WaveFormat(48000, 1));
         var arrivals = Enumerable.Range(0, Packets).Where(packet => lost?.Invoke(packet) != true)
@@ -168,9 +171,17 @@ public class CatchUpTests
                 newest = Math.Max(newest, packet);
                 buffer.AddSamples(new JitterBufferAudio
                 {
-                    PacketNumber = (ulong)(packet * numbers) + 1,
+                    PacketNumber = (ulong)(packet * numbers + first),
                     Audio = sound[(packet * Frame)..((packet + 1) * Frame)]
                 });
+            }
+
+            // the radio plays a tone first, and reads nothing
+            if (now is > 0 && now <= pause)
+            {
+                heard.AddRange(new float[48 * read]);
+                delays.Add(0);
+                continue;
             }
 
             var count = 48 * read;

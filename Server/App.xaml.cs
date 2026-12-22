@@ -18,6 +18,7 @@ namespace Ciribob.DCS.SimpleRadio.Standalone.Server;
 
 public partial class App : Application
 {
+    private static bool _ownLog;
     private ServerViewModel _server;
     private ServerSettingsStore _settings;
 
@@ -25,9 +26,10 @@ public partial class App : Application
     {
         base.OnStartup(e);
 
+        SetupLogging(); // first: the settings report lines they can't use
         _settings = new ServerSettingsStore(SettingsFile(e.Args));
+        SetupTransmissionLog(_settings.Current);
         SentrySdk.Init("https://0935ffeb7f9c46e28a420775a7f598f4@o414743.ingest.sentry.io/5315043");
-        SetupLogging(_settings.Current);
         DispatcherUnhandledException += (_, error) => LogManager.GetCurrentClassLogger()
             .Error(error.Exception, "Received unhandled exception, exiting");
         GCSettings.LatencyMode = GCLatencyMode.SustainedLowLatency;
@@ -65,7 +67,7 @@ public partial class App : Application
         return path;
     }
 
-    private static void SetupLogging(ServerSettings settings)
+    private static void SetupLogging()
     {
         // If there is a configuration file then this will already be set
         if (LogManager.Configuration != null) return;
@@ -85,10 +87,15 @@ public partial class App : Application
         config.AddTarget("asyncFileTarget", wrapper);
         config.LoggingRules.Add(new LoggingRule("*", LogLevel.Info, wrapper));
 
-        // only add transmission logging at launch if its enabled, defer rule and target creation otherwise
-        if (settings.TransmissionLogEnabled)
-            config = LoggingHelper.GenerateTransmissionLoggingConfig(config, settings.TransmissionLogRetention);
-
         LogManager.Configuration = config;
+        _ownLog = true;
+    }
+
+    private static void SetupTransmissionLog(ServerSettings settings)
+    {
+        // only at launch if it's enabled. Otherwise it is added when somebody turns it on
+        if (_ownLog && settings.TransmissionLogEnabled)
+            LogManager.Configuration = LoggingHelper.GenerateTransmissionLoggingConfig(LogManager.Configuration,
+                settings.TransmissionLogRetention);
     }
 }

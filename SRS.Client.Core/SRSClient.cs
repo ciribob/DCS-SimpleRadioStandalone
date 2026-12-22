@@ -56,6 +56,7 @@ public sealed class SRSClient : ISRSClient
                 if (_connection == null)
                 {
                     connection = _connection = new Connection(this, server);
+                    connection.Start(); // still locked, or a disconnect could come first and find nothing to end
                     break;
                 }
 
@@ -66,7 +67,6 @@ public sealed class SRSClient : ISRSClient
             await previous.WaitAsync(cancellationToken);
         }
 
-        connection.Start();
         await using var cancel = cancellationToken.Register(() => _ = connection.LeaveAsync());
         var failure = await connection.Joined;
         cancellationToken.ThrowIfCancellationRequested();

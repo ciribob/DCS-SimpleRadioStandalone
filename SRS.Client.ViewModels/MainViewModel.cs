@@ -2,16 +2,15 @@
 using System.IO;
 using System.Threading.Tasks;
 using Ciribob.DCS.SimpleRadio.Standalone.Client.Settings.Favourites;
+using Ciribob.DCS.SimpleRadio.Standalone.Common.Helpers;
 using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
-using NLog;
 
 namespace Ciribob.DCS.SimpleRadio.Standalone.Client.ViewModels;
 
 /// <summary>The main window. Refresh it several times a second: the level meters depend on it.</summary>
 public sealed partial class MainViewModel : ObservableObject
 {
-    private static readonly Logger Logger = LogManager.GetCurrentClassLogger();
     private readonly IClientDialogs _dialogs;
     private readonly ClientSession _session;
     private readonly IUpdates _updates;
@@ -93,37 +92,8 @@ public sealed partial class MainViewModel : ObservableObject
     /// <summary>Offers a new release, if there is one. Don't wait for it: it can take several seconds.</summary>
     public async Task CheckForUpdateAsync()
     {
-        try
-        {
-            if (await _updates.FindAsync(_session.Settings.Current.CheckForBetaUpdates) is not { } update) return;
-
-            var answer = await _dialogs.AskToUpdateAsync(update);
-            if (answer == UpdateAnswer.Later) return;
-            if (answer == UpdateAnswer.Install)
-            {
-                if (TryInstall(update)) return;
-                await _dialogs.ShowUpdateFailedAsync();
-            }
-
-            _dialogs.Open(update.Page);
-        }
-        catch (Exception ex)
-        {
-            Logger.Error(ex, "Could not offer an update");
-        }
-    }
-
-    private bool TryInstall(Update update)
-    {
-        try
-        {
-            return _updates.Install(update);
-        }
-        catch (Exception ex)
-        {
-            Logger.Error(ex, "Could not start the update");
-            return false;
-        }
+        if (await UpdateOffer.MakeAsync(_updates, _session.Settings.Current.CheckForBetaUpdates, _dialogs) is { } page)
+            _dialogs.Open(page);
     }
 
     /// <summary>The program ends.</summary>

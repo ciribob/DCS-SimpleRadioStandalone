@@ -9,6 +9,7 @@ using Ciribob.DCS.SimpleRadio.Standalone.Client.UI.ClientWindow.InputProfileWind
 using Ciribob.DCS.SimpleRadio.Standalone.Client.UI.ClientWindow.RadioOverlayWindow;
 using Ciribob.DCS.SimpleRadio.Standalone.Client.ViewModels;
 using Ciribob.DCS.SimpleRadio.Standalone.Common;
+using Ciribob.DCS.SimpleRadio.Standalone.Common.Helpers;
 using Microsoft.Win32;
 using NLog;
 using Application = System.Windows.Application;

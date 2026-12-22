@@ -20,5 +20,6 @@
         <ProjectReference Include="..\SRS.Protocol\SRS.Protocol.csproj" />
         <ProjectReference Include="..\SRS.Radio\SRS.Radio.csproj" />
         <ProjectReference Include="..\SRS.Settings\SRS.Settings.csproj" />
+        <ProjectReference Include="..\SRS.Updates\SRS.Updates.csproj" />
     </ItemGroup>
 </Project>

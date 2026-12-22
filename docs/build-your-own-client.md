@@ -13,6 +13,7 @@ The parts of [SRS](https://github.com/ciribob/DCS-SimpleRadioStandalone) are lib
 | Let people on another voice system talk on SRS | `GatewayClient` in **SRS.Client.Net**, with `VoiceEncoder` from **SRS.Audio** |
 | Make a desktop client with WPF, Avalonia or similar | **SRS.Client.ViewModels** has view models for the main window (connecting, audio, External AWACS mode), favourites, presets, players and server settings, on top of `SRSClient` |
 | Run a server inside your program | `SRSServer` in **SRS.Server.Core** |
+| Make a window for a server | **SRS.Server.ViewModels**: start and stop, settings and the list of clients, on top of `SRSServer` |
 | Only read and write the messages | **SRS.Protocol**, which needs nothing else |
 
 Add these for real devices and games:

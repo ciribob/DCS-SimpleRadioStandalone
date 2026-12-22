@@ -2,22 +2,6 @@
   "version": 1,
   "dependencies": {
     "net10.0-windows10.0.22621": {
-      "Caliburn.Micro": {
-        "type": "Direct",
-        "requested": "[5.0.258, )",
-        "resolved": "5.0.258",
-        "contentHash": "lByAbLJltScVSMpgDoWNYytRJq0OSbD6gyZGMsEN2r8q+TYuh2+jI/1zaLUUfnG6RmrppT5u1iNURqKc8nR6og==",
-        "dependencies": {
-          "Caliburn.Micro.Core": "5.0.258",
-          "Microsoft.Xaml.Behaviors.Wpf": "1.1.135"
-        }
-      },
-      "Fody": {
-        "type": "Direct",
-        "requested": "[6.9.3, )",
-        "resolved": "6.9.3",
-        "contentHash": "1CUGgFdyECDKgi5HaUBhdv6k+VG9Iy4OCforGfHyar3xQXAJypZkzymgKtWj/4SPd6nSG0Qi7NH71qHrDSZLaA=="
-      },
       "Microsoft.DotNet.UpgradeAssistant.Extensions.Default.Analyzers": {
         "type": "Direct",
         "requested": "[0.4.421302, )",
@@ -76,21 +60,6 @@
           "System.Web.Services.Description": "8.1.2"
         }
       },
-      "Microsoft.Xaml.Behaviors.Wpf": {
-        "type": "Direct",
-        "requested": "[1.1.161, )",
-        "resolved": "1.1.161",
-        "contentHash": "V20pH5zYDm6RPjqASdDiidUckWreGntPwDx1YUEMXiRqMVSHvypAiwSeET3ZwoJbFLMTsXXxqsoyhkNOB3Vp4Q=="
-      },
-      "PropertyChanged.Fody": {
-        "type": "Direct",
-        "requested": "[4.1.0, )",
-        "resolved": "4.1.0",
-        "contentHash": "6v+f9cI8YjnZH2WBHuOqWEAo8DFFNGFIdU8xD3AsL6fhV6Y8oAmVWd7XKk49t8DpeUBwhR/X+97+6Epvek0Y3A==",
-        "dependencies": {
-          "Fody": "6.6.4"
-        }
-      },
       "Sentry": {
         "type": "Direct",
         "requested": "[6.12.0, )",
@@ -109,10 +78,10 @@
         "resolved": "2.1.8",
         "contentHash": "P7f3agNvXqAU+gALpMTeBK8DdfalPXXU62R4yRpFLXd9tVBEkva51HgPvXcuD37rhH6vNxydDzdQbe5+iIIgyA=="
       },
-      "Caliburn.Micro.Core": {
+      "CommunityToolkit.Mvvm": {
         "type": "Transitive",
-        "resolved": "5.0.258",
-        "contentHash": "6QizhXetuR6TD0jXlf/ebqC7LI6bjK1uN/tl14z49lhtNYKhSEvJ5zT7evvDKLWux6idC9YqePq2CdtDSKiQaw=="
+        "resolved": "8.4.0",
+        "contentHash": "tqVU8yc/ADO9oiTRyTnwhFN68hCwvkliMierptWOudIAvWY1mWCh5VFh+guwHJmpMwfg0J0rY+yyd5Oy7ty9Uw=="
       },
       "Concentus": {
         "type": "Transitive",
@@ -502,6 +471,17 @@
           "SRS.Protocol": "[1.0.0, )",
           "SRS.Settings": "[1.0.0, )",
           "SharpOpenNat": "[4.0.19, )"
+        }
+      },
+      "srs.server.viewmodels": {
+        "type": "Project",
+        "dependencies": {
+          "CommunityToolkit.Mvvm": "[8.4.0, )",
+          "NLog": "[6.2.1, )",
+          "SRS.Protocol": "[1.0.0, )",
+          "SRS.Server.Core": "[1.0.0, )",
+          "SRS.Settings": "[1.0.0, )",
+          "SRS.Updates": "[1.0.0, )"
         }
       },
       "srs.settings": {

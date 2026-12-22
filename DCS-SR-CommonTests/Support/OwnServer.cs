@@ -38,6 +38,7 @@ public sealed class OwnServer : IDisposable
         _server.Start();
     }
 
+    public SRSServer Server => _server;
     public ServerSettingsStore Settings { get; }
     public IPEndPoint Endpoint { get; }
     public string ExportFile { get; }
@@ -82,6 +83,8 @@ public sealed class OwnServer : IDisposable
 
     public List<string> Bans()
     {
-        return File.Exists(Path.Combine(_dir, "banned.txt")) ? File.ReadAllLines(Path.Combine(_dir, "banned.txt")).ToList() : new List<string>();
+        return File.Exists(Path.Combine(_dir, "banned.txt"))
+            ? File.ReadAllLines(Path.Combine(_dir, "banned.txt")).ToList()
+            : new List<string>();
     }
 }

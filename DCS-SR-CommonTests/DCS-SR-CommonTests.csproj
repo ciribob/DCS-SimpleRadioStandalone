@@ -43,6 +43,7 @@
         <ProjectReference Include="..\SRS.Audio.Devices.MiniAudio\SRS.Audio.Devices.MiniAudio.csproj" />
         <ProjectReference Include="..\SRS.Client.Core\SRS.Client.Core.csproj" />
         <ProjectReference Include="..\SRS.Client.ViewModels\SRS.Client.ViewModels.csproj" />
+        <ProjectReference Include="..\SRS.Server.ViewModels\SRS.Server.ViewModels.csproj" />
         <ProjectReference Include="..\SRS.Client.Net\SRS.Client.Net.csproj" />
         <ProjectReference Include="..\SRS.Radio\SRS.Radio.csproj" />
     </ItemGroup>

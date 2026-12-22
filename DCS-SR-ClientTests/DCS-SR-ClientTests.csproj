@@ -28,6 +28,7 @@
         <ProjectReference Include="..\DCS-SR-Client\DCS-SR-Client.csproj" />
         <ProjectReference Include="..\DCS-SR-Gateway\DCS-SR-Gateway.csproj" />
         <ProjectReference Include="..\DCS-SR-ExternalAudio\DCS-SR-ExternalAudio.csproj" />
+        <ProjectReference Include="..\Server\Server.csproj" />
         <ProjectReference Include="..\Common\Common.csproj" />
     </ItemGroup>
 </Project>

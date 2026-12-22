@@ -7,12 +7,12 @@
              Width="400"
              mc:Ignorable="d">
     <StackPanel Orientation="Horizontal">
-        <TextBlock Name="ClientName"
+        <TextBlock Text="{Binding Name}"
                    Margin="2,0,2,0"
                    Width="200"
                    HorizontalAlignment="Left"
                    VerticalAlignment="Center" />
-        <TextBlock Name="TransmittingFrequency"
+        <TextBlock Text="{Binding Transmitting}"
                    Width="75"
                    HorizontalAlignment="Left"
                    VerticalAlignment="Center"
@@ -22,22 +22,35 @@
                  Margin="2"
                  HorizontalAlignment="Right"
                  VerticalAlignment="Center"
-                 Fill="{Binding ClientCoalitionColour}"
-                 Stroke="Black" />
-        <Button Name="KickClient"
+                 Stroke="Black">
+            <Ellipse.Style>
+                <Style TargetType="Ellipse">
+                    <Setter Property="Fill" Value="White" />
+                    <Style.Triggers>
+                        <DataTrigger Binding="{Binding Coalition}" Value="1">
+                            <Setter Property="Fill" Value="Red" />
+                        </DataTrigger>
+                        <DataTrigger Binding="{Binding Coalition}" Value="2">
+                            <Setter Property="Fill" Value="Blue" />
+                        </DataTrigger>
+                    </Style.Triggers>
+                </Style>
+            </Ellipse.Style>
+        </Ellipse>
+        <Button Command="{Binding KickCommand}"
                 Width="28"
                 Margin="2,0,4,0"
                 VerticalAlignment="Center"
                 Content="{x:Static p:Resources.BtnKick}" />
-        <Button Name="BanClient"
+        <Button Command="{Binding BanCommand}"
                 Width="29"
                 Margin="2"
                 VerticalAlignment="Center"
                 Content="{x:Static p:Resources.BtnBan}" />
-        <ToggleButton x:Name="ToggleClientMute"
+        <ToggleButton Command="{Binding ToggleMuteCommand}"
                       Margin="2"
                       VerticalAlignment="Center"
-                      IsChecked="{Binding ClientMuted, Mode=OneWay}"
+                      IsChecked="{Binding IsMuted, Mode=OneWay}"
                       Content="{x:Static p:Resources.BtnMute}" />
     </StackPanel>
 </UserControl>

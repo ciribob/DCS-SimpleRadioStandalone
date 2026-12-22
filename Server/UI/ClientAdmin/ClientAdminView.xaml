@@ -3,14 +3,17 @@
              xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
              xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
              xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+             xmlns:clientAdmin="clr-namespace:Ciribob.DCS.SimpleRadio.Standalone.Server.UI.ClientAdmin"
              Width="450"
              Height="600"
              mc:Ignorable="d">
     <Grid>
-        <!--  Defines a context menu  -->
-
-
-        <ListBox Name="Clients" />
-
-    </Grid>
+        <ListBox ItemsSource="{Binding Clients}">
+            <ListBox.ItemTemplate>
+                <DataTemplate>
+                    <clientAdmin:ClientView />
+                </DataTemplate>
+            </ListBox.ItemTemplate>
+        </ListBox>
+</Grid>
 </UserControl>

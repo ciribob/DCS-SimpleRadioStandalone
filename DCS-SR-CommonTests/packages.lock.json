@@ -390,7 +390,8 @@
           "SRS.Client.Net": "[1.0.0, )",
           "SRS.Protocol": "[1.0.0, )",
           "SRS.Radio": "[1.0.0, )",
-          "SRS.Settings": "[1.0.0, )"
+          "SRS.Settings": "[1.0.0, )",
+          "SRS.Updates": "[1.0.0, )"
         }
       },
       "srs.input": {
@@ -430,6 +431,17 @@
           "SRS.Protocol": "[1.0.0, )",
           "SRS.Settings": "[1.0.0, )",
           "SharpOpenNat": "[4.0.19, )"
+        }
+      },
+      "srs.server.viewmodels": {
+        "type": "Project",
+        "dependencies": {
+          "CommunityToolkit.Mvvm": "[8.4.0, )",
+          "NLog": "[6.2.1, )",
+          "SRS.Protocol": "[1.0.0, )",
+          "SRS.Server.Core": "[1.0.0, )",
+          "SRS.Settings": "[1.0.0, )",
+          "SRS.Updates": "[1.0.0, )"
         }
       },
       "srs.settings": {

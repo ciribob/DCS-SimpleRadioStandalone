@@ -517,7 +517,8 @@
           "SRS.Client.Net": "[1.0.0, )",
           "SRS.Protocol": "[1.0.0, )",
           "SRS.Radio": "[1.0.0, )",
-          "SRS.Settings": "[1.0.0, )"
+          "SRS.Settings": "[1.0.0, )",
+          "SRS.Updates": "[1.0.0, )"
         }
       },
       "srs.input": {

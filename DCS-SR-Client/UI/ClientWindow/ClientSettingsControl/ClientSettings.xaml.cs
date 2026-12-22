@@ -1,4 +1,5 @@
 ﻿using System.Windows.Controls;
+using Ciribob.DCS.SimpleRadio.Standalone.Common.Settings;
 
 namespace Ciribob.DCS.SimpleRadio.Standalone.Client.UI.ClientWindow.ClientSettingsControl;
 
@@ -10,6 +11,6 @@ public partial class ClientSettings : UserControl
     public ClientSettings()
     {
         InitializeComponent();
-        DataContext = new ClientSettingsViewModel();
+        DataContext = new ClientSettingsViewModel(ClientSettingsStore.Instance);
     }
 }

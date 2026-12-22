@@ -28,13 +28,15 @@ namespace Ciribob.DCS.SimpleRadio.Standalone.Client.UI.ClientWindow.ClientSettin
 
 public class ClientSettingsViewModel : PropertyChangedBaseClass, IHandle<NewUnitEnteredMessage>
 {
-    private readonly ClientSettingsStore _globalSettings = ClientSettingsStore.Instance;
+    private readonly ClientSettingsStore _globalSettings;
     private static readonly ProfileSettings DefaultProfile = new();
     private readonly Logger Logger = LogManager.GetCurrentClassLogger();
 
 
-    public ClientSettingsViewModel()
+    public ClientSettingsViewModel(ClientSettingsStore settings)
     {
+        _globalSettings = settings;
+
         SetSRSPathCommand = new DelegateCommand(() =>
         {
             DirectoryInfo di = new DirectoryInfo(Directory.GetCurrentDirectory());
@@ -276,17 +278,17 @@ public class ClientSettingsViewModel : PropertyChangedBaseClass, IHandle<NewUnit
     {
         set
         {
-            ClientSettingsStore.Instance.Profiles.Update(s => s with { ServerPresets = value });
+            _globalSettings.Profiles.Update(s => s with { ServerPresets = value });
             NotifyPropertyChanged();
             EventBus.Instance.PublishOnUIThreadAsync(new ServerSettingsPresetsSettingChangedMessage());
         }
         get =>
-            ClientSettingsStore.Instance.Profiles.Current.ServerPresets;
+            _globalSettings.Profiles.Current.ServerPresets;
     }
 
     public bool ServerEAMRadioPresetEnabled
     {
-        get =>   ClientSettingsStore.Instance.Profiles.Current.AllowServerEamRadioPreset;
+        get =>   _globalSettings.Profiles.Current.AllowServerEamRadioPreset;
         set
         {
             _globalSettings.Profiles.Update(s => s with { AllowServerEamRadioPreset = value });
@@ -296,7 +298,7 @@ public class ClientSettingsViewModel : PropertyChangedBaseClass, IHandle<NewUnit
     
     public bool InstructorModeEnabled
     {
-        get =>   ClientSettingsStore.Instance.Profiles.Current.InstructorMode;
+        get =>   _globalSettings.Profiles.Current.InstructorMode;
         set
         {
             _globalSettings.Profiles.Update(s => s with { InstructorMode = value });
@@ -621,10 +623,10 @@ public class ClientSettingsViewModel : PropertyChangedBaseClass, IHandle<NewUnit
 
     public bool RadioTxEnd
     {
-        get => _globalSettings.Profiles.Current.RadioRxEndEffect;
+        get => _globalSettings.Profiles.Current.RadioTxEndEffect;
         set
         {
-            _globalSettings.Profiles.Update(s => s with { RadioRxEndEffect = value });
+            _globalSettings.Profiles.Update(s => s with { RadioTxEndEffect = value });
             NotifyPropertyChanged();
         }
     }
@@ -761,7 +763,7 @@ public class ClientSettingsViewModel : PropertyChangedBaseClass, IHandle<NewUnit
     {
         set
         {
-            ClientSettingsStore.Instance.Profiles.Update(s => s with { RadioStartSound = value.FileName });
+            _globalSettings.Profiles.Update(s => s with { RadioStartSound = value.FileName });
             NotifyPropertyChanged();
         }
         get => CachedAudioEffectProvider.Instance.SelectedRadioTransmissionStartEffect;
@@ -773,7 +775,7 @@ public class ClientSettingsViewModel : PropertyChangedBaseClass, IHandle<NewUnit
     {
         set
         {
-            ClientSettingsStore.Instance.Profiles.Update(s => s with { RadioEndSound = value.FileName });
+            _globalSettings.Profiles.Update(s => s with { RadioEndSound = value.FileName });
             NotifyPropertyChanged();
         }
         get => CachedAudioEffectProvider.Instance.SelectedRadioTransmissionEndEffect;
@@ -792,7 +794,7 @@ public class ClientSettingsViewModel : PropertyChangedBaseClass, IHandle<NewUnit
     {
         set
         {
-            ClientSettingsStore.Instance.Profiles.Update(s => s with { IntercomStartSound = value.FileName });
+            _globalSettings.Profiles.Update(s => s with { IntercomStartSound = value.FileName });
             NotifyPropertyChanged();
         }
         get => CachedAudioEffectProvider.Instance.SelectedIntercomTransmissionStartEffect;
@@ -805,7 +807,7 @@ public class ClientSettingsViewModel : PropertyChangedBaseClass, IHandle<NewUnit
     {
         set
         {
-            ClientSettingsStore.Instance.Profiles.Update(s => s with { IntercomEndSound = value.FileName });
+            _globalSettings.Profiles.Update(s => s with { IntercomEndSound = value.FileName });
             NotifyPropertyChanged();
         }
         get => CachedAudioEffectProvider.Instance.SelectedIntercomTransmissionEndEffect;
@@ -1052,7 +1054,7 @@ public class ClientSettingsViewModel : PropertyChangedBaseClass, IHandle<NewUnit
             //add one to seat so seat_2 is copilot
             var nameSeat = $"_{seat + 1}";
 
-            foreach (var profileName in ClientSettingsStore.Instance.Profiles
+            foreach (var profileName in _globalSettings.Profiles
                          .Names)
             {
                 //find matching seat
@@ -1066,7 +1068,7 @@ public class ClientSettingsViewModel : PropertyChangedBaseClass, IHandle<NewUnit
                 }
             }
 
-            foreach (var profileName in ClientSettingsStore.Instance.Profiles
+            foreach (var profileName in _globalSettings.Profiles
                          .Names)
             {
                 //find matching seat
@@ -1170,7 +1172,11 @@ public class ClientSettingsViewModel : PropertyChangedBaseClass, IHandle<NewUnit
         NotifyPropertyChanged(nameof(RadioChannel10));
         NotifyPropertyChanged(nameof(Intercom));
         
-        NotifyPropertyChanged(nameof(ServerPresetConfigurations));
+        NotifyPropertyChanged(nameof(SelectedServerPresetConfiguration));
+        NotifyPropertyChanged(nameof(ServerEAMRadioPresetEnabled));
+        NotifyPropertyChanged(nameof(DisableExpansionRadios));
+        NotifyPropertyChanged(nameof(InstructorModeEnabled));
+        NotifyPropertyChanged(nameof(PerRadioModelEffects));
 
         //TODO send message to tell input to reload!
         //TODO pick up in inputhandler that settings have changed?

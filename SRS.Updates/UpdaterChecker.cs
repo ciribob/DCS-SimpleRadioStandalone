@@ -5,6 +5,7 @@ using System.Diagnostics;
 using System.IO;
 using System.Linq;
 using System.Security.Principal;
+using System.Threading;
 using System.Threading.Tasks;
 
 namespace Ciribob.DCS.SimpleRadio.Standalone.Common.Helpers;
@@ -12,6 +13,8 @@ namespace Ciribob.DCS.SimpleRadio.Standalone.Common.Helpers;
 public class UpdaterChecker
 {
     private static readonly Logger _logger = LogManager.GetCurrentClassLogger();
+
+    private static readonly TimeSpan MaximumWait = TimeSpan.FromSeconds(5);
 
     public static UpdaterChecker Instance { get; } = new();
 
@@ -30,8 +33,10 @@ public class UpdaterChecker
 #else
         try
         {
-            // Get all releases using the new static helper
-            var releases = await GitHubUpdater.GetAllReleasesAsync(null, SRSVersion.Current);
+            // programs wait for this before they show their window, and GitHub can ask us to wait for up to an hour
+            using var enough = new CancellationTokenSource(MaximumWait);
+            var releases = await GitHubUpdater.GetAllReleasesAsync(null, SRSVersion.Current, cancellationToken: enough.Token)
+                .WaitAsync(enough.Token);
 
             return ReleaseChooser.Choose(currentVersion,
                 releases.Select(r => new PublishedRelease(r.TagName, r.Prerelease, r.HtmlUrl)), checkForBetaUpdates);

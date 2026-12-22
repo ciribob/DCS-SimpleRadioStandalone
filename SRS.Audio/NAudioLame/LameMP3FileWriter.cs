@@ -1,5 +1,4 @@
 ﻿using Ciribob.DCS.SimpleRadio.Standalone.Common.Audio.LameWrapper;
-using Ciribob.DCS.SimpleRadio.Standalone.Common.NetCoreServer;
 using NAudio.Wave;
 using System;
 using System.Buffers;

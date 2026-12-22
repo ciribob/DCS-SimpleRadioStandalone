@@ -1,7 +1,6 @@
 ﻿using Ciribob.DCS.SimpleRadio.Standalone.Common.Audio.Models;
 using Ciribob.DCS.SimpleRadio.Standalone.Common.Helpers;
 using Ciribob.DCS.SimpleRadio.Standalone.Common.Models.Player;
-using Ciribob.DCS.SimpleRadio.Standalone.Common.Network.Singletons;
 using Ciribob.DCS.SimpleRadio.Standalone.Common.Settings;
 using NAudio.Wave;
 using NAudio.Wave.SampleProviders;
@@ -21,7 +20,7 @@ namespace Ciribob.DCS.SimpleRadio.Standalone.Common.Audio.Providers
 
     public class ClientEffectsPipeline
     {
-        private readonly ISettingsStore<ProfileSettings> _profile;
+        private readonly IClientAudioContext _context;
         private static readonly Logger Logger = LogManager.GetCurrentClassLogger();
 
         private string ModelsFolder
@@ -40,9 +39,9 @@ namespace Ciribob.DCS.SimpleRadio.Standalone.Common.Audio.Providers
             }
         }
 
-        public ClientEffectsPipeline(ISettingsStore<ProfileSettings> profile)
+        public ClientEffectsPipeline(IClientAudioContext context)
         {
-            _profile = profile;
+            _context = context;
         }
 
         private IDictionary<string, RxRadioModel> RxRadioModels { get; } = new Dictionary<string, RxRadioModel>();
@@ -56,9 +55,9 @@ namespace Ciribob.DCS.SimpleRadio.Standalone.Common.Audio.Providers
         public int ProcessSegments(Span<float> audioOut, IReadOnlyList<TransmissionSegment> segments, string modelName = null)
         {
             // one snapshot for the whole buffer
-            var settings = _profile.Current;
+            var settings = _context.Profile.Current;
             var radioEffectRatio = settings.EffectsRatio;
-            var captureFM = SyncedServerSettings.Instance.Current.RealisticRadioRxInterference;
+            var captureFM = _context.Server.RealisticRadioRxInterference;
 
             using var drySourceBuffer = new PooledArray<float>(audioOut.Length);
             var drySpan = drySourceBuffer.Array.AsSpan(0, drySourceBuffer.Length);

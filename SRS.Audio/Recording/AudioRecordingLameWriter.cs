@@ -14,15 +14,18 @@ internal class AudioRecordingLameWriter : AudioRecordingWriterBase
 {
     private readonly List<string> _mp3FilePaths;
     private readonly List<LameMP3FileWriter> _mp3FileWriters;
+    private readonly ISettingsStore<ClientSettings> _settings;
 
     // construct an audio file writer that uses LAME to encode the streams in an .mp3 file using
     // the specified sample rate. the streams list provides the audio streams that supply the
     // audio data, each stream is written to its own file (named per the current date and time
     // and the stream tag). the writer will process the specified maximum number of samples per
     // call to ProcessAudio().
-    public AudioRecordingLameWriter(IReadOnlyList<AudioRecordingStream> streams, int sampleRate, int maxSamples)
-        :base(streams, sampleRate, maxSamples)
+    public AudioRecordingLameWriter(IReadOnlyList<AudioRecordingStream> streams, int sampleRate, int maxSamples,
+        ISettingsStore<ClientSettings> settings)
+        : base(streams, sampleRate, maxSamples)
     {
+        _settings = settings;
         _mp3FilePaths = new List<string>();
         _mp3FileWriters = new List<LameMP3FileWriter>();
     }
@@ -45,10 +48,10 @@ internal class AudioRecordingLameWriter : AudioRecordingWriterBase
         // streams are stored in Recordings directory, named "<date>-<time><tag>.mp3"
         var sanitisedDate = string.Join("-", DateTime.Now.ToShortDateString().Split(Path.GetInvalidFileNameChars()));
         var sanitisedTime = string.Join("-", DateTime.Now.ToLongTimeString().Split(Path.GetInvalidFileNameChars()));
-        var filePathBase = $"Recordings\\{sanitisedDate}-{sanitisedTime}";
+        var filePathBase = Path.Combine("Recordings", $"{sanitisedDate}-{sanitisedTime}");
 
         var lamePreset = (LAMEPreset)Enum.Parse(typeof(LAMEPreset),
-            ClientSettingsStore.Instance.Current.RecordingQuality);
+            _settings.Current.RecordingQuality);
 
         for (var i = 0; i < Streams.Count; i++)
         {

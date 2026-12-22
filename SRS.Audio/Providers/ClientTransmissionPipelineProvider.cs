@@ -1,8 +1,6 @@
 ﻿using Ciribob.DCS.SimpleRadio.Standalone.Common.Audio.Models;
 using Ciribob.DCS.SimpleRadio.Standalone.Common.Audio.Models.Dto;
 using Ciribob.DCS.SimpleRadio.Standalone.Common.Models.Player;
-using Ciribob.DCS.SimpleRadio.Standalone.Common.NetCoreServer;
-using Ciribob.DCS.SimpleRadio.Standalone.Common.Network.Singletons;
 using Ciribob.DCS.SimpleRadio.Standalone.Common.Settings;
 using NAudio.Codecs;
 using NAudio.Utils;
@@ -24,11 +22,11 @@ namespace Ciribob.DCS.SimpleRadio.Standalone.Common.Audio.Providers
     // #TODO: ISampleProvider?
     internal class ClientTransmissionPipelineProvider
     {
-        private readonly ISettingsStore<ProfileSettings> _profile;
+        private readonly IClientAudioContext _context;
 
-        public ClientTransmissionPipelineProvider(ISettingsStore<ProfileSettings> profile)
+        public ClientTransmissionPipelineProvider(IClientAudioContext context)
         {
-            _profile = profile;
+            _context = context;
             LoadTones();
         }
 
@@ -38,7 +36,7 @@ namespace Ciribob.DCS.SimpleRadio.Standalone.Common.Audio.Providers
                 return;
 
             // one snapshot for the whole buffer
-            Settings = _profile.Current;
+            Settings = _context.Profile.Current;
             ApplyToneSettings();
 
             // Copy to regular array for compatibility with ISampleProvider.
@@ -272,7 +270,7 @@ namespace Ciribob.DCS.SimpleRadio.Standalone.Common.Audio.Providers
             }
 
             var candidateModel = string.Empty;
-            if (Settings.PerRadioModelEffects && guid != null && ConnectedClientsSingleton.Instance.Clients.TryGetValue(guid, out sender))
+            if (Settings.PerRadioModelEffects && guid != null && _context.TryGetClient(guid, out sender))
             {
                 if (sender != null && sender.RadioInfo != null && sender.RadioInfo.radios != null)
                 {

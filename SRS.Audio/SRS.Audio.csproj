@@ -1,0 +1,29 @@
+<Project Sdk="Microsoft.NET.Sdk">
+    <!--
+        Decoding, radio effects, mixing and recording. Audio goes in and comes out as samples: microphones and
+        speakers are the program's business. The native libraries (opus, speexdsp, mp3lame) come from SharedAudio.
+    -->
+    <PropertyGroup>
+        <TargetFramework>net10.0</TargetFramework>
+        <RootNamespace>Ciribob.DCS.SimpleRadio.Standalone.Common.Audio</RootNamespace>
+        <AllowUnsafeBlocks>true</AllowUnsafeBlocks>
+        <Company>Ciribob - GitHub.com/Ciribob</Company>
+        <Product>DCS-SimpleRadio Standalone</Product>
+        <Platforms>AnyCPU;x64</Platforms>
+        <PlatformTarget>AnyCPU</PlatformTarget>
+        <RuntimeIdentifiers>win-x64;linux-x64</RuntimeIdentifiers>
+    </PropertyGroup>
+    <ItemGroup>
+        <InternalsVisibleTo Include="DCS-SR-CommonTests" />
+    </ItemGroup>
+    <ItemGroup>
+        <PackageReference Include="Concentus.Oggfile" Version="1.0.7" />
+        <PackageReference Include="NAudio.Core" Version="2.4.0" />
+        <PackageReference Include="NLog" Version="6.2.1" />
+        <PackageReference Include="OggVorbisEncoder" Version="1.2.2" />
+    </ItemGroup>
+    <ItemGroup>
+        <ProjectReference Include="..\SRS.Protocol\SRS.Protocol.csproj" />
+        <ProjectReference Include="..\SRS.Settings\SRS.Settings.csproj" />
+    </ItemGroup>
+</Project>

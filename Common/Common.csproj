@@ -32,6 +32,7 @@
         <Folder Include="Audio\NAudioLame\" />
     </ItemGroup>
     <ItemGroup>
+        <ProjectReference Include="..\SRS.Audio\SRS.Audio.csproj" />
         <ProjectReference Include="..\SRS.Protocol\SRS.Protocol.csproj" />
         <ProjectReference Include="..\SRS.Settings\SRS.Settings.csproj" />
     </ItemGroup>

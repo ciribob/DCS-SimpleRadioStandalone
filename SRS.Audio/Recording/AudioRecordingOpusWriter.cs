@@ -27,7 +27,7 @@ namespace Ciribob.DCS.SimpleRadio.Standalone.Common.Audio.Recording
             // streams are stored in Recordings directory, named "<date>-<time><tag>.mp3"
             var sanitisedDate = string.Join("-", now.ToLocalTime().ToShortDateString().Split(Path.GetInvalidFileNameChars()));
             var sanitisedTime = string.Join("-", now.ToLocalTime().ToLongTimeString().Split(Path.GetInvalidFileNameChars()));
-            var filePathBase = $"Recordings\\{sanitisedDate}-{sanitisedTime}";
+            var filePathBase = Path.Combine("Recordings", $"{sanitisedDate}-{sanitisedTime}");
 
             var encodedBy = "SRS " + SRSVersion.Current;
             var trackTotal = Streams.Count.ToString();

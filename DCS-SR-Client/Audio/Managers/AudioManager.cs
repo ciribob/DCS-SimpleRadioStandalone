@@ -16,6 +16,7 @@ using Ciribob.DCS.SimpleRadio.Standalone.Common.Audio.Recording;
 using Ciribob.DCS.SimpleRadio.Standalone.Common.Models.EventMessages;
 using Ciribob.DCS.SimpleRadio.Standalone.Common.Models.Player;
 using Ciribob.DCS.SimpleRadio.Standalone.Common.Network.Client;
+using Ciribob.DCS.SimpleRadio.Standalone.Common.Audio;
 using Ciribob.DCS.SimpleRadio.Standalone.Common.Network.Singletons;
 using Ciribob.DCS.SimpleRadio.Standalone.Common.Settings;
 using NAudio.CoreAudioApi;
@@ -38,7 +39,8 @@ public class AudioManager : IHandle<SRClientUpdateMessage>
     private readonly AudioInputSingleton _audioInputSingleton = AudioInputSingleton.Instance;
     private readonly AudioOutputSingleton _audioOutputSingleton = AudioOutputSingleton.Instance;
 
-    private readonly AudioRecordingManager _audioRecordingManager = AudioRecordingManager.Instance;
+    private readonly IClientAudioContext _audioContext = new ConnectedAudioContext();
+    private readonly AudioRecordingManager _audioRecordingManager;
 
     private readonly ConcurrentDictionary<string, ClientAudioProvider> _clientsBufferedAudio = new();
 
@@ -100,6 +102,7 @@ public class AudioManager : IHandle<SRClientUpdateMessage>
     public AudioManager(bool windowsN)
     {
         this.windowsN = windowsN;
+        _audioRecordingManager = new AudioRecordingManager(_audioContext);
         _guid = ClientStateSingleton.Instance.ShortGUID;
     }
 
@@ -200,7 +203,7 @@ public class AudioManager : IHandle<SRClientUpdateMessage>
 
     public void InitMicInput()
     {
-        _passThroughAudioProvider = new ClientAudioProvider();
+        _passThroughAudioProvider = new ClientAudioProvider(_audioContext);
         
         var device = (MMDevice)_audioInputSingleton.SelectedAudioInput.Value;
 
@@ -288,7 +291,7 @@ public class AudioManager : IHandle<SRClientUpdateMessage>
 
         EventBus.Instance.SubscribeOnBackgroundThread(this);
 
-        AudioRecordingManager.Instance.Start(ClientStateSingleton.Instance.ShortGUID);
+        _audioRecordingManager.Start(ClientStateSingleton.Instance.ShortGUID);
     }
 
 
@@ -505,7 +508,7 @@ public class AudioManager : IHandle<SRClientUpdateMessage>
         _radioMixingProvider = new List<RadioMixingProvider>();
         for (var i = 0; i < _clientStateSingleton.DcsPlayerRadioInfo.radios.Length; i++)
         {
-            var mix = new RadioMixingProvider(stereoWaveFormat, i);
+            var mix = new RadioMixingProvider(stereoWaveFormat, i, _audioContext, _audioRecordingManager);
             _radioMixingProvider.Add(mix);
             _finalMixdown.AddMixerInput(mix);
         }
@@ -584,7 +587,7 @@ public class AudioManager : IHandle<SRClientUpdateMessage>
             SpeakerMax = -100;
             MicMax = -100;
 
-            AudioRecordingManager.Instance.Stop();
+            _audioRecordingManager.Stop();
 
             EventBus.Instance.Unsubscribe(this);
         }
@@ -604,7 +607,7 @@ public class AudioManager : IHandle<SRClientUpdateMessage>
         }
         else
         {
-            client = new ClientAudioProvider();
+            client = new ClientAudioProvider(_audioContext);
             _clientsBufferedAudio[audio.OriginalClientGuid] = client;
 
             foreach (var mixer in _radioMixingProvider) mixer.AddMixerInput(client);

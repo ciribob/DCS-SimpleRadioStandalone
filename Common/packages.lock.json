@@ -81,6 +81,17 @@
         "resolved": "10.0.12",
         "contentHash": "jDix4bBMYnpZdSPcnY+KDV6ik3SRMzpMKby/bZl/XUwIiflwRNAFZ0oOl61R/pSaveIJ8t1gs2BUlrGsPs/bcg=="
       },
+      "srs.audio": {
+        "type": "Project",
+        "dependencies": {
+          "Concentus.Oggfile": "[1.0.7, )",
+          "NAudio.Core": "[2.4.0, )",
+          "NLog": "[6.2.1, )",
+          "OggVorbisEncoder": "[1.2.2, )",
+          "SRS.Protocol": "[1.0.0, )",
+          "SRS.Settings": "[1.0.0, )"
+        }
+      },
       "srs.protocol": {
         "type": "Project"
       },

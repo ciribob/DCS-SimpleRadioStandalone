@@ -17,16 +17,15 @@ namespace Ciribob.DCS.SimpleRadio.Standalone.Common.Audio.Providers;
 public class RadioMixingProvider : ISampleProvider
 {
     private static readonly Logger logger = LogManager.GetCurrentClassLogger();
-    private readonly AudioRecordingManager _audioRecordingManager = AudioRecordingManager.Instance;
+    private readonly AudioRecordingManager _audioRecordingManager;
 
     private readonly CachedAudioEffectProvider _cachedAudioEffectsProvider;
     private readonly CircularFloatBuffer effectsBuffer;
 
 
-    private readonly ClientEffectsPipeline pipeline = new(ClientSettingsStore.Instance.Profiles);
+    private readonly ClientEffectsPipeline pipeline;
 
-    private readonly ProfileStore profileSettings =
-        ClientSettingsStore.Instance.Profiles;
+    private readonly ISettingsStore<ProfileSettings> profileSettings;
 
     private readonly int radioId;
     private readonly List<ClientAudioProvider> sources;
@@ -38,12 +37,15 @@ public class RadioMixingProvider : ISampleProvider
     private int availableInBuffer = 0;
 
     //  private readonly WaveFileWriter waveWriter;
-    public RadioMixingProvider(WaveFormat waveFormat, int radioId)
+    public RadioMixingProvider(WaveFormat waveFormat, int radioId, IClientAudioContext context, AudioRecordingManager recording)
     {
         if (waveFormat.Encoding != WaveFormatEncoding.IeeeFloat)
             throw new ArgumentException("Mixer wave format must be IEEE float");
 
         this.radioId = radioId;
+        _audioRecordingManager = recording;
+        profileSettings = context.Profile;
+        pipeline = new ClientEffectsPipeline(context);
         sources = new List<ClientAudioProvider>();
         WaveFormat = waveFormat;
 
@@ -120,7 +122,7 @@ public class RadioMixingProvider : ISampleProvider
                         }
                         catch (Exception e)
                         {
-                            logger.Error("Error reading from source: ", e);
+                            logger.Error(e, "Error reading from source");
                         }
 
 
@@ -131,6 +133,8 @@ public class RadioMixingProvider : ISampleProvider
             }
 
             var hasIncomingAudio = segments?.Count > 0;
+            // for the start and end tones
+            if (hasIncomingAudio) lastModulation = segments[0].Modulation;
 
             //copy to the recording service - as we have everything we need to know about the audio
             //at this point
@@ -288,7 +292,7 @@ public class RadioMixingProvider : ISampleProvider
 
         if (radioId == 0)
         {
-            var effect = _cachedAudioEffectsProvider.SelectedIntercomTransmissionEndEffect;
+            var effect = _cachedAudioEffectsProvider.IntercomEnd(profileSettings.Current);
             if (effect.Loaded) effectsBuffer.Write(effect.AudioEffectFloat, 0, effect.AudioEffectFloat.Length);
         }
         else if (modulation == Modulation.MIDS && midsTone)
@@ -299,7 +303,7 @@ public class RadioMixingProvider : ISampleProvider
         }
         else
         {
-            var effect = _cachedAudioEffectsProvider.SelectedRadioTransmissionEndEffect;
+            var effect = _cachedAudioEffectsProvider.RadioEnd(profileSettings.Current);
             if (effect.Loaded) effectsBuffer.Write(effect.AudioEffectFloat, 0, effect.AudioEffectFloat.Length);
         }
     }
@@ -317,7 +321,7 @@ public class RadioMixingProvider : ISampleProvider
 
         if (radioId == 0)
         {
-            var effect = _cachedAudioEffectsProvider.SelectedIntercomTransmissionStartEffect;
+            var effect = _cachedAudioEffectsProvider.IntercomStart(profileSettings.Current);
             if (effect.Loaded) effectsBuffer.Write(effect.AudioEffectFloat, 0, effect.AudioEffectFloat.Length);
         }
         else if (encrypted &&
@@ -328,7 +332,7 @@ public class RadioMixingProvider : ISampleProvider
         }
         else
         {
-            var effect = _cachedAudioEffectsProvider.SelectedRadioTransmissionStartEffect;
+            var effect = _cachedAudioEffectsProvider.RadioStart(profileSettings.Current);
             if (effect.Loaded) effectsBuffer.Write(effect.AudioEffectFloat, 0, effect.AudioEffectFloat.Length);
         }
     }
@@ -343,7 +347,7 @@ public class RadioMixingProvider : ISampleProvider
 
         if (radioId == 0)
         {
-            var effect = _cachedAudioEffectsProvider.SelectedIntercomTransmissionStartEffect;
+            var effect = _cachedAudioEffectsProvider.IntercomStart(profileSettings.Current);
             if (effect.Loaded) effectsBuffer.Write(effect.AudioEffectFloat, 0, effect.AudioEffectFloat.Length);
         }
         else if (encrypted && profileSettings.Current.RadioEncryptionEffects)
@@ -358,7 +362,7 @@ public class RadioMixingProvider : ISampleProvider
         }
         else
         {
-            var effect = _cachedAudioEffectsProvider.SelectedRadioTransmissionStartEffect;
+            var effect = _cachedAudioEffectsProvider.RadioStart(profileSettings.Current);
 
             if (effect.Loaded) effectsBuffer.Write(effect.AudioEffectFloat, 0, effect.AudioEffectFloat.Length);
         }
@@ -374,7 +378,7 @@ public class RadioMixingProvider : ISampleProvider
 
         if (radioId == 0)
         {
-            var effect = _cachedAudioEffectsProvider.SelectedIntercomTransmissionEndEffect;
+            var effect = _cachedAudioEffectsProvider.IntercomEnd(profileSettings.Current);
             if (effect.Loaded) effectsBuffer.Write(effect.AudioEffectFloat, 0, effect.AudioEffectFloat.Length);
         }
         else if (modulation == Modulation.MIDS && midsTone)
@@ -384,7 +388,7 @@ public class RadioMixingProvider : ISampleProvider
         }
         else
         {
-            var effect = _cachedAudioEffectsProvider.SelectedRadioTransmissionEndEffect;
+            var effect = _cachedAudioEffectsProvider.RadioEnd(profileSettings.Current);
             if (effect.Loaded) effectsBuffer.Write(effect.AudioEffectFloat, 0, effect.AudioEffectFloat.Length);
         }
     }

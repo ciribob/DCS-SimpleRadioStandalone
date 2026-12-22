@@ -21,15 +21,18 @@ public class ClientAudioProvider : AudioProvider
     private readonly Dictionary<string, int>[] ambientEffectProgress;
 
     private readonly CachedAudioEffectProvider audioEffectProvider = CachedAudioEffectProvider.Instance;
-    private readonly ClientTransmissionPipelineProvider pipeline = new ClientTransmissionPipelineProvider(ClientSettingsStore.Instance.Profiles);
+    private readonly ClientTransmissionPipelineProvider pipeline;
 
-    private readonly ClientSettingsStore settingsStore = ClientSettingsStore.Instance;
+    private readonly IClientAudioContext _context;
     private readonly SpeexPreprocessorProvider preprocessProvider = new SpeexPreprocessorProvider();
     private ClientSettings preprocessorSettings;
 
     //   private readonly WaveFileWriter waveWriter;
-    public ClientAudioProvider()
+    public ClientAudioProvider(IClientAudioContext context)
     {
+        _context = context;
+        pipeline = new ClientTransmissionPipelineProvider(context);
+
         var radios = Constants.MAX_RADIOS;
         JitterBufferProviderInterface =
                 new JitterBufferProviderInterface[radios];
@@ -116,7 +119,7 @@ public class ClientAudioProvider : AudioProvider
     private void ApplyPreprocessorSettings()
     {
         // settings never change in place, so the same object means there is nothing to do
-        var settings = settingsStore.Current;
+        var settings = _context.Settings.Current;
         if (ReferenceEquals(settings, preprocessorSettings)) return;
         preprocessorSettings = settings;
 
@@ -137,7 +140,7 @@ public class ClientAudioProvider : AudioProvider
     {
         //Add cockpit effect - but not for Intercom unless you specifically opt in
         //for MIDS - disable ambient volume for now
-        var settings = settingsStore.Profiles.Current;
+        var settings = _context.Profile.Current;
         if (!settings.AmbientCockpitNoise || (modulation == Modulation.INTERCOM && !settings.AmbientCockpitIntercomNoise) 
                                          || modulation == Modulation.MIDS)
             return;

@@ -17,7 +17,7 @@ public class CachedAudioEffectProvider
 
     private CachedAudioEffectProvider()
     {
-        sourceFolder = AppDomain.CurrentDomain.BaseDirectory + "\\AudioEffects\\";
+        sourceFolder = Path.Combine(AppContext.BaseDirectory, "AudioEffects") + Path.DirectorySeparatorChar;
         LoadEffects();
     }
 
@@ -42,64 +42,34 @@ public class CachedAudioEffectProvider
         }
     }
 
-    public CachedAudioEffect SelectedRadioTransmissionStartEffect
+    /// <summary>The sound the profile uses here.</summary>
+    public CachedAudioEffect RadioStart(ProfileSettings profile)
     {
-        get
-        {
-            var selectedTone = ClientSettingsStore.Instance.Profiles
-                .Current.RadioStartSound.ToLowerInvariant();
-
-            foreach (var startEffect in RadioTransmissionStart)
-                if (startEffect.FileName.ToLowerInvariant().Equals(selectedTone))
-                    return startEffect;
-
-            return RadioTransmissionStart[0];
-        }
+        return Find(RadioTransmissionStart, profile.RadioStartSound);
     }
 
-    public CachedAudioEffect SelectedRadioTransmissionEndEffect
+    /// <summary>The sound the profile uses here.</summary>
+    public CachedAudioEffect RadioEnd(ProfileSettings profile)
     {
-        get
-        {
-            var selectedTone = ClientSettingsStore.Instance.Profiles
-                .Current.RadioEndSound.ToLowerInvariant();
-
-            foreach (var endEffect in RadioTransmissionEnd)
-                if (endEffect.FileName.ToLowerInvariant().Equals(selectedTone))
-                    return endEffect;
-
-            return RadioTransmissionEnd[0];
-        }
+        return Find(RadioTransmissionEnd, profile.RadioEndSound);
     }
 
-    public CachedAudioEffect SelectedIntercomTransmissionStartEffect
+    /// <summary>The sound the profile uses here.</summary>
+    public CachedAudioEffect IntercomStart(ProfileSettings profile)
     {
-        get
-        {
-            var selectedTone = ClientSettingsStore.Instance.Profiles
-                .Current.IntercomStartSound.ToLowerInvariant();
-
-            foreach (var startEffect in IntercomTransmissionStart)
-                if (startEffect.FileName.ToLowerInvariant().Equals(selectedTone))
-                    return startEffect;
-
-            return IntercomTransmissionStart[0];
-        }
+        return Find(IntercomTransmissionStart, profile.IntercomStartSound);
     }
 
-    public CachedAudioEffect SelectedIntercomTransmissionEndEffect
+    /// <summary>The sound the profile uses here.</summary>
+    public CachedAudioEffect IntercomEnd(ProfileSettings profile)
     {
-        get
-        {
-            var selectedTone = ClientSettingsStore.Instance.Profiles
-                .Current.IntercomEndSound.ToLowerInvariant();
+        return Find(IntercomTransmissionEnd, profile.IntercomEndSound);
+    }
 
-            foreach (var endEffect in IntercomTransmissionEnd)
-                if (endEffect.FileName.ToLowerInvariant().Equals(selectedTone))
-                    return endEffect;
-
-            return IntercomTransmissionEnd[0];
-        }
+    // the first one if it isn't there any more
+    private static CachedAudioEffect Find(List<CachedAudioEffect> effects, string fileName)
+    {
+        return effects.Find(effect => effect.FileName.Equals(fileName, StringComparison.OrdinalIgnoreCase)) ?? effects[0];
     }
 
     public CachedAudioEffect KY58EncryptionTransmitTone { get; set; }

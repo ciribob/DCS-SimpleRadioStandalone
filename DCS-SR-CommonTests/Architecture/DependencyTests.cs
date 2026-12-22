@@ -1,5 +1,6 @@
 ﻿using System;
 using System.Linq;
+using Ciribob.DCS.SimpleRadio.Standalone.Common.Audio;
 using Ciribob.DCS.SimpleRadio.Standalone.Common.Models;
 using Ciribob.DCS.SimpleRadio.Standalone.Common.Settings;
 using Microsoft.VisualStudio.TestTools.UnitTesting;
@@ -20,6 +21,13 @@ public class DependencyTests
     public void SettingsDependOnlyOnTheProtocol()
     {
         AssertDependsOnlyOn(typeof(ServerSettings), "SRS.Settings", "SRS.Protocol", "NLog");
+    }
+
+    [TestMethod]
+    public void AudioDoesNotDependOnNetworkingOrDevices()
+    {
+        AssertDependsOnlyOn(typeof(IClientAudioContext), "SRS.Audio", "SRS.Protocol", "SRS.Settings", "NLog", "NAudio.Core",
+            "Concentus", "Concentus.Oggfile", "OggVorbisEncoder");
     }
 
     private static void AssertDependsOnlyOn(Type type, string library, params string[] allowed)

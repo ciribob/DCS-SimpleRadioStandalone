@@ -36,8 +36,9 @@
     <ItemGroup>
         <!-- golden files, also copied to the output for builds whose source paths are mapped -->
         <None Include="**\Golden\**" Exclude="bin\**;obj\**" CopyToOutputDirectory="PreserveNewest" />
-        <!-- for the radio effects tests -->
-        <None Include="..\DCS-SR-Client\AudioEffects\*_TONE.wav" Link="AudioEffects\%(Filename)%(Extension)" CopyToOutputDirectory="PreserveNewest" />
+        <!-- for the audio tests -->
+        <None Include="..\DCS-SR-Client\AudioEffects\*.wav" Link="AudioEffects\%(Filename)%(Extension)" CopyToOutputDirectory="PreserveNewest" />
+        <None Include="..\DCS-SR-Client\speexdsp.dll;..\SharedAudio\opus.dll;..\SharedAudio\libmp3lame.dll" Link="%(Filename)%(Extension)" CopyToOutputDirectory="PreserveNewest" />
     </ItemGroup>
     <Choose>
         <When Condition="'$(VisualStudioVersion)' == '10.0' And '$(IsCodedUITest)' == 'True'">

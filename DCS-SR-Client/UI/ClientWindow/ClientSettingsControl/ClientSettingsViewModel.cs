@@ -387,7 +387,7 @@ public class ClientSettingsViewModel : PropertyChangedBaseClass, IHandle<NewUnit
         }
     }
 
-    public IReadOnlyList<string> RecordingFormats => AudioRecordingManager.Instance.AvailableFormats;
+    public IReadOnlyList<string> RecordingFormats => AudioRecordingManager.AvailableFormats;
 
     public string SelectedRecordingFormat
     {
@@ -766,7 +766,7 @@ public class ClientSettingsViewModel : PropertyChangedBaseClass, IHandle<NewUnit
             _globalSettings.Profiles.Update(s => s with { RadioStartSound = value.FileName });
             NotifyPropertyChanged();
         }
-        get => CachedAudioEffectProvider.Instance.SelectedRadioTransmissionStartEffect;
+        get => CachedAudioEffectProvider.Instance.RadioStart(_globalSettings.Profiles.Current);
     }
 
     public List<CachedAudioEffect> RadioTransmissionEnd => CachedAudioEffectProvider.Instance.RadioTransmissionEnd;
@@ -778,7 +778,7 @@ public class ClientSettingsViewModel : PropertyChangedBaseClass, IHandle<NewUnit
             _globalSettings.Profiles.Update(s => s with { RadioEndSound = value.FileName });
             NotifyPropertyChanged();
         }
-        get => CachedAudioEffectProvider.Instance.SelectedRadioTransmissionEndEffect;
+        get => CachedAudioEffectProvider.Instance.RadioEnd(_globalSettings.Profiles.Current);
     }
 /***
  *
@@ -797,7 +797,7 @@ public class ClientSettingsViewModel : PropertyChangedBaseClass, IHandle<NewUnit
             _globalSettings.Profiles.Update(s => s with { IntercomStartSound = value.FileName });
             NotifyPropertyChanged();
         }
-        get => CachedAudioEffectProvider.Instance.SelectedIntercomTransmissionStartEffect;
+        get => CachedAudioEffectProvider.Instance.IntercomStart(_globalSettings.Profiles.Current);
     }
 
     public List<CachedAudioEffect> IntercomTransmissionEnd =>
@@ -810,7 +810,7 @@ public class ClientSettingsViewModel : PropertyChangedBaseClass, IHandle<NewUnit
             _globalSettings.Profiles.Update(s => s with { IntercomEndSound = value.FileName });
             NotifyPropertyChanged();
         }
-        get => CachedAudioEffectProvider.Instance.SelectedIntercomTransmissionEndEffect;
+        get => CachedAudioEffectProvider.Instance.IntercomEnd(_globalSettings.Profiles.Current);
     }
 
     // Add the new float property for the slider (0-100%)

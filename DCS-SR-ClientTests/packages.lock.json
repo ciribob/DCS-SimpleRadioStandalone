@@ -541,9 +541,21 @@
           "NLog": "[6.2.1, )",
           "Octokit": "[14.0.0, )",
           "OggVorbisEncoder": "[1.2.2, )",
+          "SRS.Audio": "[1.0.0, )",
           "SRS.Protocol": "[1.0.0, )",
           "SRS.Settings": "[1.0.0, )",
           "SharpOpenNat": "[4.0.19, )"
+        }
+      },
+      "srs.audio": {
+        "type": "Project",
+        "dependencies": {
+          "Concentus.Oggfile": "[1.0.7, )",
+          "NAudio.Core": "[2.4.0, )",
+          "NLog": "[6.2.1, )",
+          "OggVorbisEncoder": "[1.2.2, )",
+          "SRS.Protocol": "[1.0.0, )",
+          "SRS.Settings": "[1.0.0, )"
         }
       },
       "srs.protocol": {

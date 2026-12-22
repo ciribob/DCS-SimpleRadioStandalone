@@ -47,7 +47,7 @@ public class RadioEffectsTests
     [DynamicData(nameof(TransmittedCases))]
     public void Transmitted(string name, ProfileSettings settings, Modulation modulation, int encryption)
     {
-        var pipeline = new ClientTransmissionPipelineProvider(new MemorySettings<ProfileSettings>(settings));
+        var pipeline = new ClientTransmissionPipelineProvider(new TestAudioContext(settings));
         var output = new StringBuilder();
         for (var i = 0; i < 3; i++)
         {
@@ -67,7 +67,7 @@ public class RadioEffectsTests
     public void Received(string name, float ratio, bool clipping)
     {
         var settings = Quiet with { RadioEffectsRatio = ratio, RadioEffectsClipping = clipping };
-        var pipeline = new ClientEffectsPipeline(new MemorySettings<ProfileSettings>(settings));
+        var pipeline = new ClientEffectsPipeline(new TestAudioContext(settings));
         var output = new StringBuilder();
         for (var i = 0; i < 3; i++)
         {
@@ -87,11 +87,11 @@ public class RadioEffectsTests
     [TestMethod]
     public void AChangedSettingAppliesToTheNextBuffer()
     {
-        var settings = new MemorySettings<ProfileSettings>(Quiet);
-        var pipeline = new ClientTransmissionPipelineProvider(settings);
+        var context = new TestAudioContext(Quiet);
+        var pipeline = new ClientTransmissionPipelineProvider(context);
         pipeline.Process(Transmission(Modulation.AM), Voice(0));
 
-        settings.Update(s => s with { RadioEffectsRatio = 0 });
+        context.Profile.Update(s => s with { RadioEffectsRatio = 0 });
         var audio = Voice(1);
         pipeline.Process(Transmission(Modulation.AM), audio);
         CollectionAssert.AreEqual(Voice(1), audio);

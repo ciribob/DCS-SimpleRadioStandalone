@@ -6,7 +6,6 @@ using System.Threading;
 using Ciribob.DCS.SimpleRadio.Standalone.Common.Audio.Models;
 using Ciribob.DCS.SimpleRadio.Standalone.Common.Audio.Providers;
 using Ciribob.DCS.SimpleRadio.Standalone.Common.Audio.Utility;
-using Ciribob.DCS.SimpleRadio.Standalone.Common.Network.Singletons;
 using Ciribob.DCS.SimpleRadio.Standalone.Common.Settings;
 using NAudio.Wave;
 using NAudio.Wave.SampleProviders;
@@ -21,8 +20,6 @@ public class AudioRecordingManager
     // TODO: should this be something more dynamic or in a more global scope?
     private const int MAX_RADIOS = 11;
     private static readonly Logger _logger = LogManager.GetCurrentClassLogger();
-    private static volatile AudioRecordingManager _instance = new();
-    private static readonly object _lock = new();
 
     // full queues carry per-radio hydrated audio samples reconstructed from the raw data.
     private readonly List<AudioRecordingStreamHydrated> _clientFullQueues;
@@ -30,7 +27,7 @@ public class AudioRecordingManager
     // raw queues carry per-radio dehydrated audio samples.
     private readonly List<CircularFloatBuffer> _clientRawQueues;
 
-    private readonly ConnectedClientsSingleton _connectedClientsSingleton = ConnectedClientsSingleton.Instance;
+    private readonly IClientAudioContext _context;
     private readonly List<AudioRecordingStreamHydrated> _playerFullQueues;
     private readonly List<CircularFloatBuffer> _playerRawQueues;
     private readonly List<AudioRecordingStream> _radioFullQueues;
@@ -44,8 +41,10 @@ public class AudioRecordingManager
     private bool _processThreadDone;
 
     private bool _stop;
-    private AudioRecordingManager()
+
+    public AudioRecordingManager(IClientAudioContext context)
     {
+        _context = context;
         _stop = true;
 
         _clientRawQueues = new List<CircularFloatBuffer>();
@@ -55,22 +54,7 @@ public class AudioRecordingManager
         _radioFullQueues = new List<AudioRecordingStream>();
     }
 
-    public IReadOnlyList<string> AvailableFormats { get; } = new List<string>() { "mp3", "opus" };
-
-    public static AudioRecordingManager Instance
-    {
-        get
-        {
-            if (_instance == null)
-                lock (_lock)
-                {
-                    if (_instance == null)
-                        _instance = new AudioRecordingManager();
-                }
-
-            return _instance;
-        }
-    }
+    public static IReadOnlyList<string> AvailableFormats { get; } = new List<string>() { "mp3", "opus" };
 
     private void ProcessQueues()
     {
@@ -186,13 +170,13 @@ public class AudioRecordingManager
         _processThreadDone = true;
     }
 
-    private static AudioRecordingWriterBase CreateWriter(IReadOnlyList<AudioRecordingStream> streams, int sampleRate, int maxSamples)
+    private AudioRecordingWriterBase CreateWriter(IReadOnlyList<AudioRecordingStream> streams, int sampleRate, int maxSamples)
     {
-        var desired = ClientSettingsStore.Instance.Current.RecordingFormat;
+        var desired = _context.Settings.Current.RecordingFormat;
         switch (desired)
         {
             case "mp3":
-                return new AudioRecordingLameWriter(streams, sampleRate, maxSamples);
+                return new AudioRecordingLameWriter(streams, sampleRate, maxSamples, _context.Settings);
 
             case "opus":
             default:
@@ -203,7 +187,7 @@ public class AudioRecordingManager
     public void Start(string clientGuid)
     {
         _clientGuid = clientGuid;
-        if (!ClientSettingsStore.Instance.Current.RecordAudio)
+        if (!_context.Settings.Current.RecordAudio)
         {
             _processThreadDone = true;
             _logger.Info("Transmission recording disabled");
@@ -244,7 +228,7 @@ public class AudioRecordingManager
 
         _audioRecordingWriter?.Stop();
 
-        if (ClientSettingsStore.Instance.Current.SingleFileMixdown)
+        if (_context.Settings.Current.SingleFileMixdown)
         {
             // write single mixed file. create a writer with a single stream source: a mixer
             // that combines all per-radio streams.
@@ -284,13 +268,13 @@ public class AudioRecordingManager
     public void AppendPlayerAudio(float[] transmission, int length, int radioId)
     {
         //only record if we need too
-        if (!_stop && ClientSettingsStore.Instance.Current.RecordAudio)
+        if (!_stop && _context.Settings.Current.RecordAudio)
             _playerRawQueues[radioId]?.Write(transmission, 0, length);
     }
 
     internal void AppendClientAudio(int radioId, IReadOnlyList<TransmissionSegment> segments)
     {
-        if (_stop || ClientSettingsStore.Instance.Current.RecordAudio == false)
+        if (_stop || _context.Settings.Current.RecordAudio == false)
             return;
         
         // Audio is preprocessed, all we need to do is run the filtering and mixdown.
@@ -298,10 +282,10 @@ public class AudioRecordingManager
 
         var mixLength = 0;
         float[] mixBuffer = null;
-        var disallowedTone = ClientSettingsStore.Instance.Current.DisallowedAudioTone;
+        var disallowedTone = _context.Settings.Current.DisallowedAudioTone;
         foreach (var segment in segments)
         {
-            if (_connectedClientsSingleton.TryGetValue(segment.OriginalClientGuid, out var client))
+            if (_context.TryGetClient(segment.OriginalClientGuid, out var client))
             {
                 var segmentSpan = segment.Audio.AsSpan();
                 if (mixLength < segmentSpan.Length)

@@ -24,63 +24,56 @@
 
         </Grid.RowDefinitions>
 
-        <Label x:Name="DeviceLabel"
-               Grid.Row="0"
+        <Label Grid.Row="0"
                Grid.Column="0"
                VerticalContentAlignment="Center"
-               Content="Control" />
-        <TextBox x:Name="Device"
-                 Grid.Row="0"
+               Content="{Binding Key.Name}" />
+        <TextBox Grid.Row="0"
                  Grid.Column="1"
                  TextAlignment="Center"
                  IsEnabled="False"
-                 Text="{x:Static p:Resources.InputTextNone}" />
-        <TextBox x:Name="DeviceText"
-                 Grid.Row="0"
+                 Text="{Binding Key.Device, Mode=OneWay, TargetNullValue={x:Static p:Resources.InputTextNone}}" />
+        <TextBox Grid.Row="0"
                  Grid.Column="2"
-
                  IsEnabled="False"
-                 Text="{x:Static p:Resources.InputTextNone}"
+                 Text="{Binding Key.Button, Mode=OneWay, TargetNullValue={x:Static p:Resources.InputTextNone}}"
                  TextAlignment="Center" />
-        <Button x:Name="DeviceButton"
-                Grid.Row="0"
+        <Button Grid.Row="0"
                 Grid.Column="3"
-                Click="Device_Click"
+                IsEnabled="{Binding Key.CanChange}"
+                Command="{Binding Key.SetCommand}"
                 Content="{x:Static p:Resources.DeviceSet}" />
-        <Button x:Name="DeviceClear"
-                Grid.Row="0"
+        <Button Grid.Row="0"
                 Grid.Column="4"
-                Click="DeviceClear_Click"
+                IsEnabled="{Binding Key.CanChange}"
+                Command="{Binding Key.ClearCommand}"
                 Content="{x:Static p:Resources.DeviceClear}" />
 
-        <Label x:Name="ModifierLabel"
-               Grid.Row="1"
+        <Label Grid.Row="1"
                Grid.Column="0"
                VerticalContentAlignment="Center"
-               Content="Control" />
-        <TextBox x:Name="ModifierDevice"
-                 Grid.Row="1"
+               Content="{Binding Modifier.Name}" />
+        <TextBox Grid.Row="1"
                  Grid.Column="1"
                  VerticalContentAlignment="Center"
                  IsEnabled="False"
-                 Text="{x:Static p:Resources.InputTextNone}"
+                 Text="{Binding Modifier.Device, Mode=OneWay, TargetNullValue={x:Static p:Resources.InputTextNone}}"
                  TextAlignment="Center" />
-        <TextBox x:Name="ModifierText"
-                 Grid.Row="1"
+        <TextBox Grid.Row="1"
                  Grid.Column="2"
                  VerticalContentAlignment="Center"
                  IsEnabled="False"
-                 Text="{x:Static p:Resources.InputTextNone}"
+                 Text="{Binding Modifier.Button, Mode=OneWay, TargetNullValue={x:Static p:Resources.InputTextNone}}"
                  TextAlignment="Center" />
-        <Button x:Name="ModifierButton"
-                Grid.Row="1"
+        <Button Grid.Row="1"
                 Grid.Column="3"
-                Click="Modifier_Click"
+                IsEnabled="{Binding Modifier.CanChange}"
+                Command="{Binding Modifier.SetCommand}"
                 Content="{x:Static p:Resources.DeviceSet}" />
-        <Button x:Name="ModifierButtonClear"
-                Grid.Row="1"
+        <Button Grid.Row="1"
                 Grid.Column="4"
-                Click="ModifierClear_Click"
+                IsEnabled="{Binding Modifier.CanChange}"
+                Command="{Binding Modifier.ClearCommand}"
                 Content="{x:Static p:Resources.DeviceClear}" />
 
     </Grid>

@@ -19,7 +19,7 @@ public sealed partial class MainViewModel : ObservableObject
 
     /// <summary>Make it on the thread of the user interface.</summary>
     public MainViewModel(ISRSClient client, IClientAudio audio, IClientDialogs dialogs, IClientWindows windows,
-        IFavouriteServerStore favourites)
+        IFavouriteServerStore favourites, IKeys keys)
     {
         _session = client.Session;
         _dialogs = dialogs;
@@ -29,6 +29,8 @@ public sealed partial class MainViewModel : ObservableObject
         ExternalAwacs = new ExternalAwacsViewModel(client);
         Status = new ClientStatusViewModel(_session);
         Favourites = new FavouriteServersViewModel(favourites, _session.Settings, dialogs);
+        Settings = new SettingsViewModel(_session.Settings, dialogs, windows);
+        Keys = new KeysViewModel(_session.Settings, keys, dialogs);
         Refresh();
     }
 
@@ -36,6 +38,8 @@ public sealed partial class MainViewModel : ObservableObject
     public ConnectionViewModel Connection { get; }
     public ExternalAwacsViewModel ExternalAwacs { get; }
     public FavouriteServersViewModel Favourites { get; }
+    public KeysViewModel Keys { get; }
+    public SettingsViewModel Settings { get; }
     public ClientStatusViewModel Status { get; }
 
     /// <summary>Choosing one fills in its address and External AWACS password.</summary>

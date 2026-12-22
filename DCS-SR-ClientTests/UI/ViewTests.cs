@@ -4,7 +4,6 @@ using System.IO;
 using System.Linq;
 using System.Runtime.CompilerServices;
 using System.Text.RegularExpressions;
-using System.Threading;
 using System.Threading.Tasks;
 using System.Windows;
 using System.Windows.Controls;
@@ -15,7 +14,7 @@ using Ciribob.DCS.SimpleRadio.Standalone.Client.State;
 using Ciribob.DCS.SimpleRadio.Standalone.Client.UI;
 using Ciribob.DCS.SimpleRadio.Standalone.Client.UI.ClientWindow;
 using Ciribob.DCS.SimpleRadio.Standalone.Client.UI.ClientWindow.AwacsRadioOverlayWindow;
-using Ciribob.DCS.SimpleRadio.Standalone.Client.UI.ClientWindow.ClientSettingsControl.Model;
+using Ciribob.DCS.SimpleRadio.Standalone.Client.UI.ClientWindow.InputSettingsControl;
 using Ciribob.DCS.SimpleRadio.Standalone.Client.UI.ClientWindow.RadioOverlayWindow;
 using Ciribob.DCS.SimpleRadio.Standalone.Client.UI.ClientWindow.AwacsRadioOverlayWindow.InstructorMode;
 using Ciribob.DCS.SimpleRadio.Standalone.Client.UI.ClientWindow.ClientList;
@@ -25,9 +24,11 @@ using Ciribob.DCS.SimpleRadio.Standalone.Client.UI.ClientWindow.ServerSettingsWi
 using Ciribob.DCS.SimpleRadio.Standalone.Client.ViewModels;
 using Ciribob.DCS.SimpleRadio.Standalone.Common;
 using Ciribob.DCS.SimpleRadio.Standalone.Common.Models.Player;
-using Ciribob.DCS.SimpleRadio.Standalone.Common.Network.Singletons;
 using Ciribob.DCS.SimpleRadio.Standalone.Common.Settings;
+using Ciribob.DCS.SimpleRadio.Standalone.Common.Settings.Input;
+using Ciribob.DCS.SimpleRadio.Standalone.Common.Tests.Support;
 using Microsoft.VisualStudio.TestTools.UnitTesting;
+using SettingsPage = Ciribob.DCS.SimpleRadio.Standalone.Client.UI.ClientWindow.ClientSettingsControl.ClientSettings;
 
 namespace Ciribob.DCS.SimpleRadio.Standalone.Client.Tests.UI;
 
@@ -70,6 +71,18 @@ public class ViewTests
                 Show(new RadioCapabilities());
                 Show(new ClientListWindow());
                 Show(new ServerSettingsWindow());
+                var desktop = new FakeDesktop();
+                Show(new Window
+                {
+                    Content = new SettingsPage
+                        { DataContext = new SettingsViewModel(ClientSettingsStore.Instance, desktop, desktop) }
+                });
+                Show(new Window
+                {
+                    Content = new InputSettings
+                        { DataContext = new KeysViewModel(ClientSettingsStore.Instance, new FakeKeys(), desktop) }
+                });
+                Assert.AreEqual("", string.Join(", ", desktop.Log), "Showing the pages changes nothing");
             });
         }
         finally
@@ -153,13 +166,11 @@ public class ViewTests
         WPFThread.Run(() =>
         {
             var windows = new ClientWindows(null);
-            Task.Run(() =>
-                EventBus.Instance.PublishOnUIThreadAsync(new ToggleSingleStackRadioOverlayMessage())); // a key
-            Thread.Sleep(50);
+            Task.Run(() => windows.Press(InputBinding.OverlayToggle)).Wait();
             Pump();
             var overlay = Application.Current.Windows.OfType<RadioOverlayWindow>().Single();
             Assert.IsTrue(overlay.IsVisible);
-            EventBus.Instance.PublishOnUIThreadAsync(new CloseRadioOverlayMessage());
+            windows.ResetRadioOverlay();
             Assert.IsFalse(overlay.IsVisible);
             windows.CloseAll();
         });
@@ -190,6 +201,56 @@ public class ViewTests
             Assert.AreEqual(0, tabs.SelectedIndex);
             window.Close();
         });
+    }
+
+    [TestMethod]
+    public void EveryActionCanGetAKey()
+    {
+        WPFThread.Run(() =>
+        {
+            var actions = new WindowsInput(new Window(), Session).Actions;
+            CollectionAssert.AreEquivalent(Enum.GetValues<InputBinding>(),
+                actions.Select(a => a.Binding).Concat(actions.Select(a => a.Modifier)).ToList());
+            Assert.IsTrue(actions.All(a => a.Name != "" && a.ModifierName.StartsWith(a.Name)));
+        });
+    }
+
+    [TestMethod]
+    public void TheListOfProfilesKeepsTheSelectedOne()
+    {
+        var folder = Directory.CreateTempSubdirectory("srs-profiles-");
+        using (var settings = new ClientSettingsStore(folder.FullName + Path.DirectorySeparatorChar))
+        {
+            settings.Profiles.Add("Hornet");
+            settings.Profiles.Select("Hornet");
+            WPFThread.Run(() =>
+            {
+                var desktop = new FakeDesktop { Answer = true };
+                var page = new SettingsViewModel(settings, desktop, desktop);
+                var view = new SettingsPage { DataContext = page };
+                var window = new Window { Content = view };
+                Show(window, false);
+                var list = view.FindName("ControlsProfile") as ComboBox;
+                Assert.AreEqual("Hornet", list!.SelectedItem);
+
+                desktop.Names.Enqueue("Viper");
+                page.CreateProfileCommand.Execute(null);
+                Pump();
+                Assert.AreEqual("Hornet", list.SelectedItem);
+                Assert.AreEqual(3, list.Items.Count);
+
+                page.DeleteProfileCommand.Execute(null);
+                Pump();
+                Assert.AreEqual("default", list.SelectedItem);
+
+                Task.Run(() => settings.Profiles.Select("Viper")).Wait(); // the game
+                Pump();
+                Assert.AreEqual("Viper", list.SelectedItem);
+                window.Close();
+            });
+        }
+
+        folder.Delete(true);
     }
 
     private static string ThisFolder([CallerFilePath] string file = null)

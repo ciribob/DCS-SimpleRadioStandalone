@@ -8,7 +8,6 @@ using Ciribob.DCS.SimpleRadio.Standalone.Client.Singletons;
 using Ciribob.DCS.SimpleRadio.Standalone.Client.Utils;
 using Ciribob.DCS.SimpleRadio.Standalone.Common.Network.Client;
 using Ciribob.DCS.SimpleRadio.Standalone.Common.Models.Player;
-using Ciribob.DCS.SimpleRadio.Standalone.Common.Network.Singletons;
 using Ciribob.DCS.SimpleRadio.Standalone.Common.Settings;
 
 namespace Ciribob.DCS.SimpleRadio.Standalone.Client.Tests.State;
@@ -26,7 +25,8 @@ internal sealed class PlayerDriver : IDisposable
     {
         ClientSettingsStore.Instance.Update(_ => new ClientSettings
         {
-            LastPresetsFolder = presetsFolder, DCSIncomingPort = 0, DCSOutgoingInfoPort = dcsPort, DCSOutgoingOtherPort = dcsPort
+            LastPresetsFolder = presetsFolder, DCSIncomingPort = 0, DCSOutgoingInfoPort = dcsPort,
+            DCSOutgoingOtherPort = dcsPort
         });
         Profile(_ => new ProfileSettings());
         Server(new Dictionary<string, string>

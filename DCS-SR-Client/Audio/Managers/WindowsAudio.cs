@@ -14,12 +14,18 @@ public sealed class WindowsAudio : IClientAudio
     private static readonly Logger Logger = LogManager.GetCurrentClassLogger();
     private readonly AudioInputSingleton _audioInputSingleton = AudioInputSingleton.Instance;
     private readonly AudioOutputSingleton _audioOutputSingleton = AudioOutputSingleton.Instance;
+    private readonly WindowsInput _input;
     private readonly object _lock = new();
 
     private VoiceDevices _devices;
     private AudioPreview _preview;
     private float _speakerBoost = 1.0f;
     private VoiceClient _voice;
+
+    public WindowsAudio(WindowsInput input)
+    {
+        _input = input;
+    }
 
     public bool IsMicrophoneAvailable => _audioInputSingleton.MicrophoneAvailable;
     public bool IsPreviewing => _preview is { IsPreviewing: true };
@@ -79,7 +85,7 @@ public sealed class WindowsAudio : IClientAudio
                 Environment.Exit(1);
             }
 
-        CurrentInput.Keys.Start(voice);
+        _input.Start(voice);
     }
 
     public void StartPreview()
@@ -115,7 +121,7 @@ public sealed class WindowsAudio : IClientAudio
     {
         lock (_lock)
         {
-            CurrentInput.Keys.Stop();
+            _input.Stop();
             _voice?.Stop();
 
             _devices?.Dispose();

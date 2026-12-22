@@ -3,7 +3,7 @@
 namespace Ciribob.DCS.SimpleRadio.Standalone.Client.ViewModels;
 
 /// <summary>What the main window has to tell or ask the user. The words are up to the user interface.</summary>
-public interface IClientDialogs : IDialogs
+public interface IClientDialogs : ISettingsDialogs
 {
     /// <summary>The game is on another server than this client. Yes means changing to the server of the game.</summary>
     Task<bool> AskToSwitchServerAsync(string advertised, string current);

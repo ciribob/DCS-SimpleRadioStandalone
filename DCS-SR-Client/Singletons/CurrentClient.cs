@@ -1,5 +1,6 @@
 ﻿using System.Collections.Generic;
 using System.Linq;
+using System.Threading.Tasks;
 using Ciribob.DCS.SimpleRadio.Standalone.Client.Audio.Utility;
 using Ciribob.DCS.SimpleRadio.Standalone.Client.Network.DCS;
 using Ciribob.DCS.SimpleRadio.Standalone.Client.Network.LotATC;
@@ -7,7 +8,6 @@ using Ciribob.DCS.SimpleRadio.Standalone.Client.Network.VAICOM;
 using Ciribob.DCS.SimpleRadio.Standalone.Client.Settings.RadioChannels;
 using Ciribob.DCS.SimpleRadio.Standalone.Client.UI;
 using Ciribob.DCS.SimpleRadio.Standalone.Client.ViewModels;
-using Ciribob.DCS.SimpleRadio.Standalone.Common.Network.Singletons;
 using Ciribob.DCS.SimpleRadio.Standalone.Common.Settings;
 
 namespace Ciribob.DCS.SimpleRadio.Standalone.Client.Singletons;
@@ -26,11 +26,12 @@ public static class CurrentClient
         };
         Presets = Session.Presets.Cast<PresetChannelsViewModel>().ToList();
 
-        Session.NewAircraft += async message =>
+        Session.NewAircraft += message =>
         {
+            var profiles = Session.Settings.Profiles;
             if (Session.Settings.Current.AutoSelectProfile)
-                await EventBus.Instance.PublishOnUIThreadAsync(new NewUnitEnteredMessage
-                    { Unit = message.unit, Seat = message.seat });
+                profiles.Select(profiles.NameFor(message.unit, message.seat));
+            return Task.CompletedTask;
         };
     }
 

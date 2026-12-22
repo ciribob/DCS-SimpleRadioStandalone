@@ -1,12 +1,15 @@
 ﻿using System;
 using System.Diagnostics;
+using System.IO;
 using System.Threading.Tasks;
 using System.Windows;
 using System.Windows.Forms;
 using Ciribob.DCS.SimpleRadio.Standalone.Client.Properties;
+using Ciribob.DCS.SimpleRadio.Standalone.Client.UI.ClientWindow.InputProfileWindow;
 using Ciribob.DCS.SimpleRadio.Standalone.Client.UI.ClientWindow.RadioOverlayWindow;
 using Ciribob.DCS.SimpleRadio.Standalone.Client.ViewModels;
 using Ciribob.DCS.SimpleRadio.Standalone.Common;
+using Microsoft.Win32;
 using NLog;
 using Application = System.Windows.Application;
 using MessageBox = System.Windows.MessageBox;
@@ -57,6 +60,53 @@ public sealed class Dialogs : IClientDialogs
         return answer == TaskDialogButton.Yes;
     }
 
+    public Task ShowRestartForControlsAsync()
+    {
+        return ShowRestart(Resources.MsgBoxRestartExpandText);
+    }
+
+    public Task ShowRestartForControllersAsync()
+    {
+        return ShowRestart(Resources.MsgBoxRestartXInputText);
+    }
+
+    public Task<bool> AskToRequireAdminAsync()
+    {
+        return Task.FromResult(Show(Resources.MsgBoxAdmin, Resources.MsgBoxAdminText, MessageBoxButton.YesNo,
+            MessageBoxImage.Stop, MessageBoxResult.None) == MessageBoxResult.Yes);
+    }
+
+    public Task<bool> AskToDeleteProfileAsync(string name)
+    {
+        return Task.FromResult(Show("Confirmation", $"Are you sure you want to delete {name} ?", MessageBoxButton.YesNo,
+            MessageBoxImage.Warning, MessageBoxResult.None) == MessageBoxResult.Yes);
+    }
+
+    public Task<string> AskProfileNameAsync(string renaming, Func<string, bool> isTaken)
+    {
+        var window = new InputProfileWindow(renaming, isTaken)
+        {
+            WindowStartupLocation = WindowStartupLocation.CenterOwner, Owner = Application.Current.MainWindow
+        };
+        return Task.FromResult(window.ShowDialog() == true ? window.ChosenName : null);
+    }
+
+    public Task SaveFolderAsync()
+    {
+        var folder = Directory.GetParent(Directory.GetCurrentDirectory());
+        Registry.SetValue(@"HKEY_CURRENT_USER\SOFTWARE\DCS-SR-Standalone", "SRPathStandalone", folder?.FullName ?? "");
+        Show(Resources.MsgBoxSetSRSPath, Resources.MsgBoxSetSRSPathText + folder, MessageBoxButton.OK,
+            MessageBoxImage.Information, MessageBoxResult.OK);
+        return Task.CompletedTask;
+    }
+
+    public Task ShowRescanAsync()
+    {
+        Show(Resources.MsgBoxRescan, Resources.MsgBoxRescanText, MessageBoxButton.OK, MessageBoxImage.Information,
+            MessageBoxResult.OK);
+        return Task.CompletedTask;
+    }
+
     public Task ShowInvalidAddressAsync()
     {
         return ShowAsync("Host Name Error", "Invalid IP or Host Name!",
@@ -85,6 +135,12 @@ public sealed class Dialogs : IClientDialogs
         return ShowAsync("Audio Output Error", "Problem initialising Audio Output!",
             "Try a different Output device and check privacy settings\n\n" +
             "If the problem persists, disable ALL other outputs and restart DCS SRS", TaskDialogIcon.Error);
+    }
+
+    private static Task ShowRestart(string text)
+    {
+        Show(Resources.MsgBoxRestart, text, MessageBoxButton.OK, MessageBoxImage.Warning, MessageBoxResult.OK);
+        return Task.CompletedTask;
     }
 
     private static Task ShowAsync(string caption, string heading, string text, TaskDialogIcon icon)

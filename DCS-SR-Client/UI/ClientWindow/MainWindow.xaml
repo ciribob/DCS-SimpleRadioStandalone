@@ -404,7 +404,7 @@
 
         <TabItem Header="{x:Static p:Resources.ControlsTab}">
             <GroupBox x:Name="ControlsGroupBox" Header="{x:Static p:Resources.ControlsHeader}">
-                <inputSettingsControl:InputSettings />
+                <inputSettingsControl:InputSettings DataContext="{Binding Path=Keys}" />
             </GroupBox>
         </TabItem>
         <TabItem x:Name="FavouritesSeversTab" Header="{x:Static p:Resources.FavouritesSeversTab}">
@@ -415,7 +415,7 @@
         </TabItem>
 
         <TabItem Header="{x:Static p:Resources.SettingsTab}">
-            <clientSettingsControl:ClientSettings />
+            <clientSettingsControl:ClientSettings DataContext="{Binding Path=Settings}" />
         </TabItem>
 
         <TabItem Header="{x:Static p:Resources.HelpTab}">

@@ -20,6 +20,7 @@
     </ItemGroup>
     <ItemGroup>
         <Compile Include="..\DCS-SR-CommonTests\Support\Golden.cs" Link="Support\Golden.cs" />
+        <Compile Include="..\DCS-SR-CommonTests\Support\FakeDesktop.cs" Link="Support\FakeDesktop.cs" />
         <Compile Include="..\DCS-SR-CommonTests\Support\RecordingServer.cs" Link="Support\RecordingServer.cs" />
         <None Include="**\Golden\**" Exclude="bin\**;obj\**" CopyToOutputDirectory="PreserveNewest" />
     </ItemGroup>

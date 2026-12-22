@@ -87,6 +87,8 @@ GitHub rate limits) aren't listed: they need their own check.
 | The M2 light stays on without a transponder, and the channel tab stays open without a radio | They go away | 114, 115 | Fix | Leave the aircraft with the channel tab open | |
 | The list of keys doesn't follow a change of profile | It does | 117 | Fix | Change the profile with the controls tab open | |
 | An overlay sometimes leaves a radio on encryption key 0 | It always gets key 1 | 118 | Fix | Tests | |
+| With automatic profiles, one named exactly like the aircraft isn't chosen if its name has a `_`, such as `FA-18C_hornet` | It is chosen, unless there is one for the seat | 120 | Fix | Turn on automatic profiles, name one `FA-18C_hornet`, enter a Hornet | |
+| A profile name without Latin letters or digits is chosen for every aircraft | Only for an aircraft of that name | 119 | Fix | Tests | |
 | The client list jumps back to the top every 3 seconds | Only when somebody joins or leaves | | Fix | Scroll down in a long list | |
 | Radios stay encrypted when the server forbids it, and can't be switched off | Encryption ends and the key is cleared | 59 | Fix | Turn off encryption on the server while it is on | |
 | The TX end effect switch changes the RX end effect | It changes the TX one | 40 | Fix | Toggle it, look at the profile file | |

@@ -5,44 +5,36 @@ using MahApps.Metro.Controls;
 
 namespace Ciribob.DCS.SimpleRadio.Standalone.Client.UI.ClientWindow.InputProfileWindow;
 
-/// <summary>
-///     Interaction logic for InputProfileWindow.xaml
-/// </summary>
+/// <summary>Asks for the name of a profile. ShowDialog is true when there is one.</summary>
 public partial class InputProfileWindow : MetroWindow
 {
-    public delegate void CreateProfileCallback(string profileName);
+    private readonly Func<string, bool> _isTaken;
 
-    private readonly CreateProfileCallback _callback;
-    private readonly string _currentName;
-
-
-    public InputProfileWindow(CreateProfileCallback callback, bool rename = false, string initialText = "")
+    /// <param name="renaming">The name now, or null for a new profile.</param>
+    public InputProfileWindow(string renaming, Func<string, bool> isTaken)
     {
         InitializeComponent();
-        _callback = callback;
-        if (rename)
-        {
-            _currentName = initialText;
-            ProfileName.Text = initialText;
-            CreateRename.Content = "Rename";
-        }
+        _isTaken = isTaken;
+        if (renaming == null) return;
+
+        ProfileName.Text = renaming;
+        CreateRename.Content = "Rename";
     }
+
+    public string ChosenName { get; private set; }
 
     private void CreateOrRename_Click(object sender, RoutedEventArgs e)
     {
         var name = ProfileStore.CleanName(ProfileName.Text);
-
-        // renaming may keep the name or change only its case
-        if (!name.Equals(_currentName, StringComparison.OrdinalIgnoreCase)
-            && ClientSettingsStore.Instance.Profiles.Exists(name))
+        if (_isTaken(name))
         {
             MessageBox.Show(this, $"There is already a profile called {name}. Please choose another name.",
                 "Error", MessageBoxButton.OK, MessageBoxImage.Error);
             return;
         }
 
-        _callback(name);
-        Close();
+        ChosenName = name;
+        DialogResult = true;
     }
 
     private void Cancel_Click(object sender, RoutedEventArgs e)

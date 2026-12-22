@@ -683,7 +683,7 @@
                               HorizontalAlignment="Center"
                               VerticalAlignment="Top" Margin="5" Padding="5"
                               SelectedItem="{Binding SelectedProfile, Mode=TwoWay}"
-                              ItemsSource="{Binding AvailableProfiles, Mode=TwoWay}" />
+                              ItemsSource="{Binding AvailableProfiles}" />
                     <StackPanel Orientation="Horizontal" HorizontalAlignment="Center" Margin="10">
                         <Button Margin="5" Padding="5" Content="{x:Static p:Resources.CreateProfile}"
                                 Command="{Binding CreateProfileCommand}" />

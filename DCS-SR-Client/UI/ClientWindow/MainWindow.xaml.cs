@@ -14,11 +14,9 @@ using Ciribob.DCS.SimpleRadio.Standalone.Client.Audio.Managers;
 using Ciribob.DCS.SimpleRadio.Standalone.Client.Network.DCS;
 using Ciribob.DCS.SimpleRadio.Standalone.Client.Settings.Favourites;
 using Ciribob.DCS.SimpleRadio.Standalone.Client.Singletons;
-using Ciribob.DCS.SimpleRadio.Standalone.Client.UI.ClientWindow.ClientSettingsControl.Model;
 using Ciribob.DCS.SimpleRadio.Standalone.Client.Utils;
 using Ciribob.DCS.SimpleRadio.Standalone.Client.ViewModels;
 using Ciribob.DCS.SimpleRadio.Standalone.Common.Helpers;
-using Ciribob.DCS.SimpleRadio.Standalone.Common.Network.Singletons;
 using Ciribob.DCS.SimpleRadio.Standalone.Common.Settings;
 using MahApps.Metro.Controls;
 using NLog;
@@ -79,18 +77,22 @@ public partial class MainWindow : MetroWindow
         }
 
         _windows = new ClientWindows(this);
-        _main = new MainViewModel(CurrentClient.Client, new WindowsAudio(), new Dialogs(), _windows,
-            new CsvFavouriteServerStore(Environment.CurrentDirectory));
+        var input = new WindowsInput(this, CurrentClient.Session);
+        input.Pressed += _windows.Press;
+        _main = new MainViewModel(CurrentClient.Client, new WindowsAudio(input), new Dialogs(), _windows,
+            new CsvFavouriteServerStore(Environment.CurrentDirectory), input);
         DataContext = _main;
 
         _timer.Tick += (_, _) => _main.Refresh();
         _timer.Start();
 
-        _autoConnect = new DCSAutoConnect(() => _globalSettings.Current.DCSAutoConnectPort, _main.Connection.OfferAsync);
+        _autoConnect =
+            new DCSAutoConnect(() => _globalSettings.Current.DCSAutoConnectPort, _main.Connection.OfferAsync);
         _autoConnect.Start();
 
         //TODO make this a singleton with a callback to check for updates
-        var updateStatus = Task.Run(async () => await UpdaterChecker.Instance.CheckForUpdateAsync(_globalSettings.Current.CheckForBetaUpdates));
+        var updateStatus = Task.Run(async () =>
+            await UpdaterChecker.Instance.CheckForUpdateAsync(_globalSettings.Current.CheckForBetaUpdates));
         updateStatus.Wait();
         var result = updateStatus.Result;
         if (result.UpdateAvailable)
@@ -98,7 +100,8 @@ public partial class MainWindow : MetroWindow
             var choice = TaskDialog.ShowDialog(new()
             {
                 Caption = Common.Properties.Resources.MsgBoxUpdateTitle,
-                Heading = $"{Common.Properties.Resources.MsgBoxUpdate1} {result.Branch} {Common.Properties.Resources.MsgBoxUpdate2} {result.Branch} {Common.Properties.Resources.MsgBoxUpdate3}",
+                Heading =
+                    $"{Common.Properties.Resources.MsgBoxUpdate1} {result.Branch} {Common.Properties.Resources.MsgBoxUpdate2} {result.Branch} {Common.Properties.Resources.MsgBoxUpdate3}",
                 Text = $"{Common.Properties.Resources.MsgBoxUpdate4}",
                 Icon = TaskDialogIcon.Information,
                 Buttons = { TaskDialogButton.Yes, TaskDialogButton.No, TaskDialogButton.Cancel }
@@ -244,7 +247,7 @@ public partial class MainWindow : MetroWindow
             Logger.Warn(
                 $"Radio overlay window outside visible area of monitors, resetting position ({radioWindowX},{radioWindowY}) to defaults");
 
-            EventBus.Instance.PublishOnUIThreadAsync(new CloseRadioOverlayMessage());
+            _windows.ResetRadioOverlay();
 
             _globalSettings.Update(s => s with { RadioX = defaultOverlayX, RadioY = defaultOverlayY });
         }

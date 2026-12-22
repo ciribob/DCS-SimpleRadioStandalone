@@ -1,0 +1,203 @@
+AllowDCSPTT = False:  AllowDCSPtt=False -> False
+AllowDCSPTT = True:  AllowDCSPtt=True -> True
+AllowRotaryIncrement = True:  RotaryStyleIncrement=True -> True
+AllowRotaryIncrement = False:  RotaryStyleIncrement=False -> False
+AllowTransmissionsRecording = True:  AllowRecording=True -> True
+AllowTransmissionsRecording = False:  AllowRecording=False -> False
+AlwaysAllowHotasControls = True:  AlwaysAllowHotasControls=True -> True
+AlwaysAllowHotasControls = False:  AlwaysAllowHotasControls=False -> False
+AlwaysAllowTransponderOverlayControls = True:  AlwaysAllowTransponderOverlay=True -> True
+AlwaysAllowTransponderOverlayControls = False:  AlwaysAllowTransponderOverlay=False -> False
+AmbientEffectIntercomToggle = True:  AmbientCockpitIntercomNoise=True -> True
+AmbientEffectIntercomToggle = False:  AmbientCockpitIntercomNoise=False -> False
+AmbientEffectToggle = False:  AmbientCockpitNoise=False -> False
+AmbientEffectToggle = True:  AmbientCockpitNoise=True -> True
+AmbientEffectVolume = 25:  AmbientCockpitNoiseVolume=0.25 -> 25
+AmbientEffectVolume = 150:  AmbientCockpitNoiseVolume=1.5 -> 150
+AmbientEffectVolume = -5:  AmbientCockpitNoiseVolume=-0.05 -> -5
+AutoConnectEnabled = False:  AutoConnect=False -> False
+AutoConnectEnabled = True:  AutoConnect=True -> True
+AutoConnectMismatchPrompt = False:  AutoConnectMismatchPrompt=False -> False
+AutoConnectMismatchPrompt = True:  AutoConnectMismatchPrompt=True -> True
+AutoConnectPrompt = True:  AutoConnectPrompt=True -> True
+AutoConnectPrompt = False:  AutoConnectPrompt=False -> False
+AutoSelectChannel = False:  AutoSelectPresetChannel=False -> False
+AutoSelectChannel = True:  AutoSelectPresetChannel=True -> True
+AutoSelectInputProfile = True:  AutoSelectProfile=True -> True
+AutoSelectInputProfile = False:  AutoSelectProfile=False -> False
+BackgroundRadioNoiseToggle = False:  RadioBackgroundNoise=False -> False
+BackgroundRadioNoiseToggle = True:  RadioBackgroundNoise=True -> True
+CheckForBetaUpdates = True:  CheckForBetaUpdates=True -> True
+CheckForBetaUpdates = False:  CheckForBetaUpdates=False -> False
+DarkModeEnabled = True:  DarkMode=True -> True
+DarkModeEnabled = False:  DarkMode=False -> False
+DisableExpansionRadios = True:  DisableExpansionRadios=True -> True
+DisableExpansionRadios = False:  DisableExpansionRadios=False -> False
+DisallowedAudioTone = True:  DisallowedAudioTone=True -> True
+DisallowedAudioTone = False:  DisallowedAudioTone=False -> False
+HFNoiseGainDB = 25:  HfNoiseGainDb=25 -> 25
+HFNoiseGainDB = 150:  HfNoiseGainDb=150 -> 150
+HFNoiseGainDB = -5:  HfNoiseGainDb=-5 -> -5
+HQEffectToggle = False:  HaveQuickTone=False -> False
+HQEffectToggle = True:  HaveQuickTone=True -> True
+HQEffectVolume = 25:  HaveQuickToneVolume=0.075 -> 25
+HQEffectVolume = 150:  HaveQuickToneVolume=0.45000002 -> 150
+HQEffectVolume = -5:  HaveQuickToneVolume=-0.015000001 -> -5
+IncomingAudioAGC = False:  IncomingAudioAgc=False -> False
+IncomingAudioAGC = True:  IncomingAudioAgc=True -> True
+IncomingAudioAGCMaxDB = 1:  IncomingAudioAgcLevelMax=1 -> 1
+IncomingAudioAGCMaxDB = 7:  IncomingAudioAgcLevelMax=7 -> 7
+IncomingAudioAGCTarget = 1:  IncomingAudioAgcTarget=1 -> 1
+IncomingAudioAGCTarget = 7:  IncomingAudioAgcTarget=7 -> 7
+IncomingAudioDenoise = False:  IncomingAudioDenoise=False -> False
+IncomingAudioDenoise = True:  IncomingAudioDenoise=True -> True
+InstructorModeEnabled = True:  InstructorMode=True -> True
+InstructorModeEnabled = False:  InstructorMode=False -> False
+Intercom = 25:  -> 25
+Intercom = 150:  -> 150
+Intercom = -5:  -> -5
+MicDenoise = False:  Denoise=False -> False
+MicDenoise = True:  Denoise=True -> True
+MinimiseToTray = True:  MinimiseToTray=True -> True
+MinimiseToTray = False:  MinimiseToTray=False -> False
+NATORadioToneToggle = False:  NatoTone=False -> False
+NATORadioToneToggle = True:  NatoTone=True -> True
+NATORadioToneVolume = 25:  NatoToneVolume=0.3 -> 25
+NATORadioToneVolume = 150:  NatoToneVolume=1.8000001 -> 150
+NoiseGainDB = 25:  NoiseGainDb=25 -> 25
+NoiseGainDB = 150:  NoiseGainDb=150 -> 150
+NoiseGainDB = -5:  NoiseGainDb=-5 -> -5
+PTTReleaseDelay = 25:  PttReleaseDelay=25 -> 25
+PTTReleaseDelay = 150:  PttReleaseDelay=150 -> 150
+PTTReleaseDelay = -5:  PttReleaseDelay=-5 -> -5
+PTTStartDelay = 25:  PttStartDelay=25 -> 25
+PTTStartDelay = 150:  PttStartDelay=150 -> 150
+PTTStartDelay = -5:  PttStartDelay=-5 -> -5
+PerRadioModelEffects = False:  PerRadioModelEffects=False -> False
+PerRadioModelEffects = True:  PerRadioModelEffects=True -> True
+PlayConnectionSounds = False:  PlayConnectionSounds=False -> False
+PlayConnectionSounds = True:  PlayConnectionSounds=True -> True
+RadioChannel1 = 25:  -> 25
+RadioChannel1 = 150:  -> 150
+RadioChannel1 = -5:  -> -5
+RadioChannel10 = 25:  -> 25
+RadioChannel10 = 150:  -> 150
+RadioChannel10 = -5:  -> -5
+RadioChannel2 = 25:  -> 25
+RadioChannel2 = 150:  -> 150
+RadioChannel2 = -5:  -> -5
+RadioChannel3 = 25:  -> 25
+RadioChannel3 = 150:  -> 150
+RadioChannel3 = -5:  -> -5
+RadioChannel4 = 25:  -> 25
+RadioChannel4 = 150:  -> 150
+RadioChannel4 = -5:  -> -5
+RadioChannel5 = 25:  -> 25
+RadioChannel5 = 150:  -> 150
+RadioChannel5 = -5:  -> -5
+RadioChannel6 = 25:  -> 25
+RadioChannel6 = 150:  -> 150
+RadioChannel6 = -5:  -> -5
+RadioChannel7 = 25:  -> 25
+RadioChannel7 = 150:  -> 150
+RadioChannel7 = -5:  -> -5
+RadioChannel8 = 25:  -> 25
+RadioChannel8 = 150:  -> 150
+RadioChannel8 = -5:  -> -5
+RadioChannel9 = 25:  -> 25
+RadioChannel9 = 150:  -> 150
+RadioChannel9 = -5:  -> -5
+RadioEncryptionEffectsToggle = False:  RadioEncryptionEffects=False -> False
+RadioEncryptionEffectsToggle = True:  RadioEncryptionEffects=True -> True
+RadioMIDSToggle = False:  MidsRadioEffect=False -> False
+RadioMIDSToggle = True:  MidsRadioEffect=True -> True
+RadioOverlayTaskbarItem = True:  RadioOverlayTaskbarHide=True -> True
+RadioOverlayTaskbarItem = False:  RadioOverlayTaskbarHide=False -> False
+RadioRxEnd = False:  RadioRxEndEffect=False -> False
+RadioRxEnd = True:  RadioRxEndEffect=True -> True
+RadioRxStart = False:  RadioRxStartEffect=False -> False
+RadioRxStart = True:  RadioRxStartEffect=True -> True
+RadioSoundEffectsClipping = True:  RadioEffectsClipping=True -> True
+RadioSoundEffectsClipping = False:  RadioEffectsClipping=False -> False
+RadioSoundEffectsRatio = 25:  RadioEffectsRatio=0.25 EffectsRatio=0.25 -> 25
+RadioSoundEffectsRatio = 150:  RadioEffectsRatio=1 EffectsRatio=1 -> 100
+RadioSoundEffectsRatio = -5:  RadioEffectsRatio=0 EffectsRatio=0 -> 0
+RadioSwitchIsPTT = True:  RadioSwitchIsPtt=True -> True
+RadioSwitchIsPTT = False:  RadioSwitchIsPtt=False -> False
+RadioTxEnd = False:  RadioTxEndEffect=False -> False
+RadioTxEnd = True:  RadioTxEndEffect=True -> True
+RadioTxStart = False:  RadioTxStartEffect=False -> False
+RadioTxStart = True:  RadioTxStartEffect=True -> True
+RecordTransmissions = True:  RecordAudio=True -> True
+RecordTransmissions = False:  RecordAudio=False -> False
+RecordingQuality = 1:  RecordingQuality=V1 -> 1
+RecordingQuality = 7:  RecordingQuality=V7 -> 7
+RefocusDCS = True:  RefocusDCS=True -> True
+RefocusDCS = False:  RefocusDCS=False -> False
+SelectedRecordingFormat = opus:  RecordingFormat=opus -> opus
+SelectedServerPresetConfiguration = USE_SERVER_ONLY_IF_SET:  ServerPresets=USE_SERVER_ONLY_IF_SET -> USE_SERVER_ONLY_IF_SET
+SelectedServerPresetConfiguration = USE_CLIENT_ONLY:  ServerPresets=USE_CLIENT_ONLY -> USE_CLIENT_ONLY
+SelectedServerPresetConfiguration = USE_CLIENT_AND_SERVER_IF_SET:  ServerPresets=USE_CLIENT_AND_SERVER_IF_SET -> USE_CLIENT_AND_SERVER_IF_SET
+ServerEAMRadioPresetEnabled = False:  AllowServerEamRadioPreset=False -> False
+ServerEAMRadioPresetEnabled = True:  AllowServerEamRadioPreset=True -> True
+ShowTransmitterName = False:  ShowTransmitterName=False -> False
+ShowTransmitterName = True:  ShowTransmitterName=True -> True
+SingleFileMixdown = True:  SingleFileMixdown=True -> True
+SingleFileMixdown = False:  SingleFileMixdown=False -> False
+StartMinimised = True:  StartMinimised=True -> True
+StartMinimised = False:  StartMinimised=False -> False
+VAICOMTXInhibitEnabled = True:  VaicomTxInhibit=True -> True
+VAICOMTXInhibitEnabled = False:  VaicomTxInhibit=False -> False
+VOXEnabled = True:  Vox=True -> True
+VOXEnabled = False:  Vox=False -> False
+VOXMinimimumTXTime = 1:  VoxMinimumTime=1 -> 1
+VOXMinimimumTXTime = 7:  VoxMinimumTime=7 -> 7
+VOXMinimumRMS = 25:  VoxMinimumDb=25 -> 25
+VOXMinimumRMS = 150:  VoxMinimumDb=150 -> 150
+VOXMode = 1:  VoxMode=1 -> 1
+VOXMode = 7:  VoxMode=7 -> 7
+F-16C_50 seat 0: F-16C
+F-16C_50 seat 1: F-16C
+F-16C_50 seat 2: F-16C
+FA-18C_hornet seat 0: FA-18C_hornet
+FA-18C_hornet seat 1: FA-18C_hornet
+FA-18C_hornet seat 2: FA-18C_hornet
+FA-18C seat 0: default
+FA-18C seat 1: default
+FA-18C seat 2: default
+UH-1H seat 0: UH-1H
+UH-1H seat 1: UH-1H_2
+UH-1H seat 2: UH-1H
+F-14B seat 0: F-14B_1
+F-14B seat 1: F-14B_2
+F-14B seat 2: default
+F-14A-135-GR seat 0: default
+F-14A-135-GR seat 1: default
+F-14A-135-GR seat 2: default
+Mi-24P seat 0: Mi 24
+Mi-24P seat 1: Mi 24
+Mi-24P seat 2: Mi 24
+A-10C_2 seat 0: a10
+A-10C_2 seat 1: a10
+A-10C_2 seat 2: a10
+A-10A seat 0: a10
+A-10A seat 1: a10
+A-10A seat 2: a10
+Ka-50 seat 0: default
+Ka-50 seat 1: default
+Ka-50 seat 2: Ka-50_3
+Ka-50_3 seat 0: Ka-50_3
+Ka-50_3 seat 1: Ka-50_3
+Ka-50_3 seat 2: Ka-50_3
+MiG-29S seat 0: MIG-29 S
+MiG-29S seat 1: MIG-29 S
+MiG-29S seat 2: MIG-29 S
+ uh-1h  seat 0: UH-1H
+ uh-1h  seat 1: UH-1H_2
+ uh-1h  seat 2: UH-1H
+ seat 0: default
+ seat 1: default
+ seat 2: default
+SA342M seat 0: default
+SA342M seat 1: default
+SA342M seat 2: default

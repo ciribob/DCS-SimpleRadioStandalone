@@ -23,7 +23,7 @@ namespace Ciribob.DCS.SimpleRadio.Standalone.Common.Tests.Client;
 [DoNotParallelize]
 public class MainViewModelTests
 {
-    private readonly FakeDesktop _desktop = new();
+    private readonly MainDesktop _desktop = new();
     private FakeClient _client;
     private DirectoryInfo _folder;
     private MainViewModel _main;
@@ -288,7 +288,8 @@ public class MainViewModelTests
 
     private MainViewModel New(ISRSClient client)
     {
-        return new MainViewModel(client, _desktop, _desktop, _desktop, new CsvFavouriteServerStore(_folder.FullName));
+        return new MainViewModel(client, _desktop, _desktop, _desktop, new CsvFavouriteServerStore(_folder.FullName),
+            new FakeKeys());
     }
 
     private sealed class FakeClient(ClientSession session) : ISRSClient
@@ -362,10 +363,8 @@ public class MainViewModelTests
         }
     }
 
-    private sealed class FakeDesktop : IClientAudio, IClientDialogs, IClientWindows
+    private sealed class MainDesktop : FakeDesktop, IClientAudio, IClientDialogs
     {
-        public ConcurrentQueue<string> Log { get; } = new();
-        public bool Answer { get; set; }
         public bool IsMicrophoneAvailable => true;
         public bool IsPreviewing { get; private set; }
         public float MicrophoneLevel => -50;
@@ -401,21 +400,6 @@ public class MainViewModelTests
             Log.Enqueue("disconnected");
         }
 
-        public Task ShowErrorAsync(string title, string text)
-        {
-            return Add($"error {text}");
-        }
-
-        public Task<bool> AskAsync(string title, string text)
-        {
-            return Task.FromResult(Answer);
-        }
-
-        public void Open(string target)
-        {
-            Log.Enqueue($"open {target}");
-        }
-
         public Task<bool> AskToSwitchServerAsync(string advertised, string current)
         {
             Log.Enqueue($"switch from {current} to {advertised}");
@@ -440,28 +424,6 @@ public class MainViewModelTests
         public Task ShowAudioProblemAsync()
         {
             return Add("audio problem");
-        }
-
-        public void ToggleRadioOverlay()
-        {
-        }
-
-        public void ToggleAwacsOverlay()
-        {
-        }
-
-        public void ToggleServerSettings()
-        {
-        }
-
-        public void ToggleClientList()
-        {
-        }
-
-        private Task Add(string entry)
-        {
-            Log.Enqueue(entry);
-            return Task.CompletedTask;
         }
     }
 

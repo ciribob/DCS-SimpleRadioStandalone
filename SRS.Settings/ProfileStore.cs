@@ -58,6 +58,9 @@ public sealed class ProfileStore : ISettingsStore<ProfileSettings>, IDisposable
 
     public event Action<ProfileSettings, ProfileSettings> Changed;
 
+    /// <summary>Another profile was selected, with other settings and keys. Raised after Changed, on the same thread.</summary>
+    public event Action Selected;
+
     public void Update(Func<ProfileSettings, ProfileSettings> change)
     {
         _selected.Update(change);
@@ -71,6 +74,30 @@ public sealed class ProfileStore : ISettingsStore<ProfileSettings>, IDisposable
     public void Select(string name)
     {
         Select(Find(name) ?? Default);
+    }
+
+    /// <summary>
+    ///     The profile for an aircraft: one for the seat, such as "UH-1H_2" for the copilot, then one with exactly its
+    ///     name, then one its name starts with. Only letters and digits count for that. Otherwise the default one.
+    /// </summary>
+    /// <param name="aircraft">What the game calls it, such as "F-16C_50".</param>
+    /// <param name="seat">0 for the first.</param>
+    public string NameFor(string aircraft, int seat)
+    {
+        var names = Names;
+        aircraft = (aircraft ?? "").Trim();
+        var cleaned = LettersAndDigits(aircraft);
+        return names.FirstOrDefault(name =>
+                   name.Trim().EndsWith($"_{seat + 1}", StringComparison.Ordinal) && StartsWith(name.Split('_')[0]))
+               ?? names.FirstOrDefault(name => name.Trim().Equals(aircraft, StringComparison.OrdinalIgnoreCase))
+               ?? names.FirstOrDefault(name => !name.Contains('_') && StartsWith(name))
+               ?? DefaultName;
+
+        bool StartsWith(string name)
+        {
+            var start = LettersAndDigits(name);
+            return start != "" && cleaned.StartsWith(start, StringComparison.OrdinalIgnoreCase);
+        }
     }
 
     public void SetBinding(InputDevice device)
@@ -174,7 +201,10 @@ public sealed class ProfileStore : ISettingsStore<ProfileSettings>, IDisposable
     {
         var old = _selected;
         _selected = profile;
-        if (old != profile) Changed?.Invoke(old.Current, profile.Current);
+        if (old == profile) return;
+
+        Changed?.Invoke(old.Current, profile.Current);
+        Selected?.Invoke();
     }
 
     private Profile Find(string name)
@@ -204,6 +234,11 @@ public sealed class ProfileStore : ISettingsStore<ProfileSettings>, IDisposable
         // global.cfg, in the same folder, holds the client's own settings
         if (profile.Equals("global", StringComparison.OrdinalIgnoreCase)) profile = "global_profile";
         return Path.Combine(_folder, profile + ".cfg");
+    }
+
+    private static string LettersAndDigits(string text)
+    {
+        return string.Concat(text.Where(char.IsAsciiLetterOrDigit));
     }
 
     private static string WithoutExtension(string name)

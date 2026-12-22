@@ -11,7 +11,6 @@
         <RuntimeIdentifiers>win-x64;linux-x64</RuntimeIdentifiers>
     </PropertyGroup>
     <ItemGroup>
-        <PackageReference Include="Microsoft.Extensions.DependencyInjection.Abstractions" Version="10.0.12" />
         <PackageReference Include="NAudio.Core" Version="2.4.0" />
         <PackageReference Include="NLog" Version="6.2.1" />
     </ItemGroup>

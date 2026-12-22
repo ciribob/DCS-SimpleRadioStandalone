@@ -14,7 +14,7 @@ namespace Ciribob.DCS.SimpleRadio.Standalone.Client.ViewModels;
 public sealed partial class PresetChannelsViewModel : ObservableObject, IRadioPresets
 {
     private readonly IDialogs _dialogs;
-    private readonly IPresetChannelsStore _files;
+    private readonly FilePresetChannelsStore _files;
     private readonly int _radioId;
     private readonly ClientSession _session;
 
@@ -26,7 +26,7 @@ public sealed partial class PresetChannelsViewModel : ObservableObject, IRadioPr
     private double _min;
     private PresetChannel _selected;
 
-    public PresetChannelsViewModel(ClientSession session, int radioId, IPresetChannelsStore files, IDialogs dialogs)
+    public PresetChannelsViewModel(ClientSession session, int radioId, FilePresetChannelsStore files, IDialogs dialogs)
     {
         _session = session;
         _radioId = radioId;

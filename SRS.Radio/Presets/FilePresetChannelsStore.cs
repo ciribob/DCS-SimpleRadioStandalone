@@ -10,7 +10,7 @@ using LogManager = NLog.LogManager;
 
 namespace Ciribob.DCS.SimpleRadio.Standalone.Client.Settings.RadioChannels;
 
-public partial class FilePresetChannelsStore : IPresetChannelsStore
+public partial class FilePresetChannelsStore
 {
     private static readonly Logger Logger = LogManager.GetCurrentClassLogger();
     private readonly ISettingsStore<ClientSettings> _settings;

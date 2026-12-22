@@ -50,7 +50,7 @@ reference run `dotnet restore --force-evaluate` and commit the updated lock file
 | `SRS.Radio/` | Radio state and logic |
 | `SRS.Audio/`, `SRS.Audio.Devices*/` | Decoding, effects, mixing, recording; sound devices per platform |
 | `SRS.Client.Net/`, `SRS.Client.Core/` | Connections, and a complete client without windows |
-| `SRS.Adapters.*/` | Links to DCS, LotATC and VAICOM |
+| `SRS.Adapters.*/` | Links to games. DCS has LotATC and VAICOM with it |
 | `SRS.Input/`, `SRS.Input.DirectInput/` | Keys and bindings; the Windows devices |
 | `SRS.Server.Core/` | The server without a window |
 | `SRS.Client.ViewModels/`, `SRS.Server.ViewModels/` | What the windows show and do, without WPF |
@@ -93,7 +93,7 @@ noticeable change since 2.4.1.0 in `changes-since-2.4.1.0.md`, both in the same 
 - Namespaces follow `Ciribob.DCS.SimpleRadio.Standalone.<Area>`; use file-scoped namespaces.
 - Keep CRLF for `.cs`, `.xaml`, `.xml`, `.lua`, and `.sln` (see `.gitattributes`).
 - Do not edit generated files or build output: `*.Designer.cs`, `bin/`, `obj/`, `TestResults/`,
-  `install-build/`, `Server/Server_s3vspq0t_wpftmp.csproj`.
+  `install-build/`, `*_wpftmp.csproj`.
 - Tests use MSTest (`[TestClass]` / `[TestMethod]`) in `DCS-SR-CommonTests`.
 - Lua is formatted with StyLua 2.1.0 (`.stylua.toml`: 4 spaces, double quotes). CI formats
   `Scripts/` after merges; run `stylua .` before submitting Lua changes.

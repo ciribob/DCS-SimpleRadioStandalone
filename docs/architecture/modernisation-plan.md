@@ -114,7 +114,7 @@ Each is one project and one NuGet package. All core libraries target plain `net1
 | └ `.Sdl` | Joysticks and gamepads on Linux and macOS (SDL3 input only) | |
 | **SRS.Adapters.Abstractions** | The game-adapter contract (`IGameAdapter`, see 3.1): what a game feeds the core (radios, position, coalition, unit and seat, LOS queries) and what it gets back (transmitting and receiving state, for the cockpit and overlays) | Protocol, Radio |
 | **SRS.Adapters.DCS** | Export/GameGUI UDP listeners, autoconnect, the LOS handler, the DCS radio sync. It implements `IGameAdapter` and doesn't own state | Adapters.Abstractions |
-| **SRS.Adapters.LotATC / .VAICOM** | The same pattern. LotATC is a position/ATC source, VAICOM a PTT and inhibit source | Adapters.Abstractions |
+| (LotATC and VAICOM) | In `SRS.Adapters.DCS`: they are small, and only used with DCS. LotATC is a position/ATC source, VAICOM a PTT and inhibit source | |
 | *future adapters* | Arma, Star Citizen, IL-2 and others as separate, optional packages, which third parties could write too | Adapters.Abstractions |
 | **SRS.Client.Core** | **The public API.** `ISRSClient`: connect and disconnect, the radios model, PTT, transmit audio, receive events (`TransmissionStarted`/`Ended`, decoded audio per radio), client list, connection status. It composes Net, Radio, Audio and Settings, and wires them up with `services.AddSRSClient(...)` | all of the above (abstractions only for devices and input) |
 | **SRS.Server.Core** | Server state, sync, the UDP voice router, bans, transmission logging, NAT, the HTTP admin API, all as `IHostedService`s, plus `services.AddSRSServer(...)` | Protocol, Settings, the vendored NetCoreServer |

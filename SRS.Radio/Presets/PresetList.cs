@@ -12,7 +12,7 @@ public static class PresetList
     private const int LastMidsChannel = 126;
 
     public static List<PresetChannel> Build(string radioName, Modulation modulation, double min, double max,
-        ServerPresetConfiguration use, IPresetChannelsStore files, IEnumerable<ServerPresetChannel> serverPresets)
+        ServerPresetConfiguration use, FilePresetChannelsStore files, IEnumerable<ServerPresetChannel> serverPresets)
     {
         var mids = modulation == Modulation.MIDS;
         var own = files.LoadFromStore(radioName, mids).Where(c => mids || InRange((double)c.Value)).ToList();

@@ -23,7 +23,7 @@ public sealed partial class MainViewModel : ObservableObject
 
     /// <summary>Make it on the thread of the user interface.</summary>
     public MainViewModel(ISRSClient client, IClientAudio audio, IClientDialogs dialogs, IClientWindows windows,
-        IFavouriteServerStore favourites, IKeys keys, IUpdates updates)
+        CsvFavouriteServerStore favourites, IKeys keys, IUpdates updates)
     {
         _session = client.Session;
         _dialogs = dialogs;

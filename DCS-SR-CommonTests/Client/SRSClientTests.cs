@@ -15,7 +15,6 @@ using Ciribob.DCS.SimpleRadio.Standalone.Common.Models.Player;
 using Ciribob.DCS.SimpleRadio.Standalone.Common.Settings;
 using Ciribob.DCS.SimpleRadio.Standalone.Common.Settings.Input;
 using Ciribob.DCS.SimpleRadio.Standalone.Common.Tests.Support;
-using Microsoft.Extensions.DependencyInjection;
 using Microsoft.VisualStudio.TestTools.UnitTesting;
 
 namespace Ciribob.DCS.SimpleRadio.Standalone.Common.Tests.Client;
@@ -199,24 +198,23 @@ public class SRSClientTests
 
     [TestMethod]
     [Timeout(30000)]
-    public async Task AContainerSuppliesIt()
+    public async Task ItLeavesWhenItIsDisposed()
     {
         var made = 0;
-        await using var services = new ServiceCollection()
-            .AddSingleton<Func<IVoiceDetector>>(() =>
+        var session = new ClientSession(Settings("Anna"));
+        var client = new SRSClient(session, [s => new OwnRadios(s, OwnRadios.Tunable(251e6))])
+        {
+            VoiceDetector = () =>
             {
                 made++;
                 return null;
-            })
-            .AddSRSClient(Settings("Anna"), session => new OwnRadios(session, OwnRadios.Tunable(251e6)))
-            .BuildServiceProvider();
-        var client = services.GetRequiredService<ISRSClient>();
-        Assert.AreSame(client, services.GetRequiredService<ISRSClient>());
+            }
+        };
 
         await client.ConnectAsync(TestServer.Endpoint);
         Assert.AreEqual(1, made);
-        await services.DisposeAsync();
-        Assert.IsFalse(client.IsConnected, "it leaves with the program");
+        await client.DisposeAsync();
+        Assert.IsFalse(client.IsConnected, "it left");
         await Assert.ThrowsAsync<ObjectDisposedException>(() => client.ConnectAsync(TestServer.Endpoint));
     }
 

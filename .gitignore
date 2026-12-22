@@ -267,3 +267,6 @@ install-build/
 sign.bat
 
 .leu
+
+# made by WPF while it builds
+*_wpftmp.csproj

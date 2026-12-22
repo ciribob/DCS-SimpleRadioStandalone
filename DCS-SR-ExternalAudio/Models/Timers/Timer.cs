@@ -9,7 +9,7 @@ namespace Cabhishek.Timers
     /// This class is not thread safe.
     /// http://stackoverflow.com/questions/416522/c-sharp-why-are-timer-frequencies-extremely-off
     /// </summary>
-    public class Timer : IDisposable, ITimer
+    public class Timer : IDisposable
     {
         private const string WINMM = "winmm.dll";
         private readonly MMTimerProc callbackFunction;

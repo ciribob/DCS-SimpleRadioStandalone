@@ -4,8 +4,6 @@ using Ciribob.DCS.SimpleRadio.Standalone.Client;
 using Ciribob.DCS.SimpleRadio.Standalone.Client.ViewModels;
 using Ciribob.DCS.SimpleRadio.Standalone.Server.ViewModels;
 using Ciribob.DCS.SimpleRadio.Standalone.Client.Network.DCS;
-using Ciribob.DCS.SimpleRadio.Standalone.Client.Network.LotATC;
-using Ciribob.DCS.SimpleRadio.Standalone.Client.Network.VAICOM;
 using Ciribob.DCS.SimpleRadio.Standalone.Common.Audio;
 using Ciribob.DCS.SimpleRadio.Standalone.Common.Audio.Devices;
 using Ciribob.DCS.SimpleRadio.Standalone.Common.Network.Client;
@@ -91,8 +89,7 @@ public class DependencyTests
     {
         AssertDependsOnlyOn(typeof(ClientSession), "SRS.Client.Core", "SRS.Audio", "SRS.Client.Net", "SRS.Protocol",
             "SRS.Radio", "SRS.Settings",
-            "SRS.Audio.Devices", "SRS.Input", "NAudio.Core", "NLog",
-            "Microsoft.Extensions.DependencyInjection.Abstractions");
+            "SRS.Audio.Devices", "SRS.Input", "NAudio.Core", "NLog");
     }
 
     [TestMethod]
@@ -109,8 +106,6 @@ public class DependencyTests
     {
         string[] allowed = ["SRS.Client.Core", "SRS.Client.Net", "SRS.Protocol", "SRS.Radio", "SRS.Settings", "NLog"];
         AssertDependsOnlyOn(typeof(DCSAdapter), "SRS.Adapters.DCS", allowed);
-        AssertDependsOnlyOn(typeof(LotATCAdapter), "SRS.Adapters.LotATC", allowed);
-        AssertDependsOnlyOn(typeof(VAICOMAdapter), "SRS.Adapters.VAICOM", allowed);
     }
 
     [TestMethod]

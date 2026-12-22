@@ -87,11 +87,6 @@
           "Microsoft.Xaml.Behaviors.Wpf": "1.1.19"
         }
       },
-      "Microsoft.Extensions.DependencyInjection.Abstractions": {
-        "type": "Transitive",
-        "resolved": "10.0.12",
-        "contentHash": "9/qymSh7hVDMGTGwrLz8MRp5zRyXy9adGDOs4HwRdnLil3oZGYuWeZjbmHgCQ9BL1qBroVfgUK3U/nb61617Cw=="
-      },
       "Microsoft.Extensions.ObjectPool": {
         "type": "Transitive",
         "resolved": "8.0.10",
@@ -439,25 +434,6 @@
           "SRS.Settings": "[1.0.0, )"
         }
       },
-      "srs.adapters.lotatc": {
-        "type": "Project",
-        "dependencies": {
-          "NLog": "[6.2.1, )",
-          "SRS.Client.Core": "[1.0.0, )",
-          "SRS.Client.Net": "[1.0.0, )",
-          "SRS.Protocol": "[1.0.0, )",
-          "SRS.Radio": "[1.0.0, )",
-          "SRS.Settings": "[1.0.0, )"
-        }
-      },
-      "srs.adapters.vaicom": {
-        "type": "Project",
-        "dependencies": {
-          "NLog": "[6.2.1, )",
-          "SRS.Client.Core": "[1.0.0, )",
-          "SRS.Settings": "[1.0.0, )"
-        }
-      },
       "srs.audio": {
         "type": "Project",
         "dependencies": {
@@ -488,7 +464,6 @@
       "srs.client.core": {
         "type": "Project",
         "dependencies": {
-          "Microsoft.Extensions.DependencyInjection.Abstractions": "[10.0.12, )",
           "NAudio.Core": "[2.4.0, )",
           "NLog": "[6.2.1, )",
           "SRS.Audio": "[1.0.0, )",

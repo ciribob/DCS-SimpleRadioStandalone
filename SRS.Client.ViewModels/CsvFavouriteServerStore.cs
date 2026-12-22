@@ -9,11 +9,12 @@ namespace Ciribob.DCS.SimpleRadio.Standalone.Client.Settings.Favourites;
 
 /// <summary>One line for each server: name,address,default,password.</summary>
 /// <param name="folder">Where FavouriteServers.csv is.</param>
-public sealed class CsvFavouriteServerStore(string folder) : IFavouriteServerStore
+public sealed class CsvFavouriteServerStore(string folder)
 {
     private static readonly Logger Logger = LogManager.GetCurrentClassLogger();
     private readonly string _file = Path.Combine(folder, "FavouriteServers.csv");
 
+    /// <summary>Throws if there are some, but they can't be read.</summary>
     public IEnumerable<ServerAddress> LoadFromStore()
     {
         if (!File.Exists(_file)) return [];

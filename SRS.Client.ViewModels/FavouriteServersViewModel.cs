@@ -17,13 +17,13 @@ public sealed partial class FavouriteServersViewModel : ObservableObject
     private static readonly Logger Logger = LogManager.GetCurrentClassLogger();
     private readonly IDialogs _dialogs;
     private readonly ISettingsStore<ClientSettings> _settings;
-    private readonly IFavouriteServerStore _store;
+    private readonly CsvFavouriteServerStore _store;
     [ObservableProperty] private string _newAddress;
     [ObservableProperty] private string _newName;
     [ObservableProperty] private string _newPassword;
     [ObservableProperty] private ServerAddress _selected;
 
-    public FavouriteServersViewModel(IFavouriteServerStore store, ISettingsStore<ClientSettings> settings,
+    public FavouriteServersViewModel(CsvFavouriteServerStore store, ISettingsStore<ClientSettings> settings,
         IDialogs dialogs)
     {
         _store = store;

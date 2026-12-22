@@ -51,25 +51,15 @@ SRS.UDPSendSocket:settimeout(0)
 local _lastSent = 0;
 
 -- Reads the aircraft's radios and sends them to the client
-local cockpit = nil
-local _loaded, _loadResult = pcall(dofile, lfs.writedir()..[[Mods\Services\DCS-SRS\Scripts\DCS-SRS-CockpitGameGUI.lua]])
-
-if _loaded then
-	cockpit = _loadResult
-else
-	SRS.error("Couldnt load the radio export: "..tostring(_loadResult))
-end
+local radioExport = dofile(lfs.writedir()..[[Mods\Services\DCS-SRS\Scripts\DCS-SRS-ExportGameGUI.lua]])
+local _lastSeat = nil
 
 SRS.onSimulationStart = function()
-	if cockpit then
-		cockpit.start()
-	end
+	radioExport.start(function() return SRS.getSlot(net.get_my_player_id()) end)
 end
 
 SRS.onSimulationStop = function()
-	if cockpit then
-		cockpit.stop()
-	end
+	radioExport.stop()
 end
 
 SRS.onPlayerChangeSlot = function(_id)
@@ -87,13 +77,12 @@ SRS.onSimulationFrame = function()
 
     local _now = DCS.getRealTime()
 
-    if cockpit then
-        cockpit.frame(_now)
-    end
+    radioExport.frame(_now)
 
-    -- send every 5 seconds
-    if _now > _lastSent + 5.0 then
-        _lastSent = _now 
+    -- send every 5 seconds, and when the player moves to another seat
+    if _now > _lastSent + 5.0 or radioExport.getSeat() ~= _lastSeat then
+        _lastSent = _now
+        _lastSeat = radioExport.getSeat()
      --    SRS.log("sending update")
         SRS.sendUpdate(net.get_my_player_id())
     end
@@ -134,20 +123,13 @@ SRS.sendUpdate = function(playerID)
 		name = net.get_player_info(playerID, "name"),
 		side = net.get_player_info(playerID, "side"),
 		-- the same seat as the radio export sends, which can be more accurate than the slot
-		seat = cockpit and cockpit.getSeat() or seat,
+		seat = radioExport.getSeat() or seat,
 		slot = slot,
 	}
 
 	local _jsonUpdate = SRS.JSON:encode(_update).." \n"
 	--SRS.log("Update -  Slot  ID:"..playerID.." Name: ".._update.name.." Side: ".._update.side)
 	socket.try(SRS.UDPSendSocket:sendto(_jsonUpdate, "127.0.0.1", 5068))
-end
-
-if cockpit then
-	cockpit.init(
-		function() return SRS.getSlot(net.get_my_player_id()) end,
-		function() SRS.sendUpdate(net.get_my_player_id()) end
-	)
 end
 
 SRS.MESSAGE_PATTERN_OLDER = "This server is running SRS on - ([%w%.%-_:]+)" -- DO NOT MODIFY!!!

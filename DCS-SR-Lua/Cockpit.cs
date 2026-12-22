@@ -1,6 +1,5 @@
 using System;
 using System.Runtime.InteropServices;
-using System.Text;
 
 namespace Ciribob.DCS.SimpleRadio.Standalone.Lua
 {
@@ -8,250 +7,160 @@ namespace Ciribob.DCS.SimpleRadio.Standalone.Lua
     /// Reads cockpit displays and parameters from a GameGUI hook, where DCS doesn't provide list_indication
     /// or get_param_handle (they're only in the Export environment).
     ///
-    /// CockpitBase.dll's ed_cockpit_open_lua_state creates a Lua state with those functions registered. We keep one
-    /// and call list_indication inside it. Parameters use the C API from DCS World\API\include\Cockpit\ccParametersAPI.h.
+    /// CockpitBase.dll can create a Lua state that has list_indication. We keep one and call it in there.
+    /// Parameters use the C API from DCS World\API\include\Cockpit\ccParametersAPI.h.
     ///
     /// Only call from the simulation thread (onSimulationFrame), never from a coroutine or another thread.
-    /// Every function returns nil plus a message on failure: nothing here raises a Lua error, as that would
-    /// longjmp over managed frames.
+    /// On failure the functions return nil and a message, so Lua can assert() them. They don't raise Lua errors,
+    /// which would longjmp over managed frames.
     /// </summary>
-    internal static unsafe partial class Cockpit
+    internal static unsafe class Cockpit
     {
-        private const string CockpitModule = "CockpitBase.dll";
-        private const int LUA_GLOBALSINDEX = -10002;
+        private static delegate* unmanaged<IntPtr, IntPtr> _openState;
+        private static delegate* unmanaged<IntPtr, void> _closeState;
+        private static delegate* unmanaged<IntPtr, IntPtr> _getParameter;
+        private static delegate* unmanaged<IntPtr, double*, byte, byte> _parameterToNumber;
+        private static delegate* unmanaged<IntPtr, byte*, uint, byte> _parameterToString;
 
-        private static IntPtr _state;
+        // DCS's cockpit Lua state: opened by the first read, until close()
+        private static IntPtr _cockpitState;
 
         private static readonly Native.Register[] registry = [
-            State.CreateRegister("available", Available),
-            State.CreateRegister("list_indication", ListIndication),
-            State.CreateRegister("list_cockpit_params", ListCockpitParams),
-            State.CreateRegister("get_param", GetParam),
-            State.CreateRegister("close", Close),
+            CreateRegister("list_indication", ListIndication),
+            CreateRegister("list_cockpit_params", L => CallCockpit(L, "list_cockpit_params")),
+            CreateRegister("get_param", GetParam),
+            CreateRegister("close", Close),
             new()
         ];
 
-        [LibraryImport("kernel32", EntryPoint = "GetModuleHandleW", StringMarshalling = StringMarshalling.Utf16)]
-        private static partial IntPtr GetModuleHandle(string name);
-
-        [LibraryImport("lua")]
-        private static partial int lua_pcall(IntPtr L, int nargs, int nresults, int errfunc);
-
-        [LibraryImport("lua")]
-        private static partial void lua_settop(IntPtr L, int index);
-
-        [LibraryImport("lua")]
-        private static partial int lua_gettop(IntPtr L);
-
-        [LibraryImport("lua")]
-        private static partial IntPtr lua_tolstring(IntPtr L, int index, out UIntPtr len);
-
-        [LibraryImport("lua")]
-        private static partial double lua_tonumber(IntPtr L, int index);
-
-        [LibraryImport("lua", EntryPoint = "lua_pushlstring")]
-        private static partial void lua_pushbytes(IntPtr L, IntPtr buffer, UIntPtr len);
-
+        // require("srs.cockpit"). If it fails, require returns the message instead of a table.
         [UnmanagedCallersOnly(EntryPoint = "luaopen_srs_cockpit")]
-        public static int LuaOpen(IntPtr stateIn)
+        public static int LuaOpen(IntPtr L)
         {
+            var lua = new State(L);
             try
             {
-                new State(stateIn).Register("srs_cockpit", registry);
-                return 1;
+                // DCS has loaded it already. Loading it again stops it being unloaded, so the addresses stay valid.
+                var module = NativeLibrary.Load("CockpitBase.dll");
+                _openState = (delegate* unmanaged<IntPtr, IntPtr>)NativeLibrary.GetExport(module, "ed_cockpit_open_lua_state");
+                _closeState = (delegate* unmanaged<IntPtr, void>)NativeLibrary.GetExport(module, "ed_cockpit_close_lua_state");
+                _getParameter = (delegate* unmanaged<IntPtr, IntPtr>)NativeLibrary.GetExport(module, "ed_cockpit_get_parameter_handle");
+                _parameterToNumber = (delegate* unmanaged<IntPtr, double*, byte, byte>)NativeLibrary.GetExport(module, "ed_cockpit_parameter_value_to_number");
+                _parameterToString = (delegate* unmanaged<IntPtr, byte*, uint, byte>)NativeLibrary.GetExport(module, "ed_cockpit_parameter_value_to_string");
+
+                lua.Register("srs_cockpit", registry);
             }
             catch (Exception e)
             {
-                return Fail(stateIn, e.Message);
+                lua.Push(e.Message);
             }
+
+            return 1;
         }
 
-        /// <summary>available() -> true, or nil and what's missing</summary>
-        private static int Available(IntPtr L)
+        /// <summary>Lets a function throw: Lua gets nil and the message.</summary>
+        private static Native.Register CreateRegister(string name, Native.LuaFunction function)
         {
-            try
+            return State.CreateRegister(name, L =>
             {
-                string[] needed =
-                [
-                    "ed_cockpit_open_lua_state", "ed_cockpit_close_lua_state", "ed_cockpit_get_parameter_handle",
-                    "ed_cockpit_parameter_value_to_number", "ed_cockpit_parameter_value_to_string"
-                ];
-                foreach (var name in needed)
+                try
                 {
-                    if (Export(name) == IntPtr.Zero)
-                        return Fail(L, $"{name} not found in {CockpitModule}");
+                    return function(L);
                 }
-
-                Native.lua_pushboolean(L, 1);
-                return 1;
-            }
-            catch (Exception e)
-            {
-                return Fail(L, e.Message);
-            }
+                catch (Exception e)
+                {
+                    Native.lua_pushnil(L);
+                    new State(L).Push($"{name}: {e.Message}");
+                    return 2;
+                }
+            });
         }
 
         /// <summary>list_indication(id) -> string, same as Export's ("" when there's no such display)</summary>
         private static int ListIndication(IntPtr L)
         {
-            try
-            {
-                if (Native.lua_type(L, 1) != Native.Types.LUA_TNUMBER)
-                    return Fail(L, "list_indication: indicator id must be a number");
+            // DCS uses it as an unsigned index
+            var id = Native.lua_tonumber(L, 1);
+            if (Native.lua_type(L, 1) != Native.Types.LUA_TNUMBER || id is not (>= 0 and < 1024))
+                throw new ArgumentException("the indicator id must be a number from 0 to 1023");
 
-                var id = lua_tonumber(L, 1);
-                // DCS converts it to an unsigned index
-                if (!(id >= 0 && id < 1024))
-                    return Fail(L, "list_indication: indicator id out of range");
-
-                return CallCockpit(L, "list_indication", id);
-            }
-            catch (Exception e)
-            {
-                return Fail(L, e.Message);
-            }
-        }
-
-        /// <summary>list_cockpit_params() -> string, same as Export's</summary>
-        private static int ListCockpitParams(IntPtr L)
-        {
-            try
-            {
-                return CallCockpit(L, "list_cockpit_params", null);
-            }
-            catch (Exception e)
-            {
-                return Fail(L, e.Message);
-            }
+            return CallCockpit(L, "list_indication", id);
         }
 
         /// <summary>get_param(name) -> number or string, same as Export's get_param_handle(name):get()</summary>
         private static int GetParam(IntPtr L)
         {
-            try
+            if (Native.lua_type(L, 1) != Native.Types.LUA_TSTRING)
+                throw new ArgumentException("the parameter name must be a string");
+
+            var parameter = _getParameter(Native.lua_tolstring(L, 1, out _));
+            if (parameter == IntPtr.Zero)
+                throw new InvalidOperationException("no such parameter");
+
+            double number;
+            if (_parameterToNumber(parameter, &number, 0) != 0)
             {
-                if (Native.lua_type(L, 1) != Native.Types.LUA_TSTRING)
-                    return Fail(L, "get_param: name must be a string");
-
-                var getHandle = (delegate* unmanaged<IntPtr, IntPtr>)Export("ed_cockpit_get_parameter_handle");
-                var toNumber = (delegate* unmanaged<IntPtr, double*, byte, byte>)Export("ed_cockpit_parameter_value_to_number");
-                var toString = (delegate* unmanaged<IntPtr, byte*, uint, byte>)Export("ed_cockpit_parameter_value_to_string");
-                if (getHandle == null || toNumber == null || toString == null)
-                    return Fail(L, $"parameter functions not found in {CockpitModule}");
-
-                // Lua strings are null terminated
-                var handle = getHandle(lua_tolstring(L, 1, out _));
-                if (handle == IntPtr.Zero)
-                    return Fail(L, "get_param: no handle");
-
-                double number = 0;
-                if (toNumber(handle, &number, 0) != 0)
-                {
-                    Native.lua_pushnumber(L, number);
-                    return 1;
-                }
-
-                const int size = 1024;
-                var buffer = stackalloc byte[size];
-                buffer[0] = 0;
-                if (toString(handle, buffer, size) == 0)
-                    return Fail(L, "get_param: no value");
-
-                buffer[size - 1] = 0;
-                var text = MemoryMarshal.CreateReadOnlySpanFromNullTerminated(buffer);
-                lua_pushbytes(L, (IntPtr)buffer, (UIntPtr)text.Length);
+                Native.lua_pushnumber(L, number);
                 return 1;
             }
-            catch (Exception e)
-            {
-                return Fail(L, e.Message);
-            }
+
+            const int size = 1024;
+            var text = stackalloc byte[size];
+            if (_parameterToString(parameter, text, size) == 0)
+                throw new InvalidOperationException("the parameter has no value");
+
+            text[size - 1] = 0;
+            var length = MemoryMarshal.CreateReadOnlySpanFromNullTerminated(text).Length;
+            Native.lua_pushlstring(L, (IntPtr)text, (UIntPtr)length);
+            return 1;
         }
 
-        /// <summary>close() frees the state. The next call opens a new one, so call this when a mission stops.</summary>
+        /// <summary>close() frees the cockpit state. Call it when a mission stops: the next read opens a new one.</summary>
         private static int Close(IntPtr L)
         {
-            try
+            if (_cockpitState != IntPtr.Zero)
             {
-                if (_state != IntPtr.Zero)
-                {
-                    var close = (delegate* unmanaged<IntPtr, void>)Export("ed_cockpit_close_lua_state");
-                    var state = _state;
-                    _state = IntPtr.Zero;
-                    if (close != null)
-                        close(state);
-                }
+                _closeState(_cockpitState);
+                _cockpitState = IntPtr.Zero;
+            }
 
-                return 0;
-            }
-            catch (Exception e)
-            {
-                return Fail(L, e.Message);
-            }
+            return 0;
         }
 
-        private static int CallCockpit(IntPtr L, string function, double? argument)
+        /// <summary>
+        /// Calls a function in the cockpit state and returns its text to Lua. There are two stacks here: the call uses
+        /// the cockpit state's, which is always put back as it was, and only the result goes on the caller's (L).
+        /// </summary>
+        private static int CallCockpit(IntPtr L, string function, double? argument = null)
         {
-            if (_state == IntPtr.Zero)
+            if (_cockpitState == IntPtr.Zero)
             {
-                var open = (delegate* unmanaged<IntPtr, IntPtr>)Export("ed_cockpit_open_lua_state");
-                if (open == null)
-                    return Fail(L, $"ed_cockpit_open_lua_state not found in {CockpitModule}");
-
-                // The argument is a name for the state. It's read, so it must be null and not left out.
-                _state = open(IntPtr.Zero);
-                if (_state == IntPtr.Zero)
-                    return Fail(L, "ed_cockpit_open_lua_state failed");
+                // The argument is an optional name. DCS reads it, so it has to be passed.
+                _cockpitState = _openState(IntPtr.Zero);
+                if (_cockpitState == IntPtr.Zero)
+                    throw new InvalidOperationException("DCS didn't open a cockpit Lua state");
             }
 
-            var top = lua_gettop(_state);
+            var top = Native.lua_gettop(_cockpitState);
             try
             {
-                Native.lua_getfield(_state, LUA_GLOBALSINDEX, function);
-                if (Native.lua_type(_state, -1) != Native.Types.LUA_TFUNCTION)
-                    return Fail(L, $"{function} isn't in the cockpit Lua state");
-
-                var arguments = 0;
+                Native.lua_getfield(_cockpitState, Native.LUA_GLOBALSINDEX, function);
                 if (argument.HasValue)
-                {
-                    Native.lua_pushnumber(_state, argument.Value);
-                    arguments = 1;
-                }
+                    Native.lua_pushnumber(_cockpitState, argument.Value);
 
-                var status = lua_pcall(_state, arguments, 1, 0);
-                // copy the bytes across as they are: display text isn't always valid UTF-8
-                var text = lua_tolstring(_state, -1, out var length);
+                var status = Native.lua_pcall(_cockpitState, argument.HasValue ? 1 : 0, 1, 0);
+                var text = Native.lua_tolstring(_cockpitState, -1, out var length);
+                if (status != 0 || text == IntPtr.Zero)
+                    throw new InvalidOperationException(Marshal.PtrToStringUTF8(text) ?? "no text returned");
 
-                if (status != 0)
-                    return Fail(L, $"{function}: {(text == IntPtr.Zero ? "error " + status : Marshal.PtrToStringUTF8(text, (int)length))}");
-                if (text == IntPtr.Zero)
-                    return Fail(L, $"{function} didn't return a string");
-
-                lua_pushbytes(L, text, length);
+                // as bytes, because display text isn't always valid UTF-8
+                Native.lua_pushlstring(L, text, length);
                 return 1;
             }
             finally
             {
-                lua_settop(_state, top);
+                Native.lua_settop(_cockpitState, top);
             }
-        }
-
-        private static IntPtr Export(string name)
-        {
-            // Never load it ourselves: if DCS hasn't, there's no cockpit to read.
-            var module = GetModuleHandle(CockpitModule);
-            return module != IntPtr.Zero && NativeLibrary.TryGetExport(module, name, out var address) ? address : IntPtr.Zero;
-        }
-
-        private static int Fail(IntPtr L, string message)
-        {
-            Native.lua_pushnil(L);
-            fixed (byte* bytes = Encoding.UTF8.GetBytes(message + "\0"))
-            {
-                lua_pushbytes(L, (IntPtr)bytes, (UIntPtr)Encoding.UTF8.GetByteCount(message));
-            }
-
-            return 2;
         }
     }
 }

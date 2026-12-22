@@ -4,11 +4,12 @@
 -- with getting the radio information :)
 -- Run the installer to correctly install this file
 
--- Runs in the GameGUI environment, started by DCS-SRS-CockpitGameGUI.lua, which passes itself in and provides
--- the Export.lua functions used here and in the aircraft modules.
-local host = ...
+-- Runs in the GameGUI environment, started by DCS-SRS-ExportGameGUI.lua, which provides the Export.lua functions used
+-- here and in the aircraft modules.
+-- getSlot: returns the player's multiplayer slot and the seat it implies
+local getSlot = ...
 
-if not host then
+if not getSlot then
     -- An Export.lua from an older SRS still loads this file. Two exports would both send to the client.
     log.write('SRS-export', log.INFO, "SRS no longer uses Export.lua - the SimpleRadioStandalone.lua line can be removed")
     return
@@ -255,7 +256,7 @@ end
 function SR.exporter()
 
     local _slotSeat
-    SR.lastKnownSlot, _slotSeat = host.getSlot()
+    SR.lastKnownSlot, _slotSeat = getSlot()
 
     local _slot = ''
 

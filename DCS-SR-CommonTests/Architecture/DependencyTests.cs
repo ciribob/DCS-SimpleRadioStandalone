@@ -98,7 +98,7 @@ public class DependencyTests
     public void ViewModelsKnowNoUserInterface()
     {
         AssertDependsOnlyOn(typeof(ClientListViewModel), "SRS.Client.ViewModels", "SRS.Client.Core", "SRS.Client.Net",
-            "SRS.Protocol", "SRS.Radio", "SRS.Settings", "CommunityToolkit.Mvvm", "NLog");
+            "SRS.Protocol", "SRS.Radio", "SRS.Settings", "SRS.Audio", "CommunityToolkit.Mvvm", "NLog");
     }
 
     [TestMethod]

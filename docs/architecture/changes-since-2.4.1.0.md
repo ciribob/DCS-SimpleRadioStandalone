@@ -74,6 +74,11 @@ GitHub rate limits) aren't listed: they need their own check.
 | "Create" in the overlay makes a preset file that can't be saved in Notepad for a while | It can be saved at once | 104 | Fix | A radio without presets, "Create", open it, add a line and save | |
 | The preset list in the overlay is sometimes blank although a channel was chosen automatically | It shows the channel | 103 | Fix | Automatic presets on, overlay open, change aircraft a few times | |
 | Favourites with a comma in the name are lost after a restart, and passwords are cut at the comma | They are kept | 100 | Fix | Add "A, B" as a favourite, restart | |
+| On a server that is too old, the client disconnects without a word | A message shows both versions | 102 | Fix | Connect to a server older than the minimum version | |
+| The map link is wrong on computers with a decimal comma | It opens at the position | 105 | Fix | Windows set to German, click the position in the main window | |
+| `-host=` can end the connection DCS auto connect has just made | It leaves it alone | 106 | Fix | Start with `-host=` while DCS is on a server with SRS | |
+| The window freezes while a server name is looked up | It doesn't, and "Connect" is greyed out meanwhile | 107 | Fix | Connect to a name that doesn't exist | |
+| "Connect" can be pressed while changing to the server DCS is on, which ends in a disconnect | It is greyed out until the change is made | 108 | Fix | Auto connect to another server | |
 | The client list jumps back to the top every 3 seconds | Only when somebody joins or leaves | | Fix | Scroll down in a long list | |
 | Radios stay encrypted when the server forbids it, and can't be switched off | Encryption ends and the key is cleared | 59 | Fix | Turn off encryption on the server while it is on | |
 | The TX end effect switch changes the RX end effect | It changes the TX one | 40 | Fix | Toggle it, look at the profile file | |

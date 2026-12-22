@@ -7,7 +7,6 @@ using Ciribob.DCS.SimpleRadio.Standalone.Client.Network.VAICOM;
 using Ciribob.DCS.SimpleRadio.Standalone.Client.Settings.RadioChannels;
 using Ciribob.DCS.SimpleRadio.Standalone.Client.UI;
 using Ciribob.DCS.SimpleRadio.Standalone.Client.ViewModels;
-using Ciribob.DCS.SimpleRadio.Standalone.Common.Models.EventMessages;
 using Ciribob.DCS.SimpleRadio.Standalone.Common.Network.Singletons;
 using Ciribob.DCS.SimpleRadio.Standalone.Common.Settings;
 
@@ -27,8 +26,6 @@ public static class CurrentClient
         };
         Presets = Session.Presets.Cast<PresetChannelsViewModel>().ToList();
 
-        Session.Server.Updated += () =>
-            EventBus.Instance.PublishOnBackgroundThreadAsync(new ServerSettingsUpdatedMessage());
         Session.NewAircraft += async message =>
         {
             if (Session.Settings.Current.AutoSelectProfile)
@@ -44,7 +41,4 @@ public static class CurrentClient
 
     /// <summary>The presets of each radio, starting with radio 1.</summary>
     public static IReadOnlyList<PresetChannelsViewModel> Presets { get; }
-
-    /// <summary>The last connection failed or was lost, rather than ended by the user.</summary>
-    public static bool IsConnectionErrored { get; set; }
 }

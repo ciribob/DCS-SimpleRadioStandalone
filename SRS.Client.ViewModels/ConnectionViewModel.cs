@@ -1,0 +1,239 @@
+﻿using System;
+using System.Linq;
+using System.Net;
+using System.Net.Sockets;
+using System.Threading.Tasks;
+using Ciribob.DCS.SimpleRadio.Standalone.Common.Settings;
+using CommunityToolkit.Mvvm.ComponentModel;
+using CommunityToolkit.Mvvm.Input;
+using NLog;
+
+namespace Ciribob.DCS.SimpleRadio.Standalone.Client.ViewModels;
+
+/// <summary>Connects to the server the user or the game wants, and to the audio devices with it.</summary>
+public sealed partial class ConnectionViewModel : ObservableObject
+{
+    private const int DefaultPort = 5002;
+    private static readonly Logger Logger = LogManager.GetCurrentClassLogger();
+    private static readonly TimeSpan SwitchDelay = TimeSpan.FromSeconds(2);
+    private readonly AudioViewModel _audio;
+    private readonly ISRSClient _client;
+    private readonly IClientDialogs _dialogs;
+    private readonly ISettingsStore<ClientSettings> _settings;
+    private readonly UIThread _ui = new();
+
+    /// <summary>False while a connection is being prepared.</summary>
+    [ObservableProperty] private bool _canConnect = true;
+
+    /// <summary>The last connection failed or was lost, rather than ended by the user.</summary>
+    [ObservableProperty] private bool _hasFailed;
+
+    /// <summary>Also while connecting: the user can stop it.</summary>
+    [ObservableProperty] private bool _isConnected;
+
+    [ObservableProperty] private bool _isVoiceConnected;
+    private Task _leaving = Task.CompletedTask;
+
+    /// <summary>Make it on the thread of the user interface.</summary>
+    public ConnectionViewModel(ISRSClient client, AudioViewModel audio, IClientDialogs dialogs)
+    {
+        _client = client;
+        _audio = audio;
+        _dialogs = dialogs;
+        _settings = client.Session.Settings;
+        client.Connected += _ => _ui.RunAsync(OnConnectedAsync);
+        client.Disconnected += why => _ui.RunAsync(() => OnDisconnectedAsync(why));
+    }
+
+    public string ServerAddress
+    {
+        get => _settings.Current.LastServer;
+        set
+        {
+            if (value == null) return;
+
+            _settings.Update(s => s with { LastServer = value });
+            OnPropertyChanged();
+        }
+    }
+
+    /// <summary>Connects to <see cref="ServerAddress" />, unless there already is a connection.</summary>
+    public async Task ConnectAsync()
+    {
+        if (IsConnected || !CanConnect) return;
+
+        CanConnect = false;
+        try
+        {
+            await PrepareAsync();
+        }
+        finally
+        {
+            CanConnect = true;
+        }
+    }
+
+    /// <summary>The game is on this server. Can be called on any thread, and is done when the user has answered.</summary>
+    public Task OfferAsync(string address)
+    {
+        return _ui.RunAsync(async () =>
+        {
+            if (!IsConnected)
+            {
+                Logger.Info($"Received auto connect message for {address} - Connecting");
+                ServerAddress = address;
+                await ConnectAsync();
+                return;
+            }
+
+            if (ServerAddress == address)
+            {
+                Logger.Info($"Ignoring auto connect message as we are already connected to the server {address}");
+                return;
+            }
+
+            if (_settings.Current.AutoConnectMismatchPrompt &&
+                !await _dialogs.AskToSwitchServerAsync(address, ServerAddress)) return;
+
+            Logger.Info($"Switching from {ServerAddress} to {address}");
+            ServerAddress = address;
+            CanConnect = false;
+            try
+            {
+                Leave();
+                await Task.Delay(SwitchDelay);
+                await PrepareAsync();
+            }
+            finally
+            {
+                CanConnect = true;
+            }
+        });
+    }
+
+    /// <summary>Doesn't wait until the server is told.</summary>
+    public void Leave()
+    {
+        End();
+        _leaving = _client.DisconnectAsync();
+    }
+
+    [RelayCommand(AllowConcurrentExecutions = true)]
+    private async Task ToggleAsync()
+    {
+        if (IsConnected) Leave();
+        else await ConnectAsync();
+    }
+
+    private async Task PrepareAsync()
+    {
+        _audio.StopPreview();
+
+        // or the end of the last connection would end this one too
+        await _leaving;
+        IsConnected = _audio.IsConnected = true;
+        await _audio.WarnAboutSameDeviceAsync();
+
+        IPEndPoint server = null;
+        try
+        {
+            server = await ResolveAsync(ServerAddress);
+        }
+        catch (Exception ex) when (ex is SocketException or ArgumentException)
+        {
+            Logger.Info($"Not a server address: {ex.Message}");
+        }
+
+        if (server != null)
+        {
+            // how it goes comes as an event
+            _ = JoinAsync(server);
+            return;
+        }
+
+        IsConnected = _audio.IsConnected = false;
+        await _dialogs.ShowInvalidAddressAsync();
+    }
+
+    private async Task JoinAsync(IPEndPoint server)
+    {
+        try
+        {
+            await _client.ConnectAsync(server);
+        }
+        catch (SRSConnectionException ex) when (ex.Disconnect.Reason == SRSDisconnectReason.IncompatibleServer)
+        {
+            Logger.Warn(ex.Message);
+            await _dialogs.ShowIncompatibleServerAsync(ex.Disconnect.ServerVersion);
+        }
+        catch (Exception ex)
+        {
+            Logger.Info($"Could not connect to {server}: {ex.Message}");
+        }
+    }
+
+    private Task OnConnectedAsync()
+    {
+        // the user changed their mind in the meantime
+        if (!_leaving.IsCompleted) return Task.CompletedTask;
+
+        HasFailed = false;
+        IsConnected = _audio.IsConnected = true;
+        _audio.PlayConnectionSound(true);
+
+        if (_client.Voice is not { } voice) return Task.CompletedTask;
+
+        voice.ReadyChanged += ready => IsVoiceConnected = ready;
+        try
+        {
+            _audio.Start(voice);
+        }
+        catch (Exception ex)
+        {
+            Logger.Error(ex, "Unable to get audio device - likely output device error - Pick another");
+            Leave();
+
+            // not awaited: the connection ends after this handler
+            _ = _dialogs.ShowAudioProblemAsync();
+        }
+
+        return Task.CompletedTask;
+    }
+
+    private Task OnDisconnectedAsync(SRSDisconnect why)
+    {
+        HasFailed = why.Reason != SRSDisconnectReason.Requested;
+        End();
+        return Task.CompletedTask;
+    }
+
+    private void End()
+    {
+        if (IsConnected) _audio.PlayConnectionSound(false);
+
+        IsConnected = _audio.IsConnected = false;
+        try
+        {
+            _audio.Stop();
+        }
+        catch (Exception ex)
+        {
+            Logger.Warn(ex, "Failed to stop the audio devices");
+        }
+
+        IsVoiceConnected = false;
+    }
+
+    /// <summary>Null when there is no IPv4 address.</summary>
+    private static async Task<IPEndPoint> ResolveAsync(string address)
+    {
+        var parts = address.Trim().Split(':');
+        var port = DefaultPort;
+        if (parts.Length > 1 && !int.TryParse(parts[1], out port))
+            throw new ArgumentException("The port is not a number");
+
+        var ip = (await Dns.GetHostAddressesAsync(parts[0]))
+            .FirstOrDefault(ip => ip.AddressFamily == AddressFamily.InterNetwork);
+        return ip == null ? null : new IPEndPoint(ip, port);
+    }
+}

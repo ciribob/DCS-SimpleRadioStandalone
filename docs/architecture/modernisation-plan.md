@@ -401,8 +401,8 @@ The voice itself, from the microphone of one client through a local server to th
 
 ### Before phase 7: clean up WPF
 - `SRS.Client.ViewModels` has what the windows show and do, on CommunityToolkit.Mvvm and without any user interface framework. An architecture test keeps it that way. What it needs from the desktop is `IDialogs`. The views keep the timers and call `Refresh`.
-- **Done:** favourites, preset channels, instructor mode, client list, server settings and the status of the game links. `ViewTests` opens the real views and fails when a binding finds nothing.
-- **Left:** the main window, the settings page, the key bindings and the radio overlays, whose logic is still in their code-behind. Then `EventBus` with Caliburn, `DelegateCommand` and PropertyChanged.Fody can go, and the server window follows.
+- **Done:** favourites, preset channels, instructor mode, client list, server settings and the status of the game links. The main window too: `MainViewModel` with `ConnectionViewModel`, `AudioViewModel` and `ExternalAwacsViewModel`. What they need is `IClientDialogs`, `IClientAudio` and `IClientWindows`, so the words, sounds and windows stay with each user interface. `ViewTests` opens the real views and fails when a binding finds nothing.
+- **Left:** the choice of audio devices (still two singletons), the presets folder, the update check at the start, the settings page, the key bindings and the radio overlays, whose logic is still in their code-behind. The message bus now only carries overlay keys, profile changes and new aircraft. Then `EventBus` with Caliburn, `DelegateCommand` and PropertyChanged.Fody can go, and the server window follows.
 
 ### Phase 7: Avalonia (a separate plan)
 

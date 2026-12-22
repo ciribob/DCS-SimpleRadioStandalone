@@ -1,6 +1,9 @@
 ﻿using System;
 using System.Diagnostics;
 using System.IO;
+using System.Linq;
+using System.Runtime.CompilerServices;
+using System.Text.RegularExpressions;
 using System.Threading;
 using System.Threading.Tasks;
 using System.Windows;
@@ -70,6 +73,21 @@ public class ViewTests
         Assert.AreEqual("", errors.ToString());
     }
 
+    /// <summary>The main window looks for updates and needs the whole program, so its bindings are only read.</summary>
+    [TestMethod]
+    public void EveryBindingOfTheMainWindowHasAProperty()
+    {
+        var xaml = File.ReadAllText(Path.Combine(ThisFolder(),
+            "../../DCS-SR-Client/UI/ClientWindow/MainWindow.xaml"));
+        var bindings = Regex.Matches(xaml, """\{Binding (?:Path=)?([\w.]+)([^"]*)"|<Binding Path="([\w.]+)()""")
+            .Where(m => !m.Groups[2].Value.Contains("Source="))
+            .Select(m => m.Groups[1].Value + m.Groups[3].Value).Distinct().ToList();
+        Assert.IsGreaterThan(25, bindings.Count);
+        foreach (var binding in bindings)
+            Assert.IsNotNull(binding.Split('.').Aggregate(typeof(MainViewModel),
+                (type, name) => type?.GetProperty(name)?.PropertyType), binding);
+    }
+
     /// <summary>Presets are loaded and chosen on the thread that hears from the game.</summary>
     [TestMethod]
     public void AChannelChosenWhileLoadingIsShown() // was known bug #103
@@ -117,6 +135,11 @@ public class ViewTests
         {
             folder.Delete(true);
         }
+    }
+
+    private static string ThisFolder([CallerFilePath] string file = null)
+    {
+        return Path.GetDirectoryName(file);
     }
 
     private static PresetChannelsViewModel Presets()

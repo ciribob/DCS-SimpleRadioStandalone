@@ -8,9 +8,6 @@ public sealed partial class ClientStatusViewModel : ObservableObject
     private readonly ClientSession _session;
     [ObservableProperty] private string _atcToolName;
 
-    /// <summary>The name and password can't be changed then.</summary>
-    [ObservableProperty] private bool _isExternalAwacsConnected;
-
     [ObservableProperty] private bool _isGameConnected;
     [ObservableProperty] private bool _isLotATCConnected;
 
@@ -25,6 +22,5 @@ public sealed partial class ClientStatusViewModel : ObservableObject
         IsGameConnected = _session.Player.IsGameConnected;
         IsLotATCConnected = _session.Player.IsLotATCConnected;
         AtcToolName = _session.AtcToolName;
-        IsExternalAwacsConnected = _session.Player.ExternalAwacsConnected;
     }
 }

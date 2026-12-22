@@ -1,25 +1,22 @@
 ﻿using System;
 using System.Globalization;
 using System.Windows.Data;
-using Ciribob.DCS.SimpleRadio.Standalone.Client.Singletons;
 using Ciribob.DCS.SimpleRadio.Standalone.Client.UI;
 
 namespace Ciribob.DCS.SimpleRadio.Standalone.Client.Utils.ValueConverters;
 
-internal class ConnectionStatusImageConverter : IValueConverter
+/// <summary>The icon for whether something is connected, and whether the connection to the server failed.</summary>
+internal class ConnectionStatusImageConverter : IMultiValueConverter
 {
-    public object Convert(object value, Type targetType, object parameter, CultureInfo culture)
+    public object Convert(object[] values, Type targetType, object parameter, CultureInfo culture)
     {
-        var connected = (bool)value;
-        if (connected) return Images.IconConnected;
+        if (values[0] is true) return Images.IconConnected;
 
-        if (CurrentClient.IsConnectionErrored) return Images.IconDisconnectedError;
-
-        return Images.IconDisconnected;
+        return values[1] is true ? Images.IconDisconnectedError : Images.IconDisconnected;
     }
 
-    public object ConvertBack(object value, Type targetType, object parameter, CultureInfo culture)
+    public object[] ConvertBack(object value, Type[] targetTypes, object parameter, CultureInfo culture)
     {
-        throw new NotImplementedException();
+        throw new NotSupportedException();
     }
 }

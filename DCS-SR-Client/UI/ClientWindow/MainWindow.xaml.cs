@@ -9,7 +9,11 @@ using System.Threading.Tasks;
 using System.Windows;
 using System.Windows.Documents;
 using System.Windows.Forms;
+using System.Windows.Threading;
+using Ciribob.DCS.SimpleRadio.Standalone.Client.Audio.Managers;
+using Ciribob.DCS.SimpleRadio.Standalone.Client.Network.DCS;
 using Ciribob.DCS.SimpleRadio.Standalone.Client.Settings.Favourites;
+using Ciribob.DCS.SimpleRadio.Standalone.Client.Singletons;
 using Ciribob.DCS.SimpleRadio.Standalone.Client.UI.ClientWindow.ClientSettingsControl.Model;
 using Ciribob.DCS.SimpleRadio.Standalone.Client.Utils;
 using Ciribob.DCS.SimpleRadio.Standalone.Client.ViewModels;
@@ -37,8 +41,12 @@ public partial class MainWindow : MetroWindow
     // }
     //
 
+    private readonly DCSAutoConnect _autoConnect;
     private readonly ClientSettingsStore _globalSettings = ClientSettingsStore.Instance;
     private readonly Logger Logger = LogManager.GetCurrentClassLogger();
+    private readonly MainViewModel _main;
+    private readonly DispatcherTimer _timer = new() { Interval = TimeSpan.FromMilliseconds(100) };
+    private readonly ClientWindows _windows;
 
     public MainWindow()
     {
@@ -70,13 +78,16 @@ public partial class MainWindow : MetroWindow
             Logger.Info("Started DCS SRS Client " + SRSVersion.Current);
         }
 
-        DataContext = new MainWindowViewModel()
-        {
-            FavouriteServersViewModel = new FavouriteServersViewModel(
-                new CsvFavouriteServerStore(Environment.CurrentDirectory), _globalSettings, new Dialogs())
-        };
+        _windows = new ClientWindows(this);
+        _main = new MainViewModel(CurrentClient.Client, new WindowsAudio(), new Dialogs(), _windows,
+            new CsvFavouriteServerStore(Environment.CurrentDirectory));
+        DataContext = _main;
 
-        FavouriteServersView.DataContext = ((MainWindowViewModel)DataContext).FavouriteServersViewModel;
+        _timer.Tick += (_, _) => _main.Refresh();
+        _timer.Start();
+
+        _autoConnect = new DCSAutoConnect(() => _globalSettings.Current.DCSAutoConnectPort, _main.Connection.OfferAsync);
+        _autoConnect.Start();
 
         //TODO make this a singleton with a callback to check for updates
         var updateStatus = Task.Run(async () => await UpdaterChecker.Instance.CheckForUpdateAsync(_globalSettings.Current.CheckForBetaUpdates));
@@ -135,8 +146,6 @@ public partial class MainWindow : MetroWindow
             if (arg.StartsWith("-host="))
             {
                 var address = arg.Replace("-host=", "");
-                var context = ((MainWindowViewModel)DataContext);
-
                 Application.Current.Dispatcher.InvokeAsync(async Task () =>
                 {
                     await Task.Delay(2000);
@@ -144,8 +153,14 @@ public partial class MainWindow : MetroWindow
                     try
                     {
                         Logger.Info($"Received -host={address} argument, connecting to {address}");
-                        context.ServerAddress = address;
-                        await context.ConnectAsync();
+                        if (_main.Connection.IsConnected)
+                        {
+                            Logger.Info("Already connected, ignoring it");
+                            return;
+                        }
+
+                        _main.Connection.ServerAddress = address;
+                        await _main.Connection.ConnectAsync();
                     }
                     catch (Exception)
                     {
@@ -251,7 +266,10 @@ public partial class MainWindow : MetroWindow
 
     protected override void OnClosing(CancelEventArgs e)
     {
-        ((MainWindowViewModel)DataContext).OnClosing();
+        _timer.Stop();
+        _autoConnect.Dispose();
+        _main.Close();
+        _windows.CloseAll();
 
         _globalSettings.Update(s => s with { ClientX = Left, ClientY = Top });
 

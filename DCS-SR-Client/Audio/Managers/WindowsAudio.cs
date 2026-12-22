@@ -1,14 +1,15 @@
 ﻿using System;
+using System.Media;
 using Ciribob.DCS.SimpleRadio.Standalone.Client.Singletons;
+using Ciribob.DCS.SimpleRadio.Standalone.Client.UI;
+using Ciribob.DCS.SimpleRadio.Standalone.Client.ViewModels;
 using Ciribob.DCS.SimpleRadio.Standalone.Client.Voice;
-using Ciribob.DCS.SimpleRadio.Standalone.Common.Models.EventMessages;
-using Ciribob.DCS.SimpleRadio.Standalone.Common.Network.Singletons;
 using NLog;
 
 namespace Ciribob.DCS.SimpleRadio.Standalone.Client.Audio.Managers;
 
 /// <summary>Connects a <see cref="VoiceClient" /> to the audio devices and buttons the player has chosen.</summary>
-public class AudioManager
+public sealed class WindowsAudio : IClientAudio
 {
     private static readonly Logger Logger = LogManager.GetCurrentClassLogger();
     private readonly AudioInputSingleton _audioInputSingleton = AudioInputSingleton.Instance;
@@ -16,26 +17,28 @@ public class AudioManager
     private readonly object _lock = new();
 
     private VoiceDevices _devices;
+    private AudioPreview _preview;
     private float _speakerBoost = 1.0f;
     private VoiceClient _voice;
 
-    public float MicMax => _voice?.Microphone.Level ?? -100;
-    public float SpeakerMax => _voice?.Mixer.Level ?? -100;
+    public bool IsMicrophoneAvailable => _audioInputSingleton.MicrophoneAvailable;
+    public bool IsPreviewing => _preview is { IsPreviewing: true };
+    public float MicrophoneLevel => _preview?.MicMax ?? _voice?.Microphone.Level ?? -100;
+    public float SpeakerLevel => _preview?.SpeakerMax ?? _voice?.Mixer.Level ?? -100;
 
     public float SpeakerBoost
     {
-        get => _speakerBoost;
         set
         {
             _speakerBoost = value;
             if (_voice is { } voice) voice.Mixer.Boost = value;
+            if (_preview is { } preview) preview.SpeakerBoost = value;
         }
     }
 
-    public void StartEncoding(VoiceClient voice)
+    public void Start(VoiceClient voice)
     {
-        voice.Mixer.Boost = SpeakerBoost;
-        voice.ReadyChanged += ready => EventBus.Instance.PublishOnUIThreadAsync(new VOIPStatusMessage(ready));
+        voice.Mixer.Boost = _speakerBoost;
         _voice = voice;
 
         var devices = new VoiceDevices(voice, AudioDevices.Backend);
@@ -79,7 +82,36 @@ public class AudioManager
         CurrentInput.Keys.Start(voice);
     }
 
-    public void StopEncoding()
+    public void StartPreview()
+    {
+        try
+        {
+            _preview = new AudioPreview { SpeakerBoost = _speakerBoost };
+            _preview.StartPreview();
+        }
+        catch (Exception ex)
+        {
+            Logger.Error(ex, "Unable to preview audio - likely output device error - Pick another");
+        }
+    }
+
+    public void StopPreview()
+    {
+        _preview?.StopEncoding();
+        _preview = null;
+    }
+
+    public void PlayConnected()
+    {
+        Play(Sounds.BeepConnected);
+    }
+
+    public void PlayDisconnected()
+    {
+        Play(Sounds.BeepDisconnected);
+    }
+
+    public void Stop()
     {
         lock (_lock)
         {
@@ -90,6 +122,18 @@ public class AudioManager
             _devices = null;
 
             _voice = null;
+        }
+    }
+
+    private static void Play(SoundPlayer sound)
+    {
+        try
+        {
+            sound.Play();
+        }
+        catch (Exception ex)
+        {
+            Logger.Warn(ex, "Failed to play the connection sound");
         }
     }
 }

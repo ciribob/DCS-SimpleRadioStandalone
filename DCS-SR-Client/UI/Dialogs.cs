@@ -2,12 +2,18 @@
 using System.Diagnostics;
 using System.Threading.Tasks;
 using System.Windows;
+using System.Windows.Forms;
+using Ciribob.DCS.SimpleRadio.Standalone.Client.Properties;
+using Ciribob.DCS.SimpleRadio.Standalone.Client.UI.ClientWindow.RadioOverlayWindow;
 using Ciribob.DCS.SimpleRadio.Standalone.Client.ViewModels;
+using Ciribob.DCS.SimpleRadio.Standalone.Common;
 using NLog;
+using Application = System.Windows.Application;
+using MessageBox = System.Windows.MessageBox;
 
 namespace Ciribob.DCS.SimpleRadio.Standalone.Client.UI;
 
-public sealed class Dialogs : IDialogs
+public sealed class Dialogs : IClientDialogs
 {
     private static readonly Logger Logger = LogManager.GetCurrentClassLogger();
 
@@ -33,6 +39,64 @@ public sealed class Dialogs : IDialogs
         {
             Logger.Warn(ex, $"Could not open {target}");
         }
+    }
+
+    public async Task<bool> AskToSwitchServerAsync(string advertised, string current)
+    {
+        WindowHelper.BringProcessToFront(Process.GetCurrentProcess());
+        var answer = await TaskDialog.ShowDialogAsync(WindowHelper.GetForegroundWindow(), new TaskDialogPage
+        {
+            Caption = Resources.MsgBoxMismatch,
+            Heading = Resources.MsgBoxMismatchText4,
+            Text = $"{Resources.MsgBoxMismatchText1} {advertised}\n{Resources.MsgBoxMismatchText2} {current}\n" +
+                   Resources.MsgBoxMismatchText3,
+            Icon = TaskDialogIcon.Warning,
+            Buttons = [TaskDialogButton.Yes, TaskDialogButton.No],
+            SizeToContent = true
+        });
+        return answer == TaskDialogButton.Yes;
+    }
+
+    public Task ShowInvalidAddressAsync()
+    {
+        return ShowAsync("Host Name Error", "Invalid IP or Host Name!",
+            "Please check the IP address or host name you entered and try again.", TaskDialogIcon.Error);
+    }
+
+    public Task ShowIncompatibleServerAsync(string serverVersion)
+    {
+        return ShowAsync("SRS Server Incompatible",
+            "The SRS server you're connecting to is incompatible with this Client.",
+            "Make sure to always run the latest version of the SRS Server & Client\n\n" +
+            $"Client Version: {SRSVersion.Current}\nServer Version: {serverVersion ?? "unknown"}",
+            TaskDialogIcon.Error);
+    }
+
+    public Task ShowSameDeviceWarningAsync()
+    {
+        return ShowAsync("Mic Output and Speaker Output Matching", "Warning!",
+            "Mic Output and Speaker Output should not be set to the same device!\n\n" +
+            "Mic Output is just for recording and not for use as a sidetone. You will hear yourself with a small delay!\n\n" +
+            "Hit disconnect and change Mic Output / Passthrough", TaskDialogIcon.Warning);
+    }
+
+    public Task ShowAudioProblemAsync()
+    {
+        return ShowAsync("Audio Output Error", "Problem initialising Audio Output!",
+            "Try a different Output device and check privacy settings\n\n" +
+            "If the problem persists, disable ALL other outputs and restart DCS SRS", TaskDialogIcon.Error);
+    }
+
+    private static Task ShowAsync(string caption, string heading, string text, TaskDialogIcon icon)
+    {
+        return TaskDialog.ShowDialogAsync(new TaskDialogPage
+        {
+            Caption = caption,
+            Heading = heading,
+            Text = text,
+            Icon = icon,
+            Buttons = [TaskDialogButton.OK]
+        });
     }
 
     private static MessageBoxResult Show(string title, string text, MessageBoxButton buttons, MessageBoxImage image,

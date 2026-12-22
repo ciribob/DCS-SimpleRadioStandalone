@@ -85,7 +85,7 @@
 84 client  side=1 /77 [1:308000000/1/FM/0 2:124800000/1/AM/0 3:1030100000/1/MIDS/0] -> 0,0,0,0,2,0,0,0,0,0,0
 85 volume down 2 | 2.volume=0.5
 86 key up -1
-87 presets change 4 False -> 126:2: Ground
+87 presets change 4 False -> 126:
 88 volume -1 0.1
 89 retransmit 2 False
 90 volume 4 0.5 | 4.volume=0.5
@@ -223,25 +223,25 @@
 222 DCS FA-18C_hornet/100000001/0 control=IN_COCKPIT iff=OVERLAY | unit=FA-18C_hornet/100000001/0/True | selected=7 | iff={"control":1,"mic":1,"mode1":51,"mode2":-1,"mode3":7505,"mode4":true,"status":0} | 1.freq=1030100000 | 1.freqMax=1060000000 | 1.freqMin=1030000000 | 1.modulation=MIDS | 1.name=MIDS | 1.rtMode=COCKPIT | 1.volume=0.6 | 2.channel=6 | 2.freq=242000000 | 2.guardFreqMode=OVERLAY | 2.modulation=FM | 2.secFreq=0 | 2.volume=0.6 | 3.channel=2 | 3.rtMode=COCKPIT | 3.secFreq=243000000 | 3.volMode=OVERLAY | 3.volume=0 | 4.channel=1 | 4.freq=292000000 | 4.freqMax=399975000 | 4.freqMin=225000000 | 4.modulation=FM | 4.name=ARC-164 UHF | 4.volume=0.6 | 7.channel=1 | 7.freq=124800000 | 7.freqMax=151975000 | 7.freqMin=116000000 | 7.freqMode=OVERLAY | 7.modulation=FM | 7.name=ARC-222 | 7.volume=0.9 | 10.channel=8 | 10.freq=229000000 | 10.freqMax=399975000 | 10.freqMin=225000000 | 10.guardFreqMode=COCKPIT | 10.modulation=AM | 10.name=ARC-164 UHF | 10.volume=0.1 | SENT SRS Client side=1 FA-18C_hornet/100000001 [0:100/0/INTERCOM/0 1:1030100000/0/MIDS/0 2:242000000/0/FM/0 3:1030100000/243000000/MIDS/0 4:292000000/0/FM/0 7:124800000/0/FM/0 10:229000000/0/AM/0]
 223 next radio | selected=10
 224 simultaneous True | simul=False/ENABLED_INTERNAL_SRS_CONTROLS | 10.simul=False
-225 channel down 2 -> 0:1: A
+225 channel down 2 -> 0:
 226 tune -1 by -0.01 -> True
 227 mode 4 -> True | mustSend=True | iff={"control":1,"mic":1,"mode1":51,"mode2":-1,"mode3":7505,"mode4":false,"status":0}
 228 simultaneous True | simul=True/ENABLED_INTERNAL_SRS_CONTROLS
 229 key 5 125
 230 DCS FA-18C_hornet/100000001/0 control=IN_COCKPIT iff=OVERLAY | mustSend=False | SENT SRS Client side=1 FA-18C_hornet/100000001 [0:100/0/INTERCOM/0 1:1030100000/0/MIDS/0 2:242000000/0/FM/0 3:1030100000/243000000/MIDS/0 4:292000000/0/FM/0 7:124800000/0/FM/0 10:229000000/0/AM/0]
 231 stale | current=False
-232 channel up 10 -> 0:MIDS 1
+232 channel up 10 -> 0:
 233 stale
 234 intercom 0 -> 4
 235 tune 5 to 126 -> True
-236 channel up 8 -> 0:1: A
+236 channel up 8 -> 0:
 237 mode 4 -> False | mustSend=True
 238 simultaneous 8 False
 239 iff power -> False
 240 next radio
 241 stale
 242 tune 3 by -10 -> True
-243 channel down 4 -> 0:1: A
+243 channel down 4 -> 0:
 244 DCS FA-18C_hornet/100000001/0 control=IN_COCKPIT iff=OVERLAY | current=True | mustSend=False | iff={"control":1,"mic":1,"mode1":51,"mode2":-1,"mode3":7505,"mode4":true,"status":0} | 1.channel=-1 | 7.channel=-1 | SENT SRS Client side=1 FA-18C_hornet/100000001 [0:100/0/INTERCOM/0 1:1030100000/0/MIDS/0 2:242000000/0/FM/0 3:1030100000/243000000/MIDS/0 4:292000000/0/FM/0 7:124800000/0/FM/0 10:229000000/0/AM/0]
 245 ident -> False | mustSend=True
 246 DCS A-10C/100000001/1 control=HOTAS iff=OVERLAY | mustSend=False | unit=A-10C/100000001/1/False | simul=False/EXTERNAL_DCS_CONTROL | iff={"control":1,"mic":-1,"mode1":51,"mode2":-1,"mode3":4760,"mode4":true,"status":2} | 1.channel=2 | 1.freqMode=COCKPIT | 1.guardFreqMode=COCKPIT | 1.rtMode=DISABLED | 1.secFreq=243000000 | 1.volMode=COCKPIT | 1.volume=1 | 2.channel=4 | 2.freq=124800000 | 2.freqMax=151975000 | 2.freqMin=116000000 | 2.name=ARC-222 | 2.rtMode=OVERLAY | 2.rxOnly=True | 2.volMode=COCKPIT | 2.volume=1 | 3.channel=1 | 3.freq=124800000 | 3.freqMax=151975000 | 3.freqMin=116000000 | 3.freqMode=OVERLAY | 3.modulation=AM | 3.name=ARC-222 | 3.retransmit=True | 3.rxOnly=False | 3.secFreq=0 | 3.volMode=COCKPIT | 3.volume=0.1 | 4.freq=1 | 4.freqMax=1 | 4.freqMin=1 | 4.modulation=DISABLED | 4.name=No Radio | 7.channel=0 | 7.freqMode=COCKPIT | 7.guardFreqMode=OVERLAY | 7.modulation=AM | 7.rtMode=OVERLAY | 7.volMode=OVERLAY | 10.channel=1 | 10.freq=251000000 | 10.freqMode=OVERLAY | 10.modulation=FM | 10.rtMode=DISABLED | 10.volume=0 | 0.intercomUnit=1 | SENT SRS Client side=1 A-10C/100000001 [0:100/0/INTERCOM/0 1:1030100000/243000000/MIDS/0 2:124800000/0/FM/0 3:124800000/0/AM/0 7:124800000/0/AM/0 10:251000000/0/FM/0]

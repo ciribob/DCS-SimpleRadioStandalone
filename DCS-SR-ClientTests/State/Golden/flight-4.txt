@@ -104,7 +104,7 @@
 103 volume up 0
 104 channel down 8 -> 1:
 105 key down 3
-106 channel up 4 -> 0:1: Only
+106 channel up 4 -> 0:
 107 channel down 10 -> 0:
 108 tune 4 by -0.01 -> True
 109 tune 0 by 0.001 -> True
@@ -237,7 +237,7 @@
 236 DCS A-10C/3/0 control=IN_COCKPIT iff=DISABLED | current=True | simul=False/EXTERNAL_DCS_CONTROL | iff={"control":2,"mic":-1,"mode1":51,"mode2":-1,"mode3":1228,"mode4":false,"status":0} | 1.channel=-1 | 1.enc=True | 1.encKey=3 | 1.encMode=ENCRYPTION_FULL | 1.freqMode=OVERLAY | 1.modulation=AM | 1.retransmit=True | 1.rtMode=COCKPIT | 1.rxOnly=False | 1.secFreq=0 | 1.volMode=OVERLAY | 2.channel=0 | 2.encKey=1 | 2.encMode=ENCRYPTION_JUST_OVERLAY | 2.freq=260000000 | 2.freqMax=399975000 | 2.freqMin=225000000 | 2.freqMode=COCKPIT | 2.modulation=AM | 2.name=ARC-164 UHF | 3.channel=-1 | 3.encMode=ENCRYPTION_FULL | 3.freq=1030000000 | 3.freqMax=1060000000 | 3.freqMin=1030000000 | 3.freqMode=OVERLAY | 3.guardFreqMode=OVERLAY | 3.modulation=MIDS | 3.name=MIDS | 3.rtMode=DISABLED | 3.volMode=COCKPIT | 3.volume=1 | 4.channel=-1 | 4.enc=False | 4.encKey=0 | 4.encMode=ENCRYPTION_FULL | 4.freqMode=OVERLAY | 4.modulation=AM | 4.rtMode=OVERLAY | 4.simul=False | 5.freq=1 | 5.freqMax=1 | 5.freqMin=1 | 5.freqMode=COCKPIT | 5.guardFreqMode=COCKPIT | 5.modulation=DISABLED | 5.name=No Radio | 5.rtMode=DISABLED | 5.rxOnly=False | 5.volMode=COCKPIT | 6.encMode=NO_ENCRYPTION | 6.freq=1 | 6.freqMax=1 | 6.freqMin=1 | 6.guardFreqMode=COCKPIT | 6.modulation=DISABLED | 6.name=No Radio | 7.channel=-1 | 7.encKey=4 | 7.encMode=ENCRYPTION_FULL | 7.freq=225000000 | 7.freqMax=399975000 | 7.freqMin=225000000 | 7.freqMode=OVERLAY | 7.guardFreqMode=OVERLAY | 7.modulation=AM | 7.name=ARC-164 UHF | 7.rtMode=COCKPIT | 7.volume=0.9 | 8.encMode=NO_ENCRYPTION | 8.freq=1 | 8.freqMax=1 | 8.freqMin=1 | 8.modulation=DISABLED | 8.name=No Radio | 8.rtMode=DISABLED | 8.rxOnly=False | 8.volMode=COCKPIT | 9.encMode=NO_ENCRYPTION | 9.freq=1 | 9.freqMax=1 | 9.freqMin=1 | 9.modulation=DISABLED | 9.name=No Radio | 9.secFreq=0 | 9.volMode=COCKPIT | 10.encMode=NO_ENCRYPTION | 10.freq=1 | 10.freqMax=1 | 10.freqMin=1 | 10.freqMode=COCKPIT | 10.modulation=DISABLED | 10.name=No Radio | 10.rtMode=DISABLED | SENT SRS Client side=0 A-10C/3 [0:100/0/INTERCOM/0 1:310000000/0/AM/3 2:260000000/0/AM/1 3:1030000000/0/MIDS/0 4:264000000/0/AM/0 7:225000000/0/AM/0]
 237 key up 5
 238 mode 4 -> False | mustSend=True
-239 channel up 2 -> 0:MIDS 1
+239 channel up 2 -> 0:
 240 toggle encryption 8
 241 mode 4 -> False
 242 tune 1 to 126 -> False | 1.freq=225000000

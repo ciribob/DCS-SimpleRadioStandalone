@@ -1,4 +1,4 @@
-using System;
+﻿using System;
 using Ciribob.DCS.SimpleRadio.Standalone.Common;
 using System.ComponentModel;
 using System.Diagnostics;
@@ -11,8 +11,8 @@ using System.Windows.Documents;
 using System.Windows.Forms;
 using Ciribob.DCS.SimpleRadio.Standalone.Client.Settings.Favourites;
 using Ciribob.DCS.SimpleRadio.Standalone.Client.UI.ClientWindow.ClientSettingsControl.Model;
-using Ciribob.DCS.SimpleRadio.Standalone.Client.UI.ClientWindow.Favourites;
 using Ciribob.DCS.SimpleRadio.Standalone.Client.Utils;
+using Ciribob.DCS.SimpleRadio.Standalone.Client.ViewModels;
 using Ciribob.DCS.SimpleRadio.Standalone.Common.Helpers;
 using Ciribob.DCS.SimpleRadio.Standalone.Common.Network.Singletons;
 using Ciribob.DCS.SimpleRadio.Standalone.Common.Settings;
@@ -72,7 +72,8 @@ public partial class MainWindow : MetroWindow
 
         DataContext = new MainWindowViewModel()
         {
-            FavouriteServersViewModel = new FavouriteServersViewModel(new CsvFavouriteServerStore())
+            FavouriteServersViewModel = new FavouriteServersViewModel(
+                new CsvFavouriteServerStore(Environment.CurrentDirectory), _globalSettings, new Dialogs())
         };
 
         FavouriteServersView.DataContext = ((MainWindowViewModel)DataContext).FavouriteServersViewModel;

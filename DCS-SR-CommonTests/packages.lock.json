@@ -64,6 +64,11 @@
         "resolved": "4.1.0",
         "contentHash": "UB/YeadHBGIIo0UvQ+vNxqdWD7VclFqYtDaaLnWw0SUQluYEeXsYEbpYU9+5xm427ovMLiIsRaXOkW9x09uoZw=="
       },
+      "CommunityToolkit.Mvvm": {
+        "type": "Transitive",
+        "resolved": "8.4.0",
+        "contentHash": "tqVU8yc/ADO9oiTRyTnwhFN68hCwvkliMierptWOudIAvWY1mWCh5VFh+guwHJmpMwfg0J0rY+yyd5Oy7ty9Uw=="
+      },
       "Concentus": {
         "type": "Transitive",
         "resolved": "2.2.2",
@@ -373,6 +378,18 @@
         "dependencies": {
           "NLog": "[6.2.1, )",
           "SRS.Protocol": "[1.0.0, )",
+          "SRS.Settings": "[1.0.0, )"
+        }
+      },
+      "srs.client.viewmodels": {
+        "type": "Project",
+        "dependencies": {
+          "CommunityToolkit.Mvvm": "[8.4.0, )",
+          "NLog": "[6.2.1, )",
+          "SRS.Client.Core": "[1.0.0, )",
+          "SRS.Client.Net": "[1.0.0, )",
+          "SRS.Protocol": "[1.0.0, )",
+          "SRS.Radio": "[1.0.0, )",
           "SRS.Settings": "[1.0.0, )"
         }
       },

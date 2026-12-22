@@ -6,8 +6,7 @@ using System.Windows.Media;
 using Ciribob.DCS.SimpleRadio.Standalone.Common.Network.Client;
 using Ciribob.DCS.SimpleRadio.Standalone.Client.State;
 using Ciribob.DCS.SimpleRadio.Standalone.Client.Singletons;
-using Ciribob.DCS.SimpleRadio.Standalone.Client.UI.ClientWindow.AwacsRadioOverlayWindow.InstructorMode;
-using Ciribob.DCS.SimpleRadio.Standalone.Client.UI.ClientWindow.RadioOverlayWindow.PresetChannels;
+using Ciribob.DCS.SimpleRadio.Standalone.Client.ViewModels;
 using Ciribob.DCS.SimpleRadio.Standalone.Client.Utils;
 using Ciribob.DCS.SimpleRadio.Standalone.Common.Helpers;
 using Ciribob.DCS.SimpleRadio.Standalone.Common.Models.Player;
@@ -64,7 +63,7 @@ public partial class RadioControlGroup : UserControl
     private void UpdateBinding()
     {
         ChannelViewModel = CurrentClient.Presets[_radioId - 1];
-        InstructorModeViewModel = new InstructorModeViewModel(_radioId);
+        InstructorModeViewModel = new InstructorModeViewModel(CurrentClient.Session, _radioId);
 
         PresetChannelsView.GetBindingExpression(DataContextProperty)?.UpdateTarget();
         InstructorModeView.GetBindingExpression(DataContextProperty)?.UpdateTarget();
@@ -705,6 +704,6 @@ public partial class RadioControlGroup : UserControl
 
     public void OnClose()
     {
-        InstructorModeViewModel?.StopInstructorMode();
+        InstructorModeViewModel?.Stop();
     }
 }

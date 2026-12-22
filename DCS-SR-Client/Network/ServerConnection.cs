@@ -3,7 +3,6 @@ using System.Net;
 using System.Threading;
 using System.Threading.Tasks;
 using Caliburn.Micro;
-using Ciribob.DCS.SimpleRadio.Standalone.Client.Network.DCS;
 using Ciribob.DCS.SimpleRadio.Standalone.Client.Singletons;
 using Ciribob.DCS.SimpleRadio.Standalone.Common.Models.EventMessages;
 using Ciribob.DCS.SimpleRadio.Standalone.Common.Network.Client;
@@ -14,8 +13,7 @@ using LogManager = NLog.LogManager;
 namespace Ciribob.DCS.SimpleRadio.Standalone.Client.Network;
 
 /// <summary>Links the client with the windows' message bus.</summary>
-public sealed class ServerConnection : IHandle<EAMConnectRequestMessage>, IHandle<EAMDisconnectMessage>,
-    IHandle<InstructorModeMessage>
+public sealed class ServerConnection : IHandle<EAMConnectRequestMessage>, IHandle<EAMDisconnectMessage>
 {
     private static readonly Logger Logger = LogManager.GetCurrentClassLogger();
     private readonly ISRSClient _client;
@@ -41,8 +39,6 @@ public sealed class ServerConnection : IHandle<EAMConnectRequestMessage>, IHandl
                 _ => TCPClientStatusMessage.ErrorCode.INVALID_SERVER
             }));
         };
-        _client.ClientChanged += (other, there) =>
-            EventBus.Instance.PublishOnBackgroundThreadAsync(new SRClientUpdateMessage(other, there));
         _client.ExternalAwacsGranted += side => EventBus.Instance.PublishOnUIThreadAsync(new EAMConnectedMessage(side));
         _client.ExternalAwacsEnded += () => EventBus.Instance.PublishOnUIThreadAsync(new EAMDisconnectMessage());
     }
@@ -57,12 +53,6 @@ public sealed class ServerConnection : IHandle<EAMConnectRequestMessage>, IHandl
     public Task HandleAsync(EAMDisconnectMessage message, CancellationToken cancellationToken)
     {
         _client.Session.ExternalAwacs.Stop();
-        return Task.CompletedTask;
-    }
-
-    public Task HandleAsync(InstructorModeMessage message, CancellationToken cancellationToken)
-    {
-        _client.Session.ExternalAwacs.ReplaceRadio(message.RadioId, message.Radio);
         return Task.CompletedTask;
     }
 

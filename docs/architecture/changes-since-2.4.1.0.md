@@ -71,6 +71,10 @@ GitHub rate limits) aren't listed: they need their own check.
 |---|---|---|---|---|---|
 | Changing the PC's clock upsets DCS and LotATC status, PTT delays and receive lights | No effect | 1 | Fix | Change the clock by an hour while connected | |
 | Channel down from beyond the last preset does nothing | Goes to the last preset | 55 | Fix | Shorten a preset file, then channel down | |
+| "Create" in the overlay makes a preset file that can't be saved in Notepad for a while | It can be saved at once | 104 | Fix | A radio without presets, "Create", open it, add a line and save | |
+| The preset list in the overlay is sometimes blank although a channel was chosen automatically | It shows the channel | 103 | Fix | Automatic presets on, overlay open, change aircraft a few times | |
+| Favourites with a comma in the name are lost after a restart, and passwords are cut at the comma | They are kept | 100 | Fix | Add "A, B" as a favourite, restart | |
+| The client list jumps back to the top every 3 seconds | Only when somebody joins or leaves | | Fix | Scroll down in a long list | |
 | Radios stay encrypted when the server forbids it, and can't be switched off | Encryption ends and the key is cleared | 59 | Fix | Turn off encryption on the server while it is on | |
 | The TX end effect switch changes the RX end effect | It changes the TX one | 40 | Fix | Toggle it, look at the profile file | |
 | The settings window keeps some values of the previous profile | Shows all of the new one's | 41 | Fix | Switch between two different profiles | |

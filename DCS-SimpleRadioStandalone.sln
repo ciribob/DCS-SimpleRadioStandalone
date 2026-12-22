@@ -81,6 +81,8 @@ Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "SRS.Input", "SRS.Input\SRS.
 EndProject
 Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "SRS.Input.DirectInput", "SRS.Input.DirectInput\SRS.Input.DirectInput.csproj", "{9053DD0F-057D-4CA7-AFD8-E48176E5B72B}"
 EndProject
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "SRS.Client.ViewModels", "SRS.Client.ViewModels\SRS.Client.ViewModels.csproj", "{5D3B0C52-8E0B-4C6E-9A55-7F1C2D90A7E4}"
+EndProject
 Global
 	GlobalSection(SolutionConfigurationPlatforms) = preSolution
 		Debug|x64 = Debug|x64
@@ -207,6 +209,10 @@ Global
 		{9053DD0F-057D-4CA7-AFD8-E48176E5B72B}.Debug|x64.Build.0 = Debug|x64
 		{9053DD0F-057D-4CA7-AFD8-E48176E5B72B}.Release|x64.ActiveCfg = Release|x64
 		{9053DD0F-057D-4CA7-AFD8-E48176E5B72B}.Release|x64.Build.0 = Release|x64
+		{5D3B0C52-8E0B-4C6E-9A55-7F1C2D90A7E4}.Debug|x64.ActiveCfg = Debug|x64
+		{5D3B0C52-8E0B-4C6E-9A55-7F1C2D90A7E4}.Debug|x64.Build.0 = Debug|x64
+		{5D3B0C52-8E0B-4C6E-9A55-7F1C2D90A7E4}.Release|x64.ActiveCfg = Release|x64
+		{5D3B0C52-8E0B-4C6E-9A55-7F1C2D90A7E4}.Release|x64.Build.0 = Release|x64
 	EndGlobalSection
 	GlobalSection(SolutionProperties) = preSolution
 		HideSolutionNode = FALSE

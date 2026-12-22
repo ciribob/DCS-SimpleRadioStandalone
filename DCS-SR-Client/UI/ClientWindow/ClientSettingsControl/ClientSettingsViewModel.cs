@@ -1,4 +1,4 @@
-using System;
+﻿using System;
 using System.Collections.Generic;
 using System.Globalization;
 using System.IO;
@@ -280,7 +280,6 @@ public class ClientSettingsViewModel : PropertyChangedBaseClass, IHandle<NewUnit
         {
             _globalSettings.Profiles.Update(s => s with { ServerPresets = value });
             NotifyPropertyChanged();
-            EventBus.Instance.PublishOnUIThreadAsync(new ServerSettingsPresetsSettingChangedMessage());
         }
         get =>
             _globalSettings.Profiles.Current.ServerPresets;

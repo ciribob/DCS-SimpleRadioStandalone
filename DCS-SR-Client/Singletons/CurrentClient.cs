@@ -5,7 +5,8 @@ using Ciribob.DCS.SimpleRadio.Standalone.Client.Network.DCS;
 using Ciribob.DCS.SimpleRadio.Standalone.Client.Network.LotATC;
 using Ciribob.DCS.SimpleRadio.Standalone.Client.Network.VAICOM;
 using Ciribob.DCS.SimpleRadio.Standalone.Client.Settings.RadioChannels;
-using Ciribob.DCS.SimpleRadio.Standalone.Client.UI.ClientWindow.RadioOverlayWindow.PresetChannels;
+using Ciribob.DCS.SimpleRadio.Standalone.Client.UI;
+using Ciribob.DCS.SimpleRadio.Standalone.Client.ViewModels;
 using Ciribob.DCS.SimpleRadio.Standalone.Common.Models.EventMessages;
 using Ciribob.DCS.SimpleRadio.Standalone.Common.Network.Singletons;
 using Ciribob.DCS.SimpleRadio.Standalone.Common.Settings;
@@ -18,7 +19,7 @@ public static class CurrentClient
     static CurrentClient()
     {
         Session = new ClientSession(ClientSettingsStore.Instance, (session, radio) => new PresetChannelsViewModel(
-            new FilePresetChannelsStore(session.Settings), radio, session.Player, session.Controls, session.Server));
+            session, radio, new FilePresetChannelsStore(session.Settings), new Dialogs()));
         Client = new SRSClient(Session, session => new DCSAdapter(session), session => new LotATCAdapter(session),
             session => new VAICOMAdapter(session), session => new UDPCommandListener(session))
         {

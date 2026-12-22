@@ -1,0 +1,164 @@
+﻿using System;
+using System.Diagnostics;
+using System.IO;
+using System.Threading;
+using System.Threading.Tasks;
+using System.Windows;
+using System.Windows.Controls;
+using System.Windows.Threading;
+using Ciribob.DCS.SimpleRadio.Standalone.Client.Settings.Favourites;
+using Ciribob.DCS.SimpleRadio.Standalone.Client.Settings.RadioChannels;
+using Ciribob.DCS.SimpleRadio.Standalone.Client.Singletons;
+using Ciribob.DCS.SimpleRadio.Standalone.Client.State;
+using Ciribob.DCS.SimpleRadio.Standalone.Client.UI;
+using Ciribob.DCS.SimpleRadio.Standalone.Client.UI.ClientWindow.AwacsRadioOverlayWindow.InstructorMode;
+using Ciribob.DCS.SimpleRadio.Standalone.Client.UI.ClientWindow.ClientList;
+using Ciribob.DCS.SimpleRadio.Standalone.Client.UI.ClientWindow.Favourites;
+using Ciribob.DCS.SimpleRadio.Standalone.Client.UI.ClientWindow.RadioOverlayWindow.PresetChannels;
+using Ciribob.DCS.SimpleRadio.Standalone.Client.UI.ClientWindow.ServerSettingsWindow;
+using Ciribob.DCS.SimpleRadio.Standalone.Client.ViewModels;
+using Ciribob.DCS.SimpleRadio.Standalone.Common.Models.Player;
+using Ciribob.DCS.SimpleRadio.Standalone.Common.Settings;
+using Microsoft.VisualStudio.TestTools.UnitTesting;
+
+namespace Ciribob.DCS.SimpleRadio.Standalone.Client.Tests.UI;
+
+/// <summary>The real views with the real view models.</summary>
+[TestClass]
+[DoNotParallelize]
+public class ViewTests
+{
+    private static ClientSession Session => CurrentClient.Session;
+
+    [TestMethod]
+    public void EveryBindingFindsItsProperty()
+    {
+        var folder = Directory.CreateTempSubdirectory("srs-views-");
+        var errors = new StringWriter();
+        var listener = new TextWriterTraceListener(errors);
+        PresentationTraceSources.Refresh();
+        PresentationTraceSources.DataBindingSource.Switch.Level = SourceLevels.Warning;
+        PresentationTraceSources.DataBindingSource.Listeners.Add(listener);
+        try
+        {
+            File.WriteAllLines(Path.Combine(folder.FullName, "FavouriteServers.csv"), ["One,1.1.1.1,True,"]);
+            Session.Clients["view"] = new SRClientBase { ClientGuid = "view", Name = "Anna", Coalition = 2 };
+            RunOnUIThread(() =>
+            {
+                Show(new Window
+                {
+                    Content = new FavouriteServersView
+                    {
+                        DataContext = new FavouriteServersViewModel(new CsvFavouriteServerStore(folder.FullName),
+                            ClientSettingsStore.Instance, new Dialogs())
+                    }
+                });
+                Show(new Window { Content = new PresetChannelsView { DataContext = Presets() } });
+                Show(new Window
+                    { Content = new InstructorModeView { DataContext = new InstructorModeViewModel(Session, 1) } });
+                Show(new ClientListWindow());
+                Show(new ServerSettingsWindow());
+            });
+        }
+        finally
+        {
+            PresentationTraceSources.DataBindingSource.Listeners.Remove(listener);
+            Session.Clients.Clear();
+            folder.Delete(true);
+        }
+
+        Assert.AreEqual("", errors.ToString());
+    }
+
+    /// <summary>Presets are loaded and chosen on the thread that hears from the game.</summary>
+    [TestMethod]
+    public void AChannelChosenWhileLoadingIsShown() // was known bug #103
+    {
+        var folder = Directory.CreateTempSubdirectory("srs-presets-");
+        try
+        {
+            File.WriteAllLines(Path.Combine(folder.FullName, "arc210.txt"),
+                ["Tower|251.0", "Ground|252.0", "Guard|243.0"]);
+            ClientSettingsStore.Instance.Update(s => s with { LastPresetsFolder = folder.FullName });
+            Session.Player.Radios.radios[1] = new Radio { name = "ARC-210", modulation = Modulation.AM };
+
+            RunOnUIThread(() =>
+            {
+                var presets = Presets();
+                var view = new PresetChannelsView { DataContext = presets };
+                var window = new Window { Content = view };
+                Show(window, false);
+                var list = (ComboBox)view.FindName("FrequencyDropDown");
+                for (var i = 0; i < 20; i++)
+                {
+                    var chosen = i % 3;
+                    Task.Run(() =>
+                    {
+                        presets.Load(1e6, 400e6);
+                        presets.SelectedPresetChannel = presets.Channels[chosen];
+                    }).Wait();
+                    Pump();
+                    Assert.AreEqual(3, list.Items.Count);
+                    Assert.AreSame(presets.Channels[chosen], list.SelectedItem, $"Load {i}");
+                    Assert.AreSame(presets.Channels[chosen], presets.SelectedPresetChannel, $"Load {i}");
+                }
+
+                list.SelectedIndex = 0; // the user
+                Assert.AreSame(presets.Channels[0], presets.SelectedPresetChannel);
+
+                Task.Run(presets.Clear).Wait();
+                Pump();
+                Assert.AreEqual(0, list.Items.Count);
+                Assert.IsNull(presets.SelectedPresetChannel);
+                window.Close();
+            });
+        }
+        finally
+        {
+            folder.Delete(true);
+        }
+    }
+
+    private static PresetChannelsViewModel Presets()
+    {
+        return new PresetChannelsViewModel(Session, 1, new FilePresetChannelsStore(Session.Settings), new Dialogs());
+    }
+
+    private static void Show(Window window, bool close = true)
+    {
+        window.ShowInTaskbar = false;
+        window.ShowActivated = false;
+        window.WindowStartupLocation = WindowStartupLocation.Manual;
+        window.Left = -5000;
+        window.Show();
+        Pump();
+        if (close) window.Close();
+    }
+
+    private static void Pump()
+    {
+        Dispatcher.CurrentDispatcher.Invoke(() => { }, DispatcherPriority.ApplicationIdle);
+    }
+
+    private static void RunOnUIThread(Action action)
+    {
+        Exception error = null;
+        var thread = new Thread(() =>
+        {
+            try
+            {
+                action();
+            }
+            catch (Exception ex)
+            {
+                error = ex;
+            }
+
+            Dispatcher.CurrentDispatcher.InvokeShutdown();
+        });
+        thread.SetApartmentState(ApartmentState.STA);
+        thread.Start();
+        thread.Join();
+        if (error != null) throw new AggregateException(error);
+    }
+}

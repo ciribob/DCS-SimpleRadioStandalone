@@ -116,12 +116,12 @@
 115 setting 3 True
 116 intercom 3 -> 3 | mustSend=True | unit=A-10C/100000003/0/True
 117 tune 2 by -0.001 -> True
-118 channel up 4 -> 3:1: Tower
+118 channel up 4 -> 3:
 119 DCS A-10C/100000001/0 control=IN_COCKPIT iff=COCKPIT | mustSend=False | unit=A-10C/100000001/0/True | SENT SRS Client side=0 A-10C/100000001 [0:100/0/INTERCOM/0 1:125100000/0/FM/1 2:124800000/0/AM/0 3:229000000/243000000/FM/0 4:225000000/243000000/AM/1]
 120 toggle encryption 8
 121 retransmit 8 False
 122 stale | current=False
-123 channel up 1 -> 1:3: Tanker
+123 channel up 1 -> 1:
 124 retransmit 1 False
 125 tune 3 by 10 -> True
 126 simultaneous 6 True
@@ -211,7 +211,7 @@
 210 volume 11 0.7
 211 DCS A-10C/100000001/0 control=IN_COCKPIT iff=OVERLAY | ambient=jet/0.9 | SENT SRS Client side=0 A-10C/100000001 [0:100/0/INTERCOM/0 2:268000000/0/AM/0 4:1030000000/0/MIDS/1 6:124900000/0/AM/0]
 212 sending True 2
-213 channel down 7 -> 3:1: Tower
+213 channel down 7 -> 3:
 214 DCS A-10C/100000001/0 control=IN_COCKPIT iff=OVERLAY
 215 previous radio
 216 setting 6 False

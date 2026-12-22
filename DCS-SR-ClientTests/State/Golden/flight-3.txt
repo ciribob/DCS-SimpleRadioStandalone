@@ -107,7 +107,7 @@
 106 DCS A-10C/100000001/1 control=IN_COCKPIT iff=COCKPIT | unit=A-10C/100000001/1/True | ptt=False | selected=5 | control=IN_COCKPIT | iff={"control":0,"mic":2,"mode1":51,"mode2":-1,"mode3":2415,"mode4":false,"status":0} | 1.channel=4 | 1.freq=280000000 | 1.volMode=OVERLAY | 1.volume=0.4 | 2.encMode=NO_ENCRYPTION | 2.freq=1 | 2.freqMax=1 | 2.freqMin=1 | 2.freqMode=COCKPIT | 2.modulation=DISABLED | 2.name=No Radio | 2.rtMode=DISABLED | 2.volMode=COCKPIT | 3.channel=-1 | 3.encMode=NO_ENCRYPTION | 3.freq=1030100000 | 3.freqMax=1060000000 | 3.freqMin=1030000000 | 3.guardFreqMode=COCKPIT | 3.modulation=MIDS | 3.name=MIDS | 3.rxOnly=False | 3.secFreq=243000000 | 3.volume=0 | 4.channel=4 | 4.encKey=5 | 4.encMode=ENCRYPTION_FULL | 4.freq=124900000 | 4.freqMax=151975000 | 4.freqMin=116000000 | 4.freqMode=COCKPIT | 4.name=ARC-222 | 4.retransmit=True | 4.rtMode=COCKPIT | 4.volMode=OVERLAY | 4.volume=0.9 | 6.freq=1 | 6.freqMax=1 | 6.freqMin=1 | 6.freqMode=COCKPIT | 6.guardFreqMode=COCKPIT | 6.modulation=DISABLED | 6.name=No Radio | 6.rtMode=DISABLED | 6.rxOnly=False | 6.volMode=COCKPIT | 7.encMode=NO_ENCRYPTION | 7.freq=1 | 7.freqMax=1 | 7.freqMin=1 | 7.modulation=DISABLED | 7.name=No Radio | 7.rtMode=DISABLED | SENT SRS Client side=0 A-10C/100000001 [0:100/0/INTERCOM/0 1:280000000/0/AM/0 3:1030100000/243000000/MIDS/0 4:124900000/243000000/AM/0]
 107 key 1 -3
 108 tune 7 to 251 -> True
-109 channel up 3 -> 126:1: 124.8
+109 channel up 3 -> 126:
 110 key down 6
 111 DCS A-10C/100000001/1 control=IN_COCKPIT iff=COCKPIT | iff={"control":0,"mic":2,"mode1":51,"mode2":-1,"mode3":2415,"mode4":false,"status":2} | SENT SRS Client side=0 A-10C/100000001 [0:100/0/INTERCOM/0 1:280000000/0/AM/0 3:1030100000/243000000/MIDS/0 4:124900000/243000000/AM/0]
 112 modes 1794 -> False False False | mustSend=True
@@ -182,7 +182,7 @@
 181 sending True -1
 182 toggle encryption 10
 183 DCS UH-1H/3/0 control=HOTAS iff=OVERLAY
-184 channel down 4 -> 0:1: Tower
+184 channel down 4 -> 0:
 185 ident -> True | mustSend=True | iff={"control":1,"mic":0,"mode1":51,"mode2":-1,"mode3":7619,"mode4":false,"status":2}
 186 guard 6 True
 187 key down 0
@@ -206,7 +206,7 @@
 205 DCS UH-1H/3/0 control=HOTAS iff=OVERLAY | ambient=jet/1 | SENT SRS Client side=0 UH-1H/3 [0:100/0/INTERCOM/0 1:124800000/243000000/AM/0 4:125000000/0/AM/1]
 206 key down 9
 207 DCS UH-1H/3/0 control=HOTAS iff=OVERLAY
-208 presets change 6 True -> 0:1: Tower
+208 presets change 6 True -> 0:
 209 guard -1 True
 210 tune 0 by 10 -> True
 211 volume down 1
@@ -229,7 +229,7 @@
 228 key down 0
 229 tune 11 by 1 -> True
 230 volume down 3
-231 channel up 4 -> 126:1: Tower
+231 channel up 4 -> 126:
 232 tune 11 by -10 -> True
 233 tune 4 to 124.8 -> True | mustSend=True | 4.freq=1042400000
 234 tune 9 by 0.1 -> True

@@ -291,6 +291,7 @@
         <ProjectReference Include="..\SRS.Client.Core\SRS.Client.Core.csproj" />
         <ProjectReference Include="..\SRS.Audio.Devices.Wasapi\SRS.Audio.Devices.Wasapi.csproj" />
         <ProjectReference Include="..\SRS.Client.Net\SRS.Client.Net.csproj" />
+        <ProjectReference Include="..\SRS.Client.ViewModels\SRS.Client.ViewModels.csproj" />
         <ProjectReference Include="..\SRS.Radio\SRS.Radio.csproj" />
         <ProjectReference Include="..\SRS.Updates\SRS.Updates.csproj" />
         <ProjectReference Include="..\SharedAudio\SharedAudio.csproj" />
@@ -512,7 +513,6 @@
     </ItemGroup>
     <ItemGroup>
         <Compile Remove="Audio\BufferedSampleProvider.cs" />
-        <Compile Remove="DejitterBuffer.cs" />
         <Compile Update="Properties\Resources.Designer.cs">
           <DesignTime>True</DesignTime>
           <AutoGen>True</AutoGen>

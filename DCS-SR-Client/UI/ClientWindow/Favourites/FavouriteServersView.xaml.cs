@@ -1,9 +1,9 @@
 ﻿using System;
-using System.Collections.ObjectModel;
 using System.Windows;
 using System.Windows.Controls;
 using System.Windows.Input;
 using Ciribob.DCS.SimpleRadio.Standalone.Client.Settings.Favourites;
+using Ciribob.DCS.SimpleRadio.Standalone.Client.ViewModels;
 
 namespace Ciribob.DCS.SimpleRadio.Standalone.Client.UI.ClientWindow.Favourites;
 
@@ -24,10 +24,7 @@ public partial class FavouriteServersView : UserControl
         var targetGridRow = sender as DataGridRow;
         var targetAddress = targetGridRow.DataContext as ServerAddress;
 
-
-        var serverAddresses = FavouritesGrid.ItemsSource as ObservableCollection<ServerAddress>;
-
-        serverAddresses.Move(serverAddresses.IndexOf(droppedAddress), serverAddresses.IndexOf(targetAddress));
+        ((FavouriteServersViewModel)DataContext).Move(droppedAddress, targetAddress);
     }
 
     private void DataGridRow_MouseMove(object sender, MouseEventArgs e)

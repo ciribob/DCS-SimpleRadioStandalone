@@ -47,7 +47,6 @@ internal sealed class PlayerDriver : IDisposable
         foreach (var channels in CurrentClient.Presets)
         {
             channels.Clear();
-            channels.SelectedPresetChannel = null;
         }
 
         _state.PlayerChanged += OnPlayerChangedAsync;
@@ -132,12 +131,12 @@ internal sealed class PlayerDriver : IDisposable
     public string Channels(int radio)
     {
         var channels = CurrentClient.Presets[radio - 1];
-        return $"{channels.PresetChannels.Count}:{channels.SelectedPresetChannel?.Text}";
+        return $"{channels.Channels.Count}:{channels.SelectedPresetChannel?.Text}";
     }
 
     public void ReloadChannels(int radio)
     {
-        CurrentClient.Presets[radio - 1].Reload();
+        CurrentClient.Presets[radio - 1].ReloadCommand.Execute(null);
     }
 
     public int Intercom => _state.Player.IntercomOffset;

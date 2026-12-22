@@ -24,6 +24,9 @@ public sealed class ExternalAwacsMode
         _session = session;
     }
 
+    /// <summary>It was on, and is not any more. Also when the connection ends.</summary>
+    public event Action Stopped;
+
     /// <summary>The server has accepted the password of this side.</summary>
     public void Start(int coalition)
     {
@@ -48,11 +51,15 @@ public sealed class ExternalAwacsMode
 
     public void Stop()
     {
+        bool wasOn;
         lock (_lock)
         {
             _session.Player.ExternalAwacsSelected = false;
+            wasOn = _stop is { IsCancellationRequested: false };
             _stop?.Cancel();
         }
+
+        if (wasOn) Stopped?.Invoke();
     }
 
     /// <summary>Instructor mode: puts another radio in place of one from the file.</summary>

@@ -55,7 +55,7 @@ public partial class FilePresetChannelsStore : IPresetChannelsStore
             var path = Path.ChangeExtension(Path.Combine(PresetsFolder, normalisedName), "txt");
             try
             {
-                File.Create(path);
+                File.Create(path).Dispose();
                 Logger.Log(LogLevel.Info, $"Created radio file {path} ");
                 return path;
             }

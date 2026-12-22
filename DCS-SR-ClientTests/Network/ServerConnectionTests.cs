@@ -22,7 +22,7 @@ namespace Ciribob.DCS.SimpleRadio.Standalone.Client.Tests.Network;
 /// <summary>What the rest of the client sees of the connection, through the message bus.</summary>
 [TestClass]
 [DoNotParallelize]
-public class ServerConnectionTests : IHandle<TCPClientStatusMessage>, IHandle<SRClientUpdateMessage>,
+public class ServerConnectionTests : IHandle<TCPClientStatusMessage>,
     IHandle<EAMConnectedMessage>, IHandle<EAMDisconnectMessage>, IHandle<ServerSettingsUpdatedMessage>
 {
     private readonly ConcurrentQueue<string> _events = new();
@@ -30,7 +30,6 @@ public class ServerConnectionTests : IHandle<TCPClientStatusMessage>, IHandle<SR
     public Task HandleAsync(TCPClientStatusMessage m, CancellationToken _) =>
         Add(m.Connected ? "connected" : "disconnected");
 
-    public Task HandleAsync(SRClientUpdateMessage m, CancellationToken _) => Add($"{m.SrClient.Name} {m.Connected}");
     public Task HandleAsync(EAMConnectedMessage m, CancellationToken _) => Add($"awacs {m.ClientCoalition}");
     public Task HandleAsync(EAMDisconnectMessage m, CancellationToken _) => Add("awacs off");
     public Task HandleAsync(ServerSettingsUpdatedMessage m, CancellationToken _) => Add("settings");
@@ -54,7 +53,6 @@ public class ServerConnectionTests : IHandle<TCPClientStatusMessage>, IHandle<SR
             WaitFor("connected");
 
             Send(new NetworkMessage { MsgType = MessageType.SYNC, Clients = [Player("Anna")], ServerSettings = [] });
-            WaitFor("Anna True");
             WaitFor("settings");
             Assert.AreEqual("Anna", CurrentClient.Session.Clients.Values.Single().Name);
 
@@ -75,7 +73,7 @@ public class ServerConnectionTests : IHandle<TCPClientStatusMessage>, IHandle<SR
             Assert.AreEqual("EAM", radios.Client.RadioInfo.unit);
 
             Send(new NetworkMessage { MsgType = MessageType.CLIENT_DISCONNECT, Client = Player("Anna") });
-            WaitFor("Anna False");
+            Assert.IsTrue(SpinWait.SpinUntil(() => CurrentClient.Session.Clients.Total == 0, 5000));
 
             await connection.DisconnectAsync();
             WaitFor("disconnected");

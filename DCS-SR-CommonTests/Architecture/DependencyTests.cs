@@ -1,6 +1,7 @@
 ﻿using System;
 using System.Linq;
 using Ciribob.DCS.SimpleRadio.Standalone.Client;
+using Ciribob.DCS.SimpleRadio.Standalone.Client.ViewModels;
 using Ciribob.DCS.SimpleRadio.Standalone.Client.Network.DCS;
 using Ciribob.DCS.SimpleRadio.Standalone.Client.Network.LotATC;
 using Ciribob.DCS.SimpleRadio.Standalone.Client.Network.VAICOM;
@@ -94,6 +95,13 @@ public class DependencyTests
     }
 
     [TestMethod]
+    public void ViewModelsKnowNoUserInterface()
+    {
+        AssertDependsOnlyOn(typeof(ClientListViewModel), "SRS.Client.ViewModels", "SRS.Client.Core", "SRS.Client.Net",
+            "SRS.Protocol", "SRS.Radio", "SRS.Settings", "CommunityToolkit.Mvvm", "NLog");
+    }
+
+    [TestMethod]
     public void AdaptersDependOnlyOnTheSession()
     {
         string[] allowed = ["SRS.Client.Core", "SRS.Client.Net", "SRS.Protocol", "SRS.Radio", "SRS.Settings", "NLog"];
@@ -110,7 +118,7 @@ public class DependencyTests
             typeof(UDPVoicePacket), typeof(ClientSettingsStore), typeof(IClientAudioContext), typeof(IAudioBackend),
             typeof(WasapiBackend), typeof(MiniAudioBackend), typeof(IInputDevice), typeof(DirectInputBackend),
             typeof(PlayerState),
-            typeof(TCPClientHandler), typeof(ClientSession), typeof(SRSServer)
+            typeof(TCPClientHandler), typeof(ClientSession), typeof(ClientListViewModel), typeof(SRSServer)
         ];
         const string root = "Ciribob.DCS.SimpleRadio.Standalone.";
         var names = libraries.SelectMany(type => type.Assembly.GetTypes())

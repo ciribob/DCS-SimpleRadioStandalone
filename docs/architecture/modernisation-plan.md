@@ -396,8 +396,13 @@ The voice itself, from the microphone of one client through a local server to th
   - `VoiceSender` (`SRS.Client.Net`) and `VoiceEncoder` (`SRS.Audio`): numbering packets and encoding frames. `VoiceClient` uses them too.
 - The website gateway moves onto whichever fits: `ISRSClient` if it plays voice to the browser.
 - Mobile is out of scope: it's unmaintained. It stays in the repo untouched, excluded from the architecture tests and CI, until you decide to delete it or a future Avalonia mobile client replaces it (see 7.6).
-- **Packages: ready, not uploaded.** `dotnet pack DCS-SimpleRadioStandalone.sln -c Release` makes all 16, with the version of the release, under GPL-3.0. `SRS.Audio` brings the native libraries and the effect sounds. The guide is `docs/build-your-own-client.md`, which is also the readme of every package. Both its programs were built from the packages alone and run against a server. Before the first upload to nuget.org: an account and key, whether the `SRS.*` names are free, and the licence texts of Opus, SpeexDSP and LAME in `SRS.Audio`.
+- **Packages: ready, not uploaded.** `dotnet pack DCS-SimpleRadioStandalone.sln -c Release` makes all 17, with the version of the release, under GPL-3.0. `SRS.Audio` brings the native libraries and the effect sounds. The guide is `docs/build-your-own-client.md`, which is also the readme of every package. Both its programs were built from the packages alone and run against a server. Before the first upload to nuget.org: an account and key, whether the `SRS.*` names are free, and the licence texts of Opus, SpeexDSP and LAME in `SRS.Audio`.
 - **Done when:** no project except `SRS.Client.Wpf` contains radio or network logic.
+
+### Before phase 7: clean up WPF
+- `SRS.Client.ViewModels` has what the windows show and do, on CommunityToolkit.Mvvm and without any user interface framework. An architecture test keeps it that way. What it needs from the desktop is `IDialogs`. The views keep the timers and call `Refresh`.
+- **Done:** favourites, preset channels, instructor mode, client list, server settings and the status of the game links. `ViewTests` opens the real views and fails when a binding finds nothing.
+- **Left:** the main window, the settings page, the key bindings and the radio overlays, whose logic is still in their code-behind. Then `EventBus` with Caliburn, `DelegateCommand` and PropertyChanged.Fody can go, and the server window follows.
 
 ### Phase 7: Avalonia (a separate plan)
 

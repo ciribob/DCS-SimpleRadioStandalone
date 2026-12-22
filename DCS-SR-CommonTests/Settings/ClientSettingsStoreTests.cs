@@ -1,10 +1,9 @@
-using System;
+﻿using System;
 using System.Collections.Generic;
 using System.IO;
 using System.Linq;
 using System.Reflection;
 using Ciribob.DCS.SimpleRadio.Standalone.Common.Settings;
-using Ciribob.DCS.SimpleRadio.Standalone.Common.Settings.Setting;
 using Ciribob.DCS.SimpleRadio.Standalone.Common.Tests.Support;
 using Microsoft.VisualStudio.TestTools.UnitTesting;
 

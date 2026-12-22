@@ -15,7 +15,6 @@ using Ciribob.DCS.SimpleRadio.Standalone.Common.Models;
 using Ciribob.DCS.SimpleRadio.Standalone.Common.Models.EventMessages;
 using Ciribob.DCS.SimpleRadio.Standalone.Common.Models.Player;
 using Ciribob.DCS.SimpleRadio.Standalone.Common.Settings;
-using Ciribob.DCS.SimpleRadio.Standalone.Common.Settings.Setting;
 using NLog;
 using LogManager = NLog.LogManager;
 
@@ -34,13 +33,15 @@ public class ServerState : IHandle<StartServerMessage>, IHandle<StopServerMessag
         new();
 
     private readonly IEventAggregator _eventAggregator;
+    private readonly ServerSettingsStore _settings;
     private UDPVoiceRouter _serverListener;
     private ServerSync _serverSync;
     private volatile bool _stop = true;
     private HttpServer _httpServer;
 
-    public ServerState(IEventAggregator eventAggregator)
+    public ServerState(IEventAggregator eventAggregator, ServerSettingsStore settings)
     {
+        _settings = settings;
         _eventAggregator = eventAggregator;
         _eventAggregator.SubscribeOnPublishedThread(this);
 
@@ -106,10 +107,10 @@ public class ServerState : IHandle<StartServerMessage>, IHandle<StopServerMessag
         {
             PopulateBanList();
             _stop = false;
-            _serverListener = new UDPVoiceRouter(_connectedClients, _eventAggregator);
+            _serverListener = new UDPVoiceRouter(_connectedClients, _eventAggregator, _settings);
             Task.Run(_serverListener.Listen);
 
-            _serverSync = new ServerSync(_connectedClients, _bannedIps, _eventAggregator);
+            _serverSync = new ServerSync(_connectedClients, _bannedIps, _eventAggregator, _settings);
             Task.Run(_serverSync.StartListeningAsync);
 
             StartExport();
@@ -120,7 +121,7 @@ public class ServerState : IHandle<StartServerMessage>, IHandle<StopServerMessag
 
     private void StartHttpServer()
     {
-        _httpServer = new HttpServer(_connectedClients, this);
+        _httpServer = new HttpServer(_connectedClients, this, _settings.Current);
         _httpServer.Start();
     }
 
@@ -141,8 +142,7 @@ public class ServerState : IHandle<StartServerMessage>, IHandle<StopServerMessag
     {
         _stop = false;
 
-        var exportFilePath = ServerSettingsStore.Instance.GetServerSetting(ServerSettingsKeys.CLIENT_EXPORT_FILE_PATH)
-            .StringValue;
+        var exportFilePath = _settings.Current.ClientExportFilePath;
         if (string.IsNullOrWhiteSpace(exportFilePath) || exportFilePath == DEFAULT_CLIENT_EXPORT_FILE)
             // Make sure we're using a full file path in case we're falling back to default values
             exportFilePath = Path.Combine(GetCurrentDirectory(), DEFAULT_CLIENT_EXPORT_FILE);
@@ -174,7 +174,7 @@ public class ServerState : IHandle<StartServerMessage>, IHandle<StopServerMessag
         {
             while (!_stop)
             {
-                if (ServerSettingsStore.Instance.GetGeneralSetting(ServerSettingsKeys.CLIENT_EXPORT_ENABLED).BoolValue)
+                if (_settings.Current.ClientExportEnabled)
                 {
                     var data = new ClientListExport
                         { Clients = _connectedClients.Values, ServerVersion = UpdaterChecker.VERSION };
@@ -208,14 +208,11 @@ public class ServerState : IHandle<StartServerMessage>, IHandle<StopServerMessag
                 {
                     try
                     {
-                        if (ServerSettingsStore.Instance.GetGeneralSetting(ServerSettingsKeys.LOTATC_EXPORT_ENABLED)
-                            .BoolValue)
+                        if (_settings.Current.LotATCExportEnabled)
                         {
                             var host = new IPEndPoint(
-                                IPAddress.Parse(ServerSettingsStore.Instance
-                                    .GetGeneralSetting(ServerSettingsKeys.LOTATC_EXPORT_IP).StringValue),
-                                ServerSettingsStore.Instance.GetGeneralSetting(ServerSettingsKeys.LOTATC_EXPORT_PORT)
-                                    .IntValue);
+                                IPAddress.Parse(_settings.Current.LotATCExportAddress),
+                                _settings.Current.LotATCExportPort);
 
                             var data = new ClientListExport
                                 { ServerVersion = UpdaterChecker.VERSION, Clients = new List<SRClientBase>() };

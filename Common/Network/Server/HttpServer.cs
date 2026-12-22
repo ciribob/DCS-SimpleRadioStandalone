@@ -2,7 +2,6 @@
 using Ciribob.DCS.SimpleRadio.Standalone.Common.Models;
 using Ciribob.DCS.SimpleRadio.Standalone.Common.Models.Player;
 using Ciribob.DCS.SimpleRadio.Standalone.Common.Settings;
-using Ciribob.DCS.SimpleRadio.Standalone.Common.Settings.Setting;
 using NLog;
 using System;
 using System.Collections.Concurrent;
@@ -32,14 +31,15 @@ public class HttpServer
     private static readonly string CLIENTS_LIST = "/clients";
     private static readonly string API_HEADER = "X-API-KEY";
 
-    public HttpServer(ConcurrentDictionary<string, SRClientBase> connectedClients, ServerState serverState)
+    public HttpServer(ConcurrentDictionary<string, SRClientBase> connectedClients, ServerState serverState,
+        ServerSettings settings)
     {
         _connectedClients = connectedClients;
         _serverState = serverState;
-        _port = ServerSettingsStore.Instance.GetServerSetting(ServerSettingsKeys.HTTP_SERVER_PORT).IntValue;
-        _enabled = ServerSettingsStore.Instance.GetServerSetting(ServerSettingsKeys.HTTP_SERVER_ENABLED).BoolValue;
-        _authentication = ServerSettingsStore.Instance.GetServerSetting(ServerSettingsKeys.HTTP_SERVER_API_KEY).RawValue.Trim();
-        _address = ServerSettingsStore.Instance.GetServerSetting(ServerSettingsKeys.HTTP_SERVER_ADDRESS).RawValue.Trim();
+        _port = settings.HttpServerPort;
+        _enabled = settings.HttpServerEnabled;
+        _authentication = settings.HttpServerApiKey.Trim();
+        _address = settings.HttpServerAddress.Trim();
     }
 
     public void Start()

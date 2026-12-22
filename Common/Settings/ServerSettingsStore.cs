@@ -1,317 +1,113 @@
-﻿using Ciribob.DCS.SimpleRadio.Standalone.Common.Models.Player;
-using Ciribob.DCS.SimpleRadio.Standalone.Common.Settings.Setting;
-using NLog;
-using SharpConfig;
-using System;
+﻿using System;
 using System.Collections.Generic;
-using System.Globalization;
 using System.IO;
-using System.Net;
-using System.Text;
+using System.Linq;
 using System.Text.Json;
+using Ciribob.DCS.SimpleRadio.Standalone.Common.Models;
+using Ciribob.DCS.SimpleRadio.Standalone.Common.Models.Player;
+using Ciribob.DCS.SimpleRadio.Standalone.Common.Settings.Files;
+using NLog;
 
 namespace Ciribob.DCS.SimpleRadio.Standalone.Common.Settings;
 
-public class ServerSettingsStore
+/// <summary>A server's settings, kept in its server.cfg.</summary>
+public sealed class ServerSettingsStore : FileSettingsStore<ServerSettings>, IDisposable
 {
-    public static readonly string AWACS_RADIOS_CUSTOM_FILE = "awacs-radios-custom.json";
+    public const string DefaultFileName = "server.cfg";
+    private const string AwacsRadiosFile = "awacs-radios-custom.json";
+    private const string ServerSection = "Server Settings";
 
-    private static ServerSettingsStore instance;
-    private static readonly object _lock = new();
+    private static readonly Logger Logger = LogManager.GetCurrentClassLogger();
 
-    //Can be overridden by a command line flag - hence being static
-    //if overwritten, it will contain a full path
-    public static string CFG_FILE_NAME = "server.cfg";
-
-    private readonly Configuration _configuration;
-    private readonly Logger _logger = LogManager.GetCurrentClassLogger();
-
-    private ServerChannelPresetHelper _serverChannelPresetHelper;
-    private List<DCSRadioCustom> _customRadios = null;
-
-    public ServerSettingsStore()
+    private static readonly JsonSerializerOptions PresetJson = new()
     {
-        try
+        AllowTrailingCommas = true,
+        PropertyNameCaseInsensitive = true,
+        ReadCommentHandling = JsonCommentHandling.Skip,
+        IncludeFields = true
+    };
+
+    // read once, when first needed
+    private readonly Lazy<string> _awacsRadios;
+    private readonly Lazy<string> _channels;
+
+    public ServerSettingsStore(string path = DefaultFileName) : base(Open(path), ServerSettings.Map,
+        new ServerSettings())
+    {
+        // with a blank key, sending a blank one would be enough to use the admin API
+        if (string.IsNullOrWhiteSpace(Current.HttpServerApiKey))
+            Update(s => s with { HttpServerApiKey = new ServerSettings().HttpServerApiKey });
+
+        var folder = Path.GetDirectoryName(File.FullPath)!;
+        _channels = new Lazy<string>(() =>
         {
-            _configuration = Configuration.LoadFromFile(CFG_FILE_NAME);
-        }
-        catch (FileNotFoundException ex)
+            var helper = new ServerChannelPresetHelper(folder);
+            helper.LoadPresets();
+            return JsonSerializer.Serialize(helper.Presets, PresetJson);
+        });
+        _awacsRadios = new Lazy<string>(() =>
+            JsonSerializer.Serialize(ReadAwacsRadios(Path.Combine(folder, "Presets", AwacsRadiosFile)), PresetJson));
+
+        File.Flush();
+    }
+
+    public void Dispose()
+    {
+        File.Dispose();
+    }
+
+    private static SettingsFile Open(string path)
+    {
+        var file = new SettingsFile(path, ServerSection, "CONFIG_VERSION");
+
+        // very old versions called SERVER_PORT "port"
+        file.Change(f =>
         {
-            _logger.Info("Did not find server config file, initialising with default config", ex);
-
-            _configuration = new Configuration();
-            _configuration.Add(new Section("General Settings"));
-            _configuration.Add(new Section("Server Settings"));
-            _configuration.Add(new Section("External AWACS Mode Settings"));
-
-            Save();
-        }
-        catch (ParserException ex)
-        {
-            _logger.Error(ex,
-                "Failed to parse server config, potentially corrupted. Creating backing and re-initialising with default config");
-
-            try
-            {
-                File.Copy(CFG_FILE_NAME, CFG_FILE_NAME + ".bak", true);
-            }
-            catch (Exception e)
-            {
-                _logger.Error(e, "Failed to create backup of corrupted config file, ignoring");
-            }
-
-            _configuration = new Configuration();
-            _configuration.Add(new Section("General Settings"));
-            _configuration.Add(new Section("Server Settings"));
-            _configuration.Add(new Section("External AWACS Mode Settings"));
-
-            Save();
-        }
+            var port = f.Get(ServerSection, "port");
+            if (!string.IsNullOrWhiteSpace(port)) f.Set(ServerSection, "SERVER_PORT", port);
+            f.Remove(ServerSection, "port");
+        });
+        return file;
     }
 
-    public static ServerSettingsStore Instance
+    /// <summary>Everything in the file, as "name = value".</summary>
+    public IEnumerable<string> Describe()
     {
-        get
-        {
-            lock (_lock)
-            {
-                if (instance == null) instance = new ServerSettingsStore();
-            }
-
-            return instance;
-        }
+        return File.Read(f => new[] { "General Settings", ServerSection, "External AWACS Mode Settings" }
+            .SelectMany(f.Settings).Select(s => $"{s.Key} = {s.Value}").ToList());
     }
 
-    public List<string> GetAllSettings()
+    /// <summary>What clients are told, in the form every client version understands.</summary>
+    public Dictionary<string, string> ToClientSettings()
     {
-        var list = new List<string>();
-        foreach (var section in _configuration)
-        foreach (var setting in section)
-            list.Add($"{setting.Name} = {setting.RawValue}");
-
-        return list;
-    }
-
-    public SharpConfig.Setting GetGeneralSetting(ServerSettingsKeys key)
-    {
-        return GetSetting("General Settings", key.ToString());
-    }
-
-    public void SetGeneralSetting(ServerSettingsKeys key, bool value)
-    {
-        SetSetting("General Settings", key.ToString(), value ? "true" : "false");
-    }
-
-    public void SetGeneralSetting(ServerSettingsKeys key, string value)
-    {
-        SetSetting("General Settings", key.ToString(), value.Trim());
-    }
-
-    public SharpConfig.Setting GetServerSetting(ServerSettingsKeys key)
-    {
-        return GetSetting("Server Settings", key.ToString());
-    }
-
-    public void SetServerSetting(ServerSettingsKeys key, bool value)
-    {
-        SetSetting("Server Settings", key.ToString(), value ? "true" : "false");
-    }
-
-    public void SetServerSetting(ServerSettingsKeys key, string value)
-    {
-        SetSetting("Server Settings", key.ToString(), value.Trim());
-    }
-
-    public SharpConfig.Setting GetExternalAWACSModeSetting(ServerSettingsKeys key)
-    {
-        return GetSetting("External AWACS Mode Settings", key.ToString());
-    }
-
-    public void SetExternalAWACSModeSetting(ServerSettingsKeys key, string value)
-    {
-        SetSetting("External AWACS Mode Settings", key.ToString(), value);
-    }
-
-    private SharpConfig.Setting GetSetting(string section, string setting)
-    {
-        if (!_configuration.Contains(section)) _configuration.Add(section);
-
-        if (!_configuration[section].Contains(setting))
-        {
-            if (DefaultServerSettings.Defaults.ContainsKey(setting))
-                _configuration[section].Add(new SharpConfig.Setting(setting, DefaultServerSettings.Defaults[setting]));
-            else
-                _configuration[section].Add(new SharpConfig.Setting(setting, ""));
-
-            Save();
-        }
-
-        return _configuration[section][setting];
-    }
-
-    private void SetSetting(string section, string key, string setting)
-    {
-        if (setting == null) setting = "";
-
-        if (!_configuration.Contains(section)) _configuration.Add(section);
-
-        if (!_configuration[section].Contains(key))
-            _configuration[section].Add(new SharpConfig.Setting(key, setting));
-        else
-            _configuration[section][key].StringValue = setting;
-
-        Save();
-    }
-
-    public void Save()
-    {
-        lock (_lock)
-        {
-            try
-            {
-                _configuration.SaveToFile(CFG_FILE_NAME, new UTF8Encoding(false, true));
-            }
-            catch (Exception ex)
-            {
-                _logger.Error(ex, "Unable to save settings!");
-            }
-        }
-    }
-
-    public int GetServerPort()
-    {
-        if (!_configuration.Contains("Server Settings"))
-            return GetServerSetting(ServerSettingsKeys.SERVER_PORT).IntValue;
-
-        // Migrate from old "port" setting value to new "SERVER_PORT" one
-        if (_configuration["Server Settings"].Contains("port"))
-        {
-            var oldSetting = _configuration["Server Settings"]["port"];
-            if (!string.IsNullOrWhiteSpace(oldSetting.StringValue))
-            {
-                _logger.Info(
-                    $"Migrating old port value {oldSetting.StringValue} to current SERVER_PORT server setting");
-
-                _configuration["Server Settings"][ServerSettingsKeys.SERVER_PORT.ToString()].StringValue =
-                    oldSetting.StringValue;
-            }
-
-            _logger.Info("Removing old port value from server settings");
-
-            _configuration["Server Settings"].Remove(oldSetting);
-
-            Save();
-        }
-
-        return GetServerSetting(ServerSettingsKeys.SERVER_PORT).IntValue;
-    }
-
-    public Dictionary<string, string> ToDictionary()
-    {
-        if (!_configuration.Contains("General Settings")) _configuration.Add("General Settings");
-
-        var settings =
-            new Dictionary<string, string>(_configuration["General Settings"].SettingCount);
-
-        // defaults first, then whatever server.cfg sets, so clients never have to guess
-        foreach (var key in DefaultServerSettings.SentToClients)
-            settings[key.ToString()] = DefaultServerSettings.Defaults[key.ToString()];
-
-        foreach (var setting in _configuration["General Settings"]) settings[setting.Name] = setting.StringValue;
-
-        if (GetGeneralSetting(ServerSettingsKeys.SERVER_PRESETS_ENABLED).BoolValue)
-        {
-            //load presets
-            if (_serverChannelPresetHelper == null)
-            {
-                _serverChannelPresetHelper = new ServerChannelPresetHelper(Path.GetDirectoryName(CFG_FILE_NAME));
-                _serverChannelPresetHelper.LoadPresets();
-            }
-
-            //I apologise to the programming gods - but this keeps it backwards compatible :/
-            settings[nameof(ServerSettingsKeys.SERVER_PRESETS)] =
-                JsonSerializer.Serialize(_serverChannelPresetHelper.Presets, new JsonSerializerOptions()
-                {
-                    AllowTrailingCommas = true,
-                    PropertyNameCaseInsensitive = true,
-                    ReadCommentHandling = JsonCommentHandling.Skip,
-                    IncludeFields = true,
-                });
-        }
-        else
-        {
-            settings[nameof(ServerSettingsKeys.SERVER_PRESETS)] =
-                JsonSerializer.Serialize(new Dictionary<string, List<ServerPresetChannel>>());
-        }
-        
-        if (GetGeneralSetting(ServerSettingsKeys.SERVER_EAM_RADIO_PRESET_ENABLED).BoolValue)
-        {
-            //lazy init
-            if (_customRadios == null)
-            {
-                _customRadios = new List<DCSRadioCustom>();
-
-                try
-                {
-                    var path = Path.Combine(Path.Combine(Path.GetDirectoryName(CFG_FILE_NAME), "Presets", AWACS_RADIOS_CUSTOM_FILE));
-
-                    if (File.Exists(path))
-                    {
-                        var customRadioText = File.ReadAllText(path);
-               
-                        _customRadios  = JsonSerializer.Deserialize<List<DCSRadioCustom>>(customRadioText,
-                            new JsonSerializerOptions()
-                            {
-                                AllowTrailingCommas = true,
-                                PropertyNameCaseInsensitive = true,
-                                ReadCommentHandling = JsonCommentHandling.Skip,
-                                IncludeFields = true,
-                            });
-
-                        if (_customRadios.Count != Constants.MAX_RADIOS)
-                        {
-                            _customRadios =  new List<DCSRadioCustom>();
-                            _logger.Error($"Custom Radios has {_customRadios.Count} custom radios and needs exactly {Constants.MAX_RADIOS}");
-                        }
-                    }
-                    else
-                    {
-                        _logger.Error($"Custom Radios file not found at {path}");
-                    }
-                }
-                catch (Exception ex)
-                {
-                    _customRadios = new List<DCSRadioCustom>();
-                    _logger.Error($"Unable to parse custom radio file. Error: {ex.Message}");
-                }
-               
-            }
-            
-            //I apologise to the programming gods - but this keeps it backwards compatible :/
-            settings[nameof(ServerSettingsKeys.SERVER_EAM_RADIO_PRESET)] =
-                JsonSerializer.Serialize(_customRadios, new JsonSerializerOptions()
-                {
-                    AllowTrailingCommas = true,
-                    PropertyNameCaseInsensitive = true,
-                    ReadCommentHandling = JsonCommentHandling.Skip,
-                    IncludeFields = true,
-                });
-        }
-        else
-        {
-            settings[nameof(ServerSettingsKeys.SERVER_EAM_RADIO_PRESET)] =
-                JsonSerializer.Serialize(new List<DCSRadioCustom>());
-        }
-
+        var current = Current;
+        var settings = ServerSettings.Map.ToDictionary(current, ServerSettings.SentToClients);
+        settings["SERVER_PRESETS"] = current.PresetsEnabled ? _channels.Value : "{}";
+        settings["SERVER_EAM_RADIO_PRESET"] = current.ExternalAwacsRadioPresetEnabled ? _awacsRadios.Value : "[]";
         return settings;
     }
 
-    public IPAddress GetServerIP()
+    private static List<DCSRadioCustom> ReadAwacsRadios(string path)
     {
-        var str = GetServerSetting(ServerSettingsKeys.SERVER_IP).RawValue;
+        try
+        {
+            if (!System.IO.File.Exists(path))
+            {
+                Logger.Error($"Custom Radios file not found at {path}");
+                return new List<DCSRadioCustom>();
+            }
 
-        if (IPAddress.TryParse(str, out var address)) return address;
+            var radios = JsonSerializer.Deserialize<List<DCSRadioCustom>>(System.IO.File.ReadAllText(path), PresetJson);
+            if (radios?.Count == Constants.MAX_RADIOS) return radios;
 
-        return IPAddress.Any;
+            Logger.Error(
+                $"Custom Radios has {radios?.Count ?? 0} custom radios and needs exactly {Constants.MAX_RADIOS}");
+        }
+        catch (Exception ex)
+        {
+            Logger.Error($"Unable to parse custom radio file. Error: {ex.Message}");
+        }
+
+        return new List<DCSRadioCustom>();
     }
 }

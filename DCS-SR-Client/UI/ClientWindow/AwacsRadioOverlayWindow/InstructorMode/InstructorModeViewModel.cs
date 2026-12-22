@@ -17,7 +17,6 @@ using Ciribob.DCS.SimpleRadio.Standalone.Common.Models.EventMessages;
 using Ciribob.DCS.SimpleRadio.Standalone.Common.Models.Player;
 using Ciribob.DCS.SimpleRadio.Standalone.Common.Network.Singletons;
 using Ciribob.DCS.SimpleRadio.Standalone.Common.Settings;
-using Ciribob.DCS.SimpleRadio.Standalone.Common.Settings.Setting;
 using NLog;
 using LogManager = Caliburn.Micro.LogManager;
 
@@ -206,7 +205,7 @@ public class InstructorModeViewModel: INotifyPropertyChanged, IHandle<ServerSett
     
     public Task HandleAsync(ServerSettingsUpdatedMessage message, CancellationToken cancellationToken)
     {
-        if (!SyncedServerSettings.Instance.GetSettingAsBool(ServerSettingsKeys.ALLOW_INSTRUCTOR_MODE))
+        if (!SyncedServerSettings.Instance.Current.InstructorModeAllowed)
         {
             StopInstructorMode();
         }

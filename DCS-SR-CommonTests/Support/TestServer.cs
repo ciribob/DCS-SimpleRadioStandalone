@@ -1,4 +1,4 @@
-using System;
+﻿using System;
 using System.Collections.Concurrent;
 using System.Collections.Generic;
 using System.Diagnostics;
@@ -12,14 +12,12 @@ using Ciribob.DCS.SimpleRadio.Standalone.Common.Models;
 using Ciribob.DCS.SimpleRadio.Standalone.Common.Models.Player;
 using Ciribob.DCS.SimpleRadio.Standalone.Common.Network.Server;
 using Ciribob.DCS.SimpleRadio.Standalone.Common.Settings;
-using Ciribob.DCS.SimpleRadio.Standalone.Common.Settings.Setting;
 using Microsoft.VisualStudio.TestTools.UnitTesting;
 
 namespace Ciribob.DCS.SimpleRadio.Standalone.Common.Tests.Support;
 
 /// <summary>
-///     One real SRS server per test process, on a free loopback port. The server still relies on
-///     process-wide singletons (settings, client list), so it can't be started twice; tests share it.
+///     One real SRS server per test process, on a free loopback port. Tests share it to stay fast.
 /// </summary>
 [TestClass]
 public static class TestServer
@@ -30,7 +28,7 @@ public static class TestServer
 
     public static IPEndPoint Endpoint { get; private set; }
 
-    public static ServerSettingsStore Settings => ServerSettingsStore.Instance;
+    public static ServerSettingsStore Settings { get; private set; }
 
     public static ConcurrentDictionary<string, SRClientBase> Clients =>
         (ConcurrentDictionary<string, SRClientBase>)typeof(ServerState)
@@ -45,15 +43,13 @@ public static class TestServer
 
             _dir = Path.Combine(Path.GetTempPath(), "srs-server-tests-" + Guid.NewGuid().ToString("N"));
             Directory.CreateDirectory(_dir);
-            ServerSettingsStore.CFG_FILE_NAME = Path.Combine(_dir, "server.cfg");
+            Settings = new ServerSettingsStore(Path.Combine(_dir, "server.cfg"));
 
             var port = FreePort();
             Endpoint = new IPEndPoint(IPAddress.Loopback, port);
-            Settings.SetServerSetting(ServerSettingsKeys.SERVER_PORT, port.ToString());
-            Settings.SetServerSetting(ServerSettingsKeys.UPNP_ENABLED, false);
-            Settings.SetGeneralSetting(ServerSettingsKeys.COALITION_AUDIO_SECURITY, false);
+            Settings.Update(s => s with { Port = port, UpnpEnabled = false });
 
-            _server = new ServerState(new Caliburn.Micro.EventAggregator()); // as ServerCommandLine does
+            _server = new ServerState(new Caliburn.Micro.EventAggregator(), Settings); // as ServerCommandLine does
             WaitFor(CanConnect, "the server to listen");
         }
     }
@@ -62,6 +58,7 @@ public static class TestServer
     public static void Stop()
     {
         _server?.StopServer();
+        Settings?.Dispose();
         try
         {
             if (_dir != null) Directory.Delete(_dir, true);

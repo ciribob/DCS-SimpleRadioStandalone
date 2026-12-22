@@ -4,7 +4,6 @@ using System.Windows;
 using System.Windows.Threading;
 using Ciribob.DCS.SimpleRadio.Standalone.Client.Network;
 using Ciribob.DCS.SimpleRadio.Standalone.Common.Network.Singletons;
-using Ciribob.DCS.SimpleRadio.Standalone.Common.Settings.Setting;
 using MahApps.Metro.Controls;
 using NLog;
 
@@ -37,70 +36,70 @@ public partial class ServerSettingsWindow : MetroWindow
 
         try
         {
-            SpectatorAudio.Content = settings.GetSettingAsBool(ServerSettingsKeys.SPECTATORS_AUDIO_DISABLED)
+            SpectatorAudio.Content = settings.Current.SpectatorsAudioDisabled
                 ? Properties.Resources.ValueDISABLED
                 : Properties.Resources.ValueENABLED;
 
-            CoalitionSecurity.Content = settings.GetSettingAsBool(ServerSettingsKeys.COALITION_AUDIO_SECURITY)
+            CoalitionSecurity.Content = settings.Current.CoalitionAudioSecurity
                 ? Properties.Resources.ValueON
                 : Properties.Resources.ValueOFF;
 
-            LineOfSight.Content = settings.GetSettingAsBool(ServerSettingsKeys.LOS_ENABLED)
+            LineOfSight.Content = settings.Current.LineOfSightEnabled
                 ? Properties.Resources.ValueON
                 : Properties.Resources.ValueOFF;
 
-            Distance.Content = settings.GetSettingAsBool(ServerSettingsKeys.DISTANCE_ENABLED)
+            Distance.Content = settings.Current.DistanceLimitEnabled
                 ? Properties.Resources.ValueON
                 : Properties.Resources.ValueOFF;
 
-            RealRadio.Content = settings.GetSettingAsBool(ServerSettingsKeys.IRL_RADIO_TX)
+            RealRadio.Content = settings.Current.RealisticRadioTx
                 ? Properties.Resources.ValueON
                 : Properties.Resources.ValueOFF;
 
             RadioRXInterference.Content =
-                settings.GetSettingAsBool(ServerSettingsKeys.IRL_RADIO_RX_INTERFERENCE)
+                settings.Current.RealisticRadioRxInterference
                     ? Properties.Resources.ValueON
                     : Properties.Resources.ValueOFF;
 
-            RadioExpansion.Content = settings.GetSettingAsBool(ServerSettingsKeys.RADIO_EXPANSION)
+            RadioExpansion.Content = settings.Current.RadioExpansion
                 ? Properties.Resources.ValueON
                 : Properties.Resources.ValueOFF;
 
-            ExternalAWACSMode.Content = settings.GetSettingAsBool(ServerSettingsKeys.EXTERNAL_AWACS_MODE)
+            ExternalAWACSMode.Content = settings.Current.ExternalAwacsMode
                 ? Properties.Resources.ValueON
                 : Properties.Resources.ValueOFF;
 
-            AllowRadioEncryption.Content = settings.GetSettingAsBool(ServerSettingsKeys.ALLOW_RADIO_ENCRYPTION)
+            AllowRadioEncryption.Content = settings.Current.RadioEncryptionAllowed
                 ? Properties.Resources.ValueON
                 : Properties.Resources.ValueOFF;
 
-            StrictRadioEncryption.Content = settings.GetSettingAsBool(ServerSettingsKeys.STRICT_RADIO_ENCRYPTION)
+            StrictRadioEncryption.Content = settings.Current.StrictRadioEncryption
                 ? Properties.Resources.ValueON
                 : Properties.Resources.ValueOFF;
 
-            TunedClientCount.Content = settings.GetSettingAsBool(ServerSettingsKeys.SHOW_TUNED_COUNT)
+            TunedClientCount.Content = settings.Current.ShowTunedCount
                 ? Properties.Resources.ValueON
                 : Properties.Resources.ValueOFF;
 
-            ShowTransmitterName.Content = settings.GetSettingAsBool(ServerSettingsKeys.SHOW_TRANSMITTER_NAME)
+            ShowTransmitterName.Content = settings.Current.ShowTransmitterName
                 ? Properties.Resources.ValueON
                 : Properties.Resources.ValueOFF;
             
-            ServerPresetsEnabled.Content = settings.GetSettingAsBool(ServerSettingsKeys.SERVER_PRESETS_ENABLED)
+            ServerPresetsEnabled.Content = settings.Current.PresetsEnabled
                 ? Properties.Resources.ValueENABLED
                 : Properties.Resources.ValueDISABLED;
             
-            ServerEAMRadioPresetEnabled.Content = settings.GetSettingAsBool(ServerSettingsKeys.SERVER_EAM_RADIO_PRESET_ENABLED)
+            ServerEAMRadioPresetEnabled.Content = settings.Current.ExternalAwacsRadioPresetEnabled
                 ? Properties.Resources.ValueENABLED
                 : Properties.Resources.ValueDISABLED;
             
-            AllowInstructorMode.Content = settings.GetSettingAsBool(ServerSettingsKeys.ALLOW_INSTRUCTOR_MODE)
+            AllowInstructorMode.Content = settings.Current.InstructorModeAllowed
                 ? Properties.Resources.ValueENABLED
                 : Properties.Resources.ValueDISABLED;
 
             ServerVersion.Content = SyncedServerSettings.Instance.ServerVersion;
 
-            NodeLimit.Content = settings.RetransmitNodeLimit;
+            NodeLimit.Content = settings.Current.RetransmissionNodeLimit;
         }
         catch (IndexOutOfRangeException)
         {

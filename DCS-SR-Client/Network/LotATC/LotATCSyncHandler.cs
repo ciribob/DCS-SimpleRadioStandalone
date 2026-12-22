@@ -14,7 +14,6 @@ using Ciribob.DCS.SimpleRadio.Standalone.Common.Models.EventMessages;
 using Ciribob.DCS.SimpleRadio.Standalone.Common.Models.Player;
 using Ciribob.DCS.SimpleRadio.Standalone.Common.Network.Singletons;
 using Ciribob.DCS.SimpleRadio.Standalone.Common.Settings;
-using Ciribob.DCS.SimpleRadio.Standalone.Common.Settings.Setting;
 using NLog;
 
 namespace Ciribob.DCS.SimpleRadio.Standalone.Client.Network.LotATC;
@@ -117,8 +116,8 @@ public class LotATCSyncHandler
         }
 
         //only send update if position and line of sight are enabled
-        var shouldUpdate = _serverSettings.GetSettingAsBool(ServerSettingsKeys.DISTANCE_ENABLED) ||
-                           _serverSettings.GetSettingAsBool(ServerSettingsKeys.LOS_ENABLED);
+        var shouldUpdate = _serverSettings.Current.DistanceLimitEnabled ||
+                           _serverSettings.Current.LineOfSightEnabled;
 
         if (_clientStateSingleton.ShouldUseLotATCPosition())
         {
@@ -222,7 +221,7 @@ public class LotATCSyncHandler
         if (_clientStateSingleton.PlayerCoaltionLocationMetadata.LngLngPosition != null
             && _clientStateSingleton.PlayerCoaltionLocationMetadata.LngLngPosition.IsValid()
             && _clientStateSingleton.ShouldUseLotATCPosition()
-            && _serverSettings.GetSettingAsBool(ServerSettingsKeys.LOS_ENABLED))
+            && _serverSettings.Current.LineOfSightEnabled)
             foreach (var client in clients)
                 //only check if its worth it
                 if (client.LatLngPosition != null

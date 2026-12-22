@@ -1,9 +1,8 @@
-using System;
+﻿using System;
 using System.Linq;
 using System.Text;
 using Ciribob.DCS.SimpleRadio.Standalone.Common.Models;
 using Ciribob.DCS.SimpleRadio.Standalone.Common.Models.Player;
-using Ciribob.DCS.SimpleRadio.Standalone.Common.Settings.Setting;
 using Ciribob.DCS.SimpleRadio.Standalone.Common.Tests.Support;
 using Microsoft.VisualStudio.TestTools.UnitTesting;
 using static Ciribob.DCS.SimpleRadio.Standalone.Common.Models.NetworkMessage;
@@ -87,11 +86,10 @@ public class ServerSyncTests
     [TestMethod]
     public void ExternalAwacsPasswordsSetCoalition()
     {
-        TestServer.Settings.SetGeneralSetting(ServerSettingsKeys.EXTERNAL_AWACS_MODE, true);
-        TestServer.Settings.SetExternalAWACSModeSetting(ServerSettingsKeys.EXTERNAL_AWACS_MODE_BLUE_PASSWORD,
-            "blue-pw");
-        TestServer.Settings.SetExternalAWACSModeSetting(ServerSettingsKeys.EXTERNAL_AWACS_MODE_RED_PASSWORD,
-            "red-pw");
+        TestServer.Settings.Update(s => s with
+        {
+            ExternalAwacsMode = true, ExternalAwacsBluePassword = "blue-pw", ExternalAwacsRedPassword = "red-pw"
+        });
         try
         {
             foreach (var (pw, expected) in new[] { ("blue-pw", 2), ("red-pw", 1), ("wrong", 0), ("", 0) })
@@ -110,7 +108,25 @@ public class ServerSyncTests
         }
         finally
         {
-            TestServer.Settings.SetGeneralSetting(ServerSettingsKeys.EXTERNAL_AWACS_MODE, false);
+            TestServer.Settings.Update(s => s with { ExternalAwacsMode = false });
+        }
+    }
+
+    [TestMethod]
+    public void ChangedSettingsAreSentToConnectedClients() // frequencies weren't in 2.4.1.0, was known bug #39
+    {
+        using var c = new RawSrsConnection();
+        c.Join("Settings listener");
+        var before = TestServer.Settings.Current;
+        TestServer.Settings.Update(s => s with { GlobalLobbyFrequencies = "130.5" });
+        try
+        {
+            c.WaitFor(m => m.ServerSettings != null &&
+                           m.ServerSettings["GLOBAL_LOBBY_FREQUENCIES"] == "130.5", "the new frequencies");
+        }
+        finally
+        {
+            TestServer.Settings.Update(_ => before);
         }
     }
 

@@ -15,7 +15,6 @@ using Ciribob.DCS.SimpleRadio.Standalone.Common.Models.EventMessages;
 using Ciribob.DCS.SimpleRadio.Standalone.Common.Models.Player;
 using Ciribob.DCS.SimpleRadio.Standalone.Common.Network.Singletons;
 using Ciribob.DCS.SimpleRadio.Standalone.Common.Settings;
-using Ciribob.DCS.SimpleRadio.Standalone.Common.Settings.Setting;
 using NLog;
 using LogManager = NLog.LogManager;
 using Timer = System.Timers.Timer;
@@ -92,8 +91,8 @@ public class TCPClientHandler : IHandle<DisconnectRequestMessage>, IHandle<UnitU
                 MsgType = NetworkMessage.MessageType.GATEWAY_CLIENT_FULL_UPDATE
             };
 
-            var needValidPosition = _serverSettings.GetSettingAsBool(ServerSettingsKeys.DISTANCE_ENABLED) ||
-                                    _serverSettings.GetSettingAsBool(ServerSettingsKeys.LOS_ENABLED);
+            var needValidPosition = _serverSettings.Current.DistanceLimitEnabled ||
+                                    _serverSettings.Current.LineOfSightEnabled;
 
             if (!needValidPosition)
                 updateMessage.Client.LatLngPosition = new LatLngPosition();
@@ -106,8 +105,8 @@ public class TCPClientHandler : IHandle<DisconnectRequestMessage>, IHandle<UnitU
             var clone = message.UnitUpdate.DeepClone();
             clone.GatewayClient = true;
 
-            var needValidPosition = _serverSettings.GetSettingAsBool(ServerSettingsKeys.DISTANCE_ENABLED) ||
-                                    _serverSettings.GetSettingAsBool(ServerSettingsKeys.LOS_ENABLED);
+            var needValidPosition = _serverSettings.Current.DistanceLimitEnabled ||
+                                    _serverSettings.Current.LineOfSightEnabled;
 
 
             clone.RadioInfo = null;
@@ -244,8 +243,8 @@ public class TCPClientHandler : IHandle<DisconnectRequestMessage>, IHandle<UnitU
                 MsgType = NetworkMessage.MessageType.RADIO_UPDATE
             };
 
-            var needValidPosition = _serverSettings.GetSettingAsBool(ServerSettingsKeys.DISTANCE_ENABLED) ||
-                                    _serverSettings.GetSettingAsBool(ServerSettingsKeys.LOS_ENABLED);
+            var needValidPosition = _serverSettings.Current.DistanceLimitEnabled ||
+                                    _serverSettings.Current.LineOfSightEnabled;
 
             if (needValidPosition)
                 message.Client.LatLngPosition = updatedUnitState.LatLngPosition;
@@ -261,8 +260,8 @@ public class TCPClientHandler : IHandle<DisconnectRequestMessage>, IHandle<UnitU
     {
         Logger.Debug(
             $"Sending Full Update to Server if there is a change or {Constants.CLIENT_UPDATE_INTERVAL_LIMIT} seconds have passed since last update");
-        var needValidPosition = _serverSettings.GetSettingAsBool(ServerSettingsKeys.DISTANCE_ENABLED) ||
-                                _serverSettings.GetSettingAsBool(ServerSettingsKeys.LOS_ENABLED);
+        var needValidPosition = _serverSettings.Current.DistanceLimitEnabled ||
+                                _serverSettings.Current.LineOfSightEnabled;
 
         //only send if there is an actual change to metadata or 60 seconds have passed since last update
         if (!_playerUnitState.MetaDataEquals(updatedMetadata, needValidPosition)
@@ -416,7 +415,7 @@ public class TCPClientHandler : IHandle<DisconnectRequestMessage>, IHandle<UnitU
                                 _serverSettings.Decode(serverMessage.ServerSettings);
                                 SyncedServerSettings.Instance.ServerVersion = serverMessage.Version;
 
-                                if (!_serverSettings.GetSettingAsBool(ServerSettingsKeys.EXTERNAL_AWACS_MODE))
+                                if (!_serverSettings.Current.ExternalAwacsMode)
                                     await EventBus.Instance.PublishOnUIThreadAsync(new EAMDisconnectMessage());
 
                                 break;

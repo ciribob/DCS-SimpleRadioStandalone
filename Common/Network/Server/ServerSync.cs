@@ -13,13 +13,12 @@ using Ciribob.DCS.SimpleRadio.Standalone.Common.Models.EventMessages;
 using Ciribob.DCS.SimpleRadio.Standalone.Common.Models.Player;
 using Ciribob.DCS.SimpleRadio.Standalone.Common.NetCoreServer;
 using Ciribob.DCS.SimpleRadio.Standalone.Common.Settings;
-using Ciribob.DCS.SimpleRadio.Standalone.Common.Settings.Setting;
 using NLog;
 using LogManager = NLog.LogManager;
 
 namespace Ciribob.DCS.SimpleRadio.Standalone.Common.Network.Server;
 
-public class ServerSync : TcpServer, IHandle<ServerSettingsChangedMessage>
+public class ServerSync : TcpServer
 {
     private static readonly Logger Logger = LogManager.GetCurrentClassLogger();
 
@@ -32,25 +31,25 @@ public class ServerSync : TcpServer, IHandle<ServerSettingsChangedMessage>
     private readonly ServerSettingsStore _serverSettings;
 
     public ServerSync(ConcurrentDictionary<string, SRClientBase> connectedClients, HashSet<IPAddress> _bannedIps,
-        IEventAggregator eventAggregator) : base(IPAddress.Any,
-        ServerSettingsStore.Instance.GetServerPort())
+        IEventAggregator eventAggregator, ServerSettingsStore serverSettings) : base(IPAddress.Any,
+        serverSettings.Current.Port)
     {
         _clients = connectedClients;
         this._bannedIps = _bannedIps;
         _eventAggregator = eventAggregator;
-        _eventAggregator.SubscribeOnPublishedThread(this);
-        _serverSettings = ServerSettingsStore.Instance;
+        _serverSettings = serverSettings;
+        _serverSettings.Changed += OnSettingsChanged;
 
         OptionKeepAlive = true;
-        if (_serverSettings.GetServerSetting(ServerSettingsKeys.UPNP_ENABLED).BoolValue)
+        if (_serverSettings.Current.UpnpEnabled)
         {
-            _natHandler = new(_serverSettings.GetServerPort());
+            _natHandler = new(_serverSettings.Current.Port);
         }
     }
 
-    public async Task HandleAsync(ServerSettingsChangedMessage message, CancellationToken token)
+    private void OnSettingsChanged(ServerSettings old, ServerSettings settings)
     {
-        await Task.Run(() =>
+        Task.Run(() =>
         {
             try
             {
@@ -436,7 +435,7 @@ public class ServerSync : TcpServer, IHandle<ServerSettingsChangedMessage>
         var replyMessage = new NetworkMessage
         {
             MsgType = NetworkMessage.MessageType.SERVER_SETTINGS,
-            ServerSettings = _serverSettings.ToDictionary()
+            ServerSettings = _serverSettings.ToClientSettings()
         };
 
         Multicast(replyMessage.Encode());
@@ -606,7 +605,7 @@ public class ServerSync : TcpServer, IHandle<ServerSettingsChangedMessage>
         {
             MsgType = NetworkMessage.MessageType.SYNC,
             Clients = new List<SRClientBase>(_clients.Values),
-            ServerSettings = _serverSettings.ToDictionary(),
+            ServerSettings = _serverSettings.ToClientSettings(),
             Version = UpdaterChecker.VERSION
         };
 
@@ -642,14 +641,12 @@ public class ServerSync : TcpServer, IHandle<ServerSettingsChangedMessage>
     {
         // Response of clientCoalition = 0 indicates authentication success (or external AWACS mode disabled)
         var clientCoalition = 0;
-        if (_serverSettings.GetGeneralSetting(ServerSettingsKeys.EXTERNAL_AWACS_MODE).BoolValue
+        if (_serverSettings.Current.ExternalAwacsMode
             && !string.IsNullOrWhiteSpace(password))
         {
-            if (_serverSettings.GetExternalAWACSModeSetting(ServerSettingsKeys.EXTERNAL_AWACS_MODE_BLUE_PASSWORD)
-                    .StringValue == password)
+            if (_serverSettings.Current.ExternalAwacsBluePassword == password)
                 clientCoalition = 2;
-            else if (_serverSettings.GetExternalAWACSModeSetting(ServerSettingsKeys.EXTERNAL_AWACS_MODE_RED_PASSWORD)
-                         .StringValue == password) clientCoalition = 1;
+            else if (_serverSettings.Current.ExternalAwacsRedPassword == password) clientCoalition = 1;
         }
 
         if (_clients.ContainsKey(client.ClientGuid))
@@ -724,6 +721,8 @@ public class ServerSync : TcpServer, IHandle<ServerSettingsChangedMessage>
 
     public void RequestStop()
     {
+        _serverSettings.Changed -= OnSettingsChanged;
+
         try
         {
             _natHandler?.CloseNATAsync();

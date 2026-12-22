@@ -4,7 +4,6 @@ using Ciribob.DCS.SimpleRadio.Standalone.Common.Models.EventMessages;
 using Ciribob.DCS.SimpleRadio.Standalone.Common.Network.Server;
 using Ciribob.DCS.SimpleRadio.Standalone.Common.Network.Singletons;
 using Ciribob.DCS.SimpleRadio.Standalone.Common.Settings;
-using Ciribob.DCS.SimpleRadio.Standalone.Common.Settings.Setting;
 using CommandLine;
 using NLog;
 using NLog.Config;
@@ -21,9 +20,11 @@ internal class Program : IHandle<SRSClientStatus>
 {
     private readonly EventAggregator _eventAggregator = new();
     private ServerState _serverState;
+    private readonly ServerSettingsStore _settings;
 
-    public Program()
+    public Program(ServerSettingsStore settings)
     {
+        _settings = settings;
         SentrySdk.Init("https://0935ffeb7f9c46e28a420775a7f598f4@o414743.ingest.sentry.io/5315043");
         SetupLogging();
     }
@@ -65,10 +66,11 @@ internal class Program : IHandle<SRSClientStatus>
 
     private static async Task ProcessArgsAsync(Options options)
     {
-        if (options.ConfigFile != null && options.ConfigFile.Trim().Length > 0)
-            ServerSettingsStore.CFG_FILE_NAME = options.ConfigFile.Trim();
+        var settings = new ServerSettingsStore(string.IsNullOrWhiteSpace(options.ConfigFile)
+            ? ServerSettingsStore.DefaultFileName
+            : options.ConfigFile.Trim());
 
-        _ = UpdaterChecker.Instance.CheckForUpdateAsync(ServerSettingsStore.Instance.GetServerSetting(ServerSettingsKeys.CHECK_FOR_BETA_UPDATES).BoolValue).ContinueWith((task) =>
+        _ = UpdaterChecker.Instance.CheckForUpdateAsync(settings.Current.CheckForBetaUpdates).ContinueWith((task) =>
         {
             if (task.Result.UpdateAvailable)
                 Console.WriteLine($"Update Available! Version {task.Result.Version}-{task.Result.Branch} @ {task.Result.Url}");
@@ -76,7 +78,7 @@ internal class Program : IHandle<SRSClientStatus>
 
         Console.WriteLine($"Settings From Command Line: \n{options}");
 
-        var p = new Program();
+        var p = new Program(settings);
         var serverThread = new Thread(() => { p.StartServer(options); });
         serverThread.Start();
 
@@ -114,6 +116,7 @@ internal class Program : IHandle<SRSClientStatus>
     private void StopServer()
     {
         _serverState.StopServer();
+        _settings.Dispose();
 
         EventBus.Instance.Unsubscribe(this);
     }
@@ -125,98 +128,12 @@ internal class Program : IHandle<SRSClientStatus>
 
         ConsoleLogs = options.ConsoleLogs;
 
-        if (options.Port != null && options.Port.HasValue)
-            ServerSettingsStore.Instance.SetServerSetting(ServerSettingsKeys.SERVER_PORT,
-                options.Port.Value.ToString());
-        if (options.CoalitionSecurity != null && options.CoalitionSecurity.HasValue)
-            ServerSettingsStore.Instance.SetGeneralSetting(ServerSettingsKeys.COALITION_AUDIO_SECURITY,
-                options.CoalitionSecurity.Value);
-        if (options.SpectatorAudioDisabled != null && options.SpectatorAudioDisabled.HasValue)
-            ServerSettingsStore.Instance.SetGeneralSetting(ServerSettingsKeys.SPECTATORS_AUDIO_DISABLED,
-                options.SpectatorAudioDisabled.Value);
-        if (options.ClientExportEnabled != null && options.ClientExportEnabled.HasValue)
-            ServerSettingsStore.Instance.SetGeneralSetting(ServerSettingsKeys.CLIENT_EXPORT_ENABLED,
-                options.ClientExportEnabled.Value);
-        if (options.RealRadioTX != null && options.RealRadioTX.HasValue)
-            ServerSettingsStore.Instance.SetGeneralSetting(ServerSettingsKeys.IRL_RADIO_TX, options.RealRadioTX.Value);
-        if (options.RealRadioRX != null && options.RealRadioRX.HasValue)
-            ServerSettingsStore.Instance.SetGeneralSetting(ServerSettingsKeys.IRL_RADIO_RX_INTERFERENCE,
-                options.RealRadioRX.Value);
-        if (options.RadioExpansion != null && options.RadioExpansion.HasValue)
-            ServerSettingsStore.Instance.SetGeneralSetting(ServerSettingsKeys.RADIO_EXPANSION,
-                options.RadioExpansion.Value);
-        if (options.EnableEAM != null && options.EnableEAM.HasValue)
-            ServerSettingsStore.Instance.SetGeneralSetting(ServerSettingsKeys.EXTERNAL_AWACS_MODE,
-                options.EnableEAM.Value);
-        if (options.EAMRedPassword != null && options.EAMRedPassword.Trim().Length > 0)
-            ServerSettingsStore.Instance.SetExternalAWACSModeSetting(
-                ServerSettingsKeys.EXTERNAL_AWACS_MODE_RED_PASSWORD, options.EAMRedPassword);
-        if (options.EAMBluePassword != null && options.EAMBluePassword.Trim().Length > 0)
-            ServerSettingsStore.Instance.SetExternalAWACSModeSetting(
-                ServerSettingsKeys.EXTERNAL_AWACS_MODE_BLUE_PASSWORD, options.EAMBluePassword);
-        if (options.CheckBETAUpdates != null && options.CheckBETAUpdates.HasValue)
-            ServerSettingsStore.Instance.SetServerSetting(ServerSettingsKeys.CHECK_FOR_BETA_UPDATES,
-                options.CheckBETAUpdates.Value);
-        if (options.AllowRadioEncryption != null && options.AllowRadioEncryption.HasValue)
-            ServerSettingsStore.Instance.SetGeneralSetting(ServerSettingsKeys.ALLOW_RADIO_ENCRYPTION,
-                options.AllowRadioEncryption.Value);
-        if (options.ShowTunedCount != null && options.ShowTunedCount.HasValue)
-            ServerSettingsStore.Instance.SetGeneralSetting(ServerSettingsKeys.SHOW_TUNED_COUNT,
-                options.ShowTunedCount.Value);
-        if (options.ShowTransmitterName != null && options.ShowTransmitterName.HasValue)
-            ServerSettingsStore.Instance.SetGeneralSetting(ServerSettingsKeys.SHOW_TRANSMITTER_NAME,
-                options.ShowTransmitterName.Value);
-        if (options.LOTATCExport != null && options.LOTATCExport.HasValue)
-            ServerSettingsStore.Instance.SetGeneralSetting(ServerSettingsKeys.LOTATC_EXPORT_ENABLED,
-                options.LOTATCExport.Value);
-        if (options.LotATCExportPort != null && options.LotATCExportPort.HasValue)
-            ServerSettingsStore.Instance.SetGeneralSetting(ServerSettingsKeys.LOTATC_EXPORT_PORT,
-                options.LotATCExportPort.Value.ToString());
-        if (options.LotATCExportIP != null && options.LotATCExportIP.Trim().Length > 0)
-            ServerSettingsStore.Instance.SetGeneralSetting(ServerSettingsKeys.LOTATC_EXPORT_IP, options.LotATCExportIP);
-        if (options.TestFrequencies != null && options.TestFrequencies.Trim().Length > 0)
-            ServerSettingsStore.Instance.SetGeneralSetting(ServerSettingsKeys.TEST_FREQUENCIES,
-                options.TestFrequencies);
-        if (options.RetransmissionNodeLimit != null && options.RetransmissionNodeLimit.HasValue)
-            ServerSettingsStore.Instance.SetGeneralSetting(ServerSettingsKeys.RETRANSMISSION_NODE_LIMIT,
-                options.RetransmissionNodeLimit.Value.ToString());
-        if (options.StrictRadioEncryption != null && options.StrictRadioEncryption.HasValue)
-            ServerSettingsStore.Instance.SetGeneralSetting(ServerSettingsKeys.STRICT_RADIO_ENCRYPTION,
-                options.StrictRadioEncryption.Value);
-        if (options.TransmissionLogEnabled != null && options.TransmissionLogEnabled.HasValue)
-            ServerSettingsStore.Instance.SetGeneralSetting(ServerSettingsKeys.TRANSMISSION_LOG_ENABLED,
-                options.TransmissionLogEnabled.Value);
-        if (options.RadioEffectOverride != null && options.RadioEffectOverride.HasValue)
-            ServerSettingsStore.Instance.SetGeneralSetting(ServerSettingsKeys.RADIO_EFFECT_OVERRIDE,
-                options.RadioEffectOverride.Value);
-        if (options.ServerBindIP != null && options.ServerBindIP.Trim().Length > 0)
-            ServerSettingsStore.Instance.SetServerSetting(ServerSettingsKeys.SERVER_IP, options.ServerBindIP);
-        if (options.ClientExportPath != null && options.ClientExportPath.Trim().Length > 0)
-            ServerSettingsStore.Instance.SetServerSetting(ServerSettingsKeys.CLIENT_EXPORT_FILE_PATH,
-                options.ClientExportPath);
-        if (options.ServerPresetChannelsEnabled != null && options.ServerPresetChannelsEnabled.HasValue)
-            ServerSettingsStore.Instance.SetGeneralSetting(ServerSettingsKeys.SERVER_PRESETS_ENABLED,
-                options.ServerPresetChannelsEnabled.Value);
-        if (options.ServerEAMRadioPresetEnabled != null && options.ServerEAMRadioPresetEnabled.HasValue)
-            ServerSettingsStore.Instance.SetGeneralSetting(ServerSettingsKeys.SERVER_EAM_RADIO_PRESET_ENABLED,
-                options.ServerEAMRadioPresetEnabled.Value);
-        if (options.AllowInstructorMode != null && options.AllowInstructorMode.HasValue)
-            ServerSettingsStore.Instance.SetGeneralSetting(ServerSettingsKeys.ALLOW_INSTRUCTOR_MODE,
-                options.AllowInstructorMode.Value);
-        if (options.HttpServerEnabled != null && options.HttpServerEnabled.HasValue)
-            ServerSettingsStore.Instance.SetServerSetting(ServerSettingsKeys.HTTP_SERVER_ENABLED,
-                options.HttpServerEnabled.Value);
-        if (options.HttpServerPort != null && options.HttpServerPort.HasValue)
-            ServerSettingsStore.Instance.SetServerSetting(ServerSettingsKeys.HTTP_SERVER_PORT,
-                options.HttpServerPort.Value.ToString());
-        if (options.HttpServerAddress != null && options.HttpServerAddress.Trim().Length > 0)
-            ServerSettingsStore.Instance.SetServerSetting(ServerSettingsKeys.HTTP_SERVER_ADDRESS,
-                options.HttpServerAddress);
+        _settings.Update(options.ApplyTo);
 
         Console.WriteLine("Final Settings:");
-        foreach (var setting in ServerSettingsStore.Instance.GetAllSettings()) Console.WriteLine(setting);
+        foreach (var setting in _settings.Describe()) Console.WriteLine(setting);
 
-        _serverState = new ServerState(_eventAggregator);
+        _serverState = new ServerState(_eventAggregator, _settings);
     }
 
     private void SetupLogging()
@@ -245,6 +162,55 @@ internal class Program : IHandle<SRSClientStatus>
 
 public class Options
 {
+    /// <summary>
+    ///     The settings with everything given on the command line changed. As in every release so far, they're then
+    ///     saved to server.cfg too.
+    /// </summary>
+    public ServerSettings ApplyTo(ServerSettings s)
+    {
+        return s with
+        {
+            Port = Port ?? s.Port,
+            BindAddress = Text(ServerBindIP, s.BindAddress),
+            CoalitionAudioSecurity = CoalitionSecurity ?? s.CoalitionAudioSecurity,
+            SpectatorsAudioDisabled = SpectatorAudioDisabled ?? s.SpectatorsAudioDisabled,
+            ClientExportEnabled = ClientExportEnabled ?? s.ClientExportEnabled,
+            ClientExportFilePath = Text(ClientExportPath, s.ClientExportFilePath),
+            RealisticRadioTx = RealRadioTX ?? s.RealisticRadioTx,
+            RealisticRadioRxInterference = RealRadioRX ?? s.RealisticRadioRxInterference,
+            RadioExpansion = RadioExpansion ?? s.RadioExpansion,
+            ExternalAwacsMode = EnableEAM ?? s.ExternalAwacsMode,
+            // spaces around a password count
+            ExternalAwacsRedPassword =
+                string.IsNullOrWhiteSpace(EAMRedPassword) ? s.ExternalAwacsRedPassword : EAMRedPassword,
+            ExternalAwacsBluePassword =
+                string.IsNullOrWhiteSpace(EAMBluePassword) ? s.ExternalAwacsBluePassword : EAMBluePassword,
+            CheckForBetaUpdates = CheckBETAUpdates ?? s.CheckForBetaUpdates,
+            RadioEncryptionAllowed = AllowRadioEncryption ?? s.RadioEncryptionAllowed,
+            StrictRadioEncryption = StrictRadioEncryption ?? s.StrictRadioEncryption,
+            ShowTunedCount = ShowTunedCount ?? s.ShowTunedCount,
+            ShowTransmitterName = ShowTransmitterName ?? s.ShowTransmitterName,
+            LotATCExportEnabled = LOTATCExport ?? s.LotATCExportEnabled,
+            LotATCExportPort = LotATCExportPort ?? s.LotATCExportPort,
+            LotATCExportAddress = Text(LotATCExportIP, s.LotATCExportAddress),
+            TestFrequencies = Text(TestFrequencies, s.TestFrequencies),
+            RetransmissionNodeLimit = RetransmissionNodeLimit ?? s.RetransmissionNodeLimit,
+            TransmissionLogEnabled = TransmissionLogEnabled ?? s.TransmissionLogEnabled,
+            RadioEffectOverride = RadioEffectOverride ?? s.RadioEffectOverride,
+            PresetsEnabled = ServerPresetChannelsEnabled ?? s.PresetsEnabled,
+            ExternalAwacsRadioPresetEnabled = ServerEAMRadioPresetEnabled ?? s.ExternalAwacsRadioPresetEnabled,
+            InstructorModeAllowed = AllowInstructorMode ?? s.InstructorModeAllowed,
+            HttpServerEnabled = HttpServerEnabled ?? s.HttpServerEnabled,
+            HttpServerPort = HttpServerPort ?? s.HttpServerPort,
+            HttpServerAddress = Text(HttpServerAddress, s.HttpServerAddress)
+        };
+
+        static string Text(string option, string current)
+        {
+            return string.IsNullOrWhiteSpace(option) ? current : option.Trim();
+        }
+    }
+
     private string _configFile;
 
     [Option("consoleLogs",

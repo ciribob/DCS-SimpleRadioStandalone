@@ -12,7 +12,6 @@ using Ciribob.DCS.SimpleRadio.Standalone.Common.Helpers;
 using Ciribob.DCS.SimpleRadio.Standalone.Common.Models.Player;
 using Ciribob.DCS.SimpleRadio.Standalone.Common.Network.Singletons;
 using Ciribob.DCS.SimpleRadio.Standalone.Common.Settings;
-using Ciribob.DCS.SimpleRadio.Standalone.Common.Settings.Setting;
 using KeyEventArgs = System.Windows.Input.KeyEventArgs;
 using UserControl = System.Windows.Controls.UserControl;
 
@@ -474,7 +473,7 @@ public partial class RadioControlGroup : UserControl
         var dcsPlayerRadioInfo = _clientStateSingleton.DcsPlayerRadioInfo;
         if (dcsPlayerRadioInfo != null
             && dcsPlayerRadioInfo.IsCurrent()
-            && serverSettings.GetSettingAsBool(ServerSettingsKeys.ALLOW_INSTRUCTOR_MODE)
+            && serverSettings.Current.InstructorModeAllowed
             && _profileSettingsStore.GetClientSettingBool(ProfileSettingsKeys.InstructorMode)
             && ClientStateSingleton.Instance.ExternalAWACSModeConnected)
         {
@@ -501,7 +500,7 @@ public partial class RadioControlGroup : UserControl
         var serverSettings = SyncedServerSettings.Instance;
         var dcsPlayerRadioInfo = _clientStateSingleton.DcsPlayerRadioInfo;
 
-        if (dcsPlayerRadioInfo != null && dcsPlayerRadioInfo.IsCurrent() && serverSettings.RetransmitNodeLimit > 0)
+        if (dcsPlayerRadioInfo != null && dcsPlayerRadioInfo.IsCurrent() && serverSettings.Current.RetransmissionNodeLimit > 0)
         {
             var currentRadio = dcsPlayerRadioInfo.radios[RadioId];
 

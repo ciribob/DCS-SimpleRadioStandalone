@@ -3,7 +3,6 @@ using System.Threading;
 using Ciribob.DCS.SimpleRadio.Standalone.Common.Helpers;
 using Ciribob.DCS.SimpleRadio.Standalone.Common.Models.Player;
 using Ciribob.DCS.SimpleRadio.Standalone.Common.Settings;
-using Ciribob.DCS.SimpleRadio.Standalone.Common.Settings.Setting;
 using NLog;
 using NLog.Targets;
 using NLog.Targets.Wrappers;
@@ -13,13 +12,14 @@ namespace Ciribob.DCS.SimpleRadio.Standalone.Common.Network.Server.TransmissionL
 internal class TransmissionLoggingQueue
 {
     private static readonly Logger Logger = LogManager.GetCurrentClassLogger();
-    private readonly ServerSettingsStore _serverSettings = ServerSettingsStore.Instance;
+    private readonly ISettingsStore<ServerSettings> _serverSettings;
     private FileTarget _fileTarget;
     private bool _log;
     private bool _stop;
 
-    public TransmissionLoggingQueue()
+    public TransmissionLoggingQueue(ISettingsStore<ServerSettings> serverSettings)
     {
+        _serverSettings = serverSettings;
         _stop = false;
     }
 
@@ -61,18 +61,18 @@ internal class TransmissionLoggingQueue
         while (!_stop)
         {
             Thread.Sleep(500);
-            if (_log != _serverSettings.GetGeneralSetting(ServerSettingsKeys.TRANSMISSION_LOG_ENABLED).BoolValue)
+            if (_log != _serverSettings.Current.TransmissionLogEnabled)
             {
-                _log = _serverSettings.GetGeneralSetting(ServerSettingsKeys.TRANSMISSION_LOG_ENABLED).BoolValue;
+                _log = _serverSettings.Current.TransmissionLogEnabled;
                 var newSetting = _log ? "TRANSMISSION LOGGING ENABLED" : "TRANSMISSION LOGGING DISABLED";
 
-                if (_serverSettings.GetGeneralSetting(ServerSettingsKeys.TRANSMISSION_LOG_ENABLED).BoolValue
+                if (_serverSettings.Current.TransmissionLogEnabled
                     && _fileTarget == null) // require initialization of transmission logging filetarget and rule
                 {
                     var config = LogManager.Configuration;
 
                     config = LoggingHelper.GenerateTransmissionLoggingConfig(config,
-                        _serverSettings.GetGeneralSetting(ServerSettingsKeys.TRANSMISSION_LOG_RETENTION).IntValue);
+                        _serverSettings.Current.TransmissionLogRetention);
 
                     LogManager.Configuration = config;
 
@@ -83,12 +83,10 @@ internal class TransmissionLoggingQueue
                 Logger.Info($"EVENT, {newSetting}");
             }
 
-            if (_serverSettings.GetGeneralSetting(ServerSettingsKeys.TRANSMISSION_LOG_ENABLED).BoolValue &&
-                _fileTarget.MaxArchiveFiles != _serverSettings
-                    .GetGeneralSetting(ServerSettingsKeys.TRANSMISSION_LOG_RETENTION).IntValue)
+            if (_serverSettings.Current.TransmissionLogEnabled &&
+                _fileTarget.MaxArchiveFiles != _serverSettings.Current.TransmissionLogRetention)
             {
-                _fileTarget.MaxArchiveFiles = _serverSettings
-                    .GetGeneralSetting(ServerSettingsKeys.TRANSMISSION_LOG_RETENTION).IntValue;
+                _fileTarget.MaxArchiveFiles = _serverSettings.Current.TransmissionLogRetention;
                 LogManager.ReconfigExistingLoggers();
             }
 

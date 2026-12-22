@@ -17,7 +17,6 @@ using Ciribob.DCS.SimpleRadio.Standalone.Common.Models.EventMessages;
 using Ciribob.DCS.SimpleRadio.Standalone.Common.Models.Player;
 using Ciribob.DCS.SimpleRadio.Standalone.Common.Network.Singletons;
 using Ciribob.DCS.SimpleRadio.Standalone.Common.Settings;
-using Ciribob.DCS.SimpleRadio.Standalone.Common.Settings.Setting;
 using RadioReceivingState = Ciribob.DCS.SimpleRadio.Standalone.Common.Models.RadioReceivingState;
 
 namespace Ciribob.DCS.SimpleRadio.Standalone.Client.Singletons;
@@ -154,7 +153,7 @@ public sealed class ClientStateSingleton : PropertyChangedBaseClass, IHandle<TCP
     {
         get
         {
-            var EamEnabled = SyncedServerSettings.Instance.GetSettingAsBool(ServerSettingsKeys.EXTERNAL_AWACS_MODE);
+            var EamEnabled = SyncedServerSettings.Instance.Current.ExternalAwacsMode;
             return IsConnected && EamEnabled && ExternalAWACSModelSelected && !IsGameExportConnected;
         }
     }
@@ -245,11 +244,11 @@ public sealed class ClientStateSingleton : PropertyChangedBaseClass, IHandle<TCP
 
     public int ClientsOnFreq(double freq, Modulation modulation)
     {
-        if (!SyncedServerSettings.Instance.GetSettingAsBool(ServerSettingsKeys.SHOW_TUNED_COUNT)) return 0;
+        if (!SyncedServerSettings.Instance.Current.ShowTunedCount) return 0;
         var currentClientPos = PlayerCoaltionLocationMetadata;
         var currentUnitId = DcsPlayerRadioInfo.unitId;
         var coalitionSecurity =
-            SyncedServerSettings.Instance.GetSettingAsBool(ServerSettingsKeys.COALITION_AUDIO_SECURITY);
+            SyncedServerSettings.Instance.Current.CoalitionAudioSecurity;
         var globalFrequencies = SyncedServerSettings.Instance.GlobalFrequencies;
         var global = globalFrequencies.Contains(freq);
         var count = 0;

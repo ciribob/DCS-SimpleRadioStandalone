@@ -14,7 +14,6 @@ using Ciribob.DCS.SimpleRadio.Standalone.Common.Network;
 using Ciribob.DCS.SimpleRadio.Standalone.Common.Network.Server;
 using Ciribob.DCS.SimpleRadio.Standalone.Common.Network.Singletons;
 using Ciribob.DCS.SimpleRadio.Standalone.Common.Settings;
-using Ciribob.DCS.SimpleRadio.Standalone.Common.Settings.Setting;
 using Ciribob.DCS.SimpleRadio.Standalone.Server.Properties;
 using Ciribob.DCS.SimpleRadio.Standalone.Server.UI.ClientAdmin;
 using Ciribob.DCS.SimpleRadio.Standalone.Server.UI.MainWindow;
@@ -31,6 +30,7 @@ public class Bootstrapper : BootstrapperBase
 {
     private readonly SimpleContainer _simpleContainer = new();
     private bool loggingReady;
+    private readonly ServerSettingsStore _settings;
 
     public Bootstrapper()
     {
@@ -48,7 +48,7 @@ public class Bootstrapper : BootstrapperBase
             Debug.Assert(false, "Unable to set max threads!");
         }
 #endif
-        InitCfgPath();
+        _settings = OpenSettings();
         
         SentrySdk.Init("https://0935ffeb7f9c46e28a420775a7f598f4@o414743.ingest.sentry.io/5315043");
 
@@ -58,15 +58,19 @@ public class Bootstrapper : BootstrapperBase
         GCSettings.LatencyMode = GCLatencyMode.SustainedLowLatency;
     }
     
-    private void InitCfgPath(){
+    private static ServerSettingsStore OpenSettings()
+    {
+        var path = ServerSettingsStore.DefaultFileName;
         //check commandline
         var args = Environment.GetCommandLineArgs();
 
         foreach (var arg in args)
             if (arg.StartsWith("-cfg="))
-                ServerSettingsStore.CFG_FILE_NAME = arg.Replace("-cfg=", "").Trim();
+                path = arg.Replace("-cfg=", "").Trim();
             else if (arg.StartsWith("--cfg="))
-                ServerSettingsStore.CFG_FILE_NAME = arg.Replace("--cfg=", "").Trim();
+                path = arg.Replace("--cfg=", "").Trim();
+
+        return new ServerSettingsStore(path);
     }
 
     private void SetupLogging()
@@ -94,10 +98,10 @@ public class Bootstrapper : BootstrapperBase
         config.LoggingRules.Add(new LoggingRule("*", LogLevel.Info, wrapper));
 
         // only add transmission logging at launch if its enabled, defer rule and target creation otherwise
-        if (ServerSettingsStore.Instance.GetGeneralSetting(ServerSettingsKeys.TRANSMISSION_LOG_ENABLED).BoolValue)
+        if (_settings.Current.TransmissionLogEnabled)
         {
             config = LoggingHelper.GenerateTransmissionLoggingConfig(config,
-                ServerSettingsStore.Instance.GetGeneralSetting(ServerSettingsKeys.TRANSMISSION_LOG_RETENTION).IntValue);
+                _settings.Current.TransmissionLogRetention);
         }
 
         LogManager.Configuration = config;
@@ -109,6 +113,7 @@ public class Bootstrapper : BootstrapperBase
     {
         _simpleContainer.Singleton<IWindowManager, WindowManager>();
         _simpleContainer.Singleton<IEventAggregator, EventAggregator>();
+        _simpleContainer.Instance(_settings);
         _simpleContainer.Singleton<ServerState>();
 
         _simpleContainer.Singleton<MainViewModel>();
@@ -142,7 +147,7 @@ public class Bootstrapper : BootstrapperBase
 
         DisplayRootViewForAsync<MainViewModel>(settings);
 
-        var updateCheck = Task.Run(async () => await UpdaterChecker.Instance.CheckForUpdateAsync(ServerSettingsStore.Instance.GetServerSetting(ServerSettingsKeys.CHECK_FOR_BETA_UPDATES).BoolValue));
+        var updateCheck = Task.Run(async () => await UpdaterChecker.Instance.CheckForUpdateAsync(_settings.Current.CheckForBetaUpdates));
         updateCheck.Wait();
         var result = updateCheck.Result;
         if (result.UpdateAvailable)
@@ -186,6 +191,7 @@ public class Bootstrapper : BootstrapperBase
     {
         var serverState = (ServerState)_simpleContainer.GetInstance(typeof(ServerState), null);
         serverState.StopServer();
+        _settings.Dispose();
     }
 
     protected override void OnUnhandledException(object sender, DispatcherUnhandledExceptionEventArgs e)

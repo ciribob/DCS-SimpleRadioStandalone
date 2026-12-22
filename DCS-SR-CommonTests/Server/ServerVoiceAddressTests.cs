@@ -1,10 +1,9 @@
-using System;
+﻿using System;
 using System.Net;
 using System.Net.Sockets;
 using System.Text;
 using Ciribob.DCS.SimpleRadio.Standalone.Common.Models;
 using Ciribob.DCS.SimpleRadio.Standalone.Common.Models.Player;
-using Ciribob.DCS.SimpleRadio.Standalone.Common.Settings.Setting;
 using Ciribob.DCS.SimpleRadio.Standalone.Common.Tests.Support;
 using Microsoft.VisualStudio.TestTools.UnitTesting;
 using static Ciribob.DCS.SimpleRadio.Standalone.Common.Models.NetworkMessage;
@@ -153,7 +152,7 @@ public class ServerVoiceAddressTests
         using var listener = ConnectVoice(listenerConn.Join("Listener"));
         using var voice = Udp(Elsewhere);
 
-        TestServer.Settings.SetServerSetting(ServerSettingsKeys.ALLOW_VOICE_FROM_OTHER_IPS, true);
+        TestServer.Settings.Update(s => s with { VoiceFromOtherAddressesAllowed = true });
         try
         {
             Ping(voice, client.ClientGuid);
@@ -163,7 +162,7 @@ public class ServerVoiceAddressTests
         }
         finally
         {
-            TestServer.Settings.SetServerSetting(ServerSettingsKeys.ALLOW_VOICE_FROM_OTHER_IPS, false);
+            TestServer.Settings.Update(s => s with { VoiceFromOtherAddressesAllowed = false });
         }
     }
 

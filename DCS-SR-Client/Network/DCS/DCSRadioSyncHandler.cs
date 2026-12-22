@@ -19,7 +19,6 @@ using Ciribob.DCS.SimpleRadio.Standalone.Common.Models.Player;
 using Ciribob.DCS.SimpleRadio.Standalone.Common.Network.Client;
 using Ciribob.DCS.SimpleRadio.Standalone.Common.Network.Singletons;
 using Ciribob.DCS.SimpleRadio.Standalone.Common.Settings;
-using Ciribob.DCS.SimpleRadio.Standalone.Common.Settings.Setting;
 using NLog;
 using LogManager = NLog.LogManager;
 
@@ -260,7 +259,7 @@ public class DCSRadioSyncHandler : IHandle<EAMConnectedMessage>, IHandle<EAMDisc
 
     private async Task<bool> UpdateRadioAsync(DCSPlayerRadioInfo message)
     {
-        var expansion = _serverSettings.GetSettingAsBool(ServerSettingsKeys.RADIO_EXPANSION);
+        var expansion = _serverSettings.Current.RadioExpansion;
 
         if (expansion)
             //override the server side setting
@@ -420,7 +419,7 @@ public class DCSRadioSyncHandler : IHandle<EAMConnectedMessage>, IHandle<EAMDisc
                 clientRadio.rtMode = updateRadio.rtMode;
                 clientRadio.rxOnly = updateRadio.rxOnly;
 
-                if (_serverSettings.GetSettingAsBool(ServerSettingsKeys.ALLOW_RADIO_ENCRYPTION))
+                if (_serverSettings.Current.RadioEncryptionAllowed)
                     clientRadio.encMode = updateRadio.encMode;
                 else
                     clientRadio.encMode = DCSRadio.EncryptionMode.NO_ENCRYPTION;

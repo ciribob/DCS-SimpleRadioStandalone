@@ -27,7 +27,6 @@ using Ciribob.DCS.SimpleRadio.Standalone.Common.Models.Player;
 using Ciribob.DCS.SimpleRadio.Standalone.Common.Network.Client;
 using Ciribob.DCS.SimpleRadio.Standalone.Common.Network.Singletons;
 using Ciribob.DCS.SimpleRadio.Standalone.Common.Settings;
-using Ciribob.DCS.SimpleRadio.Standalone.Common.Settings.Setting;
 using NLog;
 using Application = System.Windows.Application;
 using AwaRadioOverlayWindow =
@@ -156,8 +155,7 @@ public class MainWindowViewModel : PropertyChangedBaseClass, IHandle<TCPClientSt
     public InputDeviceManager InputManager { get; set; }
 
     public bool IsEAMAvailable => ClientStateSingleton.Instance.IsConnected &&
-                                  SyncedServerSettings.Instance.GetSettingAsBool(ServerSettingsKeys
-                                      .EXTERNAL_AWACS_MODE);
+                                  SyncedServerSettings.Instance.Current.ExternalAwacsMode;
 
     public bool IsConnected { get; set; }
 

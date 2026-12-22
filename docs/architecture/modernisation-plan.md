@@ -179,7 +179,7 @@ SRS is used well beyond DCS, mostly in EAM mode (Arma, Star Citizen, and ATC and
 4. **Drop SharpConfig, and keep the file format.**
    - **Why keep the format:** server owners, hosting panels and guides all hand-edit `server.cfg`, so its INI layout stays byte-compatible. The characterisation tests in `DCS-SR-CommonTests/Settings` pin it.
    - **How:** a small in-house INI reader and writer (about 150 lines, no dependencies, AOT-friendly) with an explicit mapping table: model property ↔ section and key. The existing key names stay exactly as they are, e.g. `COALITION_AUDIO_SECURITY`. Comments and unknown keys are kept on save, so a file from a newer SRS version isn't damaged by an older one.
-   - **Strings round-trip exactly.** SharpConfig mangles some values: anything in `{ }` becomes an array (an EAM password `{x}` throws when read back), and surrounding quotes are eaten (known-bugs #17–19). The writer quotes any value that needs it, and escapes `"` and `\` inside quotes, so every string written reads back byte-for-byte. Arrays are stored with the same per-element quoting, and the empty-string-versus-empty-array case is kept. Every value in `SpecialCharacterSettingsTests` (names like `-=JTF=- Viper`, `{JTF}`, `Pilot "Maverick" Mitchell`, tabs, Unicode, `#`, `;`, `=`) plus FsCheck-generated strings must round-trip.
+   - **Strings round-trip exactly.** SharpConfig mangles some values: anything in `{ }` becomes an array (an EAM password `{x}` throws when read back), and surrounding quotes are eaten (known-bugs #17–19). Values SharpConfig already kept intact are still written in exactly its form. The ones it lost are written as `\"…\"`, with anything unusual inside as `\uXXXX`. SharpConfig never wrote that form, so it can't be mistaken for an old value; plain escaping inside `"…"` could be. An older SRS can still open the file, but shows those few values differently. Arrays are stored with the same per-element quoting, and the empty-string-versus-empty-array case is kept. Every value in `SpecialCharacterSettingsTests` (names like `-=JTF=- Viper`, `{JTF}`, `Pilot "Maverick" Mitchell`, tabs, Unicode, `#`, `;`, `=`) plus FsCheck-generated strings must round-trip.
    - **Old files stay readable in place.** Values written by SharpConfig are read exactly as SharpConfig would read them, quirks included, so existing `server.cfg`, `global.cfg` and profile files keep the same meaning. The golden tests check this against files SharpConfig wrote. The fixes only apply to values the new code writes.
    - **A copy of the old file is kept.** The first time the new code saves a file that an older SRS wrote, it first copies the original alongside, e.g. `server.cfg.pre-2.5.bak`. Anyone who goes back to an older SRS can restore it, and nothing is silently lost.
    - **The client's files** (`global.cfg`, profile `.cfg`) use the same reader. JSON could come later, through a one-way migration, but isn't needed for the split.
@@ -188,6 +188,8 @@ SRS is used well beyond DCS, mostly in EAM mode (Arma, Star Citizen, and ATC and
 7. **Saving off the hot path.** Saves are debounced (bursts of UI changes give one write), run on a background thread, and write atomically: a temp file plus a rename, so a crash mid-save never leaves a half-written config. That replaces today's file-lock polling.
 8. **Server-controlled settings are one shared, typed model** in `SRS.Protocol`. The server always sends the **full** set, defaults included, and the client applies it as a whole (fixes #14). The wire stays the same `Dictionary<string,string>`, produced from the model, so old clients are unaffected.
 9. **Versioned files.** `global.cfg` already has a version number. Every file gets one, and migrations are small, tested functions (v1 → v2), so renames and changes of meaning are handled explicitly rather than by ad hoc key checks.
+
+**Status:** done for the server (`Common/Settings/Files`, `ServerSettings`, `ServerSettingsStore`), including what clients receive. Point 5 (environment variables, and command-line options that aren't saved) is still to do: for now the options are saved to `server.cfg`, as in the release.
 
 **Migration order:**
 1. The characterisation tests (done for the server; client global and profile next).
@@ -211,9 +213,10 @@ SRS is used well beyond DCS, mostly in EAM mode (Arma, Star Citizen, and ATC and
   | **A plain static class** (no DI at all) | Stateless maths and helpers: frequency and range calculations, encryption maths, the packet codec | Pure functions gain nothing from injection |
 
 - **Per-client wiring: a factory, not DI scopes.** `ISrsClientFactory.Create(options)` builds each client's own object graph, while the process-wide services come from the container. Each `SrsClient` owns and disposes its parts. MS DI scopes are designed for web requests and would make this harder to follow.
-- **The event bus:** drop Caliburn.Micro from the core. Two layers:
+- **The event bus:** drop Caliburn.Micro from the core. The global `EventBus.Instance` goes, because it hides who depends on what and stops several clients running in one process. Three layers:
   - **Public API:** typed .NET events or `IObservable<T>` on `ISrsClient` and `ISrsServer`. This is what third parties see.
   - **Internal:** a tiny in-house `IMessageBus` that keeps the existing `IHandle<T>`/`Publish` shape, so the 68 call sites migrate mechanically. Over time, replace internal messages with direct calls where there's only one subscriber.
+  - **UI only:** CommunityToolkit.Mvvm's `WeakReferenceMessenger`, for view models that don't know about each other. The core never uses it.
 - **Logging:** libraries use `ILogger<T>` (Microsoft.Extensions.Logging.Abstractions), and hosts plug in NLog as the provider, so the existing `NLog.config` files keep working. Hot paths (the audio callbacks) use `LoggerMessage` source generators.
 - **Configuration:**
   - **Server and gateways:** the Options pattern (`IOptionsMonitor<T>`), bound from the `.cfg`/JSON files.
@@ -373,6 +376,8 @@ In this order, each step shippable:
 - **Done when:** no project except `SRS.Client.Wpf` contains radio or network logic.
 
 ### Phase 7: Avalonia (a separate plan)
+
+**Not before the codebase is modernised and the WPF client runs properly on top of it** (decided). WPF stays the shipping UI until then.
 By this point the UI consumes `ISrsClient` and view models only. The port means rewriting the XAML, converters and windowing (overlays); a CommunityToolkit.Mvvm view-model layer can be shared. It could run alongside WPF for a release or two.
 
 ### Biggest risks

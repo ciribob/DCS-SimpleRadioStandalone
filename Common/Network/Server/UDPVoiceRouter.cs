@@ -1,10 +1,9 @@
-using Caliburn.Micro;
+﻿using Caliburn.Micro;
 using Ciribob.DCS.SimpleRadio.Standalone.Common.Models;
 using Ciribob.DCS.SimpleRadio.Standalone.Common.Models.EventMessages;
 using Ciribob.DCS.SimpleRadio.Standalone.Common.Models.Player;
 using Ciribob.DCS.SimpleRadio.Standalone.Common.Network.Server.TransmissionLogging;
 using Ciribob.DCS.SimpleRadio.Standalone.Common.Settings;
-using Ciribob.DCS.SimpleRadio.Standalone.Common.Settings.Setting;
 using NLog;
 using System;
 using System.Collections.Concurrent;
@@ -22,7 +21,7 @@ using LogManager = NLog.LogManager;
 
 namespace Ciribob.DCS.SimpleRadio.Standalone.Common.Network.Server;
 
-internal class UDPVoiceRouter : IHandle<ServerFrequenciesChanged>, IHandle<ServerStateMessage>
+internal class UDPVoiceRouter : IHandle<ServerStateMessage>
 {
     private static readonly Logger Logger = LogManager.GetCurrentClassLogger();
 
@@ -43,7 +42,7 @@ internal class UDPVoiceRouter : IHandle<ServerFrequenciesChanged>, IHandle<Serve
 
     private CancellationTokenSource _stopCancellationToken;
 
-    private readonly ServerSettingsStore _serverSettings = ServerSettingsStore.Instance;
+    private readonly ISettingsStore<ServerSettings> _serverSettings;
     private List<double> _globalFrequencies = new();
     //private List<double> _recordingFrequencies = new();
     // private AudioRecordingManager _recordingManager;
@@ -51,32 +50,19 @@ internal class UDPVoiceRouter : IHandle<ServerFrequenciesChanged>, IHandle<Serve
 
     private TransmissionLoggingQueue _transmissionLoggingQueue;
 
-    public UDPVoiceRouter(ConcurrentDictionary<string, SRClientBase> clientsList, IEventAggregator eventAggregator)
+    public UDPVoiceRouter(ConcurrentDictionary<string, SRClientBase> clientsList, IEventAggregator eventAggregator,
+        ISettingsStore<ServerSettings> serverSettings)
     {
         _clientsList = clientsList;
         _eventAggregator = eventAggregator;
         _eventAggregator.SubscribeOnBackgroundThread(this);
+        _serverSettings = serverSettings;
+        _serverSettings.Changed += OnSettingsChanged;
 
-        var freqString = _serverSettings.GetGeneralSetting(ServerSettingsKeys.TEST_FREQUENCIES).StringValue;
-        UpdateTestFrequencies(freqString);
+        UpdateFrequencies(_serverSettings.Current);
 
-        var globalFreqString =
-            _serverSettings.GetGeneralSetting(ServerSettingsKeys.GLOBAL_LOBBY_FREQUENCIES).StringValue;
-        UpdateGlobalLobbyFrequencies(globalFreqString);
-
-        // reading it also writes the default to server.cfg, so owners can find it
-        if (_serverSettings.GetServerSetting(ServerSettingsKeys.ALLOW_VOICE_FROM_OTHER_IPS).BoolValue)
+        if (_serverSettings.Current.VoiceFromOtherAddressesAllowed)
             Logger.Warn("ALLOW_VOICE_FROM_OTHER_IPS is on: players' voice can be redirected or impersonated");
-    }
-
-    public Task HandleAsync(ServerFrequenciesChanged message, CancellationToken cancellationToken)
-    {
-        if (message.TestFrequencies != null)
-            UpdateTestFrequencies(message.TestFrequencies);
-        else
-            UpdateGlobalLobbyFrequencies(message.GlobalLobbyFrequencies);
-
-        return Task.CompletedTask;
     }
 
     public Task HandleAsync(ServerStateMessage message, CancellationToken cancellationToken)
@@ -86,42 +72,25 @@ internal class UDPVoiceRouter : IHandle<ServerFrequenciesChanged>, IHandle<Serve
     }
 
 
-    private void UpdateTestFrequencies(string freqString)
+    private void OnSettingsChanged(ServerSettings old, ServerSettings settings)
     {
-        var freqStringList = freqString.Split(',');
-
-        var newList = new List<double>();
-        foreach (var freq in freqStringList)
-            if (double.TryParse(freq.Trim(), NumberStyles.Any, CultureInfo.InvariantCulture, out var freqDouble))
-            {
-                freqDouble *= 1e+6; //convert to Hz from MHz
-                newList.Add(freqDouble);
-                Logger.Info("Adding Test Frequency: " + freqDouble);
-            }
-
-        _testFrequencies = newList;
+        if (old.TestFrequencies != settings.TestFrequencies ||
+            old.GlobalLobbyFrequencies != settings.GlobalLobbyFrequencies)
+            UpdateFrequencies(settings);
     }
 
-    private void UpdateGlobalLobbyFrequencies(string freqString)
+    private void UpdateFrequencies(ServerSettings settings)
     {
-        var freqStringList = freqString.Split(',');
-
-        var newList = new List<double>();
-        foreach (var freq in freqStringList)
-            if (double.TryParse(freq.Trim(), NumberStyles.Any, CultureInfo.InvariantCulture, out var freqDouble))
-            {
-                freqDouble *= 1e+6; //convert to Hz from MHz
-                newList.Add(freqDouble);
-                Logger.Info("Adding Global Frequency: " + freqDouble);
-            }
-
-        _globalFrequencies = newList;
+        _testFrequencies = ServerSettings.ParseFrequencies(settings.TestFrequencies);
+        _globalFrequencies = ServerSettings.ParseFrequencies(settings.GlobalLobbyFrequencies);
+        Logger.Info($"Test frequencies: {string.Join(", ", _testFrequencies)} Hz, " +
+                    $"global frequencies: {string.Join(", ", _globalFrequencies)} Hz");
     }
 
     public async Task Listen()
     {
         Logger.Info("UDP Voice Router starting...");
-        _transmissionLoggingQueue = new TransmissionLoggingQueue();
+        _transmissionLoggingQueue = new TransmissionLoggingQueue(_serverSettings);
         _transmissionLoggingQueue.Start();
 
         var listener = new UdpClient();
@@ -142,8 +111,9 @@ internal class UDPVoiceRouter : IHandle<ServerFrequenciesChanged>, IHandle<Serve
         listener.ExclusiveAddressUse = true;
         listener.DontFragment = true;
 
-        var port = _serverSettings.GetServerPort();
-        listener.Client.Bind(new IPEndPoint(_serverSettings.GetServerIP(), port));
+        var settings = _serverSettings.Current;
+        if (!IPAddress.TryParse(settings.BindAddress, out var address)) address = IPAddress.Any;
+        listener.Client.Bind(new IPEndPoint(address, settings.Port));
 
         // Incoming queue.
         await ProcessIncomingPacketsAsync(listener);
@@ -162,6 +132,7 @@ internal class UDPVoiceRouter : IHandle<ServerFrequenciesChanged>, IHandle<Serve
 
     public void RequestStop()
     {
+        _serverSettings.Changed -= OnSettingsChanged;
         _stopCancellationToken?.Cancel();
         _transmissionLoggingQueue?.Stop();
         _transmissionLoggingQueue = null;
@@ -291,7 +262,7 @@ internal class UDPVoiceRouter : IHandle<ServerFrequenciesChanged>, IHandle<Serve
     {
         if (from.Address.Equals(client.SessionAddress)) return true;
 
-        if (_serverSettings.GetServerSetting(ServerSettingsKeys.ALLOW_VOICE_FROM_OTHER_IPS).BoolValue) return true;
+        if (_serverSettings.Current.VoiceFromOtherAddressesAllowed) return true;
 
         // once per client and address, so forged traffic can't flood the log
         if (_reportedMismatches.Count < 1000 && _reportedMismatches.TryAdd((client.ClientGuid, from.Address), 0))
@@ -320,7 +291,7 @@ internal class UDPVoiceRouter : IHandle<ServerFrequenciesChanged>, IHandle<Serve
                     client.VoipPort = udpPacket.ReceivedFrom;
 
                 var spectatorAudioDisabled =
-                    _serverSettings.GetGeneralSetting(ServerSettingsKeys.SPECTATORS_AUDIO_DISABLED).BoolValue;
+                    _serverSettings.Current.SpectatorsAudioDisabled;
 
                 if ((client.Coalition == 0 && spectatorAudioDisabled) || client.Muted)
                 {
@@ -379,7 +350,7 @@ internal class UDPVoiceRouter : IHandle<ServerFrequenciesChanged>, IHandle<Serve
         string sendingClientGuid, int sendingClientCoalition)
     {
         var nodeHopCount =
-            _serverSettings.GetGeneralSetting(ServerSettingsKeys.RETRANSMISSION_NODE_LIMIT).IntValue;
+            _serverSettings.Current.RetransmissionNodeLimit;
 
         if (udpVoice.RetransmissionCount > nodeHopCount)
             //not allowed to retransmit any further
@@ -388,9 +359,9 @@ internal class UDPVoiceRouter : IHandle<ServerFrequenciesChanged>, IHandle<Serve
         var outgoingList = new HashSet<IPEndPoint>();
 
         var coalitionSecurity =
-            _serverSettings.GetGeneralSetting(ServerSettingsKeys.COALITION_AUDIO_SECURITY).BoolValue;
+            _serverSettings.Current.CoalitionAudioSecurity;
 
-        var strictEncryption = _serverSettings.GetGeneralSetting(ServerSettingsKeys.STRICT_RADIO_ENCRYPTION).BoolValue;
+        var strictEncryption = _serverSettings.Current.StrictRadioEncryption;
 
         foreach (var client in _clientsList)
             if (!client.Key.Equals(sendingClientGuid))

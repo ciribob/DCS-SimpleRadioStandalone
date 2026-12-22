@@ -1,9 +1,8 @@
-using System;
+﻿using System;
 using System.IO;
 using System.Linq;
 using System.Text;
 using Ciribob.DCS.SimpleRadio.Standalone.Common.Settings;
-using Ciribob.DCS.SimpleRadio.Standalone.Common.Settings.Setting;
 using Ciribob.DCS.SimpleRadio.Standalone.Common.Tests.Support;
 using Microsoft.VisualStudio.TestTools.UnitTesting;
 
@@ -152,36 +151,4 @@ public class SpecialCharacterSettingsTests
         Golden.AssertText("sharpconfig_awkward_arrays.txt", sb.ToString().Replace("\r\n", "\n"));
     }
 
-    [TestMethod]
-    public void ServerPasswordsWithAwkwardCharacters()
-    {
-        // EAM passwords go through ServerSettingsStore and are compared as-is when a client joins
-        var original = ServerSettingsStore.CFG_FILE_NAME;
-        ServerSettingsStore.CFG_FILE_NAME = Path.Combine(_dir, "server.cfg");
-        try
-        {
-            var sb = new StringBuilder();
-            foreach (var pw in new[] { "p@ss=word", "\"quoted\"", "has # hash", " spaced ", "semi;colon", "{x}" })
-            {
-                var store = new ServerSettingsStore();
-                store.SetExternalAWACSModeSetting(ServerSettingsKeys.EXTERNAL_AWACS_MODE_BLUE_PASSWORD, pw);
-                try
-                {
-                    var reloaded = new ServerSettingsStore()
-                        .GetExternalAWACSModeSetting(ServerSettingsKeys.EXTERNAL_AWACS_MODE_BLUE_PASSWORD).StringValue;
-                    sb.AppendLine($"{Show(pw)} -> {Show(reloaded)}{(reloaded == pw ? "" : "   LOST")}");
-                }
-                catch (Exception e)
-                {
-                    sb.AppendLine($"{Show(pw)} -> THROWS {e.GetType().Name} when read back");
-                }
-            }
-
-            Golden.AssertText("server_password_round_trip.txt", sb.ToString().Replace("\r\n", "\n"));
-        }
-        finally
-        {
-            ServerSettingsStore.CFG_FILE_NAME = original;
-        }
-    }
 }

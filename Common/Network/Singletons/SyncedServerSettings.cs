@@ -1,157 +1,83 @@
 ﻿using System;
-using System.Collections.Concurrent;
 using System.Collections.Generic;
 using System.Text.Json;
 using Ciribob.DCS.SimpleRadio.Standalone.Common.Models.EventMessages;
 using Ciribob.DCS.SimpleRadio.Standalone.Common.Models.Player;
-using Ciribob.DCS.SimpleRadio.Standalone.Common.Settings.Setting;
+using Ciribob.DCS.SimpleRadio.Standalone.Common.Settings;
 using NLog;
 
 namespace Ciribob.DCS.SimpleRadio.Standalone.Common.Network.Singletons;
 
+/// <summary>The settings of the server this client is connected to, as far as the server shares them.</summary>
 public class SyncedServerSettings
 {
-    private static SyncedServerSettings instance;
-    private static readonly object _lock = new();
-    private static readonly Dictionary<string, string> defaults = DefaultServerSettings.Defaults;
+    private static readonly Lazy<SyncedServerSettings> LazyInstance = new(() => new SyncedServerSettings());
 
-    private readonly ConcurrentDictionary<string, string> _settings;
-
-    //cache of processed settings as bools to make lookup slightly quicker
-    private readonly ConcurrentDictionary<string, bool> _settingsBool;
-    private readonly Logger Logger = LogManager.GetCurrentClassLogger();
-
-    public SyncedServerSettings()
+    private static readonly JsonSerializerOptions PresetJson = new()
     {
-        _settings = new ConcurrentDictionary<string, string>();
-        _settingsBool = new ConcurrentDictionary<string, bool>();
-    }
+        AllowTrailingCommas = true,
+        PropertyNameCaseInsensitive = true,
+        ReadCommentHandling = JsonCommentHandling.Skip,
+        IncludeFields = true
+    };
 
-    public List<double> GlobalFrequencies { get; set; } = new();
+    private readonly Logger Logger = LogManager.GetCurrentClassLogger();
+    private volatile ServerSettings _current = new();
+
+    public static SyncedServerSettings Instance => LazyInstance.Value;
+
+    /// <summary>Never null: the defaults until a server has sent its own, and for what an older one doesn't send.</summary>
+    public ServerSettings Current => _current;
+
+    public List<double> GlobalFrequencies { get; private set; } = new();
 
     private Dictionary<string, List<ServerPresetChannel>> ServerPresetChannels { get; set; } = new();
-    
+
     public List<DCSRadioCustom> CustomEAMRadios { get; private set; } = new();
 
     public string ServerVersion { get; set; }
 
-    // Node Limit of 0 means no retransmission
-    public int RetransmitNodeLimit { get; set; }
-
-    public static SyncedServerSettings Instance
-    {
-        get
-        {
-            lock (_lock)
-            {
-                if (instance == null) instance = new SyncedServerSettings();
-            }
-
-            return instance;
-        }
-    }
-
-
-    public string GetSetting(ServerSettingsKeys key)
-    {
-        var setting = key.ToString();
-        return _settings.GetOrAdd(setting, defaults.ContainsKey(setting) ? defaults[setting] : "");
-    }
-
-    public bool GetSettingAsBool(ServerSettingsKeys key)
-    {
-        var strKey = key.ToString();
-        if (_settingsBool.TryGetValue(strKey, out var res)) return res;
-
-        res = Convert.ToBoolean(GetSetting(key));
-        _settingsBool[strKey] = res;
-        return res;
-    }
-
     public List<ServerPresetChannel> GetPresetChannels(string radio)
     {
-        foreach (var radioPreset in ServerPresetChannels.Keys)
-        {
-            if (radio.StartsWith(radioPreset))
-            {
-                return ServerPresetChannels[radioPreset];
-            }
-        }
+        foreach (var preset in ServerPresetChannels)
+            if (radio.StartsWith(preset.Key))
+                return preset.Value;
+
         return new List<ServerPresetChannel>();
     }
 
     public void Decode(Dictionary<string, string> encoded)
     {
-        foreach (var kvp in encoded)
+        _current = ServerSettings.Map.Apply(_current, encoded, ServerSettings.SentToClients);
+
+        if (encoded.ContainsKey("GLOBAL_LOBBY_FREQUENCIES"))
         {
-            _settings.AddOrUpdate(kvp.Key, kvp.Value, (key, oldVal) => kvp.Value);
-
-            if (kvp.Key.Equals(ServerSettingsKeys.GLOBAL_LOBBY_FREQUENCIES.ToString()))
-            {
-                var freqStringList = kvp.Value.Split(',');
-
-                var newList = new List<double>();
-                foreach (var freq in freqStringList)
-                    if (double.TryParse(freq.Trim(), out var freqDouble))
-                    {
-                        freqDouble *= 1e+6; //convert to Hz from MHz
-                        newList.Add(freqDouble);
-                        Logger.Debug("Adding Server Global Frequency: " + freqDouble);
-                    }
-
-                GlobalFrequencies = newList;
-            }
-            else if (kvp.Key.Equals(ServerSettingsKeys.RETRANSMISSION_NODE_LIMIT.ToString()))
-            {
-                if (!int.TryParse(kvp.Value, out var nodeLimit))
-                    nodeLimit = 0;
-                else
-                    RetransmitNodeLimit = nodeLimit;
-            }
-            else if (kvp.Key.Equals(ServerSettingsKeys.SERVER_PRESETS.ToString()))
-            {
-                try
-                {
-                    ServerPresetChannels =
-                        JsonSerializer.Deserialize<Dictionary<string, List<ServerPresetChannel>>>(kvp.Value, new JsonSerializerOptions()
-                        {
-                            AllowTrailingCommas = true,
-                            PropertyNameCaseInsensitive = true,
-                            ReadCommentHandling = JsonCommentHandling.Skip,
-                            IncludeFields = true,
-                        });
-                }
-                catch (Exception)
-                {
-                    ServerPresetChannels = new Dictionary<string, List<ServerPresetChannel>>();
-                }
-            }
-            else if (kvp.Key.Equals(ServerSettingsKeys.SERVER_EAM_RADIO_PRESET.ToString()))
-            {
-                try
-                {
-                    CustomEAMRadios = JsonSerializer.Deserialize<List<DCSRadioCustom>>(kvp.Value,
-                        new JsonSerializerOptions()
-                        {
-                            PropertyNameCaseInsensitive = true,
-                            IncludeFields = true,
-                        });
-
-                    if (CustomEAMRadios.Count != 11 || (CustomEAMRadios[0].modulation != Modulation.DISABLED && CustomEAMRadios[0].modulation != Modulation.INTERCOM))
-                    {
-                        //invalid config
-                        CustomEAMRadios = new List<DCSRadioCustom>();
-                    }
-                }
-                catch (Exception)
-                {
-                    CustomEAMRadios = new List<DCSRadioCustom>();
-                }
-            }
+            GlobalFrequencies = ServerSettings.ParseFrequencies(_current.GlobalLobbyFrequencies);
+            Logger.Debug($"Server Global Frequencies: {string.Join(", ", GlobalFrequencies)}");
         }
 
-        //cache will be refilled 
-        _settingsBool.Clear();
-        EventBus.Instance.PublishOnBackgroundThreadAsync(new ServerSettingsUpdatedMessage(_settings));
+        if (encoded.TryGetValue("SERVER_PRESETS", out var channels))
+            ServerPresetChannels = DecodeJson<Dictionary<string, List<ServerPresetChannel>>>(channels);
+
+        if (encoded.TryGetValue("SERVER_EAM_RADIO_PRESET", out var json))
+        {
+            var radios = DecodeJson<List<DCSRadioCustom>>(json);
+            var valid = radios.Count == 11 && radios[0].modulation is (Modulation.DISABLED or Modulation.INTERCOM);
+            CustomEAMRadios = valid ? radios : new List<DCSRadioCustom>();
+        }
+
+        EventBus.Instance.PublishOnBackgroundThreadAsync(new ServerSettingsUpdatedMessage());
+    }
+
+    private static T DecodeJson<T>(string json) where T : new()
+    {
+        try
+        {
+            return JsonSerializer.Deserialize<T>(json, PresetJson) ?? new T();
+        }
+        catch (Exception)
+        {
+            return new T();
+        }
     }
 }

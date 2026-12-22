@@ -16,7 +16,6 @@ using Ciribob.DCS.SimpleRadio.Standalone.Common.Network.Client;
 using Ciribob.DCS.SimpleRadio.Standalone.Common.Network.Singletons;
 using Ciribob.DCS.SimpleRadio.Standalone.Common.Settings;
 using Ciribob.DCS.SimpleRadio.Standalone.Common.Settings.Input;
-using Ciribob.DCS.SimpleRadio.Standalone.Common.Settings.Setting;
 using NLog;
 using ConnectedClientsSingleton =
     Ciribob.DCS.SimpleRadio.Standalone.Common.Network.Singletons.ConnectedClientsSingleton;
@@ -107,7 +106,7 @@ public class UDPClientAudioProcessor : IDisposable
             return;
         //my own transmission - throw away - stops test frequencies
         //Hop count can limit the retransmission too
-        var nodeLimit = _serverSettings.RetransmitNodeLimit;
+        var nodeLimit = _serverSettings.Current.RetransmissionNodeLimit;
 
         if (nodeLimit < udpVoicePacket.RetransmissionCount)
             //Reached hop limit - no retransmit
@@ -191,17 +190,17 @@ public class UDPClientAudioProcessor : IDisposable
     private List<int> CurrentlyBlockedRadios()
     {
         return ReceiveDecision.BlockedRadios(_clientStateSingleton.DcsPlayerRadioInfo, _ptt,
-            _serverSettings.GetSettingAsBool(ServerSettingsKeys.IRL_RADIO_TX));
+            _serverSettings.Current.RealisticRadioTx);
     }
 
     private ReceiveSettings CurrentReceiveSettings()
     {
         return new ReceiveSettings(
             _serverSettings.GlobalFrequencies,
-            _serverSettings.GetSettingAsBool(ServerSettingsKeys.STRICT_RADIO_ENCRYPTION),
-            _serverSettings.GetSettingAsBool(ServerSettingsKeys.LOS_ENABLED),
-            _serverSettings.GetSettingAsBool(ServerSettingsKeys.DISTANCE_ENABLED),
-            _serverSettings.GetSettingAsBool(ServerSettingsKeys.IRL_RADIO_TX));
+            _serverSettings.Current.StrictRadioEncryption,
+            _serverSettings.Current.LineOfSightEnabled,
+            _serverSettings.Current.DistanceLimitEnabled,
+            _serverSettings.Current.RealisticRadioTx);
     }
 
     //TODO add support for HotMic and Intercom PTT
@@ -527,8 +526,7 @@ public class UDPClientAudioProcessor : IDisposable
                                         var transmitterName = "";
                                         if (_clients.TryGetValue(udpVoicePacket.Guid, out var transmittingClient))
                                         {
-                                            if (_serverSettings.GetSettingAsBool(ServerSettingsKeys
-                                                    .SHOW_TRANSMITTER_NAME)
+                                            if (_serverSettings.Current.ShowTransmitterName
                                                 && _globalSettings.GetClientSettingBool(GlobalSettingsKeys
                                                     .ShowTransmitterName))
                                                 transmitterName = transmittingClient.Name;
@@ -564,11 +562,9 @@ public class UDPClientAudioProcessor : IDisposable
 
                                         //we now WANT to duplicate through multiple pipelines ONLY if AM blocking is on
                                         //this is a nice optimisation to save duplicated audio on servers without that setting 
-                                        if (i == 0 || _serverSettings.GetSettingAsBool(ServerSettingsKeys
-                                                .IRL_RADIO_RX_INTERFERENCE))
+                                        if (i == 0 || _serverSettings.Current.RealisticRadioRxInterference)
                                         {
-                                            if (_serverSettings.GetSettingAsBool(ServerSettingsKeys
-                                                    .RADIO_EFFECT_OVERRIDE))
+                                            if (_serverSettings.Current.RadioEffectOverride)
                                             {
                                                 audio.NoAudioEffects =
                                                     _serverSettings.GlobalFrequencies.Contains(audio.Frequency);

@@ -13,7 +13,6 @@ using Ciribob.DCS.SimpleRadio.Standalone.Common.Helpers;
 using Ciribob.DCS.SimpleRadio.Standalone.Common.Models.Player;
 using Ciribob.DCS.SimpleRadio.Standalone.Common.Network.Singletons;
 using Ciribob.DCS.SimpleRadio.Standalone.Common.Settings;
-using Ciribob.DCS.SimpleRadio.Standalone.Common.Settings.Setting;
 using NLog;
 
 namespace Ciribob.DCS.SimpleRadio.Standalone.Client.Network.DCS;
@@ -167,7 +166,7 @@ public class DCSLineOfSightHandler
 
         var playerLocation = ClientStateSingleton.Instance.PlayerCoaltionLocationMetadata;
 
-        if (_serverSettings.GetSettingAsBool(ServerSettingsKeys.LOS_ENABLED)
+        if (_serverSettings.Current.LineOfSightEnabled
             && playerLocation != null
             && playerLocation.LngLngPosition != null
             && playerLocation.LngLngPosition.IsValid())

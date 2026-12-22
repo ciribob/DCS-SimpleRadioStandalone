@@ -440,7 +440,7 @@ public partial class RadioControlGroup : UserControl
         var serverSettings = SyncedServerSettings.Instance;
         var dcsPlayerRadioInfo = _clientStateSingleton.DcsPlayerRadioInfo;
 
-        if (dcsPlayerRadioInfo != null && dcsPlayerRadioInfo.IsCurrent() && serverSettings.RetransmitNodeLimit > 0)
+        if (dcsPlayerRadioInfo != null && dcsPlayerRadioInfo.IsCurrent() && serverSettings.Current.RetransmissionNodeLimit > 0)
         {
             var currentRadio = dcsPlayerRadioInfo.radios[RadioId];
 

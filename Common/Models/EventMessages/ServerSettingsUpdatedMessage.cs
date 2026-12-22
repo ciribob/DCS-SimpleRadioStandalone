@@ -1,13 +1,6 @@
-﻿using System.Collections.Concurrent;
+﻿namespace Ciribob.DCS.SimpleRadio.Standalone.Common.Models.EventMessages;
 
-namespace Ciribob.DCS.SimpleRadio.Standalone.Common.Models.EventMessages;
-
+/// <summary>The server sent its settings; they are in SyncedServerSettings.</summary>
 public class ServerSettingsUpdatedMessage
 {
-    public ServerSettingsUpdatedMessage(ConcurrentDictionary<string, string> settings)
-    {
-        Settings = settings;
-    }
-
-    public ConcurrentDictionary<string, string> Settings { get; }
 }

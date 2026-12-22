@@ -52,13 +52,3 @@ public class BanClientMessage
     public SRClientBase Client { get; }
 }
 
-public class ServerSettingsChangedMessage
-{
-}
-
-public class ServerFrequenciesChanged
-{
-    public string TestFrequencies { get; set; }
-    public string GlobalLobbyFrequencies { get; set; }
-    public string ServerRecordingFrequencies { get; set; }
-}

@@ -11,7 +11,6 @@ using Ciribob.DCS.SimpleRadio.Standalone.Common.Helpers;
 using Ciribob.DCS.SimpleRadio.Standalone.Common.Models.EventMessages;
 using Ciribob.DCS.SimpleRadio.Standalone.Common.Network.Singletons;
 using Ciribob.DCS.SimpleRadio.Standalone.Common.Settings;
-using Ciribob.DCS.SimpleRadio.Standalone.Common.Settings.Setting;
 using Ciribob.DCS.SimpleRadio.Standalone.Server.UI.ClientAdmin;
 using NLog;
 using LogManager = NLog.LogManager;
@@ -23,13 +22,21 @@ public sealed class MainViewModel : Screen, IHandle<ServerStateMessage>
     private readonly ClientAdminViewModel _clientAdminViewModel;
     private readonly IEventAggregator _eventAggregator;
     private readonly IWindowManager _windowManager;
+    private readonly ServerSettingsStore _settings;
     private readonly Logger Logger = LogManager.GetCurrentClassLogger();
     
         private DispatcherTimer _passwordDebounceTimer = null;
 
     public MainViewModel(IWindowManager windowManager, IEventAggregator eventAggregator,
-        ClientAdminViewModel clientAdminViewModel)
+        ClientAdminViewModel clientAdminViewModel, ServerSettingsStore settings)
     {
+        _settings = settings;
+        IsExternalAWACSModeEnabled = settings.Current.ExternalAwacsMode;
+        _externalAWACSModeBluePassword = settings.Current.ExternalAwacsBluePassword;
+        _externalAWACSModeRedPassword = settings.Current.ExternalAwacsRedPassword;
+        _testFrequencies = settings.Current.TestFrequencies;
+        _globalLobbyFrequencies = settings.Current.GlobalLobbyFrequencies;
+
             //Thread.CurrentThread.CurrentUICulture = new CultureInfo("zh-CN");
         _windowManager = windowManager;
         _eventAggregator = eventAggregator;
@@ -47,12 +54,10 @@ public sealed class MainViewModel : Screen, IHandle<ServerStateMessage>
 
         public int NodeLimit
         {
-            get => ServerSettingsStore.Instance.GetGeneralSetting(ServerSettingsKeys.RETRANSMISSION_NODE_LIMIT).IntValue;
+            get => _settings.Current.RetransmissionNodeLimit;
             set
             {
-                ServerSettingsStore.Instance.SetGeneralSetting(ServerSettingsKeys.RETRANSMISSION_NODE_LIMIT,
-                    value.ToString());
-                _eventAggregator.PublishOnBackgroundThreadAsync(new ServerSettingsChangedMessage());
+                _settings.Update(s => s with { RetransmissionNodeLimit = value });
             }
         }
 
@@ -60,54 +65,52 @@ public sealed class MainViewModel : Screen, IHandle<ServerStateMessage>
 
         public string RadioSecurityText
             =>
-                ServerSettingsStore.Instance.GetGeneralSetting(ServerSettingsKeys.COALITION_AUDIO_SECURITY).BoolValue
+                _settings.Current.CoalitionAudioSecurity
                     ? $"{Properties.Resources.BtnOn}"
                     : $"{Properties.Resources.BtnOff}";
 
         public string SpectatorAudioText
             =>
-                ServerSettingsStore.Instance.GetGeneralSetting(ServerSettingsKeys.SPECTATORS_AUDIO_DISABLED).BoolValue
+                _settings.Current.SpectatorsAudioDisabled
                     ? $"{Properties.Resources.BtnDisabled}"
                     : $"{Properties.Resources.BtnEnabled}";
 
         public string ExportListText
             =>
-                ServerSettingsStore.Instance.GetGeneralSetting(ServerSettingsKeys.CLIENT_EXPORT_ENABLED).BoolValue
+                _settings.Current.ClientExportEnabled
                     ? $"{Properties.Resources.BtnOn}"
                     : $"{Properties.Resources.BtnOff}";
 
         public string LOSText
-            => ServerSettingsStore.Instance.GetGeneralSetting(ServerSettingsKeys.LOS_ENABLED).BoolValue ? $"{Properties.Resources.BtnOn}" : $"{Properties.Resources.BtnOff}";
+            => _settings.Current.LineOfSightEnabled ? $"{Properties.Resources.BtnOn}" : $"{Properties.Resources.BtnOff}";
 
         public string DistanceLimitText
-            => ServerSettingsStore.Instance.GetGeneralSetting(ServerSettingsKeys.DISTANCE_ENABLED).BoolValue ? $"{Properties.Resources.BtnOn}" : $"{Properties.Resources.BtnOff}";
+            => _settings.Current.DistanceLimitEnabled ? $"{Properties.Resources.BtnOn}" : $"{Properties.Resources.BtnOff}";
 
     public string RealRadioText
-            => ServerSettingsStore.Instance.GetGeneralSetting(ServerSettingsKeys.IRL_RADIO_TX).BoolValue ? $"{Properties.Resources.BtnOn}" : $"{Properties.Resources.BtnOff}";
+            => _settings.Current.RealisticRadioTx ? $"{Properties.Resources.BtnOn}" : $"{Properties.Resources.BtnOff}";
 
         public string IRLRadioRxText
-            => ServerSettingsStore.Instance.GetGeneralSetting(ServerSettingsKeys.IRL_RADIO_RX_INTERFERENCE).BoolValue ? $"{Properties.Resources.BtnOn}" : $"{Properties.Resources.BtnOff}";
+            => _settings.Current.RealisticRadioRxInterference ? $"{Properties.Resources.BtnOn}" : $"{Properties.Resources.BtnOff}";
 
         public string RadioExpansion
-            => ServerSettingsStore.Instance.GetGeneralSetting(ServerSettingsKeys.RADIO_EXPANSION).BoolValue ? $"{Properties.Resources.BtnOn}" : $"{Properties.Resources.BtnOff}";
+            => _settings.Current.RadioExpansion ? $"{Properties.Resources.BtnOn}" : $"{Properties.Resources.BtnOff}";
 
         public string CheckForBetaUpdates
-            => ServerSettingsStore.Instance.GetServerSetting(ServerSettingsKeys.CHECK_FOR_BETA_UPDATES).BoolValue ? $"{Properties.Resources.BtnOn}" : $"{Properties.Resources.BtnOff}";
+            => _settings.Current.CheckForBetaUpdates ? $"{Properties.Resources.BtnOn}" : $"{Properties.Resources.BtnOff}";
 
         public string ExternalAWACSMode
-            => ServerSettingsStore.Instance.GetGeneralSetting(ServerSettingsKeys.EXTERNAL_AWACS_MODE).BoolValue ? $"{Properties.Resources.BtnOn}" : $"{Properties.Resources.BtnOff}";
+            => _settings.Current.ExternalAwacsMode ? $"{Properties.Resources.BtnOn}" : $"{Properties.Resources.BtnOff}";
 
         public string AllowRadioEncryption
-            => ServerSettingsStore.Instance.GetGeneralSetting(ServerSettingsKeys.ALLOW_RADIO_ENCRYPTION).BoolValue ? $"{Properties.Resources.BtnOn}" : $"{Properties.Resources.BtnOff}";
+            => _settings.Current.RadioEncryptionAllowed ? $"{Properties.Resources.BtnOn}" : $"{Properties.Resources.BtnOff}";
 
         public string StrictRadioEncryption
-            => ServerSettingsStore.Instance.GetGeneralSetting(ServerSettingsKeys.STRICT_RADIO_ENCRYPTION).BoolValue ? $"{Properties.Resources.BtnOn}" : $"{Properties.Resources.BtnOff}";
+            => _settings.Current.StrictRadioEncryption ? $"{Properties.Resources.BtnOn}" : $"{Properties.Resources.BtnOff}";
 
         public bool IsExternalAWACSModeEnabled { get; set; }
-            = ServerSettingsStore.Instance.GetGeneralSetting(ServerSettingsKeys.EXTERNAL_AWACS_MODE).BoolValue;
 
-        private string _externalAWACSModeBluePassword =
-            ServerSettingsStore.Instance.GetExternalAWACSModeSetting(ServerSettingsKeys.EXTERNAL_AWACS_MODE_BLUE_PASSWORD).StringValue;
+        private string _externalAWACSModeBluePassword;
         public string ExternalAWACSModeBluePassword
         {
             get { return _externalAWACSModeBluePassword; }
@@ -130,8 +133,7 @@ public sealed class MainViewModel : Screen, IHandle<ServerStateMessage>
             }
         }
 
-        private string _externalAWACSModeRedPassword =
-            ServerSettingsStore.Instance.GetExternalAWACSModeSetting(ServerSettingsKeys.EXTERNAL_AWACS_MODE_RED_PASSWORD).StringValue;
+        private string _externalAWACSModeRedPassword;
         public string ExternalAWACSModeRedPassword
         {
             get { return _externalAWACSModeRedPassword; }
@@ -154,8 +156,7 @@ public sealed class MainViewModel : Screen, IHandle<ServerStateMessage>
             }
         }
 
-        private string _testFrequencies =
-            ServerSettingsStore.Instance.GetGeneralSetting(ServerSettingsKeys.TEST_FREQUENCIES).StringValue;
+        private string _testFrequencies;
 
         private DispatcherTimer _testFrequenciesDebounceTimer;
 
@@ -181,8 +182,7 @@ public sealed class MainViewModel : Screen, IHandle<ServerStateMessage>
         }
     }
 
-        private string _globalLobbyFrequencies =
-            ServerSettingsStore.Instance.GetGeneralSetting(ServerSettingsKeys.GLOBAL_LOBBY_FREQUENCIES).StringValue;
+        private string _globalLobbyFrequencies;
 
         private DispatcherTimer _globalLobbyFrequenciesDebounceTimer;
 
@@ -209,31 +209,31 @@ public sealed class MainViewModel : Screen, IHandle<ServerStateMessage>
         }
 
         public string OverrideEffectsOnGlobal 
-            => ServerSettingsStore.Instance.GetGeneralSetting(ServerSettingsKeys.RADIO_EFFECT_OVERRIDE).BoolValue ? $"{Properties.Resources.BtnOn}" : $"{Properties.Resources.BtnOff}";
+            => _settings.Current.RadioEffectOverride ? $"{Properties.Resources.BtnOn}" : $"{Properties.Resources.BtnOff}";
 
         public string TunedCountText
-            => ServerSettingsStore.Instance.GetGeneralSetting(ServerSettingsKeys.SHOW_TUNED_COUNT).BoolValue ? $"{Properties.Resources.BtnOn}" : $"{Properties.Resources.BtnOff}";
+            => _settings.Current.ShowTunedCount ? $"{Properties.Resources.BtnOn}" : $"{Properties.Resources.BtnOff}";
 
         public string LotATCExportText
-            => ServerSettingsStore.Instance.GetGeneralSetting(ServerSettingsKeys.LOTATC_EXPORT_ENABLED).BoolValue ? $"{Properties.Resources.BtnOn}" : $"{Properties.Resources.BtnOff}";
+            => _settings.Current.LotATCExportEnabled ? $"{Properties.Resources.BtnOn}" : $"{Properties.Resources.BtnOff}";
 
         public string ShowTransmitterNameText
-            => ServerSettingsStore.Instance.GetGeneralSetting(ServerSettingsKeys.SHOW_TRANSMITTER_NAME).BoolValue ? $"{Properties.Resources.BtnOn}" : $"{Properties.Resources.BtnOff}";
+            => _settings.Current.ShowTransmitterName ? $"{Properties.Resources.BtnOn}" : $"{Properties.Resources.BtnOff}";
 
         public string TransmissionLogEnabledText
-            => ServerSettingsStore.Instance.GetGeneralSetting(ServerSettingsKeys.TRANSMISSION_LOG_ENABLED).BoolValue ? $"{Properties.Resources.BtnOn}" : $"{Properties.Resources.BtnOff}";
+            => _settings.Current.TransmissionLogEnabled ? $"{Properties.Resources.BtnOn}" : $"{Properties.Resources.BtnOff}";
 
         public string ServerPresetsEnabledText
-            => ServerSettingsStore.Instance.GetGeneralSetting(ServerSettingsKeys.SERVER_PRESETS_ENABLED).BoolValue ? $"{Properties.Resources.BtnOn}" : $"{Properties.Resources.BtnOff}";
+            => _settings.Current.PresetsEnabled ? $"{Properties.Resources.BtnOn}" : $"{Properties.Resources.BtnOff}";
         
         public string ServerEAMRadioPresetEnabledText
-            => ServerSettingsStore.Instance.GetGeneralSetting(ServerSettingsKeys.SERVER_EAM_RADIO_PRESET_ENABLED).BoolValue ? $"{Properties.Resources.BtnOn}" : $"{Properties.Resources.BtnOff}";
+            => _settings.Current.ExternalAwacsRadioPresetEnabled ? $"{Properties.Resources.BtnOn}" : $"{Properties.Resources.BtnOff}";
         
-        public string ListeningPort
-            => ServerSettingsStore.Instance.GetServerSetting(ServerSettingsKeys.SERVER_PORT).StringValue;
+        public int ListeningPort
+            => _settings.Current.Port;
         
         public string AllowInstructorMode
-            => ServerSettingsStore.Instance.GetGeneralSetting(ServerSettingsKeys.ALLOW_INSTRUCTOR_MODE).BoolValue ? $"{Properties.Resources.BtnOn}" : $"{Properties.Resources.BtnOff}";
+            => _settings.Current.InstructorModeAllowed ? $"{Properties.Resources.BtnOn}" : $"{Properties.Resources.BtnOff}";
 
 
     public Task HandleAsync(ServerStateMessage message, CancellationToken token)
@@ -264,130 +264,118 @@ public sealed class MainViewModel : Screen, IHandle<ServerStateMessage>
         public void RadioSecurityToggle()
         {
             var newSetting = RadioSecurityText != $"{Properties.Resources.BtnOn}";
-            ServerSettingsStore.Instance.SetGeneralSetting(ServerSettingsKeys.COALITION_AUDIO_SECURITY, newSetting);
+            _settings.Update(s => s with { CoalitionAudioSecurity = newSetting });
             NotifyOfPropertyChange(() => RadioSecurityText);
 
-            _eventAggregator.PublishOnBackgroundThreadAsync(new ServerSettingsChangedMessage());
         }
 
         public void SpectatorAudioToggle()
         {
             var newSetting = SpectatorAudioText != $"{Properties.Resources.BtnDisabled}";
-            ServerSettingsStore.Instance.SetGeneralSetting(ServerSettingsKeys.SPECTATORS_AUDIO_DISABLED, newSetting);
+            _settings.Update(s => s with { SpectatorsAudioDisabled = newSetting });
             NotifyOfPropertyChange(() => SpectatorAudioText);
 
-            _eventAggregator.PublishOnBackgroundThreadAsync(new ServerSettingsChangedMessage());
         }
 
         public void ExportListToggle()
         {
             var newSetting = ExportListText != $"{Properties.Resources.BtnOn}";
-            ServerSettingsStore.Instance.SetGeneralSetting(ServerSettingsKeys.CLIENT_EXPORT_ENABLED, newSetting);
+            _settings.Update(s => s with { ClientExportEnabled = newSetting });
             NotifyOfPropertyChange(() => ExportListText);
 
-            _eventAggregator.PublishOnBackgroundThreadAsync(new ServerSettingsChangedMessage());
         }
 
         public void LOSToggle()
         {
             var newSetting = LOSText != $"{Properties.Resources.BtnOn}";
-            ServerSettingsStore.Instance.SetGeneralSetting(ServerSettingsKeys.LOS_ENABLED, newSetting);
+            _settings.Update(s => s with { LineOfSightEnabled = newSetting });
             NotifyOfPropertyChange(() => LOSText);
 
-            _eventAggregator.PublishOnBackgroundThreadAsync(new ServerSettingsChangedMessage());
         }
 
         public void DistanceLimitToggle()
         {
             var newSetting = DistanceLimitText != $"{Properties.Resources.BtnOn}";
-            ServerSettingsStore.Instance.SetGeneralSetting(ServerSettingsKeys.DISTANCE_ENABLED, newSetting);
+            _settings.Update(s => s with { DistanceLimitEnabled = newSetting });
             NotifyOfPropertyChange(() => DistanceLimitText);
 
-            _eventAggregator.PublishOnBackgroundThreadAsync(new ServerSettingsChangedMessage());
         }
 
     public void RealRadioToggle()
     {
             var newSetting = RealRadioText != $"{Properties.Resources.BtnOn}";
-        ServerSettingsStore.Instance.SetGeneralSetting(ServerSettingsKeys.IRL_RADIO_TX, newSetting);
+        _settings.Update(s => s with { RealisticRadioTx = newSetting });
         NotifyOfPropertyChange(() => RealRadioText);
 
-        _eventAggregator.PublishOnBackgroundThreadAsync(new ServerSettingsChangedMessage());
     }
 
         public void IRLRadioRxBehaviourToggle()
         {
             var newSetting = IRLRadioRxText != $"{Properties.Resources.BtnOn}";
-            ServerSettingsStore.Instance.SetGeneralSetting(ServerSettingsKeys.IRL_RADIO_RX_INTERFERENCE, newSetting);
+            _settings.Update(s => s with { RealisticRadioRxInterference = newSetting });
             NotifyOfPropertyChange(() => IRLRadioRxText);
 
-            _eventAggregator.PublishOnBackgroundThreadAsync(new ServerSettingsChangedMessage());
         }
 
         public void RadioExpansionToggle()
         {
             var newSetting = RadioExpansion != $"{Properties.Resources.BtnOn}";
-            ServerSettingsStore.Instance.SetGeneralSetting(ServerSettingsKeys.RADIO_EXPANSION, newSetting);
+            _settings.Update(s => s with { RadioExpansion = newSetting });
             NotifyOfPropertyChange(() => RadioExpansion);
 
-            _eventAggregator.PublishOnBackgroundThreadAsync(new ServerSettingsChangedMessage());
         }
 
         public void AllowRadioEncryptionToggle()
         {
             var newSetting = AllowRadioEncryption != $"{Properties.Resources.BtnOn}";
-            ServerSettingsStore.Instance.SetGeneralSetting(ServerSettingsKeys.ALLOW_RADIO_ENCRYPTION, newSetting);
+            _settings.Update(s => s with { RadioEncryptionAllowed = newSetting });
             NotifyOfPropertyChange(() => AllowRadioEncryption);
 
-            _eventAggregator.PublishOnBackgroundThreadAsync(new ServerSettingsChangedMessage());
         }
 
         public void StrictRadioEncryptionToggle()
         {
             var newSetting = StrictRadioEncryption != $"{Properties.Resources.BtnOn}";
-            ServerSettingsStore.Instance.SetGeneralSetting(ServerSettingsKeys.STRICT_RADIO_ENCRYPTION, newSetting);
+            _settings.Update(s => s with { StrictRadioEncryption = newSetting });
             NotifyOfPropertyChange(() => StrictRadioEncryption);
 
-            _eventAggregator.PublishOnBackgroundThreadAsync(new ServerSettingsChangedMessage());
         }
 
         public void CheckForBetaUpdatesToggle()
         {
             var newSetting = CheckForBetaUpdates != $"{Properties.Resources.BtnOn}";
-            ServerSettingsStore.Instance.SetServerSetting(ServerSettingsKeys.CHECK_FOR_BETA_UPDATES, newSetting);
+            _settings.Update(s => s with { CheckForBetaUpdates = newSetting });
             NotifyOfPropertyChange(() => CheckForBetaUpdates);
 
-            _eventAggregator.PublishOnBackgroundThreadAsync(new ServerSettingsChangedMessage());
         }
 
         public void OverrideEffectsOnGlobalToggle()
         {
             var newSetting = OverrideEffectsOnGlobal != $"{Properties.Resources.BtnOn}";
-            ServerSettingsStore.Instance.SetGeneralSetting(ServerSettingsKeys.RADIO_EFFECT_OVERRIDE, newSetting);
+            _settings.Update(s => s with { RadioEffectOverride = newSetting });
             NotifyOfPropertyChange(() => OverrideEffectsOnGlobal);
 
-            _eventAggregator.PublishOnBackgroundThreadAsync(new ServerSettingsChangedMessage());
         }
 
         public void ExternalAWACSModeToggle()
         {
             var newSetting = ExternalAWACSMode != $"{Properties.Resources.BtnOn}";
-            ServerSettingsStore.Instance.SetGeneralSetting(ServerSettingsKeys.EXTERNAL_AWACS_MODE, newSetting);
+            _settings.Update(s => s with { ExternalAwacsMode = newSetting });
 
             IsExternalAWACSModeEnabled = newSetting;
 
             NotifyOfPropertyChange(() => ExternalAWACSMode);
             NotifyOfPropertyChange(() => IsExternalAWACSModeEnabled);
 
-            _eventAggregator.PublishOnBackgroundThreadAsync(new ServerSettingsChangedMessage());
         }
 
         private void PasswordDebounceTimerTick(object sender, EventArgs e)
         {
-             ServerSettingsStore.Instance.SetExternalAWACSModeSetting(ServerSettingsKeys.EXTERNAL_AWACS_MODE_BLUE_PASSWORD, _externalAWACSModeBluePassword);
-             ServerSettingsStore.Instance.SetExternalAWACSModeSetting(ServerSettingsKeys.EXTERNAL_AWACS_MODE_RED_PASSWORD, _externalAWACSModeRedPassword);
-
-            _eventAggregator.PublishOnBackgroundThreadAsync(new ServerSettingsChangedMessage());
+            _settings.Update(s => s with
+            {
+                ExternalAwacsBluePassword = _externalAWACSModeBluePassword,
+                ExternalAwacsRedPassword = _externalAWACSModeRedPassword
+            });
 
             _passwordDebounceTimer.Stop();
             _passwordDebounceTimer.Tick -= PasswordDebounceTimerTick;
@@ -397,12 +385,7 @@ public sealed class MainViewModel : Screen, IHandle<ServerStateMessage>
 
     private void TestFrequenciesDebounceTimerTick(object sender, EventArgs e)
     {
-        ServerSettingsStore.Instance.SetGeneralSetting(ServerSettingsKeys.TEST_FREQUENCIES, _testFrequencies);
-
-        _eventAggregator.PublishOnBackgroundThreadAsync(new ServerFrequenciesChanged
-        {
-            TestFrequencies = _testFrequencies
-        });
+        _settings.Update(s => s with { TestFrequencies = _testFrequencies });
 
         _testFrequenciesDebounceTimer.Stop();
         _testFrequenciesDebounceTimer.Tick -= TestFrequenciesDebounceTimerTick;
@@ -411,12 +394,7 @@ public sealed class MainViewModel : Screen, IHandle<ServerStateMessage>
 
         private void GlobalLobbyFrequenciesDebounceTimerTick(object sender, EventArgs e)
         {
-            ServerSettingsStore.Instance.SetGeneralSetting(ServerSettingsKeys.GLOBAL_LOBBY_FREQUENCIES, _globalLobbyFrequencies);
-
-            _eventAggregator.PublishOnBackgroundThreadAsync(new ServerFrequenciesChanged()
-            {
-                GlobalLobbyFrequencies = _globalLobbyFrequencies
-            });
+            _settings.Update(s => s with { GlobalLobbyFrequencies = _globalLobbyFrequencies });
 
             _globalLobbyFrequenciesDebounceTimer.Stop();
             _globalLobbyFrequenciesDebounceTimer.Tick -= GlobalLobbyFrequenciesDebounceTimerTick;
@@ -426,76 +404,66 @@ public sealed class MainViewModel : Screen, IHandle<ServerStateMessage>
         public void TunedCountToggle()
         {
             var newSetting = TunedCountText != $"{Properties.Resources.BtnOn}";
-            ServerSettingsStore.Instance.SetGeneralSetting(ServerSettingsKeys.SHOW_TUNED_COUNT, newSetting);
+            _settings.Update(s => s with { ShowTunedCount = newSetting });
             NotifyOfPropertyChange(() => TunedCountText);
 
-            _eventAggregator.PublishOnBackgroundThreadAsync(new ServerSettingsChangedMessage());
         }
         
         public void AllowInstructorModeToggle()
         {
             var newSetting = AllowInstructorMode != $"{Properties.Resources.BtnOn}";
-            ServerSettingsStore.Instance.SetGeneralSetting(ServerSettingsKeys.ALLOW_INSTRUCTOR_MODE, newSetting);
+            _settings.Update(s => s with { InstructorModeAllowed = newSetting });
             NotifyOfPropertyChange(() => AllowInstructorMode);
 
-            _eventAggregator.PublishOnBackgroundThreadAsync(new ServerSettingsChangedMessage());
         }
 
         public void LotATCExportToggle()
         {
             var newSetting = LotATCExportText != $"{Properties.Resources.BtnOn}";
-            ServerSettingsStore.Instance.SetGeneralSetting(ServerSettingsKeys.LOTATC_EXPORT_ENABLED, newSetting);
+            _settings.Update(s => s with { LotATCExportEnabled = newSetting });
             NotifyOfPropertyChange(() => LotATCExportText);
 
-            _eventAggregator.PublishOnBackgroundThreadAsync(new ServerSettingsChangedMessage());
         }
 
         public void ShowTransmitterNameToggle()
         {
             var newSetting = ShowTransmitterNameText != $"{Properties.Resources.BtnOn}";
-            ServerSettingsStore.Instance.SetGeneralSetting(ServerSettingsKeys.SHOW_TRANSMITTER_NAME, newSetting);
+            _settings.Update(s => s with { ShowTransmitterName = newSetting });
             NotifyOfPropertyChange(() => ShowTransmitterNameText);
 
-            _eventAggregator.PublishOnBackgroundThreadAsync(new ServerSettingsChangedMessage());
         }
 
         public void TransmissionLogEnabledToggle()
         {
             var newSetting = TransmissionLogEnabledText != $"{Properties.Resources.BtnOn}";
-            ServerSettingsStore.Instance.SetGeneralSetting(ServerSettingsKeys.TRANSMISSION_LOG_ENABLED, newSetting);
+            _settings.Update(s => s with { TransmissionLogEnabled = newSetting });
             NotifyOfPropertyChange(() => TransmissionLogEnabledText);
 
-            _eventAggregator.PublishOnBackgroundThreadAsync(new ServerSettingsChangedMessage());
         }
 
         public int ArchiveLimit
         {
-            get => ServerSettingsStore.Instance.GetGeneralSetting(ServerSettingsKeys.TRANSMISSION_LOG_RETENTION)
-                .IntValue;
+            get => _settings.Current.TransmissionLogRetention;
             set
             {
-                ServerSettingsStore.Instance.SetGeneralSetting(ServerSettingsKeys.TRANSMISSION_LOG_RETENTION,
-                    value.ToString());
+                _settings.Update(s => s with { TransmissionLogRetention = value });
 
-                _eventAggregator.PublishOnBackgroundThreadAsync(new ServerSettingsChangedMessage());
             }
         }
         
         public void ServerPresetsEnabledToggle()
         {
             var newSetting = ServerPresetsEnabledText != $"{Properties.Resources.BtnOn}";
-            ServerSettingsStore.Instance.SetGeneralSetting(ServerSettingsKeys.SERVER_PRESETS_ENABLED, newSetting);
+            _settings.Update(s => s with { PresetsEnabled = newSetting });
             NotifyOfPropertyChange(() => ServerPresetsEnabledText);
 
-            _eventAggregator.PublishOnBackgroundThreadAsync(new ServerSettingsChangedMessage());
         }
         
         public void ServerEAMRadioPresetEnabledToggle()
         {
             var newSetting = ServerEAMRadioPresetEnabledText != $"{Properties.Resources.BtnOn}";
-            ServerSettingsStore.Instance.SetGeneralSetting(ServerSettingsKeys.SERVER_EAM_RADIO_PRESET_ENABLED, newSetting);
+            _settings.Update(s => s with { ExternalAwacsRadioPresetEnabled = newSetting });
             NotifyOfPropertyChange(() => ServerEAMRadioPresetEnabledText);
 
-            _eventAggregator.PublishOnBackgroundThreadAsync(new ServerSettingsChangedMessage());
         }
 }

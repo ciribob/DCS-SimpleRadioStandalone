@@ -1,137 +1,245 @@
-using System;
+﻿using System;
+using System.Collections.Generic;
 using System.IO;
 using System.Linq;
+using System.Text.RegularExpressions;
+using System.Threading;
 using Ciribob.DCS.SimpleRadio.Standalone.Common.Settings;
-using Ciribob.DCS.SimpleRadio.Standalone.Common.Settings.Setting;
 using Ciribob.DCS.SimpleRadio.Standalone.Common.Tests.Support;
 using Microsoft.VisualStudio.TestTools.UnitTesting;
 
 namespace Ciribob.DCS.SimpleRadio.Standalone.Common.Tests.Settings;
 
 /// <summary>
-///     Characterisation tests for server.cfg: the defaults, what a fresh server writes, what clients are sent,
-///     and that real files load and save without changing. Server owners' files must keep working.
+///     server.cfg: the defaults, what a fresh server writes, what clients are sent, and that files from older
+///     versions keep working. The expected defaults and wire format were captured from the 2.4.1.0 code.
 /// </summary>
 [TestClass]
-[DoNotParallelize] // ServerSettingsStore.CFG_FILE_NAME is static
 public class ServerSettingsStoreTests
 {
-    // generated per process (ShortGuid.NewGuid()), so masked in golden copies
-    private static string MaskApiKey(string text)
-    {
-        return System.Text.RegularExpressions.Regex.Replace(text, @"(HTTP_SERVER_API_KEY\s*=\s*)\S+", "$1<random>");
-    }
-
+    private string _cfg;
     private string _dir;
-    private string _originalCfg;
 
     [TestInitialize]
     public void Init()
     {
         _dir = Path.Combine(Path.GetTempPath(), "srs-tests-" + Guid.NewGuid().ToString("N"));
         Directory.CreateDirectory(_dir);
-        _originalCfg = ServerSettingsStore.CFG_FILE_NAME;
-        ServerSettingsStore.CFG_FILE_NAME = Path.Combine(_dir, "server.cfg");
+        _cfg = Path.Combine(_dir, "server.cfg");
     }
 
     [TestCleanup]
     public void Cleanup()
     {
-        ServerSettingsStore.CFG_FILE_NAME = _originalCfg;
         Directory.Delete(_dir, true);
     }
 
     [TestMethod]
     public void DefaultValues()
     {
-        var text = string.Join("\n",
-            DefaultServerSettings.Defaults.OrderBy(kv => kv.Key, StringComparer.Ordinal)
-                .Select(kv => $"{kv.Key}={kv.Value}"));
-
-        Golden.AssertText("server_defaults.txt", MaskApiKey(text));
+        var all = ServerSettings.Map.ToDictionary(new ServerSettings(), ServerSettings.Map.Keys.ToHashSet());
+        Golden.AssertText("server_defaults.txt", MaskApiKey(Lines(all)));
     }
 
     [TestMethod]
-    public void DefaultHttpApiKeyIsRandomPerProcess()
+    public void DefaultHttpApiKeyIsRandom()
     {
         // a fixed default key would let anyone use the HTTP admin API of a server that never set one
-        var key = DefaultServerSettings.Defaults[nameof(ServerSettingsKeys.HTTP_SERVER_API_KEY)];
-        Assert.AreEqual(22, key.Length);
+        Assert.AreEqual(22, new ServerSettings().HttpServerApiKey.Length);
+        Assert.AreNotEqual(new ServerSettings().HttpServerApiKey, new ServerSettings().HttpServerApiKey);
     }
 
     [TestMethod]
-    public void EveryKeyHasADefault()
+    public void TheApiKeyIsKeptAcrossRestarts()
     {
-        // a key without a default is written as "" the first time it's read
-        var missing = Enum.GetNames(typeof(ServerSettingsKeys))
-            .Where(k => !DefaultServerSettings.Defaults.ContainsKey(k)).ToList();
-
-        Golden.AssertText("server_keys_without_default.txt", string.Join("\n", missing));
+        string key;
+        using (var store = Open()) key = store.Current.HttpServerApiKey;
+        using (var store = Open()) Assert.AreEqual(key, store.Current.HttpServerApiKey);
     }
 
     [TestMethod]
-    public void FreshServerWritesItsConfigFile()
+    public void AFreshServerWritesEverySettingToItsFile()
     {
-        var store = new ServerSettingsStore();
-        Assert.IsTrue(File.Exists(ServerSettingsStore.CFG_FILE_NAME));
-
-        // reading a setting that isn't in the file adds it with its default, and saves
-        Assert.AreEqual(5002, store.GetServerPort());
-
-        Golden.AssertText("fresh_server.cfg", MaskApiKey(File.ReadAllText(ServerSettingsStore.CFG_FILE_NAME)));
+        Open().Dispose();
+        Golden.AssertText("fresh_server.cfg", MaskApiKey(File.ReadAllText(_cfg)));
     }
 
     [TestMethod]
     public void SettingsSentToClients()
     {
-        var store = new ServerSettingsStore();
-        store.SetGeneralSetting(ServerSettingsKeys.COALITION_AUDIO_SECURITY, true);
-        store.SetGeneralSetting(ServerSettingsKeys.LOS_ENABLED, true);
-
-        var settings = store.ToDictionary();
-        var text = string.Join("\n",
-            settings.OrderBy(kv => kv.Key, StringComparer.Ordinal).Select(kv => $"{kv.Key}={kv.Value}"));
-
-        Golden.AssertText("settings_sent_to_clients.txt", MaskApiKey(text));
+        using var store = Open();
+        store.Update(s => s with { CoalitionAudioSecurity = true, LineOfSightEnabled = true });
+        Golden.AssertText("settings_sent_to_clients.txt", Lines(store.ToClientSettings()));
     }
 
     [TestMethod]
-    public void AFreshServerSendsEveryClientSettingAndNoSecrets() // was known bug #14
+    public void ClientsAreNeverSentSecrets()
     {
-        var settings = new ServerSettingsStore().ToDictionary();
+        using var store = Open();
+        store.Update(s => s with
+        {
+            ExternalAwacsBluePassword = "secret1", ExternalAwacsRedPassword = "secret2", HttpServerApiKey = "secret3"
+        });
 
-        foreach (var key in DefaultServerSettings.SentToClients)
-            Assert.AreEqual(DefaultServerSettings.Defaults[key.ToString()], settings[key.ToString()], key.ToString());
-
-        foreach (var name in settings.Keys)
-            Assert.IsFalse(name.Contains("PASSWORD") || name.Contains("API_KEY") || name.Contains("HTTP"), name);
+        foreach (var (key, value) in store.ToClientSettings())
+        {
+            Assert.IsFalse(key.Contains("PASSWORD") || key.Contains("API_KEY") || key.Contains("HTTP"), key);
+            Assert.IsFalse(value.Contains("secret"), key);
+        }
     }
 
     [TestMethod]
-    public void ExistingFileLoadsAndSavesUnchanged()
+    public void AnExistingFileKeepsItsMeaningAndLayout()
+    {
+        File.WriteAllText(_cfg, Golden.ReadText("existing_server.cfg"));
+
+        using (var store = Open())
+        {
+            Assert.AreEqual(5010, store.Current.Port);
+            Assert.IsTrue(store.Current.CoalitionAudioSecurity);
+            Assert.AreEqual("blue-pass", store.Current.ExternalAwacsBluePassword);
+        }
+
+        Golden.AssertText("existing_server_after_save.cfg", MaskApiKey(File.ReadAllText(_cfg)));
+    }
+
+    [TestMethod]
+    public void TheOriginalFileIsKeptWhenAnOlderOneIsFirstSaved()
     {
         var original = Golden.ReadText("existing_server.cfg");
-        File.WriteAllText(ServerSettingsStore.CFG_FILE_NAME, original);
+        File.WriteAllText(_cfg, original);
 
-        var store = new ServerSettingsStore();
-        Assert.AreEqual(5010, store.GetServerPort());
-        Assert.IsTrue(store.GetGeneralSetting(ServerSettingsKeys.COALITION_AUDIO_SECURITY).BoolValue);
-        Assert.AreEqual("blue-pass",
-            store.GetExternalAWACSModeSetting(ServerSettingsKeys.EXTERNAL_AWACS_MODE_BLUE_PASSWORD).StringValue);
+        Open().Dispose();
+        Assert.AreEqual(original, File.ReadAllText(_cfg + ".pre-2.5.bak"));
 
-        store.Save();
-        Golden.AssertText("existing_server_after_save.cfg", MaskApiKey(File.ReadAllText(ServerSettingsStore.CFG_FILE_NAME)));
+        using (var store = Open()) store.Update(s => s with { Port = 5011 });
+        Assert.AreEqual(original, File.ReadAllText(_cfg + ".pre-2.5.bak"));
     }
 
     [TestMethod]
-    public void CorruptFileIsBackedUpAndReplacedWithDefaults()
+    public void AFreshFileHasNothingToBackUp()
     {
-        File.WriteAllText(ServerSettingsStore.CFG_FILE_NAME, "[General Settings\nthis is = not\n\"valid");
-        var corrupt = File.ReadAllText(ServerSettingsStore.CFG_FILE_NAME);
+        Open().Dispose();
+        using (var store = Open()) store.Update(s => s with { Port = 5011 });
+        CollectionAssert.AreEqual(new[] { _cfg }, Directory.GetFiles(_dir));
+    }
 
-        var store = new ServerSettingsStore();
+    [TestMethod]
+    public void BrokenLinesDontLoseTheOtherSettings() // 2.4.1.0 reset the whole file
+    {
+        const string broken = "[Server Settings]\nSERVER_PORT = 5010\nthis is not a setting\nUPNP_ENABLED = false\n";
+        File.WriteAllText(_cfg, broken);
 
-        Assert.AreEqual(5002, store.GetServerPort());
-        Assert.AreEqual(corrupt, File.ReadAllText(ServerSettingsStore.CFG_FILE_NAME + ".bak")); // was known bug #12
+        using var store = Open();
+        Assert.AreEqual(5010, store.Current.Port);
+        Assert.IsFalse(store.Current.UpnpEnabled);
+        Assert.AreEqual(broken, File.ReadAllText(_cfg + ".bak"));
+    }
+
+    [TestMethod]
+    public void AValueThatMakesNoSenseFallsBackToItsDefault() // 2.4.1.0 threw when the setting was used
+    {
+        File.WriteAllText(_cfg, "[Server Settings]\nSERVER_PORT = 99999\nUPNP_ENABLED = maybe\n" +
+                                "[General Settings]\nLOS_ENABLED = YES\n");
+
+        using var store = Open();
+        Assert.AreEqual(5002, store.Current.Port);
+        Assert.IsTrue(store.Current.UpnpEnabled);
+        Assert.IsTrue(store.Current.LineOfSightEnabled);
+    }
+
+    [TestMethod]
+    public void TheOldPortSettingIsMigrated()
+    {
+        File.WriteAllText(_cfg, "[Server Settings]\nport = 5020\n");
+
+        using (var store = Open()) Assert.AreEqual(5020, store.Current.Port);
+        StringAssert.Contains(File.ReadAllText(_cfg), "SERVER_PORT=5020");
+        Assert.IsFalse(Regex.IsMatch(File.ReadAllText(_cfg), @"(?m)^port\b"));
+    }
+
+    [TestMethod]
+    public void ChangesAreSavedInTheBackgroundAndAnnouncedOnce()
+    {
+        using var store = Open();
+        var changes = new List<(int, int)>();
+        store.Changed += (old, now) => changes.Add((old.Port, now.Port));
+
+        store.Update(s => s with { Port = 5011 });
+        store.Update(s => s with { Port = 5011 }); // no change
+
+        CollectionAssert.AreEqual(new[] { (5002, 5011) }, changes);
+        Assert.IsTrue(SpinWait.SpinUntil(() => ReadShared().Contains("SERVER_PORT=5011"), 5000));
+        Assert.IsFalse(File.Exists(_cfg + ".tmp"));
+    }
+
+    [TestMethod]
+    public void ManyThreadsCanChangeSettingsAtOnce()
+    {
+        using (var store = Open())
+        {
+            var threads = Enumerable.Range(0, 8).Select(_ => new Thread(() =>
+            {
+                for (var i = 0; i < 200; i++)
+                    store.Update(s => s with { RetransmissionNodeLimit = s.RetransmissionNodeLimit + 1 });
+            })).ToList();
+            threads.ForEach(t => t.Start());
+            threads.ForEach(t => t.Join());
+        }
+
+        using (var store = Open()) Assert.AreEqual(1600, store.Current.RetransmissionNodeLimit);
+    }
+
+    [TestMethod]
+    public void PasswordsWithAwkwardCharactersComeBackExactly() // were known bugs #17 and #18
+    {
+        foreach (var password in new[]
+                     { "p@ss=word", "\"quoted\"", "has # hash", " spaced ", "semi;colon", "{x}", "\"", "a\\", "{a,b}" })
+        {
+            using (var store = Open()) store.Update(s => s with { ExternalAwacsBluePassword = password });
+            using (var store = Open()) Assert.AreEqual(password, store.Current.ExternalAwacsBluePassword);
+        }
+    }
+
+    private ServerSettingsStore Open()
+    {
+        return new ServerSettingsStore(_cfg);
+    }
+
+    private string ReadShared()
+    {
+        try
+        {
+            return File.ReadAllText(_cfg);
+        }
+        catch (IOException) // just being replaced
+        {
+            return "";
+        }
+    }
+
+    [TestMethod]
+    public void ASaveBlockedByAnotherProgramIsRetried()
+    {
+        using var store = Open();
+        using (new FileStream(_cfg, FileMode.Open, FileAccess.Read, FileShare.None))
+        {
+            store.Update(s => s with { Port = 5011 });
+            store.Flush();
+        }
+
+        Assert.IsTrue(SpinWait.SpinUntil(() => ReadShared().Contains("SERVER_PORT=5011"), 10000));
+    }
+
+    private static string Lines(Dictionary<string, string> settings)
+    {
+        return string.Join("\n",
+            settings.OrderBy(kv => kv.Key, StringComparer.Ordinal).Select(kv => $"{kv.Key}={kv.Value}"));
+    }
+
+    // random, so masked in golden copies
+    private static string MaskApiKey(string text)
+    {
+        return Regex.Replace(text, @"(HTTP_SERVER_API_KEY\s*=\s*)\S+", "$1<random>");
     }
 }

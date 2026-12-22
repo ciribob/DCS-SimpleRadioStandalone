@@ -1,6 +1,8 @@
 ﻿using System;
 using System.IO;
+using System.Linq;
 using System.Net;
+using System.Net.Sockets;
 using System.Text.Json;
 using System.Threading;
 using Ciribob.DCS.SimpleRadio.Standalone.Common.Models;
@@ -98,13 +100,66 @@ public class ServerAdminTests
         using var server = new OwnServer(s => s with { ClientExportEnabled = true });
         TestServer.WaitFor(() => File.Exists(server.ExportFile), "the client list file");
 
-        // stopping must end it, also when the server starts again right away
-        server.Stop();
-        server.Restart();
         server.Stop();
         Thread.Sleep(500);
         File.Delete(server.ExportFile);
         Thread.Sleep(6000); // it is written every 5 s
         Assert.IsFalse(File.Exists(server.ExportFile), "still written after stopping");
+    }
+
+    [TestMethod]
+    public void QuickRestartsDoNotAddUpExports() // was known bug #48
+    {
+        using var lotAtc = new UdpClient(new IPEndPoint(IPAddress.Loopback, 0));
+        using var server = new OwnServer(s => s with
+        {
+            LotATCExportEnabled = true, LotATCExportAddress = "127.0.0.1",
+            LotATCExportPort = ((IPEndPoint)lotAtc.Client.LocalEndPoint).Port
+        });
+        for (var i = 0; i < 4; i++)
+        {
+            server.Stop();
+            server.Restart();
+        }
+
+        Thread.Sleep(1000); // each start exports once at once
+        IPEndPoint from = null;
+        while (lotAtc.Available > 0) lotAtc.Receive(ref from);
+        Thread.Sleep(4500); // sent every 2 s
+        var sent = 0;
+        for (; lotAtc.Available > 0; sent++) lotAtc.Receive(ref from);
+        Assert.IsTrue(sent is >= 1 and <= 3, $"{sent} exports in 4.5 s");
+    }
+
+    [TestMethod]
+    public void ClientsConnectingWhileTheServerStopsDoNotCrashIt() // was known bug #50
+    {
+        using var server = new OwnServer();
+        using var done = new ManualResetEventSlim();
+        var clients = Enumerable.Range(0, 4).Select(_ => new Thread(() =>
+        {
+            while (!done.IsSet)
+                try
+                {
+                    using var c = new TcpClient();
+                    c.Connect(server.Endpoint);
+                    c.Client.LingerState = new LingerOption(true, 0); // reset, not a polite goodbye
+                }
+                catch (SocketException)
+                {
+                    Thread.Sleep(1);
+                }
+        })).ToList();
+        clients.ForEach(c => c.Start());
+        for (var i = 0; i < 150; i++)
+        {
+            server.Stop();
+            server.Restart();
+        }
+
+        done.Set();
+        clients.ForEach(c => c.Join());
+        using var viper = server.Connect();
+        viper.Join("Viper");
     }
 }

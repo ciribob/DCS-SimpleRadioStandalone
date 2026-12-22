@@ -75,5 +75,5 @@ the same: if it doesn't, that's a bug.
 | Voice packets whose audio and frequency lengths don't add up to the packet's size are rejected | #9 |
 | A gateway can change its clients' radios, name, side and seat after registering them | #31 |
 | Names with accents or other alphabets are no longer corrupted at random on the way through the server | #23 |
-| Stopping the server with the HTTP API on no longer crashes it, and a taken HTTP port no longer stops the server from starting | #46, #49 |
+| Stopping the server with the HTTP API on no longer crashes it, and a taken HTTP port no longer stops the server from starting. Players connecting while it stops can no longer crash it either | #46, #49, #50 |
 | The HTTP API also accepts `/client/kick/guid/<guid>` and names with spaces; the old form without the slash still works | #47 |

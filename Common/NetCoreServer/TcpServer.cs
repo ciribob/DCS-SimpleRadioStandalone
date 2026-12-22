@@ -328,42 +328,66 @@ public class TcpServer : IDisposable
     #region Accepting clients
 
     /// <summary>
-    ///     Start accept a new client connection
+    ///     Accept client connections until one has to be waited for, or the server stops
     /// </summary>
     private void StartAccept(SocketAsyncEventArgs e)
     {
-        // Socket must be cleared since the context object is being reused
-        e.AcceptSocket = null;
+        while (IsAccepting)
+        {
+            try
+            {
+                // Socket must be cleared since the context object is being reused
+                e.AcceptSocket = null;
 
-        // Async accept a new client connection
-        if (!_acceptorSocket.AcceptAsync(e))
+                // Async accept a new client connection
+                if (_acceptorSocket.AcceptAsync(e))
+                    return;
+            }
+            catch (Exception ex) when (!IsAccepting && ex is InvalidOperationException)
+            {
+                // Stopped in the meantime
+                return;
+            }
+
             ProcessAccept(e);
+        }
     }
 
     /// <summary>
-    ///     Process accepted client connection
+    ///     Process accepted client connection. An exception here would end the process, so one bad connection
+    ///     must not get any further than itself.
     /// </summary>
     private void ProcessAccept(SocketAsyncEventArgs e)
     {
-        if (e.SocketError == SocketError.Success)
+        if (e.SocketError != SocketError.Success)
+        {
+            SendError(e.SocketError);
+            return;
+        }
+
+        var socket = e.AcceptSocket;
+        TcpSession session = null;
+        try
         {
             // Create a new session to register
-            var session = CreateSession();
+            session = CreateSession();
 
             // Register the session
             RegisterSession(session);
 
             // Connect new session
-            session.Connect(e.AcceptSocket);
-        }
-        else
-        {
-            SendError(e.SocketError);
-        }
+            session.Connect(socket);
 
-        // Accept the next client connection
-        if (IsAccepting)
-            StartAccept(e);
+            // Stop() may have disconnected everyone before this session was registered
+            if (!IsAccepting)
+                session.Disconnect();
+        }
+        catch (Exception ex)
+        {
+            if (session != null) UnregisterSession(session.Id);
+            socket?.Dispose();
+            SendError((ex as SocketException)?.SocketErrorCode ?? SocketError.SocketError);
+        }
     }
 
     /// <summary>
@@ -373,6 +397,7 @@ public class TcpServer : IDisposable
     private void OnAsyncCompleted(object sender, SocketAsyncEventArgs e)
     {
         ProcessAccept(e);
+        StartAccept(e);
     }
 
     #endregion

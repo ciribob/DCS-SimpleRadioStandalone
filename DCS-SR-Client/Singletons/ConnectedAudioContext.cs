@@ -11,10 +11,10 @@ public sealed class ConnectedAudioContext : IClientAudioContext
 {
     public ISettingsStore<ClientSettings> Settings => ClientSettingsStore.Instance;
     public ISettingsStore<ProfileSettings> Profile => ClientSettingsStore.Instance.Profiles;
-    public ServerSettings Server => CurrentServer.Settings.Current;
+    public ServerSettings Server => CurrentClient.Session.Server.Current;
 
     public bool TryGetClient(string guid, out SRClientBase client)
     {
-        return CurrentServer.Clients.TryGetValue(guid, out client);
+        return CurrentClient.Session.Clients.TryGetValue(guid, out client);
     }
 }

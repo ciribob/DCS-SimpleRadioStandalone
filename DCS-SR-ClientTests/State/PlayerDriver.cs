@@ -1,14 +1,11 @@
 ﻿using System;
 using System.Collections.Generic;
 using System.IO;
-using System.Threading;
 using System.Threading.Tasks;
-using Caliburn.Micro;
 using Ciribob.DCS.SimpleRadio.Standalone.Client.Network.DCS;
 using Ciribob.DCS.SimpleRadio.Standalone.Client.Network.DCS.Models.DCSState;
 using Ciribob.DCS.SimpleRadio.Standalone.Client.Singletons;
 using Ciribob.DCS.SimpleRadio.Standalone.Client.Utils;
-using Ciribob.DCS.SimpleRadio.Standalone.Common.Models.EventMessages;
 using Ciribob.DCS.SimpleRadio.Standalone.Common.Network.Client;
 using Ciribob.DCS.SimpleRadio.Standalone.Common.Models.Player;
 using Ciribob.DCS.SimpleRadio.Standalone.Common.Network.Singletons;
@@ -20,16 +17,16 @@ namespace Ciribob.DCS.SimpleRadio.Standalone.Client.Tests.State;
 ///     Everything a test does to one player's radios goes through here, so the tests and their recordings stay the same
 ///     while the code behind them changes.
 /// </summary>
-internal sealed class PlayerDriver : IHandle<UnitUpdateMessage>, IDisposable
+internal sealed class PlayerDriver : IDisposable
 {
-    private readonly DCSRadioSyncHandler _sync = new();
-    private readonly ClientStateSingleton _state = ClientStateSingleton.Instance;
+    private readonly ClientSession _state = CurrentClient.Session;
+    private readonly DCSExport _dcs = new(CurrentClient.Session);
 
     public PlayerDriver(string presetsFolder, int dcsPort)
     {
         ClientSettingsStore.Instance.Update(_ => new ClientSettings
         {
-            LastPresetsFolder = presetsFolder, DCSOutgoingInfoPort = dcsPort, DCSOutgoingOtherPort = dcsPort
+            LastPresetsFolder = presetsFolder, DCSIncomingPort = 0, DCSOutgoingInfoPort = dcsPort, DCSOutgoingOtherPort = dcsPort
         });
         Profile(_ => new ProfileSettings());
         Server(new Dictionary<string, string>
@@ -44,19 +41,20 @@ internal sealed class PlayerDriver : IHandle<UnitUpdateMessage>, IDisposable
         _state.Player.Side.Reset();
         _state.Player.LastSent = 0;
         _state.Player.IntercomOffset = 0;
-        _state.IsConnected = true;
+        _state.Player.IsConnected = true;
         _state.Player.ExternalAwacsSelected = false;
-        CurrentServer.Clients.Clear();
-        foreach (var channels in _state.FixedChannels)
+        CurrentClient.Session.Clients.Clear();
+        foreach (var channels in CurrentClient.Presets)
         {
             channels.Clear();
             channels.SelectedPresetChannel = null;
         }
 
-        EventBus.Instance.SubscribeOnPublishedThread(this);
+        _state.PlayerChanged += OnPlayerChangedAsync;
+        _dcs.Start();
     }
 
-    public DCSPlayerRadioInfo Radios => _state.DcsPlayerRadioInfo;
+    public DCSPlayerRadioInfo Radios => _state.Player.Radios;
 
     /// <summary>What was sent to the server since the last look.</summary>
     public List<SRClientBase> Sent { get; } = new();
@@ -65,12 +63,13 @@ internal sealed class PlayerDriver : IHandle<UnitUpdateMessage>, IDisposable
 
     public void Dispose()
     {
-        EventBus.Instance.Unsubscribe(this);
+        _state.PlayerChanged -= OnPlayerChangedAsync;
+        _dcs.Dispose();
     }
 
-    public Task HandleAsync(UnitUpdateMessage message, CancellationToken cancellationToken)
+    private Task OnPlayerChangedAsync(SRClientBase client, bool full)
     {
-        Sent.Add(message.UnitUpdate);
+        Sent.Add(client);
         return Task.CompletedTask;
     }
 
@@ -81,22 +80,22 @@ internal sealed class PlayerDriver : IHandle<UnitUpdateMessage>, IDisposable
 
     public void Server(Dictionary<string, string> settings)
     {
-        CurrentServer.Settings.Decode(settings);
+        CurrentClient.Session.Server.Decode(settings);
     }
 
     public void Receive(DCSPlayerRadioInfo message)
     {
-        _sync.ProcessRadioInfoAsync(message).GetAwaiter().GetResult();
+        _state.UpdateRadiosAsync(message).GetAwaiter().GetResult();
     }
 
     public void OtherClient(SRClientBase client)
     {
-        CurrentServer.Clients[client.ClientGuid] = client;
+        CurrentClient.Session.Clients[client.ClientGuid] = client;
     }
 
     public int ClientsOnFreq(double frequency, Modulation modulation)
     {
-        return _state.ClientsOnFreq(frequency, modulation);
+        return _state.CountListeners(frequency, modulation);
     }
 
     public int CurrentSide => _state.Player.Side.side;
@@ -122,65 +121,65 @@ internal sealed class PlayerDriver : IHandle<UnitUpdateMessage>, IDisposable
     public void ConnectEam(int side)
     {
         _state.Player.GameExportLastReceived = 0;
-        _sync.HandleAsync(new EAMConnectedMessage(side), default).GetAwaiter().GetResult();
+        _state.ExternalAwacs.Start(side);
     }
 
     public void DisconnectEam()
     {
-        _sync.HandleAsync(new EAMDisconnectMessage(), default).GetAwaiter().GetResult();
+        _state.ExternalAwacs.Stop();
     }
 
     public string Channels(int radio)
     {
-        var channels = _state.FixedChannels[radio - 1];
+        var channels = CurrentClient.Presets[radio - 1];
         return $"{channels.PresetChannels.Count}:{channels.SelectedPresetChannel?.Text}";
     }
 
     public void ReloadChannels(int radio)
     {
-        _state.FixedChannels[radio - 1].Reload();
+        CurrentClient.Presets[radio - 1].Reload();
     }
 
     public int Intercom => _state.Player.IntercomOffset;
 
     // the controls
     public object Frequency(double value, int radio, bool delta, bool mhz) =>
-        ClientStateSingleton.Instance.Controls.UpdateRadioFrequency(value, radio, delta, mhz);
+        CurrentClient.Session.Controls.UpdateRadioFrequency(value, radio, delta, mhz);
 
-    public object Select(int radio) => ClientStateSingleton.Instance.Controls.SelectRadio(radio);
-    public void SelectNext() => ClientStateSingleton.Instance.Controls.SelectNextRadio();
-    public void SelectPrevious() => ClientStateSingleton.Instance.Controls.SelectPreviousRadio();
-    public void ToggleGuard(int radio) => ClientStateSingleton.Instance.Controls.ToggleGuard(radio);
-    public void SetGuard(int radio, bool on) => ClientStateSingleton.Instance.Controls.SetGuard(radio, on);
-    public void ToggleEncryption(int radio) => ClientStateSingleton.Instance.Controls.ToggleEncryption(radio);
-    public void SetKey(int radio, int key) => ClientStateSingleton.Instance.Controls.SetEncryptionKey(radio, key);
-    public void KeyUp(int radio) => ClientStateSingleton.Instance.Controls.IncreaseEncryptionKey(radio);
-    public void KeyDown(int radio) => ClientStateSingleton.Instance.Controls.DecreaseEncryptionKey(radio);
-    public void ChannelUp(int radio) => ClientStateSingleton.Instance.Controls.RadioChannelUp(radio);
-    public void ChannelDown(int radio) => ClientStateSingleton.Instance.Controls.RadioChannelDown(radio);
-    public void Volume(float volume, int radio) => ClientStateSingleton.Instance.Controls.SetRadioVolume(volume, radio);
-    public void VolumeUp(int radio) => ClientStateSingleton.Instance.Controls.RadioVolumeUp((short)radio);
-    public void VolumeDown(int radio) => ClientStateSingleton.Instance.Controls.RadioVolumeDown((short)radio);
-    public void ToggleRetransmit(int radio) => ClientStateSingleton.Instance.Controls.ToggleRetransmit(radio);
-    public void SetRetransmit(int radio, bool on) => ClientStateSingleton.Instance.Controls.SetRetransmit(radio, on);
-    public void ToggleSimultaneous() => ClientStateSingleton.Instance.Controls.ToggleGlobalSimultaneousTransmission();
+    public object Select(int radio) => CurrentClient.Session.Controls.SelectRadio(radio);
+    public void SelectNext() => CurrentClient.Session.Controls.SelectNextRadio();
+    public void SelectPrevious() => CurrentClient.Session.Controls.SelectPreviousRadio();
+    public void ToggleGuard(int radio) => CurrentClient.Session.Controls.ToggleGuard(radio);
+    public void SetGuard(int radio, bool on) => CurrentClient.Session.Controls.SetGuard(radio, on);
+    public void ToggleEncryption(int radio) => CurrentClient.Session.Controls.ToggleEncryption(radio);
+    public void SetKey(int radio, int key) => CurrentClient.Session.Controls.SetEncryptionKey(radio, key);
+    public void KeyUp(int radio) => CurrentClient.Session.Controls.IncreaseEncryptionKey(radio);
+    public void KeyDown(int radio) => CurrentClient.Session.Controls.DecreaseEncryptionKey(radio);
+    public void ChannelUp(int radio) => CurrentClient.Session.Controls.RadioChannelUp(radio);
+    public void ChannelDown(int radio) => CurrentClient.Session.Controls.RadioChannelDown(radio);
+    public void Volume(float volume, int radio) => CurrentClient.Session.Controls.SetRadioVolume(volume, radio);
+    public void VolumeUp(int radio) => CurrentClient.Session.Controls.RadioVolumeUp((short)radio);
+    public void VolumeDown(int radio) => CurrentClient.Session.Controls.RadioVolumeDown((short)radio);
+    public void ToggleRetransmit(int radio) => CurrentClient.Session.Controls.ToggleRetransmit(radio);
+    public void SetRetransmit(int radio, bool on) => CurrentClient.Session.Controls.SetRetransmit(radio, on);
+    public void ToggleSimultaneous() => CurrentClient.Session.Controls.ToggleGlobalSimultaneousTransmission();
 
     public void SetSimultaneous(bool on) =>
-        ClientStateSingleton.Instance.Controls.SetGlobalSimultaneousTransmission(on);
+        CurrentClient.Session.Controls.SetGlobalSimultaneousTransmission(on);
 
-    public void ToggleSimultaneous(int radio) => ClientStateSingleton.Instance.Controls.ToggleSimultaneous(radio);
+    public void ToggleSimultaneous(int radio) => CurrentClient.Session.Controls.ToggleSimultaneous(radio);
 
     public void SetSimultaneous(int radio, bool on) =>
-        ClientStateSingleton.Instance.Controls.SetSimultaneous(radio, on);
+        CurrentClient.Session.Controls.SetSimultaneous(radio, on);
 
-    public void SetIntercom(int channel) => ClientStateSingleton.Instance.Controls.SetIntercom(channel);
-    public object ToggleIdent() => ClientStateSingleton.Instance.Transponder.ToggleIdent();
-    public object SetIdent(bool on) => ClientStateSingleton.Instance.Transponder.SetIdent(on);
-    public object TogglePower() => ClientStateSingleton.Instance.Transponder.TogglePower();
-    public object SetPower(bool on) => ClientStateSingleton.Instance.Transponder.SetPower(on);
-    public object ToggleMode4() => ClientStateSingleton.Instance.Transponder.Mode4Toggle();
-    public object SetMode4(bool on) => ClientStateSingleton.Instance.Transponder.SetMode4(on);
-    public object SetMode1(int code) => ClientStateSingleton.Instance.Transponder.SetMode1(code);
-    public object SetMode2(int code) => ClientStateSingleton.Instance.Transponder.SetMode2(code);
-    public object SetMode3(int code) => ClientStateSingleton.Instance.Transponder.SetMode3(code);
+    public void SetIntercom(int channel) => CurrentClient.Session.Controls.SetIntercom(channel);
+    public object ToggleIdent() => CurrentClient.Session.Transponder.ToggleIdent();
+    public object SetIdent(bool on) => CurrentClient.Session.Transponder.SetIdent(on);
+    public object TogglePower() => CurrentClient.Session.Transponder.TogglePower();
+    public object SetPower(bool on) => CurrentClient.Session.Transponder.SetPower(on);
+    public object ToggleMode4() => CurrentClient.Session.Transponder.Mode4Toggle();
+    public object SetMode4(bool on) => CurrentClient.Session.Transponder.SetMode4(on);
+    public object SetMode1(int code) => CurrentClient.Session.Transponder.SetMode1(code);
+    public object SetMode2(int code) => CurrentClient.Session.Transponder.SetMode2(code);
+    public object SetMode3(int code) => CurrentClient.Session.Transponder.SetMode3(code);
 }

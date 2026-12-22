@@ -1,6 +1,9 @@
 ﻿using System;
 using System.Linq;
 using Ciribob.DCS.SimpleRadio.Standalone.Client;
+using Ciribob.DCS.SimpleRadio.Standalone.Client.Network.DCS;
+using Ciribob.DCS.SimpleRadio.Standalone.Client.Network.LotATC;
+using Ciribob.DCS.SimpleRadio.Standalone.Client.Network.VAICOM;
 using Ciribob.DCS.SimpleRadio.Standalone.Common.Audio;
 using Ciribob.DCS.SimpleRadio.Standalone.Common.Network.Client;
 using Ciribob.DCS.SimpleRadio.Standalone.Common.Helpers;
@@ -57,6 +60,22 @@ public class DependencyTests
     public void TheConnectionDependsOnlyOnTheProtocolAndSettings()
     {
         AssertDependsOnlyOn(typeof(TCPClientHandler), "SRS.Client.Net", "SRS.Protocol", "SRS.Settings", "NLog");
+    }
+
+    [TestMethod]
+    public void AClientSessionKnowsNoGameOrWindow()
+    {
+        AssertDependsOnlyOn(typeof(ClientSession), "SRS.Client.Core", "SRS.Client.Net", "SRS.Protocol", "SRS.Radio", "SRS.Settings",
+            "NLog");
+    }
+
+    [TestMethod]
+    public void AdaptersDependOnlyOnTheSession()
+    {
+        string[] allowed = ["SRS.Client.Core", "SRS.Client.Net", "SRS.Protocol", "SRS.Radio", "SRS.Settings", "NLog"];
+        AssertDependsOnlyOn(typeof(DCSAdapter), "SRS.Adapters.DCS", allowed);
+        AssertDependsOnlyOn(typeof(LotATCAdapter), "SRS.Adapters.LotATC", allowed);
+        AssertDependsOnlyOn(typeof(VAICOMAdapter), "SRS.Adapters.VAICOM", allowed);
     }
 
     private static void AssertDependsOnlyOn(Type type, string library, params string[] allowed)

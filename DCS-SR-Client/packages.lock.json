@@ -443,6 +443,36 @@
           "SRS.Settings": "[1.0.0, )"
         }
       },
+      "srs.adapters.dcs": {
+        "type": "Project",
+        "dependencies": {
+          "NLog": "[6.2.1, )",
+          "SRS.Client.Core": "[1.0.0, )",
+          "SRS.Client.Net": "[1.0.0, )",
+          "SRS.Protocol": "[1.0.0, )",
+          "SRS.Radio": "[1.0.0, )",
+          "SRS.Settings": "[1.0.0, )"
+        }
+      },
+      "srs.adapters.lotatc": {
+        "type": "Project",
+        "dependencies": {
+          "NLog": "[6.2.1, )",
+          "SRS.Client.Core": "[1.0.0, )",
+          "SRS.Client.Net": "[1.0.0, )",
+          "SRS.Protocol": "[1.0.0, )",
+          "SRS.Radio": "[1.0.0, )",
+          "SRS.Settings": "[1.0.0, )"
+        }
+      },
+      "srs.adapters.vaicom": {
+        "type": "Project",
+        "dependencies": {
+          "NLog": "[6.2.1, )",
+          "SRS.Client.Core": "[1.0.0, )",
+          "SRS.Settings": "[1.0.0, )"
+        }
+      },
       "srs.audio": {
         "type": "Project",
         "dependencies": {
@@ -451,6 +481,16 @@
           "NLog": "[6.2.1, )",
           "OggVorbisEncoder": "[1.2.2, )",
           "SRS.Protocol": "[1.0.0, )",
+          "SRS.Settings": "[1.0.0, )"
+        }
+      },
+      "srs.client.core": {
+        "type": "Project",
+        "dependencies": {
+          "NLog": "[6.2.1, )",
+          "SRS.Client.Net": "[1.0.0, )",
+          "SRS.Protocol": "[1.0.0, )",
+          "SRS.Radio": "[1.0.0, )",
           "SRS.Settings": "[1.0.0, )"
         }
       },

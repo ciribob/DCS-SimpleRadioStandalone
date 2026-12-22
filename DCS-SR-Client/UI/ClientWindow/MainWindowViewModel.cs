@@ -13,6 +13,8 @@ using System.Windows.Threading;
 using Caliburn.Micro;
 using Ciribob.DCS.SimpleRadio.Standalone.Client.Audio.Managers;
 using Ciribob.DCS.SimpleRadio.Standalone.Client.Network.DCS;
+using Ciribob.DCS.SimpleRadio.Standalone.Client.Network.LotATC;
+using Ciribob.DCS.SimpleRadio.Standalone.Client.Network.VAICOM;
 using Ciribob.DCS.SimpleRadio.Standalone.Client.Properties;
 using Ciribob.DCS.SimpleRadio.Standalone.Client.Settings.Favourites;
 using Ciribob.DCS.SimpleRadio.Standalone.Client.Network;
@@ -54,7 +56,9 @@ public class MainWindowViewModel : PropertyChangedBaseClass, IHandle<TCPClientSt
     private ServerConnection _client;
 
     private ClientListWindow _clientListWindow;
-    private DCSRadioSyncManager _dcsManager;
+    private GameLinks _games;
+    private readonly DCSAutoConnect _autoConnect;
+    private readonly ClientSession _session = CurrentClient.Session;
     private ServerAddress _selectedServerAddress;
 
     private ServerSettingsWindow.ServerSettingsWindow _serverSettingsWindow;
@@ -70,7 +74,7 @@ public class MainWindowViewModel : PropertyChangedBaseClass, IHandle<TCPClientSt
 
         PositionClickCommand = new DelegateCommand(() =>
         {
-            var pos = ClientState.Player.Side.LngLngPosition;
+            var pos = _session.Player.Side.LngLngPosition;
 
             try
             {
@@ -103,9 +107,13 @@ public class MainWindowViewModel : PropertyChangedBaseClass, IHandle<TCPClientSt
         _updateTimer.Tick += UpdatePlayerCountAndVUMeters;
         _updateTimer.Start();
 
-        ClientStateSingleton.Instance.DcsPlayerRadioInfo.name = EAMName;
+        _session.Player.Radios.name = EAMName;
 
         EventBus.Instance.SubscribeOnUIThread(this);
+
+        _autoConnect = new DCSAutoConnect(() => _globalSettings.Current.DCSAutoConnectPort,
+            address => EventBus.Instance.PublishOnUIThreadAsync(new AutoConnectMessage { Address = address }));
+        _autoConnect.Start();
 
         ServerSettingsCommand = new DelegateCommand(ToggleServerSettings);
 
@@ -113,7 +121,7 @@ public class MainWindowViewModel : PropertyChangedBaseClass, IHandle<TCPClientSt
 
         EAMConnectCommand = new DelegateCommand(() =>
         {
-            if (ClientStateSingleton.Instance.ExternalAWACSModeConnected)
+            if (_session.Player.ExternalAwacsConnected)
             {
                 EventBus.Instance.PublishOnUIThreadAsync(new EAMDisconnectMessage());
             }
@@ -148,15 +156,15 @@ public class MainWindowViewModel : PropertyChangedBaseClass, IHandle<TCPClientSt
 
     public DelegateCommand AwacsRadioOverlayCommand { get; set; }
 
-    public ClientStateSingleton ClientState { get; } = ClientStateSingleton.Instance;
-    public ConnectedClients Clients { get; } = CurrentServer.Clients;
+    public ClientStatusViewModel ClientState { get; } = new(CurrentClient.Session);
+    public ConnectedClients Clients { get; } = CurrentClient.Session.Clients;
     public AudioInputSingleton AudioInput { get; } = AudioInputSingleton.Instance;
     public AudioOutputSingleton AudioOutput { get; } = AudioOutputSingleton.Instance;
 
     public InputDeviceManager InputManager { get; set; }
 
-    public bool IsEAMAvailable => ClientStateSingleton.Instance.IsConnected &&
-                                  CurrentServer.Settings.Current.ExternalAwacsMode;
+    public bool IsEAMAvailable => _session.Player.IsConnected &&
+                                  _session.Server.Current.ExternalAwacsMode;
 
     public bool IsConnected { get; set; }
 
@@ -278,12 +286,12 @@ public class MainWindowViewModel : PropertyChangedBaseClass, IHandle<TCPClientSt
 
     public string EAMName
     {
-        get { return ClientState.LastSeenName; }
+        get { return _session.Name; }
         set
         {
             if (value != null)
             {
-                ClientState.LastSeenName = value;
+                _session.Name = value;
             }
         }
     }
@@ -306,10 +314,10 @@ public class MainWindowViewModel : PropertyChangedBaseClass, IHandle<TCPClientSt
     public bool ConnectIsEnabled { get; set; } = true;
     public FavouriteServersViewModel FavouriteServersViewModel { get; set; }
 
-    public string CurrentUnit => ClientState.DcsPlayerRadioInfo.unit;
+    public string CurrentUnit => _session.Player.Radios.unit;
 
     public string LastKnownPosition =>
-        ClientState.Player.Side.LngLngPosition.ToString();
+        _session.Player.Side.LngLngPosition.ToString();
 
     public DelegateCommand PositionClickCommand { get; }
     public DelegateCommand EAMConnectCommand { get; }
@@ -319,7 +327,7 @@ public class MainWindowViewModel : PropertyChangedBaseClass, IHandle<TCPClientSt
     {
         get
         {
-            if (ClientStateSingleton.Instance.ExternalAWACSModeConnected)
+            if (_session.Player.ExternalAwacsConnected)
             {
                 return Resources.DisconnectExternalAWACSMode;
             }
@@ -386,7 +394,7 @@ public class MainWindowViewModel : PropertyChangedBaseClass, IHandle<TCPClientSt
 
     public async Task HandleAsync(EAMConnectedMessage message, CancellationToken cancellationToken)
     {
-        ClientStateSingleton.Instance.LastSeenName = EAMName;
+        _session.Name = EAMName;
 
         //Notify after it started - hack
         _ = Task.Run(async Task () =>
@@ -399,7 +407,7 @@ public class MainWindowViewModel : PropertyChangedBaseClass, IHandle<TCPClientSt
 
     public async Task HandleAsync(EAMDisconnectMessage message, CancellationToken cancellationToken)
     {
-        ClientStateSingleton.Instance.Player.ExternalAwacsSelected = false;
+        _session.Player.ExternalAwacsSelected = false;
         NotifyPropertyChanged(nameof(EAMConnectButtonText));
     }
 
@@ -438,10 +446,10 @@ public class MainWindowViewModel : PropertyChangedBaseClass, IHandle<TCPClientSt
                 else
                     Logger.Error("TCPClientStatusMessage - Connect sent without address and safely ignored.");
 
-                _dcsManager?.Stop();
-
-                _dcsManager = new DCSRadioSyncManager(ClientStateSingleton.Instance.ShortGUID);
-                _dcsManager.Start();
+                _games?.Dispose();
+                _games = new GameLinks(_session, new DCSAdapter(_session), new LotATCAdapter(_session),
+                    new VAICOMAdapter(_session), new UDPCommandListener(_session));
+                _games.Start();
             }
             else
             {
@@ -491,10 +499,10 @@ public class MainWindowViewModel : PropertyChangedBaseClass, IHandle<TCPClientSt
         NotifyPropertyChanged(nameof(CurrentUnit));
         NotifyPropertyChanged(nameof(LastKnownPosition));
 
-        if (ClientStateSingleton.Instance.IsConnected)
+        if (_session.Player.IsConnected)
             NotifyPropertyChanged(nameof(EAMName));
 
-        CurrentServer.Clients.NotifyAll();
+        CurrentClient.Session.Clients.NotifyAll();
     }
 
     public async Task ConnectAsync()
@@ -534,10 +542,10 @@ public class MainWindowViewModel : PropertyChangedBaseClass, IHandle<TCPClientSt
                             LatLngPosition = new LatLngPosition(),
                             AllowRecord =
                                 ClientSettingsStore.Instance.Current.AllowRecording,
-                            ClientGuid = ClientStateSingleton.Instance.ShortGUID,
+                            ClientGuid = _session.Guid,
                             Coalition = 0,
-                            Name = ClientStateSingleton.Instance.LastSeenName,
-                            RadioInfo = ClientState.DcsPlayerRadioInfo.ConvertToRadioBase(),
+                            Name = _session.Name,
+                            RadioInfo = _session.Player.Radios.ConvertToRadioBase(),
                             Seat = 0
                         });
                     _client.Connect(new IPEndPoint(resolvedIp, port));
@@ -599,14 +607,14 @@ public class MainWindowViewModel : PropertyChangedBaseClass, IHandle<TCPClientSt
         }
 
 
-        _dcsManager?.Stop();
-        _dcsManager = null;
+        _games?.Dispose();
+        _games = null;
 
         _client?.DisconnectAsync();
         _client = null;
 
-        ClientState.DcsPlayerRadioInfo.Reset();
-        ClientState.Player.Side.Reset();
+        _session.Player.Radios.Reset();
+        _session.Player.Side.Reset();
         ConnectIsEnabled = true;
     }
 
@@ -694,7 +702,7 @@ public class MainWindowViewModel : PropertyChangedBaseClass, IHandle<TCPClientSt
         {
             try
             {
-                _audioManager.StartEncoding(ClientState.ShortGUID, InputManager, endPoint);
+                _audioManager.StartEncoding(_session.Guid, InputManager, endPoint);
             }
             catch (Exception ex)
             {
@@ -824,6 +832,7 @@ public class MainWindowViewModel : PropertyChangedBaseClass, IHandle<TCPClientSt
     {
         //stop timer
         _updateTimer?.Stop();
+        _autoConnect.Dispose();
 
         _client?.DisconnectAsync();
         _client = null;

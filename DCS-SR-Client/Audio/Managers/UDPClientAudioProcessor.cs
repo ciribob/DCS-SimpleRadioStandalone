@@ -30,13 +30,13 @@ public class UDPClientAudioProcessor : IDisposable
     // private UDPStateSender _udpStateSender;
     private readonly AudioInputSingleton _audioInputSingleton = AudioInputSingleton.Instance;
     private readonly AudioManager _audioManager;
-    private readonly ConnectedClients _clients = CurrentServer.Clients;
-    private readonly ClientStateSingleton _clientStateSingleton = ClientStateSingleton.Instance;
+    private readonly ConnectedClients _clients = CurrentClient.Session.Clients;
+    private readonly ClientSession _session = CurrentClient.Session;
     private readonly ClientSettingsStore _globalSettings = ClientSettingsStore.Instance;
     private readonly string _guid;
     private readonly byte[] _guidAsciiBytes;
     private readonly RadioReceivingState[] _radioReceivingState;
-    private readonly SyncedServerSettings _serverSettings = CurrentServer.Settings;
+    private readonly SyncedServerSettings _serverSettings = CurrentClient.Session.Server;
     private CancellationTokenSource _stopFlag;
     private readonly UDPVoiceHandler _udpClient;
     private readonly object lockObj = new();
@@ -58,7 +58,7 @@ public class UDPClientAudioProcessor : IDisposable
         _guid = guid;
         _guidAsciiBytes = Encoding.ASCII.GetBytes(guid);
 
-        _radioReceivingState = _clientStateSingleton.RadioReceivingState;
+        _radioReceivingState = _session.Player.Receiving;
     }
 
     public void Dispose()
@@ -136,7 +136,7 @@ public class UDPClientAudioProcessor : IDisposable
         if (receivingWithRetransmit.Count == 0) return;
 
         //radios able to retransmit
-        var radiosWithRetransmit = _clientStateSingleton.DcsPlayerRadioInfo.radios.Where(radio => radio.retransmit);
+        var radiosWithRetransmit = _session.Player.Radios.radios.Where(radio => radio.retransmit);
 
         //Check we're not retransmitting through a radio we just received on?
         foreach (var receivingRadio in receivingWithRetransmit)
@@ -168,7 +168,7 @@ public class UDPClientAudioProcessor : IDisposable
             AudioPart1Bytes = udpVoicePacket.AudioPart1Bytes,
             AudioPart1Length = udpVoicePacket.AudioPart1Length,
             Frequencies = frequencies,
-            UnitId = _clientStateSingleton.DcsPlayerRadioInfo.unitId,
+            UnitId = _session.Player.Radios.unitId,
             Encryptions = encryptions,
             Modulations = modulations,
             PacketNumber = udpVoicePacket.PacketNumber,
@@ -187,7 +187,7 @@ public class UDPClientAudioProcessor : IDisposable
 
     private List<int> CurrentlyBlockedRadios()
     {
-        return ReceiveDecision.BlockedRadios(_clientStateSingleton.DcsPlayerRadioInfo, _ptt,
+        return ReceiveDecision.BlockedRadios(_session.Player.Radios, _ptt,
             _serverSettings.Current.RealisticRadioTx);
     }
 
@@ -206,15 +206,9 @@ public class UDPClientAudioProcessor : IDisposable
     private List<DCSRadio> PTTPressed(out int sendingOn, bool voice)
     {
         sendingOn = -1;
-        if (_clientStateSingleton.InhibitTX.InhibitTX)
-        {
-            var time = new TimeSpan(Common.MonotonicClock.Ticks - _clientStateSingleton.InhibitTX.LastReceivedAt);
+        if (_session.TransmitInhibited) return new List<DCSRadio>();
 
-            //inhibit for up to 5 seconds since the last message from VAICOM
-            if (time.TotalSeconds < 5) return new List<DCSRadio>();
-        }
-
-        var radioInfo = _clientStateSingleton.DcsPlayerRadioInfo;
+        var radioInfo = _session.Player.Radios;
         //If its a hot intercom and thats not the currently selected radio
         //this is special logic currently for the gazelle as it has a hot mic, but no way of knowing if you're transmitting from the module itself
         //so we have to figure out what you're transmitting on in SRS
@@ -256,15 +250,15 @@ public class UDPClientAudioProcessor : IDisposable
             }
 
         var transmittingRadios = new List<DCSRadio>();
-        if (_ptt || _clientStateSingleton.DcsPlayerRadioInfo.ptt)
+        if (_ptt || _session.Player.Radios.ptt)
         {
             // Always add currently selected radio (if valid)
-            var currentSelected = _clientStateSingleton.DcsPlayerRadioInfo.selected;
+            var currentSelected = _session.Player.Radios.selected;
             DCSRadio currentlySelectedRadio = null;
             if (currentSelected >= 0
-                && currentSelected < _clientStateSingleton.DcsPlayerRadioInfo.radios.Length)
+                && currentSelected < _session.Player.Radios.radios.Length)
             {
-                currentlySelectedRadio = _clientStateSingleton.DcsPlayerRadioInfo.radios[currentSelected];
+                currentlySelectedRadio = _session.Player.Radios.radios[currentSelected];
 
                 if (currentlySelectedRadio != null && currentlySelectedRadio.modulation !=
                                                    Modulation.DISABLED
@@ -279,11 +273,11 @@ public class UDPClientAudioProcessor : IDisposable
             }
 
             // Add all radios toggled for simultaneous transmission if the global flag has been set
-            if (_clientStateSingleton.DcsPlayerRadioInfo.simultaneousTransmission)
+            if (_session.Player.Radios.simultaneousTransmission)
             {
                 //dont transmit on all if the INTERCOM is selected & AWACS
                 if (currentSelected == 0 && currentlySelectedRadio.modulation == Modulation.INTERCOM &&
-                    _clientStateSingleton.DcsPlayerRadioInfo.inAircraft == false)
+                    _session.Player.Radios.inAircraft == false)
                 {
                     //even if simul transmission is enabled - if we're an AWACS we probably dont want this
                     var intercom = new List<DCSRadio>();
@@ -293,7 +287,7 @@ public class UDPClientAudioProcessor : IDisposable
                 }
 
                 var i = 0;
-                foreach (var radioBase in _clientStateSingleton.DcsPlayerRadioInfo.radios)
+                foreach (var radioBase in _session.Player.Radios.radios)
                 {
                     var radio = radioBase;
                     if (radio != null && radio.simul && radio.modulation != Modulation.DISABLED
@@ -321,7 +315,7 @@ public class UDPClientAudioProcessor : IDisposable
         //if either PTT is true, a microphone is available && socket connected etc
         var sendingOn = -1;
         if (_udpClient.Ready
-            && _clientStateSingleton.DcsPlayerRadioInfo.IsCurrent()
+            && _session.Player.Radios.IsCurrent()
             && _audioInputSingleton.MicrophoneAvailable
             && bytes != null
             && (transmittingRadios = PTTPressed(out sendingOn, voice)).Count > 0)
@@ -371,7 +365,7 @@ public class UDPClientAudioProcessor : IDisposable
                         AudioPart1Bytes = bytes,
                         AudioPart1Length = (ushort)bytes.Length,
                         Frequencies = frequencies.ToArray(),
-                        UnitId = _clientStateSingleton.DcsPlayerRadioInfo.unitId,
+                        UnitId = _session.Player.Radios.unitId,
                         Encryptions = encryptions.ToArray(),
                         Modulations = modulations.ToArray(),
                         PacketNumber = _packetNumber++,
@@ -386,18 +380,18 @@ public class UDPClientAudioProcessor : IDisposable
                     
                     _udpClient.Send(udpVoicePacket);
 
-                    var currentlySelectedRadio = _clientStateSingleton.DcsPlayerRadioInfo.radios[sendingOn];
+                    var currentlySelectedRadio = _session.Player.Radios.radios[sendingOn];
 
                     //not sending or really quickly switched sending
                     if (currentlySelectedRadio != null &&
-                        (!_clientStateSingleton.RadioSendingState.IsSending ||
-                         _clientStateSingleton.RadioSendingState.SendingOn != sendingOn))
+                        (!_session.Player.Sending.IsSending ||
+                         _session.Player.Sending.SendingOn != sendingOn))
                         _audioManager.PlaySoundEffectStartTransmit(sendingOn,
                             currentlySelectedRadio.enc && currentlySelectedRadio.encKey > 0,
                             currentlySelectedRadio.volume, currentlySelectedRadio.modulation);
 
                     //set radio overlay state
-                    _clientStateSingleton.Player.Sending = new RadioSendingState
+                    _session.Player.Sending = new RadioSendingState
                     {
                         IsSending = true,
                         LastSentAt = Common.MonotonicClock.Ticks,
@@ -417,7 +411,7 @@ public class UDPClientAudioProcessor : IDisposable
                         PacketNumber = _packetNumber,
                         ReceiveTime = Common.MonotonicClock.Ticks,
                         OriginalClientGuid = _guid,
-                        Ambient = _clientStateSingleton.DcsPlayerRadioInfo.ambient
+                        Ambient = _session.Player.Radios.ambient
                     };
 
                     return send;
@@ -430,16 +424,16 @@ public class UDPClientAudioProcessor : IDisposable
         }
         else
         {
-            if (_clientStateSingleton.RadioSendingState.IsSending)
+            if (_session.Player.Sending.IsSending)
             {
-                _clientStateSingleton.RadioSendingState.IsSending = false;
+                _session.Player.Sending.IsSending = false;
 
-                if (_clientStateSingleton.RadioSendingState.SendingOn >= 0)
+                if (_session.Player.Sending.SendingOn >= 0)
                 {
-                    var radio = _clientStateSingleton.DcsPlayerRadioInfo.radios[
-                        _clientStateSingleton.RadioSendingState.SendingOn];
+                    var radio = _session.Player.Radios.radios[
+                        _session.Player.Sending.SendingOn];
 
-                    _audioManager.PlaySoundEffectEndTransmit(_clientStateSingleton.RadioSendingState.SendingOn,
+                    _audioManager.PlaySoundEffectEndTransmit(_session.Player.Sending.SendingOn,
                         VolumeConversionHelper.ConvertRadioVolumeSlider(radio.volume), radio.modulation);
                 }
             }
@@ -470,7 +464,7 @@ public class UDPClientAudioProcessor : IDisposable
                         // check if we should play audio
                         var myClient = IsClientMetaDataValid(_guid);
 
-                        if (myClient != null && _clientStateSingleton.DcsPlayerRadioInfo.IsCurrent())
+                        if (myClient != null && _session.Player.Radios.IsCurrent())
                         {
                             //Decode bytes
                             var udpVoicePacket = UDPVoicePacket.DecodeVoicePacket(encodedOpusAudio);
@@ -481,8 +475,8 @@ public class UDPClientAudioProcessor : IDisposable
                                 _clients.TryGetValue(udpVoicePacket.Guid, out var transmitter);
 
                                 var radioReceivingPriorities = ReceiveDecision.Decide(udpVoicePacket,
-                                    _clientStateSingleton.DcsPlayerRadioInfo,
-                                    _clientStateSingleton.Player.Side.LngLngPosition,
+                                    _session.Player.Radios,
+                                    _session.Player.Side.LngLngPosition,
                                     transmitter, blockedRadios, CurrentReceiveSettings());
 
                                 if (radioReceivingPriorities.Count > 0)
@@ -596,7 +590,7 @@ public class UDPClientAudioProcessor : IDisposable
 
     private void PTTHandler(List<InputBindState> pressed)
     {
-        var radios = _clientStateSingleton.DcsPlayerRadioInfo;
+        var radios = _session.Player.Radios;
 
         var radioSwitchPtt =
             _globalSettings.Profiles.Current.RadioSwitchIsPtt;
@@ -619,11 +613,11 @@ public class UDPClientAudioProcessor : IDisposable
                     //gives you radio id if you minus 100
                     var radioId = (int)inputBindState.MainDevice.InputBind - 100;
 
-                    if (radioId < _clientStateSingleton.DcsPlayerRadioInfo.radios.Length)
+                    if (radioId < _session.Player.Radios.radios.Length)
                     {
-                        var clientRadio = _clientStateSingleton.DcsPlayerRadioInfo.radios[radioId];
+                        var clientRadio = _session.Player.Radios.radios[radioId];
 
-                        if (ClientStateSingleton.Instance.Controls.SelectRadio(radioId))
+                        if (CurrentClient.Session.Controls.SelectRadio(radioId))
                         {
                             //turn on PTT
                             if (radioSwitchPttWhenValid || radioSwitchPtt)
@@ -718,7 +712,7 @@ public class UDPClientAudioProcessor : IDisposable
         lock (lockObj)
         {
             _stopFlag?.Cancel();
-            _clientStateSingleton.RadioSendingState.IsSending = false;
+            _session.Player.Sending.IsSending = false;
             //TODO fix this
             // _udpCommandListener?.Stop();
             // _udpCommandListener = null;

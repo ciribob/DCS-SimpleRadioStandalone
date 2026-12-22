@@ -14,7 +14,7 @@ namespace Ciribob.DCS.SimpleRadio.Standalone.Client.UI.ClientWindow.AwacsRadioOv
 /// </summary>
 public partial class IntercomControlGroup : UserControl
 {
-    private readonly ClientStateSingleton _clientStateSingleton = ClientStateSingleton.Instance;
+    private readonly ClientSession _session = CurrentClient.Session;
     private bool _dragging;
 
     private bool _init = true;
@@ -28,12 +28,12 @@ public partial class IntercomControlGroup : UserControl
 
     private void RadioSelectSwitch(object sender, RoutedEventArgs e)
     {
-        var currentRadio = _clientStateSingleton.DcsPlayerRadioInfo.radios[RadioId];
+        var currentRadio = _session.Player.Radios.radios[RadioId];
 
         if (currentRadio.modulation != Modulation.DISABLED)
-            if (_clientStateSingleton.DcsPlayerRadioInfo.control ==
+            if (_session.Player.Radios.control ==
                 DCSPlayerRadioInfo.RadioSwitchControls.HOTAS)
-                _clientStateSingleton.DcsPlayerRadioInfo.selected = (short)RadioId;
+                _session.Player.Radios.selected = (short)RadioId;
     }
 
     private void RadioVolume_DragStarted(object sender, RoutedEventArgs e)
@@ -44,12 +44,12 @@ public partial class IntercomControlGroup : UserControl
 
     private void RadioVolume_DragCompleted(object sender, RoutedEventArgs e)
     {
-        var currentRadio = _clientStateSingleton.DcsPlayerRadioInfo.radios[RadioId];
+        var currentRadio = _session.Player.Radios.radios[RadioId];
 
         if (currentRadio.modulation != Modulation.DISABLED)
             if (currentRadio.volMode == DCSRadio.VolumeMode.OVERLAY)
             {
-                var clientRadio = _clientStateSingleton.DcsPlayerRadioInfo.radios[RadioId];
+                var clientRadio = _session.Player.Radios.radios[RadioId];
 
                 clientRadio.volume = (float)RadioVolume.Value / 100.0f;
             }
@@ -59,9 +59,9 @@ public partial class IntercomControlGroup : UserControl
 
     internal void RepaintRadioStatus()
     {
-        var dcsPlayerRadioInfo = _clientStateSingleton.DcsPlayerRadioInfo;
+        var dcsPlayerRadioInfo = _session.Player.Radios;
 
-        if (!_clientStateSingleton.IsConnected || dcsPlayerRadioInfo == null || !dcsPlayerRadioInfo.IsCurrent())
+        if (!_session.Player.IsConnected || dcsPlayerRadioInfo == null || !dcsPlayerRadioInfo.IsCurrent())
         {
             RadioActive.Fill = new SolidColorBrush(Colors.Red);
 
@@ -74,8 +74,8 @@ public partial class IntercomControlGroup : UserControl
         }
         else
         {
-            var transmitting = _clientStateSingleton.RadioSendingState;
-            var receiveState = _clientStateSingleton.RadioReceivingState[RadioId];
+            var transmitting = _session.Player.Sending;
+            var receiveState = _session.Player.Receiving[RadioId];
 
             var currentRadio = dcsPlayerRadioInfo.radios[RadioId];
             if (receiveState != null && receiveState.IsReceiving)
@@ -115,13 +115,13 @@ public partial class IntercomControlGroup : UserControl
                 if (dcsPlayerRadioInfo.unitId >= DCSPlayerRadioInfo.UnitIdOffset)
                 {
                     IntercomNumberSpinner.IsEnabled = true;
-                    IntercomNumberSpinner.Value = _clientStateSingleton.Player.IntercomOffset;
+                    IntercomNumberSpinner.Value = _session.Player.IntercomOffset;
                 }
                 else
                 {
                     IntercomNumberSpinner.IsEnabled = false;
                     IntercomNumberSpinner.Value = 1;
-                    _clientStateSingleton.Player.IntercomOffset = 1;
+                    _session.Player.IntercomOffset = 1;
                 }
             }
             else
@@ -131,7 +131,7 @@ public partial class IntercomControlGroup : UserControl
                 RadioVolume.IsEnabled = false;
                 IntercomNumberSpinner.Value = 1;
                 IntercomNumberSpinner.IsEnabled = false;
-                _clientStateSingleton.Player.IntercomOffset = 1;
+                _session.Player.IntercomOffset = 1;
             }
 
             if (_dragging == false) RadioVolume.Value = currentRadio.volume * 100.0;
@@ -147,6 +147,6 @@ public partial class IntercomControlGroup : UserControl
             return;
         }
 
-        ClientStateSingleton.Instance.Controls.SetIntercom((int)IntercomNumberSpinner.Value);
+        CurrentClient.Session.Controls.SetIntercom((int)IntercomNumberSpinner.Value);
     }
 }

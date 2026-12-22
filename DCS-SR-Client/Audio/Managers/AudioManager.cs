@@ -44,7 +44,7 @@ public class AudioManager : IHandle<SRClientUpdateMessage>
 
     private readonly ConcurrentDictionary<string, ClientAudioProvider> _clientsBufferedAudio = new();
 
-    private readonly ClientStateSingleton _clientStateSingleton = ClientStateSingleton.Instance;
+    private readonly ClientSession _session = CurrentClient.Session;
 
     private readonly ClientSettingsStore _globalSettings = ClientSettingsStore.Instance;
 
@@ -103,7 +103,7 @@ public class AudioManager : IHandle<SRClientUpdateMessage>
     {
         this.windowsN = windowsN;
         _audioRecordingManager = new AudioRecordingManager(_audioContext);
-        _guid = ClientStateSingleton.Instance.ShortGUID;
+        _guid = CurrentClient.Session.Guid;
     }
 
     public float MicMax { get; set; } = -100;
@@ -292,7 +292,7 @@ public class AudioManager : IHandle<SRClientUpdateMessage>
 
         EventBus.Instance.SubscribeOnBackgroundThread(this);
 
-        _audioRecordingManager.Start(ClientStateSingleton.Instance.ShortGUID);
+        _audioRecordingManager.Start(CurrentClient.Session.Guid);
     }
 
 
@@ -507,7 +507,7 @@ public class AudioManager : IHandle<SRClientUpdateMessage>
         _finalMixdown.ReadFully = true;
 
         _radioMixingProvider = new List<RadioMixingProvider>();
-        for (var i = 0; i < _clientStateSingleton.DcsPlayerRadioInfo.radios.Length; i++)
+        for (var i = 0; i < _session.Player.Radios.radios.Length; i++)
         {
             var mix = new RadioMixingProvider(stereoWaveFormat, i, _audioContext, _audioRecordingManager);
             _radioMixingProvider.Add(mix);

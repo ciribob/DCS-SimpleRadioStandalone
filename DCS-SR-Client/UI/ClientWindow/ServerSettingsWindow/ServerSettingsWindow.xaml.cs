@@ -18,7 +18,7 @@ public partial class ServerSettingsWindow : MetroWindow
 {
     private static readonly Logger Logger = LogManager.GetCurrentClassLogger();
 
-    private readonly SyncedServerSettings _serverSettings = CurrentServer.Settings;
+    private readonly SyncedServerSettings _serverSettings = CurrentClient.Session.Server;
     private readonly DispatcherTimer _updateTimer;
 
     public ServerSettingsWindow()
@@ -99,7 +99,7 @@ public partial class ServerSettingsWindow : MetroWindow
                 ? Properties.Resources.ValueENABLED
                 : Properties.Resources.ValueDISABLED;
 
-            ServerVersion.Content = CurrentServer.Settings.ServerVersion;
+            ServerVersion.Content = CurrentClient.Session.Server.ServerVersion;
 
             NodeLimit.Content = settings.Current.RetransmissionNodeLimit;
         }

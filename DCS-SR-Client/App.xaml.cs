@@ -1,4 +1,4 @@
-using Ciribob.DCS.SimpleRadio.Standalone.Client.Singletons;
+﻿using Ciribob.DCS.SimpleRadio.Standalone.Client.Singletons;
 using Ciribob.DCS.SimpleRadio.Standalone.Client.Utils;
 using Ciribob.DCS.SimpleRadio.Standalone.Common.Settings;
 using NLog;
@@ -184,15 +184,6 @@ public partial class App : Application
                             if (_notifyIcon != null)
                                 _notifyIcon.Visible = false;
 
-                            try
-                            {
-                                ClientStateSingleton.Instance.Close();
-                            }
-                            catch (Exception)
-                            {
-                                // ignored
-                            }
-
                             Environment.Exit(0);
                         });
                     }
@@ -330,8 +321,6 @@ public partial class App : Application
 
     protected override void OnExit(ExitEventArgs e)
     {
-        ClientStateSingleton.Instance.Close();
-        
         if (_notifyIcon != null)
             _notifyIcon.Visible = false;
         base.OnExit(e);

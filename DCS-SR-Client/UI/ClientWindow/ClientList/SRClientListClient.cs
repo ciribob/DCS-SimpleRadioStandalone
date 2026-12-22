@@ -48,8 +48,8 @@ public class SRClientListClient : SRClientBase
 
     public void ToggleClientMute()
     {
-        if (ClientGuid != ClientStateSingleton.Instance.ShortGUID 
-            && CurrentServer.Clients.TryGetValue(this.ClientGuid, out var client))
+        if (ClientGuid != CurrentClient.Session.Guid 
+            && CurrentClient.Session.Clients.TryGetValue(this.ClientGuid, out var client))
         {
             client.Muted = !client.Muted;
             this.Muted = !this.Muted;

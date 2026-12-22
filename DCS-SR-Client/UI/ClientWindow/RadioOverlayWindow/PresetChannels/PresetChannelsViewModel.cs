@@ -27,16 +27,19 @@ public class PresetChannelsViewModel : INotifyPropertyChanged, IRadioPresets, IH
     private readonly IPresetChannelsStore _channelsStore;
     private readonly RadioControls _controls;
     private readonly PlayerState _player;
+    private readonly SyncedServerSettings _server;
     private readonly object _presetChannelLock = new();
     private ObservableCollection<PresetChannel> _presetChannels;
     private int _radioId;
     private Visibility _showPresetCreate = Visibility.Visible;
     private ProfileStore _profileSettings = ClientSettingsStore.Instance.Profiles;
 
-    public PresetChannelsViewModel(IPresetChannelsStore channels, int radioId, PlayerState player, RadioControls controls)
+    public PresetChannelsViewModel(IPresetChannelsStore channels, int radioId, PlayerState player, RadioControls controls,
+        SyncedServerSettings server)
     {
         _player = player;
         _controls = controls;
+        _server = server;
         _radioId = radioId;
         _channelsStore = channels;
         ReloadCommand = new DelegateCommand(OnReload);
@@ -114,7 +117,7 @@ public class PresetChannelsViewModel : INotifyPropertyChanged, IRadioPresets, IH
 
         var radio = _player.Radios.radios[_radioId];
         var serverPresets =
-            CurrentServer.Settings.GetPresetChannels(FilePresetChannelsStore.NormaliseString(radio.name));
+            _server.GetPresetChannels(FilePresetChannelsStore.NormaliseString(radio.name));
         foreach (var channel in PresetList.Build(radio.name, radio.modulation, Min, Max,
                      _profileSettings.Current.ServerPresets, _channelsStore, serverPresets))
             PresetChannels.Add(channel);

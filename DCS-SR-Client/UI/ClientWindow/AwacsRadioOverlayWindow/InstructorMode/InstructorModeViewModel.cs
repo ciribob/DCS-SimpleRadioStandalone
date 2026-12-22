@@ -90,8 +90,8 @@ public class InstructorModeViewModel: INotifyPropertyChanged, IHandle<ServerSett
             
             var aircraftIntercomModels = new Dictionary<uint,AircraftIntercomModel>();
 
-            var guid = ClientStateSingleton.Instance.ShortGUID;
-            foreach (var client in CurrentServer.Clients.Clients)
+            var guid = CurrentClient.Session.Guid;
+            foreach (var client in CurrentClient.Session.Clients.Clients)
             {
                 //copying them to avoid race conditions
                 //as they can change during iteration
@@ -152,7 +152,7 @@ public class InstructorModeViewModel: INotifyPropertyChanged, IHandle<ServerSett
             StopInstructorMode();
             return;
         }
-        var radios = ClientStateSingleton.Instance.DcsPlayerRadioInfo.radios;
+        var radios = CurrentClient.Session.Player.Radios.radios;
 
         var radio = radios[_radioId].DeepClone();
 
@@ -189,7 +189,7 @@ public class InstructorModeViewModel: INotifyPropertyChanged, IHandle<ServerSett
         if (_previousRadio == null)
             return;
         
-        var radios = ClientStateSingleton.Instance.DcsPlayerRadioInfo.radios;
+        var radios = CurrentClient.Session.Player.Radios.radios;
         
         radios[_radioId] = _previousRadio.DeepClone();
  
@@ -206,7 +206,7 @@ public class InstructorModeViewModel: INotifyPropertyChanged, IHandle<ServerSett
     
     public Task HandleAsync(ServerSettingsUpdatedMessage message, CancellationToken cancellationToken)
     {
-        if (!CurrentServer.Settings.Current.InstructorModeAllowed)
+        if (!CurrentClient.Session.Server.Current.InstructorModeAllowed)
         {
             StopInstructorMode();
         }

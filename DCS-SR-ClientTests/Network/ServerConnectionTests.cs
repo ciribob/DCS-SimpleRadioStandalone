@@ -53,9 +53,10 @@ public class ServerConnectionTests : IHandle<TCPClientStatusMessage>, IHandle<SR
             Send(new NetworkMessage { MsgType = MessageType.SYNC, Clients = [Player("Anna")], ServerSettings = [] });
             WaitFor("Anna True");
             WaitFor("settings");
-            Assert.AreEqual("Anna", CurrentServer.Clients.Values.Single().Name);
+            Assert.AreEqual("Anna", CurrentClient.Session.Clients.Values.Single().Name);
 
-            await bus.PublishOnBackgroundThreadAsync(new UnitUpdateMessage { UnitUpdate = Player("Me 2"), FullUpdate = true });
+            CurrentClient.Session.Name = "Me 2";
+            await CurrentClient.Session.SendPlayerAsync();
             Assert.AreEqual("Me 2", Decode(reader.ReadLine()).Client.Name);
 
             await bus.PublishOnBackgroundThreadAsync(new EAMConnectRequestMessage { Name = "Overlord", Password = "secret" });
@@ -64,17 +65,23 @@ public class ServerConnectionTests : IHandle<TCPClientStatusMessage>, IHandle<SR
             answer.Coalition = 2;
             Send(new NetworkMessage { MsgType = MessageType.EXTERNAL_AWACS_MODE_PASSWORD, Client = answer });
             WaitFor("awacs 2");
+            var radios = Decode(reader.ReadLine());
+            Assert.AreEqual(MessageType.RADIO_UPDATE, radios.MsgType);
+            Assert.AreEqual(2, radios.Client.Coalition);
+            Assert.AreEqual("EAM", radios.Client.RadioInfo.unit);
 
             Send(new NetworkMessage { MsgType = MessageType.CLIENT_DISCONNECT, Client = Player("Anna") });
             WaitFor("Anna False");
 
             await connection.DisconnectAsync();
             WaitFor("disconnected");
-            Assert.IsEmpty(CurrentServer.Clients.Values);
+            Assert.IsEmpty(CurrentClient.Session.Clients.Values);
 
             // nothing listens any more
-            await bus.PublishOnBackgroundThreadAsync(new UnitUpdateMessage { UnitUpdate = Player("Me 3"), FullUpdate = true });
-            Assert.IsNull(reader.ReadLine());
+            Assert.IsFalse(CurrentClient.Session.Player.ExternalAwacsSelected);
+            CurrentClient.Session.Name = "Me 3";
+            await CurrentClient.Session.SendPlayerAsync();
+            Assert.DoesNotContain("Me 3", await reader.ReadToEndAsync());
 
             void Send(NetworkMessage message) => server.GetStream().Write(Encoding.UTF8.GetBytes(message.Encode()));
         }

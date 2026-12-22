@@ -45,7 +45,7 @@ public partial class ClientListWindow : MetroWindow
         var tempList = new List<SRClientListClient>();
 
 
-        foreach (var srClient in CurrentServer.Clients.Values)
+        foreach (var srClient in CurrentClient.Session.Clients.Values)
             tempList.Add(new SRClientListClient(srClient));
 
         foreach (var clientListModel in tempList.OrderByDescending(model => model.Coalition)

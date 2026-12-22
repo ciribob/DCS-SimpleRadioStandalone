@@ -24,7 +24,7 @@ namespace Ciribob.DCS.SimpleRadio.Standalone.Client.UI.ClientWindow.AwacsRadioOv
 public partial class RadioControlGroup : UserControl
 {
     private const int MaxSimultaneousTransmissions = 3;
-    private readonly ClientStateSingleton _clientStateSingleton = ClientStateSingleton.Instance;
+    private readonly ClientSession _session = CurrentClient.Session;
     private readonly ProfileStore _profileSettingsStore = ClientSettingsStore.Instance.Profiles;
     private bool _dragging;
 
@@ -63,7 +63,7 @@ public partial class RadioControlGroup : UserControl
     //updates the binding so the changes are picked up for the linked FixedChannelsModel
     private void UpdateBinding()
     {
-        ChannelViewModel = _clientStateSingleton.FixedChannels[_radioId - 1];
+        ChannelViewModel = CurrentClient.Presets[_radioId - 1];
         InstructorModeViewModel = new InstructorModeViewModel(_radioId);
 
         PresetChannelsView.GetBindingExpression(DataContextProperty)?.UpdateTarget();
@@ -73,7 +73,7 @@ public partial class RadioControlGroup : UserControl
 
     private void RadioFrequencyOnGotFocus(object sender, RoutedEventArgs routedEventArgs)
     {
-        var dcsPlayerRadioInfo = _clientStateSingleton.DcsPlayerRadioInfo;
+        var dcsPlayerRadioInfo = _session.Player.Radios;
 
         if (dcsPlayerRadioInfo == null || !dcsPlayerRadioInfo.IsCurrent() ||
             RadioId > dcsPlayerRadioInfo.radios.Length - 1 || RadioId < 0)
@@ -103,7 +103,7 @@ public partial class RadioControlGroup : UserControl
         // Using an invariant culture makes sure the decimal point is parsed properly for all locales - replacing any commas makes sure people entering numbers in a weird format still get correct results
         if (double.TryParse(RadioFrequency.Text.Replace(',', '.').Trim(), NumberStyles.AllowDecimalPoint,
                 CultureInfo.InvariantCulture, out freq))
-            ClientStateSingleton.Instance.Controls.UpdateRadioFrequency(freq, RadioId, false);
+            CurrentClient.Session.Controls.UpdateRadioFrequency(freq, RadioId, false);
         else
             RadioFrequency.Text = "";
     }
@@ -111,68 +111,68 @@ public partial class RadioControlGroup : UserControl
 
     private void Up0001_Click(object sender, RoutedEventArgs e)
     {
-        ClientStateSingleton.Instance.Controls.UpdateRadioFrequency(0.001, RadioId);
+        CurrentClient.Session.Controls.UpdateRadioFrequency(0.001, RadioId);
     }
 
     private void Up001_Click(object sender, RoutedEventArgs e)
     {
-        ClientStateSingleton.Instance.Controls.UpdateRadioFrequency(0.01, RadioId);
+        CurrentClient.Session.Controls.UpdateRadioFrequency(0.01, RadioId);
     }
 
     private void Up01_Click(object sender, RoutedEventArgs e)
     {
-        ClientStateSingleton.Instance.Controls.UpdateRadioFrequency(0.1, RadioId);
+        CurrentClient.Session.Controls.UpdateRadioFrequency(0.1, RadioId);
     }
 
     private void Up1_Click(object sender, RoutedEventArgs e)
     {
-        ClientStateSingleton.Instance.Controls.UpdateRadioFrequency(1, RadioId);
+        CurrentClient.Session.Controls.UpdateRadioFrequency(1, RadioId);
     }
 
     private void Up10_Click(object sender, RoutedEventArgs e)
     {
-        ClientStateSingleton.Instance.Controls.UpdateRadioFrequency(10, RadioId);
+        CurrentClient.Session.Controls.UpdateRadioFrequency(10, RadioId);
     }
 
     private void Down10_Click(object sender, RoutedEventArgs e)
     {
-        ClientStateSingleton.Instance.Controls.UpdateRadioFrequency(-10, RadioId);
+        CurrentClient.Session.Controls.UpdateRadioFrequency(-10, RadioId);
     }
 
     private void Down1_Click(object sender, RoutedEventArgs e)
     {
-        ClientStateSingleton.Instance.Controls.UpdateRadioFrequency(-1, RadioId);
+        CurrentClient.Session.Controls.UpdateRadioFrequency(-1, RadioId);
     }
 
     private void Down01_Click(object sender, RoutedEventArgs e)
     {
-        ClientStateSingleton.Instance.Controls.UpdateRadioFrequency(-0.1, RadioId);
+        CurrentClient.Session.Controls.UpdateRadioFrequency(-0.1, RadioId);
     }
 
     private void Down001_Click(object sender, RoutedEventArgs e)
     {
-        ClientStateSingleton.Instance.Controls.UpdateRadioFrequency(-0.01, RadioId);
+        CurrentClient.Session.Controls.UpdateRadioFrequency(-0.01, RadioId);
     }
 
     private void Down0001_Click(object sender, RoutedEventArgs e)
     {
-        ClientStateSingleton.Instance.Controls.UpdateRadioFrequency(-0.001, RadioId);
+        CurrentClient.Session.Controls.UpdateRadioFrequency(-0.001, RadioId);
     }
 
 
     private void RadioSelectSwitch(object sender, RoutedEventArgs e)
     {
-        ClientStateSingleton.Instance.Controls.SelectRadio(RadioId);
+        CurrentClient.Session.Controls.SelectRadio(RadioId);
     }
 
     private void RadioFrequencyText_Click(object sender, MouseButtonEventArgs e)
     {
-        ClientStateSingleton.Instance.Controls.SelectRadio(RadioId);
+        CurrentClient.Session.Controls.SelectRadio(RadioId);
     }
 
     private void RadioFrequencyText_RightClick(object sender, MouseButtonEventArgs e)
     {
-        ClientStateSingleton.Instance.Controls.ToggleGuard(RadioId);
+        CurrentClient.Session.Controls.ToggleGuard(RadioId);
     }
 
     private void RadioVolume_DragStarted(object sender, RoutedEventArgs e)
@@ -183,11 +183,11 @@ public partial class RadioControlGroup : UserControl
 
     private void RadioVolume_DragCompleted(object sender, RoutedEventArgs e)
     {
-        var currentRadio = _clientStateSingleton.DcsPlayerRadioInfo.radios[RadioId];
+        var currentRadio = _session.Player.Radios.radios[RadioId];
 
         if (currentRadio.volMode == DCSRadio.VolumeMode.OVERLAY)
         {
-            var clientRadio = _clientStateSingleton.DcsPlayerRadioInfo.radios[RadioId];
+            var clientRadio = _session.Player.Radios.radios[RadioId];
 
             clientRadio.volume = (float)RadioVolume.Value / 100.0f;
         }
@@ -255,19 +255,19 @@ public partial class RadioControlGroup : UserControl
             ChannelTab.Visibility = Visibility.Visible;
             
         
-            var currentRadio = _clientStateSingleton.DcsPlayerRadioInfo.radios[RadioId];
+            var currentRadio = _session.Player.Radios.radios[RadioId];
 
-            if (_clientStateSingleton.DcsPlayerRadioInfo.simultaneousTransmissionControl ==
+            if (_session.Player.Radios.simultaneousTransmissionControl ==
                 DCSPlayerRadioInfo.SimultaneousTransmissionControl.ENABLED_INTERNAL_SRS_CONTROLS
                 && currentRadio.rxOnly == false)
             {
-                if (_clientStateSingleton.DcsPlayerRadioInfo.simultaneousTransmission
-                    && _clientStateSingleton.DcsPlayerRadioInfo.simultaneousTransmissionControl == DCSPlayerRadioInfo
+                if (_session.Player.Radios.simultaneousTransmission
+                    && _session.Player.Radios.simultaneousTransmissionControl == DCSPlayerRadioInfo
                         .SimultaneousTransmissionControl.ENABLED_INTERNAL_SRS_CONTROLS)
                 {
                     var simulTransmission = 0;
-                    for (var i = 0; i < _clientStateSingleton.DcsPlayerRadioInfo.radios.Length; i++)
-                        if (_clientStateSingleton.DcsPlayerRadioInfo.radios[i].simul)
+                    for (var i = 0; i < _session.Player.Radios.radios.Length; i++)
+                        if (_session.Player.Radios.radios[i].simul)
                             if (i != RadioId)
                                 simulTransmission++;
 
@@ -321,9 +321,9 @@ public partial class RadioControlGroup : UserControl
         HandleInstructorMode();
         HandleSimultaneousStatus();
 
-        var dcsPlayerRadioInfo = _clientStateSingleton.DcsPlayerRadioInfo;
+        var dcsPlayerRadioInfo = _session.Player.Radios;
 
-        if (!_clientStateSingleton.IsConnected || dcsPlayerRadioInfo == null || !dcsPlayerRadioInfo.IsCurrent() ||
+        if (!_session.Player.IsConnected || dcsPlayerRadioInfo == null || !dcsPlayerRadioInfo.IsCurrent() ||
             RadioId > dcsPlayerRadioInfo.radios.Length - 1)
         {
             RadioActive.Fill = new SolidColorBrush(Colors.Red);
@@ -345,7 +345,7 @@ public partial class RadioControlGroup : UserControl
         else
         {
             var currentRadio = dcsPlayerRadioInfo.radios[RadioId];
-            var transmitting = _clientStateSingleton.RadioSendingState;
+            var transmitting = _session.Player.Sending;
 
             if (transmitting.IsSending)
             {
@@ -445,7 +445,7 @@ public partial class RadioControlGroup : UserControl
 
             RadioLabel.Text = dcsPlayerRadioInfo.radios[RadioId].name;
 
-            var count = _clientStateSingleton.ClientsOnFreq(currentRadio.freq, currentRadio.modulation);
+            var count = _session.CountListeners(currentRadio.freq, currentRadio.modulation);
 
             if (count > 0) RadioMetaData.Text += " 👤" + count;
 
@@ -470,13 +470,13 @@ public partial class RadioControlGroup : UserControl
 
     private void HandleInstructorMode()
     {
-        var serverSettings = CurrentServer.Settings;
-        var dcsPlayerRadioInfo = _clientStateSingleton.DcsPlayerRadioInfo;
+        var serverSettings = CurrentClient.Session.Server;
+        var dcsPlayerRadioInfo = _session.Player.Radios;
         if (dcsPlayerRadioInfo != null
             && dcsPlayerRadioInfo.IsCurrent()
             && serverSettings.Current.InstructorModeAllowed
             && _profileSettingsStore.Current.InstructorMode
-            && ClientStateSingleton.Instance.ExternalAWACSModeConnected)
+            && CurrentClient.Session.Player.ExternalAwacsConnected)
         {
             var currentRadio = dcsPlayerRadioInfo.radios[RadioId];
 
@@ -498,8 +498,8 @@ public partial class RadioControlGroup : UserControl
 
     public void HandleRetransmitStatus()
     {
-        var serverSettings = CurrentServer.Settings;
-        var dcsPlayerRadioInfo = _clientStateSingleton.DcsPlayerRadioInfo;
+        var serverSettings = CurrentClient.Session.Server;
+        var dcsPlayerRadioInfo = _session.Player.Radios;
 
         if (dcsPlayerRadioInfo != null && dcsPlayerRadioInfo.IsCurrent() && serverSettings.Current.RetransmissionNodeLimit > 0)
         {
@@ -533,10 +533,10 @@ public partial class RadioControlGroup : UserControl
 
     private void HandleSimultaneousStatus()
     {
-        if (_clientStateSingleton.DcsPlayerRadioInfo != null &&
-            _clientStateSingleton.DcsPlayerRadioInfo.simultaneousTransmission)
+        if (_session.Player.Radios != null &&
+            _session.Player.Radios.simultaneousTransmission)
         {
-            var dcsPlayerRadioInfo = _clientStateSingleton.DcsPlayerRadioInfo;
+            var dcsPlayerRadioInfo = _session.Player.Radios;
             var currentRadio = dcsPlayerRadioInfo.radios[RadioId];
 
             if (currentRadio != null)
@@ -551,7 +551,7 @@ public partial class RadioControlGroup : UserControl
 
     private void SetupEncryption()
     {
-        var dcsPlayerRadioInfo = _clientStateSingleton.DcsPlayerRadioInfo;
+        var dcsPlayerRadioInfo = _session.Player.Radios;
 
         if (dcsPlayerRadioInfo != null && dcsPlayerRadioInfo.IsCurrent()
                                        && RadioId <= dcsPlayerRadioInfo.radios.Length - 1)
@@ -617,7 +617,7 @@ public partial class RadioControlGroup : UserControl
         RadioFrequency.Visibility = Visibility.Visible;
         RadioMetaData.Visibility = Visibility.Visible;
 
-        var dcsPlayerRadioInfo = _clientStateSingleton.DcsPlayerRadioInfo;
+        var dcsPlayerRadioInfo = _session.Player.Radios;
         if (dcsPlayerRadioInfo == null)
         {
             RadioFrequency.Foreground = new SolidColorBrush((Color)ColorConverter.ConvertFromString("#00FF00"));
@@ -625,7 +625,7 @@ public partial class RadioControlGroup : UserControl
         }
         else
         {
-            var receiveState = _clientStateSingleton.RadioReceivingState[RadioId];
+            var receiveState = _session.Player.Receiving[RadioId];
             //check if current
 
             if (receiveState == null || !receiveState.IsReceiving)
@@ -671,14 +671,14 @@ public partial class RadioControlGroup : UserControl
 
     private void Encryption_ButtonClick(object sender, RoutedEventArgs e)
     {
-        var currentRadio = ClientStateSingleton.Instance.Controls.GetRadio(RadioId);
+        var currentRadio = CurrentClient.Session.Controls.GetRadio(RadioId);
 
         if (currentRadio != null &&
             currentRadio.modulation != Modulation.DISABLED) // disabled
             //update stuff
             if (currentRadio.encMode == DCSRadio.EncryptionMode.ENCRYPTION_JUST_OVERLAY)
             {
-                ClientStateSingleton.Instance.Controls.ToggleEncryption(RadioId);
+                CurrentClient.Session.Controls.ToggleEncryption(RadioId);
 
                 if (currentRadio.enc)
                     EncryptionButton.Content = Properties.Resources.BtnEnable;
@@ -690,17 +690,17 @@ public partial class RadioControlGroup : UserControl
     private void EncryptionKeySpinner_OnValueChanged(object sender, RoutedPropertyChangedEventArgs<object> e)
     {
         if (EncryptionKeySpinner?.Value != null)
-            ClientStateSingleton.Instance.Controls.SetEncryptionKey(RadioId, (byte)EncryptionKeySpinner.Value);
+            CurrentClient.Session.Controls.SetEncryptionKey(RadioId, (byte)EncryptionKeySpinner.Value);
     }
 
     private void ToggleSimultaneousTransmissionButton_Click(object sender, RoutedEventArgs e)
     {
-        ClientStateSingleton.Instance.Controls.ToggleSimultaneous(RadioId);
+        CurrentClient.Session.Controls.ToggleSimultaneous(RadioId);
     }
 
     private void RetransmitClick(object sender, RoutedEventArgs e)
     {
-        ClientStateSingleton.Instance.Controls.ToggleRetransmit(RadioId);
+        CurrentClient.Session.Controls.ToggleRetransmit(RadioId);
     }
 
     public void OnClose()

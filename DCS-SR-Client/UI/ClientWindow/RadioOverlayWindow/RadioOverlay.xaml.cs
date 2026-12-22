@@ -23,7 +23,7 @@ namespace Ciribob.DCS.SimpleRadio.Standalone.Client.UI.ClientWindow.RadioOverlay
 /// </summary>
 public partial class RadioOverlayWindow : Window,IHandle<CloseRadioOverlayMessage>
 {
-    private readonly ClientStateSingleton _clientStateSingleton = ClientStateSingleton.Instance;
+    private readonly ClientSession _session = CurrentClient.Session;
 
     private readonly ClientSettingsStore _globalSettings = ClientSettingsStore.Instance;
 
@@ -97,7 +97,7 @@ public partial class RadioOverlayWindow : Window,IHandle<CloseRadioOverlayMessag
 
     private void RadioRefresh(object sender, EventArgs eventArgs)
     {
-        var dcsPlayerRadioInfo = _clientStateSingleton.DcsPlayerRadioInfo;
+        var dcsPlayerRadioInfo = _session.Player.Radios;
 
         foreach (var radio in radioControlGroup)
         {

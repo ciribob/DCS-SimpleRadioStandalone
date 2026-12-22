@@ -92,7 +92,8 @@ public class GameTrafficTests
 
         game.Export(Hornet, () => game.Player.Radios.unitId == 42);
         game.GameGui("""{"name":"Viper 1","side":1,"seat":0}""", () => game.Player.Side.side == 1);
-        game.LotATC("""{"controller":{"altitude":1,"latitude":45,"longitude":39}}""", () => game.Player.IsLotATCConnected);
+        game.LotATC("""{"controller":{"altitude":1,"latitude":45,"longitude":39}}""",
+            () => game.Player.IsLotATCConnected);
         game.Command("""{"Command":1,"RadioId":1}""", () => game.Player.Radios.selected == 1);
     }
 
@@ -210,7 +211,8 @@ public class GameTrafficTests
         using (var game = new GameDriver(settings => settings with { VaicomTxInhibit = false }))
         {
             var start = DateTime.UtcNow;
-            game.Vaicom("""{"InhibitTX":true,"MessageType":1}""", () => DateTime.UtcNow - start > TimeSpan.FromMilliseconds(500));
+            game.Vaicom("""{"InhibitTX":true,"MessageType":1}""",
+                () => DateTime.UtcNow - start > TimeSpan.FromMilliseconds(500));
             Assert.IsFalse(game.TransmitInhibited);
         }
     }

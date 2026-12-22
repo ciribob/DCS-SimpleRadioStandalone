@@ -8,14 +8,12 @@ namespace Ciribob.DCS.SimpleRadio.Standalone.Client.Utils.ValueConverters;
 
 internal class ConnectionStatusImageConverter : IValueConverter
 {
-    private ClientStateSingleton _clientState { get; } = ClientStateSingleton.Instance;
-
     public object Convert(object value, Type targetType, object parameter, CultureInfo culture)
     {
         var connected = (bool)value;
         if (connected) return Images.IconConnected;
 
-        if (_clientState.IsConnectionErrored) return Images.IconDisconnectedError;
+        if (CurrentClient.IsConnectionErrored) return Images.IconDisconnectedError;
 
         return Images.IconDisconnected;
     }

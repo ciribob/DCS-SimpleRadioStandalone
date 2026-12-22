@@ -1,4 +1,4 @@
-﻿namespace Ciribob.DCS.SimpleRadio.Standalone.Client.Network;
+﻿namespace Ciribob.DCS.SimpleRadio.Standalone.Client;
 
 public class UDPInterfaceCommand
 {
@@ -24,6 +24,7 @@ public class UDPInterfaceCommand
         GLOBAL_SIMULTANEOUS_TRANSMISSION = 17,
         TOGGLE_SIMULTANEOUS_RADIO = 18,
         SIMULTANEOUS_RADIO = 19,
+
         INTERCOM_CHANNEL = 20
         // INTERCOM_VOLUME = SET_VOLUME (5) RadioId = 0
     }

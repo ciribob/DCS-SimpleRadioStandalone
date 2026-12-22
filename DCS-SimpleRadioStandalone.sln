@@ -59,6 +59,14 @@ Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "SRS.Radio", "SRS.Radio\SRS.
 EndProject
 Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "SRS.Client.Net", "SRS.Client.Net\SRS.Client.Net.csproj", "{8E4C2B17-6D3A-4F95-A1C8-2B7D9E0F5A46}"
 EndProject
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "SRS.Client.Core", "SRS.Client.Core\SRS.Client.Core.csproj", "{2D14001C-4187-4C86-AA2C-4DA7CEA1EC91}"
+EndProject
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "SRS.Adapters.DCS", "SRS.Adapters.DCS\SRS.Adapters.DCS.csproj", "{C64202F9-0C38-46BA-B378-81FED3743F3B}"
+EndProject
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "SRS.Adapters.LotATC", "SRS.Adapters.LotATC\SRS.Adapters.LotATC.csproj", "{EBB7F15B-0193-42CE-BDEB-E8A6228C6652}"
+EndProject
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "SRS.Adapters.VAICOM", "SRS.Adapters.VAICOM\SRS.Adapters.VAICOM.csproj", "{8CD72D08-A5A0-493A-88B1-DC7C3B0B18AD}"
+EndProject
 Global
 	GlobalSection(SolutionConfigurationPlatforms) = preSolution
 		Debug|x64 = Debug|x64
@@ -141,6 +149,22 @@ Global
 		{8E4C2B17-6D3A-4F95-A1C8-2B7D9E0F5A46}.Debug|x64.Build.0 = Debug|x64
 		{8E4C2B17-6D3A-4F95-A1C8-2B7D9E0F5A46}.Release|x64.ActiveCfg = Release|x64
 		{8E4C2B17-6D3A-4F95-A1C8-2B7D9E0F5A46}.Release|x64.Build.0 = Release|x64
+		{2D14001C-4187-4C86-AA2C-4DA7CEA1EC91}.Debug|x64.ActiveCfg = Debug|x64
+		{2D14001C-4187-4C86-AA2C-4DA7CEA1EC91}.Debug|x64.Build.0 = Debug|x64
+		{2D14001C-4187-4C86-AA2C-4DA7CEA1EC91}.Release|x64.ActiveCfg = Release|x64
+		{2D14001C-4187-4C86-AA2C-4DA7CEA1EC91}.Release|x64.Build.0 = Release|x64
+		{C64202F9-0C38-46BA-B378-81FED3743F3B}.Debug|x64.ActiveCfg = Debug|x64
+		{C64202F9-0C38-46BA-B378-81FED3743F3B}.Debug|x64.Build.0 = Debug|x64
+		{C64202F9-0C38-46BA-B378-81FED3743F3B}.Release|x64.ActiveCfg = Release|x64
+		{C64202F9-0C38-46BA-B378-81FED3743F3B}.Release|x64.Build.0 = Release|x64
+		{EBB7F15B-0193-42CE-BDEB-E8A6228C6652}.Debug|x64.ActiveCfg = Debug|x64
+		{EBB7F15B-0193-42CE-BDEB-E8A6228C6652}.Debug|x64.Build.0 = Debug|x64
+		{EBB7F15B-0193-42CE-BDEB-E8A6228C6652}.Release|x64.ActiveCfg = Release|x64
+		{EBB7F15B-0193-42CE-BDEB-E8A6228C6652}.Release|x64.Build.0 = Release|x64
+		{8CD72D08-A5A0-493A-88B1-DC7C3B0B18AD}.Debug|x64.ActiveCfg = Debug|x64
+		{8CD72D08-A5A0-493A-88B1-DC7C3B0B18AD}.Debug|x64.Build.0 = Debug|x64
+		{8CD72D08-A5A0-493A-88B1-DC7C3B0B18AD}.Release|x64.ActiveCfg = Release|x64
+		{8CD72D08-A5A0-493A-88B1-DC7C3B0B18AD}.Release|x64.Build.0 = Release|x64
 	EndGlobalSection
 	GlobalSection(SolutionProperties) = preSolution
 		HideSolutionNode = FALSE

@@ -23,7 +23,7 @@ public partial class AwaRadioOverlayWindow : Window
 
     private readonly double _aspectRatio;
 
-    private readonly ClientStateSingleton _clientStateSingleton = ClientStateSingleton.Instance;
+    private readonly ClientSession _session = CurrentClient.Session;
 
     private readonly ClientSettingsStore _globalSettings = ClientSettingsStore.Instance;
 
@@ -104,11 +104,11 @@ public partial class AwaRadioOverlayWindow : Window
 
         HandleGlobalSimultaneousTransmissionButton();
 
-        var dcsPlayerRadioInfo = _clientStateSingleton.DcsPlayerRadioInfo;
+        var dcsPlayerRadioInfo = _session.Player.Radios;
         if (dcsPlayerRadioInfo != null)
         {
-            if (_clientStateSingleton.IsConnected && dcsPlayerRadioInfo.IsCurrent()
-                                                  && _clientStateSingleton.DcsPlayerRadioInfo
+            if (_session.Player.IsConnected && dcsPlayerRadioInfo.IsCurrent()
+                                                  && _session.Player.Radios
                                                       .simultaneousTransmissionControl == DCSPlayerRadioInfo
                                                       .SimultaneousTransmissionControl.ENABLED_INTERNAL_SRS_CONTROLS)
             {
@@ -210,7 +210,7 @@ public partial class AwaRadioOverlayWindow : Window
 
     private void HandleGlobalSimultaneousTransmissionButton()
     {
-        var dcsPlayerRadioInfo = _clientStateSingleton.DcsPlayerRadioInfo;
+        var dcsPlayerRadioInfo = _session.Player.Radios;
         if (dcsPlayerRadioInfo != null)
         {
             ToggleGlobalSimultaneousTransmissionButton.Content =
@@ -234,7 +234,7 @@ public partial class AwaRadioOverlayWindow : Window
 
     private void ToggleGlobalSimultaneousTransmissionButton_Click(object sender, RoutedEventArgs e)
     {
-        ClientStateSingleton.Instance.Controls.ToggleGlobalSimultaneousTransmission();
+        CurrentClient.Session.Controls.ToggleGlobalSimultaneousTransmission();
     }
 
     #region ScaleValue Depdency Property //StackOverflow: http://stackoverflow.com/questions/3193339/tips-on-developing-resolution-independent-application/5000120#5000120

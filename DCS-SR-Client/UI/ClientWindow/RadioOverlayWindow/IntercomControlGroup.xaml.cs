@@ -12,7 +12,7 @@ namespace Ciribob.DCS.SimpleRadio.Standalone.Client.UI.ClientWindow.RadioOverlay
 /// </summary>
 public partial class IntercomControlGroup : UserControl
 {
-    private readonly ClientStateSingleton _clientStateSingleton = ClientStateSingleton.Instance;
+    private readonly ClientSession _session = CurrentClient.Session;
     private bool _dragging;
 
     public IntercomControlGroup()
@@ -24,12 +24,12 @@ public partial class IntercomControlGroup : UserControl
 
     private void RadioSelectSwitch(object sender, RoutedEventArgs e)
     {
-        var currentRadio = _clientStateSingleton.DcsPlayerRadioInfo.radios[RadioId];
+        var currentRadio = _session.Player.Radios.radios[RadioId];
 
         if (currentRadio.modulation != Modulation.DISABLED)
-            if (_clientStateSingleton.DcsPlayerRadioInfo.control ==
+            if (_session.Player.Radios.control ==
                 DCSPlayerRadioInfo.RadioSwitchControls.HOTAS)
-                _clientStateSingleton.DcsPlayerRadioInfo.selected = (short)RadioId;
+                _session.Player.Radios.selected = (short)RadioId;
     }
 
     private void RadioVolume_DragStarted(object sender, RoutedEventArgs e)
@@ -40,12 +40,12 @@ public partial class IntercomControlGroup : UserControl
 
     private void RadioVolume_DragCompleted(object sender, RoutedEventArgs e)
     {
-        var currentRadio = _clientStateSingleton.DcsPlayerRadioInfo.radios[RadioId];
+        var currentRadio = _session.Player.Radios.radios[RadioId];
 
         if (currentRadio.modulation != Modulation.DISABLED)
             if (currentRadio.volMode == DCSRadio.VolumeMode.OVERLAY)
             {
-                var clientRadio = _clientStateSingleton.DcsPlayerRadioInfo.radios[RadioId];
+                var clientRadio = _session.Player.Radios.radios[RadioId];
 
                 clientRadio.volume = (float)RadioVolume.Value / 100.0f;
             }
@@ -55,7 +55,7 @@ public partial class IntercomControlGroup : UserControl
 
     internal void RepaintRadioStatus()
     {
-        var dcsPlayerRadioInfo = _clientStateSingleton.DcsPlayerRadioInfo;
+        var dcsPlayerRadioInfo = _session.Player.Radios;
 
         if (dcsPlayerRadioInfo == null || !dcsPlayerRadioInfo.IsCurrent())
         {
@@ -69,8 +69,8 @@ public partial class IntercomControlGroup : UserControl
         else
         {
             var currentRadio = dcsPlayerRadioInfo.radios[RadioId];
-            var transmitting = _clientStateSingleton.RadioSendingState;
-            var receiveState = _clientStateSingleton.RadioReceivingState[RadioId];
+            var transmitting = _session.Player.Sending;
+            var receiveState = _session.Player.Receiving[RadioId];
             if (receiveState != null && receiveState.IsReceiving)
             {
                 RadioActive.Fill = new SolidColorBrush((Color)ColorConverter.ConvertFromString("#96FF6D"));

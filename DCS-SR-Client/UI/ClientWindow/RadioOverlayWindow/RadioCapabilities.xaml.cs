@@ -31,7 +31,7 @@ public partial class RadioCapabilities : MetroWindow
 
     private void UpdateUI(object sender, EventArgs e)
     {
-        var radioInfo = ClientStateSingleton.Instance.DcsPlayerRadioInfo;
+        var radioInfo = CurrentClient.Session.Player.Radios;
 
         var profile = ClientSettingsStore.Instance.Profiles;
 

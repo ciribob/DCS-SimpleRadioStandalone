@@ -20,6 +20,7 @@ GitHub rate limits) aren't listed: they need their own check.
 | **Loudness of weak signals.** 2.4.1.0 applies range and terrain losses twice by accident, so the voice drops off much faster than the code meant: at 90% of the range it is at 1% (-40 dB), not 10% (-20 dB). The rewrite fixed that for a while, which made weak signals louder; it now has the same curve as 2.4.1.0, written down as `VoiceMath.VolumeAfterLoss`. `WeakSignalsAreAsLoudAsIn2410` compares it with the released code | 42 | Fly out to 80–100% of the range, and behind a ridge, with both versions. To change the drop-off, change that one function |
 | Fields meant to be left out of the messages to DCS are still sent | 58 | |
 | `SERVER_IP` limits voice only, not TCP | 63 | Open question |
+| Leaving External AWACS mode with "Disconnect" doesn't tell the server, which keeps the player on that side until the next message from DCS or a reconnect | 65 | Leave the mode without DCS running, look at the client list |
 
 ## Compatibility
 

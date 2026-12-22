@@ -70,15 +70,16 @@ public static class TestServer
 
     internal static int FreePort()
     {
-        // TCP and UDP use the same port number, so find one free for both
+        // TCP and UDP use the same port number, so find one free for both. Not from the ports the system gives to every
+        // new connection: another test would soon have it
         for (var attempt = 0; attempt < 20; attempt++)
         {
-            var tcp = new TcpListener(IPAddress.Loopback, 0);
-            tcp.Start();
-            var port = ((IPEndPoint)tcp.LocalEndpoint).Port;
-            tcp.Stop();
+            var port = Random.Shared.Next(20000, 45000);
             try
             {
+                var tcp = new TcpListener(IPAddress.Loopback, port);
+                tcp.Start();
+                tcp.Stop();
                 using var udp = new UdpClient(new IPEndPoint(IPAddress.Loopback, port));
                 return port;
             }

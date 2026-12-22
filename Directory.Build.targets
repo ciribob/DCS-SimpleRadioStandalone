@@ -1,0 +1,16 @@
+<Project>
+    <!--
+        A release passes its version (publish.ps1). Other builds get the one of the latest release, so that they work with
+        released clients and servers. Without git or its tags the version stays 1.0.0.0: see SRSVersion.
+    -->
+    <Target Name="UseLatestReleaseVersion" BeforeTargets="GetAssemblyVersion" Condition="'$(Version)' == '1.0.0'">
+        <Exec Command="git describe --tags --abbrev=0 --match &quot;[0-9]*.[0-9]*.[0-9]*.[0-9]*&quot;"
+              WorkingDirectory="$(MSBuildThisFileDirectory)" ConsoleToMSBuild="true" IgnoreExitCode="true"
+              StandardOutputImportance="low" StandardErrorImportance="low" IgnoreStandardErrorWarningFormat="true">
+            <Output TaskParameter="ConsoleOutput" PropertyName="LatestRelease" />
+        </Exec>
+        <PropertyGroup Condition="$([System.Text.RegularExpressions.Regex]::IsMatch('$(LatestRelease)', '^\d+\.\d+\.\d+\.\d+$'))">
+            <Version>$(LatestRelease)</Version>
+        </PropertyGroup>
+    </Target>
+</Project>

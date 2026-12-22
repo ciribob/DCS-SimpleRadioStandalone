@@ -85,8 +85,9 @@ public sealed class LotATCAdapter : IGameAdapter
             {
                 foreach (var request in Requests())
                 {
-                    await socket.SendAsync(Encoding.UTF8.GetBytes(JsonSerializer.Serialize(request, Json) + "\n"),
-                        lotATC, _stop.Token);
+                    var bytes = Encoding.UTF8.GetBytes(JsonSerializer.Serialize(request, Json) + "\n");
+                    await socket.SendAsync(bytes, lotATC, _stop.Token);
+                    _session.PassToPrograms(bytes);
                     await Task.Delay(TimeSpan.FromMilliseconds(50), _stop.Token);
                 }
             }

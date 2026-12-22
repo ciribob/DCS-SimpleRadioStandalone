@@ -87,6 +87,11 @@ public sealed record ClientSettings
     public int DCSLineOfSightIncomingPort { get; init; } = 9085;
     public int DCSLineOfSightOutgoingPort { get; init; } = 9086;
     public int CommandListenerPort { get; init; } = 9040;
+    public int CommandListenerWebSocketPort { get; init; } = 9041;
+
+    /// <summary>Web pages that may work the radios, separated by commas, such as "https://example.com". None: off.</summary>
+    public string CommandListenerWebSocketOrigins { get; init; } = "";
+
     public int LotATCIncomingPort { get; init; } = 10710;
     public int LotATCOutgoingPort { get; init; } = 10711;
     public int VaicomIncomingPort { get; init; } = 33501;
@@ -134,6 +139,8 @@ public sealed record ClientSettings
         m.Bool(Client, "AllowXInputController", s => s.AllowXInputController,
             (s, v) => s with { AllowXInputController = v });
         m.Text(Client, "LastPresetsFolder", s => s.LastPresetsFolder, (s, v) => s with { LastPresetsFolder = v });
+        m.Text(Client, "CommandListenerWebSocketOrigins", s => s.CommandListenerWebSocketOrigins,
+            (s, v) => s with { CommandListenerWebSocketOrigins = v });
         m.List(Client, "SettingsProfiles", s => s.ProfileNames, (s, v) => s with { ProfileNames = v });
         m.Bool(Client, "AutoSelectSettingsProfile", s => s.AutoSelectProfile,
             (s, v) => s with { AutoSelectProfile = v });
@@ -179,6 +186,8 @@ public sealed record ClientSettings
         Port("DCSLOSOutgoingUDP", s => s.DCSLineOfSightOutgoingPort,
             (s, v) => s with { DCSLineOfSightOutgoingPort = v });
         Port("CommandListenerUDP", s => s.CommandListenerPort, (s, v) => s with { CommandListenerPort = v });
+        Port("CommandListenerWebSocket", s => s.CommandListenerWebSocketPort,
+            (s, v) => s with { CommandListenerWebSocketPort = v });
         Port("LotATCIncomingUDP", s => s.LotATCIncomingPort, (s, v) => s with { LotATCIncomingPort = v });
         Port("LotATCOutgoingUDP", s => s.LotATCOutgoingPort, (s, v) => s with { LotATCOutgoingPort = v });
         Port("VAICOMIncomingUDP", s => s.VaicomIncomingPort, (s, v) => s with { VaicomIncomingPort = v });

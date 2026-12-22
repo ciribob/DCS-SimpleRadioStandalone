@@ -85,6 +85,7 @@ public sealed class DCSExport : IGameAdapter
             var settings = _session.Settings.Current;
             await _sender.SendAsync(bytes, new IPEndPoint(IPAddress.Loopback, settings.DCSOutgoingInfoPort)); // DCS
             await _sender.SendAsync(bytes, new IPEndPoint(IPAddress.Loopback, settings.DCSOutgoingOtherPort)); // panels
+            _session.PassToPrograms(bytes);
         }
         catch (Exception) when (_stopped)
         {

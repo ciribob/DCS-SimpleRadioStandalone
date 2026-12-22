@@ -86,6 +86,9 @@ public sealed class ClientSession
     /// <summary>Something the server should know. The second argument says whether it includes the radios.</summary>
     public event Func<SRClientBase, bool, Task> PlayerChanged;
 
+    /// <summary>What flight panels and LotATC are sent, for others who want it too. Handlers must not wait.</summary>
+    public event Action<byte[]> SentToPrograms;
+
     /// <summary>Takes over what a game reports, and tells the server if anything changed.</summary>
     public async Task UpdateRadiosAsync(PlayerRadioInfo message)
     {
@@ -101,6 +104,12 @@ public sealed class ClientSession
     public Task SendPlayerAsync()
     {
         return SendAsync(false);
+    }
+
+    /// <summary>Called by adapters with what they send to their program: see <see cref="SentToPrograms" />.</summary>
+    public void PassToPrograms(byte[] message)
+    {
+        SentToPrograms?.Invoke(message);
     }
 
     /// <summary>A program that speaks LotATC's protocol is there. It may say what it is called.</summary>

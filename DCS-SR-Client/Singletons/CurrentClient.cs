@@ -20,7 +20,8 @@ public static class CurrentClient
         Session = new ClientSession(ClientSettingsStore.Instance, (session, radio) => new PresetChannelsViewModel(
             session, radio, new FilePresetChannelsStore(session.Settings), new Dialogs()));
         Client = new SRSClient(Session, session => new DCSAdapter(session), session => new LotATCAdapter(session),
-            session => new VAICOMAdapter(session), session => new UDPCommandListener(session))
+            session => new VAICOMAdapter(session), session => new UDPCommandListener(session),
+            session => new WebSocketCommandListener(session))
         {
             VoiceDetector = () => new WebRtcVoiceDetector()
         };

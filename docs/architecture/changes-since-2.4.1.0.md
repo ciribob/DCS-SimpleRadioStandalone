@@ -13,7 +13,7 @@ Every change that users, server owners or other programs can notice on `modernis
 - **Checked:** fill in when both versions have been compared by hand. Automated tests don't count here.
 
 Changes from other branches since 2.4.1.0 (the DCS voice gateway, dark mode, JF-17 datalink, `lua-srs.dll`, overlay keybinds, the radio export from GameGUI instead of `Export.lua` (pull request 1046),
-GitHub rate limits) aren't listed: they need their own check.
+GitHub rate limits, F-104G) aren't listed: they need their own check.
 
 ## Kept as in 2.4.1.0 on purpose
 
@@ -159,6 +159,7 @@ GitHub rate limits) aren't listed: they need their own check.
 
 | 2.4.1.0 | Now | # | Kind | How to check | Checked |
 |---|---|---|---|---|---|
+| No such thing | Web pages can work the radios through a WebSocket on port 9041, if their address is in `CommandListenerWebSocketOrigins`. Off by default. From `master` (pull request 1038), adapted: a page that stops reading never holds up DCS, and one bad message doesn't end the connection | | Agreed | Enter an address, connect from that page | |
 | Missing modulations in a voice packet count as HAVEQUICK | As AM | 8 | Agreed | Tests | |
 | A gateway can't change its clients after registering them | It can change radios, name, side and seat | 31 | Agreed | Retune through a gateway | |
 | Names with accents or other alphabets are sometimes corrupted | They aren't | 23 | Fix | Several players with such names | |

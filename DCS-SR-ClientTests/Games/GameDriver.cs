@@ -57,7 +57,7 @@ internal sealed class GameDriver : IDisposable
         _state.PlayerChanged += OnPlayerChangedAsync;
 
         _games = new GameLinks(_state, new DCSAdapter(_state), new LotATCAdapter(_state), new VAICOMAdapter(_state),
-            new UDPCommandListener(_state));
+            new UDPCommandListener(_state), new WebSocketCommandListener(_state));
         _games.Start();
     }
 

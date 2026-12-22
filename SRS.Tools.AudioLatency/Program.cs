@@ -30,8 +30,7 @@ public static class Program
             case "devices" when OperatingSystem.IsWindows() && args.Length >= 3:
                 var buffers = args.Skip(4).Select(int.Parse).DefaultIfEmpty(40);
                 var time = TimeSpan.FromSeconds(int.Parse(args.ElementAtOrDefault(3) ?? "15"));
-                IAudioBackend[] backends = [new WasapiBackend(), new MiniAudioBackend()];
-                return backends.Max(backend => MeasureDevices(backend, args[1], args[2], time, buffers.ToArray()));
+                return MeasureDevices(new WasapiBackend(), args[1], args[2], time, buffers.ToArray());
             case "voice":
                 await MeasureVoiceAsync(TimeSpan.FromSeconds(int.Parse(args.ElementAtOrDefault(1) ?? "15")));
                 return 0;

@@ -72,8 +72,6 @@ Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "SRS.Audio.Devices.Wasapi", 
 EndProject
 Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "SRS.Tools.AudioLatency", "SRS.Tools.AudioLatency\SRS.Tools.AudioLatency.csproj", "{5C7F2E19-04B8-4D3A-BC1A-7E9D2F6A5B43}"
 EndProject
-Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "SRS.Audio.Devices.MiniAudio", "SRS.Audio.Devices.MiniAudio\SRS.Audio.Devices.MiniAudio.csproj", "{D41B7A90-6E2C-4F87-9B05-3C8A1E57F2D6}"
-EndProject
 Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "SRS.Input", "SRS.Input\SRS.Input.csproj", "{6D8104BE-BFF0-4F32-AA52-4E457F378ACE}"
 EndProject
 Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "SRS.Input.DirectInput", "SRS.Input.DirectInput\SRS.Input.DirectInput.csproj", "{9053DD0F-057D-4CA7-AFD8-E48176E5B72B}"
@@ -188,10 +186,6 @@ Global
 		{5C7F2E19-04B8-4D3A-BC1A-7E9D2F6A5B43}.Debug|x64.Build.0 = Debug|x64
 		{5C7F2E19-04B8-4D3A-BC1A-7E9D2F6A5B43}.Release|x64.ActiveCfg = Release|x64
 		{5C7F2E19-04B8-4D3A-BC1A-7E9D2F6A5B43}.Release|x64.Build.0 = Release|x64
-		{D41B7A90-6E2C-4F87-9B05-3C8A1E57F2D6}.Debug|x64.ActiveCfg = Debug|x64
-		{D41B7A90-6E2C-4F87-9B05-3C8A1E57F2D6}.Debug|x64.Build.0 = Debug|x64
-		{D41B7A90-6E2C-4F87-9B05-3C8A1E57F2D6}.Release|x64.ActiveCfg = Release|x64
-		{D41B7A90-6E2C-4F87-9B05-3C8A1E57F2D6}.Release|x64.Build.0 = Release|x64
 		{6D8104BE-BFF0-4F32-AA52-4E457F378ACE}.Debug|x64.ActiveCfg = Debug|x64
 		{6D8104BE-BFF0-4F32-AA52-4E457F378ACE}.Debug|x64.Build.0 = Debug|x64
 		{6D8104BE-BFF0-4F32-AA52-4E457F378ACE}.Release|x64.ActiveCfg = Release|x64

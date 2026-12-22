@@ -202,22 +202,3 @@ public class WasapiBackendTests : CableBackendTests
         return new WasapiBackend();
     }
 }
-
-[TestClass]
-[DoNotParallelize]
-[TestCategory("Devices")]
-public class MiniAudioBackendTests : CableBackendTests
-{
-    protected override IAudioBackend Create()
-    {
-        return new MiniAudioBackend();
-    }
-
-    [TestMethod]
-    public void DevicesHaveTheSameIdsAsInTheOtherWindowsBackend()
-    {
-        var windows = new WasapiBackend();
-        CollectionAssert.AreEquivalent(windows.Inputs().ToList(), Backend.Inputs().ToList());
-        CollectionAssert.AreEquivalent(windows.Outputs().ToList(), Backend.Outputs().ToList());
-    }
-}

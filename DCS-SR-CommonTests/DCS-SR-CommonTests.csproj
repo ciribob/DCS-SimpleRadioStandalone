@@ -39,6 +39,7 @@
         <ProjectReference Include="..\SRS.Adapters.LotATC\SRS.Adapters.LotATC.csproj" />
         <ProjectReference Include="..\SRS.Adapters.VAICOM\SRS.Adapters.VAICOM.csproj" />
         <ProjectReference Include="..\SRS.Audio.Devices.Wasapi\SRS.Audio.Devices.Wasapi.csproj" />
+        <ProjectReference Include="..\SRS.Audio.Devices.MiniAudio\SRS.Audio.Devices.MiniAudio.csproj" />
         <ProjectReference Include="..\SRS.Client.Core\SRS.Client.Core.csproj" />
         <ProjectReference Include="..\SRS.Client.Net\SRS.Client.Net.csproj" />
         <ProjectReference Include="..\SRS.Radio\SRS.Radio.csproj" />

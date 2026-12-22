@@ -1,0 +1,24 @@
+<Project Sdk="Microsoft.NET.Sdk">
+    <!--
+        Microphones and speakers of any system, through miniaudio (native/miniaudio.h, public domain or MIT-0).
+        native/build.bat and native/build.sh build the library.
+    -->
+    <PropertyGroup>
+        <TargetFramework>net10.0</TargetFramework>
+        <RootNamespace>Ciribob.DCS.SimpleRadio.Standalone.Common.Audio.Devices</RootNamespace>
+        <AllowUnsafeBlocks>true</AllowUnsafeBlocks>
+        <Company>Ciribob - GitHub.com/Ciribob</Company>
+        <Product>DCS-SimpleRadio Standalone</Product>
+        <Platforms>AnyCPU;x64</Platforms>
+        <PlatformTarget>AnyCPU</PlatformTarget>
+        <RuntimeIdentifiers>win-x64;linux-x64</RuntimeIdentifiers>
+    </PropertyGroup>
+    <ItemGroup>
+        <PackageReference Include="NAudio.Core" Version="2.4.0" />
+        <PackageReference Include="NLog" Version="6.2.1" />
+        <ProjectReference Include="..\SRS.Audio.Devices\SRS.Audio.Devices.csproj" />
+    </ItemGroup>
+    <ItemGroup>
+        <None Include="native\win-x64\*.dll;native\linux-x64\*.so" Link="%(Filename)%(Extension)" CopyToOutputDirectory="PreserveNewest" />
+    </ItemGroup>
+</Project>

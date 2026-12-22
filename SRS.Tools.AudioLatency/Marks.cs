@@ -52,7 +52,7 @@ internal sealed class MarkFinder(int sampleRate)
     private long _position;
     private long _quietSince;
 
-    public int Gaps { get; private set; }
+    public List<double> Gaps { get; } = [];
     public long Samples => _position;
 
     public void Add(float sample, long now)
@@ -60,7 +60,7 @@ internal sealed class MarkFinder(int sampleRate)
         _position++;
         var level = Math.Abs(sample);
         // what the tone is like after everything on the way has settled
-        if (_position < sampleRate * 3L / 2)
+        if (_position <= sampleRate * 3L / 2)
         {
             if (_position > sampleRate) _level = Math.Max(_level, level);
             return;
@@ -75,7 +75,7 @@ internal sealed class MarkFinder(int sampleRate)
         _peak = Math.Max(_peak, level);
         if (_position % _window != 0) return;
         // the end of a mark may ring in codecs and filters
-        if (_peak < _level * 0.3 && _position - _quietSince > sampleRate / 10) Gaps++;
+        if (_peak < _level * 0.3 && _position - _quietSince > sampleRate / 10) Gaps.Add(_position / (double)sampleRate);
         _peak = 0;
     }
 
@@ -95,6 +95,6 @@ internal sealed class MarkFinder(int sampleRate)
         return delays.Length == 0
             ? $"no marks came through (tone level {_level:0.000})"
             : $"median {delays[delays.Length / 2],6:0.0} ms   min {delays[0],6:0.0}   max {delays[^1],6:0.0}   " +
-              $"marks {delays.Length}/{sent.Length}   gaps {Gaps}";
+              $"marks {delays.Length}/{sent.Length}   gaps {Gaps.Count} {string.Join(" ", Gaps.Take(5).Select(at => $"at {at:0.00}s"))}";
     }
 }

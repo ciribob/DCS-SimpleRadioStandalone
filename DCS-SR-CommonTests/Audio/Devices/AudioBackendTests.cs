@@ -148,15 +148,14 @@ public class NullAudioBackendTests : AudioBackendTests
 ///     Only on computers with VB-Audio Virtual Cable (vb-audio.com/Cable), so that nobody hears the tests and they don't
 ///     listen to anybody.
 /// </summary>
-[TestClass]
-[DoNotParallelize]
-[TestCategory("Devices")]
-public class WasapiBackendTests : AudioBackendTests
+public abstract class CableBackendTests : AudioBackendTests
 {
+    protected abstract IAudioBackend Create();
+
     protected override (IAudioBackend Backend, string Input, string Output) Open()
     {
         if (!OperatingSystem.IsWindows()) Assert.Inconclusive("Windows only");
-        var backend = new WasapiBackend();
+        var backend = Create();
         var input = backend.Inputs().FirstOrDefault(device => device.Name.StartsWith("CABLE Output"));
         var output = backend.Outputs().FirstOrDefault(device => device.Name.StartsWith("CABLE Input"));
         if (input == null || output == null) Assert.Inconclusive("Needs a virtual cable");
@@ -190,5 +189,35 @@ public class WasapiBackendTests : AudioBackendTests
     {
         Assert.Throws<Exception>(() => Backend.OpenOutput("nonsense", new Source(48000, 2), Buffer));
         Assert.Throws<Exception>(() => Backend.OpenInput("nonsense", MicrophoneRate, _ => { }));
+    }
+}
+
+[TestClass]
+[DoNotParallelize]
+[TestCategory("Devices")]
+public class WasapiBackendTests : CableBackendTests
+{
+    protected override IAudioBackend Create()
+    {
+        return new WasapiBackend();
+    }
+}
+
+[TestClass]
+[DoNotParallelize]
+[TestCategory("Devices")]
+public class MiniAudioBackendTests : CableBackendTests
+{
+    protected override IAudioBackend Create()
+    {
+        return new MiniAudioBackend();
+    }
+
+    [TestMethod]
+    public void DevicesHaveTheSameIdsAsInTheOtherWindowsBackend()
+    {
+        var windows = new WasapiBackend();
+        CollectionAssert.AreEquivalent(windows.Inputs().ToList(), Backend.Inputs().ToList());
+        CollectionAssert.AreEquivalent(windows.Outputs().ToList(), Backend.Outputs().ToList());
     }
 }

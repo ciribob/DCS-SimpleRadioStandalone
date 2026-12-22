@@ -363,7 +363,7 @@ In this order, each step shippable:
 
 ### Phase 5: device abstractions and backends (about 3–4 weeks)
 
-**Status:** the abstraction is done. `SRS.Audio.Devices` has `IAudioBackend` and the Null backend, `SRS.Audio.Devices.Wasapi` has the Windows code from the client, and `VoiceDevices` in `SRS.Client.Core` connects a voice to them. `AudioBackendTests` is the contract every backend must pass. It runs on Windows with VB-Audio Virtual Cable and skips itself elsewhere. `SRS.Tools.AudioLatency` measures the delay. Not started: miniaudio, Linux and `SRS.Input`.
+**Status:** the abstraction is done. `SRS.Audio.Devices` has `IAudioBackend` and the Null backend, `SRS.Audio.Devices.Wasapi` has the Windows code from the client, and `VoiceDevices` in `SRS.Client.Core` connects a voice to them. `AudioBackendTests` is the contract every backend must pass. On Windows it runs for WASAPI and miniaudio with VB-Audio Virtual Cable, and is skipped without it. `SRS.Tools.AudioLatency` measures the delay. `SRS.Audio.Devices.MiniAudio` does the same through miniaudio 0.11.26, with a small C layer so that .NET needs no struct layouts (`native/build.bat`, `native/build.sh`). No program uses it yet. `SteadyAudioStream` replaces a device that is unplugged. Not done: building and running it on Linux, choosing it in the client, and `SRS.Input`.
 
 Measured on 22 December 2026, from a tone in the mixer to the microphone callback, over a virtual cable that adds a delay of its own. Only the differences count, and other backends must be measured on the same cable:
 
@@ -373,6 +373,15 @@ Measured on 22 December 2026, from a tone in the mixer to the microphone callbac
 | 40 ms (what SRS uses) | 101 to 109 ms | 3 |
 | 20 ms | 92 to 102 ms | 3 |
 | 10 ms | 85 to 101 ms | 3 |
+
+Against miniaudio, measured the same day on the same cable (average of the medians). Single runs of the same setup differ by up to 22 ms:
+
+| Speaker buffer | WASAPI today | miniaudio | Runs each |
+|---|---|---|---|
+| 40 ms | 111 ms (100 to 122) | 100 ms (94 to 109) | 10 |
+| 20 ms | 95 ms (85 to 101) | 106 ms (103 to 108) | 4 |
+
+Neither had gaps. **No clear winner, so WASAPI stays the default on Windows** and miniaudio is for the other systems. A real headset may differ: the cable has delay of its own. PortAudio and cubeb haven't been tried.
 
 The voice itself, from the microphone of one client through a local server to the mixer of another, takes 126 to 129 ms. That is more than the devices, as 4.3 expected.
 

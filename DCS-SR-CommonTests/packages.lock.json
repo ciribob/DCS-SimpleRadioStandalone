@@ -297,6 +297,14 @@
           "NLog": "[6.2.1, )"
         }
       },
+      "srs.audio.devices.miniaudio": {
+        "type": "Project",
+        "dependencies": {
+          "NAudio.Core": "[2.4.0, )",
+          "NLog": "[6.2.1, )",
+          "SRS.Audio.Devices": "[1.0.0, )"
+        }
+      },
       "srs.audio.devices.wasapi": {
         "type": "Project",
         "dependencies": {

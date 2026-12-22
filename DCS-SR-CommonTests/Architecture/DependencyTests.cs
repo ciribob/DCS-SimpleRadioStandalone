@@ -45,6 +45,8 @@ public class DependencyTests
         AssertDependsOnlyOn(typeof(IAudioBackend), "SRS.Audio.Devices", "NAudio.Core", "NLog");
         AssertDependsOnlyOn(typeof(WasapiBackend), "SRS.Audio.Devices.Wasapi", "SRS.Audio.Devices", "SRS.Audio",
             "NAudio.Core", "NAudio.Wasapi", "NLog");
+        AssertDependsOnlyOn(typeof(MiniAudioBackend), "SRS.Audio.Devices.MiniAudio", "SRS.Audio.Devices", "NAudio.Core",
+            "NLog");
     }
 
     [TestMethod]
@@ -96,7 +98,7 @@ public class DependencyTests
         Type[] libraries =
         [
             typeof(UDPVoicePacket), typeof(ClientSettingsStore), typeof(IClientAudioContext), typeof(IAudioBackend),
-            typeof(WasapiBackend),
+            typeof(WasapiBackend), typeof(MiniAudioBackend),
             typeof(PlayerState),
             typeof(TCPClientHandler), typeof(ClientSession), typeof(SRSServer)
         ];

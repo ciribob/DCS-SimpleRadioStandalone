@@ -33,6 +33,7 @@
     </ItemGroup>
     <ItemGroup>
         <ProjectReference Include="..\SRS.Protocol\SRS.Protocol.csproj" />
+        <ProjectReference Include="..\SRS.Settings\SRS.Settings.csproj" />
     </ItemGroup>
     <ItemGroup>
         <PackageReference Include="Caliburn.Micro.Core" Version="5.0.258" />

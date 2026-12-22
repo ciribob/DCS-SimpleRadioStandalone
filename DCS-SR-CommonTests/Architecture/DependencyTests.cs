@@ -1,5 +1,7 @@
-﻿using System.Linq;
+﻿using System;
+using System.Linq;
 using Ciribob.DCS.SimpleRadio.Standalone.Common.Models;
+using Ciribob.DCS.SimpleRadio.Standalone.Common.Settings;
 using Microsoft.VisualStudio.TestTools.UnitTesting;
 
 namespace Ciribob.DCS.SimpleRadio.Standalone.Common.Tests.Architecture;
@@ -11,11 +13,21 @@ public class DependencyTests
     [TestMethod]
     public void TheProtocolDependsOnNothing()
     {
-        var assembly = typeof(NetworkMessage).Assembly;
-        Assert.AreEqual("SRS.Protocol", assembly.GetName().Name);
+        AssertDependsOnlyOn(typeof(NetworkMessage), "SRS.Protocol");
+    }
 
-        var others = assembly.GetReferencedAssemblies().Select(reference => reference.Name)
-            .Where(name => !name.StartsWith("System")).ToList();
-        Assert.AreEqual(0, others.Count, "references " + string.Join(", ", others));
+    [TestMethod]
+    public void SettingsDependOnlyOnTheProtocol()
+    {
+        AssertDependsOnlyOn(typeof(ServerSettings), "SRS.Settings", "SRS.Protocol", "NLog");
+    }
+
+    private static void AssertDependsOnlyOn(Type type, string library, params string[] allowed)
+    {
+        Assert.AreEqual(library, type.Assembly.GetName().Name);
+
+        var others = type.Assembly.GetReferencedAssemblies().Select(reference => reference.Name)
+            .Where(name => !name.StartsWith("System") && !allowed.Contains(name)).ToList();
+        Assert.AreEqual(0, others.Count, $"{library} references {string.Join(", ", others)}");
     }
 }

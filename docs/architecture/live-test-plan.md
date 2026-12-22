@@ -66,8 +66,6 @@ These need listening or trying first:
 | 44 | MIDS calls: no start tone, and the MIDS end tone | Normal radio tones | C5 | |
 | 87 | The end tone comes 80 ms later | At once | B2, D1 | |
 | 82 | A constant hum fades in 2 s | 3 s | D2 | |
-| 86 | Pauses between words are shortened to catch up after a hiccup | The voice stays late | D3 | |
-| 86 | Fewer cut words on uneven connections, but perhaps one more short hole on one that stalls every few seconds | 40 ms cut out now and then | D3 | |
 
 Open questions, where nothing has changed yet:
 
@@ -126,7 +124,7 @@ They can use this build or 2.4.1.0. Do D1 with both if you can, because both hav
 |---|---|---|---|---|
 | D1 | Talk normally for a few minutes, with short and long calls | Clear, no missing starts or ends, and the end tone sounds right | 87 | |
 | D2 | Talk with a fan or engine noise nearby | The voice sounds as in 2.4.1.0, and the hum fades | 82 | |
-| D3 | The other person is on Wi-Fi and talks for a minute without letting go, perhaps during a download | Pauses sound natural. No tones in the middle of a sentence. The voice isn't far behind at the end | 85, 86, 87 | |
+| D3 | The other person is on Wi-Fi and talks for a minute without letting go, perhaps during a download | Pauses sound natural. No tones in the middle of a sentence. No words are cut. If a hiccup delays the voice, the next transmission is on time again | 85, 86, 87 | |
 | D4 | **Weak signals:** line of sight and distance limits on. Fly out to 80–100% of the range, then behind a ridge. Do it with both versions | The same loudness in both | 42 | |
 | D5 | Both talk at once on one frequency, then one on two radios together | As in 2.4.1.0 | | |
 | D6 | The other person pulls the network cable | They leave the list after about 45 s, and can come back | 2, 34 | |

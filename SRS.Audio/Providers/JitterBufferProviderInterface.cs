@@ -17,13 +17,10 @@ internal class JitterBufferProviderInterface
     private JitterBuffer<JitterBufferAudio>.Packet _packet = null;
     private readonly JitterBuffer<JitterBufferAudio> _jitter = new(Constants.OUTPUT_SEGMENT_FRAMES)
     {
-        MayShorten = false // it would do that in the middle of words. CatchUp doesn't
+        MayShorten = false // it would do that in the middle of words
     };
 
-
-    private readonly CatchUp _catchUp = new();
     private readonly MissingPackets _missing = new();
-    private int _tooLate;
 
     private readonly Lock _lock = new();
 
@@ -52,7 +49,6 @@ internal class JitterBufferProviderInterface
         // #TODO: lock (_lock) with C# 13
         using (_lock.EnterScope())
         {
-            if (packet.timestamp + packet.span <= _jitter.PointerTimestamp) _tooLate = 1;
             _missing.Arrived(packet.timestamp, packet.timestamp + packet.span);
             _jitter.Put(packet);
         }
@@ -148,13 +144,8 @@ internal class JitterBufferProviderInterface
         var desired = buffer.Length;
         if (_packet != null)
         {
-            if (_packet.Data != null && _catchUp.Skip(_packet.Data.Audio.AsSpan(^(int)_packet.span..)))
-                _packet.span -= CatchUp.Block;
-
             // How much data from the current packet?
             var fromBuffer = Math.Min(desired, (int)_packet.span);
-            // in small steps, to look for quiet places in between
-            if (_catchUp.Needed) fromBuffer = Math.Min(fromBuffer, CatchUp.Block);
             if (fromBuffer > 0)
             {
                 if (_packet.Data != null)
@@ -164,7 +155,6 @@ internal class JitterBufferProviderInterface
                     var source = _packet.Data.Audio.AsSpan().Slice(startIndex, fromBuffer);
                     _missing.Played(source);
                     source.CopyTo(buffer);
-                    _catchUp.Played(source);
                     _packet.span -= source.Length;
                     read += source.Length;
                 }
@@ -206,10 +196,8 @@ internal class JitterBufferProviderInterface
             }
         }
 
-        var got = read;
         if (read < count && _missing.PlayEnd(pcmSpan[read..])) read = count;
         Tick();
-        _catchUp.Read(count, got, Waiting(), Interlocked.Exchange(ref _tooLate, 0) > 0);
 
 
         lastTransmission.PCMAudioLength = read;

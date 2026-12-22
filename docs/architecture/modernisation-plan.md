@@ -90,7 +90,7 @@ Each is one project and one NuGet package. All core libraries target plain `net1
       │ SRS.Client.Core (facade, ISRSClient)    │  SRS.Server.Core (hosted services)  │
       └───────┬───────────┬───────────┬────────┴──────────────┬──────────────────────┘
    SRS.Adapters.*      SRS.Input   SRS.Audio.Devices(.*)   SRS.Server.Net(vendored NetCoreServer)
-   (DCS, LotATC, VAICOM,  (.DirectInput,(.Wasapi,.MiniAudio,.Null)
+   (DCS, LotATC, VAICOM,  (.DirectInput,(.Wasapi,.Null)
                          .Sdl)
       ┌──────────────┬────────────┴───────┬──────────────────┐
    SRS.Client.Net  SRS.Radio          SRS.Audio          SRS.Settings
@@ -107,7 +107,7 @@ Each is one project and one NuGet package. All core libraries target plain `net1
 | **SRS.Settings** | Typed settings models, an `ISettingsStore` with change notifications, the `.cfg` reader/writer (compatible with today's files), per-OS paths | Protocol |
 | **SRS.Audio.Devices** | Abstractions `IAudioCaptureDevice`, `IAudioPlaybackDevice`, `IAudioDeviceCatalog` with device-change events | Audio |
 | ├ `.Wasapi` | Today's NAudio.Wasapi/`SRSWasapiOut` code. Windows, the default there | |
-| ├ `.MiniAudio` | Linux, macOS, mobile, and optionally Windows (see 4.3) | |
+| ├ (`.MiniAudio`) | For Linux, macOS and mobile. Written, then removed until a client needs it (see 4.3) | |
 | └ `.Null` | Headless, gateways and tests | |
 | **SRS.Input** | `IPttSource`/`IInputBindingService` abstractions, bindings model | Settings |
 | ├ `.DirectInput` | Today's SharpDX code, Windows | |
@@ -237,6 +237,8 @@ Package natives per runtime identifier inside the `SRS.Audio` NuGet: `runtimes/{
 
 **miniaudio** becomes the cross-platform audio backend, as `SRS.Audio.Devices.MiniAudio`.
 
+> **Removed for now** (decided on 22 December 2026): it works on Windows and passes the shared tests, but isn't clearly faster than the WASAPI code there, and no program used it. When work on a client for Linux starts, take it back from commit `713a0703`.
+
 **The key requirement is low latency, for both capture and playback.** Concretely:
 - Use miniaudio's low-latency performance profile, with small periods (10–20 ms, aligned with the 20 ms and 40 ms Opus frames), and on Windows try WASAPI exclusive mode as an option.
 - Do no allocation and no locking in the audio callbacks: ring buffers between the callbacks and the codec and network threads.
@@ -363,7 +365,7 @@ In this order, each step shippable:
 
 ### Phase 5: device abstractions and backends (about 3–4 weeks)
 
-**Status:** the abstraction is done. `SRS.Audio.Devices` has `IAudioBackend` and the Null backend, `SRS.Audio.Devices.Wasapi` has the Windows code from the client, and `VoiceDevices` in `SRS.Client.Core` connects a voice to them. `AudioBackendTests` is the contract every backend must pass. On Windows it runs for WASAPI and miniaudio with VB-Audio Virtual Cable, and is skipped without it. `SRS.Tools.AudioLatency` measures the delay. `SRS.Audio.Devices.MiniAudio` does the same through miniaudio 0.11.26, with a small C layer so that .NET needs no struct layouts (`native/build.bat`, `native/build.sh`). No program uses it yet. `SteadyAudioStream` replaces a device that is unplugged. `SRS.Input` has the devices and bindings without any system, `SRS.Input.DirectInput` has the Windows code from the client, and `KeyListener` in `SRS.Client.Core` lets keys control a session. The WPF client has only the window for assigning them. Not done: building and running miniaudio on Linux, choosing it in the client, and input for other systems.
+**Status:** the abstraction is done. `SRS.Audio.Devices` has `IAudioBackend` and the Null backend, `SRS.Audio.Devices.Wasapi` has the Windows code from the client, and `VoiceDevices` in `SRS.Client.Core` connects a voice to them. `AudioBackendTests` is the contract every backend must pass. On Windows it runs for WASAPI with VB-Audio Virtual Cable, and is skipped without it. `SRS.Tools.AudioLatency` measures the delay. `SRS.Audio.Devices.MiniAudio` (removed for now, see 4.3) did the same through miniaudio 0.11.26, with a small C layer so that .NET needs no struct layouts (`native/build.bat`, `native/build.sh`). No program uses it yet. `SteadyAudioStream` replaces a device that is unplugged. `SRS.Input` has the devices and bindings without any system, `SRS.Input.DirectInput` has the Windows code from the client, and `KeyListener` in `SRS.Client.Core` lets keys control a session. The WPF client has only the window for assigning them. Not done: building and running miniaudio on Linux, choosing it in the client, and input for other systems.
 
 Measured on 22 December 2026, from a tone in the mixer to the microphone callback, over a virtual cable that adds a delay of its own. Only the differences count, and other backends must be measured on the same cable:
 

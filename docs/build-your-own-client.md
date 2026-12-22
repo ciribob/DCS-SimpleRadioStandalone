@@ -22,7 +22,7 @@ Add these for real devices and games:
 |---|---|
 | SRS.Audio.Devices.Wasapi | Microphone and speakers on Windows |
 | SRS.Input.DirectInput | Keyboard, mouse and joysticks on Windows |
-| SRS.Adapters.DCS, .LotATC, .VAICOM | Radios and position from these programs |
+| SRS.Adapters.DCS, with LotATC and VAICOM | Radios and position from these programs |
 
 ## Talk and listen
 

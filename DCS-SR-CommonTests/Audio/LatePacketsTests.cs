@@ -10,7 +10,7 @@ namespace Ciribob.DCS.SimpleRadio.Standalone.Common.Tests.Audio;
 
 /// <summary>What the jitter buffer does about packets that come late, on a simulated clock.</summary>
 [TestClass]
-public class CatchUpTests
+public class LatePacketsTests
 {
     private const int Frame = 1920;
     private const int Packets = 750; // half a minute
@@ -18,28 +18,16 @@ public class CatchUpTests
     [TestMethod]
     [DataRow(10)]
     [DataRow(40)]
-    public void TheDelayAfterAHiccupGoesAway(int read)
+    public void AHiccupDelaysOnlyThatTransmission(int read)
     {
-        var steady = Play(Words(), _ => 0, read);
-        var hiccup = Play(Words(), packet => Hiccup(packet - 50, 150), read);
+        // the next one starts two seconds later
+        var steady = Play(Words(), packet => packet < 400 ? 0 : 2000, read);
+        var hiccup = Play(Words(), packet => packet < 400 ? Hiccup(packet - 50, 150) : 2000, read);
 
         Assert.IsGreaterThan(steady.Delay(3) + 90, hiccup.Delay(3), "right after it");
-        Assert.IsLessThan(steady.Delay(20) + 30, hiccup.Delay(20), "later");
-        Assert.AreEqual(1, hiccup.Holes, "the hiccup itself");
-    }
-
-    [TestMethod]
-    public void OnlyPausesGetShorter()
-    {
-        var words = Words();
-        var played = Play(words, packet => Hiccup(packet - 50, 150), 10);
-        var heard = played.Sound;
-
-        Assert.IsLessThan(words.Length - 48 * 100, heard.Count(sample => sample != 0), "something was left out");
-        Assert.AreEqual(words.Take(played.End).Count(IsLoud), heard.Count(IsLoud), 48 * 20, "but no words");
-        // the loudest step within a word of 300 Hz is 0.012
-        Assert.IsLessThan(0.02f, heard.Zip(heard.Skip(1), (a, b) => Math.Abs(a - b)).Order().SkipLast(4).Last(),
-            "no clicks");
+        Assert.AreEqual(hiccup.Delay(3), hiccup.Delay(15), 11, "it stays late");
+        Assert.AreEqual(steady.Delay(25), hiccup.Delay(25), 11, "the next transmission");
+        Assert.AreEqual(steady.Holes + 1, hiccup.Holes, "the hiccup itself");
     }
 
     [TestMethod]
@@ -52,35 +40,24 @@ public class CatchUpTests
     }
 
     [TestMethod]
-    public void SoundWithoutPausesStaysWhole()
+    public void UnevenPacketsLoseNoSpeech() // was known bug #86
     {
-        var tone = Enumerable.Range(0, Packets * Frame).Select(Tone).ToArray();
-        var played = Play(tone, packet => Hiccup(packet - 50, 150), 10);
-        Assert.IsGreaterThan(150, played.Delay(20), "there is no good place to catch up");
-        Assert.AreEqual(1, played.Holes);
-    }
-
-    [TestMethod]
-    public void UnevenPacketsAreNotAReasonToHurry()
-    {
+        var words = Words();
         var holes = 0;
+        var lost = 0;
         for (var seed = 0; seed < 10; seed++)
         {
             var random = new Random(seed);
             var late = Enumerable.Range(0, Packets).Select(_ => random.NextDouble() * 120).ToArray();
-            holes += Play(Words(), packet => late[packet], 10).Holes;
+            var played = Play(words, packet => late[packet], 10);
+            holes += played.Holes;
+            lost += words.Take(played.End).Count(IsLoud) - played.Sound.Count(IsLoud);
         }
 
         // 251 in 2.4.1.0
         Assert.IsLessThan(2, holes);
-    }
-
-    [TestMethod]
-    public void ItLearnsThatAConnectionIsBad()
-    {
-        // every four seconds
-        var played = Play(Words(), packet => Hiccup(packet % 100 - 50, 100), 10);
-        Assert.IsInRange(1, 3, played.Holes);
+        // about 34 ms each time when the jitter buffer may shorten
+        Assert.IsLessThan(10 * 48 * 10, lost);
     }
 
     [TestMethod]
@@ -90,7 +67,6 @@ public class CatchUpTests
     [DataRow(0, 5000, 300, DisplayName = "after an encryption tone")]
     public void ALostPacketLeavesItsPlaceEmpty(int reserve, int first, int tone) // was known bug #85
     {
-        // a tone, so that it doesn't catch up
         var sound = Enumerable.Range(0, Packets * Frame).Select(Tone).ToArray();
         var played = Play(sound, packet => Hiccup(packet - 5, reserve), 10,
             packet => packet >= 100 && packet % 50 == 0, first: first, pause: tone);
@@ -200,7 +176,7 @@ public class CatchUpTests
     }
 
     /// <param name="Holes">How often the sound ran out.</param>
-    /// <param name="End">How much of the sound was played or left out.</param>
+    /// <param name="End">How much of the sound was played.</param>
     /// <param name="Delay">In ms, after so many seconds.</param>
     private sealed record Played(List<float> Sound, int Holes, int End, Func<int, double> Delay);
 }

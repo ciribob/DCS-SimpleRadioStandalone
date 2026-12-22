@@ -584,11 +584,6 @@ namespace Ciribob.DCS.SimpleRadio.Standalone.Common.Audio.Utility.Speex
         /// <summary>Whether it may leave out sound when more is waiting than necessary. It doesn't look at what it leaves out.</summary>
         public bool MayShorten { get; set; } = true;
 
-        public long PointerTimestamp
-        {
-            get { return pointer_timestamp; }
-        }
-
         public void Tick()
         {
             // Automatically adjust the buffering delay if requested

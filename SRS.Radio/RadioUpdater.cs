@@ -181,7 +181,7 @@ public sealed class RadioUpdater
             radio.encKey = 0;
         }
 
-        if (update.encMode == DCSRadio.EncryptionMode.ENCRYPTION_JUST_OVERLAY)
+        if (radio.encMode == DCSRadio.EncryptionMode.ENCRYPTION_JUST_OVERLAY)
         {
             if (radio.encKey == 0) radio.encKey = 1;
         }

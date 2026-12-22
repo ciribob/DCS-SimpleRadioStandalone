@@ -80,3 +80,7 @@ the same: if it doesn't, that's a bug.
 | A port in use is reported: the server window shows a message and the command line exits with code 1, instead of ending silently with 0 | #51 |
 | The server accepts clients at once, without waiting for UPnP | #54 |
 | A relative client list path in `server.cfg` works | #52 |
+| External AWACS mode keeps working if the radio file has a channel without a preset | #56 |
+| External AWACS mode reads the radio file again at every connection | #57 |
+| Reconnecting quickly in External AWACS mode no longer switches the player between both sides | #60 |
+| Radios stop being encrypted when the server forbids encryption | #59 |

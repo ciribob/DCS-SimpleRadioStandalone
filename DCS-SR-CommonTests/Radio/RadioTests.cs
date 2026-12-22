@@ -42,9 +42,11 @@ public class RadioTests
     public void PresetsComeFromTheChosenSource(ServerPresetConfiguration use, bool serverHasPresets, string expected)
     {
         File.WriteAllLines(Path.Combine(_dir, "ARC-164.txt"), ["Tower|251", "Too high|401"]);
-        List<ServerPresetChannel> server = [new() { Name = "Tanker", Frequency = 260 }, new() { Name = "Low", Frequency = 30 }];
+        List<ServerPresetChannel> server =
+            [new() { Name = "Tanker", Frequency = 260 }, new() { Name = "Low", Frequency = 30 }];
 
-        var presets = PresetList.Build("ARC-164 UHF", Modulation.AM, 225e6, 400e6, use, new FilePresetChannelsStore(_settings),
+        var presets = PresetList.Build("ARC-164 UHF", Modulation.AM, 225e6, 400e6, use,
+            new FilePresetChannelsStore(_settings),
             serverHasPresets ? server : []);
         Assert.AreEqual(expected, string.Join(",", presets.Select(p => p.Text)));
     }
@@ -57,8 +59,10 @@ public class RadioTests
         Assert.HasCount(126, all);
         Assert.AreEqual("MIDS 126", all[^1].Text);
 
-        List<ServerPresetChannel> server = [new() { Name = "Flight", Frequency = 11 }, new() { Name = "None", Frequency = 127 }];
-        var one = PresetList.Build("MIDS", Modulation.MIDS, 1, 2, ServerPresetConfiguration.USE_SERVER_ONLY_IF_SET, files, server);
+        List<ServerPresetChannel> server =
+            [new() { Name = "Flight", Frequency = 11 }, new() { Name = "None", Frequency = 127 }];
+        var one = PresetList.Build("MIDS", Modulation.MIDS, 1, 2, ServerPresetConfiguration.USE_SERVER_ONLY_IF_SET,
+            files, server);
         Assert.AreEqual("Flight | 11", one.Single().Text);
         Assert.AreEqual(1, one.Single().Channel);
     }
@@ -82,8 +86,30 @@ public class RadioTests
         Assert.HasCount(11, ExternalAwacsRadios.Load(_dir, null));
         Assert.AreEqual("No Radio", Name(null));
 
-        void Write(string file, string name) => File.WriteAllText(Path.Combine(_dir, file), $"[{{}}, {{\"name\": \"{name}\"}},]");
+        void Write(string file, string name) =>
+            File.WriteAllText(Path.Combine(_dir, file), $"[{{}}, {{\"name\": \"{name}\"}},]");
+
         string Name(List<DCSRadioCustom> custom) => ExternalAwacsRadios.Load(_dir, custom)[1].name;
+    }
+
+    [TestMethod]
+    public async Task EncryptionEndsOnAServerThatForbidsIt() // was known bug #59
+    {
+        var server = new ServerSettings { RadioEncryptionAllowed = true };
+        var player = new PlayerState(() => server);
+        var presets = Enumerable.Range(0, 11).Select(_ => new NoPresets()).ToArray();
+        var controls = new RadioControls(player, _settings.Profiles, presets);
+        var updater = new RadioUpdater(player, controls, presets, _settings.Profiles, () => server);
+
+        await updater.UpdateAsync(Aircraft());
+        controls.ToggleEncryption(1);
+        controls.SetEncryptionKey(1, 7);
+        await updater.UpdateAsync(Aircraft());
+        Assert.IsTrue(player.Radios.radios[1].enc);
+
+        server = server with { RadioEncryptionAllowed = false };
+        Assert.IsTrue(await updater.UpdateAsync(Aircraft()), "the server has to be told");
+        Assert.IsFalse(player.Radios.radios[1].enc);
     }
 
     private static DCSPlayerRadioInfo Aircraft()

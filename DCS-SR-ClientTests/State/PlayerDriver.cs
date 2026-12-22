@@ -99,6 +99,9 @@ internal sealed class PlayerDriver : IHandle<UnitUpdateMessage>, IDisposable
         return _state.ClientsOnFreq(frequency, modulation);
     }
 
+    public int CurrentSide => _state.Player.Side.side;
+    public bool ExternalAwacsSelected => _state.Player.ExternalAwacsSelected;
+
     public void Side(int side)
     {
         _state.Player.Side.side = side;

@@ -85,6 +85,40 @@ public class RadioControlTests
         Assert.AreEqual("VHF 1", _player.Radios.radios[1].name);
     }
 
+    [TestMethod]
+    public void ReconnectingAtOnceLeavesOneSide() // was known bug #60
+    {
+        WriteAwacsRadios("UHF", -1);
+        _player.ConnectEam(1);
+        WaitFor(() => _player.Radios.radios[1].name == "UHF 1", "the first radio");
+        _player.DisconnectEam();
+        _player.ConnectEam(2);
+
+        Thread.Sleep(500);
+        _player.Sent.Clear();
+        var sides = Enumerable.Range(0, 60).Select(_ =>
+        {
+            Thread.Sleep(10);
+            return _player.CurrentSide;
+        }).Distinct();
+        Assert.AreEqual("2", string.Join(",", sides));
+        Assert.AreEqual("UHF 1", _player.Radios.radios[1].name);
+    }
+
+    [TestMethod]
+    public void DisconnectingAtOnceGivesTheRadiosBackToDCS() // was known bug #60
+    {
+        WriteAwacsRadios("UHF", -1);
+        for (var i = 0; i < 20; i++)
+        {
+            _player.ConnectEam(1);
+            _player.DisconnectEam();
+        }
+
+        Thread.Sleep(500);
+        Assert.IsFalse(_player.ExternalAwacsSelected);
+    }
+
     private void WriteAwacsRadios(string name, int channel)
     {
         var radios = Aircraft().radios;

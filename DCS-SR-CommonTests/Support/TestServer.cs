@@ -82,7 +82,7 @@ public static class TestServer
         }
     }
 
-    private static int FreePort()
+    internal static int FreePort()
     {
         // TCP and UDP use the same port number, so find one free for both
         for (var attempt = 0; attempt < 20; attempt++)
@@ -127,11 +127,12 @@ public sealed class RawSrsConnection : IDisposable
     private readonly NetworkStream _stream;
 
     /// <param name="from">Local address to connect from; 127.0.0.2 looks like another machine to the server.</param>
-    public RawSrsConnection(string from = "127.0.0.1")
+    /// <param name="to">The server; the shared one if not given.</param>
+    public RawSrsConnection(string from = "127.0.0.1", IPEndPoint to = null)
     {
-        TestServer.EnsureStarted();
+        if (to == null) TestServer.EnsureStarted();
         _tcp = new TcpClient(new IPEndPoint(IPAddress.Parse(from), 0));
-        _tcp.Connect(TestServer.Endpoint);
+        _tcp.Connect(to ?? TestServer.Endpoint);
         _stream = _tcp.GetStream();
         _reader = new Thread(Read) { IsBackground = true };
         _reader.Start();

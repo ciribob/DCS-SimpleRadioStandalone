@@ -7,6 +7,7 @@ using System;
 using System.Collections.Concurrent;
 using System.Net;
 using System.Text;
+using System.Threading.Tasks;
 
 namespace Ciribob.DCS.SimpleRadio.Standalone.Common.Network.Server;
 
@@ -46,10 +47,21 @@ public class HttpServer
         {
             _listener = new HttpListener();
             _listener.Prefixes.Add($"http://{_address}:{_port}/");
-            _listener.Start();
+            try
+            {
+                _listener.Start();
+            }
+            catch (HttpListenerException ex)
+            {
+                // port in use, or an address Windows wants a reservation for; voice works without the API
+                Logger.Error(ex, $"Unable to start the HTTP Server on {_address}:{_port}");
+                _listener = null;
+                return;
+            }
+
             Logger.Info($"HTTP Server Started on Port: {_port}");
             Logger.Info($"HTTP Server Header {API_HEADER} Required: {_authentication}" );
-            Receive();
+            _ = ReceiveAsync(_listener);
         }
         else
         {
@@ -59,23 +71,28 @@ public class HttpServer
 
     public void Stop()
     {
-        if (_enabled)
+        if (_listener != null)
         {
             Logger.Info("HTTP Server Stopped on Port " + _port);
-            _listener.Stop();
+            _listener.Close();
+            _listener = null;
         }
     }
 
-    private void Receive()
+    private async Task ReceiveAsync(HttpListener listener)
     {
-        _listener.BeginGetContext(ListenerCallback, _listener);
-    }
-
-    private void ListenerCallback(IAsyncResult result)
-    {
-        if (_listener.IsListening)
+        while (true)
         {
-            var context = _listener.EndGetContext(result);
+            HttpListenerContext context;
+            try
+            {
+                context = await listener.GetContextAsync();
+            }
+            catch (Exception ex) when (ex is HttpListenerException or ObjectDisposedException or InvalidOperationException)
+            {
+                // stopped
+                return;
+            }
 
             try
             {
@@ -102,9 +119,13 @@ public class HttpServer
             {
                 // ignored
             }
-
-            Receive();
         }
+    }
+
+    /// <summary>What follows the command in the path, with or without a slash in between.</summary>
+    private static string Argument(HttpListenerContext context, string command)
+    {
+        return Uri.UnescapeDataString(context.Request.Url.AbsolutePath[command.Length..]).TrimStart('/').Trim();
     }
 
     private void HandleRequest(HttpListenerContext context)
@@ -143,7 +164,7 @@ public class HttpServer
         {
             if (context.Request.Url.AbsolutePath.StartsWith(CLIENT_BAN_GUID))
             {
-                var clientGuid = context.Request.Url.AbsolutePath.Replace(CLIENT_BAN_GUID, "");
+                var clientGuid = Argument(context, CLIENT_BAN_GUID);
 
                 if (_connectedClients.TryGetValue(clientGuid, out var client))
                     _serverState.WriteBanIP(client);
@@ -152,11 +173,10 @@ public class HttpServer
             }
             else if (context.Request.Url.AbsolutePath.StartsWith(CLIENT_BAN_NAME))
             {
-                var clientName = context.Request.Url.AbsolutePath.Replace(CLIENT_BAN_NAME, "").Trim()
-                    .ToLowerInvariant();
+                var clientName = Argument(context, CLIENT_BAN_NAME).ToLowerInvariant();
 
                 foreach (var client in _connectedClients)
-                    if (client.Value.Name.Trim().ToLowerInvariant() == clientName)
+                    if (client.Value.Name?.Trim().ToLowerInvariant() == clientName)
                     {
                         _serverState.WriteBanIP(client.Value);
                         context.Response.StatusCode = 200;
@@ -167,7 +187,7 @@ public class HttpServer
             }
             else if (context.Request.Url.AbsolutePath.StartsWith(CLIENT_KICK_GUID))
             {
-                var clientGuid = context.Request.Url.AbsolutePath.Replace(CLIENT_KICK_GUID, "");
+                var clientGuid = Argument(context, CLIENT_KICK_GUID);
 
                 if (_connectedClients.TryGetValue(clientGuid, out var client))
                 {
@@ -181,11 +201,10 @@ public class HttpServer
             }
             else if (context.Request.Url.AbsolutePath.StartsWith(CLIENT_KICK_NAME))
             {
-                var clientName = context.Request.Url.AbsolutePath.Replace(CLIENT_KICK_NAME, "").Trim()
-                    .ToLowerInvariant();
+                var clientName = Argument(context, CLIENT_KICK_NAME).ToLowerInvariant();
 
                 foreach (var client in _connectedClients)
-                    if (client.Value.Name.Trim().ToLowerInvariant() == clientName)
+                    if (client.Value.Name?.Trim().ToLowerInvariant() == clientName)
                     {
                         _serverState.KickClient(client.Value);
                         context.Response.StatusCode = 200;

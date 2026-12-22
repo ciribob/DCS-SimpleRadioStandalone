@@ -34,7 +34,7 @@ public class ServerState : IHandle<StartServerMessage>, IHandle<StopServerMessag
     private readonly ServerSettingsStore _settings;
     private UDPVoiceRouter _serverListener;
     private ServerSync _serverSync;
-    private volatile bool _stop = true;
+    private CancellationTokenSource _running;
     private HttpServer _httpServer;
 
     public ServerState(IEventAggregator eventAggregator, ServerSettingsStore settings)
@@ -104,14 +104,14 @@ public class ServerState : IHandle<StartServerMessage>, IHandle<StopServerMessag
         if (_serverListener == null)
         {
             PopulateBanList();
-            _stop = false;
+            _running = new CancellationTokenSource();
             _serverListener = new UDPVoiceRouter(_connectedClients, _eventAggregator, _settings);
             Task.Run(_serverListener.Listen);
 
             _serverSync = new ServerSync(_connectedClients, _bannedIps, _eventAggregator, _settings);
             Task.Run(_serverSync.StartListeningAsync);
 
-            StartExport();
+            StartExport(_running.Token);
 
             StartHttpServer();
         }
@@ -127,7 +127,7 @@ public class ServerState : IHandle<StartServerMessage>, IHandle<StopServerMessag
     {
         if (_serverListener != null)
         {
-            _stop = true;
+            _running.Cancel();
             _serverSync.RequestStop();
             _serverSync = null;
             _serverListener.RequestStop();
@@ -136,10 +136,8 @@ public class ServerState : IHandle<StartServerMessage>, IHandle<StopServerMessag
         }
     }
 
-    private void StartExport()
+    private void StartExport(CancellationToken stopped)
     {
-        _stop = false;
-
         var exportFilePath = _settings.Current.ClientExportFilePath;
         if (string.IsNullOrWhiteSpace(exportFilePath) || exportFilePath == DEFAULT_CLIENT_EXPORT_FILE)
             // Make sure we're using a full file path in case we're falling back to default values
@@ -170,7 +168,7 @@ public class ServerState : IHandle<StartServerMessage>, IHandle<StopServerMessag
 
         Task.Run(async Task () =>
         {
-            while (!_stop)
+            while (!stopped.IsCancellationRequested)
             {
                 if (_settings.Current.ClientExportEnabled)
                 {
@@ -187,7 +185,7 @@ public class ServerState : IHandle<StartServerMessage>, IHandle<StopServerMessag
                     }
                 }
 
-                await Task.Delay(5000);
+                await Task.Delay(5000, stopped).ContinueWith(_ => { });
             }
         });
 
@@ -195,7 +193,7 @@ public class ServerState : IHandle<StartServerMessage>, IHandle<StopServerMessag
         {
             using (var udpSocket = new UdpClient())
             {
-                while (!_stop)
+                while (!stopped.IsCancellationRequested)
                 {
                     try
                     {
@@ -277,7 +275,7 @@ public class ServerState : IHandle<StartServerMessage>, IHandle<StopServerMessag
                     }
 
                     //every 2s
-                    await Task.Delay(2000);
+                    await Task.Delay(2000, stopped).ContinueWith(_ => { });
                 }
 
                 try

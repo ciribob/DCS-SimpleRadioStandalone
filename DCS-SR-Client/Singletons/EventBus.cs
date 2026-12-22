@@ -1,6 +1,7 @@
 ﻿using System;
 using System.Threading;
 using System.Threading.Tasks;
+using System.Windows;
 using Caliburn.Micro;
 
 namespace Ciribob.DCS.SimpleRadio.Standalone.Common.Network.Singletons;
@@ -84,30 +85,7 @@ public class EventBus
     /// <param name="subscriber">The instance to subscribe for event publication.</param>
     public void SubscribeOnUIThread(object subscriber)
     {
-        _eventAggregator.Subscribe(subscriber, f =>
-        {
-            var taskCompletionSource = new TaskCompletionSource<bool>();
-
-            Execute.OnUIThreadAsync(async Task () =>
-            {
-                try
-                {
-                    await f();
-
-                    taskCompletionSource.SetResult(true);
-                }
-                catch (OperationCanceledException)
-                {
-                    taskCompletionSource.SetCanceled();
-                }
-                catch (Exception ex)
-                {
-                    taskCompletionSource.SetException(ex);
-                }
-            });
-
-            return taskCompletionSource.Task;
-        });
+        _eventAggregator.Subscribe(subscriber, OnUIThreadAsync);
     }
 
 
@@ -177,30 +155,7 @@ public class EventBus
     /// <returns>A task that represents the asynchronous operation.</returns>
     public Task PublishOnUIThreadAsync(object message, CancellationToken cancellationToken)
     {
-        return _eventAggregator.PublishAsync(message, f =>
-        {
-            var taskCompletionSource = new TaskCompletionSource<bool>();
-
-            Execute.OnUIThreadAsync(async Task () =>
-            {
-                try
-                {
-                    await f();
-
-                    taskCompletionSource.SetResult(true);
-                }
-                catch (OperationCanceledException)
-                {
-                    taskCompletionSource.SetCanceled();
-                }
-                catch (Exception ex)
-                {
-                    taskCompletionSource.SetException(ex);
-                }
-            });
-
-            return taskCompletionSource.Task;
-        }, cancellationToken);
+        return _eventAggregator.PublishAsync(message, OnUIThreadAsync, cancellationToken);
     }
 
     /// <summary>
@@ -211,6 +166,16 @@ public class EventBus
     /// <returns>A task that represents the asynchronous operation.</returns>
     public Task PublishOnUIThreadAsync(object message)
     {
-        return _eventAggregator.PublishOnUIThreadAsync(message, default);
+        return PublishOnUIThreadAsync(message, default);
+    }
+
+    /// <summary>
+    ///     Caliburn only knows the UI thread in programs that start with its bootstrapper. In this one it would use any
+    ///     thread.
+    /// </summary>
+    private static Task OnUIThreadAsync(Func<Task> action)
+    {
+        var dispatcher = Application.Current?.Dispatcher;
+        return dispatcher == null || dispatcher.CheckAccess() ? action() : dispatcher.InvokeAsync(action).Task.Unwrap();
     }
 }

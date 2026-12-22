@@ -1,30 +1,21 @@
 ﻿using System;
 using System.ComponentModel;
 using System.Diagnostics;
-using System.Threading;
-using System.Threading.Tasks;
 using System.Windows;
 using System.Windows.Input;
 using System.Windows.Interop;
 using System.Windows.Threading;
-using Caliburn.Micro;
-using Ciribob.DCS.SimpleRadio.Standalone.Client.State;
 using Ciribob.DCS.SimpleRadio.Standalone.Client.Singletons;
-using Ciribob.DCS.SimpleRadio.Standalone.Client.UI.ClientWindow.ClientSettingsControl.Model;
-using Ciribob.DCS.SimpleRadio.Standalone.Common.Models.Player;
+using Ciribob.DCS.SimpleRadio.Standalone.Client.ViewModels;
 using Ciribob.DCS.SimpleRadio.Standalone.Common.Settings;
-using NLog;
-using LogManager = NLog.LogManager;
 
 namespace Ciribob.DCS.SimpleRadio.Standalone.Client.UI.ClientWindow.RadioOverlayWindow;
 
 /// <summary>
 ///     Interaction logic for RadioOverlayWindow.xaml
 /// </summary>
-public partial class RadioOverlayWindow : Window,IHandle<CloseRadioOverlayMessage>
+public partial class RadioOverlayWindow : Window
 {
-    private readonly ClientSession _session = CurrentClient.Session;
-
     private readonly ClientSettingsStore _globalSettings = ClientSettingsStore.Instance;
 
     private readonly double _originalMinHeight;
@@ -32,23 +23,18 @@ public partial class RadioOverlayWindow : Window,IHandle<CloseRadioOverlayMessag
     private readonly double _radioHeight;
 
     private readonly DispatcherTimer _updateTimer;
-    private readonly Logger Logger = LogManager.GetCurrentClassLogger();
-
-    private readonly RadioControlGroup[] radioControlGroup =
-        new RadioControlGroup[5];
+    private readonly RadioOverlayViewModel _radios = new(CurrentClient.Session, TranslatedOverlayWords.Get());
 
     private double _aspectRatio;
 
     private long _lastFocus;
 
-    private long _lastUnitId;
     private RadioCapabilities _radioCapabilitiesWindow;
 
 
     public RadioOverlayWindow()
     {
-        //load opacity before the intialising as the slider changed
-        //method fires after initialisation
+        DataContext = _radios;
         InitializeComponent();
 
         WindowStartupLocation = WindowStartupLocation.Manual;
@@ -63,12 +49,6 @@ public partial class RadioOverlayWindow : Window,IHandle<CloseRadioOverlayMessag
         Opacity = _globalSettings.Current.RadioOpacity;
         WindowOpacitySlider.Value = Opacity;
 
-        radioControlGroup[0] = Radio1;
-        radioControlGroup[1] = Radio2;
-        radioControlGroup[2] = Radio3;
-        radioControlGroup[3] = Radio4;
-        radioControlGroup[4] = Radio5;
-
         //allows click and drag anywhere on the window
         ContainerPanel.MouseLeftButtonDown += WrapPanel_MouseLeftButtonDown;
 
@@ -81,8 +61,6 @@ public partial class RadioOverlayWindow : Window,IHandle<CloseRadioOverlayMessag
         //  Window_Loaded(null, null);
         CalculateScale();
 
-        LocationChanged += Location_Changed;
-
         RadioRefresh(null, null);
 
         //init radio refresh
@@ -91,99 +69,23 @@ public partial class RadioOverlayWindow : Window,IHandle<CloseRadioOverlayMessag
         _updateTimer.Start();
     }
 
-    private void Location_Changed(object sender, EventArgs e)
-    {
-    }
-
     private void RadioRefresh(object sender, EventArgs eventArgs)
     {
-        var dcsPlayerRadioInfo = _session.Player.Radios;
-
-        foreach (var radio in radioControlGroup)
-        {
-            radio.RepaintRadioStatus();
-            radio.RepaintRadioReceive();
-        }
-
-        Intercom.RepaintRadioStatus();
-        TransponderPanel.RepaintTransponderStatus();
-
-        if (dcsPlayerRadioInfo != null && dcsPlayerRadioInfo.IsCurrent())
-        {
-            //reset when we switch planes
-            if (_lastUnitId != dcsPlayerRadioInfo.unitId)
-            {
-                _lastUnitId = dcsPlayerRadioInfo.unitId;
-                ResetHeight();
-            }
-
-            var availableRadios = 0;
-
-            for (var i = 0; i < dcsPlayerRadioInfo.radios.Length; i++)
-                if (dcsPlayerRadioInfo.radios[i].modulation != Modulation.DISABLED)
-                    availableRadios++;
-
-            if (availableRadios == 6
-                || (dcsPlayerRadioInfo.radios.Length >= 6
-                    && dcsPlayerRadioInfo.radios[5].modulation != Modulation.DISABLED))
-            {
-                Radio5.Visibility = Visibility.Visible;
-                Radio4.Visibility = Visibility.Visible;
-
-                if (MinHeight != _originalMinHeight + _radioHeight * 2)
-                {
-                    MinHeight = _originalMinHeight + _radioHeight * 2;
-                    Recalculate();
-                }
-            }
-            else if (availableRadios == 5
-                     || (dcsPlayerRadioInfo.radios.Length >= 5
-                         && dcsPlayerRadioInfo.radios[4].modulation != Modulation.DISABLED))
-            {
-                Radio5.Visibility = Visibility.Collapsed;
-                Radio4.Visibility = Visibility.Visible;
-                if (MinHeight != _originalMinHeight + _radioHeight)
-                {
-                    MinHeight = _originalMinHeight + _radioHeight;
-                    Recalculate();
-                }
-            }
-            else
-            {
-                ResetHeight();
-            }
-
-
-            if (availableRadios > 1)
-            {
-                if (dcsPlayerRadioInfo.control == PlayerRadioInfo.RadioSwitchControls.HOTAS)
-                    ControlText.Text = Properties.Resources.OverlayHotasControls;
-                else
-                    ControlText.Text = Properties.Resources.OverlayCockpitControls;
-            }
-            else
-            {
-                ControlText.Text = "";
-            }
-        }
-        else
-        {
-            ResetHeight();
-            ControlText.Text = "";
-        }
-
+        _radios.Refresh();
+        ShowRadios(_radios.RadioCount);
         FocusDCS();
     }
 
-    private void ResetHeight()
+    private void ShowRadios(int count)
     {
-        Radio4.Visibility = Visibility.Collapsed;
-        Radio5.Visibility = Visibility.Collapsed;
-        if (MinHeight != _originalMinHeight)
-        {
-            MinHeight = _originalMinHeight;
-            Recalculate();
-        }
+        Radio4.Visibility = count >= 4 ? Visibility.Visible : Visibility.Collapsed;
+        Radio5.Visibility = count >= 5 ? Visibility.Visible : Visibility.Collapsed;
+
+        var height = _originalMinHeight + _radioHeight * (count - 3);
+        if (MinHeight == height) return;
+
+        MinHeight = height;
+        Recalculate();
     }
 
     private void Recalculate()
@@ -223,7 +125,10 @@ public partial class RadioOverlayWindow : Window,IHandle<CloseRadioOverlayMessag
 
     protected override void OnClosing(CancelEventArgs e)
     {
-        _globalSettings.Update(s => s with { RadioWidth = Width, RadioHeight = Height, RadioOpacity = Opacity, RadioX = Left, RadioY = Top });
+        _globalSettings.Update(s => s with
+        {
+            RadioWidth = Width, RadioHeight = Height, RadioOpacity = Opacity, RadioX = Left, RadioY = Top
+        });
         base.OnClosing(e);
 
         _updateTimer.Stop();
@@ -346,13 +251,4 @@ public partial class RadioOverlayWindow : Window,IHandle<CloseRadioOverlayMessag
     }
 
     #endregion
-
-    public Task HandleAsync(CloseRadioOverlayMessage message, CancellationToken cancellationToken)
-    {
-        Close();
-        _globalSettings.Update(s => s with { RadioX = 300, RadioY = 300, RadioWidth = 122, RadioHeight = 270, RadioOpacity = 1.0 });
-        
-        return Task.CompletedTask;
-        
-    }
 }

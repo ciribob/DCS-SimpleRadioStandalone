@@ -79,6 +79,14 @@ GitHub rate limits) aren't listed: they need their own check.
 | `-host=` can end the connection DCS auto connect has just made | It leaves it alone | 106 | Fix | Start with `-host=` while DCS is on a server with SRS | |
 | The window freezes while a server name is looked up | It doesn't, and "Connect" is greyed out meanwhile | 107 | Fix | Connect to a name that doesn't exist | |
 | "Connect" can be pressed while changing to the server DCS is on, which ends in a disconnect | It is greyed out until the change is made | 108 | Fix | Auto connect to another server | |
+| "Reset radio overlay" does nothing while the overlay is open | It closes the overlay, which opens at the default place and size next time | 109 | Fix | Move the overlay, reset it, open it again | |
+| In the AWACS overlay the lights of other radios freeze while transmitting | They keep up | 110 | Fix | Hold PTT and select another radio | |
+| Volumes in the overlays change when the handle is let go. A click beside it does nothing | They change at once, also by clicking or with the arrow keys | 111 | Review | Drag and click the volume while someone talks | |
+| Clicking in a frequency of the AWACS overlay and out again drops the preset channel | Only a change tunes the radio | 112 | Fix | Choose a preset, click in the frequency, press Enter | |
+| Typing in the AWACS overlay is disturbed on receive-only radios and data links that are off. Details of satellite radios keep growing | They are left alone | 113 | Fix | Type a data link channel while it shows OFF | |
+| The M2 light stays on without a transponder, and the channel tab stays open without a radio | They go away | 114, 115 | Fix | Leave the aircraft with the channel tab open | |
+| The list of keys doesn't follow a change of profile | It does | 117 | Fix | Change the profile with the controls tab open | |
+| An overlay sometimes leaves a radio on encryption key 0 | It always gets key 1 | 118 | Fix | Tests | |
 | The client list jumps back to the top every 3 seconds | Only when somebody joins or leaves | | Fix | Scroll down in a long list | |
 | Radios stay encrypted when the server forbids it, and can't be switched off | Encryption ends and the key is cleared | 59 | Fix | Turn off encryption on the server while it is on | |
 | The TX end effect switch changes the RX end effect | It changes the TX one | 40 | Fix | Toggle it, look at the profile file | |

@@ -6,6 +6,7 @@ using Caliburn.Micro;
 using Ciribob.DCS.SimpleRadio.Standalone.Client.Singletons;
 using Ciribob.DCS.SimpleRadio.Standalone.Client.UI.ClientWindow.AwacsRadioOverlayWindow;
 using Ciribob.DCS.SimpleRadio.Standalone.Client.UI.ClientWindow.ClientList;
+using Ciribob.DCS.SimpleRadio.Standalone.Client.UI.ClientWindow.ClientSettingsControl.Model;
 using Ciribob.DCS.SimpleRadio.Standalone.Client.ViewModels;
 using Ciribob.DCS.SimpleRadio.Standalone.Common;
 using Ciribob.DCS.SimpleRadio.Standalone.Common.Network.Singletons;
@@ -15,7 +16,7 @@ namespace Ciribob.DCS.SimpleRadio.Standalone.Client.UI.ClientWindow;
 
 /// <summary>Opens and closes the other windows, for the main window and for the keys of the overlays.</summary>
 public sealed class ClientWindows : IClientWindows, IHandle<ToogleAwacsRadioOverlayMessage>,
-    IHandle<ToggleSingleStackRadioOverlayMessage>
+    IHandle<ToggleSingleStackRadioOverlayMessage>, IHandle<CloseRadioOverlayMessage>
 {
     private static readonly TimeSpan KeyDebounce = TimeSpan.FromMilliseconds(500);
     private readonly Window _owner;
@@ -65,6 +66,17 @@ public sealed class ClientWindows : IClientWindows, IHandle<ToogleAwacsRadioOver
     public Task HandleAsync(ToogleAwacsRadioOverlayMessage message, CancellationToken cancellationToken)
     {
         if (IsNewPress(ref _awacsOverlayKey)) ToggleAwacsOverlay();
+        return Task.CompletedTask;
+    }
+
+    /// <summary>The small overlay goes back to where it was at first. Closing it would save where it is now.</summary>
+    public Task HandleAsync(CloseRadioOverlayMessage message, CancellationToken cancellationToken)
+    {
+        Close(ref _radioOverlay);
+        ClientSettingsStore.Instance.Update(s => s with
+        {
+            RadioX = 300, RadioY = 300, RadioWidth = 122, RadioHeight = 270, RadioOpacity = 1.0
+        });
         return Task.CompletedTask;
     }
 

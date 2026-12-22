@@ -1,0 +1,2118 @@
+0 start
+    Radio1: shown
+    Radio1.RadioLabel: 'No Radio' #FFE7E7E7
+    Radio1.RadioActive: #FFFF0000
+    Radio1.RadioFrequency: 'Unknown' #FF00FF00
+    Radio1.TunedClients: hidden
+    Radio1.RadioVolume: 0 disabled
+    Radio1.Retransmit: hidden
+    Radio1.Up10: hidden
+    Radio1.Up1: hidden
+    Radio1.Up01: hidden
+    Radio1.Up001: hidden
+    Radio1.Up0001: hidden
+    Radio1.Down10: hidden
+    Radio1.Down1: hidden
+    Radio1.Down01: hidden
+    Radio1.Down001: hidden
+    Radio1.Down0001: hidden
+    Radio1.ChannelTab: hidden
+    Radio1.EncryptionTab: hidden
+    Radio1.EncryptionKeySpinner: hidden
+    Radio1.EncryptionButton: hidden
+    Radio1.tab: 0
+    Radio2: shown
+    Radio2.RadioLabel: 'No Radio' #FFE7E7E7
+    Radio2.RadioActive: #FFFF0000
+    Radio2.RadioFrequency: 'Unknown' #FF00FF00
+    Radio2.TunedClients: hidden
+    Radio2.RadioVolume: 0 disabled
+    Radio2.Retransmit: hidden
+    Radio2.Up10: hidden
+    Radio2.Up1: hidden
+    Radio2.Up01: hidden
+    Radio2.Up001: hidden
+    Radio2.Up0001: hidden
+    Radio2.Down10: hidden
+    Radio2.Down1: hidden
+    Radio2.Down01: hidden
+    Radio2.Down001: hidden
+    Radio2.Down0001: hidden
+    Radio2.ChannelTab: hidden
+    Radio2.EncryptionTab: hidden
+    Radio2.EncryptionKeySpinner: hidden
+    Radio2.EncryptionButton: hidden
+    Radio2.tab: 0
+    Radio3: shown
+    Radio3.RadioLabel: 'No Radio' #FFE7E7E7
+    Radio3.RadioActive: #FFFF0000
+    Radio3.RadioFrequency: 'Unknown' #FF00FF00
+    Radio3.TunedClients: hidden
+    Radio3.RadioVolume: 0 disabled
+    Radio3.Retransmit: hidden
+    Radio3.Up10: hidden
+    Radio3.Up1: hidden
+    Radio3.Up01: hidden
+    Radio3.Up001: hidden
+    Radio3.Up0001: hidden
+    Radio3.Down10: hidden
+    Radio3.Down1: hidden
+    Radio3.Down01: hidden
+    Radio3.Down001: hidden
+    Radio3.Down0001: hidden
+    Radio3.ChannelTab: hidden
+    Radio3.EncryptionTab: hidden
+    Radio3.EncryptionKeySpinner: hidden
+    Radio3.EncryptionButton: hidden
+    Radio3.tab: 0
+    Radio4: hidden
+    Radio5: hidden
+    Intercom: shown
+    Intercom.RadioLabel: 'NO INTERCOM' #FFE7E7E7
+    Intercom.RadioActive: #FFFF0000
+    Intercom.RadioVolume: 100 disabled
+    TransponderPanel: shown
+    TransponderPanel.Mode1: '--' #FF00FF00 disabled
+    TransponderPanel.Mode3: '--' #FF00FF00 disabled
+    TransponderPanel.Mode2Button: hidden
+    TransponderPanel.Mode4Button: 'M4' #FF000000 disabled
+    TransponderPanel.Ident: 'IDENT' #FF000000 disabled
+    TransponderPanel.TransponderActive: #FFFF0000
+    window.height: 355
+    window.text: 
+    state: selected=0 unit=0 intercom=0 simul=False iff=-1/-1/False/OFF
+    state.0: 1 DISABLED guard=1 ch=-1 vol=1 enc=False/0 rt=False simul=False
+    state.1: 1 DISABLED guard=1 ch=-1 vol=1 enc=False/0 rt=False simul=False
+    state.2: 1 DISABLED guard=1 ch=-1 vol=1 enc=False/0 rt=False simul=False
+    state.3: 1 DISABLED guard=1 ch=-1 vol=1 enc=False/0 rt=False simul=False
+    state.4: 1 DISABLED guard=1 ch=-1 vol=1 enc=False/0 rt=False simul=False
+    state.5: 1 DISABLED guard=1 ch=-1 vol=1 enc=False/0 rt=False simul=False
+    state.6: 1 DISABLED guard=1 ch=-1 vol=1 enc=False/0 rt=False simul=False
+    state.7: 1 DISABLED guard=1 ch=-1 vol=1 enc=False/0 rt=False simul=False
+    state.8: 1 DISABLED guard=1 ch=-1 vol=1 enc=False/0 rt=False simul=False
+    state.9: 1 DISABLED guard=1 ch=-1 vol=1 enc=False/0 rt=False simul=False
+    state.10: 1 DISABLED guard=1 ch=-1 vol=1 enc=False/0 rt=False simul=False
+1 current False
+2 click Radio2.RadioLabel
+3 click TransponderPanel.TransponderActive
+4 click Radio1.RadioActive
+5 click TransponderPanel.TransponderActive
+6 click Intercom.RadioActive
+7 control HOTAS
+8 receiving 0 on 6
+9 click Intercom.RadioActive
+10 click Radio1.RadioActive
+11 radio 3 is INTERCOM 1 freq=OVERLAY vol=COCKPIT enc=NO_ENCRYPTION rt=OVERLAY
+    Radio3.RadioLabel: 'R3' #FFE7E7E7
+    Radio3.RadioActive: #FFFFA500
+    Radio3.RadioFrequency: 'INTERCOM' #FF00FF00
+    Radio3.RadioVolume: 50 disabled
+    Radio3.Retransmit: 'RT' #FFFFFFFF
+    Radio3.Up10: shown
+    Radio3.Up1: shown
+    Radio3.Up01: shown
+    Radio3.Up001: shown
+    Radio3.Up0001: shown
+    Radio3.Down10: shown
+    Radio3.Down1: shown
+    Radio3.Down01: shown
+    Radio3.Down001: shown
+    Radio3.Down0001: shown
+    Radio3.ChannelTab: shown
+    state.3: 1 INTERCOM guard=243000000 ch=-1 vol=0.5 enc=False/0 rt=False simul=False
+12 simultaneous EXTERNAL_DCS_CONTROL
+13 radio 1 is AM 30000000 freq=OVERLAY vol=COCKPIT enc=ENCRYPTION_JUST_OVERLAY rt=DISABLED
+    Radio1.RadioLabel: 'R1' #FFE7E7E7
+    Radio1.RadioActive: #FFFFA500
+    Radio1.RadioFrequency: '30.000AM G E3' #FF00FF00
+    Radio1.RadioVolume: 25 disabled
+    Radio1.Up10: shown
+    Radio1.Up1: shown
+    Radio1.Up01: shown
+    Radio1.Up001: shown
+    Radio1.Up0001: shown
+    Radio1.Down10: shown
+    Radio1.Down1: shown
+    Radio1.Down01: shown
+    Radio1.Down001: shown
+    Radio1.Down0001: shown
+    Radio1.ChannelTab: shown
+    Radio1.EncryptionTab: shown
+    Radio1.EncryptionKeySpinner: 3
+    Radio1.EncryptionButton: 'Disable'
+    window.text: HOTAS Controls
+    state.1: 30000000 AM guard=243000000 ch=-1 vol=0.25 enc=True/3 rt=False simul=False
+14 press Radio1.Up10
+    Radio1.RadioFrequency: '40.000AM G E3' #FF00FF00
+    state.1: 40000000 AM guard=243000000 ch=-1 vol=0.25 enc=True/3 rt=False simul=False
+15 radio 1 is INTERCOM 30000000 freq=OVERLAY vol=OVERLAY enc=ENCRYPTION_COCKPIT_TOGGLE_OVERLAY_CODE rt=OVERLAY
+    Radio1.RadioFrequency: 'INTERCOM' #FF00FF00
+    Radio1.RadioVolume: 100
+    Radio1.Retransmit: 'RT' #FFFFFFFF
+    Radio1.EncryptionTab: hidden
+    Radio1.EncryptionKeySpinner: hidden
+    Radio1.EncryptionButton: hidden
+    state.1: 30000000 INTERCOM guard=243000000 ch=2 vol=1 enc=False/3 rt=False simul=False
+16 drag Radio1.RadioVolume to 0
+    Radio1.RadioVolume: 0
+    state.1: 30000000 INTERCOM guard=243000000 ch=2 vol=0 enc=False/3 rt=False simul=False
+17 sending False on 1
+18 receiving 1 on 10
+19 selected 2
+    state: selected=2 unit=0 intercom=0 simul=False iff=-1/-1/False/OFF
+20 simultaneous EXTERNAL_DCS_CONTROL
+21 receiving 1 on 2
+    Radio2.RadioFrequency: 'Viper' #FFFFFFFF
+22 current True
+23 radio 2 is FM 30000000 freq=OVERLAY vol=OVERLAY enc=NO_ENCRYPTION rt=DISABLED
+    Radio2.RadioLabel: 'R2' #FFE7E7E7
+    Radio2.RadioActive: #FF008000
+    Radio2.TunedClients: '👤1' #FFFFFFFF
+    Radio2.RadioVolume: 100
+    Radio2.Up10: shown
+    Radio2.Up1: shown
+    Radio2.Up01: shown
+    Radio2.Up001: shown
+    Radio2.Up0001: shown
+    Radio2.Down10: shown
+    Radio2.Down1: shown
+    Radio2.Down01: shown
+    Radio2.Down001: shown
+    Radio2.Down0001: shown
+    Radio2.ChannelTab: shown
+    state.2: 30000000 FM guard=0 ch=0 vol=1 enc=False/1 rt=False simul=False
+24 radio 2 is SINCGARS 1 freq=OVERLAY vol=COCKPIT enc=ENCRYPTION_FULL rt=DISABLED
+    Radio2.TunedClients: hidden
+    Radio2.RadioVolume: 0 disabled
+    state.2: 1 SINCGARS guard=243000000 ch=0 vol=0 enc=True/3 rt=False simul=False
+25 receiving 0 on 3
+26 radio 1 is AM 1 freq=COCKPIT vol=OVERLAY enc=ENCRYPTION_JUST_OVERLAY rt=COCKPIT
+    Radio1.RadioFrequency: '0.000AM G C2' #FF00FF00
+    Radio1.RadioVolume: 25
+    Radio1.Retransmit: 'RT' #FFFFFFFF disabled
+    Radio1.Up10: hidden
+    Radio1.Up1: hidden
+    Radio1.Up01: hidden
+    Radio1.Up001: hidden
+    Radio1.Up0001: hidden
+    Radio1.Down10: hidden
+    Radio1.Down1: hidden
+    Radio1.Down01: hidden
+    Radio1.Down001: hidden
+    Radio1.Down0001: hidden
+    Radio1.ChannelTab: hidden
+    Radio1.EncryptionTab: shown
+    Radio1.EncryptionKeySpinner: 2
+    Radio1.EncryptionButton: 'Enable'
+    state.1: 1 AM guard=243000000 ch=2 vol=0.25 enc=False/2 rt=False simul=False
+27 receiving 0 on 10
+28 sending True on 1
+29 unit 5
+    state: selected=2 unit=5 intercom=1 simul=False iff=-1/-1/False/OFF
+30 press Radio3.Up1
+31 click Intercom.RadioLabel
+32 right-click Intercom.RadioLabel
+33 simultaneous ENABLED_INTERNAL_SRS_CONTROLS
+34 connected True awacs False
+35 radio 7 is DISABLED 1 freq=COCKPIT vol=OVERLAY enc=NO_ENCRYPTION rt=COCKPIT
+    state.7: 1 DISABLED guard=243000000 ch=-1 vol=0.75 enc=False/0 rt=False simul=False
+36 unit 6
+    state: selected=2 unit=6 intercom=1 simul=False iff=-1/-1/False/OFF
+37 click Radio3.RadioActive
+    Radio2.RadioActive: #FFFFA500
+    Radio3.RadioActive: #FF008000
+    state: selected=3 unit=6 intercom=1 simul=False iff=-1/-1/False/OFF
+38 click TransponderPanel.TransponderActive
+39 iff DISABLED OFF
+    state: selected=3 unit=6 intercom=1 simul=False iff=4/78/False/OFF
+40 control HOTAS
+41 press Radio3.Up0001
+42 radio 3 is AM 30000000 freq=COCKPIT vol=COCKPIT enc=NO_ENCRYPTION rt=COCKPIT
+    Radio3.RadioFrequency: '30.000AM G C2' #FF00FF00
+    Radio3.RadioVolume: 25 disabled
+    Radio3.Retransmit: 'RT' #FFFFFFFF disabled
+    Radio3.Up10: hidden
+    Radio3.Up1: hidden
+    Radio3.Up01: hidden
+    Radio3.Up001: hidden
+    Radio3.Up0001: hidden
+    Radio3.Down10: hidden
+    Radio3.Down1: hidden
+    Radio3.Down01: hidden
+    Radio3.Down001: hidden
+    Radio3.Down0001: hidden
+    Radio3.ChannelTab: hidden
+    state.3: 30000000 AM guard=243000000 ch=2 vol=0.25 enc=False/2 rt=False simul=False
+43 click Radio2.RadioLabel
+44 press Radio2.Up1
+    state.2: 1000001 SINCGARS guard=243000000 ch=-1 vol=0 enc=True/3 rt=False simul=False
+45 control HOTAS
+46 sending False on 2
+47 press Radio2.Up01
+    state.2: 1100001 SINCGARS guard=243000000 ch=-1 vol=0 enc=True/3 rt=False simul=False
+48 click Radio1.RadioLabel
+49 press Radio2.Up10
+    state.2: 11100001 SINCGARS guard=243000000 ch=-1 vol=0 enc=True/3 rt=False simul=False
+50 connected True awacs False
+51 radio 2 is DISABLED 251000000 freq=OVERLAY vol=COCKPIT enc=ENCRYPTION_FULL rt=OVERLAY
+    Radio2.RadioLabel: 'No Radio' #FFE7E7E7
+    Radio2.RadioActive: #FFFF0000
+    Radio2.Retransmit: 'RT' #FFFFFFFF
+    Radio2.Up10: hidden
+    Radio2.Up1: hidden
+    Radio2.Up01: hidden
+    Radio2.Up001: hidden
+    Radio2.Up0001: hidden
+    Radio2.Down10: hidden
+    Radio2.Down1: hidden
+    Radio2.Down01: hidden
+    Radio2.Down001: hidden
+    Radio2.Down0001: hidden
+    Radio2.ChannelTab: hidden
+    state.2: 251000000 DISABLED guard=243000000 ch=1 vol=0.5 enc=False/2 rt=False simul=False
+52 press Radio1.EncryptionButton
+    Radio1.RadioFrequency: '0.000AM G C2 E2' #FF00FF00
+    Radio1.EncryptionButton: 'Disable'
+    state.1: 1 AM guard=243000000 ch=2 vol=0.25 enc=True/2 rt=False simul=False
+53 connected True awacs True
+54 radio 3 is DISABLED 1 freq=OVERLAY vol=COCKPIT enc=NO_ENCRYPTION rt=OVERLAY
+    Radio3.RadioLabel: 'No Radio' #FFE7E7E7
+    Radio3.RadioActive: #FFFF0000
+    Radio3.RadioFrequency: 'Unknown' #FF00FF00
+    Radio3.Retransmit: 'RT' #FFFFFFFF
+    window.text: 
+    state.3: 1 DISABLED guard=243000000 ch=0 vol=1 enc=True/2 rt=False simul=False
+55 connected True awacs True
+56 radio 3 is SINCGARS 1 freq=COCKPIT vol=OVERLAY enc=ENCRYPTION_FULL rt=COCKPIT
+    Radio3.RadioLabel: 'R3' #FFE7E7E7
+    Radio3.RadioActive: #FF008000
+    Radio3.RadioFrequency: '0.000SG G C0' #FF00FF00
+    Radio3.RadioVolume: 50
+    Radio3.Retransmit: 'RT' #FFFFFFFF disabled
+    window.text: HOTAS Controls
+    state.3: 1 SINCGARS guard=243000000 ch=0 vol=0.5 enc=True/0 rt=False simul=False
+57 drag Radio3.RadioVolume to 100
+    Radio3.RadioVolume: 100
+    state.3: 1 SINCGARS guard=243000000 ch=0 vol=1 enc=True/0 rt=False simul=False
+58 click Intercom.RadioLabel
+59 control HOTAS
+60 drag Radio3.RadioVolume to 25
+    Radio3.RadioVolume: 25
+    state.3: 1 SINCGARS guard=243000000 ch=0 vol=0.25 enc=True/0 rt=False simul=False
+61 right-click Radio3.RadioFrequency
+62 control HOTAS
+63 drag Radio3.RadioVolume to 0
+    Radio3.RadioVolume: 0
+    state.3: 1 SINCGARS guard=243000000 ch=0 vol=0 enc=True/0 rt=False simul=False
+64 radio 3 is INTERCOM 30000000 freq=OVERLAY vol=OVERLAY enc=ENCRYPTION_FULL rt=DISABLED
+    Radio3.RadioFrequency: 'INTERCOM' #FF00FF00
+    Radio3.RadioVolume: 75
+    Radio3.Retransmit: hidden
+    Radio3.Up10: shown
+    Radio3.Up1: shown
+    Radio3.Up01: shown
+    Radio3.Up001: shown
+    Radio3.Up0001: shown
+    Radio3.Down10: shown
+    Radio3.Down1: shown
+    Radio3.Down01: shown
+    Radio3.Down001: shown
+    Radio3.Down0001: shown
+    Radio3.ChannelTab: shown
+    state.3: 30000000 INTERCOM guard=243000000 ch=0 vol=0.75 enc=False/2 rt=False simul=False
+65 retransmission 3, tuned false
+66 sending True on 7
+67 simultaneous ENABLED_INTERNAL_SRS_CONTROLS
+68 radio 9 is AM 30000000 freq=OVERLAY vol=COCKPIT enc=NO_ENCRYPTION rt=OVERLAY
+    state.9: 30000000 AM guard=243000000 ch=0 vol=0.5 enc=False/2 rt=False simul=False
+69 click Radio2.RadioActive
+70 selected 8
+    Radio3.RadioActive: #FFFFA500
+    state: selected=8 unit=6 intercom=1 simul=False iff=4/78/False/OFF
+71 radio 1 is MIDS 1030500000 freq=OVERLAY vol=OVERLAY enc=ENCRYPTION_COCKPIT_TOGGLE_OVERLAY_CODE rt=OVERLAY
+    Radio1.RadioFrequency: '5DL' #FF00FF00
+    Radio1.RadioVolume: 100
+    Radio1.Retransmit: 'RT' #FFFFFFFF
+    Radio1.Up10: shown
+    Radio1.Up1: shown
+    Radio1.Up01: shown
+    Radio1.Down10: shown
+    Radio1.Down1: shown
+    Radio1.Down01: shown
+    Radio1.ChannelTab: shown
+    Radio1.EncryptionButton: 'Enable' disabled
+    state.1: 1030500000 MIDS guard=243000000 ch=0 vol=1 enc=True/2 rt=False simul=False
+72 press Radio1.Up10
+    Radio1.RadioFrequency: '105DL' #FF00FF00
+    state.1: 1040500000 MIDS guard=243000000 ch=-1 vol=1 enc=True/2 rt=False simul=False
+73 press Radio1.Down01
+    Radio1.RadioFrequency: '104DL' #FF00FF00
+    state.1: 1040400000 MIDS guard=243000000 ch=-1 vol=1 enc=True/2 rt=False simul=False
+74 radio 2 is FM 251000000 freq=OVERLAY vol=COCKPIT enc=ENCRYPTION_JUST_OVERLAY rt=OVERLAY
+    Radio2.RadioLabel: 'R2' #FFE7E7E7
+    Radio2.RadioActive: #FFFFA500
+    Radio2.Up10: shown
+    Radio2.Up1: shown
+    Radio2.Up01: shown
+    Radio2.Up001: shown
+    Radio2.Up0001: shown
+    Radio2.Down10: shown
+    Radio2.Down1: shown
+    Radio2.Down01: shown
+    Radio2.Down001: shown
+    Radio2.Down0001: shown
+    Radio2.ChannelTab: shown
+    Radio2.EncryptionTab: shown
+    Radio2.EncryptionKeySpinner: 3
+    Radio2.EncryptionButton: 'Disable'
+    state.2: 251000000 FM guard=243000000 ch=-1 vol=0 enc=True/3 rt=False simul=False
+75 press Radio1.Up10
+    Radio1.RadioFrequency: '127DL' #FF00FF00
+    state.1: 1042700000 MIDS guard=243000000 ch=-1 vol=1 enc=True/2 rt=False simul=False
+76 press Radio2.Down10
+    state.2: 241000000 FM guard=243000000 ch=-1 vol=0 enc=True/3 rt=False simul=False
+77 sending True on 3
+78 click Radio3.RadioActive
+    Radio3.RadioActive: #FF96FF6D
+    state: selected=3 unit=6 intercom=1 simul=False iff=4/78/False/OFF
+79 current False
+    Radio1.RadioLabel: 'No Radio' #FFE7E7E7
+    Radio1.RadioActive: #FFFF0000
+    Radio1.RadioFrequency: 'Unknown' #FF00FF00
+    Radio1.RadioVolume: 100 disabled
+    Radio1.Retransmit: hidden
+    Radio1.Up10: hidden
+    Radio1.Up1: hidden
+    Radio1.Up01: hidden
+    Radio1.Down10: hidden
+    Radio1.Down1: hidden
+    Radio1.Down01: hidden
+    Radio1.ChannelTab: hidden
+    Radio1.EncryptionTab: hidden
+    Radio1.EncryptionKeySpinner: hidden
+    Radio1.EncryptionButton: hidden
+    Radio2.RadioLabel: 'No Radio' #FFE7E7E7
+    Radio2.RadioActive: #FFFF0000
+    Radio2.Retransmit: hidden
+    Radio2.Up10: hidden
+    Radio2.Up1: hidden
+    Radio2.Up01: hidden
+    Radio2.Up001: hidden
+    Radio2.Up0001: hidden
+    Radio2.Down10: hidden
+    Radio2.Down1: hidden
+    Radio2.Down01: hidden
+    Radio2.Down001: hidden
+    Radio2.Down0001: hidden
+    Radio2.ChannelTab: hidden
+    Radio2.EncryptionTab: hidden
+    Radio2.EncryptionKeySpinner: hidden
+    Radio2.EncryptionButton: hidden
+    Radio3.RadioLabel: 'No Radio' #FFE7E7E7
+    Radio3.RadioActive: #FFFF0000
+    Radio3.RadioFrequency: 'Unknown' #FF00FF00
+    Radio3.RadioVolume: 75 disabled
+    Radio3.Up10: hidden
+    Radio3.Up1: hidden
+    Radio3.Up01: hidden
+    Radio3.Up001: hidden
+    Radio3.Up0001: hidden
+    Radio3.Down10: hidden
+    Radio3.Down1: hidden
+    Radio3.Down01: hidden
+    Radio3.Down001: hidden
+    Radio3.Down0001: hidden
+    Radio3.ChannelTab: hidden
+    window.text: 
+80 click TransponderPanel.TransponderActive
+    Radio1.RadioLabel: 'R1' #FFE7E7E7
+    Radio1.RadioActive: #FFFFA500
+    Radio1.RadioFrequency: '127DL' #FF00FF00
+    Radio1.RadioVolume: 100
+    Radio1.Retransmit: 'RT' #FFFFFFFF
+    Radio1.Up10: shown
+    Radio1.Up1: shown
+    Radio1.Up01: shown
+    Radio1.Down10: shown
+    Radio1.Down1: shown
+    Radio1.Down01: shown
+    Radio1.ChannelTab: shown
+    Radio1.EncryptionTab: shown
+    Radio1.EncryptionKeySpinner: 2
+    Radio1.EncryptionButton: 'Enable' disabled
+    Radio2.RadioLabel: 'R2' #FFE7E7E7
+    Radio2.RadioActive: #FFFFA500
+    Radio2.Retransmit: 'RT' #FFFFFFFF
+    Radio2.Up10: shown
+    Radio2.Up1: shown
+    Radio2.Up01: shown
+    Radio2.Up001: shown
+    Radio2.Up0001: shown
+    Radio2.Down10: shown
+    Radio2.Down1: shown
+    Radio2.Down01: shown
+    Radio2.Down001: shown
+    Radio2.Down0001: shown
+    Radio2.ChannelTab: shown
+    Radio2.EncryptionTab: shown
+    Radio2.EncryptionKeySpinner: 3
+    Radio2.EncryptionButton: 'Disable'
+    Radio3.RadioLabel: 'R3' #FFE7E7E7
+    Radio3.RadioActive: #FF96FF6D
+    Radio3.RadioFrequency: 'INTERCOM' #FF00FF00
+    Radio3.RadioVolume: 75
+    Radio3.Up10: shown
+    Radio3.Up1: shown
+    Radio3.Up01: shown
+    Radio3.Up001: shown
+    Radio3.Up0001: shown
+    Radio3.Down10: shown
+    Radio3.Down1: shown
+    Radio3.Down01: shown
+    Radio3.Down001: shown
+    Radio3.Down0001: shown
+    Radio3.ChannelTab: shown
+    window.text: HOTAS Controls
+81 current False
+    Radio1.RadioLabel: 'No Radio' #FFE7E7E7
+    Radio1.RadioActive: #FFFF0000
+    Radio1.RadioFrequency: 'Unknown' #FF00FF00
+    Radio1.RadioVolume: 100 disabled
+    Radio1.Retransmit: hidden
+    Radio1.Up10: hidden
+    Radio1.Up1: hidden
+    Radio1.Up01: hidden
+    Radio1.Down10: hidden
+    Radio1.Down1: hidden
+    Radio1.Down01: hidden
+    Radio1.ChannelTab: hidden
+    Radio1.EncryptionTab: hidden
+    Radio1.EncryptionKeySpinner: hidden
+    Radio1.EncryptionButton: hidden
+    Radio2.RadioLabel: 'No Radio' #FFE7E7E7
+    Radio2.RadioActive: #FFFF0000
+    Radio2.Retransmit: hidden
+    Radio2.Up10: hidden
+    Radio2.Up1: hidden
+    Radio2.Up01: hidden
+    Radio2.Up001: hidden
+    Radio2.Up0001: hidden
+    Radio2.Down10: hidden
+    Radio2.Down1: hidden
+    Radio2.Down01: hidden
+    Radio2.Down001: hidden
+    Radio2.Down0001: hidden
+    Radio2.ChannelTab: hidden
+    Radio2.EncryptionTab: hidden
+    Radio2.EncryptionKeySpinner: hidden
+    Radio2.EncryptionButton: hidden
+    Radio3.RadioLabel: 'No Radio' #FFE7E7E7
+    Radio3.RadioActive: #FFFF0000
+    Radio3.RadioFrequency: 'Unknown' #FF00FF00
+    Radio3.RadioVolume: 75 disabled
+    Radio3.Up10: hidden
+    Radio3.Up1: hidden
+    Radio3.Up01: hidden
+    Radio3.Up001: hidden
+    Radio3.Up0001: hidden
+    Radio3.Down10: hidden
+    Radio3.Down1: hidden
+    Radio3.Down01: hidden
+    Radio3.Down001: hidden
+    Radio3.Down0001: hidden
+    Radio3.ChannelTab: hidden
+    window.text: 
+82 retransmission 3, tuned true
+    Radio1.RadioLabel: 'R1' #FFE7E7E7
+    Radio1.RadioActive: #FFFFA500
+    Radio1.RadioFrequency: '127DL' #FF00FF00
+    Radio1.RadioVolume: 100
+    Radio1.Retransmit: 'RT' #FFFFFFFF
+    Radio1.Up10: shown
+    Radio1.Up1: shown
+    Radio1.Up01: shown
+    Radio1.Down10: shown
+    Radio1.Down1: shown
+    Radio1.Down01: shown
+    Radio1.ChannelTab: shown
+    Radio1.EncryptionTab: shown
+    Radio1.EncryptionKeySpinner: 2
+    Radio1.EncryptionButton: 'Enable' disabled
+    Radio2.RadioLabel: 'R2' #FFE7E7E7
+    Radio2.RadioActive: #FFFFA500
+    Radio2.Retransmit: 'RT' #FFFFFFFF
+    Radio2.Up10: shown
+    Radio2.Up1: shown
+    Radio2.Up01: shown
+    Radio2.Up001: shown
+    Radio2.Up0001: shown
+    Radio2.Down10: shown
+    Radio2.Down1: shown
+    Radio2.Down01: shown
+    Radio2.Down001: shown
+    Radio2.Down0001: shown
+    Radio2.ChannelTab: shown
+    Radio2.EncryptionTab: shown
+    Radio2.EncryptionKeySpinner: 3
+    Radio2.EncryptionButton: 'Disable'
+    Radio3.RadioLabel: 'R3' #FFE7E7E7
+    Radio3.RadioActive: #FF96FF6D
+    Radio3.RadioFrequency: 'INTERCOM' #FF00FF00
+    Radio3.RadioVolume: 75
+    Radio3.Up10: shown
+    Radio3.Up1: shown
+    Radio3.Up01: shown
+    Radio3.Up001: shown
+    Radio3.Up0001: shown
+    Radio3.Down10: shown
+    Radio3.Down1: shown
+    Radio3.Down01: shown
+    Radio3.Down001: shown
+    Radio3.Down0001: shown
+    Radio3.ChannelTab: shown
+    window.text: HOTAS Controls
+83 selected 1
+    Radio1.RadioActive: #FF008000
+    Radio3.RadioActive: #FFFFA500
+    state: selected=1 unit=6 intercom=1 simul=False iff=4/78/False/OFF
+84 press Radio3.Down01
+85 retransmission 0, tuned false
+    Radio1.Retransmit: hidden
+    Radio2.Retransmit: hidden
+86 connected True awacs True
+87 press Radio3.Up01
+88 retransmission 3, tuned true
+    Radio1.Retransmit: 'RT' #FFFFFFFF
+    Radio2.Retransmit: 'RT' #FFFFFFFF
+89 press Radio3.Down1
+90 click Radio3.RadioActive
+    Radio1.RadioActive: #FFFFA500
+    Radio3.RadioActive: #FF96FF6D
+    state: selected=3 unit=6 intercom=1 simul=False iff=4/78/False/OFF
+91 retransmission 3, tuned true
+92 iff COCKPIT OFF
+    state: selected=3 unit=6 intercom=1 simul=False iff=-1/409/True/OFF
+93 receiving 1 on 1
+    Radio1.RadioFrequency: '127DL' #FFFFFFFF
+94 radio 1 is AM 251012500 freq=OVERLAY vol=OVERLAY enc=ENCRYPTION_FULL rt=DISABLED
+    Radio1.RadioFrequency: '251.013AM G C2' #FFFFFFFF
+    Radio1.Retransmit: hidden
+    Radio1.Up001: shown
+    Radio1.Up0001: shown
+    Radio1.Down001: shown
+    Radio1.Down0001: shown
+    Radio1.EncryptionTab: hidden
+    Radio1.EncryptionKeySpinner: hidden
+    Radio1.EncryptionButton: hidden
+    state.1: 251012500 AM guard=243000000 ch=2 vol=1 enc=False/3 rt=False simul=False
+95 radio 1 is MIDS 1030500000 freq=OVERLAY vol=COCKPIT enc=ENCRYPTION_COCKPIT_TOGGLE_OVERLAY_CODE rt=DISABLED
+    Radio1.RadioFrequency: '5DL' #FFFFFFFF
+    Radio1.RadioVolume: 0 disabled
+    Radio1.Up001: hidden
+    Radio1.Up0001: hidden
+    Radio1.Down001: hidden
+    Radio1.Down0001: hidden
+    Radio1.EncryptionTab: shown
+    Radio1.EncryptionKeySpinner: 2
+    Radio1.EncryptionButton: 'Enable' disabled
+    state.1: 1030500000 MIDS guard=0 ch=2 vol=0 enc=True/2 rt=False simul=False
+96 press Radio1.Down1
+    Radio1.RadioFrequency: 'OFF' #FFFFFFFF
+    state.1: 1030000000 MIDS guard=0 ch=-1 vol=0 enc=True/2 rt=False simul=False
+97 drag Radio3.RadioVolume to 0
+    Radio3.RadioVolume: 0
+    state.3: 30000000 INTERCOM guard=243000000 ch=0 vol=0 enc=False/2 rt=False simul=False
+98 receiving 1 on 2
+    Radio2.RadioFrequency: 'Viper' #FFFF0000
+99 radio 6 is AM 251000000 freq=OVERLAY vol=OVERLAY enc=NO_ENCRYPTION rt=DISABLED
+    Radio4: shown
+    Radio4.RadioLabel: 'No Radio' #FFE7E7E7
+    Radio4.RadioActive: #FFFF0000
+    Radio4.RadioFrequency: 'Unknown' #FF00FF00
+    Radio4.TunedClients: hidden
+    Radio4.RadioVolume: 0 disabled
+    Radio4.Retransmit: hidden
+    Radio4.Up10: hidden
+    Radio4.Up1: hidden
+    Radio4.Up01: hidden
+    Radio4.Up001: hidden
+    Radio4.Up0001: hidden
+    Radio4.Down10: hidden
+    Radio4.Down1: hidden
+    Radio4.Down01: hidden
+    Radio4.Down001: hidden
+    Radio4.Down0001: hidden
+    Radio4.ChannelTab: hidden
+    Radio4.EncryptionTab: hidden
+    Radio4.EncryptionKeySpinner: hidden
+    Radio4.EncryptionButton: hidden
+    Radio4.tab: 0
+    window.height: 430
+    state.6: 251000000 AM guard=0 ch=2 vol=1 enc=True/2 rt=False simul=False
+100 retransmission 0, tuned false
+    Radio2.Retransmit: hidden
+101 radio 1 is MIDS 1030100000 freq=COCKPIT vol=COCKPIT enc=NO_ENCRYPTION rt=DISABLED
+    Radio1.RadioFrequency: '1DL' #FFFFFFFF
+    Radio1.RadioVolume: 25 disabled
+    Radio1.Up10: hidden
+    Radio1.Up1: hidden
+    Radio1.Up01: hidden
+    Radio1.Down10: hidden
+    Radio1.Down1: hidden
+    Radio1.Down01: hidden
+    Radio1.ChannelTab: hidden
+    Radio1.EncryptionTab: hidden
+    Radio1.EncryptionKeySpinner: hidden
+    Radio1.EncryptionButton: hidden
+    state.1: 1030100000 MIDS guard=0 ch=-1 vol=0.25 enc=False/1 rt=False simul=False
+102 click Intercom.RadioActive
+103 press Radio3.Down10
+104 radio 1 is SINCGARS 251000000 freq=COCKPIT vol=COCKPIT enc=ENCRYPTION_JUST_OVERLAY rt=COCKPIT
+    Radio1.RadioFrequency: '251.000SG C1 E3' #FFFFFFFF
+    Radio1.RadioVolume: 0 disabled
+    Radio1.EncryptionTab: shown
+    Radio1.EncryptionKeySpinner: 3
+    Radio1.EncryptionButton: 'Disable'
+    state.1: 251000000 SINCGARS guard=0 ch=1 vol=0 enc=True/3 rt=False simul=False
+105 radio 1 is FM 251000000 freq=OVERLAY vol=OVERLAY enc=NO_ENCRYPTION rt=OVERLAY
+    Radio1.RadioFrequency: '251.000FM C2' #FFFFFFFF
+    Radio1.RadioVolume: 25
+    Radio1.Up10: shown
+    Radio1.Up1: shown
+    Radio1.Up01: shown
+    Radio1.Up001: shown
+    Radio1.Up0001: shown
+    Radio1.Down10: shown
+    Radio1.Down1: shown
+    Radio1.Down01: shown
+    Radio1.Down001: shown
+    Radio1.Down0001: shown
+    Radio1.ChannelTab: shown
+    Radio1.EncryptionTab: hidden
+    Radio1.EncryptionKeySpinner: hidden
+    Radio1.EncryptionButton: hidden
+    state.1: 251000000 FM guard=0 ch=2 vol=0.25 enc=False/1 rt=False simul=False
+106 radio 2 is AM 1 freq=OVERLAY vol=OVERLAY enc=NO_ENCRYPTION rt=COCKPIT
+    Radio2.RadioVolume: 0
+    Radio2.EncryptionTab: hidden
+    Radio2.EncryptionKeySpinner: hidden
+    Radio2.EncryptionButton: hidden
+    state.2: 1 AM guard=243000000 ch=2 vol=0 enc=False/1 rt=False simul=False
+107 radio 9 is INTERCOM 251000000 freq=OVERLAY vol=COCKPIT enc=NO_ENCRYPTION rt=COCKPIT
+    state.9: 251000000 INTERCOM guard=243000000 ch=-1 vol=0.5 enc=True/2 rt=False simul=False
+108 press Radio3.Down001
+109 radio 10 is INTERCOM 30000000 freq=OVERLAY vol=COCKPIT enc=ENCRYPTION_JUST_OVERLAY rt=COCKPIT
+    Radio5: shown
+    Radio5.RadioLabel: 'No Radio' #FFE7E7E7
+    Radio5.RadioActive: #FFFF0000
+    Radio5.RadioFrequency: 'Unknown' #FF00FF00
+    Radio5.TunedClients: hidden
+    Radio5.RadioVolume: 0 disabled
+    Radio5.Retransmit: hidden
+    Radio5.Up10: hidden
+    Radio5.Up1: hidden
+    Radio5.Up01: hidden
+    Radio5.Up001: hidden
+    Radio5.Up0001: hidden
+    Radio5.Down10: hidden
+    Radio5.Down1: hidden
+    Radio5.Down01: hidden
+    Radio5.Down001: hidden
+    Radio5.Down0001: hidden
+    Radio5.ChannelTab: hidden
+    Radio5.EncryptionTab: hidden
+    Radio5.EncryptionKeySpinner: hidden
+    Radio5.EncryptionButton: hidden
+    Radio5.tab: 0
+    window.height: 505
+    state.10: 30000000 INTERCOM guard=0 ch=0 vol=0.75 enc=True/0 rt=False simul=False
+110 unit 100000001
+    state: selected=3 unit=100000001 intercom=1 simul=False iff=-1/409/True/OFF
+111 radio 2 is AM 251000000 freq=OVERLAY vol=OVERLAY enc=ENCRYPTION_COCKPIT_TOGGLE_OVERLAY_CODE rt=OVERLAY
+    Radio2.RadioVolume: 25
+    Radio2.EncryptionTab: shown
+    Radio2.EncryptionKeySpinner: 1
+    Radio2.EncryptionButton: 'Enable' disabled
+    state.2: 251000000 AM guard=243000000 ch=2 vol=0.25 enc=True/1 rt=False simul=False
+112 press Radio3.Up0001
+113 simultaneous ENABLED_INTERNAL_SRS_CONTROLS
+114 radio 1 is SINCGARS 1 freq=OVERLAY vol=COCKPIT enc=ENCRYPTION_FULL rt=OVERLAY
+    Radio1.RadioFrequency: '0.000SG G C2 E2' #FFFFFFFF
+    Radio1.RadioVolume: 0 disabled
+    state.1: 1 SINCGARS guard=243000000 ch=2 vol=0 enc=True/2 rt=False simul=False
+115 sending True on 3
+116 press Radio3.Up01
+117 current True
+118 press Radio3.Down0001
+119 radio 8 is SINCGARS 1 freq=OVERLAY vol=COCKPIT enc=NO_ENCRYPTION rt=OVERLAY
+    Radio4: hidden
+    Radio5: hidden
+    window.height: 355
+    state.8: 1 SINCGARS guard=243000000 ch=0 vol=0 enc=False/1 rt=False simul=False
+120 press Radio1.Up01
+    Radio1.RadioFrequency: '0.100SG G E2' #FFFFFFFF
+    state.1: 100001 SINCGARS guard=243000000 ch=-1 vol=0 enc=True/2 rt=False simul=False
+121 unit 5
+    state: selected=3 unit=5 intercom=1 simul=False iff=-1/409/True/OFF
+122 control HOTAS
+123 click Radio3.RadioLabel
+124 iff OVERLAY IDENT
+    TransponderPanel.Mode1: '02' #FF00FF00
+    TransponderPanel.Mode3: '0363' #FF00FF00
+    TransponderPanel.Mode4Button: 'M4' #FF000000
+    TransponderPanel.Ident: 'IDENT' #FF00FF00
+    TransponderPanel.TransponderActive: #FF96FF6D
+    state: selected=3 unit=5 intercom=1 simul=False iff=2/363/False/IDENT
+125 iff COCKPIT NORMAL
+    TransponderPanel.Mode1: '02' #FF00FF00 disabled
+    TransponderPanel.Mode3: '0077' #FF00FF00 disabled
+    TransponderPanel.Mode2Button: 'M2' #FF00FF00 disabled
+    TransponderPanel.Mode4Button: 'M4' #FF00FF00 disabled
+    TransponderPanel.Ident: 'IDENT' #FF000000 disabled
+    state: selected=3 unit=5 intercom=1 simul=False iff=2/77/True/NORMAL
+126 current True
+127 radio 1 is MIDS 1030500000 freq=COCKPIT vol=COCKPIT enc=ENCRYPTION_FULL rt=DISABLED
+    Radio1.RadioFrequency: '5DL' #FFFFFFFF
+    Radio1.RadioVolume: 75 disabled
+    Radio1.Up10: hidden
+    Radio1.Up1: hidden
+    Radio1.Up01: hidden
+    Radio1.Up001: hidden
+    Radio1.Up0001: hidden
+    Radio1.Down10: hidden
+    Radio1.Down1: hidden
+    Radio1.Down01: hidden
+    Radio1.Down001: hidden
+    Radio1.Down0001: hidden
+    Radio1.ChannelTab: hidden
+    state.1: 1030500000 MIDS guard=243000000 ch=0 vol=0.75 enc=True/1 rt=False simul=False
+128 click TransponderPanel.TransponderActive
+129 radio 2 is FM 30000000 freq=OVERLAY vol=COCKPIT enc=ENCRYPTION_FULL rt=COCKPIT
+    Radio2.RadioVolume: 0 disabled
+    Radio2.EncryptionTab: hidden
+    Radio2.EncryptionKeySpinner: hidden
+    Radio2.EncryptionButton: hidden
+    state.2: 30000000 FM guard=243000000 ch=-1 vol=0 enc=False/2 rt=False simul=False
+130 unit 6
+    state: selected=3 unit=6 intercom=1 simul=False iff=2/77/True/NORMAL
+131 selected 2
+    Radio2.RadioActive: #FF008000
+    Radio3.RadioActive: #FFFFA500
+    state: selected=2 unit=6 intercom=1 simul=False iff=2/77/True/NORMAL
+132 press Radio3.Up01
+133 press Radio3.Up01
+134 sending True on 1
+135 radio 3 is AM 251012500 freq=OVERLAY vol=COCKPIT enc=ENCRYPTION_JUST_OVERLAY rt=OVERLAY
+    Radio3.RadioFrequency: '251.013AM G E2' #FF00FF00
+    Radio3.RadioVolume: 0 disabled
+    Radio3.EncryptionTab: shown
+    Radio3.EncryptionKeySpinner: 2
+    Radio3.EncryptionButton: 'Disable'
+    state.3: 251012500 AM guard=243000000 ch=-1 vol=0 enc=True/2 rt=False simul=False
+136 right-click Radio3.RadioLabel
+137 iff COCKPIT OFF
+    TransponderPanel.Mode1: '--' #FF00FF00 disabled
+    TransponderPanel.Mode3: '--' #FF00FF00 disabled
+    TransponderPanel.Mode2Button: hidden
+    TransponderPanel.Mode4Button: 'M4' #FF000000 disabled
+    TransponderPanel.TransponderActive: #FFFF0000
+    state: selected=2 unit=6 intercom=1 simul=False iff=4/265/False/OFF
+138 press Radio2.Down01
+    state.2: 29900000 FM guard=243000000 ch=-1 vol=0 enc=False/2 rt=False simul=False
+139 press Radio2.Down10
+    state.2: 19900000 FM guard=243000000 ch=-1 vol=0 enc=False/2 rt=False simul=False
+140 simultaneous ENABLED_INTERNAL_SRS_CONTROLS
+141 press Radio2.Down10
+    state.2: 9900000 FM guard=243000000 ch=-1 vol=0 enc=False/2 rt=False simul=False
+142 simultaneous EXTERNAL_DCS_CONTROL
+143 radio 2 is AM 251000000 freq=OVERLAY vol=OVERLAY enc=ENCRYPTION_COCKPIT_TOGGLE_OVERLAY_CODE rt=COCKPIT
+    Radio2.RadioVolume: 100
+    Radio2.EncryptionTab: shown
+    Radio2.EncryptionKeySpinner: 1
+    Radio2.EncryptionButton: 'Enable' disabled
+    state.2: 251000000 AM guard=243000000 ch=1 vol=1 enc=False/1 rt=False simul=False
+144 right-click Radio2.RadioFrequency
+    state.2: 251000000 AM guard=0 ch=1 vol=1 enc=False/1 rt=False simul=False
+145 radio 3 is AM 251012500 freq=COCKPIT vol=COCKPIT enc=ENCRYPTION_JUST_OVERLAY rt=COCKPIT
+    Radio3.RadioFrequency: '251.013AM G C1 E3' #FF00FF00
+    Radio3.RadioVolume: 25 disabled
+    Radio3.Up10: hidden
+    Radio3.Up1: hidden
+    Radio3.Up01: hidden
+    Radio3.Up001: hidden
+    Radio3.Up0001: hidden
+    Radio3.Down10: hidden
+    Radio3.Down1: hidden
+    Radio3.Down01: hidden
+    Radio3.Down001: hidden
+    Radio3.Down0001: hidden
+    Radio3.ChannelTab: hidden
+    Radio3.EncryptionKeySpinner: 3
+    state.3: 251012500 AM guard=243000000 ch=1 vol=0.25 enc=True/3 rt=False simul=False
+146 radio 3 is INTERCOM 251012500 freq=OVERLAY vol=COCKPIT enc=ENCRYPTION_COCKPIT_TOGGLE_OVERLAY_CODE rt=OVERLAY
+    Radio3.RadioFrequency: 'INTERCOM' #FF00FF00
+    Radio3.RadioVolume: 100 disabled
+    Radio3.Up10: shown
+    Radio3.Up1: shown
+    Radio3.Up01: shown
+    Radio3.Up001: shown
+    Radio3.Up0001: shown
+    Radio3.Down10: shown
+    Radio3.Down1: shown
+    Radio3.Down01: shown
+    Radio3.Down001: shown
+    Radio3.Down0001: shown
+    Radio3.ChannelTab: shown
+    Radio3.EncryptionTab: hidden
+    Radio3.EncryptionKeySpinner: hidden
+    Radio3.EncryptionButton: hidden
+    state.3: 251012500 INTERCOM guard=0 ch=1 vol=1 enc=True/1 rt=False simul=False
+147 click TransponderPanel.TransponderActive
+148 radio 1 is AM 251012500 freq=OVERLAY vol=COCKPIT enc=ENCRYPTION_COCKPIT_TOGGLE_OVERLAY_CODE rt=OVERLAY
+    Radio1.RadioFrequency: '251.013AM G C2' #FFFFFFFF
+    Radio1.RadioVolume: 50 disabled
+    Radio1.Up10: shown
+    Radio1.Up1: shown
+    Radio1.Up01: shown
+    Radio1.Up001: shown
+    Radio1.Up0001: shown
+    Radio1.Down10: shown
+    Radio1.Down1: shown
+    Radio1.Down01: shown
+    Radio1.Down001: shown
+    Radio1.Down0001: shown
+    Radio1.ChannelTab: shown
+    Radio1.EncryptionTab: shown
+    Radio1.EncryptionKeySpinner: 3
+    Radio1.EncryptionButton: 'Enable' disabled
+    state.1: 251012500 AM guard=243000000 ch=2 vol=0.5 enc=False/3 rt=False simul=False
+149 receiving 1 on 2
+150 right-click Intercom.RadioLabel
+151 press Radio1.Up10
+    Radio1.RadioFrequency: '261.013AM G' #FFFFFFFF
+    state.1: 261012500 AM guard=243000000 ch=-1 vol=0.5 enc=False/3 rt=False simul=False
+152 selected 3
+    Radio2.RadioActive: #FFFFA500
+    Radio3.RadioActive: #FF008000
+    state: selected=3 unit=6 intercom=1 simul=False iff=4/265/False/OFF
+153 connected True awacs True
+154 current True
+155 click Radio1.RadioActive
+    Radio1.RadioActive: #FF96FF6D
+    Radio3.RadioActive: #FFFFA500
+    state: selected=1 unit=6 intercom=1 simul=False iff=4/265/False/OFF
+156 click Radio2.RadioFrequency
+    Radio1.RadioActive: #FFFFA500
+    Radio2.RadioActive: #FF008000
+    state: selected=2 unit=6 intercom=1 simul=False iff=4/265/False/OFF
+157 sending True on 3
+158 set Radio2.EncryptionKeySpinner to 2
+    Radio2.EncryptionKeySpinner: 2
+    state.2: 251000000 AM guard=0 ch=1 vol=1 enc=False/2 rt=False simul=False
+159 press Radio1.Down0001
+    Radio1.RadioFrequency: '261.012AM G' #FFFFFFFF
+    state.1: 261011500 AM guard=243000000 ch=-1 vol=0.5 enc=False/3 rt=False simul=False
+160 receiving 1 on 1
+    Radio1.RadioFrequency: 'Viper' #FFFF0000
+161 radio 10 is AM 1 freq=OVERLAY vol=OVERLAY enc=ENCRYPTION_FULL rt=OVERLAY
+    state.10: 1 AM guard=0 ch=2 vol=1 enc=False/3 rt=False simul=False
+162 radio 2 is AM 251012500 freq=OVERLAY vol=OVERLAY enc=ENCRYPTION_JUST_OVERLAY rt=OVERLAY
+    Radio2.RadioVolume: 25
+    Radio2.EncryptionKeySpinner: 1
+    Radio2.EncryptionButton: 'Enable'
+    state.2: 251012500 AM guard=243000000 ch=-1 vol=0.25 enc=False/1 rt=False simul=False
+163 click Intercom.RadioActive
+164 radio 1 is INTERCOM 1 freq=OVERLAY vol=COCKPIT enc=ENCRYPTION_FULL rt=COCKPIT
+    Radio1.RadioVolume: 100 disabled
+    Radio1.EncryptionTab: hidden
+    Radio1.EncryptionKeySpinner: hidden
+    Radio1.EncryptionButton: hidden
+    state.1: 1 INTERCOM guard=243000000 ch=0 vol=1 enc=False/3 rt=False simul=False
+165 press Radio1.Up10
+166 press Radio2.EncryptionButton
+    Radio2.EncryptionButton: 'Disable'
+    state.2: 251012500 AM guard=243000000 ch=-1 vol=0.25 enc=True/1 rt=False simul=False
+167 press Radio2.Down10
+    state.2: 241012500 AM guard=243000000 ch=-1 vol=0.25 enc=True/1 rt=False simul=False
+168 radio 1 is AM 251012500 freq=COCKPIT vol=COCKPIT enc=ENCRYPTION_FULL rt=DISABLED
+    Radio1.RadioVolume: 50 disabled
+    Radio1.Up10: hidden
+    Radio1.Up1: hidden
+    Radio1.Up01: hidden
+    Radio1.Up001: hidden
+    Radio1.Up0001: hidden
+    Radio1.Down10: hidden
+    Radio1.Down1: hidden
+    Radio1.Down01: hidden
+    Radio1.Down001: hidden
+    Radio1.Down0001: hidden
+    Radio1.ChannelTab: hidden
+    state.1: 251012500 AM guard=243000000 ch=0 vol=0.5 enc=True/3 rt=False simul=False
+169 radio 2 is DISABLED 251000000 freq=COCKPIT vol=COCKPIT enc=ENCRYPTION_FULL rt=OVERLAY
+    Radio2.RadioLabel: 'No Radio' #FFE7E7E7
+    Radio2.RadioActive: #FFFF0000
+    Radio2.RadioVolume: 25 disabled
+    Radio2.Up10: hidden
+    Radio2.Up1: hidden
+    Radio2.Up01: hidden
+    Radio2.Up001: hidden
+    Radio2.Up0001: hidden
+    Radio2.Down10: hidden
+    Radio2.Down1: hidden
+    Radio2.Down01: hidden
+    Radio2.Down001: hidden
+    Radio2.Down0001: hidden
+    Radio2.ChannelTab: hidden
+    Radio2.EncryptionTab: hidden
+    Radio2.EncryptionKeySpinner: hidden
+    Radio2.EncryptionButton: hidden
+    Radio4: shown
+    Radio4.RadioLabel: 'No Radio' #FFE7E7E7
+    Radio4.RadioActive: #FFFF0000
+    Radio4.RadioFrequency: 'Unknown' #FF00FF00
+    Radio4.TunedClients: hidden
+    Radio4.RadioVolume: 0 disabled
+    Radio4.Retransmit: hidden
+    Radio4.Up10: hidden
+    Radio4.Up1: hidden
+    Radio4.Up01: hidden
+    Radio4.Up001: hidden
+    Radio4.Up0001: hidden
+    Radio4.Down10: hidden
+    Radio4.Down1: hidden
+    Radio4.Down01: hidden
+    Radio4.Down001: hidden
+    Radio4.Down0001: hidden
+    Radio4.ChannelTab: hidden
+    Radio4.EncryptionTab: hidden
+    Radio4.EncryptionKeySpinner: hidden
+    Radio4.EncryptionButton: hidden
+    Radio4.tab: 0
+    Radio5: shown
+    Radio5.RadioLabel: 'No Radio' #FFE7E7E7
+    Radio5.RadioActive: #FFFF0000
+    Radio5.RadioFrequency: 'Unknown' #FF00FF00
+    Radio5.TunedClients: hidden
+    Radio5.RadioVolume: 0 disabled
+    Radio5.Retransmit: hidden
+    Radio5.Up10: hidden
+    Radio5.Up1: hidden
+    Radio5.Up01: hidden
+    Radio5.Up001: hidden
+    Radio5.Up0001: hidden
+    Radio5.Down10: hidden
+    Radio5.Down1: hidden
+    Radio5.Down01: hidden
+    Radio5.Down001: hidden
+    Radio5.Down0001: hidden
+    Radio5.ChannelTab: hidden
+    Radio5.EncryptionTab: hidden
+    Radio5.EncryptionKeySpinner: hidden
+    Radio5.EncryptionButton: hidden
+    Radio5.tab: 0
+    window.height: 505
+    state.2: 251000000 DISABLED guard=0 ch=2 vol=0 enc=True/3 rt=False simul=False
+170 press Radio3.Down001
+171 click Radio2.RadioFrequency
+172 press Radio3.Up10
+173 radio 1 is AM 251012500 freq=COCKPIT vol=OVERLAY enc=ENCRYPTION_JUST_OVERLAY rt=DISABLED
+    Radio1.RadioVolume: 0
+    Radio1.EncryptionTab: shown
+    Radio1.EncryptionKeySpinner: 2
+    Radio1.EncryptionButton: 'Enable'
+    state.1: 251012500 AM guard=0 ch=0 vol=0 enc=False/2 rt=False simul=False
+174 control HOTAS
+175 current True
+176 radio 3 is HAVEQUICK 30000000 freq=OVERLAY vol=COCKPIT enc=ENCRYPTION_COCKPIT_TOGGLE_OVERLAY_CODE rt=COCKPIT
+    Radio3.RadioFrequency: '30.000HQ C1 E1 RX' #FF00FF00
+    Radio3.RadioVolume: 50 disabled
+    Radio3.EncryptionTab: shown
+    Radio3.EncryptionKeySpinner: 1
+    Radio3.EncryptionButton: 'Enable' disabled
+    state.3: 30000000 HAVEQUICK guard=0 ch=1 vol=0.5 enc=True/1 rt=False simul=False
+177 receiving 0 on 2
+    Radio2.RadioFrequency: 'Unknown' #FF00FF00
+178 iff OVERLAY IDENT
+    TransponderPanel.Mode1: '03' #FF00FF00
+    TransponderPanel.Mode3: '0177' #FF00FF00
+    TransponderPanel.Mode4Button: 'M4' #FF00FF00
+    TransponderPanel.Ident: 'IDENT' #FF00FF00
+    TransponderPanel.TransponderActive: #FF96FF6D
+    state: selected=2 unit=6 intercom=1 simul=False iff=3/177/True/IDENT
+179 click Radio2.RadioFrequency
+180 click Radio2.RadioActive
+181 type 'x' in TransponderPanel.Mode1
+    TransponderPanel.Mode1: '--' #FF00FF00
+    state: selected=2 unit=6 intercom=1 simul=False iff=-1/177/True/IDENT
+182 radio 2 is AM 251000000 freq=COCKPIT vol=OVERLAY enc=NO_ENCRYPTION rt=COCKPIT
+    Radio2.RadioLabel: 'R2' #FFE7E7E7
+    Radio2.RadioActive: #FF008000
+    Radio2.RadioFrequency: '251.000AM G C2 E1' #FF00FF00
+    Radio2.RadioVolume: 50
+    Radio4: hidden
+    Radio5: hidden
+    window.height: 355
+    state.2: 251000000 AM guard=243000000 ch=2 vol=0.5 enc=True/1 rt=False simul=False
+183 selected 3
+    Radio2.RadioActive: #FFFFA500
+    Radio3.RadioActive: #FF96FF6D
+    state: selected=3 unit=6 intercom=1 simul=False iff=-1/177/True/IDENT
+184 radio 3 is AM 1 freq=COCKPIT vol=OVERLAY enc=ENCRYPTION_COCKPIT_TOGGLE_OVERLAY_CODE rt=COCKPIT
+    Radio3.RadioFrequency: '0.000AM G E2 RX' #FF00FF00
+    Radio3.RadioVolume: 0
+    Radio3.Up10: hidden
+    Radio3.Up1: hidden
+    Radio3.Up01: hidden
+    Radio3.Up001: hidden
+    Radio3.Up0001: hidden
+    Radio3.Down10: hidden
+    Radio3.Down1: hidden
+    Radio3.Down01: hidden
+    Radio3.Down001: hidden
+    Radio3.Down0001: hidden
+    Radio3.ChannelTab: hidden
+    Radio3.EncryptionKeySpinner: 2
+    state.3: 1 AM guard=243000000 ch=-1 vol=0 enc=True/2 rt=False simul=False
+185 drag Radio2.RadioVolume to 25
+    Radio2.RadioVolume: 25
+    state.2: 251000000 AM guard=243000000 ch=2 vol=0.25 enc=True/1 rt=False simul=False
+186 radio 1 is SINCGARS 30000000 freq=COCKPIT vol=OVERLAY enc=ENCRYPTION_FULL rt=OVERLAY
+    Radio1.RadioVolume: 50
+    Radio1.EncryptionTab: hidden
+    Radio1.EncryptionKeySpinner: hidden
+    Radio1.EncryptionButton: hidden
+    state.1: 30000000 SINCGARS guard=0 ch=0 vol=0.5 enc=True/3 rt=False simul=False
+187 radio 0 is INTERCOM 30000000 freq=OVERLAY vol=OVERLAY enc=ENCRYPTION_JUST_OVERLAY rt=DISABLED
+    Intercom.RadioLabel: 'INTERCOM' #FFE7E7E7
+    Intercom.RadioActive: #FFFFA500
+    Intercom.RadioVolume: 50
+    state.0: 30000000 INTERCOM guard=243000000 ch=1 vol=0.5 enc=False/1 rt=False simul=False
+188 radio 3 is HAVEQUICK 30000000 freq=COCKPIT vol=COCKPIT enc=NO_ENCRYPTION rt=COCKPIT
+    Radio3.RadioFrequency: '30.000HQ C1' #FF00FF00
+    Radio3.RadioVolume: 25 disabled
+    Radio3.EncryptionTab: hidden
+    Radio3.EncryptionKeySpinner: hidden
+    Radio3.EncryptionButton: hidden
+    state.3: 30000000 HAVEQUICK guard=0 ch=1 vol=0.25 enc=False/3 rt=False simul=False
+189 right-click Radio1.RadioLabel
+190 radio 3 is AM 1 freq=OVERLAY vol=COCKPIT enc=ENCRYPTION_COCKPIT_TOGGLE_OVERLAY_CODE rt=DISABLED
+    Radio3.RadioFrequency: '0.000AM G C0 RX' #FF00FF00
+    Radio3.RadioVolume: 100 disabled
+    Radio3.Up10: shown
+    Radio3.Up1: shown
+    Radio3.Up01: shown
+    Radio3.Up001: shown
+    Radio3.Up0001: shown
+    Radio3.Down10: shown
+    Radio3.Down1: shown
+    Radio3.Down01: shown
+    Radio3.Down001: shown
+    Radio3.Down0001: shown
+    Radio3.ChannelTab: shown
+    Radio3.EncryptionTab: shown
+    Radio3.EncryptionKeySpinner: 2
+    Radio3.EncryptionButton: 'Enable' disabled
+    state.3: 1 AM guard=243000000 ch=0 vol=1 enc=False/2 rt=False simul=False
+191 selected 3
+192 control HOTAS
+193 press Radio3.Up001
+    Radio3.RadioFrequency: '0.010AM G RX' #FF00FF00
+    state.3: 10001 AM guard=243000000 ch=-1 vol=1 enc=False/2 rt=False simul=False
+194 sending True on 2
+    Radio3.RadioActive: #FF008000
+195 press Radio3.Down01
+    Radio3.RadioFrequency: '0.000AM G RX' #FF00FF00
+    state.3: 1 AM guard=243000000 ch=-1 vol=1 enc=False/2 rt=False simul=False
+196 click Radio1.RadioLabel
+197 type '12' in TransponderPanel.Mode1
+    TransponderPanel.Mode1: '12' #FF00FF00
+    state: selected=3 unit=6 intercom=1 simul=False iff=12/177/True/IDENT
+198 press Radio3.Up01
+    Radio3.RadioFrequency: '0.100AM G RX' #FF00FF00
+    state.3: 100001 AM guard=243000000 ch=-1 vol=1 enc=False/2 rt=False simul=False
+199 radio 3 is MIDS 1030500000 freq=COCKPIT vol=OVERLAY enc=ENCRYPTION_FULL rt=COCKPIT
+    Radio3.RadioFrequency: '5DL' #FF00FF00
+    Radio3.RadioVolume: 75
+    Radio3.Up10: hidden
+    Radio3.Up1: hidden
+    Radio3.Up01: hidden
+    Radio3.Up001: hidden
+    Radio3.Up0001: hidden
+    Radio3.Down10: hidden
+    Radio3.Down1: hidden
+    Radio3.Down01: hidden
+    Radio3.Down001: hidden
+    Radio3.Down0001: hidden
+    Radio3.ChannelTab: hidden
+    Radio3.EncryptionTab: hidden
+    Radio3.EncryptionKeySpinner: hidden
+    Radio3.EncryptionButton: hidden
+    state.3: 1030500000 MIDS guard=243000000 ch=2 vol=0.75 enc=False/0 rt=False simul=False
+200 click Intercom.RadioActive
+    Radio3.RadioActive: #FFFFA500
+    Intercom.RadioActive: #FF008000
+    state: selected=0 unit=6 intercom=1 simul=False iff=12/177/True/IDENT
+201 sending True on 10
+202 click Radio3.RadioActive
+    Radio3.RadioActive: #FF008000
+    Intercom.RadioActive: #FFFFA500
+    state: selected=3 unit=6 intercom=1 simul=False iff=12/177/True/IDENT
+203 click Intercom.RadioActive
+    Radio3.RadioActive: #FFFFA500
+    Intercom.RadioActive: #FF008000
+    state: selected=0 unit=6 intercom=1 simul=False iff=12/177/True/IDENT
+204 radio 3 is MIDS 1030500000 freq=OVERLAY vol=COCKPIT enc=ENCRYPTION_COCKPIT_TOGGLE_OVERLAY_CODE rt=OVERLAY
+    Radio3.RadioVolume: 100 disabled
+    Radio3.Up10: shown
+    Radio3.Up1: shown
+    Radio3.Up01: shown
+    Radio3.Down10: shown
+    Radio3.Down1: shown
+    Radio3.Down01: shown
+    Radio3.ChannelTab: shown
+    Radio3.EncryptionTab: shown
+    Radio3.EncryptionKeySpinner: 1
+    Radio3.EncryptionButton: 'Enable' disabled
+    state.3: 1030500000 MIDS guard=243000000 ch=2 vol=1 enc=True/1 rt=False simul=False
+205 retransmission 3, tuned false
+    Radio1.Retransmit: 'RT' #FFFFFFFF
+    Radio2.Retransmit: 'RT' #FFFFFFFF disabled
+    Radio3.Retransmit: 'RT' #FFFFFFFF
+206 radio 1 is AM 30000000 freq=COCKPIT vol=OVERLAY enc=NO_ENCRYPTION rt=COCKPIT
+    Radio1.RadioVolume: 0
+    Radio1.Retransmit: 'RT' #FFFFFFFF disabled
+    state.1: 30000000 AM guard=243000000 ch=-1 vol=0 enc=True/3 rt=False simul=False
+207 drag Intercom.RadioVolume to 100
+    Intercom.RadioVolume: 100
+    state.0: 30000000 INTERCOM guard=243000000 ch=1 vol=1 enc=False/1 rt=False simul=False
+208 click Radio3.RadioFrequency
+    Radio3.RadioActive: #FF008000
+    Intercom.RadioActive: #FFFFA500
+    state: selected=3 unit=6 intercom=1 simul=False iff=12/177/True/IDENT
+209 iff COCKPIT OFF
+    TransponderPanel.Mode1: '--' #FF00FF00 disabled
+    TransponderPanel.Mode3: '--' #FF00FF00 disabled
+    TransponderPanel.Mode4Button: 'M4' #FF000000 disabled
+    TransponderPanel.Ident: 'IDENT' #FF000000 disabled
+    TransponderPanel.TransponderActive: #FFFF0000
+    state: selected=3 unit=6 intercom=1 simul=False iff=-1/495/True/OFF
+210 radio 1 is MIDS 1030100000 freq=OVERLAY vol=OVERLAY enc=NO_ENCRYPTION rt=OVERLAY
+    Radio1.Retransmit: 'RT' #FFFFFFFF
+    Radio1.Up10: shown
+    Radio1.Up1: shown
+    Radio1.Up01: shown
+    Radio1.Down10: shown
+    Radio1.Down1: shown
+    Radio1.Down01: shown
+    Radio1.ChannelTab: shown
+    state.1: 1030100000 MIDS guard=243000000 ch=0 vol=0 enc=False/1 rt=False simul=False
+211 click Radio3.RadioActive
+212 radio 3 is HAVEQUICK 251000000 freq=COCKPIT vol=COCKPIT enc=ENCRYPTION_FULL rt=DISABLED
+    Radio3.RadioFrequency: '251.000HQ G C1' #FF00FF00
+    Radio3.Retransmit: hidden
+    Radio3.Up10: hidden
+    Radio3.Up1: hidden
+    Radio3.Up01: hidden
+    Radio3.Down10: hidden
+    Radio3.Down1: hidden
+    Radio3.Down01: hidden
+    Radio3.ChannelTab: hidden
+    Radio3.EncryptionTab: hidden
+    Radio3.EncryptionKeySpinner: hidden
+    Radio3.EncryptionButton: hidden
+    state.3: 251000000 HAVEQUICK guard=243000000 ch=1 vol=1 enc=False/1 rt=False simul=False
+213 radio 2 is AM 1 freq=OVERLAY vol=OVERLAY enc=ENCRYPTION_COCKPIT_TOGGLE_OVERLAY_CODE rt=OVERLAY
+    Radio2.RadioFrequency: '0.000AM G C1 RX' #FF00FF00
+    Radio2.RadioVolume: 100
+    Radio2.Retransmit: 'RT' #FFFFFFFF
+    Radio2.Up10: shown
+    Radio2.Up1: shown
+    Radio2.Up01: shown
+    Radio2.Up001: shown
+    Radio2.Up0001: shown
+    Radio2.Down10: shown
+    Radio2.Down1: shown
+    Radio2.Down01: shown
+    Radio2.Down001: shown
+    Radio2.Down0001: shown
+    Radio2.ChannelTab: shown
+    Radio2.EncryptionTab: shown
+    Radio2.EncryptionKeySpinner: 3
+    Radio2.EncryptionButton: 'Enable' disabled
+    state.2: 1 AM guard=243000000 ch=1 vol=1 enc=False/3 rt=False simul=False
+214 connected True awacs False
+215 press Radio1.Up01
+    state.1: 1030200000 MIDS guard=243000000 ch=-1 vol=0 enc=False/1 rt=False simul=False
+216 click TransponderPanel.TransponderActive
+217 press Radio1.Retransmit
+    Radio1.Retransmit: 'RT' #FFFF0000
+    state.1: 1030200000 MIDS guard=243000000 ch=-1 vol=0 enc=False/1 rt=True simul=False
+218 radio 2 is HAVEQUICK 251000000 freq=OVERLAY vol=COCKPIT enc=ENCRYPTION_JUST_OVERLAY rt=COCKPIT
+    Radio2.RadioFrequency: '251.000HQ C2 E1' #FF00FF00
+    Radio2.RadioVolume: 75 disabled
+    Radio2.Retransmit: 'RT' #FFFFFFFF disabled
+    Radio2.EncryptionKeySpinner: 1
+    Radio2.EncryptionButton: 'Disable'
+    state.2: 251000000 HAVEQUICK guard=0 ch=2 vol=0.75 enc=True/1 rt=False simul=False
+219 radio 2 is SINCGARS 30000000 freq=OVERLAY vol=COCKPIT enc=NO_ENCRYPTION rt=DISABLED
+    Radio2.RadioFrequency: '30.000SG C0 RX' #FF00FF00
+    Radio2.RadioVolume: 0 disabled
+    Radio2.Retransmit: hidden
+    Radio2.EncryptionTab: hidden
+    Radio2.EncryptionKeySpinner: hidden
+    Radio2.EncryptionButton: hidden
+    state.2: 30000000 SINCGARS guard=0 ch=0 vol=0 enc=False/0 rt=False simul=False
+220 iff DISABLED OFF
+    state: selected=3 unit=6 intercom=1 simul=False iff=8/426/True/OFF
+221 sending False on 1
+222 click Radio1.RadioLabel
+223 radio 5 is FM 251012500 freq=OVERLAY vol=COCKPIT enc=NO_ENCRYPTION rt=OVERLAY
+    Radio4: shown
+    Radio4.RadioLabel: 'No Radio' #FFE7E7E7
+    Radio4.RadioActive: #FFFF0000
+    Radio4.RadioFrequency: 'Unknown' #FF00FF00
+    Radio4.TunedClients: hidden
+    Radio4.RadioVolume: 0 disabled
+    Radio4.Retransmit: hidden
+    Radio4.Up10: hidden
+    Radio4.Up1: hidden
+    Radio4.Up01: hidden
+    Radio4.Up001: hidden
+    Radio4.Up0001: hidden
+    Radio4.Down10: hidden
+    Radio4.Down1: hidden
+    Radio4.Down01: hidden
+    Radio4.Down001: hidden
+    Radio4.Down0001: hidden
+    Radio4.ChannelTab: hidden
+    Radio4.EncryptionTab: hidden
+    Radio4.EncryptionKeySpinner: hidden
+    Radio4.EncryptionButton: hidden
+    Radio4.tab: 0
+    Radio5: shown
+    Radio5.RadioLabel: 'R5' #FFE7E7E7
+    Radio5.RadioActive: #FFFFA500
+    Radio5.RadioFrequency: '251.013FM G C1 RX' #FF00FF00
+    Radio5.TunedClients: hidden
+    Radio5.RadioVolume: 100 disabled
+    Radio5.Retransmit: 'RT' #FFFFFFFF
+    Radio5.Up10: shown
+    Radio5.Up1: shown
+    Radio5.Up01: shown
+    Radio5.Up001: shown
+    Radio5.Up0001: shown
+    Radio5.Down10: shown
+    Radio5.Down1: shown
+    Radio5.Down01: shown
+    Radio5.Down001: shown
+    Radio5.Down0001: shown
+    Radio5.ChannelTab: shown
+    Radio5.EncryptionTab: hidden
+    Radio5.EncryptionKeySpinner: hidden
+    Radio5.EncryptionButton: hidden
+    Radio5.tab: 0
+    window.height: 505
+    state.5: 251012500 FM guard=243000000 ch=1 vol=1 enc=True/0 rt=False simul=False
+224 radio 2 is SINCGARS 30000000 freq=COCKPIT vol=OVERLAY enc=ENCRYPTION_JUST_OVERLAY rt=COCKPIT
+    Radio2.RadioFrequency: '30.000SG G C0' #FF00FF00
+    Radio2.RadioVolume: 100
+    Radio2.Retransmit: 'RT' #FFFFFFFF disabled
+    Radio2.Up10: hidden
+    Radio2.Up1: hidden
+    Radio2.Up01: hidden
+    Radio2.Up001: hidden
+    Radio2.Up0001: hidden
+    Radio2.Down10: hidden
+    Radio2.Down1: hidden
+    Radio2.Down01: hidden
+    Radio2.Down001: hidden
+    Radio2.Down0001: hidden
+    Radio2.ChannelTab: hidden
+    Radio2.EncryptionTab: shown
+    Radio2.EncryptionKeySpinner: 3
+    Radio2.EncryptionButton: 'Enable'
+    state.2: 30000000 SINCGARS guard=243000000 ch=0 vol=1 enc=False/3 rt=False simul=False
+225 simultaneous EXTERNAL_DCS_CONTROL
+226 receiving 0 on 2
+227 press Radio1.Down1
+    state.1: 1030000000 MIDS guard=243000000 ch=-1 vol=0 enc=False/1 rt=True simul=False
+228 click Radio3.RadioFrequency
+229 retransmission 3, tuned true
+230 press Radio5.Up01
+    Radio5.RadioFrequency: '251.113FM G RX' #FF00FF00
+    state.5: 251112500 FM guard=243000000 ch=-1 vol=1 enc=True/0 rt=False simul=False
+231 radio 1 is FM 251000000 freq=OVERLAY vol=COCKPIT enc=ENCRYPTION_COCKPIT_TOGGLE_OVERLAY_CODE rt=COCKPIT
+    Radio1.RadioVolume: 0 disabled
+    Radio1.Retransmit: 'RT' #FFFF0000 disabled
+    Radio1.Up001: shown
+    Radio1.Up0001: shown
+    Radio1.Down001: shown
+    Radio1.Down0001: shown
+    Radio1.EncryptionTab: shown
+    Radio1.EncryptionKeySpinner: 1
+    Radio1.EncryptionButton: 'Enable' disabled
+    state.1: 251000000 FM guard=243000000 ch=2 vol=0 enc=True/1 rt=True simul=False
+232 sending False on 8
+233 set Radio2.EncryptionKeySpinner to 5
+    Radio2.EncryptionKeySpinner: 5
+    state.2: 30000000 SINCGARS guard=243000000 ch=0 vol=1 enc=False/5 rt=False simul=False
+234 radio 1 is DISABLED 30000000 freq=OVERLAY vol=COCKPIT enc=ENCRYPTION_FULL rt=OVERLAY
+    Radio1.RadioLabel: 'No Radio' #FFE7E7E7
+    Radio1.RadioActive: #FFFF0000
+    Radio1.Retransmit: 'RT' #FFFF0000
+    Radio1.Up10: hidden
+    Radio1.Up1: hidden
+    Radio1.Up01: hidden
+    Radio1.Up001: hidden
+    Radio1.Up0001: hidden
+    Radio1.Down10: hidden
+    Radio1.Down1: hidden
+    Radio1.Down01: hidden
+    Radio1.Down001: hidden
+    Radio1.Down0001: hidden
+    Radio1.ChannelTab: hidden
+    Radio1.EncryptionTab: hidden
+    Radio1.EncryptionKeySpinner: hidden
+    Radio1.EncryptionButton: hidden
+    state.1: 30000000 DISABLED guard=243000000 ch=-1 vol=1 enc=True/3 rt=True simul=False
+235 radio 0 is INTERCOM 251000000 freq=OVERLAY vol=OVERLAY enc=NO_ENCRYPTION rt=OVERLAY
+    state.0: 251000000 INTERCOM guard=243000000 ch=1 vol=1 enc=True/1 rt=False simul=False
+236 press Radio5.Down001
+    Radio5.RadioFrequency: '251.103FM G RX' #FF00FF00
+    state.5: 251102500 FM guard=243000000 ch=-1 vol=1 enc=True/0 rt=False simul=False
+237 radio 2 is HAVEQUICK 251000000 freq=OVERLAY vol=OVERLAY enc=NO_ENCRYPTION rt=DISABLED
+    Radio2.RadioFrequency: '251.000HQ G C2' #FF00FF00
+    Radio2.RadioVolume: 0
+    Radio2.Retransmit: hidden
+    Radio2.Up10: shown
+    Radio2.Up1: shown
+    Radio2.Up01: shown
+    Radio2.Up001: shown
+    Radio2.Up0001: shown
+    Radio2.Down10: shown
+    Radio2.Down1: shown
+    Radio2.Down01: shown
+    Radio2.Down001: shown
+    Radio2.Down0001: shown
+    Radio2.ChannelTab: shown
+    Radio2.EncryptionTab: hidden
+    Radio2.EncryptionKeySpinner: hidden
+    Radio2.EncryptionButton: hidden
+    state.2: 251000000 HAVEQUICK guard=243000000 ch=2 vol=0 enc=False/1 rt=False simul=False
+238 press Radio5.Up10
+    Radio5.RadioFrequency: '261.103FM G RX' #FF00FF00
+    state.5: 261102500 FM guard=243000000 ch=-1 vol=1 enc=True/0 rt=False simul=False
+239 right-click Radio5.RadioLabel
+240 press Radio5.Up001
+    Radio5.RadioFrequency: '261.113FM G RX' #FF00FF00
+    state.5: 261112500 FM guard=243000000 ch=-1 vol=1 enc=True/0 rt=False simul=False
+241 press Radio5.Up10
+    Radio5.RadioFrequency: '271.113FM G RX' #FF00FF00
+    state.5: 271112500 FM guard=243000000 ch=-1 vol=1 enc=True/0 rt=False simul=False
+242 radio 3 is DISABLED 1 freq=OVERLAY vol=COCKPIT enc=NO_ENCRYPTION rt=DISABLED
+    Radio3.RadioLabel: 'No Radio' #FFE7E7E7
+    Radio3.RadioActive: #FFFF0000
+    Radio3.RadioFrequency: 'Unknown' #FF00FF00
+    state.3: 1 DISABLED guard=0 ch=1 vol=0.75 enc=True/0 rt=False simul=False
+243 click TransponderPanel.TransponderActive
+244 click Radio1.RadioActive
+245 sending False on 2
+246 iff OVERLAY OFF
+    state: selected=3 unit=6 intercom=1 simul=False iff=4/139/True/OFF
+247 press Radio1.Retransmit
+    Radio1.Retransmit: 'RT' #FFFFFFFF
+    state.1: 30000000 DISABLED guard=243000000 ch=-1 vol=1 enc=True/3 rt=False simul=False
+248 retransmission 0, tuned true
+    Radio1.Retransmit: hidden
+    Radio5.Retransmit: hidden
+249 press Radio5.Down1
+    Radio5.RadioFrequency: '270.113FM G RX' #FF00FF00
+    state.5: 270112500 FM guard=243000000 ch=-1 vol=1 enc=True/0 rt=False simul=False
+250 radio 1 is HAVEQUICK 30000000 freq=COCKPIT vol=COCKPIT enc=ENCRYPTION_FULL rt=DISABLED
+    Radio1.RadioLabel: 'R1' #FFE7E7E7
+    Radio1.RadioActive: #FFFFA500
+    Radio1.RadioVolume: 100 disabled
+    state.1: 30000000 HAVEQUICK guard=243000000 ch=2 vol=1 enc=False/3 rt=False simul=False
+251 press Radio5.Up001
+    Radio5.RadioFrequency: '270.123FM G RX' #FF00FF00
+    state.5: 270122500 FM guard=243000000 ch=-1 vol=1 enc=True/0 rt=False simul=False
+252 press Radio5.Down001
+    Radio5.RadioFrequency: '270.113FM G RX' #FF00FF00
+    state.5: 270112500 FM guard=243000000 ch=-1 vol=1 enc=True/0 rt=False simul=False
+253 radio 3 is INTERCOM 30000000 freq=OVERLAY vol=COCKPIT enc=ENCRYPTION_COCKPIT_TOGGLE_OVERLAY_CODE rt=COCKPIT
+    Radio3.RadioLabel: 'R3' #FFE7E7E7
+    Radio3.RadioActive: #FF008000
+    Radio3.RadioFrequency: 'INTERCOM' #FF00FF00
+    Radio3.RadioVolume: 75 disabled
+    Radio3.Up10: shown
+    Radio3.Up1: shown
+    Radio3.Up01: shown
+    Radio3.Up001: shown
+    Radio3.Up0001: shown
+    Radio3.Down10: shown
+    Radio3.Down1: shown
+    Radio3.Down01: shown
+    Radio3.Down001: shown
+    Radio3.Down0001: shown
+    Radio3.ChannelTab: shown
+    state.3: 30000000 INTERCOM guard=0 ch=-1 vol=0.75 enc=True/3 rt=False simul=False
+254 press Radio2.Up10
+    Radio2.RadioFrequency: '261.000HQ G' #FF00FF00
+    state.2: 261000000 HAVEQUICK guard=243000000 ch=-1 vol=0 enc=False/1 rt=False simul=False
+255 click Radio3.RadioActive
+256 click Radio3.RadioFrequency
+257 control IN_COCKPIT
+    window.text: Cockpit Controls
+258 radio 1 is FM 251000000 freq=COCKPIT vol=COCKPIT enc=ENCRYPTION_JUST_OVERLAY rt=COCKPIT
+    Radio1.RadioVolume: 25 disabled
+    Radio1.EncryptionTab: shown
+    Radio1.EncryptionKeySpinner: 2
+    Radio1.EncryptionButton: 'Disable'
+    state.1: 251000000 FM guard=0 ch=1 vol=0.25 enc=True/2 rt=False simul=False
+259 radio 1 is AM 251000000 freq=OVERLAY vol=OVERLAY enc=ENCRYPTION_FULL rt=OVERLAY
+    Radio1.TunedClients: '👤2' #FFFFFFFF
+    Radio1.RadioVolume: 50
+    Radio1.Up10: shown
+    Radio1.Up1: shown
+    Radio1.Up01: shown
+    Radio1.Up001: shown
+    Radio1.Up0001: shown
+    Radio1.Down10: shown
+    Radio1.Down1: shown
+    Radio1.Down01: shown
+    Radio1.Down001: shown
+    Radio1.Down0001: shown
+    Radio1.ChannelTab: shown
+    Radio1.EncryptionTab: hidden
+    Radio1.EncryptionKeySpinner: hidden
+    Radio1.EncryptionButton: hidden
+    state.1: 251000000 AM guard=243000000 ch=0 vol=0.5 enc=False/3 rt=False simul=False
+260 connected False awacs False
+261 current True
+262 simultaneous ENABLED_INTERNAL_SRS_CONTROLS
+263 unit 6
+264 radio 3 is SINCGARS 251012500 freq=COCKPIT vol=OVERLAY enc=NO_ENCRYPTION rt=DISABLED
+    Radio3.RadioFrequency: '251.013SG G' #FF00FF00
+    Radio3.RadioVolume: 50
+    Radio3.Up10: hidden
+    Radio3.Up1: hidden
+    Radio3.Up01: hidden
+    Radio3.Up001: hidden
+    Radio3.Up0001: hidden
+    Radio3.Down10: hidden
+    Radio3.Down1: hidden
+    Radio3.Down01: hidden
+    Radio3.Down001: hidden
+    Radio3.Down0001: hidden
+    Radio3.ChannelTab: hidden
+    state.3: 251012500 SINCGARS guard=243000000 ch=-1 vol=0.5 enc=True/0 rt=False simul=False
+265 right-click Radio1.TunedClients
+266 control HOTAS
+    window.text: HOTAS Controls
+267 connected True awacs True
+268 current False
+    Radio1.RadioLabel: 'No Radio' #FFE7E7E7
+    Radio1.RadioActive: #FFFF0000
+    Radio1.TunedClients: hidden
+    Radio1.RadioVolume: 50 disabled
+    Radio1.Up10: hidden
+    Radio1.Up1: hidden
+    Radio1.Up01: hidden
+    Radio1.Up001: hidden
+    Radio1.Up0001: hidden
+    Radio1.Down10: hidden
+    Radio1.Down1: hidden
+    Radio1.Down01: hidden
+    Radio1.Down001: hidden
+    Radio1.Down0001: hidden
+    Radio1.ChannelTab: hidden
+    Radio2.RadioLabel: 'No Radio' #FFE7E7E7
+    Radio2.RadioActive: #FFFF0000
+    Radio2.RadioFrequency: 'Unknown' #FF00FF00
+    Radio2.RadioVolume: 0 disabled
+    Radio2.Up10: hidden
+    Radio2.Up1: hidden
+    Radio2.Up01: hidden
+    Radio2.Up001: hidden
+    Radio2.Up0001: hidden
+    Radio2.Down10: hidden
+    Radio2.Down1: hidden
+    Radio2.Down01: hidden
+    Radio2.Down001: hidden
+    Radio2.Down0001: hidden
+    Radio2.ChannelTab: hidden
+    Radio3.RadioLabel: 'No Radio' #FFE7E7E7
+    Radio3.RadioActive: #FFFF0000
+    Radio3.RadioFrequency: 'Unknown' #FF00FF00
+    Radio3.RadioVolume: 50 disabled
+    Radio4: hidden
+    Radio5: hidden
+    Intercom.RadioActive: #FFFF0000
+    Intercom.RadioVolume: 100 disabled
+    window.height: 355
+    window.text: 
+269 current True
+    Radio1.RadioLabel: 'R1' #FFE7E7E7
+    Radio1.RadioActive: #FFFFA500
+    Radio1.TunedClients: '👤2' #FFFFFFFF
+    Radio1.RadioVolume: 50
+    Radio1.Up10: shown
+    Radio1.Up1: shown
+    Radio1.Up01: shown
+    Radio1.Up001: shown
+    Radio1.Up0001: shown
+    Radio1.Down10: shown
+    Radio1.Down1: shown
+    Radio1.Down01: shown
+    Radio1.Down001: shown
+    Radio1.Down0001: shown
+    Radio1.ChannelTab: shown
+    Radio2.RadioLabel: 'R2' #FFE7E7E7
+    Radio2.RadioActive: #FFFFA500
+    Radio2.RadioFrequency: '261.000HQ G' #FF00FF00
+    Radio2.RadioVolume: 0
+    Radio2.Up10: shown
+    Radio2.Up1: shown
+    Radio2.Up01: shown
+    Radio2.Up001: shown
+    Radio2.Up0001: shown
+    Radio2.Down10: shown
+    Radio2.Down1: shown
+    Radio2.Down01: shown
+    Radio2.Down001: shown
+    Radio2.Down0001: shown
+    Radio2.ChannelTab: shown
+    Radio3.RadioLabel: 'R3' #FFE7E7E7
+    Radio3.RadioActive: #FF008000
+    Radio3.RadioFrequency: '251.013SG G' #FF00FF00
+    Radio3.RadioVolume: 50
+    Radio4: shown
+    Radio4.RadioLabel: 'No Radio' #FFE7E7E7
+    Radio4.RadioActive: #FFFF0000
+    Radio4.RadioFrequency: 'Unknown' #FF00FF00
+    Radio4.TunedClients: hidden
+    Radio4.RadioVolume: 0 disabled
+    Radio4.Retransmit: hidden
+    Radio4.Up10: hidden
+    Radio4.Up1: hidden
+    Radio4.Up01: hidden
+    Radio4.Up001: hidden
+    Radio4.Up0001: hidden
+    Radio4.Down10: hidden
+    Radio4.Down1: hidden
+    Radio4.Down01: hidden
+    Radio4.Down001: hidden
+    Radio4.Down0001: hidden
+    Radio4.ChannelTab: hidden
+    Radio4.EncryptionTab: hidden
+    Radio4.EncryptionKeySpinner: hidden
+    Radio4.EncryptionButton: hidden
+    Radio4.tab: 0
+    Radio5: shown
+    Radio5.RadioLabel: 'R5' #FFE7E7E7
+    Radio5.RadioActive: #FFFFA500
+    Radio5.RadioFrequency: '270.113FM G RX' #FF00FF00
+    Radio5.TunedClients: hidden
+    Radio5.RadioVolume: 100 disabled
+    Radio5.Retransmit: hidden
+    Radio5.Up10: shown
+    Radio5.Up1: shown
+    Radio5.Up01: shown
+    Radio5.Up001: shown
+    Radio5.Up0001: shown
+    Radio5.Down10: shown
+    Radio5.Down1: shown
+    Radio5.Down01: shown
+    Radio5.Down001: shown
+    Radio5.Down0001: shown
+    Radio5.ChannelTab: shown
+    Radio5.EncryptionTab: hidden
+    Radio5.EncryptionKeySpinner: hidden
+    Radio5.EncryptionButton: hidden
+    Radio5.tab: 0
+    Intercom.RadioActive: #FFFFA500
+    Intercom.RadioVolume: 100
+    window.height: 505
+    window.text: HOTAS Controls
+270 press Radio1.Down10
+    Radio1.TunedClients: hidden
+    state.1: 241000000 AM guard=243000000 ch=-1 vol=0.5 enc=False/3 rt=False simul=False
+271 press Radio2.Down01
+    Radio2.RadioFrequency: '260.900HQ G' #FF00FF00
+    state.2: 260900000 HAVEQUICK guard=243000000 ch=-1 vol=0 enc=False/1 rt=False simul=False
+272 press Radio2.Down001
+    Radio2.RadioFrequency: '260.890HQ G' #FF00FF00
+    state.2: 260890000 HAVEQUICK guard=243000000 ch=-1 vol=0 enc=False/1 rt=False simul=False
+273 press Radio1.Down1
+    state.1: 240000000 AM guard=243000000 ch=-1 vol=0.5 enc=False/3 rt=False simul=False
+274 radio 1 is AM 251000000 freq=OVERLAY vol=COCKPIT enc=ENCRYPTION_FULL rt=COCKPIT
+    Radio1.TunedClients: '👤2' #FFFFFFFF
+    Radio1.RadioVolume: 50 disabled
+    state.1: 251000000 AM guard=243000000 ch=-1 vol=0.5 enc=True/3 rt=False simul=False
+275 control HOTAS
+276 press Radio1.Up0001
+    Radio1.TunedClients: hidden
+    state.1: 251001000 AM guard=243000000 ch=-1 vol=0.5 enc=True/3 rt=False simul=False
+277 radio 8 is AM 251012500 freq=OVERLAY vol=COCKPIT enc=ENCRYPTION_JUST_OVERLAY rt=COCKPIT
+    state.8: 251012500 AM guard=0 ch=-1 vol=0.75 enc=False/1 rt=False simul=False
+278 drag Radio2.RadioVolume to 25
+    Radio2.RadioVolume: 25
+    state.2: 260890000 HAVEQUICK guard=243000000 ch=-1 vol=0.25 enc=False/1 rt=False simul=False
+279 right-click Radio2.RadioLabel
+280 iff COCKPIT OFF
+    state: selected=3 unit=6 intercom=1 simul=False iff=6/77/True/OFF
+281 radio 2 is SINCGARS 1 freq=COCKPIT vol=OVERLAY enc=ENCRYPTION_FULL rt=OVERLAY
+    Radio2.RadioFrequency: '0.000SG C2' #FF00FF00
+    Radio2.RadioVolume: 75
+    Radio2.Up10: hidden
+    Radio2.Up1: hidden
+    Radio2.Up01: hidden
+    Radio2.Up001: hidden
+    Radio2.Up0001: hidden
+    Radio2.Down10: hidden
+    Radio2.Down1: hidden
+    Radio2.Down01: hidden
+    Radio2.Down001: hidden
+    Radio2.Down0001: hidden
+    Radio2.ChannelTab: hidden
+    state.2: 1 SINCGARS guard=0 ch=2 vol=0.75 enc=False/3 rt=False simul=False
+282 press Radio1.Down0001
+    Radio1.TunedClients: '👤2' #FFFFFFFF
+    state.1: 251000000 AM guard=243000000 ch=-1 vol=0.5 enc=True/3 rt=False simul=False
+283 click Radio4.RadioActive
+284 simultaneous EXTERNAL_DCS_CONTROL
+285 press Radio1.Down10
+    Radio1.TunedClients: hidden
+    state.1: 241000000 AM guard=243000000 ch=-1 vol=0.5 enc=True/3 rt=False simul=False
+286 press Radio5.Up01
+    Radio5.RadioFrequency: '270.213FM G RX' #FF00FF00
+    state.5: 270212500 FM guard=243000000 ch=-1 vol=1 enc=True/0 rt=False simul=False
+287 sending True on 2
+288 press Radio1.Up01
+    state.1: 241100000 AM guard=243000000 ch=-1 vol=0.5 enc=True/3 rt=False simul=False
+289 click Radio5.RadioActive
+    Radio3.RadioActive: #FFFFA500
+    Radio5.RadioActive: #FF008000
+    state: selected=5 unit=6 intercom=1 simul=False iff=6/77/True/OFF
+290 radio 1 is DISABLED 251000000 freq=OVERLAY vol=OVERLAY enc=NO_ENCRYPTION rt=COCKPIT
+    Radio1.RadioLabel: 'No Radio' #FFE7E7E7
+    Radio1.RadioActive: #FFFF0000
+    Radio1.Up10: hidden
+    Radio1.Up1: hidden
+    Radio1.Up01: hidden
+    Radio1.Up001: hidden
+    Radio1.Up0001: hidden
+    Radio1.Down10: hidden
+    Radio1.Down1: hidden
+    Radio1.Down01: hidden
+    Radio1.Down001: hidden
+    Radio1.Down0001: hidden
+    Radio1.ChannelTab: hidden
+    state.1: 251000000 DISABLED guard=243000000 ch=2 vol=1 enc=True/0 rt=False simul=False
+291 radio 1 is SINCGARS 251012500 freq=OVERLAY vol=COCKPIT enc=ENCRYPTION_FULL rt=COCKPIT
+    Radio1.RadioLabel: 'R1' #FFE7E7E7
+    Radio1.RadioActive: #FFFFA500
+    Radio1.RadioVolume: 0 disabled
+    Radio1.Up10: shown
+    Radio1.Up1: shown
+    Radio1.Up01: shown
+    Radio1.Up001: shown
+    Radio1.Up0001: shown
+    Radio1.Down10: shown
+    Radio1.Down1: shown
+    Radio1.Down01: shown
+    Radio1.Down001: shown
+    Radio1.Down0001: shown
+    Radio1.ChannelTab: shown
+    state.1: 251012500 SINCGARS guard=243000000 ch=-1 vol=0 enc=False/0 rt=False simul=False
+292 press Radio1.Down1
+    state.1: 250012500 SINCGARS guard=243000000 ch=-1 vol=0 enc=False/0 rt=False simul=False
+293 radio 2 is INTERCOM 251000000 freq=COCKPIT vol=OVERLAY enc=ENCRYPTION_JUST_OVERLAY rt=DISABLED
+    Radio2.RadioFrequency: 'INTERCOM' #FF00FF00
+    state.2: 251000000 INTERCOM guard=0 ch=0 vol=0.75 enc=True/2 rt=False simul=False
+294 radio 2 is FM 251012500 freq=COCKPIT vol=OVERLAY enc=ENCRYPTION_COCKPIT_TOGGLE_OVERLAY_CODE rt=DISABLED
+    Radio2.RadioFrequency: '251.013FM G C0 E1 RX' #FF00FF00
+    Radio2.EncryptionTab: shown
+    Radio2.EncryptionKeySpinner: 1
+    Radio2.EncryptionButton: 'Enable' disabled
+    state.2: 251012500 FM guard=243000000 ch=0 vol=0.75 enc=True/1 rt=False simul=False
+295 right-click Radio2.RadioLabel
+296 radio 3 is HAVEQUICK 30000000 freq=OVERLAY vol=OVERLAY enc=ENCRYPTION_FULL rt=OVERLAY
+    Radio3.RadioFrequency: '30.000HQ G C2' #FF00FF00
+    Radio3.RadioVolume: 75
+    Radio3.Up10: shown
+    Radio3.Up1: shown
+    Radio3.Up01: shown
+    Radio3.Up001: shown
+    Radio3.Up0001: shown
+    Radio3.Down10: shown
+    Radio3.Down1: shown
+    Radio3.Down01: shown
+    Radio3.Down001: shown
+    Radio3.Down0001: shown
+    Radio3.ChannelTab: shown
+    state.3: 30000000 HAVEQUICK guard=243000000 ch=2 vol=0.75 enc=False/3 rt=False simul=False
+297 press Radio1.Down01
+    state.1: 249912500 SINCGARS guard=243000000 ch=-1 vol=0 enc=False/0 rt=False simul=False
+298 click Radio5.RadioLabel
+299 press Radio3.Down0001
+    Radio3.RadioFrequency: '29.999HQ G' #FF00FF00
+    state.3: 29999000 HAVEQUICK guard=243000000 ch=-1 vol=0.75 enc=False/3 rt=False simul=False
+300 radio 5 is HAVEQUICK 251012500 freq=OVERLAY vol=OVERLAY enc=NO_ENCRYPTION rt=DISABLED
+    Radio5.RadioFrequency: '251.013HQ C2' #FF00FF00
+    Radio5.RadioVolume: 25
+    state.5: 251012500 HAVEQUICK guard=0 ch=2 vol=0.25 enc=False/2 rt=False simul=False
+301 press Radio5.Up1
+    Radio5.RadioFrequency: '252.013HQ' #FF00FF00
+    state.5: 252012500 HAVEQUICK guard=0 ch=-1 vol=0.25 enc=False/2 rt=False simul=False
+302 sending True on 1
+303 sending True on 1
+304 right-click Radio1.RadioLabel
+305 click Radio2.RadioActive
+    Radio2.RadioActive: #FF008000
+    Radio5.RadioActive: #FFFFA500
+    state: selected=2 unit=6 intercom=1 simul=False iff=6/77/True/OFF
+306 unit 100000001
+    state: selected=2 unit=100000001 intercom=1 simul=False iff=6/77/True/OFF
+307 connected False awacs False
+308 press Radio5.Down01
+    Radio5.RadioFrequency: '251.913HQ' #FF00FF00
+    state.5: 251912500 HAVEQUICK guard=0 ch=-1 vol=0.25 enc=False/2 rt=False simul=False
+309 press Radio1.Down001
+    state.1: 249902500 SINCGARS guard=243000000 ch=-1 vol=0 enc=False/0 rt=False simul=False
+310 retransmission 3, tuned false
+    Radio1.Retransmit: 'RT' #FFFFFFFF disabled
+    Radio3.Retransmit: 'RT' #FFFFFFFF
+311 drag Radio3.RadioVolume to 50
+    Radio3.RadioVolume: 50
+    state.3: 29999000 HAVEQUICK guard=243000000 ch=-1 vol=0.5 enc=False/3 rt=False simul=False
+312 press Radio5.Up0001
+    Radio5.RadioFrequency: '251.914HQ' #FF00FF00
+    state.5: 251913500 HAVEQUICK guard=0 ch=-1 vol=0.25 enc=False/2 rt=False simul=False
+313 press Radio3.Up001
+    Radio3.RadioFrequency: '30.009HQ G' #FF00FF00
+    state.3: 30009000 HAVEQUICK guard=243000000 ch=-1 vol=0.5 enc=False/3 rt=False simul=False
+314 unit 5
+    state: selected=2 unit=5 intercom=1 simul=False iff=6/77/True/OFF
+315 retransmission 0, tuned false
+    Radio1.Retransmit: hidden
+    Radio3.Retransmit: hidden
+316 selected 3
+    Radio2.RadioActive: #FFFFA500
+    Radio3.RadioActive: #FF008000
+    state: selected=3 unit=5 intercom=1 simul=False iff=6/77/True/OFF
+317 radio 3 is SINCGARS 1 freq=OVERLAY vol=OVERLAY enc=NO_ENCRYPTION rt=DISABLED
+    Radio3.RadioFrequency: '0.000SG G C1' #FF00FF00
+    Radio3.RadioVolume: 0
+    state.3: 1 SINCGARS guard=243000000 ch=1 vol=0 enc=True/0 rt=False simul=False
+318 radio 8 is AM 251012500 freq=OVERLAY vol=OVERLAY enc=ENCRYPTION_COCKPIT_TOGGLE_OVERLAY_CODE rt=COCKPIT
+    state.8: 251012500 AM guard=0 ch=-1 vol=0.75 enc=False/0 rt=False simul=False
+319 press Radio1.Down001
+    state.1: 249892500 SINCGARS guard=243000000 ch=-1 vol=0 enc=False/0 rt=False simul=False
+320 receiving 0 on 2
+321 press Radio1.Down1
+    state.1: 248892500 SINCGARS guard=243000000 ch=-1 vol=0 enc=False/0 rt=False simul=False
+322 unit 5
+323 sending True on 2
+324 right-click Radio4.RadioFrequency
+325 press Radio5.Down1
+    Radio5.RadioFrequency: '250.914HQ' #FF00FF00
+    state.5: 250913500 HAVEQUICK guard=0 ch=-1 vol=0.25 enc=False/2 rt=False simul=False
+326 sending True on 2
+327 selected 3
+328 press Radio1.Up1
+    state.1: 249892500 SINCGARS guard=243000000 ch=-1 vol=0 enc=False/0 rt=False simul=False
+329 radio 1 is FM 251000000 freq=OVERLAY vol=OVERLAY enc=NO_ENCRYPTION rt=OVERLAY
+    Radio1.RadioVolume: 100
+    state.1: 251000000 FM guard=0 ch=0 vol=1 enc=False/3 rt=False simul=False
+330 selected 3
+331 press Radio3.Up0001
+    Radio3.RadioFrequency: '0.001SG G' #FF00FF00
+    state.3: 1001 SINCGARS guard=243000000 ch=-1 vol=0 enc=True/0 rt=False simul=False
+332 receiving 0 on 2
+333 press Radio5.Down0001
+    Radio5.RadioFrequency: '250.913HQ' #FF00FF00
+    state.5: 250912500 HAVEQUICK guard=0 ch=-1 vol=0.25 enc=False/2 rt=False simul=False
+334 receiving 1 on 2
+    Radio2.RadioFrequency: '251.013FM G C0 E1 RX' #FFFF0000
+335 sending True on 3
+    Radio3.RadioActive: #FF96FF6D
+336 radio 1 is HAVEQUICK 1 freq=COCKPIT vol=COCKPIT enc=ENCRYPTION_COCKPIT_TOGGLE_OVERLAY_CODE rt=OVERLAY
+    Radio1.RadioVolume: 75 disabled
+    Radio1.Up10: hidden
+    Radio1.Up1: hidden
+    Radio1.Up01: hidden
+    Radio1.Up001: hidden
+    Radio1.Up0001: hidden
+    Radio1.Down10: hidden
+    Radio1.Down1: hidden
+    Radio1.Down01: hidden
+    Radio1.Down001: hidden
+    Radio1.Down0001: hidden
+    Radio1.ChannelTab: hidden
+    Radio1.EncryptionTab: shown
+    Radio1.EncryptionKeySpinner: 2
+    Radio1.EncryptionButton: 'Enable' disabled
+    state.1: 1 HAVEQUICK guard=0 ch=2 vol=0.75 enc=False/2 rt=False simul=False
+337 click Radio1.RadioLabel
+338 click Radio5.RadioFrequency
+    Radio3.RadioActive: #FFFFA500
+    Radio5.RadioActive: #FF008000
+    state: selected=5 unit=5 intercom=1 simul=False iff=6/77/True/OFF
+339 click Intercom.RadioActive
+    Radio5.RadioActive: #FFFFA500
+    Intercom.RadioActive: #FF008000
+    state: selected=0 unit=5 intercom=1 simul=False iff=6/77/True/OFF
+340 receiving 0 on 2
+    Radio2.RadioFrequency: '251.013FM G C0 E1 RX' #FF00FF00
+341 press Radio3.Up0001
+    Radio3.RadioFrequency: '0.002SG G' #FF00FF00
+    state.3: 2001 SINCGARS guard=243000000 ch=-1 vol=0 enc=True/0 rt=False simul=False
+342 control HOTAS
+343 radio 1 is AM 251012500 freq=COCKPIT vol=OVERLAY enc=ENCRYPTION_FULL rt=DISABLED
+    Radio1.RadioVolume: 75
+    Radio1.EncryptionTab: hidden
+    Radio1.EncryptionKeySpinner: hidden
+    Radio1.EncryptionButton: hidden
+    state.1: 251012500 AM guard=243000000 ch=-1 vol=0.75 enc=False/3 rt=False simul=False
+344 press Radio5.Down1
+    Radio5.RadioFrequency: '249.913HQ' #FF00FF00
+    state.5: 249912500 HAVEQUICK guard=0 ch=-1 vol=0.25 enc=False/2 rt=False simul=False
+345 unit 6
+    state: selected=0 unit=6 intercom=1 simul=False iff=6/77/True/OFF
+346 radio 2 is HAVEQUICK 30000000 freq=OVERLAY vol=OVERLAY enc=ENCRYPTION_JUST_OVERLAY rt=COCKPIT
+    Radio2.RadioFrequency: '30.000HQ C2 E1' #FF00FF00
+    Radio2.RadioVolume: 25
+    Radio2.Up10: shown
+    Radio2.Up1: shown
+    Radio2.Up01: shown
+    Radio2.Up001: shown
+    Radio2.Up0001: shown
+    Radio2.Down10: shown
+    Radio2.Down1: shown
+    Radio2.Down01: shown
+    Radio2.Down001: shown
+    Radio2.Down0001: shown
+    Radio2.ChannelTab: shown
+    Radio2.EncryptionButton: 'Disable'
+    state.2: 30000000 HAVEQUICK guard=0 ch=2 vol=0.25 enc=True/1 rt=False simul=False
+347 radio 1 is MIDS 1 freq=COCKPIT vol=COCKPIT enc=ENCRYPTION_COCKPIT_TOGGLE_OVERLAY_CODE rt=DISABLED
+    Radio1.RadioVolume: 0 disabled
+    Radio1.EncryptionTab: shown
+    Radio1.EncryptionKeySpinner: 0
+    Radio1.EncryptionButton: 'Enable' disabled
+    state.1: 1 MIDS guard=0 ch=2 vol=0 enc=True/0 rt=False simul=False
+348 press Radio3.Down10
+    Radio3.RadioFrequency: '0.000SG G' #FF00FF00
+    state.3: 1 SINCGARS guard=243000000 ch=-1 vol=0 enc=True/0 rt=False simul=False
+349 press Radio5.Up1
+    Radio5.RadioFrequency: '250.913HQ' #FF00FF00
+    state.5: 250912500 HAVEQUICK guard=0 ch=-1 vol=0.25 enc=False/2 rt=False simul=False
+350 unit 6
+351 receiving 0 on 1
+    Radio1.RadioFrequency: 'OFF' #FF00FF00
+352 press Radio5.Up1
+    Radio5.RadioFrequency: '251.913HQ' #FF00FF00
+    state.5: 251912500 HAVEQUICK guard=0 ch=-1 vol=0.25 enc=False/2 rt=False simul=False
+353 press Radio3.Down001
+354 click Radio1.RadioLabel
+355 retransmission 3, tuned true
+    Radio2.Retransmit: 'RT' #FFFFFFFF disabled
+356 iff OVERLAY NORMAL
+    TransponderPanel.Mode1: '02' #FF00FF00
+    TransponderPanel.Mode3: '0251' #FF00FF00
+    TransponderPanel.Mode4Button: 'M4' #FF000000
+    TransponderPanel.Ident: 'IDENT' #FF000000
+    TransponderPanel.TransponderActive: #FF96FF6D
+    state: selected=0 unit=6 intercom=1 simul=False iff=2/251/False/NORMAL
+357 set Radio2.EncryptionKeySpinner to 3
+    Radio2.RadioFrequency: '30.000HQ C2 E3' #FF00FF00
+    Radio2.EncryptionKeySpinner: 3
+    state.2: 30000000 HAVEQUICK guard=0 ch=2 vol=0.25 enc=True/3 rt=False simul=False
+358 receiving 1 on 4
+    Radio4.RadioFrequency: 'Unknown' #FFFF0000
+359 press Radio3.Down001
+360 type '12' in TransponderPanel.Mode3
+    TransponderPanel.Mode3: '0012' #FF00FF00
+    state: selected=0 unit=6 intercom=1 simul=False iff=2/12/False/NORMAL
+361 radio 2 is AM 1 freq=COCKPIT vol=OVERLAY enc=ENCRYPTION_FULL rt=COCKPIT
+    Radio2.RadioFrequency: '0.000AM C0' #FF00FF00
+    Radio2.Up10: hidden
+    Radio2.Up1: hidden
+    Radio2.Up01: hidden
+    Radio2.Up001: hidden
+    Radio2.Up0001: hidden
+    Radio2.Down10: hidden
+    Radio2.Down1: hidden
+    Radio2.Down01: hidden
+    Radio2.Down001: hidden
+    Radio2.Down0001: hidden
+    Radio2.ChannelTab: hidden
+    Radio2.EncryptionTab: hidden
+    Radio2.EncryptionKeySpinner: hidden
+    Radio2.EncryptionButton: hidden
+    state.2: 1 AM guard=0 ch=0 vol=0.25 enc=False/2 rt=False simul=False
+362 sending True on 3
+363 radio 1 is INTERCOM 251012500 freq=COCKPIT vol=OVERLAY enc=NO_ENCRYPTION rt=OVERLAY
+    Radio1.RadioFrequency: 'INTERCOM' #FF00FF00
+    Radio1.RadioVolume: 50
+    Radio1.Retransmit: 'RT' #FFFFFFFF
+    Radio1.EncryptionTab: hidden
+    Radio1.EncryptionKeySpinner: hidden
+    Radio1.EncryptionButton: hidden
+    state.1: 251012500 INTERCOM guard=243000000 ch=0 vol=0.5 enc=True/1 rt=False simul=False
+364 control HOTAS
+365 press Radio3.Up10
+    Radio3.RadioFrequency: '10.000SG G' #FF00FF00
+    state.3: 10000001 SINCGARS guard=243000000 ch=-1 vol=0 enc=True/0 rt=False simul=False
+366 radio 3 is AM 251012500 freq=OVERLAY vol=OVERLAY enc=NO_ENCRYPTION rt=COCKPIT
+    Radio3.RadioFrequency: '251.013AM E2' #FF00FF00
+    Radio3.RadioVolume: 100
+    Radio3.Retransmit: 'RT' #FFFFFFFF disabled
+    state.3: 251012500 AM guard=0 ch=-1 vol=1 enc=True/2 rt=False simul=False
+367 press Radio5.Down10
+    Radio5.RadioFrequency: '241.913HQ' #FF00FF00
+    state.5: 241912500 HAVEQUICK guard=0 ch=-1 vol=0.25 enc=False/2 rt=False simul=False
+368 iff OVERLAY OFF
+    TransponderPanel.Mode1: '--' #FF00FF00 disabled
+    TransponderPanel.Mode3: '--' #FF00FF00 disabled
+    TransponderPanel.Mode4Button: 'M4' #FF000000 disabled
+    TransponderPanel.Ident: 'IDENT' #FF000000 disabled
+    TransponderPanel.TransponderActive: #FFFF0000
+    state: selected=0 unit=6 intercom=1 simul=False iff=1/246/True/OFF
+369 radio 3 is SINCGARS 251000000 freq=OVERLAY vol=OVERLAY enc=ENCRYPTION_COCKPIT_TOGGLE_OVERLAY_CODE rt=OVERLAY
+    Radio3.RadioFrequency: '251.000SG C1' #FF00FF00
+    Radio3.RadioVolume: 75
+    Radio3.Retransmit: 'RT' #FFFFFFFF
+    Radio3.EncryptionTab: shown
+    Radio3.EncryptionKeySpinner: 1
+    Radio3.EncryptionButton: 'Enable' disabled
+    state.3: 251000000 SINCGARS guard=0 ch=1 vol=0.75 enc=False/1 rt=False simul=False
+370 click TransponderPanel.TransponderActive
+    TransponderPanel.Mode1: '01' #FF00FF00
+    TransponderPanel.Mode3: '0246' #FF00FF00
+    TransponderPanel.Mode4Button: 'M4' #FF00FF00
+    TransponderPanel.Ident: 'IDENT' #FF000000
+    TransponderPanel.TransponderActive: #FF96FF6D
+    state: selected=0 unit=6 intercom=1 simul=False iff=1/246/True/NORMAL
+371 press Radio5.Down1
+    Radio5.RadioFrequency: '240.913HQ' #FF00FF00
+    state.5: 240912500 HAVEQUICK guard=0 ch=-1 vol=0.25 enc=False/2 rt=False simul=False
+372 radio 9 is HAVEQUICK 30000000 freq=OVERLAY vol=COCKPIT enc=ENCRYPTION_COCKPIT_TOGGLE_OVERLAY_CODE rt=COCKPIT
+    state.9: 30000000 HAVEQUICK guard=243000000 ch=0 vol=0 enc=False/2 rt=False simul=False
+373 connected True awacs True
+374 radio 2 is AM 30000000 freq=OVERLAY vol=OVERLAY enc=ENCRYPTION_COCKPIT_TOGGLE_OVERLAY_CODE rt=OVERLAY
+    Radio2.RadioFrequency: '30.000AM G C2 E2' #FF00FF00
+    Radio2.Retransmit: 'RT' #FFFFFFFF
+    Radio2.Up10: shown
+    Radio2.Up1: shown
+    Radio2.Up01: shown
+    Radio2.Up001: shown
+    Radio2.Up0001: shown
+    Radio2.Down10: shown
+    Radio2.Down1: shown
+    Radio2.Down01: shown
+    Radio2.Down001: shown
+    Radio2.Down0001: shown
+    Radio2.ChannelTab: shown
+    Radio2.EncryptionTab: shown
+    Radio2.EncryptionKeySpinner: 2
+    Radio2.EncryptionButton: 'Enable' disabled
+    state.2: 30000000 AM guard=243000000 ch=2 vol=0.25 enc=True/2 rt=False simul=False
+375 click Radio2.RadioActive
+    Radio2.RadioActive: #FF008000
+    Intercom.RadioActive: #FFFFA500
+    state: selected=2 unit=6 intercom=1 simul=False iff=1/246/True/NORMAL
+376 press Radio3.Down10
+    Radio3.RadioFrequency: '241.000SG' #FF00FF00
+    state.3: 241000000 SINCGARS guard=0 ch=-1 vol=0.75 enc=False/1 rt=False simul=False
+377 current True
+378 click Radio3.RadioActive
+    Radio2.RadioActive: #FFFFA500
+    Radio3.RadioActive: #FF96FF6D
+    state: selected=3 unit=6 intercom=1 simul=False iff=1/246/True/NORMAL
+379 receiving 1 on 3
+    Radio3.RadioFrequency: '241.000SG' #FFFFFFFF
+380 radio 9 is AM 251000000 freq=OVERLAY vol=COCKPIT enc=NO_ENCRYPTION rt=DISABLED
+    state.9: 251000000 AM guard=243000000 ch=0 vol=0.25 enc=True/1 rt=False simul=False
+381 radio 3 is INTERCOM 30000000 freq=COCKPIT vol=COCKPIT enc=ENCRYPTION_FULL rt=OVERLAY
+    Radio3.RadioFrequency: 'INTERCOM' #FFFFFFFF
+    Radio3.RadioVolume: 75 disabled
+    Radio3.Up10: hidden
+    Radio3.Up1: hidden
+    Radio3.Up01: hidden
+    Radio3.Up001: hidden
+    Radio3.Up0001: hidden
+    Radio3.Down10: hidden
+    Radio3.Down1: hidden
+    Radio3.Down01: hidden
+    Radio3.Down001: hidden
+    Radio3.Down0001: hidden
+    Radio3.ChannelTab: hidden
+    Radio3.EncryptionTab: hidden
+    Radio3.EncryptionKeySpinner: hidden
+    Radio3.EncryptionButton: hidden
+    state.3: 30000000 INTERCOM guard=243000000 ch=2 vol=0.75 enc=False/3 rt=False simul=False
+382 click Radio3.RadioActive
+383 connected False awacs False
+384 radio 2 is FM 251012500 freq=OVERLAY vol=OVERLAY enc=ENCRYPTION_JUST_OVERLAY rt=COCKPIT
+    Radio2.RadioFrequency: '251.013FM C1' #FF00FF00
+    Radio2.Retransmit: 'RT' #FFFFFFFF disabled
+    Radio2.EncryptionKeySpinner: 1
+    Radio2.EncryptionButton: 'Enable'
+    state.2: 251012500 FM guard=0 ch=1 vol=0.25 enc=False/1 rt=False simul=False
+385 click Radio3.RadioFrequency
+386 click Radio3.RadioLabel
+387 click Intercom.RadioActive
+    Radio3.RadioActive: #FFFFA500
+    Intercom.RadioActive: #FF008000
+    state: selected=0 unit=6 intercom=1 simul=False iff=1/246/True/NORMAL
+388 press Radio5.Down0001
+    Radio5.RadioFrequency: '240.912HQ' #FF00FF00
+    state.5: 240911500 HAVEQUICK guard=0 ch=-1 vol=0.25 enc=False/2 rt=False simul=False
+389 press Radio3.Retransmit
+    Radio3.Retransmit: 'RT' #FFFF0000
+    state.3: 30000000 INTERCOM guard=243000000 ch=2 vol=0.75 enc=False/3 rt=True simul=False
+390 retransmission 3, tuned true
+391 receiving 1 on 1
+    Radio1.RadioFrequency: 'Viper' #FFFFFFFF
+392 selected 10
+    Intercom.RadioActive: #FFFFA500
+    state: selected=10 unit=6 intercom=1 simul=False iff=1/246/True/NORMAL
+393 sending True on 2
+394 radio 3 is MIDS 1030100000 freq=OVERLAY vol=OVERLAY enc=NO_ENCRYPTION rt=COCKPIT
+    Radio3.RadioFrequency: '1DL' #FFFFFFFF
+    Radio3.RadioVolume: 100
+    Radio3.Retransmit: 'RT' #FFFF0000 disabled
+    Radio3.Up10: shown
+    Radio3.Up1: shown
+    Radio3.Up01: shown
+    Radio3.Down10: shown
+    Radio3.Down1: shown
+    Radio3.Down01: shown
+    Radio3.ChannelTab: shown
+    state.3: 1030100000 MIDS guard=0 ch=1 vol=1 enc=True/0 rt=True simul=False
+395 receiving 1 on 3
+    Radio3.RadioFrequency: 'Viper' #FFFFFFFF
+396 radio 2 is AM 30000000 freq=COCKPIT vol=COCKPIT enc=ENCRYPTION_FULL rt=DISABLED
+    Radio2.RadioFrequency: '30.000AM E2' #FF00FF00
+    Radio2.RadioVolume: 75 disabled
+    Radio2.Retransmit: hidden
+    Radio2.Up10: hidden
+    Radio2.Up1: hidden
+    Radio2.Up01: hidden
+    Radio2.Up001: hidden
+    Radio2.Up0001: hidden
+    Radio2.Down10: hidden
+    Radio2.Down1: hidden
+    Radio2.Down01: hidden
+    Radio2.Down001: hidden
+    Radio2.Down0001: hidden
+    Radio2.ChannelTab: hidden
+    Radio2.EncryptionTab: hidden
+    Radio2.EncryptionKeySpinner: hidden
+    Radio2.EncryptionButton: hidden
+    state.2: 30000000 AM guard=0 ch=-1 vol=0.75 enc=True/2 rt=False simul=False
+397 sending True on 3
+398 sending True on 2
+399 retransmission 3, tuned true

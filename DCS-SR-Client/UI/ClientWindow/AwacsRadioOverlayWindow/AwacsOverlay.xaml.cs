@@ -2,14 +2,10 @@
 using System.ComponentModel;
 using System.Windows;
 using System.Windows.Input;
-using System.Windows.Media;
 using System.Windows.Threading;
-using Ciribob.DCS.SimpleRadio.Standalone.Client.State;
 using Ciribob.DCS.SimpleRadio.Standalone.Client.Singletons;
-using Ciribob.DCS.SimpleRadio.Standalone.Client.Utils;
-using Ciribob.DCS.SimpleRadio.Standalone.Common.Models.Player;
+using Ciribob.DCS.SimpleRadio.Standalone.Client.ViewModels;
 using Ciribob.DCS.SimpleRadio.Standalone.Common.Settings;
-using NLog;
 
 namespace Ciribob.DCS.SimpleRadio.Standalone.Client.UI.ClientWindow.AwacsRadioOverlayWindow;
 
@@ -18,27 +14,16 @@ namespace Ciribob.DCS.SimpleRadio.Standalone.Client.UI.ClientWindow.AwacsRadioOv
 /// </summary>
 public partial class AwaRadioOverlayWindow : Window
 {
-    public static bool
-        AwacsActive; //when false and we're in spectator mode / not in an aircraft the other 7 radios will be disabled
-
     private readonly double _aspectRatio;
-
-    private readonly ClientSession _session = CurrentClient.Session;
 
     private readonly ClientSettingsStore _globalSettings = ClientSettingsStore.Instance;
 
     private readonly DispatcherTimer _updateTimer;
-    private readonly Logger Logger = LogManager.GetCurrentClassLogger();
-
-    private readonly RadioControlGroup[] radioControlGroup = new RadioControlGroup[10];
+    private readonly AwacsOverlayViewModel _radios = new(CurrentClient.Session, TranslatedOverlayWords.Get());
 
     public AwaRadioOverlayWindow()
     {
-        //load opacity before the intialising as the slider changed
-        //method fires after initialisation
-        //     var opacity = AppConfiguration.Instance.RadioOpacity;
-        AwacsActive = true;
-
+        DataContext = _radios;
         InitializeComponent();
 
         WindowStartupLocation = WindowStartupLocation.Manual;
@@ -48,35 +33,12 @@ public partial class AwaRadioOverlayWindow : Window
         _aspectRatio = MinWidth / MinHeight;
 
         AllowsTransparency = true;
-        //    Opacity = opacity;
         windowOpacitySlider.Value = Opacity;
-
-        radioControlGroup[0] = radio1;
-        radioControlGroup[1] = radio2;
-        radioControlGroup[2] = radio3;
-        radioControlGroup[3] = radio4;
-        radioControlGroup[4] = radio5;
-        radioControlGroup[5] = radio6;
-        radioControlGroup[6] = radio7;
-        radioControlGroup[7] = radio8;
-        radioControlGroup[8] = radio9;
-        radioControlGroup[9] = radio10;
-
 
         //allows click and drag anywhere on the window
         containerPanel.MouseLeftButtonDown += WrapPanel_MouseLeftButtonDown;
 
-        //      Top = AppConfiguration.Instance.RadioX;
-        //        Left = AppConfiguration.Instance.RadioY;
-
-        //     Width = AppConfiguration.Instance.RadioWidth;
-        //      Height = AppConfiguration.Instance.RadioHeight;
-
-        //  Window_Loaded(null, null);
-
         CalculateScale();
-
-        LocationChanged += Location_Changed;
 
         RadioRefresh(null, null);
 
@@ -86,47 +48,9 @@ public partial class AwaRadioOverlayWindow : Window
         _updateTimer.Start();
     }
 
-    private void Location_Changed(object sender, EventArgs e)
-    {
-        //   AppConfiguration.Instance.RadioX = Top;
-        //  AppConfiguration.Instance.RadioY = Left;
-    }
-
     private void RadioRefresh(object sender, EventArgs eventArgs)
     {
-        foreach (var radio in radioControlGroup)
-        {
-            radio.RepaintRadioStatus();
-            radio.RepaintRadioReceive();
-        }
-
-        intercom.RepaintRadioStatus();
-
-        HandleGlobalSimultaneousTransmissionButton();
-
-        var dcsPlayerRadioInfo = _session.Player.Radios;
-        if (dcsPlayerRadioInfo != null)
-        {
-            if (_session.Player.IsConnected && dcsPlayerRadioInfo.IsCurrent()
-                                                  && _session.Player.Radios
-                                                      .simultaneousTransmissionControl == PlayerRadioInfo
-                                                      .SimultaneousTransmissionControl.ENABLED_INTERNAL_SRS_CONTROLS)
-            {
-                ToggleGlobalSimultaneousTransmissionButton.IsEnabled = true;
-
-                var avalilableRadios = 0;
-
-                for (var i = 0; i < dcsPlayerRadioInfo.radios.Length; i++)
-                    if (dcsPlayerRadioInfo.radios[i].modulation != Modulation.DISABLED)
-                        avalilableRadios++;
-            }
-            else
-            {
-                ToggleGlobalSimultaneousTransmissionButton.IsEnabled = false;
-                ToggleGlobalSimultaneousTransmissionButton.Foreground = new SolidColorBrush(Colors.White);
-                ToggleGlobalSimultaneousTransmissionButton.Content = Properties.Resources.OverlaySimulTransOFF;
-            }
-        }
+        _radios.Refresh();
     }
 
     private void WrapPanel_MouseLeftButtonDown(object sender, MouseButtonEventArgs e)
@@ -140,14 +64,8 @@ public partial class AwaRadioOverlayWindow : Window
 
         base.OnClosing(e);
 
-        AwacsActive = false;
         _updateTimer.Stop();
-
-        foreach (var radioControlGroup in radioControlGroup)
-        {
-            radioControlGroup?.OnClose();
-
-        }
+        _radios.Close();
     }
 
     private void Button_Minimise(object sender, RoutedEventArgs e)
@@ -166,18 +84,9 @@ public partial class AwaRadioOverlayWindow : Window
         Close();
     }
 
-    protected override void OnClosed(EventArgs e)
-    {
-        base.OnClosed(e);
-        //TODO reset the state for the radios, remove intercom mode and clear the selected intercom radios
-       
-        //TODO force a radio resync so it goes back to normal radio if there were entries in the instructor intercom units list
-    }
-
     private void windowOpacitySlider_ValueChanged(object sender, RoutedPropertyChangedEventArgs<double> e)
     {
         Opacity = e.NewValue;
-        //AppConfiguration.Instance.RadioOpacity = Opacity;
     }
 
     private void containerPanel_SizeChanged(object sender, SizeChangedEventArgs e)
@@ -202,39 +111,6 @@ public partial class AwaRadioOverlayWindow : Window
             Width = sizeInfo.NewSize.Height * _aspectRatio;
         else
             Height = sizeInfo.NewSize.Width / _aspectRatio;
-
-        //  AppConfiguration.Instance.RadioWidth = Width;
-        // AppConfiguration.Instance.RadioHeight = Height;
-        // Console.WriteLine(this.Height +" width:"+ this.Width);
-    }
-
-    private void HandleGlobalSimultaneousTransmissionButton()
-    {
-        var dcsPlayerRadioInfo = _session.Player.Radios;
-        if (dcsPlayerRadioInfo != null)
-        {
-            ToggleGlobalSimultaneousTransmissionButton.Content =
-                dcsPlayerRadioInfo.simultaneousTransmission
-                    ? Properties.Resources.OverlaySimulTransON
-                    : Properties.Resources.OverlaySimulTransOFF;
-            ToggleGlobalSimultaneousTransmissionButton.Foreground =
-                dcsPlayerRadioInfo.simultaneousTransmission
-                    ? new SolidColorBrush(Colors.Orange)
-                    : new SolidColorBrush(Colors.White);
-
-            foreach (var radio in radioControlGroup)
-            {
-                if (!dcsPlayerRadioInfo.simultaneousTransmission)
-                    radio.ToggleSimultaneousTransmissionButton.Foreground = new SolidColorBrush(Colors.White);
-
-                radio.RepaintRadioStatus();
-            }
-        }
-    }
-
-    private void ToggleGlobalSimultaneousTransmissionButton_Click(object sender, RoutedEventArgs e)
-    {
-        CurrentClient.Session.Controls.ToggleGlobalSimultaneousTransmission();
     }
 
     #region ScaleValue Depdency Property //StackOverflow: http://stackoverflow.com/questions/3193339/tips-on-developing-resolution-independent-application/5000120#5000120

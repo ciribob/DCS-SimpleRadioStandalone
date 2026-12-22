@@ -42,12 +42,11 @@
                VerticalContentAlignment="Center"
                Content="{x:Static p:Resources.OverlayIntercomHotMic}" />
 
-        <Label Name="IntercomHotMic"
-               Grid.Row="0"
+        <Label Grid.Row="0"
                Grid.Column="1"
                HorizontalContentAlignment="Center"
                VerticalContentAlignment="Center"
-               Content="{x:Static p:Resources.ValueUnknown}" />
+               Content="{Binding HotMic}" />
 
         <Label Grid.Row="1"
                Grid.Column="0"
@@ -55,12 +54,11 @@
                VerticalContentAlignment="Center"
                Content="{x:Static p:Resources.OverlayDCSIFF}" />
 
-        <Label Name="DCSIFF"
-               Grid.Row="1"
+        <Label Grid.Row="1"
                Grid.Column="1"
                HorizontalContentAlignment="Center"
                VerticalContentAlignment="Center"
-               Content="{x:Static p:Resources.ValueUnknown}" />
+               Content="{Binding Transponder}" />
 
         <Label Grid.Row="2"
                Grid.Column="0"
@@ -68,12 +66,11 @@
                VerticalContentAlignment="Center"
                Content="{x:Static p:Resources.OverlayDCSRadioSwitch}" />
 
-        <Label Name="DCSRadioSwitch"
-               Grid.Row="2"
+        <Label Grid.Row="2"
                Grid.Column="1"
                HorizontalContentAlignment="Center"
                VerticalContentAlignment="Center"
-               Content="{x:Static p:Resources.ValueAvailable}" />
+               Content="{Binding RadioSwitch}" />
 
         <Label Grid.Row="3"
                Grid.Column="0"
@@ -81,16 +78,14 @@
                VerticalContentAlignment="Center"
                Content="{x:Static p:Resources.OverlayDCSPTT}" />
 
-        <Label Name="DCSPTT"
-               Grid.Row="3"
+        <Label Grid.Row="3"
                Grid.Column="1"
                HorizontalContentAlignment="Center"
                VerticalContentAlignment="Center"
 
-               Content="{x:Static p:Resources.OverlayNotAvailable}" />
+               Content="{Binding PushToTalk}" />
 
-        <TextBox Name="Desc"
-                 Grid.Row="4"
+        <TextBox Grid.Row="4"
                  Grid.Column="0"
                  HorizontalContentAlignment="Center"
                  VerticalContentAlignment="Center"
@@ -99,7 +94,7 @@
                  BorderThickness="0"
                  HorizontalScrollBarVisibility="Disabled"
                  VerticalScrollBarVisibility="Disabled"
-                 Text="{x:Static p:Resources.ValueUnknown}" />
+                 Text="{Binding Description, Mode=OneWay}" />
 
         <Button Grid.Row="5"
                 Grid.Column="0"

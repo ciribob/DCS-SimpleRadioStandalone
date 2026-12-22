@@ -40,7 +40,7 @@
                    FontSize="10"
                    Foreground="#E7E7E7"
                    Padding="0"
-                   Text="" />
+                   Text="{Binding Controls}" />
         <Button Margin="0,0,0,0"
                 Click="Button_About"
                 Style="{StaticResource DarkStyle-Button}">
@@ -86,19 +86,19 @@
         </Button>
 
 
-        <radioOverlayWindow1:RadioControlGroup x:Name="Radio1" RadioId="1" />
+        <radioOverlayWindow1:RadioControlGroup x:Name="Radio1" DataContext="{Binding Radios[0]}" />
 
-        <radioOverlayWindow1:RadioControlGroup x:Name="Radio2" RadioId="2" />
+        <radioOverlayWindow1:RadioControlGroup x:Name="Radio2" DataContext="{Binding Radios[1]}" />
 
-        <radioOverlayWindow1:RadioControlGroup x:Name="Radio3" RadioId="3" />
+        <radioOverlayWindow1:RadioControlGroup x:Name="Radio3" DataContext="{Binding Radios[2]}" />
 
-        <radioOverlayWindow1:RadioControlGroup x:Name="Radio4" RadioId="4" Visibility="Collapsed" />
+        <radioOverlayWindow1:RadioControlGroup x:Name="Radio4" DataContext="{Binding Radios[3]}" Visibility="Collapsed" />
 
-        <radioOverlayWindow1:RadioControlGroup x:Name="Radio5" RadioId="5" Visibility="Collapsed" />
+        <radioOverlayWindow1:RadioControlGroup x:Name="Radio5" DataContext="{Binding Radios[4]}" Visibility="Collapsed" />
 
-        <radioOverlayWindow1:IntercomControlGroup x:Name="Intercom" RadioId="0" />
+        <radioOverlayWindow1:IntercomControlGroup x:Name="Intercom" DataContext="{Binding Intercom}" />
         <Separator Width="170" Margin="0 2" />
-        <radioOverlayWindow1:TransponderPanel x:Name="TransponderPanel" />
+        <radioOverlayWindow1:TransponderPanel x:Name="TransponderPanel" DataContext="{Binding Transponder}" />
 
         <Separator Width="170" Margin="0 2" />
 

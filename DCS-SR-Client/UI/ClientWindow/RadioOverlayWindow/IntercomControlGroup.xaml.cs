@@ -1,117 +1,19 @@
-﻿using System.Windows;
-using System.Windows.Controls;
-using System.Windows.Media;
-using Ciribob.DCS.SimpleRadio.Standalone.Client.State;
-using Ciribob.DCS.SimpleRadio.Standalone.Client.Singletons;
-using Ciribob.DCS.SimpleRadio.Standalone.Common.Models.Player;
+﻿using System.Windows.Controls;
+using System.Windows.Input;
+using Ciribob.DCS.SimpleRadio.Standalone.Client.ViewModels;
 
 namespace Ciribob.DCS.SimpleRadio.Standalone.Client.UI.ClientWindow.RadioOverlayWindow;
 
-/// <summary>
-///     Interaction logic for IntercomControlGroup.xaml
-/// </summary>
+/// <summary>Its data context is an <see cref="IntercomViewModel" />.</summary>
 public partial class IntercomControlGroup : UserControl
 {
-    private readonly ClientSession _session = CurrentClient.Session;
-    private bool _dragging;
-
     public IntercomControlGroup()
     {
         InitializeComponent();
     }
 
-    public int RadioId { private get; set; }
-
-    private void RadioSelectSwitch(object sender, RoutedEventArgs e)
+    private void Radio_MouseDown(object sender, MouseButtonEventArgs e)
     {
-        var currentRadio = _session.Player.Radios.radios[RadioId];
-
-        if (currentRadio.modulation != Modulation.DISABLED)
-            if (_session.Player.Radios.control ==
-                PlayerRadioInfo.RadioSwitchControls.HOTAS)
-                _session.Player.Radios.selected = (short)RadioId;
-    }
-
-    private void RadioVolume_DragStarted(object sender, RoutedEventArgs e)
-    {
-        _dragging = true;
-    }
-
-
-    private void RadioVolume_DragCompleted(object sender, RoutedEventArgs e)
-    {
-        var currentRadio = _session.Player.Radios.radios[RadioId];
-
-        if (currentRadio.modulation != Modulation.DISABLED)
-            if (currentRadio.volMode == Radio.VolumeMode.OVERLAY)
-            {
-                var clientRadio = _session.Player.Radios.radios[RadioId];
-
-                clientRadio.volume = (float)RadioVolume.Value / 100.0f;
-            }
-
-        _dragging = false;
-    }
-
-    internal void RepaintRadioStatus()
-    {
-        var dcsPlayerRadioInfo = _session.Player.Radios;
-
-        if (dcsPlayerRadioInfo == null || !dcsPlayerRadioInfo.IsCurrent())
-        {
-            RadioActive.Fill = new SolidColorBrush(Colors.Red);
-
-            RadioVolume.IsEnabled = false;
-
-            //reset dragging just incase
-            _dragging = false;
-        }
-        else
-        {
-            var currentRadio = dcsPlayerRadioInfo.radios[RadioId];
-            var transmitting = _session.Player.Sending;
-            var receiveState = _session.Player.Receiving[RadioId];
-            if (receiveState != null && receiveState.IsReceiving)
-            {
-                RadioActive.Fill = new SolidColorBrush((Color)ColorConverter.ConvertFromString("#96FF6D"));
-            }
-            else if (RadioId == dcsPlayerRadioInfo.selected ||
-                     (transmitting.IsSending && transmitting.SendingOn == RadioId))
-            {
-                if (transmitting.IsSending && transmitting.SendingOn == RadioId)
-                    RadioActive.Fill = new SolidColorBrush((Color)ColorConverter.ConvertFromString("#96FF6D"));
-                else
-                    RadioActive.Fill = new SolidColorBrush(Colors.Green);
-            }
-            else
-            {
-                if (currentRadio.simul && dcsPlayerRadioInfo.simultaneousTransmission)
-                    // if (transmitting.IsSending)
-                    // {
-                    //     RadioActive.Fill = new SolidColorBrush(Colors.LightBlue);
-                    // }
-                    // else
-                    // {
-                    RadioActive.Fill = new SolidColorBrush(Colors.DarkBlue);
-                // }
-                else
-                    RadioActive.Fill = new SolidColorBrush(Colors.Orange);
-            }
-
-            if (currentRadio.modulation == Modulation.INTERCOM) //intercom
-            {
-                RadioLabel.Text = Properties.Resources.OverlayIntercom;
-
-                RadioVolume.IsEnabled = currentRadio.volMode == Radio.VolumeMode.OVERLAY;
-            }
-            else
-            {
-                RadioLabel.Text = Properties.Resources.OverlayNoIntercom;
-                RadioActive.Fill = new SolidColorBrush(Colors.Red);
-                RadioVolume.IsEnabled = false;
-            }
-
-            if (_dragging == false) RadioVolume.Value = currentRadio.volume * 100.0;
-        }
+        (DataContext as IntercomViewModel)?.SelectCommand.Execute(null);
     }
 }

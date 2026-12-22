@@ -54,7 +54,7 @@ reference run `dotnet restore --force-evaluate` and commit the updated lock file
 | `DCS-SR-Lua/` | Native Lua <-> .NET bridge (`lua-srs.dll`) |
 | `AutoUpdater/`, `Installer/` | Update and packaging executables |
 | `DCS-SR-CommonTests/` | MSTest tests for `Common` |
-| `Scripts/` | Lua shipped into DCS (`DCS-SRS/` mod, `Hooks/`, `Export.lua`) |
+| `Scripts/` | Lua shipped into DCS (`DCS-SRS/` mod, `Hooks/`) |
 | `DCS-SRS-Mobile/` | Android app (`net8.0-android`); not in the solution |
 
 ## Architecture notes

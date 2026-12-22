@@ -66,7 +66,7 @@ function exportRadioAH64D(_data, SR)
     _data.radios[6].encMode = 2 -- As of DCS ver 2.9.4.53627 the HF preset functionality is bugged, but I'll leave this here in hopes ED fixes the bug
     _data.radios[6].model = SR.RadioModels.AN_ARC220
 
-    local _seat = get_param_handle("SEAT"):get() -- PLT/CPG ?
+    local _seat = SR.lastKnownSeat -- PLT/CPG ?
     local _eufdDevice = nil
     local _mpdLeft = nil
     local _mpdRight = nil
@@ -233,13 +233,14 @@ function exportRadioAH64D(_data, SR)
         _data.radios[6].encKey =  tonumber(string.match(_eufdDevice["Cipher_HF"] or "C1", "^C(%d+)"))
     end
 
-    if (_mpdLeft or _mpdRight) then
-        if _mpdLeft["Mode_S_Codes_Window_text_1"] then -- We're on the XPNDR page on the LEFT MPD
-            _ah64Mode1Persist = _mpdLeft["PB24_9"] == "}1" and -1 or tonumber(string.format("%02d", _mpdLeft["PB7_23"]))
-        end
-
-        if _mpdRight["Mode_S_Codes_Window_text_1"] then -- We're on the XPNDR page on the RIGHT MPD
-            _ah64Mode1Persist = _mpdRight["PB24_9"] == "}1" and -1 or tonumber(string.format("%02d", _mpdRight["PB7_23"]))
+    -- Either MPD can be blank
+    for _, _mpd in pairs({ _mpdLeft or {}, _mpdRight or {} }) do
+        if _mpd["Mode_S_Codes_Window_text_1"] then -- We're on the XPNDR page on this MPD
+            if _mpd["PB24_9"] == "}1" then
+                _ah64Mode1Persist = -1
+            else
+                _ah64Mode1Persist = tonumber(_mpd["PB7_23"]) or _ah64Mode1Persist
+            end
         end
     end
 

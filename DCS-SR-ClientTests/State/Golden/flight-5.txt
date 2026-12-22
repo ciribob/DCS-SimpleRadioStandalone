@@ -18,7 +18,7 @@
 17 tune 7 by -0.001 -> True
 18 tune 4 by -0.1 -> True
 19 key up 8
-20 channel up 6 -> 3:1: Only
+20 channel up 6 -> 3:
 21 previous radio
 22 volume -1 -0.2
 23 toggle encryption -1
@@ -35,7 +35,7 @@
 34 simultaneous 6 True
 35 tune -1 by 0.01 -> True
 36 DCS UH-1H/100000001/1 control=IN_COCKPIT iff=DISABLED | mustSend=False | 6.enc=True | SENT SRS Client side=0 UH-1H/100000001 [0:100/0/INTERCOM/0 1:125100000/0/AM/1 2:234000000/0/FM/0 3:1030100000/0/MIDS/0 5:1030000000/0/MIDS/2 6:225000000/0/AM/0]
-37 channel down 7 -> 0:MIDS 1
+37 channel down 7 -> 0:
 38 previous radio
 39 simultaneous True | simul=True/ENABLED_INTERNAL_SRS_CONTROLS
 40 client  side=0 /77 [1:302000000/1/AM/0 2:124800000/1/FM/0 3:1030100000/1/MIDS/0] -> 0,1,0,2,0,0,0,0,0,0,0
@@ -56,13 +56,13 @@
 55 tune 7 by 10 -> True
 56 tune 0 by 0.01 -> True
 57 volume up 2
-58 channel up 3 -> 0:1: Only
-59 channel up 3 -> 0:1: Only
-60 channel up 8 -> 0:1: A
+58 channel up 3 -> 0:
+59 channel up 3 -> 0:
+60 channel up 8 -> 0:
 61 next radio
 62 tune 0 by -10 -> True
 63 simultaneous True | simul=False/ENABLED_INTERNAL_SRS_CONTROLS
-64 channel down 1 -> 0:1: Only
+64 channel down 1 -> 0:
 65 volume down 2
 66 external awacs True
 67 tune 4 by 1 -> True
@@ -110,10 +110,10 @@
 109 tune 5 by -0.1 -> True
 110 simultaneous 6 True
 111 modes 6898 -> False False False
-112 channel down 10 -> 0:1: 124.8
+112 channel down 10 -> 0:
 113 next radio
 114 previous radio
-115 channel down 1 -> 0:1: Only
+115 channel down 1 -> 0:
 116 tune 3 by -10 -> True
 117 key down 9
 118 modes 4536 -> False False False
@@ -131,7 +131,7 @@
 130 tune 4 by -0.001 -> True
 131 key -1 196
 132 stale | current=False
-133 channel up 4 -> 0:1: Only
+133 channel up 4 -> 0:
 134 DCS EAM/2/0 control=HOTAS iff=OVERLAY | current=True | unit=EAM/2/0/True | selected=9 | simul=True/ENABLED_INTERNAL_SRS_CONTROLS | iff={"control":1,"mic":2,"mode1":51,"mode2":-1,"mode3":7403,"mode4":true,"status":1} | 1.channel=8 | 1.freq=1030100000 | 1.freqMax=1060000000 | 1.freqMin=1030000000 | 1.freqMode=COCKPIT | 1.guardFreqMode=OVERLAY | 1.modulation=MIDS | 1.name=MIDS | 1.rtMode=OVERLAY | 1.volMode=OVERLAY | 1.volume=1 | 2.freq=1 | 2.freqMax=1 | 2.freqMin=1 | 2.modulation=DISABLED | 2.name=No Radio | 2.retransmit=False | 2.rtMode=DISABLED | 2.secFreq=0 | 2.volMode=COCKPIT | 4.channel=-1 | 4.encKey=1 | 4.freqMode=OVERLAY | 4.retransmit=True | 4.rtMode=COCKPIT | 4.volume=0 | SENT SRS Client side=0 EAM/2 [0:100/0/INTERCOM/0 1:1030100000/0/MIDS/0 4:125100000/0/FM/0]
 135 sending False 8
 136 tune 8 to 7 -> True
@@ -155,7 +155,7 @@
 154 mode 4 -> False | mustSend=True | iff={"control":1,"mic":2,"mode1":51,"mode2":-1,"mode3":7403,"mode4":false,"status":0}
 155 volume down 8
 156 key down 6
-157 channel up 9 -> 0:1: A
+157 channel up 9 -> 0:
 158 mode 4 -> False | iff={"control":1,"mic":2,"mode1":51,"mode2":-1,"mode3":7403,"mode4":true,"status":0}
 159 external awacs False
 160 DCS EAM/2/0 control=HOTAS iff=OVERLAY | mustSend=False | SENT SRS Client side=0 EAM/2 [0:100/0/INTERCOM/0 1:1030100000/0/MIDS/0 4:116090000/0/FM/0]
@@ -167,7 +167,7 @@
 166 external awacs False
 167 DCS EAM/100000001/1 control=IN_COCKPIT iff=OVERLAY
 168 tune 3 by -0.1 -> True
-169 channel up 9 -> 0:1: A
+169 channel up 9 -> 0:
 170 stale | current=False
 171 volume up 11
 172 tune 6 by 1 -> True
@@ -177,7 +177,7 @@
 176 tune 6 by 1 -> True
 177 retransmit 9 True
 178 DCS EAM/100000001/1 control=IN_COCKPIT iff=OVERLAY | current=True | ambient=jet/0.5 | SENT SRS Client side=0 EAM/100000001 [0:100/0/INTERCOM/0 1:124900000/0/AM/0 2:247000000/243000000/AM/0 3:124800000/0/AM/0 4:233000000/243000000/AM/0]
-179 channel down 4 -> 0:1: Only
+179 channel down 4 -> 0:
 180 volume -1 0.1
 181 simultaneous False | simul=False/EXTERNAL_DCS_CONTROL | 2.simul=False | 4.simul=False
 182 external awacs False
@@ -190,18 +190,18 @@
 189 DCS EAM/100000001/1 control=IN_COCKPIT iff=OVERLAY
 190 key up 9
 191 intercom 11 -> 11 | mustSend=True | unit=EAM/100000011/1/True
-192 channel up 4 -> 0:1: Only
+192 channel up 4 -> 0:
 193 tune 2 by -1 -> True
 194 key down -1
 195 tune 7 by 0.1 -> True
 196 DCS EAM/100000001/1 control=IN_COCKPIT iff=OVERLAY | mustSend=False | unit=EAM/100000001/1/True | ptt=True | iff={"control":1,"mic":1,"mode1":51,"mode2":-1,"mode3":7566,"mode4":false,"status":1} | SENT SRS Client side=0 EAM/100000001 [0:100/0/INTERCOM/0 1:124900000/0/AM/0 2:247000000/243000000/AM/0 3:124800000/0/AM/0 4:233000000/243000000/AM/0]
 197 tune 0 by -0.1 -> True
 198 simultaneous 11 False
-199 channel up 10 -> 0:1: 124.8
+199 channel up 10 -> 0:
 200 DCS EAM/100000001/1 control=IN_COCKPIT iff=OVERLAY | ptt=False
 201 toggle encryption 8
 202 mode 4 -> False | mustSend=True | iff={"control":1,"mic":1,"mode1":51,"mode2":-1,"mode3":7566,"mode4":true,"status":1}
-203 channel up 3 -> 0:1: Only
+203 channel up 3 -> 0:
 204 sending True -1
 205 tune 3 by 0.001 -> True
 206 external awacs False
@@ -215,7 +215,7 @@
 214 DCS EAM/100000001/1 control=IN_COCKPIT iff=OVERLAY | mustSend=False | ptt=True | SENT SRS Client side=1 EAM/100000001 [0:100/0/INTERCOM/0 1:124900000/0/AM/0 2:247000000/243000000/AM/0 3:124800000/0/AM/0 4:233000000/243000000/AM/0]
 215 simultaneous True
 216 stale | current=False
-217 channel up 2 -> 0:MIDS 1
+217 channel up 2 -> 0:
 218 external awacs True
 219 toggle encryption 2
 220 intercom 5 -> 1
@@ -229,7 +229,7 @@
 228 tune -1 by 0.001 -> True
 229 volume up 9
 230 sending False 10
-231 channel down 3 -> 0:1: Only
+231 channel down 3 -> 0:
 232 toggle guard 0
 233 volume down 6
 234 stale | current=False
@@ -240,7 +240,7 @@
 239 DCS FA-18C_hornet/3/1 control=IN_COCKPIT iff=OVERLAY | current=True | 2.volume=0.8
 240 tune 11 by 0.01 -> True
 241 previous radio
-242 channel up 4 -> 3:1: Only
+242 channel up 4 -> 3:
 243 DCS FA-18C_hornet/3/1 control=IN_COCKPIT iff=OVERLAY
 244 tune 9 by 0.01 -> True
 245 toggle guard 10

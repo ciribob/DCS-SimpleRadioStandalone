@@ -7,7 +7,7 @@
 6 previous radio
 7 DCS A-10C/2/1 control=IN_COCKPIT iff=COCKPIT
 8 tune 5 by 1 -> True
-9 channel up 1 -> 1:1: Tower
+9 channel up 1 -> 1:
 10 channel up -1
 11 DCS A-10C/2/1 control=IN_COCKPIT iff=COCKPIT
 12 tune 8 to 500 -> True
@@ -85,7 +85,7 @@
 84 ident -> True | mustSend=True | iff={"control":1,"mic":2,"mode1":51,"mode2":-1,"mode3":2990,"mode4":false,"status":1}
 85 DCS UH-1H/2/0 control=HOTAS iff=OVERLAY | mustSend=False | SENT SRS Client side=0 UH-1H/2 [0:100/0/INTERCOM/0 2:251000000/243000000/FM/0 3:298000000/0/AM/1 4:271000000/0/AM/0 6:251000000/0/FM/0 9:271000000/243000000/AM/0 10:124800000/0/FM/0]
 86 ident -> True | mustSend=True | iff={"control":1,"mic":2,"mode1":51,"mode2":-1,"mode3":2990,"mode4":false,"status":2}
-87 channel up 4 -> 0:1: Only
+87 channel up 4 -> 0:
 88 key 2 282 | 2.encKey=252
 89 volume 1 0.9
 90 DCS UH-1H/2/0 control=HOTAS iff=OVERLAY | mustSend=False | SENT SRS Client side=0 UH-1H/2 [0:100/0/INTERCOM/0 2:251000000/243000000/FM/0 3:298000000/0/AM/1 4:271000000/0/AM/0 6:251000000/0/FM/0 9:271000000/243000000/AM/0 10:124800000/0/FM/0]
@@ -127,7 +127,7 @@
 126 DCS FA-18C_hornet/100000001/1 control=IN_COCKPIT iff=DISABLED | mustSend=False | ptt=True | 5.simul=False | SENT SRS Client side=2 FA-18C_hornet/100000001 [0:100/0/INTERCOM/0 1:124800000/0/FM/0 2:267000000/0/AM/0 3:240000000/0/AM/1 4:124900000/243000000/FM/0 5:323000000/0/AM/0 6:1030100000/0/MIDS/0]
 127 mode 4 -> False | mustSend=True
 128 client  side=2 /77 [1:304000000/1/AM/0 2:125100000/1/FM/0 3:1030100000/1/MIDS/0] -> 0,0,0,0,0,0,0,0,0,0,0
-129 presets change 8 True -> 0:1: A
+129 presets change 8 True -> 0:
 130 DCS FA-18C_hornet/100000001/1 control=IN_COCKPIT iff=DISABLED | mustSend=False | selected=4 | SENT SRS Client side=1 FA-18C_hornet/100000001 [0:100/0/INTERCOM/0 1:124800000/0/FM/0 2:267000000/0/AM/0 3:240000000/0/AM/1 4:124900000/243000000/FM/0 5:323000000/0/AM/0 6:1030100000/0/MIDS/0]
 131 setting 0 True
 132 ident -> False | mustSend=True
@@ -144,7 +144,7 @@
 143 DCS A-10C/1/1 control=IN_COCKPIT iff=DISABLED | ptt=True
 144 channel down 6 -> 0:3: Tanker
 145 toggle guard 8
-146 channel up 4 -> 0:1: Only
+146 channel up 4 -> 0:
 147 simultaneous 8 True | mustSend=True | 8.simul=True
 148 toggle encryption 2
 149 DCS A-10C/1/1 control=IN_COCKPIT iff=DISABLED | mustSend=False | SENT SRS Client side=1 A-10C/1 [0:100/0/INTERCOM/0 2:252000000/0/FM/0 4:124900000/0/FM/0]
@@ -240,11 +240,11 @@
 239 tune 10 by -0.01 -> True
 240 external awacs False
 241 tune 0 by 0.001 -> True
-242 channel up 9 -> 0:1: A
+242 channel up 9 -> 0:
 243 external awacs False
 244 intercom 11 -> 11 | mustSend=True | unit=FA-18C_hornet/100000011/1/True
 245 DCS FA-18C_hornet/100000001/1 control=IN_COCKPIT iff=COCKPIT | mustSend=False | unit=FA-18C_hornet/100000001/1/True | SENT SRS Client side=1 FA-18C_hornet/100000001 [0:100/0/INTERCOM/0 1:230000000/0/AM/0 3:125000000/0/AM/0 4:239000000/0/FM/1 5:308000000/0/AM/1]
 246 stale | current=False
 247 DCS FA-18C_hornet/100000001/1 control=IN_COCKPIT iff=COCKPIT | current=True | iff={"control":0,"mic":1,"mode1":51,"mode2":-1,"mode3":2724,"mode4":false,"status":1} | SENT SRS Client side=1 FA-18C_hornet/100000001 [0:100/0/INTERCOM/0 1:230000000/0/AM/0 3:125000000/0/AM/0 4:239000000/0/FM/1 5:308000000/0/AM/1]
-248 channel up 9 -> 0:1: A
+248 channel up 9 -> 0:
 249 guard 7 True

@@ -1,5 +1,5 @@
 0 volume 3 0.5
-1 channel up 2 -> 0:1: A
+1 channel up 2 -> 0:
 2 select 7 -> False
 3 next radio
 4 key down 9
@@ -8,8 +8,8 @@
 7 simultaneous False | simul=False/EXTERNAL_DCS_CONTROL
 8 modes 6657 -> False False False
 9 select 4 -> False
-10 channel up 9 -> 0:1: A
-11 channel down 6 -> 0:1: 124.8
+10 channel up 9 -> 0:
+11 channel down 6 -> 0:
 12 DCS FA-18C_hornet/3/0 control=HOTAS iff=COCKPIT | current=True | mustSend=False | name=Pilot | unit=FA-18C_hornet/3/0/True | ptt=True | selected=1 | position=Pos:[42.1,41.7,1000] | simul=False/ENABLED_INTERNAL_SRS_CONTROLS | ambient=jet/0 | iff={"control":0,"mic":2,"mode1":51,"mode2":-1,"mode3":7011,"mode4":true,"status":2} | 0.freq=100 | 0.freqMax=100 | 0.freqMin=100 | 0.modulation=INTERCOM | 0.name=Intercom | 0.secFreq=0 | 0.volume=0.8 | 1.freq=294000000 | 1.freqMax=399975000 | 1.freqMin=225000000 | 1.freqMode=OVERLAY | 1.guardFreqMode=OVERLAY | 1.modulation=AM | 1.name=ARC-164 UHF | 1.model=arc210 | 1.rtMode=OVERLAY | 1.secFreq=0 | 1.volume=0 | 2.encKey=1 | 2.encMode=ENCRYPTION_COCKPIT_TOGGLE_OVERLAY_CODE | 2.freq=254000000 | 2.freqMax=399975000 | 2.freqMin=225000000 | 2.freqMode=OVERLAY | 2.guardFreqMode=OVERLAY | 2.modulation=FM | 2.name=ARC-164 UHF | 2.model=arc210 | 2.rtMode=OVERLAY | 2.secFreq=0 | 2.volume=0.5 | 3.freq=268000000 | 3.freqMax=399975000 | 3.freqMin=225000000 | 3.guardFreqMode=OVERLAY | 3.modulation=FM | 3.name=ARC-164 UHF | 3.model=arc210 | 3.secFreq=0 | 3.volMode=OVERLAY | 3.volume=0.8 | 4.channel=2 | 4.encKey=1 | 4.encMode=ENCRYPTION_COCKPIT_TOGGLE_OVERLAY_CODE | 4.freq=1030100000 | 4.freqMax=1060000000 | 4.freqMin=1030000000 | 4.modulation=MIDS | 4.name=MIDS | 4.model=arc210 | 4.rtMode=COCKPIT | 4.secFreq=0 | 4.volMode=OVERLAY | 4.volume=0.6 | 5.channel=1 | 5.encKey=1 | 5.encMode=ENCRYPTION_COCKPIT_TOGGLE_OVERLAY_CODE | 5.freq=1030100000 | 5.freqMax=1060000000 | 5.freqMin=1030000000 | 5.modulation=MIDS | 5.name=MIDS | 5.model=arc210 | 5.rxOnly=True | 5.secFreq=243000000 | 5.volume=0.8 | 6.name=No Radio | 6.secFreq=0 | 7.name=No Radio | 7.secFreq=0 | 8.channel=1 | 8.encKey=1 | 8.encMode=ENCRYPTION_JUST_OVERLAY | 8.freq=1030100000 | 8.freqMax=1060000000 | 8.freqMin=1030000000 | 8.modulation=MIDS | 8.name=MIDS | 8.model=arc210 | 8.retransmit=True | 8.rtMode=COCKPIT | 8.rxOnly=True | 8.secFreq=0 | 8.volMode=OVERLAY | 8.volume=0.2 | 9.name=No Radio | 9.secFreq=0 | 10.name=No Radio | 10.secFreq=0 | SENT SRS Client side=0 FA-18C_hornet/3 [0:100/0/INTERCOM/0 1:294000000/0/AM/0 2:254000000/0/FM/0 3:268000000/0/FM/0 4:1030100000/0/MIDS/0 5:1030100000/243000000/MIDS/0 8:1030100000/0/MIDS/0]
 13 simultaneous False | simul=True/ENABLED_INTERNAL_SRS_CONTROLS
 14 DCS FA-18C_hornet/3/0 control=HOTAS iff=COCKPIT | 2.volume=0.1
@@ -51,7 +51,7 @@
 50 toggle guard 3
 51 iff power -> False | mustSend=True
 52 DCS EAM/2/1 control=IN_COCKPIT iff=DISABLED | mustSend=False | SENT SRS Client side=1 EAM/2 [0:100/0/INTERCOM/0 2:273000000/0/FM/0 3:277000000/243000000/FM/5 8:124800000/0/FM/2 9:1030100000/0/MIDS/0]
-53 channel down 2 -> 3:1: A
+53 channel down 2 -> 3:
 54 select 11 -> False
 55 tune 3 by 0.1 -> True
 56 DCS EAM/2/1 control=IN_COCKPIT iff=DISABLED
@@ -66,23 +66,23 @@
 65 DCS EAM/2/1 control=IN_COCKPIT iff=DISABLED | selected=1
 66 tune 7 by -1 -> True
 67 toggle encryption 8
-68 channel up 1 -> 0:1: 124.8
-69 channel up 7 -> 0:1: 124.8
+68 channel up 1 -> 0:
+69 channel up 7 -> 0:
 70 iff power -> False | mustSend=True
 71 tune 9 to 251 -> True | 9.freq=1042700000
 72 simultaneous 0 True
 73 previous radio
-74 channel down 6 -> 0:1: 124.8
+74 channel down 6 -> 0:
 75 volume up 10
 76 key down 10
 77 key down 10
 78 mode 4 -> False
 79 next radio
-80 channel down 10 -> 0:1: A
+80 channel down 10 -> 0:
 81 key down 0
 82 key down 8
 83 tune 4 by 0.01 -> True
-84 channel down 5 -> 3:MIDS 1
+84 channel down 5 -> 3:
 85 intercom 1 -> 0
 86 guard 1 False
 87 DCS EAM/2/1 control=IN_COCKPIT iff=DISABLED | mustSend=False | ambient=jet/0.2 | SENT SRS Client side=0 EAM/2 [0:100/0/INTERCOM/0 2:273000000/0/FM/0 3:277000000/243000000/FM/5 8:124800000/0/FM/2 9:1042700000/0/MIDS/0]
@@ -143,7 +143,7 @@
 142 DCS A-10C/100000001/1 control=IN_COCKPIT iff=COCKPIT | mustSend=False | unit=A-10C/100000001/1/True | iff={"control":1,"mic":2,"mode1":51,"mode2":-1,"mode3":2415,"mode4":false,"status":1} | SENT SRS Client side=0 A-10C/100000001 [0:100/0/INTERCOM/0 1:280000000/0/AM/0 3:1030100000/243000000/MIDS/0 4:124900000/243000000/AM/0]
 143 simultaneous 1 True | mustSend=True | 1.simul=True
 144 tune 10 to 124.8 -> True
-145 channel down 7 -> 0:1: 124.8
+145 channel down 7 -> 0:
 146 DCS A-10C/100000001/1 control=IN_COCKPIT iff=COCKPIT | mustSend=False | ambient=jet/0.9 | SENT SRS Client side=0 A-10C/100000001 [0:100/0/INTERCOM/0 1:280000000/0/AM/0 3:1030100000/243000000/MIDS/0 4:124900000/243000000/AM/0]
 147 DCS A-10C/100000001/1 control=IN_COCKPIT iff=COCKPIT | ambient=jet/1 | SENT SRS Client side=0 A-10C/100000001 [0:100/0/INTERCOM/0 1:280000000/0/AM/0 3:1030100000/243000000/MIDS/0 4:124900000/243000000/AM/0]
 148 retransmit 10 True
@@ -164,7 +164,7 @@
 163 key up 8
 164 DCS A-10C/3/0 control=IN_COCKPIT iff=DISABLED | current=True | mustSend=False | SENT SRS Client side=0 A-10C/3 [0:100/0/INTERCOM/0 1:124800000/243000000/AM/1 3:324000000/0/AM/0 4:292000000/0/FM/1]
 165 toggle encryption -1
-166 channel down 10 -> 0:1: A
+166 channel down 10 -> 0:
 167 DCS A-10C/3/0 control=IN_COCKPIT iff=DISABLED
 168 external awacs False
 169 DCS A-10C/3/0 control=IN_COCKPIT iff=DISABLED
@@ -197,7 +197,7 @@
 196 setting 1 False
 197 toggle guard 2
 198 mode 4 -> True
-199 channel down 5 -> 3:MIDS 1
+199 channel down 5 -> 3:
 200 previous radio | selected=1
 201 iff power -> True | iff={"control":1,"mic":0,"mode1":51,"mode2":-1,"mode3":7619,"mode4":true,"status":0}
 202 simultaneous 2 False

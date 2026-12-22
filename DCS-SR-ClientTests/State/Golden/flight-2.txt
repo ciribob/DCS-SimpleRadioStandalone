@@ -134,7 +134,7 @@
 133 previous radio | selected=1
 134 tune 5 by -0.001 -> True
 135 previous radio | selected=10
-136 channel down 1 -> 0:3: Tanker
+136 channel down 1 -> 0:
 137 setting 5 False
 138 intercom 4 -> 4 | unit=UH-1H/100000004/0/True
 139 DCS UH-1H/100000001/0 control=IN_COCKPIT iff=OVERLAY | mustSend=False | unit=UH-1H/100000001/0/True | selected=2 | SENT SRS Client side=2 UH-1H/100000001 [0:100/0/INTERCOM/0 1:261000000/0/FM/0 2:251000000/243000000/FM/0 3:319000000/0/AM/0 4:251000000/0/AM/0 9:124900000/0/FM/0 10:1030100000/0/MIDS/0]

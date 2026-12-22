@@ -529,6 +529,8 @@ namespace Ciribob.DCS.SimpleRadio.Standalone.Common.Audio.Utility.Speex
         long _UpdateDelay()
         {
             var opt = ComputeOptDelay();
+            if (opt > 0 && !MayShorten) return 0;
+
             if (opt != 0)
             {
                 ShiftTimings(-opt);
@@ -549,6 +551,21 @@ namespace Ciribob.DCS.SimpleRadio.Standalone.Common.Audio.Utility.Speex
             auto_adjust = false;
             return _UpdateDelay();
         }
+
+        /// <summary>How much is there after what was fetched last, up to the newest packet.</summary>
+        public long Waiting
+        {
+            get
+            {
+                var end = pointer_timestamp;
+                foreach (var packet in packets)
+                    if (packet != null) end = Math.Max(end, packet.timestamp + packet.span);
+                return end - pointer_timestamp;
+            }
+        }
+
+        /// <summary>Whether it may leave out sound when more is waiting than necessary. It doesn't look at what it leaves out.</summary>
+        public bool MayShorten { get; set; } = true;
 
         public long PointerTimestamp
         {

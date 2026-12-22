@@ -41,6 +41,7 @@ GitHub rate limits) aren't listed: they need their own check.
 | Realistic TX: a selected HAVEQUICK radio stops receiving while transmitting; MIDS only if selected | HAVEQUICK keeps receiving, MIDS always stops | 29 | Agreed | Transmit on each with realistic TX on, also with simultaneous transmission | |
 | Realistic TX: with no radio selected in the cockpit, holding PTT silences every incoming call | Calls are heard | 66 | Fix | A-10C with the radio panel off, realistic TX on, hold PTT while someone talks | |
 | Someone who talks right after joining may not be heard until the client knows them | They are heard, on servers without line of sight and distance limits | 69 | Fix | Hard to time by hand: covered by a test | |
+| Reconnecting in the same aircraft sets radios that are tuned in the overlay to their lowest frequency. The same after DCS hangs for more than 10 seconds | They get the frequencies of the aircraft | 71 | Fix | Sit in an FC3 aircraft, disconnect and connect again | |
 | Two radios on one frequency: always the lowest numbered, even if muted | The selected one, then an audible one, then the lowest numbered | 30 | Agreed | Mute radio 1, select radio 2, same frequency | |
 | HF and VHF sent together: VHF is heard through terrain | Terrain counts for VHF | 28 | Fix | Simultaneous HF and VHF behind a ridge | |
 | Exactly on the equator or Greenwich meridian: no terrain or range loss | As everywhere else | 6 | Fix | Tests only | |

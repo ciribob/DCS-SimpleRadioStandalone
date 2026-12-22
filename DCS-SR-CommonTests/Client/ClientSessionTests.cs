@@ -161,6 +161,18 @@ public class ClientSessionTests
     }
 
     [TestMethod]
+    public async Task TheSameAircraftGetsItsFrequenciesBack() // was bug #71
+    {
+        var session = Session("Anna");
+        await session.UpdateRadiosAsync(Aircraft("Anna", 251000000));
+        session.Player.Radios.Reset();
+
+        await session.UpdateRadiosAsync(Aircraft("Anna", 251000000));
+        Assert.AreEqual(251000000, session.Player.Radios.radios[1].freq);
+        Assert.AreEqual(1, session.Player.Radios.selected);
+    }
+
+    [TestMethod]
     [DataRow("10.0.0.1", "10.0.0.1:5002")]
     [DataRow(" srs.example.com : 5010 ", "srs.example.com:5010")]
     public void DCSSaysWhichServerToJoin(string message, string expected)

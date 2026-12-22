@@ -83,6 +83,7 @@ public class PlayerRadioInfo
         ptt = false;
         selected = 0;
         unit = "";
+        unitId = 0; // the same aircraft counts as a new one, or its radios would keep the frequencies of no radio
         simultaneousTransmission = false;
         simultaneousTransmissionControl = SimultaneousTransmissionControl.EXTERNAL_DCS_CONTROL;
         LastUpdate = 0;

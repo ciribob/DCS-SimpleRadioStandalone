@@ -396,7 +396,7 @@ The voice itself, from the microphone of one client through a local server to th
   - `VoiceSender` (`SRS.Client.Net`) and `VoiceEncoder` (`SRS.Audio`): numbering packets and encoding frames. `VoiceClient` uses them too.
 - The website gateway moves onto whichever fits: `ISRSClient` if it plays voice to the browser.
 - Mobile is out of scope: it's unmaintained. It stays in the repo untouched, excluded from the architecture tests and CI, until you decide to delete it or a future Avalonia mobile client replaces it (see 7.6).
-- Publish the NuGet packages, with sample projects and a "build your own client" doc.
+- **Packages: ready, not uploaded.** `dotnet pack DCS-SimpleRadioStandalone.sln -c Release` makes all 16, with the version of the release, under GPL-3.0. `SRS.Audio` brings the native libraries and the effect sounds. The guide is `docs/build-your-own-client.md`, which is also the readme of every package. Both its programs were built from the packages alone and run against a server. Before the first upload to nuget.org: an account and key, whether the `SRS.*` names are free, and the licence texts of Opus, SpeexDSP and LAME in `SRS.Audio`.
 - **Done when:** no project except `SRS.Client.Wpf` contains radio or network logic.
 
 ### Phase 7: Avalonia (a separate plan)
@@ -468,7 +468,7 @@ How to apply MVVM here:
 
 ## 8. Open questions for you
 
-1. **Licensing:** should the core libraries stay GPL-3.0 (so derived UIs must be GPL), or move to LGPL or MPL so closed-source tools can use them? Are you able to get contributor agreement for that?
+1. ~~**Licensing**~~ Decided: the libraries stay GPL-3.0, so programs built on them have to be GPL-3.0 too.
 2. ~~**Namespace and brand**~~ Decided: `SRS.*`, with game support in separate `SRS.Adapters.*` packages and EAM as the core default.
 3. **Public NuGet on nuget.org**, or internal-only packages for now?
 4. **Protocol guarantee:** will you commit to keeping the current wire protocol stable for third parties through the split? And is the WebSocket transport wanted (it would also solve the website gateway)?

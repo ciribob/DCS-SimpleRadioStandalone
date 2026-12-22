@@ -9,6 +9,7 @@
         <IsAotCompatible>true</IsAotCompatible>
         <Company>Ciribob - GitHub.com/Ciribob</Company>
         <Product>DCS-SimpleRadio Standalone</Product>
+        <Description>What SRS programs send each other: messages, voice packets, players and radios. No dependencies.</Description>
         <Platforms>AnyCPU;x64</Platforms>
         <PlatformTarget>AnyCPU</PlatformTarget>
         <RuntimeIdentifiers>win-x64;linux-x64</RuntimeIdentifiers>

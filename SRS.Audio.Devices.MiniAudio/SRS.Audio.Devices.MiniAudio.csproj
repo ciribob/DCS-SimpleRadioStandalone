@@ -9,6 +9,7 @@
         <AllowUnsafeBlocks>true</AllowUnsafeBlocks>
         <Company>Ciribob - GitHub.com/Ciribob</Company>
         <Product>DCS-SimpleRadio Standalone</Product>
+        <Description>Microphones and speakers for SRS through miniaudio. Only includes the native library for Windows so far.</Description>
         <Platforms>AnyCPU;x64</Platforms>
         <PlatformTarget>AnyCPU</PlatformTarget>
         <RuntimeIdentifiers>win-x64;linux-x64</RuntimeIdentifiers>
@@ -19,6 +20,7 @@
         <ProjectReference Include="..\SRS.Audio.Devices\SRS.Audio.Devices.csproj" />
     </ItemGroup>
     <ItemGroup>
-        <None Include="native\win-x64\*.dll;native\linux-x64\*.so" Link="%(Filename)%(Extension)" CopyToOutputDirectory="PreserveNewest" />
+        <None Include="native\win-x64\*.dll" Link="%(Filename)%(Extension)" CopyToOutputDirectory="PreserveNewest" Pack="true" PackagePath="runtimes/win-x64/native/" />
+        <None Include="native\linux-x64\*.so" Link="%(Filename)%(Extension)" CopyToOutputDirectory="PreserveNewest" Pack="true" PackagePath="runtimes/linux-x64/native/" />
     </ItemGroup>
 </Project>

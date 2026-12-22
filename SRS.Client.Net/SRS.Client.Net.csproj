@@ -5,6 +5,7 @@
         <RootNamespace>Ciribob.DCS.SimpleRadio.Standalone.Common.Network.Client</RootNamespace>
         <Company>Ciribob - GitHub.com/Ciribob</Company>
         <Product>DCS-SimpleRadio Standalone</Product>
+        <Description>The connection to an SRS server: joining it, who else is on it, and voice packets. Also for programs that only send voice, and gateways.</Description>
         <Platforms>AnyCPU;x64</Platforms>
         <PlatformTarget>AnyCPU</PlatformTarget>
         <RuntimeIdentifiers>win-x64;linux-x64</RuntimeIdentifiers>

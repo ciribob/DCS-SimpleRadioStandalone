@@ -1,0 +1,155 @@
+# Build your own SRS client
+
+The parts of [SRS](https://github.com/ciribob/DCS-SimpleRadioStandalone) are libraries. With them you can make your own user interface, a bot, an ATC tool or a gateway to another voice system. They need .NET 10.
+
+**Licence:** the libraries are GPL-3.0. A program that uses them has to be GPL-3.0 too if you give it to others: they must be able to get its source code.
+
+## Which one do I need?
+
+| You want to | Use |
+|---|---|
+| Talk and listen | `SRSClient` in **SRS.Client.Core** |
+| Send sound you already have, such as announcements | `SendOnlyClient` in **SRS.Client.Net**, with `VoiceEncoder` from **SRS.Audio** |
+| Let people on another voice system talk on SRS | `GatewayClient` in **SRS.Client.Net**, with `VoiceEncoder` from **SRS.Audio** |
+| Run a server inside your program | `SRSServer` in **SRS.Server.Core** |
+| Only read and write the messages | **SRS.Protocol**, which needs nothing else |
+
+Add these for real devices and games:
+
+| Package | For |
+|---|---|
+| SRS.Audio.Devices.Wasapi | Microphone and speakers on Windows |
+| SRS.Input.DirectInput | Keyboard, mouse and joysticks on Windows |
+| SRS.Adapters.DCS, .LotATC, .VAICOM | Radios and position from these programs |
+
+## Talk and listen
+
+A Windows console program with one radio. Pressing Enter starts and stops talking.
+
+```csharp
+using System;
+using System.IO;
+using System.Net;
+using System.Threading.Tasks;
+using Ciribob.DCS.SimpleRadio.Standalone.Client;
+using Ciribob.DCS.SimpleRadio.Standalone.Client.Voice;
+using Ciribob.DCS.SimpleRadio.Standalone.Common.Audio.Devices;
+using Ciribob.DCS.SimpleRadio.Standalone.Common.Settings;
+using Ciribob.DCS.SimpleRadio.Standalone.Common.Settings.Input;
+
+// settings are files in a folder, the same as those of the SRS client
+var folder = Path.Combine(AppContext.BaseDirectory, "settings") + Path.DirectorySeparatorChar;
+Directory.CreateDirectory(folder);
+using var settings = new ClientSettingsStore(folder);
+
+await using var client = new SRSClient(new ClientSession(settings) { Name = "My client" },
+    session => new OwnRadios(session, OwnRadios.Tunable(251e6)) { Coalition = 2 });
+
+// every connection has a new voice, so connect the devices to it here
+VoiceDevices devices = null;
+client.Connected += _ =>
+{
+    devices = new VoiceDevices(client.Voice, new WasapiBackend());
+    devices.StartSpeakers();
+    devices.StartMicrophone();
+    return Task.CompletedTask;
+};
+client.Disconnected += why =>
+{
+    devices?.Dispose();
+    Console.WriteLine($"Disconnected: {why.Reason}");
+    return Task.CompletedTask;
+};
+
+await client.ConnectAsync(IPEndPoint.Parse("127.0.0.1:5002"));
+
+var talking = false;
+Console.WriteLine("Enter: talk or stop. Q and Enter: quit");
+while (Console.ReadLine() is { } line && line != "q")
+{
+    talking = !talking;
+    client.Voice?.PushToTalk.Update(talking ? [InputBinding.Ptt] : []);
+}
+```
+
+Good to know:
+
+- **Radios:** `client.Session.Controls` tunes and selects them, `client.Session.Player` has their state. Radio 0 is the intercom, so `OwnRadios` starts at radio 1.
+- **Who is talking:** `client.Session.Player.Receiving[radio]` says whether something is received and from whom. There is no event for it: read it on a timer, 20 times a second is plenty.
+- **Threads:** events come on background threads. A user interface has to switch to its own.
+- **Without sound devices:** feed 16 kHz mono sound to `client.Voice.Microphone.Add`, and read 48 kHz stereo from `client.Voice.Mixer.Output`. [SRS.Sample.Headless](https://github.com/ciribob/DCS-SimpleRadioStandalone/tree/master/SRS.Sample.Headless) does that.
+- **Without a game:** `OwnRadios` as above, or the External AWACS mode of the server with `StartExternalAwacsAsync`.
+- **Your own game:** implement `IGameAdapter` and call `session.UpdateRadiosAsync` about once a second. After 10 seconds without it, the radios count as gone.
+
+## Only send
+
+```csharp
+using System;
+using System.Collections.Generic;
+using System.Net;
+using System.Threading;
+using System.Threading.Tasks;
+using Ciribob.DCS.SimpleRadio.Standalone.Common.Audio.Opus;
+using Ciribob.DCS.SimpleRadio.Standalone.Common.Models;
+using Ciribob.DCS.SimpleRadio.Standalone.Common.Models.Player;
+using Ciribob.DCS.SimpleRadio.Standalone.Common.Network.Client;
+
+var radios = new PlayerRadioInfoBase();
+radios.radios[1].freq = 251e6;
+radios.radios[1].modulation = Modulation.AM;
+var self = new SRClientBase
+{
+    ClientGuid = ShortGuid.NewGuid(), Name = "Announcer", Coalition = 2, RadioInfo = radios,
+    LatLngPosition = new LatLngPosition()
+};
+
+var client = new SendOnlyClient(self, IPEndPoint.Parse("127.0.0.1:5002"));
+client.Connect();
+if (!await client.Connected) return;
+while (!client.VoiceReady && client.IsConnected) await Task.Delay(100);
+await Task.Delay(1000); // others have to learn about the radio first
+
+// 16 kHz mono: here a tone of 2 seconds
+var sound = new short[32000];
+for (var i = 0; i < sound.Length; i++) sound[i] = (short)(8000 * Math.Sin(i * 2 * Math.PI * 440 / 16000));
+var frames = new List<byte[]>();
+using (var encoder = new VoiceEncoder())
+{
+    encoder.Add(sound, frames);
+    encoder.Finish(frames);
+}
+
+// one frame every 40 ms, not all at once
+var sender = new VoiceSender(self.ClientGuid);
+using var clock = new PeriodicTimer(TimeSpan.FromMilliseconds(40));
+foreach (var frame in frames)
+{
+    await clock.WaitForNextTickAsync();
+    client.Send(sender, frame, [251e6], [(byte)Modulation.AM], [0], 0);
+}
+
+await Task.Delay(500); // whoever listens drops what is left when a client leaves
+client.Leave();
+await client.Ended;
+```
+
+## Speak for others
+
+`GatewayClient` keeps one connection for many people, and makes it again when it is lost. It has no thread of its own: call `Update` and `Set` for everyone about once a second, always from the same thread. Set `GatewayClient = true` and a GUID of its own for each person. The [DCS voice gateway](https://github.com/ciribob/DCS-SimpleRadioStandalone/tree/master/DCS-SR-Gateway) is a complete example.
+
+## Versions
+
+- Packages have the version of the SRS release they belong to. NuGet shows 2.4.1.0 as 2.4.1.
+- Servers refuse clients that are too old. Update the packages when servers stop accepting your program.
+- The interfaces can still change from release to release.
+
+## What works where
+
+| | Windows x64 | Linux x64 |
+|---|---|---|
+| Connection, radios, mixing | Yes | Should work, not tested yet |
+| Noise suppression | Yes | Not included: voices are left as they are |
+| Microphone and speakers | Yes | Not yet |
+| Keys and joysticks | Yes | Not yet |
+
+The sounds of aircraft cockpits (`AudioEffects\Ambient`) are not in the packages because of their size. Without them you hear everything else. To have them, copy the folder from an SRS installation to your program.

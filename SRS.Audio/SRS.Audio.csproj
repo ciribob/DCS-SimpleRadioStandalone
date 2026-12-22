@@ -9,6 +9,7 @@
         <AllowUnsafeBlocks>true</AllowUnsafeBlocks>
         <Company>Ciribob - GitHub.com/Ciribob</Company>
         <Product>DCS-SimpleRadio Standalone</Product>
+        <Description>The sound of SRS: Opus, radio effects, mixing and recording. Includes the native libraries for Windows, and on Linux those for Opus and MP3, and the effect sounds.</Description>
         <Platforms>AnyCPU;x64</Platforms>
         <PlatformTarget>AnyCPU</PlatformTarget>
         <RuntimeIdentifiers>win-x64;linux-x64</RuntimeIdentifiers>
@@ -25,5 +26,12 @@
     <ItemGroup>
         <ProjectReference Include="..\SRS.Protocol\SRS.Protocol.csproj" />
         <ProjectReference Include="..\SRS.Settings\SRS.Settings.csproj" />
+    </ItemGroup>
+    <!-- What the package brings along. In this repository the programs copy these files themselves. -->
+    <ItemGroup>
+        <None Include="..\SharedAudio\*.dll;..\DCS-SR-Client\speexdsp.dll" Pack="true" PackagePath="runtimes/win-x64/native/" Visible="false" />
+        <None Include="..\SharedAudio\*.so" Pack="true" PackagePath="runtimes/linux-x64/native/" Visible="false" />
+        <None Include="..\DCS-SR-Client\AudioEffects\*.wav" Exclude="..\DCS-SR-Client\AudioEffects\beep-*.wav" Pack="true" PackagePath="AudioEffects/" Visible="false" />
+        <None Update="SRS.Audio.targets" Pack="true" PackagePath="buildTransitive/;build/" />
     </ItemGroup>
 </Project>

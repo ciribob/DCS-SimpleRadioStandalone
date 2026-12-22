@@ -5,6 +5,7 @@
         <RootNamespace>Ciribob.DCS.SimpleRadio.Standalone.Common.Input</RootNamespace>
         <Company>Ciribob - GitHub.com/Ciribob</Company>
         <Product>DCS-SimpleRadio Standalone</Product>
+        <Description>Keys, buttons and what they are bound to in SRS, whatever system they belong to.</Description>
         <Platforms>AnyCPU;x64</Platforms>
         <PlatformTarget>AnyCPU</PlatformTarget>
         <RuntimeIdentifiers>win-x64;linux-x64</RuntimeIdentifiers>

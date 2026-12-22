@@ -5,6 +5,7 @@
         <RootNamespace>Ciribob.DCS.SimpleRadio.Standalone.Common.Audio.Devices</RootNamespace>
         <Company>Ciribob - GitHub.com/Ciribob</Company>
         <Product>DCS-SimpleRadio Standalone</Product>
+        <Description>What SRS needs from microphones and speakers, whatever system they belong to.</Description>
         <Platforms>AnyCPU;x64</Platforms>
         <PlatformTarget>AnyCPU</PlatformTarget>
         <RuntimeIdentifiers>win-x64;linux-x64</RuntimeIdentifiers>

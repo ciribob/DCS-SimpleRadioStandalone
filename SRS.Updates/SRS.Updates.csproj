@@ -5,6 +5,7 @@
         <RootNamespace>Ciribob.DCS.SimpleRadio.Standalone.Common.Helpers</RootNamespace>
         <Company>Ciribob - GitHub.com/Ciribob</Company>
         <Product>DCS-SimpleRadio Standalone</Product>
+        <Description>Asks GitHub whether there is a newer SRS.</Description>
         <Platforms>AnyCPU;x64</Platforms>
         <PlatformTarget>AnyCPU</PlatformTarget>
         <RuntimeIdentifiers>win-x64;linux-x64</RuntimeIdentifiers>

@@ -16,7 +16,7 @@ public readonly record struct ReceiveSettings(
 
 /// <summary>
 ///     Which of our radios hear an incoming voice packet, in playback priority order. Kept separate from
-///     <see cref="VoiceReceiver" /> so it can be tested without sockets, audio or singletons.
+///     VoiceReceiver so it can be tested without sockets, audio or singletons.
 ///     Remaining quirks are listed in docs/architecture/known-bugs.md.
 /// </summary>
 public static class ReceiveDecision

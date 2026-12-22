@@ -30,6 +30,6 @@ link /nologo /DLL /MACHINE:X64 /OUT:webrtc_plugin.dll ^
 
 echo.
 echo === Built build\webrtc_plugin.dll ===
-dumpbin /exports webrtc_plugin.dll | find /c "    " 2>nul
+dumpbin /exports webrtc_plugin.dll | "%SystemRoot%\System32\find.exe" /c "    " 2>nul
 echo (compare the export count above against the original's 88)
 endlocal

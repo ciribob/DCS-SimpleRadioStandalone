@@ -5,6 +5,7 @@
         <RootNamespace>Ciribob.DCS.SimpleRadio.Standalone.Client.Network.DCS</RootNamespace>
         <Company>Ciribob - GitHub.com/Ciribob</Company>
         <Product>DCS-SimpleRadio Standalone</Product>
+        <Description>Links an SRS client to DCS World.</Description>
         <Platforms>AnyCPU;x64</Platforms>
         <PlatformTarget>AnyCPU</PlatformTarget>
         <RuntimeIdentifiers>win-x64;linux-x64</RuntimeIdentifiers>

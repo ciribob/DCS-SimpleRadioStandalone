@@ -11,6 +11,11 @@
         </Exec>
         <PropertyGroup Condition="$([System.Text.RegularExpressions.Regex]::IsMatch('$(LatestRelease)', '^\d+\.\d+\.\d+\.\d+$'))">
             <Version>$(LatestRelease)</Version>
+            <PackageVersion>$(LatestRelease)</PackageVersion>
         </PropertyGroup>
     </Target>
+    <!-- also for the versions of the packages a package needs -->
+    <PropertyGroup>
+        <GetPackageVersionDependsOn>UseLatestReleaseVersion;$(GetPackageVersionDependsOn)</GetPackageVersionDependsOn>
+    </PropertyGroup>
 </Project>

@@ -18,6 +18,7 @@
         <ProjectReference Include="..\SRS.Audio\SRS.Audio.csproj" />
         <ProjectReference Include="..\SRS.Audio.Devices\SRS.Audio.Devices.csproj" />
         <ProjectReference Include="..\SRS.Client.Net\SRS.Client.Net.csproj" />
+        <ProjectReference Include="..\SRS.Input\SRS.Input.csproj" />
         <ProjectReference Include="..\SRS.Protocol\SRS.Protocol.csproj" />
         <ProjectReference Include="..\SRS.Radio\SRS.Radio.csproj" />
         <ProjectReference Include="..\SRS.Settings\SRS.Settings.csproj" />

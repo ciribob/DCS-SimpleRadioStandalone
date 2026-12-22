@@ -63,6 +63,7 @@
           "SRS.Audio": "[1.0.0, )",
           "SRS.Audio.Devices": "[1.0.0, )",
           "SRS.Client.Net": "[1.0.0, )",
+          "SRS.Input": "[1.0.0, )",
           "SRS.Protocol": "[1.0.0, )",
           "SRS.Radio": "[1.0.0, )",
           "SRS.Settings": "[1.0.0, )"
@@ -73,6 +74,13 @@
         "dependencies": {
           "NLog": "[6.2.1, )",
           "SRS.Protocol": "[1.0.0, )",
+          "SRS.Settings": "[1.0.0, )"
+        }
+      },
+      "srs.input": {
+        "type": "Project",
+        "dependencies": {
+          "NLog": "[6.2.1, )",
           "SRS.Settings": "[1.0.0, )"
         }
       },

@@ -1,5 +1,4 @@
 ﻿using System;
-using System.Linq;
 using Ciribob.DCS.SimpleRadio.Standalone.Client.Singletons;
 using Ciribob.DCS.SimpleRadio.Standalone.Client.Voice;
 using Ciribob.DCS.SimpleRadio.Standalone.Common.Models.EventMessages;
@@ -77,15 +76,14 @@ public class AudioManager
                 Environment.Exit(1);
             }
 
-        InputDeviceManager.Instance.StartPTTListening(pressed => voice.PushToTalk.Update(pressed
-            .Where(binding => binding.IsActive).Select(binding => binding.MainDevice.InputBind)));
+        CurrentInput.Keys.Start(voice);
     }
 
     public void StopEncoding()
     {
         lock (_lock)
         {
-            InputDeviceManager.Instance.StopListening();
+            CurrentInput.Keys.Stop();
             _voice?.Stop();
 
             _devices?.Dispose();

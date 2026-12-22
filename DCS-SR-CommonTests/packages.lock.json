@@ -156,6 +156,11 @@
         "resolved": "10.0.12",
         "contentHash": "dYfCLR52UA+3DL7C4I/pvSaRPkNqxrUAQmbFL2u0zvYKKzqgrFCJl08Df+F1aYc8leu9JvpC9bsURUdpExcBXQ=="
       },
+      "Microsoft.NETCore.Platforms": {
+        "type": "Transitive",
+        "resolved": "1.1.0",
+        "contentHash": "kz0PEW2lhqygehI/d6XsPCQzD7ff7gUJaVGPVETX611eadGsA3A877GdSlU0LRVMCTH/+P3o2iDTak+S08V2+A=="
+      },
       "Microsoft.Testing.Extensions.Telemetry": {
         "type": "Transitive",
         "resolved": "2.5.3",
@@ -217,6 +222,14 @@
           "NAudio.Core": "2.4.0"
         }
       },
+      "NETStandard.Library": {
+        "type": "Transitive",
+        "resolved": "1.6.1",
+        "contentHash": "WcSp3+vP+yHNgS8EV5J7pZ9IRpeDuARBPN28by8zqff1wJQXm26PVU8L3/fYLBJVU7BtDyqNVWq2KlCVvSSR4A==",
+        "dependencies": {
+          "Microsoft.NETCore.Platforms": "1.1.0"
+        }
+      },
       "NLog": {
         "type": "Transitive",
         "resolved": "6.2.1",
@@ -231,6 +244,32 @@
         "type": "Transitive",
         "resolved": "1.2.2",
         "contentHash": "MZMa5URyED82nJUfGCbulS/1/Np+zhE2mt3h9TuAPOurVN3rYHEaVc7cKd7IK1vROB4UMdTgSoPCW3EJCNmHJw=="
+      },
+      "SharpDX": {
+        "type": "Transitive",
+        "resolved": "4.2.0",
+        "contentHash": "3pv0LFMvfK/dv1qISJnn8xBeeT6R/FRvr0EV4KI2DGsL84Qlv6P7isWqxGyU0LCwlSVCJN3jgHJ4Bl0KI2PJww==",
+        "dependencies": {
+          "NETStandard.Library": "1.6.1"
+        }
+      },
+      "SharpDX.DirectInput": {
+        "type": "Transitive",
+        "resolved": "4.2.0",
+        "contentHash": "is6Lm9zULyeTbUaLXktF+MwzmUYE8jofhA+6qgR1HBIyRJ/c2rZbeG1VvvGf4w6ktfq/q3AvUWTNzwgdU/+XOg==",
+        "dependencies": {
+          "NETStandard.Library": "1.6.1",
+          "SharpDX": "4.2.0"
+        }
+      },
+      "SharpDX.XInput": {
+        "type": "Transitive",
+        "resolved": "4.2.0",
+        "contentHash": "mH3soea+aVUaTuFrkwx+zohklDvCczcgtuTiZJbOCyS5GZ/F9se4BsRJ86xTA9baf0drXYbZQj152PN7lnjiwg==",
+        "dependencies": {
+          "NETStandard.Library": "1.6.1",
+          "SharpDX": "4.2.0"
+        }
       },
       "SharpOpenNat": {
         "type": "Transitive",
@@ -323,6 +362,7 @@
           "SRS.Audio": "[1.0.0, )",
           "SRS.Audio.Devices": "[1.0.0, )",
           "SRS.Client.Net": "[1.0.0, )",
+          "SRS.Input": "[1.0.0, )",
           "SRS.Protocol": "[1.0.0, )",
           "SRS.Radio": "[1.0.0, )",
           "SRS.Settings": "[1.0.0, )"
@@ -334,6 +374,24 @@
           "NLog": "[6.2.1, )",
           "SRS.Protocol": "[1.0.0, )",
           "SRS.Settings": "[1.0.0, )"
+        }
+      },
+      "srs.input": {
+        "type": "Project",
+        "dependencies": {
+          "NLog": "[6.2.1, )",
+          "SRS.Settings": "[1.0.0, )"
+        }
+      },
+      "srs.input.directinput": {
+        "type": "Project",
+        "dependencies": {
+          "NLog": "[6.2.1, )",
+          "SRS.Input": "[1.0.0, )",
+          "SRS.Settings": "[1.0.0, )",
+          "SharpDX": "[4.2.0, )",
+          "SharpDX.DirectInput": "[4.2.0, )",
+          "SharpDX.XInput": "[4.2.0, )"
         }
       },
       "srs.protocol": {

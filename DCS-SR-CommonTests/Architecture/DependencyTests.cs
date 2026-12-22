@@ -8,6 +8,7 @@ using Ciribob.DCS.SimpleRadio.Standalone.Common.Audio;
 using Ciribob.DCS.SimpleRadio.Standalone.Common.Audio.Devices;
 using Ciribob.DCS.SimpleRadio.Standalone.Common.Network.Client;
 using Ciribob.DCS.SimpleRadio.Standalone.Common.Helpers;
+using Ciribob.DCS.SimpleRadio.Standalone.Common.Input;
 using Ciribob.DCS.SimpleRadio.Standalone.Common.Models;
 using Ciribob.DCS.SimpleRadio.Standalone.Common.Network.Server;
 using Ciribob.DCS.SimpleRadio.Standalone.Common.Settings;
@@ -50,6 +51,14 @@ public class DependencyTests
     }
 
     [TestMethod]
+    public void OnlyDirectInputKnowsRealKeys()
+    {
+        AssertDependsOnlyOn(typeof(IInputDevice), "SRS.Input", "SRS.Settings", "NLog");
+        AssertDependsOnlyOn(typeof(DirectInputBackend), "SRS.Input.DirectInput", "SRS.Input", "SRS.Settings", "SharpDX",
+            "SharpDX.DirectInput", "SharpDX.XInput", "NLog");
+    }
+
+    [TestMethod]
     public void UpdatesDependOnlyOnTheProtocol()
     {
         AssertDependsOnlyOn(typeof(ReleaseChooser), "SRS.Updates", "SRS.Protocol", "NLog", "Octokit");
@@ -80,7 +89,8 @@ public class DependencyTests
     {
         AssertDependsOnlyOn(typeof(ClientSession), "SRS.Client.Core", "SRS.Audio", "SRS.Client.Net", "SRS.Protocol",
             "SRS.Radio", "SRS.Settings",
-            "SRS.Audio.Devices", "NAudio.Core", "NLog", "Microsoft.Extensions.DependencyInjection.Abstractions");
+            "SRS.Audio.Devices", "SRS.Input", "NAudio.Core", "NLog",
+            "Microsoft.Extensions.DependencyInjection.Abstractions");
     }
 
     [TestMethod]
@@ -98,7 +108,7 @@ public class DependencyTests
         Type[] libraries =
         [
             typeof(UDPVoicePacket), typeof(ClientSettingsStore), typeof(IClientAudioContext), typeof(IAudioBackend),
-            typeof(WasapiBackend), typeof(MiniAudioBackend),
+            typeof(WasapiBackend), typeof(MiniAudioBackend), typeof(IInputDevice), typeof(DirectInputBackend),
             typeof(PlayerState),
             typeof(TCPClientHandler), typeof(ClientSession), typeof(SRSServer)
         ];

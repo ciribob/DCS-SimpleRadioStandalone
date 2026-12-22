@@ -1,13 +1,14 @@
-﻿using System.Threading;
+﻿using System;
+using System.Threading;
 using System.Threading.Tasks;
 using System.Windows;
 using System.Windows.Controls;
 using Caliburn.Micro;
 using Ciribob.DCS.SimpleRadio.Standalone.Client.Singletons;
+using Ciribob.DCS.SimpleRadio.Standalone.Common.Input;
 using Ciribob.DCS.SimpleRadio.Standalone.Common.Network.Singletons;
 using Ciribob.DCS.SimpleRadio.Standalone.Common.Settings;
 using Ciribob.DCS.SimpleRadio.Standalone.Common.Settings.Input;
-using SharpDX.DirectInput;
 
 namespace Ciribob.DCS.SimpleRadio.Standalone.Client.UI.ClientWindow.InputSettingsControl;
 
@@ -26,6 +27,8 @@ public partial class InputBindingControl : UserControl, IHandle<ProfileChangedMe
             new PropertyMetadata("None")
         );
 
+
+    private static CancellationTokenSource _waiting;
 
     public InputBindingControl()
     {
@@ -79,9 +82,7 @@ public partial class InputBindingControl : UserControl, IHandle<ProfileChangedMe
             var devices = currentInputProfile;
             if (currentInputProfile.ContainsKey(ControlInputBinding))
             {
-                var button = devices[ControlInputBinding].Button;
-                DeviceText.Text =
-                    GetDeviceText(button, devices[ControlInputBinding].DeviceName);
+                DeviceText.Text = GetDeviceText(devices[ControlInputBinding]);
                 Device.Text = devices[ControlInputBinding].DeviceName;
             }
             else
@@ -92,9 +93,7 @@ public partial class InputBindingControl : UserControl, IHandle<ProfileChangedMe
 
             if (currentInputProfile.ContainsKey(ModifierBinding))
             {
-                var button = devices[ModifierBinding].Button;
-                ModifierText.Text =
-                    GetDeviceText(button, devices[ModifierBinding].DeviceName);
+                ModifierText.Text = GetDeviceText(devices[ModifierBinding]);
                 ModifierDevice.Text = devices[ModifierBinding].DeviceName;
             }
             else
@@ -105,40 +104,46 @@ public partial class InputBindingControl : UserControl, IHandle<ProfileChangedMe
         }
     }
 
-    private string GetDeviceText(int button, string name)
+    private static string GetDeviceText(InputDevice device)
     {
-        if (name.ToLowerInvariant() == "keyboard")
-            try
-            {
-                var key = (Key)button;
-                return key.ToString();
-            }
-            catch
-            {
-            }
+        if (DirectInputKeys.IsKeyboard(device)) return DirectInputKeys.NameOf(device.Button);
 
-        return button < 128 ? (button + 1).ToString() : "POV " + (button - 127);
+        return device.Button < 128 ? (device.Button + 1).ToString() : "POV " + (device.Button - 127);
     }
 
-    private void Device_Click(object sender, RoutedEventArgs e)
+    private async void Device_Click(object sender, RoutedEventArgs e)
     {
         DeviceClear.IsEnabled = false;
         DeviceButton.IsEnabled = false;
 
-        InputDeviceManager.Instance.AssignButton(device =>
-        {
-            DeviceClear.IsEnabled = true;
-            DeviceButton.IsEnabled = true;
+        var device = await WaitForPressAsync();
+        DeviceClear.IsEnabled = true;
+        DeviceButton.IsEnabled = true;
+        if (device == null) return;
 
-            Device.Text = device.DeviceName;
-            DeviceText.Text = GetDeviceText(device.Button, device.DeviceName);
+        Device.Text = device.DeviceName;
+        DeviceText.Text = GetDeviceText(device);
 
-            device.InputBind = ControlInputBinding;
+        device.InputBind = ControlInputBinding;
 
-            ClientSettingsStore.Instance.Profiles.SetBinding(device);
-        });
+        ClientSettingsStore.Instance.Profiles.SetBinding(device);
     }
 
+
+    /// <returns>Null if another button is being assigned instead.</returns>
+    private static async Task<InputDevice> WaitForPressAsync()
+    {
+        _waiting?.Cancel();
+        var waiting = _waiting = new CancellationTokenSource();
+        try
+        {
+            return await CurrentInput.Devices.WaitForPressAsync(waiting.Token);
+        }
+        catch (OperationCanceledException)
+        {
+            return null;
+        }
+    }
 
     private void DeviceClear_Click(object sender, RoutedEventArgs e)
     {
@@ -148,22 +153,21 @@ public partial class InputBindingControl : UserControl, IHandle<ProfileChangedMe
         DeviceText.Text = Properties.Resources.InputTextNone;
     }
 
-    private void Modifier_Click(object sender, RoutedEventArgs e)
+    private async void Modifier_Click(object sender, RoutedEventArgs e)
     {
         ModifierButtonClear.IsEnabled = false;
         ModifierButton.IsEnabled = false;
 
-        InputDeviceManager.Instance.AssignButton(device =>
-        {
-            ModifierButtonClear.IsEnabled = true;
-            ModifierButton.IsEnabled = true;
+        var device = await WaitForPressAsync();
+        ModifierButtonClear.IsEnabled = true;
+        ModifierButton.IsEnabled = true;
+        if (device == null) return;
 
-            ModifierDevice.Text = device.DeviceName;
-            ModifierText.Text = GetDeviceText(device.Button, device.DeviceName);
-            device.InputBind = ModifierBinding;
+        ModifierDevice.Text = device.DeviceName;
+        ModifierText.Text = GetDeviceText(device);
+        device.InputBind = ModifierBinding;
 
-            ClientSettingsStore.Instance.Profiles.SetBinding(device);
-        });
+        ClientSettingsStore.Instance.Profiles.SetBinding(device);
     }
 
 

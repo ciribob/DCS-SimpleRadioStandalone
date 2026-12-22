@@ -21,6 +21,6 @@ public partial class InputSettings : UserControl
             Properties.Resources.MsgBoxRescan,
             MessageBoxButton.OK,
             MessageBoxImage.Information);
-        InputDeviceManager.Instance.InitDevices();
+        CurrentInput.Devices.Rescan();
     }
 }

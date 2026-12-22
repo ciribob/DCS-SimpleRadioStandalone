@@ -63,7 +63,7 @@ public class RadioControlTests
 
         // still being updated
         var last = _player.Radios.LastUpdate;
-        WaitFor(() => _player.Radios.LastUpdate > last, "another update");
+        WaitFor(() => _player.Radios.LastUpdate > last && _player.Sent.Count > 0, "another update");
         Assert.AreEqual(2, _player.Sent[0].Coalition);
     }
 

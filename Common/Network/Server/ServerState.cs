@@ -5,8 +5,6 @@ using System.IO;
 using System.Net;
 using System.Net.Sockets;
 using System.Text;
-using System.Text.Json;
-using System.Text.Json.Serialization.Metadata;
 using System.Threading;
 using System.Threading.Tasks;
 using Caliburn.Micro;
@@ -177,15 +175,8 @@ public class ServerState : IHandle<StartServerMessage>, IHandle<StopServerMessag
                 if (_settings.Current.ClientExportEnabled)
                 {
                     var data = new ClientListExport
-                        { Clients = _connectedClients.Values, ServerVersion = UpdaterChecker.VERSION };
-                    var json = JsonSerializer.Serialize(data, new JsonSerializerOptions()
-                    {
-                        TypeInfoResolver = new DefaultJsonTypeInfoResolver()
-                        {
-                            Modifiers = { JsonNetworkPropertiesResolver.StripNetworkIgnored }
-                        },
-                        IncludeFields = true,
-                    }) + "\n";
+                        { Clients = _connectedClients.Values, ServerVersion = SRSVersion.Current };
+                    var json = data.Encode();
                     try
                     {
                         await File.WriteAllTextAsync(exportFilePath, json, new UTF8Encoding(false, true));
@@ -215,7 +206,7 @@ public class ServerState : IHandle<StartServerMessage>, IHandle<StopServerMessag
                                 _settings.Current.LotATCExportPort);
 
                             var data = new ClientListExport
-                                { ServerVersion = UpdaterChecker.VERSION, Clients = new List<SRClientBase>() };
+                                { ServerVersion = SRSVersion.Current, Clients = new List<SRClientBase>() };
 
                             var firstSeatDict = new Dictionary<uint, SRClientBase>();
                             var secondSeatDict = new Dictionary<uint, SRClientBase>();
@@ -275,15 +266,7 @@ public class ServerState : IHandle<StartServerMessage>, IHandle<StopServerMessag
                             }
 
                             var byteData =
-                                Encoding.UTF8.GetBytes(JsonSerializer.Serialize(data,
-                                    new JsonSerializerOptions()
-                                    {
-                                        TypeInfoResolver = new DefaultJsonTypeInfoResolver()
-                                        {
-                                            Modifiers = { JsonNetworkPropertiesResolver.StripNetworkIgnored }
-                                        },
-                                        IncludeFields = true,
-                                    }) + "\n");
+                                Encoding.UTF8.GetBytes(data.Encode());
 
                             await udpSocket.SendAsync(byteData, byteData.Length, host);
                         }

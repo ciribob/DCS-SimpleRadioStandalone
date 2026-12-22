@@ -1,4 +1,5 @@
 using System;
+using Ciribob.DCS.SimpleRadio.Standalone.Common;
 using System.ComponentModel;
 using System.Diagnostics;
 using System.IO;
@@ -55,18 +56,18 @@ public partial class MainWindow : MetroWindow
         Left = _globalSettings.Current.ClientX;
         Top = _globalSettings.Current.ClientY;
 
-        Title = Title + " - " + UpdaterChecker.VERSION;
+        Title = Title + " - " + SRSVersion.Current;
 
         if (_globalSettings.Current.StartMinimised)
         {
             Hide();
             WindowState = WindowState.Minimized;
 
-            Logger.Info("Started DCS SRS Client " + UpdaterChecker.VERSION + " minimized");
+            Logger.Info("Started DCS SRS Client " + SRSVersion.Current + " minimized");
         }
         else
         {
-            Logger.Info("Started DCS SRS Client " + UpdaterChecker.VERSION);
+            Logger.Info("Started DCS SRS Client " + SRSVersion.Current);
         }
 
         DataContext = new MainWindowViewModel()

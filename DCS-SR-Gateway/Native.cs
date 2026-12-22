@@ -1,4 +1,5 @@
 ﻿using System;
+using Ciribob.DCS.SimpleRadio.Standalone.Common;
 using System.IO;
 using System.Runtime.InteropServices;
 using System.Text;
@@ -33,7 +34,7 @@ public static unsafe class Native
             ConfigureLogging(dir);
 
             // DCS is the entry point, so Common cannot find our version by itself
-            UpdaterChecker.SetHostVersion(typeof(Native).Assembly);
+            SRSVersion.SetHost(typeof(Native).Assembly);
 
             // opus is imported by name; load it from our folder so the DllImport finds it
             var opus = Path.Combine(dir, "opus.dll");

@@ -7,8 +7,6 @@ using System;
 using System.Collections.Concurrent;
 using System.Net;
 using System.Text;
-using System.Text.Json;
-using System.Text.Json.Serialization.Metadata;
 
 namespace Ciribob.DCS.SimpleRadio.Standalone.Common.Network.Server;
 
@@ -128,15 +126,8 @@ public class HttpServer
             context.Request.Url.AbsolutePath == CLIENTS_LIST)
         {
             var data = new ClientListExport
-                { Clients = _connectedClients.Values, ServerVersion = UpdaterChecker.VERSION };
-            var json = JsonSerializer.Serialize(data, new JsonSerializerOptions()
-            {
-                TypeInfoResolver = new DefaultJsonTypeInfoResolver()
-                {
-                    Modifiers = { JsonNetworkPropertiesResolver.StripNetworkIgnored }
-                },
-                IncludeFields = true,
-            }) + "\n";
+                { Clients = _connectedClients.Values, ServerVersion = SRSVersion.Current };
+            var json = data.Encode();
 
             var output = context.Response.OutputStream;
             using (output)

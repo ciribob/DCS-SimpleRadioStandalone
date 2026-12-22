@@ -386,7 +386,7 @@ public class ServerSync : TcpServer
         }
 
         var clientVersion = Version.Parse(message.Version);
-        var protocolVersion = Version.Parse(UpdaterChecker.MINIMUM_PROTOCOL_VERSION);
+        var protocolVersion = Version.Parse(SRSVersion.MinimumProtocol);
 
         if (clientVersion < protocolVersion)
         {
@@ -606,7 +606,7 @@ public class ServerSync : TcpServer
             MsgType = NetworkMessage.MessageType.SYNC,
             Clients = new List<SRClientBase>(_clients.Values),
             ServerSettings = _serverSettings.ToClientSettings(),
-            Version = UpdaterChecker.VERSION
+            Version = SRSVersion.Current
         };
 
         session.Send(replyMessage.Encode());

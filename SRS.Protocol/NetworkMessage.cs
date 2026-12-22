@@ -26,27 +26,32 @@ public class NetworkMessage
         GATEWAY_CLIENT_DISCONNECT
     }
 
-    // Source-generated metadata first (needed under NativeAOT, e.g. the DCS gateway, where reflection-based
-    // System.Text.Json cannot create the property accessors), reflection as the fallback elsewhere.
-    private static readonly IJsonTypeInfoResolver NetworkResolver =
-        JsonTypeInfoResolver.Combine(NetworkMessageJsonContext.Default, new DefaultJsonTypeInfoResolver());
+    // generated at build time, because reflection doesn't work under NativeAOT (the DCS gateway and lua-srs)
+    internal static readonly IJsonTypeInfoResolver WithoutLocalProperties =
+        NetworkMessageJsonContext.Default.WithAddedModifier(JsonNetworkPropertiesResolver.StripNetworkIgnored);
 
     private static readonly JsonSerializerOptions JsonSerializerSettings = new()
     {
         // strip out things not required for the TCP sync
-        TypeInfoResolver = NetworkResolver.WithAddedModifier(JsonNetworkPropertiesResolver.StripNetworkIgnored),
+        TypeInfoResolver = WithoutLocalProperties,
         DefaultIgnoreCondition = JsonIgnoreCondition.WhenWritingNull,
         IncludeFields = true,
     };
 
     /// <summary>Options for reading a NetworkMessage off the wire.</summary>
-    public static readonly JsonSerializerOptions DecodeOptions = new()
+    private static readonly JsonSerializerOptions DecodeOptions = new()
     {
-        TypeInfoResolver = NetworkResolver,
+        TypeInfoResolver = NetworkMessageJsonContext.Default,
         IncludeFields = true,
     };
 
-    public static NetworkMessage Decode(string json) => JsonSerializer.Deserialize<NetworkMessage>(json, DecodeOptions);
+    private static readonly JsonTypeInfo<NetworkMessage> EncodeInfo =
+        (JsonTypeInfo<NetworkMessage>)JsonSerializerSettings.GetTypeInfo(typeof(NetworkMessage));
+
+    private static readonly JsonTypeInfo<NetworkMessage> DecodeInfo =
+        (JsonTypeInfo<NetworkMessage>)DecodeOptions.GetTypeInfo(typeof(NetworkMessage));
+
+    public static NetworkMessage Decode(string json) => JsonSerializer.Deserialize(json, DecodeInfo);
 
     public SRClientBase Client { get; set; }
 
@@ -62,12 +67,13 @@ public class NetworkMessage
 
     public string Encode()
     {
-        Version = UpdaterChecker.VERSION;
-        return JsonSerializer.Serialize(this, JsonSerializerSettings) + "\n";
+        Version = SRSVersion.Current;
+        return JsonSerializer.Serialize(this, EncodeInfo) + "\n";
     }
 }
 [JsonSourceGenerationOptions(IncludeFields = true)]
 [JsonSerializable(typeof(NetworkMessage))]
+[JsonSerializable(typeof(ClientListExport))]
 internal partial class NetworkMessageJsonContext : JsonSerializerContext
 {
 }

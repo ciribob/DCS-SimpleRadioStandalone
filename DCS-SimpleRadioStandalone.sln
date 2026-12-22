@@ -45,6 +45,8 @@ Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "DCS-SR-Gateway", "DCS-SR-Ga
 EndProject
 Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "DCS-SR-ClientTests", "DCS-SR-ClientTests\DCS-SR-ClientTests.csproj", "{01592F91-5E5E-41E8-8594-0BFD3547B007}"
 EndProject
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "SRS.Protocol", "SRS.Protocol\SRS.Protocol.csproj", "{3FFCED9F-D1BB-4765-99FF-8DAE92C49155}"
+EndProject
 Global
 	GlobalSection(SolutionConfigurationPlatforms) = preSolution
 		Debug|x64 = Debug|x64
@@ -99,6 +101,10 @@ Global
 		{5330F4FD-498D-4D9E-9B63-A778A6A86999}.Debug|x64.Build.0 = Debug|Any CPU
 		{5330F4FD-498D-4D9E-9B63-A778A6A86999}.Release|x64.ActiveCfg = Release|Any CPU
 		{5330F4FD-498D-4D9E-9B63-A778A6A86999}.Release|x64.Build.0 = Release|Any CPU
+		{3FFCED9F-D1BB-4765-99FF-8DAE92C49155}.Debug|x64.ActiveCfg = Debug|x64
+		{3FFCED9F-D1BB-4765-99FF-8DAE92C49155}.Debug|x64.Build.0 = Debug|x64
+		{3FFCED9F-D1BB-4765-99FF-8DAE92C49155}.Release|x64.ActiveCfg = Release|x64
+		{3FFCED9F-D1BB-4765-99FF-8DAE92C49155}.Release|x64.Build.0 = Release|x64
 	EndGlobalSection
 	GlobalSection(SolutionProperties) = preSolution
 		HideSolutionNode = FALSE

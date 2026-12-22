@@ -1,4 +1,5 @@
 ﻿using Ciribob.DCS.SimpleRadio.Standalone.Common.Helpers;
+using Ciribob.DCS.SimpleRadio.Standalone.Common;
 using Microsoft.Win32;
 using System;
 using System.Diagnostics;
@@ -46,10 +47,10 @@ namespace Ciribob.DCS.SimpleRadio.Standalone.Lua
                 lua.Register("srs", registry);
 
                 // loaded by DCS, so there's no .NET entry assembly to take the version from: use ours
-                UpdaterChecker.SetHostVersion(typeof(SRS).Assembly);
+                SRSVersion.SetHost(typeof(SRS).Assembly);
 
                 // push constants.
-                lua.Push(UpdaterChecker.VERSION);
+                lua.Push(SRSVersion.Current);
                 lua.SetField(-2, "VERSION");
             }
             catch (Exception e)

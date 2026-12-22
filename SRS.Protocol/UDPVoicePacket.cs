@@ -1,6 +1,5 @@
 ﻿using System;
 using System.Text;
-using NLog;
 
 namespace Ciribob.DCS.SimpleRadio.Standalone.Common.Models;
 
@@ -26,8 +25,6 @@ namespace Ciribob.DCS.SimpleRadio.Standalone.Common.Models;
  */
 public class UDPVoicePacket
 {
-    private static readonly Logger Logger = LogManager.GetCurrentClassLogger();
-
     public static readonly int GuidLength = 22;
 
     public static readonly int PacketHeaderLength =
@@ -212,80 +209,71 @@ public class UDPVoicePacket
     {
         if (!LengthsMatch(encodedOpusAudio)) return null;
 
-        try
+        // Last 22 bytes of packet are always the client GUID
+        var receivingGuid = Encoding.ASCII.GetString(
+            encodedOpusAudio, encodedOpusAudio.Length - GuidLength, GuidLength);
+
+        //Copy Transmission nearly at the end - just before the client GUID
+        var transmissionBytes = new byte[GuidLength];
+
+        //copy the raw bytes as we'll need them for retransmit
+        Buffer.BlockCopy(encodedOpusAudio, encodedOpusAudio.Length - (GuidLength + GuidLength),
+            transmissionBytes, 0, GuidLength);
+
+        var transmissionGuid = Encoding.ASCII.GetString(
+            encodedOpusAudio, encodedOpusAudio.Length - (GuidLength + GuidLength), GuidLength);
+
+        //just before transmission GUID
+        var retransmissionCount = encodedOpusAudio[encodedOpusAudio.Length - (GuidLength + GuidLength + 1)];
+
+        var packetLength = BitConverter.ToUInt16(encodedOpusAudio, 0);
+
+        var ecnAudio1 = BitConverter.ToUInt16(encodedOpusAudio, 2);
+
+        var freqLength = BitConverter.ToUInt16(encodedOpusAudio, 4);
+        var freqCount = freqLength / FrequencySegmentLength;
+
+        byte[] part1 = null;
+
+        if (decode)
         {
-            // Last 22 bytes of packet are always the client GUID
-            var receivingGuid = Encoding.ASCII.GetString(
-                encodedOpusAudio, encodedOpusAudio.Length - GuidLength, GuidLength);
-
-            //Copy Transmission nearly at the end - just before the client GUID
-            var transmissionBytes = new byte[GuidLength];
-
-            //copy the raw bytes as we'll need them for retransmit
-            Buffer.BlockCopy(encodedOpusAudio, encodedOpusAudio.Length - (GuidLength + GuidLength),
-                transmissionBytes, 0, GuidLength);
-
-            var transmissionGuid = Encoding.ASCII.GetString(
-                encodedOpusAudio, encodedOpusAudio.Length - (GuidLength + GuidLength), GuidLength);
-
-            //just before transmission GUID
-            var retransmissionCount = encodedOpusAudio[encodedOpusAudio.Length - (GuidLength + GuidLength + 1)];
-
-            var packetLength = BitConverter.ToUInt16(encodedOpusAudio, 0);
-
-            var ecnAudio1 = BitConverter.ToUInt16(encodedOpusAudio, 2);
-
-            var freqLength = BitConverter.ToUInt16(encodedOpusAudio, 4);
-            var freqCount = freqLength / FrequencySegmentLength;
-
-            byte[] part1 = null;
-
-            if (decode)
-            {
-                part1 = new byte[ecnAudio1];
-                Buffer.BlockCopy(encodedOpusAudio, 6, part1, 0, ecnAudio1);
-            }
-
-            var frequencies = new double[freqCount];
-            var modulations = new byte[freqCount];
-            var encryptions = new byte[freqCount];
-
-            var frequencyOffset = PacketHeaderLength + ecnAudio1;
-            for (var i = 0; i < freqCount; i++)
-            {
-                frequencies[i] = BitConverter.ToDouble(encodedOpusAudio, frequencyOffset);
-                modulations[i] = encodedOpusAudio[frequencyOffset + 8];
-                encryptions[i] = encodedOpusAudio[frequencyOffset + 9];
-
-                frequencyOffset += FrequencySegmentLength;
-            }
-
-            var unitId = BitConverter.ToUInt32(encodedOpusAudio, PacketHeaderLength + ecnAudio1 + freqLength);
-
-            var packetNumber =
-                BitConverter.ToUInt64(encodedOpusAudio, PacketHeaderLength + ecnAudio1 + freqLength + 4);
-
-            return new UDPVoicePacket
-            {
-                Guid = receivingGuid,
-                AudioPart1Bytes = part1,
-                AudioPart1Length = ecnAudio1,
-                Frequencies = frequencies,
-                UnitId = unitId,
-                Encryptions = encryptions,
-                Modulations = modulations,
-                PacketNumber = packetNumber,
-                PacketLength = packetLength,
-                OriginalClientGuid = transmissionGuid,
-                OriginalClientGuidBytes = transmissionBytes,
-                RetransmissionCount = retransmissionCount
-            };
-        }
-        catch (Exception ex)
-        {
-            Logger.Error(ex, "Unable to decode UDP Voice Packet");
+            part1 = new byte[ecnAudio1];
+            Buffer.BlockCopy(encodedOpusAudio, 6, part1, 0, ecnAudio1);
         }
 
-        return null;
+        var frequencies = new double[freqCount];
+        var modulations = new byte[freqCount];
+        var encryptions = new byte[freqCount];
+
+        var frequencyOffset = PacketHeaderLength + ecnAudio1;
+        for (var i = 0; i < freqCount; i++)
+        {
+            frequencies[i] = BitConverter.ToDouble(encodedOpusAudio, frequencyOffset);
+            modulations[i] = encodedOpusAudio[frequencyOffset + 8];
+            encryptions[i] = encodedOpusAudio[frequencyOffset + 9];
+
+            frequencyOffset += FrequencySegmentLength;
+        }
+
+        var unitId = BitConverter.ToUInt32(encodedOpusAudio, PacketHeaderLength + ecnAudio1 + freqLength);
+
+        var packetNumber =
+            BitConverter.ToUInt64(encodedOpusAudio, PacketHeaderLength + ecnAudio1 + freqLength + 4);
+
+        return new UDPVoicePacket
+        {
+            Guid = receivingGuid,
+            AudioPart1Bytes = part1,
+            AudioPart1Length = ecnAudio1,
+            Frequencies = frequencies,
+            UnitId = unitId,
+            Encryptions = encryptions,
+            Modulations = modulations,
+            PacketNumber = packetNumber,
+            PacketLength = packetLength,
+            OriginalClientGuid = transmissionGuid,
+            OriginalClientGuidBytes = transmissionBytes,
+            RetransmissionCount = retransmissionCount
+        };
     }
 }

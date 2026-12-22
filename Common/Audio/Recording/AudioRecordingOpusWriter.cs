@@ -29,7 +29,7 @@ namespace Ciribob.DCS.SimpleRadio.Standalone.Common.Audio.Recording
             var sanitisedTime = string.Join("-", now.ToLocalTime().ToLongTimeString().Split(Path.GetInvalidFileNameChars()));
             var filePathBase = $"Recordings\\{sanitisedDate}-{sanitisedTime}";
 
-            var encodedBy = "SRS " + UpdaterChecker.VERSION;
+            var encodedBy = "SRS " + SRSVersion.Current;
             var trackTotal = Streams.Count.ToString();
             var dateStr = now.ToString("O", CultureInfo.InvariantCulture);
             for (var i = 0; i < Streams.Count; i++)

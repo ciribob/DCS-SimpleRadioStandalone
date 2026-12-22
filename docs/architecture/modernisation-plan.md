@@ -1,6 +1,6 @@
 # SRS modernisation and split plan
 
-Status: draft for discussion, December 2026. Phase 1 (characterisation tests) and the settings redesign (section 3.2) are on `modernisation/phase1-tests`. Bugs found on the way are in `known-bugs.md`.
+Status: draft for discussion, December 2026. Phase 1 (characterisation tests) and the settings redesign (section 3.2) are on `modernisation/phase1-tests`, along with the start of phase 2. `changes-since-2.4.1.0.md` lists what behaves differently from the release. Bugs found on the way are in `known-bugs.md`.
 
 ## 1. Goals
 
@@ -335,6 +335,7 @@ Pin today's behaviour before moving anything:
 - **Done when:** the tests above exist and pass on Windows and Linux, coverage is reported, and the end-to-end test runs on every PR.
 
 ### Phase 2: carve the bottom layers out of Common (about 2–3 weeks)
+- **Status:** `SRS.Protocol` is done. It has no dependencies, and `DependencyTests` keeps it that way. Its types keep the old `Ciribob.DCS.SimpleRadio.Standalone.Common` namespaces for now, because renaming them would touch nearly every file and conflict with every open branch. Do the rename in one go when those are merged.
 - Move Protocol, Audio (codecs, DSP, effects, recording, natives per RID), Settings and Updates into their own projects. `Common` stays temporarily as a shell that references them.
 - Replace `SharedAudio` with natives packaged per RID.
 - Introduce `ILogger` in the moved code.

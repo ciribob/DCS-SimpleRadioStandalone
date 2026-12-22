@@ -32,6 +32,9 @@
         <Folder Include="Audio\NAudioLame\" />
     </ItemGroup>
     <ItemGroup>
+        <ProjectReference Include="..\SRS.Protocol\SRS.Protocol.csproj" />
+    </ItemGroup>
+    <ItemGroup>
         <PackageReference Include="Caliburn.Micro.Core" Version="5.0.258" />
         <PackageReference Include="Concentus.Oggfile" Version="1.0.7" />
         <PackageReference Include="Microsoft.SourceLink.GitHub" Version="10.0.401">

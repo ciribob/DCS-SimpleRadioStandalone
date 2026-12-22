@@ -377,14 +377,14 @@ public class TCPClientHandler : IHandle<DisconnectRequestMessage>, IHandle<UnitU
                                 }
 
                                 var serverVersion = Version.Parse(serverMessage.Version);
-                                var protocolVersion = Version.Parse(UpdaterChecker.MINIMUM_PROTOCOL_VERSION);
+                                var protocolVersion = Version.Parse(SRSVersion.MinimumProtocol);
 
                                 SyncedServerSettings.Instance.ServerVersion = serverMessage.Version;
 
                                 if (serverVersion < protocolVersion)
                                 {
                                     Logger.Error(
-                                        $"Server version ({serverMessage.Version}) older than minimum procotol version ({UpdaterChecker.MINIMUM_PROTOCOL_VERSION}) - disconnecting");
+                                        $"Server version ({serverMessage.Version}) older than minimum procotol version ({SRSVersion.MinimumProtocol}) - disconnecting");
 
                                     //TODO show warning
                                     ShowVersionMistmatchWarning(serverMessage.Version);
@@ -431,7 +431,7 @@ public class TCPClientHandler : IHandle<DisconnectRequestMessage>, IHandle<UnitU
                                 break;
                             case NetworkMessage.MessageType.VERSION_MISMATCH:
                                 Logger.Error(
-                                    $"Version Mismatch Between Client ({UpdaterChecker.VERSION}) & Server ({serverMessage.Version}) - Disconnecting");
+                                    $"Version Mismatch Between Client ({SRSVersion.Current}) & Server ({serverMessage.Version}) - Disconnecting");
 
                                 //TODO handle this on the client
                                 ShowVersionMistmatchWarning(serverMessage.Version);
@@ -516,7 +516,7 @@ public class TCPClientHandler : IHandle<DisconnectRequestMessage>, IHandle<UnitU
         /*
         MessageBox.Show($"The SRS server you're connecting to is incompatible with this Client. " +
                         $"\n\nMake sure to always run the latest version of the SRS Server & Client" +
-                        $"\nClient Version: {UpdaterChecker.VERSION}",
+                        $"\nClient Version: {SRSVersion.Current}",
                         "SRS Server Incompatible",
                         MessageBoxButton.OK,
                         MessageBoxImage.Error);
@@ -529,7 +529,7 @@ public class TCPClientHandler : IHandle<DisconnectRequestMessage>, IHandle<UnitU
         try
         {
             _lastSent = MonotonicClock.Ticks;
-            message.Version = UpdaterChecker.VERSION;
+            message.Version = SRSVersion.Current;
 
             var json = message.Encode();
 

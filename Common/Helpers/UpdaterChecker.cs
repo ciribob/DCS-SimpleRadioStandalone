@@ -13,19 +13,6 @@ namespace Ciribob.DCS.SimpleRadio.Standalone.Common.Helpers;
 
 public class UpdaterChecker
 {
-    public static readonly string MINIMUM_PROTOCOL_VERSION = "1.9.0.0";
-
-    // GetEntryAssembly() is null inside a native host (the NativeAOT DLLs DCS loads, such as srs-gateway),
-    // which sets its own version with SetHostVersion before connecting.
-    public static string VERSION { get; private set; } =
-        Assembly.GetEntryAssembly()?.GetName().Version?.ToString() ?? "0.0.0.0";
-
-    /// <summary>For a native host with no entry assembly: report this assembly's version instead.</summary>
-    public static void SetHostVersion(Assembly hostAssembly)
-    {
-        VERSION = hostAssembly.GetName().Version?.ToString() ?? VERSION;
-    }
-
     private static readonly Logger _logger = LogManager.GetCurrentClassLogger();
 
     public static UpdaterChecker Instance { get; } = new();
@@ -35,7 +22,7 @@ public class UpdaterChecker
 
     public async Task<UpdateResult> CheckForUpdateAsync(bool checkForBetaUpdates)
     {
-        var currentVersion = Version.Parse(VERSION);
+        var currentVersion = Version.Parse(SRSVersion.Current);
 #if DEBUG
         return new()
         {
@@ -46,7 +33,7 @@ public class UpdaterChecker
         try
         {
             // Get all releases using the new static helper
-            var releases = await GitHubUpdater.GetAllReleasesAsync(null, VERSION);
+            var releases = await GitHubUpdater.GetAllReleasesAsync(null, SRSVersion.Current);
 
             var latestStableVersion = new Version();
             Release latestStableRelease = null;

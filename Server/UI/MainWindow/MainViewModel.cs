@@ -43,9 +43,9 @@ public sealed class MainViewModel : Screen, IHandle<ServerStateMessage>
         _clientAdminViewModel = clientAdminViewModel;
         _eventAggregator.SubscribeOnUIThread(this);
 
-        DisplayName = $"{Properties.Resources.TitleServer} - {UpdaterChecker.VERSION} - {ListeningPort}" ;
+        DisplayName = $"{Properties.Resources.TitleServer} - {SRSVersion.Current} - {ListeningPort}" ;
 
-        Logger.Info("DCS-SRS Server Running - " + UpdaterChecker.VERSION);
+        Logger.Info("DCS-SRS Server Running - " + SRSVersion.Current);
     }
 
     public bool IsServerRunning { get; private set; } = true;

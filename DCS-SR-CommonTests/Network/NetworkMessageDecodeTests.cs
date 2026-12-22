@@ -1,5 +1,7 @@
 ﻿using System.Collections.Generic;
 using System.Text.Json;
+using System.Text.Json.Serialization.Metadata;
+using Ciribob.DCS.SimpleRadio.Standalone.Common.Helpers;
 using Ciribob.DCS.SimpleRadio.Standalone.Common.Models;
 using Ciribob.DCS.SimpleRadio.Standalone.Common.Models.Player;
 using Microsoft.VisualStudio.TestTools.UnitTesting;
@@ -7,7 +9,7 @@ using Microsoft.VisualStudio.TestTools.UnitTesting;
 namespace Ciribob.DCS.SimpleRadio.Standalone.Common.Tests.Network;
 
 /// <summary>
-/// NetworkMessage.Decode (source-generated metadata first, reflection fallback) must read the wire format
+/// NetworkMessage.Decode uses metadata generated at build time. It must read the wire format
 /// exactly as the previous reflection-only decode did, for clients and servers that mix the two.
 /// </summary>
 [TestClass]
@@ -57,6 +59,29 @@ public class NetworkMessageDecodeTests
         var after = NetworkMessage.Decode(wire);
         Assert.IsNotNull(after);
         Assert.AreEqual(JsonSerializer.Serialize(before, Dump), JsonSerializer.Serialize(after, Dump));
+    }
+
+    [TestMethod]
+    public void TheClientListExportIsTheSameAsBefore() // LotATC and web tools read it
+    {
+        var export = new ClientListExport
+        {
+            ServerVersion = "2.4.1.0",
+            Clients = new List<SRClientBase>
+            {
+                FullClient("ufYS_WlLVkmFPjqCgxz6GA", "Pilot \"é\"", 2, 16777474),
+                new() { ClientGuid = "ekQoBgYx4U-XJIOL3g0CCA", RadioInfo = new PlayerRadioInfoBase { radios = null, iff = null } },
+                new()
+            }
+        };
+        var asInTheRelease = new JsonSerializerOptions
+        {
+            TypeInfoResolver = new DefaultJsonTypeInfoResolver
+                { Modifiers = { JsonNetworkPropertiesResolver.StripNetworkIgnored } },
+            IncludeFields = true
+        };
+
+        Assert.AreEqual(JsonSerializer.Serialize(export, asInTheRelease) + "\n", export.Encode());
     }
 
     [TestMethod]

@@ -20,10 +20,13 @@
     </ItemGroup>
     <ItemGroup>
         <Compile Include="..\DCS-SR-CommonTests\Support\Golden.cs" Link="Support\Golden.cs" />
+        <Compile Include="..\DCS-SR-CommonTests\Support\RecordingServer.cs" Link="Support\RecordingServer.cs" />
         <None Include="**\Golden\**" Exclude="bin\**;obj\**" CopyToOutputDirectory="PreserveNewest" />
     </ItemGroup>
     <ItemGroup>
         <ProjectReference Include="..\DCS-SR-Client\DCS-SR-Client.csproj" />
+        <ProjectReference Include="..\DCS-SR-Gateway\DCS-SR-Gateway.csproj" />
+        <ProjectReference Include="..\DCS-SR-ExternalAudio\DCS-SR-ExternalAudio.csproj" />
         <ProjectReference Include="..\Common\Common.csproj" />
     </ItemGroup>
 </Project>

@@ -390,7 +390,11 @@ The voice itself, from the microphone of one client through a local server to th
 - **Done when:** a headless client on Linux can capture, transmit, receive and play audio through miniaudio; the miniaudio backend works on Windows as an option; the backends pass a shared device contract suite (using virtual or loopback devices in CI); and the Null backend is used throughout the integration tests.
 
 ### Phase 6: rebase every consumer onto the core (about 2–4 weeks)
-- ExternalAudio, the DCS gateway (its dummies become `SRSClient` instances with the Null audio backend) and the website gateway move onto `ISRSClient`.
+- **Done: External Audio and the DCS gateway are on the shared client code**, but not on `ISRSClient`. That one is for programs that talk and listen: it needs settings files, cleans up the microphone, decodes all it receives and has 10 radios. A connection per DCS player would also be a change for servers. What they share instead:
+  - `SendOnlyClient` (`SRS.Client.Net`): one connection of a program that has its sound already and plays none.
+  - `GatewayClient` (`SRS.Client.Net`): speaks for many people over one connection, keeps their registrations up to date and reconnects. The DIS Gateway has the same logic of its own and could use this.
+  - `VoiceSender` (`SRS.Client.Net`) and `VoiceEncoder` (`SRS.Audio`): numbering packets and encoding frames. `VoiceClient` uses them too.
+- The website gateway moves onto whichever fits: `ISRSClient` if it plays voice to the browser.
 - Mobile is out of scope: it's unmaintained. It stays in the repo untouched, excluded from the architecture tests and CI, until you decide to delete it or a future Avalonia mobile client replaces it (see 7.6).
 - Publish the NuGet packages, with sample projects and a "build your own client" doc.
 - **Done when:** no project except `SRS.Client.Wpf` contains radio or network logic.

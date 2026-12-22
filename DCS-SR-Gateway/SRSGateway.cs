@@ -1,5 +1,6 @@
 ﻿using System;
 using System.Buffers;
+using System.Collections.Concurrent;
 using System.Collections.Generic;
 using System.Diagnostics;
 using System.Linq;
@@ -9,14 +10,13 @@ using System.Text;
 using System.Threading;
 using System.Threading.Channels;
 using System.Threading.Tasks;
-using Ciribob.DCS.SimpleRadio.Standalone.Common.Audio.Opus.Core;
+using Ciribob.DCS.SimpleRadio.Standalone.Common;
+using Ciribob.DCS.SimpleRadio.Standalone.Common.Audio.Opus;
 using Ciribob.DCS.SimpleRadio.Standalone.Common.Models;
-using Ciribob.DCS.SimpleRadio.Standalone.Common.Models.EventMessages;
 using Ciribob.DCS.SimpleRadio.Standalone.Common.Models.Player;
 using Ciribob.DCS.SimpleRadio.Standalone.Common.Network.Client;
 using NLog;
 using LogManager = NLog.LogManager;
-using OpusApplication = Ciribob.DCS.SimpleRadio.Standalone.Common.Audio.Opus.Application;
 
 namespace Ciribob.DCS.SimpleRadio.Standalone.Gateway;
 
@@ -45,13 +45,9 @@ public sealed class SRSGateway
     private static readonly Logger Logger = LogManager.GetCurrentClassLogger();
 
     private const int SampleRate = 48000; // what the DCS tap delivers
-    private const int FrameMs = 40; // SRS sends 40 ms Opus frames
     private const int VoiceChatRadioMode = 1;
     private const int QueueCapacity = 4096; // ~8 s of audio for 5 talkers, plus state
     private static readonly TimeSpan SyncInterval = TimeSpan.FromSeconds(1);
-    private static readonly TimeSpan MinBackoff = TimeSpan.FromSeconds(2);
-    private static readonly TimeSpan MaxBackoff = TimeSpan.FromSeconds(60);
-    private static readonly TimeSpan ConnectTimeout = TimeSpan.FromSeconds(30);
     private static readonly TimeSpan AircraftExpiry = TimeSpan.FromMinutes(10);
 
     private readonly GatewayConfig _config;
@@ -67,37 +63,24 @@ public sealed class SRSGateway
     private readonly Dictionary<int, DCSPeer> _peers = new();
     private readonly Dictionary<uint, DCSAircraft> _aircraft = new();
     private readonly Dictionary<int, PeerEncoder> _encoders = new();
-    private readonly Dictionary<int, SRClientBase> _registered = new(); // dummies SRS knows, by peer id
-    private readonly Dictionary<int, DateTime> _registeredAt = new(); // when each dummy was first registered (UTC)
-    private readonly ManualResetEventSlim _srsClosed = new(true); // set once the SRS TCP connection has fully closed
     private readonly Dictionary<int, string> _aircraftTypes = new(); // aircraft type per mission slot unit id
-
-    // SRS clients need a moment to receive a new client's radio info before they will play its audio
-    private static readonly TimeSpan RegistrationSettle = TimeSpan.FromSeconds(1);
-    private readonly string _gatewayGuid = ShortGuid.NewGuid();
-    private readonly ConnectedClients _clients = new();
-    private readonly SyncedServerSettings _serverSettings = new();
-    private ConnectionState _state = ConnectionState.Disconnected;
-    private DateTime _nextAttempt = DateTime.MinValue;
-    private DateTime _connectStarted;
-    private TimeSpan _backoff = MinBackoff;
-    private TCPClientHandler? _tcp;
-    private UDPVoiceHandler? _udp;
-    private IPEndPoint? _endpoint;
+    private readonly GatewayClient _srs;
+    private Task _srsClosed = Task.CompletedTask; // done once the SRS connection has fully closed
     private DateTime _nextSync = DateTime.MinValue;
     private long _reportedDrops;
-    private readonly Dictionary<string, int> _echoes = new(); // our own dummies' packets the server sent back, by GUID
 
-    private enum ConnectionState
-    {
-        Disconnected,
-        Connecting,
-        Connected
-    }
+    // voice packets the server sent us, by GUID. Counted on the voice thread
+    private readonly ConcurrentDictionary<string, int> _echoes = new();
 
     public SRSGateway(GatewayConfig config)
     {
         _config = config;
+        _srs = new GatewayClient(config.GatewayName, () => new IPEndPoint(ResolveHost(config.SRSHost), config.SRSPort))
+        {
+            VoiceReceived = OnVoiceReceived,
+            ClientChanged = DumpPackets ? DumpClient : null
+        };
+        _srs.UpdateNeeded += () => Enqueue(new GatewayEvent(EventKind.SRSChanged));
         if (!config.WithdrawForRealSRSClients)
             Logger.Warn(
                 "WithdrawForRealSRSClients is off: DCS players are relayed even when they also run SRS (testing only)");
@@ -199,7 +182,6 @@ public sealed class SRSGateway
                     Housekeeping(now);
                 }
 
-                DrainReturnedAudio();
                 WaitForWork(reader, 100);
             }
             catch (Exception ex)
@@ -210,7 +192,7 @@ public sealed class SRSGateway
             }
         }
 
-        DisconnectFromSRS();
+        _srsClosed = _srs.StopAsync();
         Logger.Info("Gateway worker stopped");
     }
 
@@ -245,10 +227,8 @@ public sealed class SRSGateway
                 break;
 
             case EventKind.PeerClosed:
-                _peers.Remove(e.PeerId);
+                if (_peers.Remove(e.PeerId, out var gone)) _srs.Remove(gone.SRSGuid);
                 if (_encoders.Remove(e.PeerId, out var encoder)) encoder.Dispose();
-                if (_registered.Remove(e.PeerId, out var dummy) && _state == ConnectionState.Connected)
-                    Unregister(dummy);
                 UpdateAudioWanted();
                 break;
 
@@ -286,41 +266,19 @@ public sealed class SRSGateway
 
                 break;
 
-            case EventKind.SRSConnected:
-                if (_state == ConnectionState.Connecting)
-                {
-                    Logger.Info($"Connected to SRS at {_endpoint}");
-                    _state = ConnectionState.Connected;
-                    _backoff = MinBackoff;
-                    _udp = new UDPVoiceHandler(_gatewayGuid, _endpoint!);
-                    _udp.Connect();
-                    _registered.Clear(); // register every dummy afresh
-                    _nextSync = DateTime.MinValue;
-                }
-
-                break;
-
-            case EventKind.SRSDisconnected:
-                if (_state != ConnectionState.Disconnected) OnSRSLost("connection closed");
+            case EventKind.SRSChanged:
+                _nextSync = DateTime.MinValue;
                 break;
         }
     }
 
     private void Housekeeping(DateTime now)
     {
-        switch (_state)
-        {
-            case ConnectionState.Disconnected when now >= _nextAttempt:
-                StartConnect(now);
-                break;
-            case ConnectionState.Connecting when now - _connectStarted > ConnectTimeout:
-                OnSRSLost("connect timed out");
-                break;
-            case ConnectionState.Connected:
-                SyncDummies();
-                UpdateAudioWanted(); // also closes relays whose tail has run out
-                break;
-        }
+        if (_srs.Update() && !_srs.IsConnected)
+            foreach (var encoder in _encoders.Values)
+                encoder.Reset();
+        if (_srs.IsConnected) SyncDummies();
+        UpdateAudioWanted(); // also closes relays whose tail has run out
 
         // forget aircraft nobody is in that have not reported for a while (destroyed / despawned)
         foreach (var id in _aircraft.Where(a => now - a.Value.LastUpdate > AircraftExpiry &&
@@ -328,13 +286,10 @@ public sealed class SRSGateway
                      .Select(a => a.Key).ToList())
             _aircraft.Remove(id);
 
-        foreach (var (guid, count) in _echoes)
-        {
-            var name = _peers.Values.FirstOrDefault(p => p.SRSGuid == guid)?.Name ?? guid;
-            Logger.Info($"SRS server forwarded {count} packets from {name}");
-        }
-
-        _echoes.Clear();
+        foreach (var guid in _echoes.Keys)
+            if (_echoes.TryRemove(guid, out var count) && _srs.Contains(guid))
+                Logger.Info($"SRS server forwarded {count} packets from " +
+                            (_peers.Values.FirstOrDefault(p => p.SRSGuid == guid)?.Name ?? guid));
 
         var dropped = Interlocked.Read(ref _dropped);
         if (dropped != _reportedDrops)
@@ -344,11 +299,6 @@ public sealed class SRSGateway
         }
     }
 
-    /// <summary>
-    /// As a Gateway connection, SRS sends us every voice packet on the server. We don't play any of it,
-    /// but it has to be taken out of the UDP handler's queue or it grows without limit. Packets from our own
-    /// dummies are counted, which shows what the server actually forwarded.
-    /// </summary>
     // debug: SRS_GATEWAY_DUMP=1 logs every voice packet the server sends us (timing and header fields)
     private static readonly bool DumpPackets = Environment.GetEnvironmentVariable("SRS_GATEWAY_DUMP") == "1";
 
@@ -364,83 +314,18 @@ public sealed class SRSGateway
             $"e={string.Join(",", p.Encryptions)} unit={p.UnitId} rtx={p.RetransmissionCount} bytes={bytes.Length}");
     }
 
-    private void DrainReturnedAudio()
+    /// <summary>
+    /// As a Gateway connection, SRS sends us every voice packet on the server. We don't play any of it, but those of
+    /// our own dummies show what the server actually forwarded. Called on the voice thread.
+    /// </summary>
+    private void OnVoiceReceived(byte[] bytes)
     {
-        var udp = _udp;
-        if (udp == null) return;
-        while (udp.EncodedAudio.TryTake(out var bytes))
-        {
-            if (bytes.Length < 22) continue;
-            var guid = Encoding.ASCII.GetString(bytes, bytes.Length - 22, 22);
-            if (DumpPackets) DumpPacket(bytes, guid);
-            if (_registered.Values.Any(d => d.ClientGuid == guid))
-                _echoes[guid] = _echoes.GetValueOrDefault(guid) + 1;
-        }
+        var guid = Encoding.ASCII.GetString(bytes, bytes.Length - 22, 22);
+        if (DumpPackets) DumpPacket(bytes, guid);
+        _echoes.AddOrUpdate(guid, 1, (_, count) => count + 1);
     }
 
-    // ---------------------------------------------------------------- SRS connection
-
-    private void StartConnect(DateTime now)
-    {
-        _state = ConnectionState.Connecting;
-        _connectStarted = now;
-        try
-        {
-            _endpoint = new IPEndPoint(ResolveHost(_config.SRSHost), _config.SRSPort); // re-resolved each attempt
-            var self = new SRClientBase
-            {
-                ClientGuid = _gatewayGuid,
-                Name = _config.GatewayName,
-                Coalition = 0,
-                Gateway = true,
-                RadioInfo = new PlayerRadioInfoBase(),
-                LatLngPosition = new LatLngPosition()
-            };
-
-            Logger.Info($"Connecting to SRS at {_endpoint}");
-            _srsClosed.Reset();
-            _tcp = new TCPClientHandler(self, _clients, _serverSettings);
-            _tcp.StatusChanged += OnSRSStatusAsync;
-            if (DumpPackets) _tcp.ClientChanged += DumpClientAsync;
-            _tcp.TryConnect(_endpoint); // its own thread; reports back through StatusChanged
-        }
-        catch (Exception ex)
-        {
-            Logger.Warn($"Could not start SRS connection to {_config.SRSHost}:{_config.SRSPort}: {ex.Message}");
-            OnSRSLost("connect failed");
-        }
-    }
-
-    private void OnSRSLost(string reason)
-    {
-        var wasConnected = _state == ConnectionState.Connected;
-        DisconnectFromSRS();
-        _state = ConnectionState.Disconnected;
-        _registered.Clear(); // the server drops gateway clients with our connection
-        foreach (var encoder in _encoders.Values) encoder.Reset();
-        UpdateAudioWanted();
-
-        _nextAttempt = DateTime.UtcNow + _backoff;
-        if (wasConnected) Logger.Warn($"Lost SRS connection ({reason}) - reconnecting in {_backoff.TotalSeconds:0} s");
-        else Logger.Info($"SRS not reachable ({reason}) - retrying in {_backoff.TotalSeconds:0} s");
-        _backoff = TimeSpan.FromSeconds(Math.Min(MaxBackoff.TotalSeconds, _backoff.TotalSeconds * 2));
-    }
-
-    private void DisconnectFromSRS()
-    {
-        try
-        {
-            _udp?.RequestStop();
-        }
-        catch (Exception)
-        {
-        }
-
-        _udp = null;
-        var tcp = _tcp;
-        _tcp = null;
-        if (tcp != null) _ = tcp.RequestDisconnectAsync();
-    }
+    // ---------------------------------------------------------------- dummies
 
     /// <summary>
     /// Brings SRS's gateway clients in line with the DCS players: register or update a dummy for each
@@ -450,57 +335,23 @@ public sealed class SRSGateway
     {
         var ourGuids = _peers.Values.Select(p => p.SRSGuid).ToHashSet();
 
-        // the server echoes our dummies back without the GatewayClient flag, so skip them by GUID
         var realSeats = new HashSet<(uint unitId, int seat)>();
-        foreach (var client in _clients.Values)
+        foreach (var client in _config.WithdrawForRealSRSClients ? _srs.RealClients : [])
         {
-            if (client.GatewayClient || client.Gateway || client.RadioInfo == null) continue;
-            if (client.ClientGuid == _gatewayGuid || ourGuids.Contains(client.ClientGuid)) continue;
-            if (!_config.WithdrawForRealSRSClients) break;
+            if (client.RadioInfo == null || ourGuids.Contains(client.ClientGuid)) continue;
             if (client.RadioInfo.unitId != 0) realSeats.Add((client.RadioInfo.unitId, client.Seat));
         }
 
-        var changed = false;
         foreach (var peer in _peers.Values)
         {
-            var wanted = peer.ObjectId != 0 && peer.Side != 0 && !realSeats.Contains((peer.ObjectId, peer.Seat));
-            _registered.TryGetValue(peer.PeerId, out var current);
-
-            if (!wanted)
-            {
-                if (current != null)
-                {
-                    Logger.Info(realSeats.Contains((peer.ObjectId, peer.Seat))
-                        ? $"Real SRS client in unit {peer.ObjectId} seat {peer.Seat}: withdrawing {current.Name}"
-                        : $"Withdrawing {current.Name} (left unit)");
-                    Unregister(current);
-                    _registered.Remove(peer.PeerId);
-                    changed = true;
-                }
-
-                continue;
-            }
-
-            var dummy = BuildDummy(peer);
-            if (current == null || !current.MetaDataEquals(dummy, false) || !Equals(current.RadioInfo, dummy.RadioInfo))
-            {
-                if (current == null) Logger.Info($"Registering {dummy.Name} (unit {peer.ObjectId}, seat {peer.Seat})");
-                else
-                    Logger.Info($"Updating {dummy.Name}: " +
-                                (current.MetaDataEquals(dummy, false) ? "radios changed" : "details changed"));
-                _registered[peer.PeerId] = dummy;
-                if (current == null) _registeredAt[peer.PeerId] = DateTime.UtcNow;
-                _ = _tcp?.UpdateGatewayClientAsync(dummy, true);
-                changed = true;
-            }
+            var taken = realSeats.Contains((peer.ObjectId, peer.Seat));
+            if (peer.ObjectId != 0 && peer.Side != 0 && !taken)
+                _srs.Set(BuildDummy(peer));
+            else if (_srs.Remove(peer.SRSGuid))
+                Logger.Info(taken
+                    ? $"Real SRS client in unit {peer.ObjectId} seat {peer.Seat}: withdrawing {peer.Name}"
+                    : $"Withdrawing {peer.Name} (left unit)");
         }
-
-        if (changed) UpdateAudioWanted();
-    }
-
-    private void Unregister(SRClientBase dummy)
-    {
-        _ = _tcp?.RemoveGatewayClientAsync(dummy);
     }
 
     private SRClientBase BuildDummy(DCSPeer peer)
@@ -539,11 +390,11 @@ public sealed class SRSGateway
         if (!_peers.TryGetValue(peerId, out var peer)) return;
         if (!_encoders.TryGetValue(peerId, out var encoder))
         {
-            encoder = new PeerEncoder();
+            encoder = new PeerEncoder(peer.SRSGuid);
             _encoders[peerId] = encoder;
         }
 
-        var transmission = _state == ConnectionState.Connected ? RelayTransmission(peer, encoder) : null;
+        var transmission = _srs.IsConnected ? RelayTransmission(peer, encoder) : null;
         if (transmission == null)
         {
             EndRelay(peer, encoder);
@@ -560,21 +411,8 @@ public sealed class SRSGateway
         encoder.Relaying = true;
         encoder.PacketsSent++;
 
-        var guid = Encoding.ASCII.GetBytes(peer.SRSGuid);
-        _udp?.Send(new UDPVoicePacket
-        {
-            AudioPart1Bytes = opus,
-            AudioPart1Length = (ushort)opus.Length,
-            Frequencies = transmission.Value.Frequencies,
-            Modulations = transmission.Value.Modulations,
-            Encryptions = transmission.Value.Encryptions,
-            UnitId = peer.ObjectId,
-            GuidBytes = guid,
-            OriginalClientGuidBytes = guid,
-            RetransmissionCount = 0,
-            PacketNumber =
-                encoder.NextPacketNumber++ // per dummy, like a real client: never reset between transmissions
-        }, true);
+        _srs.Send(encoder.Sender, opus, transmission.Value.Frequencies, transmission.Value.Modulations,
+            transmission.Value.Encryptions, peer.ObjectId);
     }
 
     private static void EndRelay(DCSPeer peer, PeerEncoder encoder)
@@ -587,7 +425,7 @@ public sealed class SRSGateway
     private void UpdateAudioWanted()
     {
         var wanted = new HashSet<int>();
-        if (_state == ConnectionState.Connected)
+        if (_srs.IsConnected)
             foreach (var peer in _peers.Values)
                 if (CurrentTransmission(peer) != null ||
                     RelayTransmission(peer, _encoders.GetValueOrDefault(peer.PeerId)) != null)
@@ -619,7 +457,7 @@ public sealed class SRSGateway
             return current;
         }
 
-        return encoder.Relaying && now < encoder.TailUntil && _registered.ContainsKey(peer.PeerId)
+        return encoder.Relaying && now < encoder.TailUntil && _srs.Contains(peer.SRSGuid)
             ? encoder.LastTransmission
             : null;
     }
@@ -628,9 +466,8 @@ public sealed class SRSGateway
     private Transmission? CurrentTransmission(DCSPeer peer, bool requireSettled = false)
     {
         if (peer.VoiceMode != VoiceChatRadioMode || peer.ObjectId == 0) return null;
-        if (!_registered.ContainsKey(peer.PeerId)) return null; // no dummy: not relayed (e.g. real SRS client)
-        if (requireSettled && DateTime.UtcNow - _registeredAt.GetValueOrDefault(peer.PeerId) < RegistrationSettle)
-            return null; // just registered: SRS clients may not know it yet
+        if (!_srs.Contains(peer.SRSGuid)) return null; // no dummy: not relayed (e.g. real SRS client)
+        if (requireSettled && !_srs.IsSettled(peer.SRSGuid)) return null; // SRS clients may not know it yet
         if (!_aircraft.TryGetValue(peer.ObjectId, out var aircraft) || !aircraft.Transmitting) return null;
 
         var freqs = new List<double>();
@@ -700,8 +537,7 @@ public sealed class SRSGateway
         TransmitStart,
         TransmitFinish,
         Audio,
-        SRSConnected,
-        SRSDisconnected
+        SRSChanged
     }
 
     private sealed class GatewayEvent
@@ -732,42 +568,30 @@ public sealed class SRSGateway
         }
     }
 
-    /// <summary>Raised on the connection's thread: only passes it on to the worker.</summary>
-    private Task OnSRSStatusAsync(TCPClientStatusMessage message)
-    {
-        if (!message.Connected) _srsClosed.Set();
-        Enqueue(new GatewayEvent(message.Connected ? EventKind.SRSConnected : EventKind.SRSDisconnected));
-        return Task.CompletedTask;
-    }
-
     // debug (SRS_GATEWAY_DUMP=1): every client connect/update/disconnect the server tells us about
-    private static Task DumpClientAsync(SRClientBase client, bool connected)
+    private static void DumpClient(SRClientBase client, bool connected)
     {
         Logger.Info(
             $"CLIENT {(connected ? "update" : "DISCONNECT")} {client.Name} guid={client.ClientGuid} gw={client.GatewayClient}");
-        return Task.CompletedTask;
     }
 
     /// <summary>
     /// Turns one peer's 48 kHz 10 ms frames into 40 ms Opus frames encoded at 16 kHz, the same format
     /// the SRS client, External Audio and the DIS gateway send (SRS's MIC_SAMPLE_RATE / MIC_INPUT_AUDIO_LENGTH_MS).
     /// </summary>
-    private sealed class PeerEncoder : IDisposable
+    private sealed class PeerEncoder(string guid) : IDisposable
     {
-        private const int EncodeRate = 16000;
-        private const int Decimation = SampleRate / EncodeRate; // 3
-        private const int EncodeFrameSamples = EncodeRate / 1000 * FrameMs; // 640
+        private static readonly int Decimation = SampleRate / Constants.MIC_SAMPLE_RATE; // 3
 
-        private readonly OpusEncoder _encoder = OpusEncoder.Create(EncodeRate, 1, OpusApplication.Voip);
-        private readonly short[] _frame = new short[EncodeFrameSamples];
-        private readonly byte[] _frameBytes = new byte[EncodeFrameSamples * 2];
-        private int _filled; // 16 kHz samples in _frame
+        private readonly VoiceEncoder _encoder = new();
+        private readonly List<byte[]> _frames = new();
+        private readonly short[] _sample = new short[1]; // at 16 kHz
         private int _phase; // input samples gathered towards the next output sample
         private int _sum;
 
-        // SRS timestamps received audio as PacketNumber x frame length per sender, so each dummy
-        // needs its own counter that only ever goes up (Reset leaves it alone)
-        public ulong NextPacketNumber { get; set; } = 1;
+        /// <summary>Numbers the packets of this dummy. Reset leaves it alone.</summary>
+        public VoiceSender Sender { get; } = new(guid);
+
         public bool Relaying { get; set; }
         public int PacketsSent { get; set; }
         public Transmission? LastTransmission { get; set; }
@@ -775,31 +599,24 @@ public sealed class SRSGateway
 
         public byte[]? Add(ReadOnlySpan<short> pcm)
         {
-            byte[]? result = null;
+            _frames.Clear();
             foreach (var sample in pcm)
             {
                 // 48 -> 16 kHz: average each group of 3 (a simple low-pass; voice is band-limited by the radio anyway)
                 _sum += sample;
                 if (++_phase < Decimation) continue;
-                _frame[_filled++] = (short)(_sum / Decimation);
+                _sample[0] = (short)(_sum / Decimation);
                 _phase = 0;
                 _sum = 0;
-
-                if (_filled == EncodeFrameSamples)
-                {
-                    _filled = 0;
-                    Buffer.BlockCopy(_frame, 0, _frameBytes, 0, _frameBytes.Length);
-                    var encoded = _encoder.Encode(_frameBytes, _frameBytes.Length, out var length);
-                    if (length > 0) result = encoded.AsSpan(0, length).ToArray();
-                }
+                _encoder.Add(_sample, _frames);
             }
 
-            return result;
+            return _frames.Count > 0 ? _frames[0] : null; // 10 ms can't complete more than one
         }
 
         public void Reset()
         {
-            _filled = 0;
+            _encoder.Discard();
             _phase = 0;
             _sum = 0;
             Relaying = false;

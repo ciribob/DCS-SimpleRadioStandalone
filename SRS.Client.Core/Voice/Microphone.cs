@@ -1,9 +1,7 @@
 ﻿using System;
-using System.Runtime.InteropServices;
 using Ciribob.DCS.SimpleRadio.Standalone.Common;
 using Ciribob.DCS.SimpleRadio.Standalone.Common.Audio.Models;
 using Ciribob.DCS.SimpleRadio.Standalone.Common.Audio.Opus;
-using Ciribob.DCS.SimpleRadio.Standalone.Common.Audio.Opus.Core;
 using Ciribob.DCS.SimpleRadio.Standalone.Common.Audio.Providers;
 using Ciribob.DCS.SimpleRadio.Standalone.Common.Audio.Recording;
 using Ciribob.DCS.SimpleRadio.Standalone.Common.Audio.Utility;
@@ -19,10 +17,9 @@ public sealed class Microphone : IDisposable
 {
     private static readonly Logger Logger = LogManager.GetCurrentClassLogger();
     private readonly IVoiceDetector _detector;
-    private readonly OpusEncoder _encoder;
+    private readonly VoiceEncoder _encoder = new();
     private readonly short[] _frame = new short[Constants.MIC_SEGMENT_FRAMES];
     private readonly ClientAudioProvider _own;
-    private readonly byte[] _pcm = new byte[Constants.MIC_SEGMENT_FRAMES * 2];
     private readonly AudioRecordingManager _recording;
     private readonly Func<byte[], bool, ClientAudio> _send;
     private readonly ClientSession _session;
@@ -38,8 +35,6 @@ public sealed class Microphone : IDisposable
         _detector = detector;
         _send = send;
         _own = new ClientAudioProvider(context);
-        _encoder = OpusEncoder.Create(Constants.MIC_SAMPLE_RATE, 1, Application.Voip);
-        _encoder.ForwardErrorCorrection = false;
         _speex = new SpeexProcessor(session.Settings, Constants.MIC_SAMPLE_RATE);
     }
 
@@ -90,15 +85,14 @@ public sealed class Microphone : IDisposable
         _speex.Process(new ArraySegment<short>(_frame));
         Level = (float)VolumeConversionHelper.CalculateRMS(_frame);
 
-        MemoryMarshal.AsBytes(_frame.AsSpan()).CopyTo(_pcm);
-        var encoded = _encoder.Encode(_pcm, _pcm.Length, out var length);
-        if (encoded == null || length <= 0)
+        var encoded = _encoder.Encode(_frame);
+        if (encoded == null)
         {
             Logger.Error($"Invalid Bytes for Encoding - {_frame.Length} should be {Constants.MIC_SEGMENT_FRAMES} ");
             return;
         }
 
-        var sent = _send(encoded.AsSpan(0, length).ToArray(), speech);
+        var sent = _send(encoded, speech);
         if (sent == null) return;
 
         var own = _own.Read(sent.ReceivedRadio, _own.AddClientAudioSamples(sent));

@@ -33,6 +33,9 @@ public class UDPVoiceHandler
 
     public BlockingCollection<byte[]> EncodedAudio { get; } = new();
 
+    /// <summary>Gets voice packets instead of <see cref="EncodedAudio" />, which grows until someone reads it. Called on the voice thread.</summary>
+    public Action<byte[]> VoiceReceived { get; init; }
+
 
     /// <summary>Voice starts or stops getting through to the server. Raised on the voice thread.</summary>
     public event Action<bool> ReadyChanged;
@@ -53,6 +56,8 @@ public class UDPVoiceHandler
     {
         if (!Interlocked.CompareExchange(ref _started, true, false))
         {
+            // here, so that a stop right after this is not lost
+            _stopRequest = new CancellationTokenSource();
             new Thread(StartUDP).Start();
         }
     }
@@ -93,7 +98,7 @@ public class UDPVoiceHandler
 
     private async void StartUDP()
     {
-        using (_stopRequest = new CancellationTokenSource())
+        using (_stopRequest)
         {
             var token = _stopRequest.Token;
             var listener = SetupListener();
@@ -135,7 +140,8 @@ public class UDPVoiceHandler
                             }
                             else if (Ready && bytes?.Length > 22)
                             {
-                                EncodedAudio.Add(bytes);
+                                if (VoiceReceived != null) VoiceReceived(bytes);
+                                else EncodedAudio.Add(bytes);
                             }
 
                             // Consider this a valid heartbeat. Reset the clock!
@@ -208,16 +214,13 @@ public class UDPVoiceHandler
         }
     }
 
-    public bool Send(UDPVoicePacket udpVoicePacket, bool gatewayClient = false)
+    public bool Send(UDPVoicePacket udpVoicePacket)
     {
         if (udpVoicePacket != null)
             try
             {
-                if (!gatewayClient)
-                {
-                    udpVoicePacket.GuidBytes ??= _guidAsciiBytes;
-                    udpVoicePacket.OriginalClientGuidBytes ??= _guidAsciiBytes;
-                }
+                udpVoicePacket.GuidBytes ??= _guidAsciiBytes;
+                udpVoicePacket.OriginalClientGuidBytes ??= _guidAsciiBytes;
 
                 _outgoing.Add(udpVoicePacket.EncodePacket());
                 _outgoingSemaphore.Release(1);

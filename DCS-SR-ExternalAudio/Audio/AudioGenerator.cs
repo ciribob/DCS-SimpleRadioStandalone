@@ -2,10 +2,11 @@
 using System.Collections.Generic;
 using System.Globalization;
 using System.IO;
+using System.Runtime.InteropServices;
 using System.Speech.AudioFormat;
 using System.Speech.Synthesis;
 using System.Threading.Tasks;
-using Ciribob.DCS.SimpleRadio.Standalone.Common.Audio.Opus.Core;
+using Ciribob.DCS.SimpleRadio.Standalone.Common.Audio.Opus;
 using Ciribob.DCS.SimpleRadio.Standalone.ExternalAudioClient.Client;
 using Google.Apis.Auth.OAuth2;
 using Google.Apis.Services;
@@ -30,10 +31,6 @@ namespace Ciribob.DCS.SimpleRadio.Standalone.ExternalAudioClient.Audio
         private static readonly Logger Logger = LogManager.GetCurrentClassLogger();
 
         public static readonly int INPUT_SAMPLE_RATE = 16000;
-        public static readonly int INPUT_AUDIO_LENGTH_MS = 40;
-
-        public static readonly int SEGMENT_FRAMES = (INPUT_SAMPLE_RATE / 1000) * INPUT_AUDIO_LENGTH_MS
-            ; //640 is 40ms as INPUT_SAMPLE_RATE / 1000 *40 = 640
 
         private Program.Options opts;
 
@@ -356,53 +353,12 @@ namespace Ciribob.DCS.SimpleRadio.Standalone.ExternalAudioClient.Audio
             }
 
             Logger.Info($"Encode as Opus");
-            var encoder = OpusEncoder.Create(INPUT_SAMPLE_RATE, 1,  Ciribob.DCS.SimpleRadio.Standalone.Common.Audio.Opus.Application.Voip);
-
-            int pos = 0;
-            while (pos +(SEGMENT_FRAMES*2) < resampledBytes.Length)
+            using (var encoder = new VoiceEncoder())
             {
-                
-                byte[] buf = new byte[SEGMENT_FRAMES * 2];
-                Buffer.BlockCopy(resampledBytes, pos,buf,0,SEGMENT_FRAMES*2);
-
-                var outLength = 0;
-                var frame = encoder.Encode(buf, buf.Length, out outLength);
-
-                if (outLength > 0)
-                {
-                    //create copy with small buffer
-                    var encoded = new byte[outLength];
-
-                    Buffer.BlockCopy(frame, 0, encoded, 0, outLength);
-
-                    opusBytes.Add(encoded);
-                }
-
-                pos += (SEGMENT_FRAMES * 2);
+                encoder.Add(MemoryMarshal.Cast<byte, short>(resampledBytes), opusBytes);
+                encoder.Finish(opusBytes);
             }
-            
-            if (pos+1 < resampledBytes.Length)
-            {
-                //last bit - less than 40 ms
-                byte[] buf = new byte[SEGMENT_FRAMES * 2];
-                Buffer.BlockCopy(resampledBytes, pos, buf, 0, resampledBytes.Length - pos);
 
-                var outLength = 0;
-                var frame = encoder.Encode(buf, buf.Length, out outLength);
-
-                if (outLength > 0)
-                {
-                    //create copy with small buffer
-                    var encoded = new byte[outLength];
-
-                    Buffer.BlockCopy(frame, 0, encoded, 0, outLength);
-
-                    opusBytes.Add(encoded);
-                }
-
-            }
-            
-            encoder.Dispose();
             Logger.Info($"Finished encoding as Opus");
 
             return opusBytes;

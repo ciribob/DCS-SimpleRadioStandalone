@@ -1,6 +1,5 @@
 ﻿using System;
 using System.Collections.Generic;
-using System.Text;
 using Ciribob.DCS.SimpleRadio.Standalone.Client.State;
 using Ciribob.DCS.SimpleRadio.Standalone.Client.Network.Models;
 using Ciribob.DCS.SimpleRadio.Standalone.Common;
@@ -21,9 +20,8 @@ public sealed class VoiceTransmitter(
     IVoiceOutput output)
 {
     private static readonly Logger Logger = LogManager.GetCurrentClassLogger();
-    private readonly byte[] _guid = Encoding.ASCII.GetBytes(session.Guid);
+    private readonly VoiceSender _sender = new(session.Guid);
     private long _lastSpeech;
-    private ulong _packetNumber = 1;
 
     /// <summary>Call this for every frame of the microphone, also while the player isn't talking.</summary>
     /// <param name="opus">The frame, encoded. The packet keeps it.</param>
@@ -83,18 +81,7 @@ public sealed class VoiceTransmitter(
             modulations.Add((byte)radio.modulation);
         }
 
-        connection.Send(new UDPVoicePacket
-        {
-            GuidBytes = _guid,
-            AudioPart1Bytes = opus,
-            AudioPart1Length = (ushort)opus.Length,
-            Frequencies = frequencies.ToArray(),
-            UnitId = unitId,
-            Encryptions = encryptions.ToArray(),
-            Modulations = modulations.ToArray(),
-            PacketNumber = _packetNumber++,
-            OriginalClientGuidBytes = _guid
-        });
+        _sender.Send(connection, opus, frequencies.ToArray(), modulations.ToArray(), encryptions.ToArray(), unitId);
 
         var main = session.Player.Radios.radios[sendingOn];
         var sending = session.Player.Sending;
@@ -120,7 +107,7 @@ public sealed class VoiceTransmitter(
             LineOfSightLoss = 0,
             RecevingPower = 0,
             ReceivedRadio = sendingOn,
-            PacketNumber = _packetNumber,
+            PacketNumber = _sender.NextNumber,
             ReceiveTime = MonotonicClock.Ticks,
             OriginalClientGuid = session.Guid,
             Ambient = session.Player.Radios.ambient

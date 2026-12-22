@@ -191,7 +191,7 @@ namespace Ciribob.DCS.SimpleRadio.Standalone.ExternalAudioClient.Client
                 Required = false, Default = 1000u)]
             public uint UnitId { get; set; }
         }
-        public static async Task Main(string[] args)
+        public static async Task<int> Main(string[] args)
         {
 #if false
         // Useful to track down threading issues.
@@ -208,10 +208,13 @@ namespace Ciribob.DCS.SimpleRadio.Standalone.ExternalAudioClient.Client
             ConfigureLogging();
             var parser = Parser.Default.ParseArguments<Options>(args);
 
-            await Task.WhenAll([parser.WithParsedAsync(ProcessArgsAsync), parser.WithNotParsedAsync(HandleParseErrorAsync)]);
+            var exitCode = 0;
+            await parser.WithParsedAsync(async options => exitCode = await ProcessArgsAsync(options));
+            await parser.WithNotParsedAsync(HandleParseErrorAsync);
+            return exitCode;
         }
 
-        private static async Task ProcessArgsAsync(Options opts)
+        private static async Task<int> ProcessArgsAsync(Options opts)
         {
             if (opts.Minimise)
             {
@@ -244,10 +247,11 @@ namespace Ciribob.DCS.SimpleRadio.Standalone.ExternalAudioClient.Client
                 Console.WriteLine($"Number of frequencies ({freqDouble.Count}) does not match number of modulations ({modulation.Count}) - They must match!" +
                                   $"\n\nFor example: --freq=251.0,252.0 --modulations=AM,AM ");
                 Console.WriteLine("QUITTING!");
+                return 1;
             }
 
             ExternalAudioClient client = new ExternalAudioClient(freqDouble.ToArray(), modulation.ToArray(), opts);
-            await client.StartAsync();
+            return await client.RunAsync() ? 0 : 1;
         }
 
         private static async Task HandleParseErrorAsync(IEnumerable errs)

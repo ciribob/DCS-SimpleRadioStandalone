@@ -441,18 +441,6 @@
       "sharedaudio": {
         "type": "Project"
       },
-      "SRS-Common": {
-        "type": "Project",
-        "dependencies": {
-          "Concentus.Oggfile": "[1.0.7, )",
-          "NAudio.Core": "[2.4.0, )",
-          "NLog": "[6.2.1, )",
-          "OggVorbisEncoder": "[1.2.2, )",
-          "SRS.Audio": "[1.0.0, )",
-          "SRS.Protocol": "[1.0.0, )",
-          "SRS.Settings": "[1.0.0, )"
-        }
-      },
       "srs.audio": {
         "type": "Project",
         "dependencies": {

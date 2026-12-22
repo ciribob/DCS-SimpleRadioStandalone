@@ -141,3 +141,6 @@ GitHub rate limits) aren't listed: they need their own check.
 | A taken HTTP port stops the server from starting | It logs an error and runs without the API | 49 | Fix | Occupy the port | |
 | External Audio stops after 10 minutes, and can report an error when it disconnects at the end | It plays to the end | 61, 64 | Fix | Play a 12 minute file | |
 | An update can reach the server before the message that joins it | The join always goes first | | Fix | Tests | |
+| External Audio never ends if the file can't be read or voice is blocked | It says why, and ends with exit code 1 | 96 | Fix | Play a file that doesn't exist | |
+| External Audio ends with exit code 0 when there is no server | Exit code 1. Scripts that check it will notice | 97 | Fix | Run it without a server | |
+| The last moment of External Audio can be cut off | It leaves half a second later, so that others hear the end. The program takes that much longer | 99 | Fix | Play a file that ends abruptly | |

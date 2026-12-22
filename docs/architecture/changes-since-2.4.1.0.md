@@ -21,6 +21,7 @@ the same: if it doesn't, that's a bug.
 | Weak signals are louder: losses to range and terrain are applied once, not twice, as before 2.3.0.1 | #42 |
 | Audio settings apply immediately instead of after 3 to 5 seconds | |
 | Incoming MIDS calls play the MIDS tones again instead of the normal radio ones | #44 |
+| With betas allowed, the update prompt offers the newest release, not an older beta | #45 |
 | A radio's guard receiver only hears its own modulation, and nothing while the radio is blocked. A HAVEQUICK radio no longer hears AM calls on 243 | #10 |
 | With realistic TX, MIDS always stops receiving while transmitting, and HAVEQUICK never does | #29 |
 | With two radios on one frequency, audio plays on the selected one, then on one that can be heard, then on the lowest numbered | #30 |

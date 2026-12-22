@@ -31,8 +31,8 @@ public static class ReleaseChooser
                 stable = (version, release.Url);
         }
 
-        // a newer beta wins even over an even newer stable release: it was asked for
-        if (betaAllowed && beta.Version > current) return Result(beta, true, true);
+        // the auto updater installs whichever is newest, so offer that
+        if (betaAllowed && beta.Version > current && beta.Version > stable.Version) return Result(beta, true, true);
         if (stable.Version > current) return Result(stable, false, true);
 
         if (betaAllowed && beta.Version == current)

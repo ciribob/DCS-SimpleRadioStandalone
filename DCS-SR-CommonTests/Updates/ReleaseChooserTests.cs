@@ -32,6 +32,15 @@ public class ReleaseChooserTests
     }
 
     [TestMethod]
+    public void AnOldBetaIsNotOfferedOverANewerStableRelease() // was known bug #45
+    {
+        PublishedRelease[] releases = { new("2.5.0.0", true, "beta-2.5"), new("2.6.0.0", false, "stable-2.6") };
+        var result = ReleaseChooser.Choose(new Version(2, 4, 0, 0), releases, true);
+        Assert.IsTrue(result.UpdateAvailable);
+        Assert.AreEqual("stable-2.6", result.Url);
+    }
+
+    [TestMethod]
     public void NoReleasesIsAnErrorNotAnUpdate()
     {
         var result = ReleaseChooser.Choose(new Version(2, 4, 0, 0), Array.Empty<PublishedRelease>(), false);

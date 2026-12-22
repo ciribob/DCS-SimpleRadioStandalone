@@ -1,13 +1,12 @@
 ﻿using System;
-using System.Collections.Generic;
 using System.IO;
 using System.Net;
 using Ciribob.DCS.SimpleRadio.Standalone.Client;
 using Ciribob.DCS.SimpleRadio.Standalone.Client.Voice;
 using Ciribob.DCS.SimpleRadio.Standalone.Common.Audio.Devices;
 using Ciribob.DCS.SimpleRadio.Standalone.Common.Settings;
+using Ciribob.DCS.SimpleRadio.Standalone.Common.Tests.Support;
 using Microsoft.VisualStudio.TestTools.UnitTesting;
-using NAudio.Wave;
 
 namespace Ciribob.DCS.SimpleRadio.Standalone.Common.Tests.Client;
 
@@ -15,7 +14,7 @@ namespace Ciribob.DCS.SimpleRadio.Standalone.Common.Tests.Client;
 [TestClass]
 public class VoiceDevicesTests
 {
-    private readonly FakeBackend _backend = new();
+    private readonly FakeAudioBackend _backend = new();
 
     private readonly string _folder =
         Path.Combine(Path.GetTempPath(), "srs-voice-devices-" + Guid.NewGuid().ToString("N"));
@@ -98,67 +97,5 @@ public class VoiceDevicesTests
         _backend.Streams[1].Fail(unplugged);
         Assert.AreSame(unplugged, reported);
         Assert.IsFalse(_backend.Streams[0].Closed);
-    }
-
-    private sealed class FakeBackend : IAudioBackend
-    {
-        public List<string> Opened { get; } = [];
-        public List<FakeStream> Streams { get; } = [];
-        public AudioCaptured Captured { get; private set; }
-        public bool Broken { get; set; }
-
-        public IReadOnlyList<AudioDevice> Inputs()
-        {
-            return [];
-        }
-
-        public IReadOnlyList<AudioDevice> Outputs()
-        {
-            return [];
-        }
-
-        public IAudioStream OpenInput(string deviceId, int sampleRate, AudioCaptured captured)
-        {
-            Captured = captured;
-            return Open($"in {deviceId ?? "default"} {sampleRate}");
-        }
-
-        public IAudioStream OpenOutput(string deviceId, ISampleProvider source, TimeSpan buffer)
-        {
-            var format = source.WaveFormat;
-            return Open(
-                $"out {deviceId ?? "default"} {format.SampleRate}/{format.Channels} {buffer.TotalMilliseconds}");
-        }
-
-        private FakeStream Open(string what)
-        {
-            Opened.Add(what);
-            var stream = new FakeStream(Broken);
-            Streams.Add(stream);
-            return stream;
-        }
-    }
-
-    private sealed class FakeStream(bool broken) : IAudioStream
-    {
-        public bool Started { get; private set; }
-        public bool Closed { get; private set; }
-        public event Action<Exception> Failed;
-
-        public void Start()
-        {
-            if (broken) throw new InvalidOperationException("broken");
-            Started = true;
-        }
-
-        public void Dispose()
-        {
-            Closed = true;
-        }
-
-        public void Fail(Exception ex)
-        {
-            Failed?.Invoke(ex);
-        }
     }
 }

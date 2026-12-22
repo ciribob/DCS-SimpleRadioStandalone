@@ -25,6 +25,11 @@ public sealed class NullAudioBackend : IAudioBackend
         return [];
     }
 
+    public bool IsAvailable(string deviceId)
+    {
+        return false;
+    }
+
     public IAudioStream OpenInput(string deviceId, int sampleRate, AudioCaptured captured)
     {
         var silence = new short[(int)(sampleRate * Period.TotalSeconds)];

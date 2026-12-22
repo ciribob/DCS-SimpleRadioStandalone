@@ -17,6 +17,9 @@ public interface IAudioBackend
     IReadOnlyList<AudioDevice> Inputs();
     IReadOnlyList<AudioDevice> Outputs();
 
+    /// <summary>Whether a microphone or speakers with this id could be opened now. Cheap enough to ask all the time.</summary>
+    bool IsAvailable(string deviceId);
+
     /// <summary>Opens a microphone. Nothing is recorded before <see cref="IAudioStream.Start" />.</summary>
     /// <param name="deviceId">Null for the one the system uses by default.</param>
     /// <param name="sampleRate">What <paramref name="captured" /> gets, always mono.</param>
@@ -36,7 +39,7 @@ public interface IAudioStream : IDisposable
     void Start();
 
     /// <summary>
-    ///     The device stopped by itself, for example because it was unplugged. It doesn't come back. Not raised after
+    ///     The device stopped by itself, for example because it was unplugged. It doesn't come back: <see cref="SteadyAudioStream" /> does that. Not raised after
     ///     <see cref="IDisposable.Dispose" />.
     /// </summary>
     event Action<Exception> Failed;

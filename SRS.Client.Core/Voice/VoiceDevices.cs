@@ -34,19 +34,22 @@ public sealed class VoiceDevices(VoiceClient voice, IAudioBackend devices) : IDi
         _ownVoice = null;
     }
 
-    /// <summary>A device stopped by itself, for example because it was unplugged. The others go on.</summary>
+    /// <summary>A device stopped by itself, for example because it was unplugged. The default one takes over, until the chosen one
+    ///     is back.</summary>
     public event Action<Exception> Failed;
 
     /// <param name="deviceId">Null for the default.</param>
     public void StartSpeakers(string deviceId = null)
     {
-        _speakers = Start(devices.OpenOutput(deviceId, voice.Mixer.Output, OutputBuffer), _speakers);
+        _speakers = Start(new SteadyAudioStream(devices, deviceId,
+            id => devices.OpenOutput(id, voice.Mixer.Output, OutputBuffer)), _speakers);
     }
 
     /// <param name="deviceId">Null for the default.</param>
     public void StartMicrophone(string deviceId = null)
     {
-        _microphone = Start(devices.OpenInput(deviceId, Constants.MIC_SAMPLE_RATE, voice.Microphone.Add), _microphone);
+        _microphone = Start(new SteadyAudioStream(devices, deviceId,
+            id => devices.OpenInput(id, Constants.MIC_SAMPLE_RATE, voice.Microphone.Add)), _microphone);
     }
 
     /// <summary>Plays the player's own transmissions on another device, usually for recording.</summary>
@@ -58,7 +61,9 @@ public sealed class VoiceDevices(VoiceClient voice, IAudioBackend devices) : IDi
             ReadFully = true,
             DiscardOnBufferOverflow = true
         };
-        var opened = devices.OpenOutput(deviceId, sound.ToSampleProvider(), OutputBuffer);
+        // on the default speakers the player would hear themself
+        var opened = new SteadyAudioStream(devices, deviceId,
+            id => devices.OpenOutput(id, sound.ToSampleProvider(), OutputBuffer), false);
 
         voice.Microphone.Sent -= PlayOwnVoice;
         _ownVoice = Start(opened, _ownVoice);

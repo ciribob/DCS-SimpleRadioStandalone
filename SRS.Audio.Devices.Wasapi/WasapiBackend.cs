@@ -26,6 +26,19 @@ public sealed class WasapiBackend : IAudioBackend
         return List(DataFlow.Render, "Audio Output");
     }
 
+    public bool IsAvailable(string deviceId)
+    {
+        try
+        {
+            using var device = Find(deviceId);
+            return device.State == DeviceState.Active;
+        }
+        catch (Exception)
+        {
+            return false; // never been on this computer
+        }
+    }
+
     public IAudioStream OpenInput(string deviceId, int sampleRate, AudioCaptured captured)
     {
         var device = deviceId == null ? WasapiCapture.GetDefaultCaptureDevice() : Find(deviceId);

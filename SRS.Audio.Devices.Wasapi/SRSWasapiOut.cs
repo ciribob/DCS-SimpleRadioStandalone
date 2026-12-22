@@ -188,6 +188,11 @@ internal class SRSWasapiOut : IWavePlayer, IWavePosition
                     if (numFramesAvailable > 10) // see https://naudio.codeplex.com/workitem/16363
                         FillBuffer(playbackProvider, numFramesAvailable);
                 }
+                else if (indexHandle == WaitHandle.WaitTimeout)
+                {
+                    // a device that is gone doesn't signal any more. This throws then
+                    _ = audioClient.CurrentPadding;
+                }
             }
 
             Thread.Sleep(latencyMilliseconds / 2);

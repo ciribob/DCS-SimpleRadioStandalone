@@ -10,9 +10,8 @@ using System.Windows.Threading;
 using Caliburn.Micro;
 using Ciribob.DCS.SimpleRadio.Standalone.Common;
 using Ciribob.DCS.SimpleRadio.Standalone.Common.Helpers;
-using Ciribob.DCS.SimpleRadio.Standalone.Common.Network;
 using Ciribob.DCS.SimpleRadio.Standalone.Common.Network.Server;
-using Ciribob.DCS.SimpleRadio.Standalone.Common.Network.Singletons;
+using Ciribob.DCS.SimpleRadio.Standalone.Common.Network.Server.TransmissionLogging;
 using Ciribob.DCS.SimpleRadio.Standalone.Common.Settings;
 using Ciribob.DCS.SimpleRadio.Standalone.Server.Properties;
 using Ciribob.DCS.SimpleRadio.Standalone.Server.UI.ClientAdmin;
@@ -114,7 +113,7 @@ public class Bootstrapper : BootstrapperBase
         _simpleContainer.Singleton<IWindowManager, WindowManager>();
         _simpleContainer.Singleton<IEventAggregator, EventAggregator>();
         _simpleContainer.Instance(_settings);
-        _simpleContainer.Singleton<ServerState>();
+        _simpleContainer.Instance(new SRSServer(_settings));
 
         _simpleContainer.Singleton<MainViewModel>();
         _simpleContainer.Singleton<ClientAdminViewModel>();
@@ -142,8 +141,18 @@ public class Bootstrapper : BootstrapperBase
             { "Icon", new BitmapImage(new Uri("pack://application:,,,/SRS-Server;component/server-10.ico")) },
             { "ResizeMode", ResizeMode.CanMinimize }
         };
-        //create an instance of serverState to actually start the server
-        _simpleContainer.GetInstance(typeof(ServerState), null);
+        try
+        {
+            _simpleContainer.GetInstance<SRSServer>().Start();
+        }
+        catch (Exception ex)
+        {
+            // already logged; most likely the port is in use
+            MessageBox.Show($"{ex.Message} ({_settings.Current.Port})", Properties.Resources.TitleServer,
+                MessageBoxButton.OK, MessageBoxImage.Error);
+            Application.Shutdown(1);
+            return;
+        }
 
         DisplayRootViewForAsync<MainViewModel>(settings);
 
@@ -189,8 +198,7 @@ public class Bootstrapper : BootstrapperBase
 
     protected override void OnExit(object sender, EventArgs e)
     {
-        var serverState = (ServerState)_simpleContainer.GetInstance(typeof(ServerState), null);
-        serverState.StopServer();
+        _simpleContainer.GetInstance<SRSServer>().Stop();
         _settings.Dispose();
     }
 

@@ -3,7 +3,7 @@ using NLog.Config;
 using NLog.Targets;
 using NLog.Targets.Wrappers;
 
-namespace Ciribob.DCS.SimpleRadio.Standalone.Common.Helpers;
+namespace Ciribob.DCS.SimpleRadio.Standalone.Common.Network.Server.TransmissionLogging;
 
 public static class LoggingHelper
 {

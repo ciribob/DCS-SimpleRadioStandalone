@@ -306,11 +306,6 @@
         "resolved": "4.4.0",
         "contentHash": "YhEdSQUsTx+C8m8Bw7ar5/VesXvCFMItyZF7G1AUY+OM0VPZUOeAVpJ4Wl6fydBGUYZxojTDR3I6Bj/+BPkJNA=="
       },
-      "SharpOpenNat": {
-        "type": "Transitive",
-        "resolved": "4.0.19",
-        "contentHash": "kc9xubcDMkIuFYX9zcVIEG6/MMSCHumNsgWSJxLvz2miAiHh8lVIuah67j/hu+GlUkuD/HVAhUrllTbUyOBRKg=="
-      },
       "System.ComponentModel.Composition": {
         "type": "Transitive",
         "resolved": "10.0.12",
@@ -445,8 +440,7 @@
           "OggVorbisEncoder": "[1.2.2, )",
           "SRS.Audio": "[1.0.0, )",
           "SRS.Protocol": "[1.0.0, )",
-          "SRS.Settings": "[1.0.0, )",
-          "SharpOpenNat": "[4.0.19, )"
+          "SRS.Settings": "[1.0.0, )"
         }
       },
       "srs.audio": {

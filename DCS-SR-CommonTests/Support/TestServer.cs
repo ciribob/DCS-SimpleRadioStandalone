@@ -23,7 +23,7 @@ namespace Ciribob.DCS.SimpleRadio.Standalone.Common.Tests.Support;
 public static class TestServer
 {
     private static readonly object Lock = new();
-    private static ServerState _server;
+    private static SRSServer _server;
     private static string _dir;
 
     public static IPEndPoint Endpoint { get; private set; }
@@ -31,8 +31,8 @@ public static class TestServer
     public static ServerSettingsStore Settings { get; private set; }
 
     public static ConcurrentDictionary<string, SRClientBase> Clients =>
-        (ConcurrentDictionary<string, SRClientBase>)typeof(ServerState)
-            .GetField("_connectedClients", BindingFlags.NonPublic | BindingFlags.Instance)!
+        (ConcurrentDictionary<string, SRClientBase>)typeof(SRSServer)
+            .GetField("_clients", BindingFlags.NonPublic | BindingFlags.Instance)!
             .GetValue(_server);
 
     public static void EnsureStarted()
@@ -49,15 +49,15 @@ public static class TestServer
             Endpoint = new IPEndPoint(IPAddress.Loopback, port);
             Settings.Update(s => s with { Port = port, UpnpEnabled = false });
 
-            _server = new ServerState(new Caliburn.Micro.EventAggregator(), Settings); // as ServerCommandLine does
-            WaitFor(CanConnect, "the server to listen");
+            _server = new SRSServer(Settings);
+            _server.Start();
         }
     }
 
     [AssemblyCleanup]
     public static void Stop()
     {
-        _server?.StopServer();
+        _server?.Stop();
         Settings?.Dispose();
         try
         {
@@ -65,20 +65,6 @@ public static class TestServer
         }
         catch (IOException)
         {
-        }
-    }
-
-    private static bool CanConnect()
-    {
-        try
-        {
-            using var c = new TcpClient();
-            c.Connect(Endpoint);
-            return true;
-        }
-        catch (SocketException)
-        {
-            return false;
         }
     }
 

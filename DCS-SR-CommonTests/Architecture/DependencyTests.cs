@@ -3,6 +3,7 @@ using System.Linq;
 using Ciribob.DCS.SimpleRadio.Standalone.Common.Audio;
 using Ciribob.DCS.SimpleRadio.Standalone.Common.Helpers;
 using Ciribob.DCS.SimpleRadio.Standalone.Common.Models;
+using Ciribob.DCS.SimpleRadio.Standalone.Common.Network.Server;
 using Ciribob.DCS.SimpleRadio.Standalone.Common.Settings;
 using Microsoft.VisualStudio.TestTools.UnitTesting;
 
@@ -35,6 +36,13 @@ public class DependencyTests
     public void UpdatesDependOnlyOnTheProtocol()
     {
         AssertDependsOnlyOn(typeof(ReleaseChooser), "SRS.Updates", "SRS.Protocol", "NLog", "Octokit");
+    }
+
+    [TestMethod]
+    public void TheServerDoesNotDependOnAudioOrTheClient()
+    {
+        AssertDependsOnlyOn(typeof(SRSServer), "SRS.Server.Core", "SRS.Protocol", "SRS.Settings", "NLog", "SharpOpenNat",
+            "Microsoft.Extensions.DependencyInjection.Abstractions", "Microsoft.Extensions.Hosting.Abstractions");
     }
 
     private static void AssertDependsOnlyOn(Type type, string library, params string[] allowed)

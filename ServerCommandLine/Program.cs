@@ -1,76 +1,35 @@
-﻿using Caliburn.Micro;
-using Ciribob.DCS.SimpleRadio.Standalone.Common.Helpers;
-using Ciribob.DCS.SimpleRadio.Standalone.Common.Models.EventMessages;
+﻿using Ciribob.DCS.SimpleRadio.Standalone.Common.Helpers;
 using Ciribob.DCS.SimpleRadio.Standalone.Common.Network.Server;
-using Ciribob.DCS.SimpleRadio.Standalone.Common.Network.Singletons;
 using Ciribob.DCS.SimpleRadio.Standalone.Common.Settings;
 using CommandLine;
+using Microsoft.Extensions.DependencyInjection;
+using Microsoft.Extensions.Hosting;
 using NLog;
 using NLog.Config;
 using NLog.Targets;
 using NLog.Targets.Wrappers;
-using System.Diagnostics;
 using System.Runtime;
-using System.Runtime.InteropServices;
-using LogManager = NLog.LogManager;
 
 namespace Ciribob.DCS.SimpleRadio.Standalone.Server;
 
-internal class Program : IHandle<SRSClientStatus>
+internal static class Program
 {
-    private readonly EventAggregator _eventAggregator = new();
-    private ServerState _serverState;
-    private readonly ServerSettingsStore _settings;
-
-    public Program(ServerSettingsStore settings)
+    private static async Task<int> Main(string[] args)
     {
-        _settings = settings;
-        SentrySdk.Init("https://0935ffeb7f9c46e28a420775a7f598f4@o414743.ingest.sentry.io/5315043");
-        SetupLogging();
-    }
-
-    public bool ConsoleLogs { get; set; }
-
-    public async Task HandleAsync(SRSClientStatus message, CancellationToken cancellationToken)
-    {
-        if (ConsoleLogs)
-        {
-            if (message.Connected)
-                Console.WriteLine($"SRS Client Connected: {message.ClientIP}");
-            else
-                Console.WriteLine($"SRS Client Disconnected: {message.ClientIP} - {message.SRSGuid}");
-        }
-    }
-
-    private static async Task Main(string[] args)
-    {
-#if false
-        // Useful to track down threading issues.
-        if (!ThreadPool.SetMinThreads(1, 1))
-        {
-            Debug.Assert(false, "Unable to set min threads!");
-        }
-
-        // NOTE: Needs at least two because of OpenNAT. DiscoverDeviceAsync() used in OpenNATAsync() isn't async through and through,
-        // and needs at least one spare thread in the pool to be able to run its tasks.
-        if (!ThreadPool.SetMaxThreads(2, 1))
-        {
-            Debug.Assert(false, "Unable to set max threads!");
-        }
-#endif
-        
         GCSettings.LatencyMode = GCLatencyMode.SustainedLowLatency;
+        var exitCode = 0;
         var parser = Parser.Default.ParseArguments<Options>(args);
-        await parser.WithParsedAsync(ProcessArgsAsync);
+        await parser.WithParsedAsync(async options => exitCode = await RunAsync(options));
+        return exitCode;
     }
 
-    private static async Task ProcessArgsAsync(Options options)
+    private static async Task<int> RunAsync(Options options)
     {
-        var settings = new ServerSettingsStore(string.IsNullOrWhiteSpace(options.ConfigFile)
+        using var settings = new ServerSettingsStore(string.IsNullOrWhiteSpace(options.ConfigFile)
             ? ServerSettingsStore.DefaultFileName
             : options.ConfigFile.Trim());
 
-        _ = UpdaterChecker.Instance.CheckForUpdateAsync(settings.Current.CheckForBetaUpdates).ContinueWith((task) =>
+        _ = UpdaterChecker.Instance.CheckForUpdateAsync(settings.Current.CheckForBetaUpdates).ContinueWith(task =>
         {
             if (task.Result.UpdateAvailable)
                 Console.WriteLine($"Update Available! Version {task.Result.Version}-{task.Result.Branch} @ {task.Result.Url}");
@@ -78,65 +37,49 @@ internal class Program : IHandle<SRSClientStatus>
 
         Console.WriteLine($"Settings From Command Line: \n{options}");
 
-        var p = new Program(settings);
-        var serverThread = new Thread(() => { p.StartServer(options); });
-        serverThread.Start();
+        SentrySdk.Init("https://0935ffeb7f9c46e28a420775a7f598f4@o414743.ingest.sentry.io/5315043");
+        SetupLogging();
 
-        var completionSource = new TaskCompletionSource();
-        using var waitForMainExit = new ManualResetEventSlim();
-
-        Console.CancelKeyPress += new((_, e) =>
-        {
-            // Ignore the cancel here and there, allow the program to terminate.
-            e.Cancel = true;
-            completionSource.SetResult();
-            Console.WriteLine("Shutting down gracefully...");
-        });
-        using var termSignal = PosixSignalRegistration.Create(PosixSignal.SIGTERM, (_) => {
-            // We got a SIGTERM, signal that graceful shutdown has started
-            completionSource.SetResult();
-            Console.WriteLine("Shutting down gracefully...");
-            // Don't unwind until main exists
-            waitForMainExit.Wait();
-        });
-
-        Console.WriteLine("Waiting for shutdown SIGTERM");
-        // Wait for shutdown to start
-        await completionSource.Task;
-
-        // This is where the application performs graceful shutdown
-        p.StopServer();
-
-        Console.WriteLine("Shutdown complete");
-        // Now we're done with main, tell the shutdown handler
-        waitForMainExit.Set();
-        serverThread.Join(TimeSpan.FromSeconds(5));
-    }
-
-    private void StopServer()
-    {
-        _serverState.StopServer();
-        _settings.Dispose();
-
-        EventBus.Instance.Unsubscribe(this);
-    }
-
-
-    public void StartServer(Options options)
-    {
-        EventBus.Instance.SubscribeOnPublishedThread(this);
-
-        ConsoleLogs = options.ConsoleLogs;
-
-        _settings.Update(options.ApplyTo);
+        settings.Update(options.ApplyTo);
 
         Console.WriteLine("Final Settings:");
-        foreach (var setting in _settings.Describe()) Console.WriteLine(setting);
+        foreach (var setting in settings.Describe()) Console.WriteLine(setting);
 
-        _serverState = new ServerState(_eventAggregator, _settings);
+        // stops on Ctrl+C and SIGTERM
+        var builder = Host.CreateEmptyApplicationBuilder(null);
+        builder.Services.AddSRSServer(settings);
+        using var host = builder.Build();
+
+        if (options.ConsoleLogs)
+            host.Services.GetRequiredService<SRSServer>().ConnectionChanged += PrintConnection;
+        host.Services.GetRequiredService<IHostApplicationLifetime>().ApplicationStopping
+            .Register(() => Console.WriteLine("Shutting down gracefully..."));
+
+        try
+        {
+            await host.StartAsync();
+        }
+        catch (Exception ex)
+        {
+            Console.Error.WriteLine($"Unable to start the SRS Server on port {settings.Current.Port}: {ex.Message}");
+            LogManager.Shutdown();
+            return 1;
+        }
+
+        Console.WriteLine("Waiting for shutdown SIGTERM");
+        await host.WaitForShutdownAsync();
+        Console.WriteLine("Shutdown complete");
+        return 0;
     }
 
-    private void SetupLogging()
+    private static void PrintConnection(ConnectionEvent connection)
+    {
+        Console.WriteLine(connection.Connected
+            ? $"SRS Client Connected: {connection.Address}"
+            : $"SRS Client Disconnected: {connection.Address} - {connection.ClientGuid}");
+    }
+
+    private static void SetupLogging()
     {
         // If there is a configuration file then this will already be set
         if (LogManager.Configuration != null) return;

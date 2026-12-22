@@ -1,6 +1,4 @@
-﻿using Caliburn.Micro;
-using Ciribob.DCS.SimpleRadio.Standalone.Common.Models;
-using Ciribob.DCS.SimpleRadio.Standalone.Common.Models.EventMessages;
+﻿using Ciribob.DCS.SimpleRadio.Standalone.Common.Models;
 using Ciribob.DCS.SimpleRadio.Standalone.Common.Models.Player;
 using Ciribob.DCS.SimpleRadio.Standalone.Common.Network.Server.TransmissionLogging;
 using Ciribob.DCS.SimpleRadio.Standalone.Common.Settings;
@@ -12,16 +10,14 @@ using System.Globalization;
 using System.Linq;
 using System.Net;
 using System.Net.Sockets;
-using System.Reflection.Metadata.Ecma335;
 using System.Text;
 using System.Text.RegularExpressions;
 using System.Threading;
 using System.Threading.Tasks;
-using LogManager = NLog.LogManager;
 
 namespace Ciribob.DCS.SimpleRadio.Standalone.Common.Network.Server;
 
-internal class UDPVoiceRouter : IHandle<ServerStateMessage>
+internal class UDPVoiceRouter
 {
     private static readonly Logger Logger = LogManager.GetCurrentClassLogger();
 
@@ -30,7 +26,6 @@ internal class UDPVoiceRouter : IHandle<ServerStateMessage>
             new(); // Used in radio reachability check below, server does not track blocked radios, so forward all
 
     private readonly ConcurrentDictionary<string, SRClientBase> _clientsList;
-    private readonly IEventAggregator _eventAggregator;
 
     // Client GUIDs and IPs already logged for sending voice from the wrong address
     private readonly ConcurrentDictionary<(string guid, IPAddress address), byte> _reportedMismatches = new();
@@ -40,7 +35,8 @@ internal class UDPVoiceRouter : IHandle<ServerStateMessage>
     private static readonly long EarlyPingLifetime = TimeSpan.FromSeconds(30).Ticks;
     private readonly ConcurrentDictionary<(string guid, IPAddress address), (IPEndPoint From, long At)> _earlyPings = new();
 
-    private CancellationTokenSource _stopCancellationToken;
+    private readonly CancellationTokenSource _stopCancellationToken = new();
+    private UdpClient _listener;
 
     private readonly ISettingsStore<ServerSettings> _serverSettings;
     private List<double> _globalFrequencies = new();
@@ -50,12 +46,10 @@ internal class UDPVoiceRouter : IHandle<ServerStateMessage>
 
     private TransmissionLoggingQueue _transmissionLoggingQueue;
 
-    public UDPVoiceRouter(ConcurrentDictionary<string, SRClientBase> clientsList, IEventAggregator eventAggregator,
+    public UDPVoiceRouter(ConcurrentDictionary<string, SRClientBase> clientsList,
         ISettingsStore<ServerSettings> serverSettings)
     {
         _clientsList = clientsList;
-        _eventAggregator = eventAggregator;
-        _eventAggregator.SubscribeOnBackgroundThread(this);
         _serverSettings = serverSettings;
         _serverSettings.Changed += OnSettingsChanged;
 
@@ -64,13 +58,6 @@ internal class UDPVoiceRouter : IHandle<ServerStateMessage>
         if (_serverSettings.Current.VoiceFromOtherAddressesAllowed)
             Logger.Warn("ALLOW_VOICE_FROM_OTHER_IPS is on: players' voice can be redirected or impersonated");
     }
-
-    public Task HandleAsync(ServerStateMessage message, CancellationToken cancellationToken)
-    {
-        //TODO stop the transmission logging queue
-        return Task.CompletedTask;
-    }
-
 
     private void OnSettingsChanged(ServerSettings old, ServerSettings settings)
     {
@@ -87,13 +74,11 @@ internal class UDPVoiceRouter : IHandle<ServerStateMessage>
                     $"global frequencies: {string.Join(", ", _globalFrequencies)} Hz");
     }
 
-    public async Task Listen()
+    /// <summary>Opens the voice port and starts routing. Throws if the port can't be used.</summary>
+    public void Listen()
     {
         Logger.Info("UDP Voice Router starting...");
-        _transmissionLoggingQueue = new TransmissionLoggingQueue(_serverSettings);
-        _transmissionLoggingQueue.Start();
-
-        var listener = new UdpClient();
+        var listener = _listener = new UdpClient();
 
         //TODO check this
         if (OperatingSystem.IsWindows())
@@ -115,25 +100,17 @@ internal class UDPVoiceRouter : IHandle<ServerStateMessage>
         if (!IPAddress.TryParse(settings.BindAddress, out var address)) address = IPAddress.Any;
         listener.Client.Bind(new IPEndPoint(address, settings.Port));
 
-        // Incoming queue.
-        await ProcessIncomingPacketsAsync(listener);
+        _transmissionLoggingQueue = new TransmissionLoggingQueue(_serverSettings);
+        _transmissionLoggingQueue.Start();
 
-        try
-        {
-            listener.Close();
-        }
-        catch (Exception e)
-        {
-            Logger.Warn(e, "Error closing UDP Voice router socket");
-        }
-
-        Logger.Info("UDP Voice Router stopped.");
+        Task.Run(() => ProcessIncomingPacketsAsync(listener));
     }
 
     public void RequestStop()
     {
         _serverSettings.Changed -= OnSettingsChanged;
-        _stopCancellationToken?.Cancel();
+        _stopCancellationToken.Cancel();
+        _listener?.Dispose(); // frees the port before this returns
         _transmissionLoggingQueue?.Stop();
         _transmissionLoggingQueue = null;
     }
@@ -162,66 +139,67 @@ internal class UDPVoiceRouter : IHandle<ServerStateMessage>
 
     private async Task ProcessIncomingPacketsAsync(UdpClient listener)
     {
-        using (_stopCancellationToken = new CancellationTokenSource())
+        while (!_stopCancellationToken.IsCancellationRequested)
         {
-            while (!_stopCancellationToken.IsCancellationRequested)
+            try
             {
-                try
+                var inbound = await listener.ReceiveAsync(_stopCancellationToken.Token);
+                var rawBytes = inbound.Buffer;
+                var receivedFromEP = inbound.RemoteEndPoint;
+                if (rawBytes?.Length == 22)
                 {
-                    var inbound = await listener.ReceiveAsync(_stopCancellationToken.Token);
-                    var rawBytes = inbound.Buffer;
-                    var receivedFromEP = inbound.RemoteEndPoint;
-                    if (rawBytes?.Length == 22)
+                    try
                     {
-                        try
+                        //lookup guid here
+                        //22 bytes are guid!
+                        var guid = Encoding.ASCII.GetString(
+                            rawBytes, 0, 22);
+
+                        if (_clientsList.TryGetValue(guid, out var client))
                         {
-                            //lookup guid here
-                            //22 bytes are guid!
-                            var guid = Encoding.ASCII.GetString(
-                                rawBytes, 0, 22);
+                            // no reply either, so a real client caught by this shows voice as disconnected
+                            if (!IsFromClient(client, receivedFromEP)) continue;
 
-                            if (_clientsList.TryGetValue(guid, out var client))
-                            {
-                                // no reply either, so a real client caught by this shows voice as disconnected
-                                if (!IsFromClient(client, receivedFromEP)) continue;
-
-                                client.VoipPort = receivedFromEP;
-                            }
-                            else
-                            {
-                                RememberEarlyPing(guid, receivedFromEP);
-                            }
-
-                            //send back ping UDP, don't care much about the result.
-                            var pong = Task.Run(async Task () => await listener.SendAsync(rawBytes, rawBytes.Length, receivedFromEP), _stopCancellationToken.Token);
-                           
+                            client.VoipPort = receivedFromEP;
                         }
-                        catch (Exception e)
+                        else
                         {
-                            Logger.Error(e, "Bad send?");
+                            RememberEarlyPing(guid, receivedFromEP);
                         }
+
+                        //send back ping UDP, don't care much about the result.
+                        var pong = Task.Run(async Task () => await listener.SendAsync(rawBytes, rawBytes.Length, receivedFromEP), _stopCancellationToken.Token);
+                       
                     }
-                    else if (rawBytes?.Length > 22)
+                    catch (Exception e)
                     {
-                        var forwarded = Task.Run(async Task () => await ProcessPendingPacketAsync(listener, new PendingPacket
-                        {
-                            RawBytes = rawBytes,
-                            ReceivedFrom = receivedFromEP
-                        }), _stopCancellationToken.Token);
+                        Logger.Error(e, "Bad send?");
                     }
                 }
-                catch (OperationCanceledException)
+                else if (rawBytes?.Length > 22)
                 {
-                    // Normal termination, let the top while loop catch it.
-                }
-                catch (Exception e)
-                {
-                    Logger.Error(e, "Error in UDP Voice Router listener");
+                    var forwarded = Task.Run(async Task () => await ProcessPendingPacketAsync(listener, new PendingPacket
+                    {
+                        RawBytes = rawBytes,
+                        ReceivedFrom = receivedFromEP
+                    }), _stopCancellationToken.Token);
                 }
             }
-
-            Logger.Info("UDP Voice Router Listener stopped.");
+            catch (OperationCanceledException)
+            {
+                // Normal termination, let the top while loop catch it.
+            }
+            catch (Exception) when (_stopCancellationToken.IsCancellationRequested)
+            {
+                // the socket was closed under it
+            }
+            catch (Exception e)
+            {
+                Logger.Error(e, "Error in UDP Voice Router listener");
+            }
         }
+
+        Logger.Info("UDP Voice Router Listener stopped.");
     }
 
     /// <summary>

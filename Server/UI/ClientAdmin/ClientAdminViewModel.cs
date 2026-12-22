@@ -1,27 +1,29 @@
 ﻿using System;
 using System.Collections.ObjectModel;
+using System.Linq;
 using System.Threading;
 using System.Threading.Tasks;
 using System.Windows.Threading;
 using Caliburn.Micro;
-using Ciribob.DCS.SimpleRadio.Standalone.Common.Models.EventMessages;
+using Ciribob.DCS.SimpleRadio.Standalone.Common.Network.Server;
 using NLog;
 using LogManager = NLog.LogManager;
 
 namespace Ciribob.DCS.SimpleRadio.Standalone.Server.UI.ClientAdmin;
 
-public sealed class ClientAdminViewModel : Screen, IHandle<ServerStateMessage>
+public sealed class ClientAdminViewModel : Screen
 {
     private static readonly TimeSpan LastTransmissionThreshold = TimeSpan.FromMilliseconds(200);
 
     private static readonly Logger Logger = LogManager.GetCurrentClassLogger();
-    private readonly IEventAggregator _eventAggregator;
+    private readonly SRSServer _server;
     private readonly DispatcherTimer _updateTimer;
+    private int _refreshing;
 
-    public ClientAdminViewModel(IEventAggregator eventAggregator)
+    public ClientAdminViewModel(SRSServer server)
     {
-        _eventAggregator = eventAggregator;
-        _eventAggregator.SubscribeOnUIThread(this);
+        _server = server;
+        _server.Changed += OnServerChanged;
 
         DisplayName = "SR Client List";
 
@@ -31,13 +33,29 @@ public sealed class ClientAdminViewModel : Screen, IHandle<ServerStateMessage>
 
     public ObservableCollection<ClientViewModel> Clients { get; } = new();
 
-    public Task HandleAsync(ServerStateMessage message, CancellationToken token)
+    // with many players this comes many times a second, so refresh once for all that piled up
+    private void OnServerChanged()
     {
-        Clients.Clear();
+        if (Interlocked.Exchange(ref _refreshing, 1) == 0) Execute.BeginOnUIThread(RefreshClients);
+    }
 
-        message.Clients.Apply(client => Clients.Add(new ClientViewModel(client, _eventAggregator)));
-        
-        return Task.CompletedTask;
+    private void RefreshClients()
+    {
+        Interlocked.Exchange(ref _refreshing, 0);
+        var clients = _server.Clients.ToHashSet();
+        foreach (var gone in Clients.Where(row => !clients.Contains(row.Client)).ToList())
+        {
+            Clients.Remove(gone);
+            gone.Detach();
+        }
+
+        foreach (var row in Clients)
+        {
+            row.NotifyOfPropertyChange(nameof(row.ClientName));
+            clients.Remove(row.Client);
+        }
+
+        foreach (var client in clients) Clients.Add(new ClientViewModel(client, _server));
     }
 
     protected override Task OnActivatedAsync(CancellationToken token)

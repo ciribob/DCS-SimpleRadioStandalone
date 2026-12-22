@@ -4,9 +4,6 @@ using System.IO;
 using System.Linq;
 using System.Net;
 using System.Net.Http;
-using System.Net.Sockets;
-using System.Threading;
-using Ciribob.DCS.SimpleRadio.Standalone.Common.Models.EventMessages;
 using Ciribob.DCS.SimpleRadio.Standalone.Common.Network.Server;
 using Ciribob.DCS.SimpleRadio.Standalone.Common.Settings;
 
@@ -16,10 +13,9 @@ namespace Ciribob.DCS.SimpleRadio.Standalone.Common.Tests.Support;
 public sealed class OwnServer : IDisposable
 {
     public const string ApiKey = "test-key";
-    private static readonly string BanFile = Path.Combine(AppContext.BaseDirectory, "banned.txt");
     private readonly string _dir;
     private readonly HttpClient _http = new();
-    private readonly ServerState _server;
+    private readonly SRSServer _server;
 
     public OwnServer(Func<ServerSettings, ServerSettings> settings = null)
     {
@@ -38,8 +34,8 @@ public sealed class OwnServer : IDisposable
 
         Endpoint = new IPEndPoint(IPAddress.Loopback, port);
         _http.BaseAddress = new Uri($"http://localhost:{http}");
-        _server = new ServerState(new Caliburn.Micro.EventAggregator(), Settings);
-        WaitUntilListening();
+        _server = new SRSServer(Settings, _dir);
+        _server.Start();
     }
 
     public ServerSettingsStore Settings { get; }
@@ -48,10 +44,9 @@ public sealed class OwnServer : IDisposable
 
     public void Dispose()
     {
-        _server.StopServer();
+        _server.Stop();
         Settings.Dispose();
         _http.Dispose();
-        Unban("127.0.0.3");
         try
         {
             Directory.Delete(_dir, true);
@@ -63,13 +58,12 @@ public sealed class OwnServer : IDisposable
 
     public void Stop()
     {
-        _server.StopServer();
+        _server.Stop();
     }
 
     public void Restart()
     {
-        _server.HandleAsync(new StartServerMessage(), CancellationToken.None).Wait();
-        WaitUntilListening();
+        _server.Start();
     }
 
     public RawSrsConnection Connect(string from = "127.0.0.1")
@@ -86,31 +80,8 @@ public sealed class OwnServer : IDisposable
         return (response.StatusCode, reader.ReadToEnd());
     }
 
-    public static List<string> Bans()
+    public List<string> Bans()
     {
-        return File.Exists(BanFile) ? File.ReadAllLines(BanFile).ToList() : new List<string>();
-    }
-
-    private static void Unban(string ip)
-    {
-        var bans = Bans();
-        if (bans.RemoveAll(line => line.Trim() == ip) > 0) File.WriteAllLines(BanFile, bans);
-    }
-
-    private void WaitUntilListening()
-    {
-        TestServer.WaitFor(() =>
-        {
-            try
-            {
-                using var c = new TcpClient();
-                c.Connect(Endpoint);
-                return true;
-            }
-            catch (SocketException)
-            {
-                return false;
-            }
-        }, "the server to listen");
+        return File.Exists(Path.Combine(_dir, "banned.txt")) ? File.ReadAllLines(Path.Combine(_dir, "banned.txt")).ToList() : new List<string>();
     }
 }

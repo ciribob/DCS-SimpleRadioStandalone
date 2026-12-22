@@ -342,6 +342,7 @@ Pin today's behaviour before moving anything:
 - **Done when:** Common is mostly empty; each new library has its own test project; the audio golden tests pass with both Windows and Linux natives; and the client ships unchanged.
 
 ### Phase 3: server first, as the pilot for DI (about 2–3 weeks)
+- **Status:** `SRS.Server.Core` is done: one class, `SRSServer` (start, stop, kick, ban, clients, two events), with no singletons and no message bus, so one program can run several servers. The command-line server runs on the generic host through `AddSRSServer`, and the server window uses the same class. Still to do: the Docker image, running it on Linux in CI, a soak test, and measuring coverage.
 The server is small, already partly on DI, already has a CLI host, and has no audio devices or UI threading, so it's the ideal place to settle the patterns.
 - Create `SRS.Server.Core` from `Common/Network/Server` and the vendored NetCoreServer, as hosted services.
 - Remove the server singletons (`ServerSettingsStore` and friends).

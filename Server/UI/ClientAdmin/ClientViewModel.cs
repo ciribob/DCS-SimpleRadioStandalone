@@ -1,11 +1,11 @@
 ﻿using System.ComponentModel;
 using System.Globalization;
-using System.Threading;
+using System.Threading.Tasks;
 using System.Windows;
 using System.Windows.Media;
 using Caliburn.Micro;
-using Ciribob.DCS.SimpleRadio.Standalone.Common.Models.EventMessages;
 using Ciribob.DCS.SimpleRadio.Standalone.Common.Models.Player;
+using Ciribob.DCS.SimpleRadio.Standalone.Common.Network.Server;
 using NLog;
 using LogManager = NLog.LogManager;
 
@@ -14,12 +14,12 @@ namespace Ciribob.DCS.SimpleRadio.Standalone.Server.UI.ClientAdmin;
 public class ClientViewModel : Screen
 {
     private static readonly Logger Logger = LogManager.GetCurrentClassLogger();
-    private readonly IEventAggregator _eventAggregator;
+    private readonly SRSServer _server;
 
-    public ClientViewModel(SRClientBase client, IEventAggregator eventAggregator)
+    public ClientViewModel(SRClientBase client, SRSServer server)
     {
             //Thread.CurrentThread.CurrentUICulture = new CultureInfo("zh-CN");
-        _eventAggregator = eventAggregator;
+        _server = server;
         Client = client;
         Client.PropertyChanged += ClientOnPropertyChanged;
     }
@@ -50,6 +50,12 @@ public class ClientViewModel : Screen
             }
         }
 
+    /// <summary>Lets go of the client, once its row is gone.</summary>
+    public void Detach()
+    {
+        Client.PropertyChanged -= ClientOnPropertyChanged;
+    }
+
     private void ClientOnPropertyChanged(object sender, PropertyChangedEventArgs propertyChangedEventArgs)
     {
             if (propertyChangedEventArgs.PropertyName == "Coalition")
@@ -65,10 +71,10 @@ public class ClientViewModel : Screen
     public void KickClient()
     {
         var messageBoxResult = MessageBox.Show($"Are you sure you want to Kick {Client.Name}?",
-            "Ban Confirmation",
+            "Kick Confirmation",
             MessageBoxButton.YesNo);
         if (messageBoxResult == MessageBoxResult.Yes)
-            _eventAggregator.PublishOnBackgroundThreadAsync(new KickClientMessage(Client));
+            Task.Run(() => _server.Kick(Client));
     }
 
     public void BanClient()
@@ -77,7 +83,7 @@ public class ClientViewModel : Screen
             "Ban Confirmation",
             MessageBoxButton.YesNo);
         if (messageBoxResult == MessageBoxResult.Yes)
-            _eventAggregator.PublishOnBackgroundThreadAsync(new BanClientMessage(Client));
+            Task.Run(() => _server.Ban(Client));
     }
 
     public void ToggleClientMute()

@@ -6,37 +6,33 @@ using System.Net;
 using System.Net.Sockets;
 using System.Threading;
 using System.Threading.Tasks;
-using Caliburn.Micro;
-using Ciribob.DCS.SimpleRadio.Standalone.Common.Helpers;
 using Ciribob.DCS.SimpleRadio.Standalone.Common.Models;
-using Ciribob.DCS.SimpleRadio.Standalone.Common.Models.EventMessages;
 using Ciribob.DCS.SimpleRadio.Standalone.Common.Models.Player;
 using Ciribob.DCS.SimpleRadio.Standalone.Common.NetCoreServer;
 using Ciribob.DCS.SimpleRadio.Standalone.Common.Settings;
 using NLog;
-using LogManager = NLog.LogManager;
 
 namespace Ciribob.DCS.SimpleRadio.Standalone.Common.Network.Server;
 
-public class ServerSync : TcpServer
+internal class ServerSync : TcpServer
 {
     private static readonly Logger Logger = LogManager.GetCurrentClassLogger();
 
-    private readonly HashSet<IPAddress> _bannedIps;
+    private readonly BanList _bannedIps;
 
     private readonly ConcurrentDictionary<string, SRClientBase> _clients = new();
-    private readonly IEventAggregator _eventAggregator;
+    private readonly ServerEvents _events;
     private readonly NatHandler _natHandler;
 
     private readonly ServerSettingsStore _serverSettings;
 
-    public ServerSync(ConcurrentDictionary<string, SRClientBase> connectedClients, HashSet<IPAddress> _bannedIps,
-        IEventAggregator eventAggregator, ServerSettingsStore serverSettings) : base(IPAddress.Any,
+    public ServerSync(ConcurrentDictionary<string, SRClientBase> connectedClients, BanList _bannedIps,
+        ServerEvents events, ServerSettingsStore serverSettings) : base(IPAddress.Any,
         serverSettings.Current.Port)
     {
         _clients = connectedClients;
         this._bannedIps = _bannedIps;
-        _eventAggregator = eventAggregator;
+        _events = events;
         _serverSettings = serverSettings;
         _serverSettings.Changed += OnSettingsChanged;
 
@@ -64,7 +60,7 @@ public class ServerSync : TcpServer
 
     protected override TcpSession CreateSession()
     {
-        return new SRSClientSession(this, _bannedIps);
+        return new SRSClientSession(this, _bannedIps, _events);
     }
 
     protected override void OnError(SocketError error)
@@ -72,38 +68,11 @@ public class ServerSync : TcpServer
         Logger.Error($"TCP SERVER ERROR: {error} ");
     }
 
-    public async Task StartListeningAsync()
+    /// <summary>Starts accepting clients. Throws if the port can't be used.</summary>
+    public void Listen()
     {
-        OptionKeepAlive = true;
-        try
-        {
-            var handler = _natHandler;
-            if (handler != null)
-            {
-                await handler.OpenNATAsync();
-            }
-            
-            Start();
-        }
-        catch (Exception ex)
-        {
-            try
-            {
-                var handler = _natHandler;
-                if (handler != null)
-                {
-                    await handler.CloseNATAsync();
-                }
-            }
-            catch
-            {
-            }
-
-            Logger.Error(ex, "Unable to start the SRS Server");
-
-
-            Environment.Exit(0);
-        }
+        Start();
+        _natHandler?.Open();
     }
 
     public void HandleDisconnect(SRSClientSession state)
@@ -122,15 +91,7 @@ public class ServerSync : TcpServer
                 HandleClientDisconnect(state, client);
             }
 
-            try
-            {
-                _eventAggregator.PublishOnUIThreadAsync(
-                    new ServerStateMessage(true, new List<SRClientBase>(_clients.Values), state.SRSGuid));
-            }
-            catch (Exception ex)
-            {
-                Logger.Info(ex, "Exception Publishing Client Update After Disconnect");
-            }
+            _events.RaiseChanged();
         }
         else
         {
@@ -230,15 +191,7 @@ public class ServerSync : TcpServer
 
             Multicast(message.Encode());
 
-            try
-            {
-                _eventAggregator.PublishOnUIThreadAsync(
-                    new ServerStateMessage(true, new List<SRClientBase>(_clients.Values), state.SRSGuid));
-            }
-            catch (Exception ex)
-            {
-                Logger.Info(ex, "Exception Publishing Client Update After Disconnect");
-            }
+            _events.RaiseChanged();
         }
     }
 
@@ -296,8 +249,7 @@ public class ServerSync : TcpServer
                 };
 
                 Multicast(replyMessage.Encode());
-                _eventAggregator.PublishOnUIThreadAsync(new ServerStateMessage(true,
-                    new List<SRClientBase>(_clients.Values)));
+                _events.RaiseChanged();
             }
         }
         else if (message.MsgType == NetworkMessage.MessageType.GATEWAY_CLIENT_FULL_UPDATE)
@@ -328,8 +280,7 @@ public class ServerSync : TcpServer
             };
             Multicast(replyMessage.Encode());
 
-            _eventAggregator.PublishOnUIThreadAsync(new ServerStateMessage(true,
-                new List<SRClientBase>(_clients.Values)));
+            _events.RaiseChanged();
         }
     }
 
@@ -358,8 +309,7 @@ public class ServerSync : TcpServer
         state.SRSGuid = client.ClientGuid;
         state.PendingClient = null;
 
-        _eventAggregator.PublishOnUIThreadAsync(new ServerStateMessage(true,
-            new List<SRClientBase>(_clients.Values)));
+        _events.RaiseChanged();
         return true;
     }
 
@@ -498,8 +448,7 @@ public class ServerSync : TcpServer
                         //Client state updated
                         Multicast(replyMessage.Encode());
                         session.LastMetaDataSent = MonotonicClock.Ticks;
-                        _eventAggregator.PublishOnUIThreadAsync(new ServerStateMessage(true,
-                            new List<SRClientBase>(_clients.Values)));
+                        _events.RaiseChanged();
                     }
                 }
             }
@@ -595,8 +544,7 @@ public class ServerSync : TcpServer
         Multicast(replyMessage.Encode());
         //marks both as metadata is included in full radio
         session.LastFullRadioSent = MonotonicClock.Ticks;
-        _eventAggregator.PublishOnUIThreadAsync(new ServerStateMessage(true,
-            new List<SRClientBase>(_clients.Values)));
+        _events.RaiseChanged();
     }
 
     private void SendSyncReply(SRSClientSession session)
@@ -654,8 +602,7 @@ public class ServerSync : TcpServer
             _clients[client.ClientGuid].Coalition = clientCoalition;
             _clients[client.ClientGuid].Name = client.Name;
 
-            _eventAggregator.PublishOnUIThreadAsync(new ServerStateMessage(true,
-                new List<SRClientBase>(_clients.Values)));
+            _events.RaiseChanged();
         }
 
         var replyMessage = new NetworkMessage
@@ -695,8 +642,7 @@ public class ServerSync : TcpServer
             _clients[client.ClientGuid].Coalition = 0;
             _clients[client.ClientGuid].Name = "";
 
-            _eventAggregator.PublishOnUIThreadAsync(new ServerStateMessage(true,
-                new List<SRClientBase>(_clients.Values)));
+            _events.RaiseChanged();
 
             var message = new NetworkMessage
             {
@@ -723,18 +669,12 @@ public class ServerSync : TcpServer
     {
         _serverSettings.Changed -= OnSettingsChanged;
 
-        try
-        {
-            _natHandler?.CloseNATAsync();
-        }
-        catch
-        {
-        }
+        _natHandler?.Close();
 
         try
         {
             DisconnectAll();
-            Stop();
+            if (IsStarted) Stop();
             _clients.Clear();
         }
         catch (Exception)

@@ -3,6 +3,7 @@ using System.IO;
 using System.Linq;
 using System.Net;
 using System.Net.Sockets;
+using System.Text;
 using System.Text.Json;
 using System.Threading;
 using Ciribob.DCS.SimpleRadio.Standalone.Common.Models;
@@ -59,7 +60,7 @@ public class ServerAdminTests
 
         Assert.AreEqual(HttpStatusCode.OK, server.Http("POST", "/client/ban/guid" + client.ClientGuid).Status);
         TestServer.WaitFor(() => viper.Closed, "the client to be banned");
-        CollectionAssert.Contains(OwnServer.Bans(), "127.0.0.3");
+        CollectionAssert.Contains(server.Bans(), "127.0.0.3");
 
         using (var again = server.Connect("127.0.0.3"))
         {
@@ -105,6 +106,90 @@ public class ServerAdminTests
         File.Delete(server.ExportFile);
         Thread.Sleep(6000); // it is written every 5 s
         Assert.IsFalse(File.Exists(server.ExportFile), "still written after stopping");
+    }
+
+    [TestMethod]
+    public void VoiceWorksAfterQuickRestartsAndStoppingFreesItsPort() // was known bug #51
+    {
+        using var server = new OwnServer();
+        for (var i = 0; i < 10; i++)
+        {
+            server.Stop();
+            server.Restart();
+            Assert.IsTrue(AnswersPings(server.Endpoint), $"voice after restart {i + 1}");
+        }
+
+        for (var i = 0; i < 10; i++)
+        {
+            server.Stop();
+            using var port = new UdpClient(server.Endpoint);
+            port.Close();
+            server.Restart();
+        }
+    }
+
+    private static bool AnswersPings(IPEndPoint server)
+    {
+        using var voice = new UdpClient(new IPEndPoint(IPAddress.Loopback, 0));
+        voice.Client.ReceiveTimeout = 500;
+        for (var attempt = 0; attempt < 4; attempt++)
+            try
+            {
+                voice.Send(Encoding.ASCII.GetBytes(ShortGuid.NewGuid().ToString()), 22, server);
+                IPEndPoint from = null;
+                return voice.Receive(ref from).Length == 22;
+            }
+            catch (SocketException)
+            {
+                // no answer, or nobody there
+            }
+
+        return false;
+    }
+
+    [TestMethod]
+    [DataRow(true, DisplayName = "TCP")]
+    [DataRow(false, DisplayName = "UDP")]
+    public void APortInUseIsReportedAndTheServerCanStartLater(bool tcp) // was known bug #51
+    {
+        using var server = new OwnServer();
+        server.Stop();
+
+        using (var other = new Socket(AddressFamily.InterNetwork, tcp ? SocketType.Stream : SocketType.Dgram, tcp ? ProtocolType.Tcp : ProtocolType.Udp))
+        {
+            other.ExclusiveAddressUse = true;
+            other.Bind(new IPEndPoint(IPAddress.Any, server.Endpoint.Port));
+            if (tcp) other.Listen();
+            Assert.ThrowsExactly<SocketException>(server.Restart);
+        }
+
+        server.Restart();
+        Assert.IsTrue(AnswersPings(server.Endpoint));
+        using var viper = server.Connect();
+        viper.Join("Viper");
+    }
+
+    [TestMethod]
+    public void TwoServersInOneProgramKeepTheirClientsApart()
+    {
+        using var first = new OwnServer();
+        using var second = new OwnServer(s => s with { CoalitionAudioSecurity = true });
+        using var viper = first.Connect();
+        using var hornet = second.Connect();
+        viper.Join("Viper");
+        hornet.Join("Hornet");
+
+        StringAssert.Contains(first.Http("GET", "/clients").Body, "Viper");
+        Assert.IsFalse(first.Http("GET", "/clients").Body.Contains("Hornet"));
+        StringAssert.Contains(second.Http("GET", "/clients").Body, "Hornet");
+    }
+
+    [TestMethod]
+    public void TheClientListFileCanBeARelativePath() // was known bug #52
+    {
+        using var server = new OwnServer(s => s with { ClientExportEnabled = true, ClientExportFilePath = "lists/players.json" });
+        var file = Path.Combine(Path.GetDirectoryName(server.ExportFile)!, "lists", "players.json");
+        TestServer.WaitFor(() => File.Exists(file), "the client list file");
     }
 
     [TestMethod]

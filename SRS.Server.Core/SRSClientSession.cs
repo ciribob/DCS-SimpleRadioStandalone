@@ -1,24 +1,21 @@
 ﻿using System;
 using System.Buffers;
 using System.Collections.Concurrent;
-using System.Collections.Generic;
 using System.Net;
 using System.Net.Sockets;
 using System.Text;
-using System.Text.Json;
 using Ciribob.DCS.SimpleRadio.Standalone.Common.Models;
-using Ciribob.DCS.SimpleRadio.Standalone.Common.Models.EventMessages;
 using Ciribob.DCS.SimpleRadio.Standalone.Common.Models.Player;
 using Ciribob.DCS.SimpleRadio.Standalone.Common.NetCoreServer;
-using Ciribob.DCS.SimpleRadio.Standalone.Common.Network.Singletons;
 using NLog;
 
 namespace Ciribob.DCS.SimpleRadio.Standalone.Common.Network.Server;
 
-public class SRSClientSession : TcpSession
+internal class SRSClientSession : TcpSession
 {
     private static readonly Logger Logger = LogManager.GetCurrentClassLogger();
-    private readonly HashSet<IPAddress> _bannedIps;
+    private readonly BanList _bannedIps;
+    private readonly ServerEvents _events;
 
     // Far more than any real message; stops a connection that never sends a newline from using up the memory
     private const int MaxMessageBytes = 1024 * 1024;
@@ -37,8 +34,9 @@ public class SRSClientSession : TcpSession
     public SRClientBase PendingClient { get; set; }
 
     public SRSClientSession(ServerSync server,
-        HashSet<IPAddress> bannedIps) : base(server)
+        BanList bannedIps, ServerEvents events) : base(server)
     {
+        _events = events;
         _bannedIps = bannedIps;
     }
 
@@ -63,12 +61,7 @@ public class SRSClientSession : TcpSession
     {
         var clientIp = (IPEndPoint)Socket.RemoteEndPoint;
 
-        EventBus.Instance.PublishOnBackgroundThreadAsync(new SRSClientStatus
-        {
-            Connected = true,
-            ClientIP = clientIp.ToString(),
-            SRSGuid = SRSGuid
-        });
+        _events.RaiseConnection(new ConnectionEvent(true, clientIp.ToString(), SRSGuid));
 
         _ip = clientIp.Address.ToString();
         _port = clientIp.Port;
@@ -105,12 +98,7 @@ public class SRSClientSession : TcpSession
 
     protected override void OnDisconnected()
     {
-        EventBus.Instance.PublishOnBackgroundThreadAsync(new SRSClientStatus
-        {
-            Connected = false,
-            SRSGuid = SRSGuid,
-            ClientIP = $"{_ip}:{_port}"
-        });
+        _events.RaiseConnection(new ConnectionEvent(false, $"{_ip}:{_port}", SRSGuid));
 
         ((ServerSync)Server).HandleDisconnect(this);
     }

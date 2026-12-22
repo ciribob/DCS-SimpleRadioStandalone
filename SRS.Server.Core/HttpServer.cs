@@ -1,5 +1,4 @@
-﻿using Ciribob.DCS.SimpleRadio.Standalone.Common.Helpers;
-using Ciribob.DCS.SimpleRadio.Standalone.Common.Models;
+﻿using Ciribob.DCS.SimpleRadio.Standalone.Common.Models;
 using Ciribob.DCS.SimpleRadio.Standalone.Common.Models.Player;
 using Ciribob.DCS.SimpleRadio.Standalone.Common.Settings;
 using NLog;
@@ -11,13 +10,13 @@ using System.Threading.Tasks;
 
 namespace Ciribob.DCS.SimpleRadio.Standalone.Common.Network.Server;
 
-public class HttpServer
+internal class HttpServer
 {
     private static readonly Logger Logger = LogManager.GetCurrentClassLogger();
     private readonly ConcurrentDictionary<string, SRClientBase> _connectedClients;
     private readonly bool _enabled;
     private readonly int _port;
-    private readonly ServerState _serverState;
+    private readonly SRSServer _server;
     private readonly string _authentication;
     private readonly string _address;
 
@@ -30,11 +29,11 @@ public class HttpServer
     private static readonly string CLIENTS_LIST = "/clients";
     private static readonly string API_HEADER = "X-API-KEY";
 
-    public HttpServer(ConcurrentDictionary<string, SRClientBase> connectedClients, ServerState serverState,
+    public HttpServer(ConcurrentDictionary<string, SRClientBase> connectedClients, SRSServer server,
         ServerSettings settings)
     {
         _connectedClients = connectedClients;
-        _serverState = serverState;
+        _server = server;
         _port = settings.HttpServerPort;
         _enabled = settings.HttpServerEnabled;
         _authentication = settings.HttpServerApiKey.Trim();
@@ -167,7 +166,7 @@ public class HttpServer
                 var clientGuid = Argument(context, CLIENT_BAN_GUID);
 
                 if (_connectedClients.TryGetValue(clientGuid, out var client))
-                    _serverState.WriteBanIP(client);
+                    _server.Ban(client);
                 else
                     context.Response.StatusCode = 404;
             }
@@ -178,7 +177,7 @@ public class HttpServer
                 foreach (var client in _connectedClients)
                     if (client.Value.Name?.Trim().ToLowerInvariant() == clientName)
                     {
-                        _serverState.WriteBanIP(client.Value);
+                        _server.Ban(client.Value);
                         context.Response.StatusCode = 200;
                         return;
                     }
@@ -191,7 +190,7 @@ public class HttpServer
 
                 if (_connectedClients.TryGetValue(clientGuid, out var client))
                 {
-                    _serverState.KickClient(client);
+                    _server.Kick(client);
                     context.Response.StatusCode = 200;
                 }
                 else
@@ -206,7 +205,7 @@ public class HttpServer
                 foreach (var client in _connectedClients)
                     if (client.Value.Name?.Trim().ToLowerInvariant() == clientName)
                     {
-                        _serverState.KickClient(client.Value);
+                        _server.Kick(client.Value);
                         context.Response.StatusCode = 200;
                         return;
                     }

@@ -53,6 +53,8 @@ Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "SRS.Audio", "SRS.Audio\SRS.
 EndProject
 Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "SRS.Updates", "SRS.Updates\SRS.Updates.csproj", "{0E7C5C0B-4C1F-4C55-9F0A-3B7E2D8A6C14}"
 EndProject
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "SRS.Server.Core", "SRS.Server.Core\SRS.Server.Core.csproj", "{7C0E9B52-1D3A-4E64-8F57-2A9D6B4C8E31}"
+EndProject
 Global
 	GlobalSection(SolutionConfigurationPlatforms) = preSolution
 		Debug|x64 = Debug|x64
@@ -123,6 +125,10 @@ Global
 		{0E7C5C0B-4C1F-4C55-9F0A-3B7E2D8A6C14}.Debug|x64.Build.0 = Debug|x64
 		{0E7C5C0B-4C1F-4C55-9F0A-3B7E2D8A6C14}.Release|x64.ActiveCfg = Release|x64
 		{0E7C5C0B-4C1F-4C55-9F0A-3B7E2D8A6C14}.Release|x64.Build.0 = Release|x64
+		{7C0E9B52-1D3A-4E64-8F57-2A9D6B4C8E31}.Debug|x64.ActiveCfg = Debug|x64
+		{7C0E9B52-1D3A-4E64-8F57-2A9D6B4C8E31}.Debug|x64.Build.0 = Debug|x64
+		{7C0E9B52-1D3A-4E64-8F57-2A9D6B4C8E31}.Release|x64.ActiveCfg = Release|x64
+		{7C0E9B52-1D3A-4E64-8F57-2A9D6B4C8E31}.Release|x64.Build.0 = Release|x64
 	EndGlobalSection
 	GlobalSection(SolutionProperties) = preSolution
 		HideSolutionNode = FALSE

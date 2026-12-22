@@ -7,9 +7,7 @@ using System.Windows.Media.Imaging;
 using System.Windows.Threading;
 using Caliburn.Micro;
 using Ciribob.DCS.SimpleRadio.Standalone.Common;
-using Ciribob.DCS.SimpleRadio.Standalone.Common.Helpers;
-using Ciribob.DCS.SimpleRadio.Standalone.Common.Models.EventMessages;
-using Ciribob.DCS.SimpleRadio.Standalone.Common.Network.Singletons;
+using Ciribob.DCS.SimpleRadio.Standalone.Common.Network.Server;
 using Ciribob.DCS.SimpleRadio.Standalone.Common.Settings;
 using Ciribob.DCS.SimpleRadio.Standalone.Server.UI.ClientAdmin;
 using NLog;
@@ -17,17 +15,17 @@ using LogManager = NLog.LogManager;
 
 namespace Ciribob.DCS.SimpleRadio.Standalone.Server.UI.MainWindow;
 
-public sealed class MainViewModel : Screen, IHandle<ServerStateMessage>
+public sealed class MainViewModel : Screen
 {
     private readonly ClientAdminViewModel _clientAdminViewModel;
-    private readonly IEventAggregator _eventAggregator;
+    private readonly SRSServer _server;
     private readonly IWindowManager _windowManager;
     private readonly ServerSettingsStore _settings;
     private readonly Logger Logger = LogManager.GetCurrentClassLogger();
     
         private DispatcherTimer _passwordDebounceTimer = null;
 
-    public MainViewModel(IWindowManager windowManager, IEventAggregator eventAggregator,
+    public MainViewModel(IWindowManager windowManager, SRSServer server,
         ClientAdminViewModel clientAdminViewModel, ServerSettingsStore settings)
     {
         _settings = settings;
@@ -39,9 +37,10 @@ public sealed class MainViewModel : Screen, IHandle<ServerStateMessage>
 
             //Thread.CurrentThread.CurrentUICulture = new CultureInfo("zh-CN");
         _windowManager = windowManager;
-        _eventAggregator = eventAggregator;
+        _server = server;
         _clientAdminViewModel = clientAdminViewModel;
-        _eventAggregator.SubscribeOnUIThread(this);
+        _server.Changed += () => Execute.BeginOnUIThread(ShowServerState);
+        ShowServerState();
 
         DisplayName = $"{Properties.Resources.TitleServer} - {SRSVersion.Current} - {ListeningPort}" ;
 
@@ -236,19 +235,26 @@ public sealed class MainViewModel : Screen, IHandle<ServerStateMessage>
             => _settings.Current.InstructorModeAllowed ? $"{Properties.Resources.BtnOn}" : $"{Properties.Resources.BtnOff}";
 
 
-    public Task HandleAsync(ServerStateMessage message, CancellationToken token)
+    private void ShowServerState()
     {
-        IsServerRunning = message.IsRunning;
-        ClientsCount = message.Count;
-            return Task.CompletedTask;
+        IsServerRunning = _server.IsRunning;
+        ClientsCount = _server.Clients.Count;
     }
 
-    public void ServerStartStop()
+    public async void ServerStartStop()
     {
-        if (IsServerRunning)
-            _eventAggregator.PublishOnBackgroundThreadAsync(new StopServerMessage());
-        else
-            _eventAggregator.PublishOnBackgroundThreadAsync(new StartServerMessage());
+        try
+        {
+            if (IsServerRunning)
+                await Task.Run(_server.Stop);
+            else
+                await Task.Run(_server.Start);
+        }
+        catch (Exception ex)
+        {
+            // already logged; most likely the port is in use
+            MessageBox.Show($"{ex.Message} ({ListeningPort})", DisplayName, MessageBoxButton.OK, MessageBoxImage.Error);
+        }
     }
 
     public void ShowClientList()

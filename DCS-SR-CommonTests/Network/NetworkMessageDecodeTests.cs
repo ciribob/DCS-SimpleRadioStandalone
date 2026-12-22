@@ -13,11 +13,8 @@ namespace Ciribob.DCS.SimpleRadio.Standalone.Common.Tests.Network;
 [TestClass]
 public class NetworkMessageDecodeTests
 {
-    // the decode TCPClientHandler and SRSClientSession used before NetworkMessage.Decode
-    private static readonly JsonSerializerOptions ReflectionDecode = new() { IncludeFields = true };
-
-    // a neutral way to compare two decoded messages: write every field back out the same way
-    private static readonly JsonSerializerOptions Dump = new() { IncludeFields = true };
+    // how messages were decoded before NetworkMessage.Decode. Also used to write both results out for comparison.
+    private static readonly JsonSerializerOptions Reflection = new() { IncludeFields = true };
 
     private static SRClientBase FullClient(string guid, string name, int coalition, uint unitId)
     {
@@ -53,10 +50,10 @@ public class NetworkMessageDecodeTests
 
     private static void AssertSameDecode(string wire)
     {
-        var before = JsonSerializer.Deserialize<NetworkMessage>(wire, ReflectionDecode);
+        var before = JsonSerializer.Deserialize<NetworkMessage>(wire, Reflection);
         var after = NetworkMessage.Decode(wire);
         Assert.IsNotNull(after);
-        Assert.AreEqual(JsonSerializer.Serialize(before, Dump), JsonSerializer.Serialize(after, Dump));
+        Assert.AreEqual(JsonSerializer.Serialize(before, Reflection), JsonSerializer.Serialize(after, Reflection));
     }
 
     [TestMethod]

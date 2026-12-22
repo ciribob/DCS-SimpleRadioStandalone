@@ -38,7 +38,7 @@ function exportRadioOH58D(_data, SR)
     _data.radios[5].encMode = 2
     _data.radios[5].model = SR.RadioModels.AN_ARC201D
 
-    local _seat = SR.lastKnownSeat --get_param_handle("SEAT"):get()
+    local _seat = SR.lastKnownSeat
     local _hotMic = 0
     local _selector = 0
     local _cyclicICSPtt = false

@@ -233,8 +233,8 @@ function exportRadioAH64D(_data, SR)
         _data.radios[6].encKey =  tonumber(string.match(_eufdDevice["Cipher_HF"] or "C1", "^C(%d+)"))
     end
 
-    -- Either MPD can be blank
-    for _, _mpd in pairs({ _mpdLeft or {}, _mpdRight or {} }) do
+    -- Either MPD can be blank: pairs skips it
+    for _, _mpd in pairs({ _mpdLeft, _mpdRight }) do
         if _mpd["Mode_S_Codes_Window_text_1"] then -- We're on the XPNDR page on this MPD
             if _mpd["PB24_9"] == "}1" then
                 _ah64Mode1Persist = -1

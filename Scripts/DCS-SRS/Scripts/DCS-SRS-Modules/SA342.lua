@@ -26,7 +26,7 @@ function exportRadioSA342(_data, SR)
     _data.radios[1].model = SR.RadioModels.Intercom
 
     -- TODO check
-    local _seat = SR.lastKnownSeat --get_param_handle("SEAT"):get()
+    local _seat = SR.lastKnownSeat
 
     local vhfVolume = 68 -- IC1_VHF
     local uhfVolume = 69 -- IC1_UHF

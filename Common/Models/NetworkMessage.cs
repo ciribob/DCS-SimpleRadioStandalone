@@ -26,8 +26,8 @@ public class NetworkMessage
         GATEWAY_CLIENT_DISCONNECT
     }
 
-    // Source-generated metadata first (needed under NativeAOT, where reflection-based
-    // System.Text.Json cannot create the property accessors), reflection as the fallback elsewhere.
+    // Source-generated metadata, so that native (NativeAOT) builds can read and write messages too: reflection-based JSON
+    // doesn't work there. Reflection stays as the fallback.
     private static readonly IJsonTypeInfoResolver NetworkResolver =
         JsonTypeInfoResolver.Combine(NetworkMessageJsonContext.Default, new DefaultJsonTypeInfoResolver());
 
@@ -39,8 +39,7 @@ public class NetworkMessage
         IncludeFields = true,
     };
 
-    /// <summary>Options for reading a NetworkMessage off the wire.</summary>
-    public static readonly JsonSerializerOptions DecodeOptions = new()
+    private static readonly JsonSerializerOptions DecodeOptions = new()
     {
         TypeInfoResolver = NetworkResolver,
         IncludeFields = true,
@@ -66,6 +65,7 @@ public class NetworkMessage
         return JsonSerializer.Serialize(this, JsonSerializerSettings) + "\n";
     }
 }
+
 [JsonSourceGenerationOptions(IncludeFields = true)]
 [JsonSerializable(typeof(NetworkMessage))]
 internal partial class NetworkMessageJsonContext : JsonSerializerContext

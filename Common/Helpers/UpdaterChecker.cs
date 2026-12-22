@@ -15,8 +15,7 @@ public class UpdaterChecker
 {
     public static readonly string MINIMUM_PROTOCOL_VERSION = "1.9.0.0";
 
-    // GetEntryAssembly() is null inside a native host (the NativeAOT DLLs DCS loads, such as lua-srs),
-    // which sets its own version with SetHostVersion before connecting.
+    // DCS loads lua-srs.dll as a native DLL, which has no entry assembly: it calls SetHostVersion instead.
     public static string VERSION { get; private set; } =
         Assembly.GetEntryAssembly()?.GetName().Version?.ToString() ?? "0.0.0.0";
 

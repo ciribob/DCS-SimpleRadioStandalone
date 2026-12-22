@@ -62,7 +62,7 @@ function exportRadioUH1H(_data, SR)
     --_device:get_argument_value(_arg)
 
     -- TODO check it works
-    local _seat = SR.lastKnownSeat --get_param_handle("SEAT"):get()
+    local _seat = SR.lastKnownSeat
 
     if _seat == 0 then
 

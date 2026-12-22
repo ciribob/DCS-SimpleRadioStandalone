@@ -53,7 +53,7 @@ function exportRadioF14(_data, SR)
     _data.radios[3].encMode = 2
 
     --TODO check
-    local _seat = SR.lastKnownSeat --get_param_handle("SEAT"):get()
+    local _seat = SR.lastKnownSeat
 
  --   RADIO_ICS_Func_RIO = 402,
 --   RADIO_ICS_Func_Pilot = 2044,

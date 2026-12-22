@@ -19,7 +19,7 @@ function exportRadioOH6A(_data, SR)
     _data.radios[3].model = SR.RadioModels.AN_ARC51
 
 
-    local _seat = SR.lastKnownSeat --get_param_handle("SEAT"):get()
+    local _seat = SR.lastKnownSeat
     local _hotMic = 0
     local _selector = 0
     

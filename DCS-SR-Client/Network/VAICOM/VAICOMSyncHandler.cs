@@ -5,6 +5,7 @@ using System.Text;
 using System.Text.Json;
 using System.Threading;
 using System.Threading.Tasks;
+using Ciribob.DCS.SimpleRadio.Standalone.Common.Network.Client;
 using Ciribob.DCS.SimpleRadio.Standalone.Client.Network.VAICOM.Models;
 using Ciribob.DCS.SimpleRadio.Standalone.Client.Singletons;
 using Ciribob.DCS.SimpleRadio.Standalone.Common.Network.Singletons;
@@ -18,7 +19,7 @@ public class VAICOMSyncHandler
     private static readonly Logger Logger = LogManager.GetCurrentClassLogger();
     private readonly ClientStateSingleton _clientStateSingleton;
     private readonly ClientSettingsStore _globalSettings = ClientSettingsStore.Instance;
-    private readonly SyncedServerSettings _serverSettings = SyncedServerSettings.Instance;
+    private readonly SyncedServerSettings _serverSettings = CurrentServer.Settings;
     private volatile bool _stop;
     private UdpClient _vaicomUDPListener;
 

@@ -70,7 +70,8 @@ public class ClientConnectionTests
     public void AnIncompatibleServerIsReportedAndLeft(MessageType type, string version)
     {
         Connect();
-        _client.Send(new NetworkMessage { MsgType = type, Version = version, Clients = [Player("a", "Anna")], ServerSettings = [] });
+        _client.Send(new NetworkMessage
+            { MsgType = type, Version = version, Clients = [Player("a", "Anna")], ServerSettings = [] });
         _client.WaitForEvent("disconnected");
         Assert.IsTrue(_client.ClosedByClient());
         Assert.AreEqual($"connected,wrong version {version},disconnected", string.Join(",", _client.Events));
@@ -206,7 +207,8 @@ public class ClientConnectionTests
 
         foreach (var (type, radios) in new[]
                  {
-                     (MessageType.GATEWAY_CLIENT_FULL_UPDATE, true), (MessageType.GATEWAY_CLIENT_METADATA_UPDATE, false),
+                     (MessageType.GATEWAY_CLIENT_FULL_UPDATE, true),
+                     (MessageType.GATEWAY_CLIENT_METADATA_UPDATE, false),
                      (MessageType.GATEWAY_CLIENT_DISCONNECT, false)
                  })
         {
@@ -247,7 +249,8 @@ public class ClientConnectionTests
     private void Join(Dictionary<string, string> settings, params SRClientBase[] clients)
     {
         Connect();
-        _client.Send(new NetworkMessage { MsgType = MessageType.SYNC, Clients = clients.ToList(), ServerSettings = settings });
+        _client.Send(new NetworkMessage
+            { MsgType = MessageType.SYNC, Clients = clients.ToList(), ServerSettings = settings });
         _client.WaitForEvent("settings");
     }
 

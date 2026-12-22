@@ -64,11 +64,6 @@
         "resolved": "4.1.0",
         "contentHash": "UB/YeadHBGIIo0UvQ+vNxqdWD7VclFqYtDaaLnWw0SUQluYEeXsYEbpYU9+5xm427ovMLiIsRaXOkW9x09uoZw=="
       },
-      "Caliburn.Micro.Core": {
-        "type": "Transitive",
-        "resolved": "5.0.258",
-        "contentHash": "6QizhXetuR6TD0jXlf/ebqC7LI6bjK1uN/tl14z49lhtNYKhSEvJ5zT7evvDKLWux6idC9YqePq2CdtDSKiQaw=="
-      },
       "Concentus": {
         "type": "Transitive",
         "resolved": "2.2.2",
@@ -237,7 +232,6 @@
       "SRS-Common": {
         "type": "Project",
         "dependencies": {
-          "Caliburn.Micro.Core": "[5.0.258, )",
           "Concentus.Oggfile": "[1.0.7, )",
           "NAudio.Core": "[2.4.0, )",
           "NLog": "[6.2.1, )",
@@ -254,6 +248,14 @@
           "NAudio.Core": "[2.4.0, )",
           "NLog": "[6.2.1, )",
           "OggVorbisEncoder": "[1.2.2, )",
+          "SRS.Protocol": "[1.0.0, )",
+          "SRS.Settings": "[1.0.0, )"
+        }
+      },
+      "srs.client.net": {
+        "type": "Project",
+        "dependencies": {
+          "NLog": "[6.2.1, )",
           "SRS.Protocol": "[1.0.0, )",
           "SRS.Settings": "[1.0.0, )"
         }

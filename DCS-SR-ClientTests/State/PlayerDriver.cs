@@ -46,7 +46,7 @@ internal sealed class PlayerDriver : IHandle<UnitUpdateMessage>, IDisposable
         _state.Player.IntercomOffset = 0;
         _state.IsConnected = true;
         _state.Player.ExternalAwacsSelected = false;
-        ConnectedClientsSingleton.Instance.Clear();
+        CurrentServer.Clients.Clear();
         foreach (var channels in _state.FixedChannels)
         {
             channels.Clear();
@@ -81,7 +81,7 @@ internal sealed class PlayerDriver : IHandle<UnitUpdateMessage>, IDisposable
 
     public void Server(Dictionary<string, string> settings)
     {
-        SyncedServerSettings.Instance.Decode(settings);
+        CurrentServer.Settings.Decode(settings);
     }
 
     public void Receive(DCSPlayerRadioInfo message)
@@ -91,7 +91,7 @@ internal sealed class PlayerDriver : IHandle<UnitUpdateMessage>, IDisposable
 
     public void OtherClient(SRClientBase client)
     {
-        ConnectedClientsSingleton.Instance[client.ClientGuid] = client;
+        CurrentServer.Clients[client.ClientGuid] = client;
     }
 
     public int ClientsOnFreq(double frequency, Modulation modulation)

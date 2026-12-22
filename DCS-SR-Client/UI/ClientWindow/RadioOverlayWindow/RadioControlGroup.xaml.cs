@@ -3,6 +3,7 @@ using System.Windows;
 using System.Windows.Controls;
 using System.Windows.Input;
 using System.Windows.Media;
+using Ciribob.DCS.SimpleRadio.Standalone.Common.Network.Client;
 using Ciribob.DCS.SimpleRadio.Standalone.Client.Network.DCS.Models.DCSState;
 using Ciribob.DCS.SimpleRadio.Standalone.Client.Singletons;
 using Ciribob.DCS.SimpleRadio.Standalone.Client.UI.ClientWindow.RadioOverlayWindow.PresetChannels;
@@ -19,7 +20,7 @@ namespace Ciribob.DCS.SimpleRadio.Standalone.Client.UI.ClientWindow.RadioOverlay
 public partial class RadioControlGroup : UserControl
 {
     private readonly ClientStateSingleton _clientStateSingleton = ClientStateSingleton.Instance;
-    private readonly ConnectedClientsSingleton _connectClientsSingleton = ConnectedClientsSingleton.Instance;
+    private readonly ConnectedClients _connectClientsSingleton = CurrentServer.Clients;
     private bool _dragging;
 
     private int _radioId;
@@ -437,7 +438,7 @@ public partial class RadioControlGroup : UserControl
 
     public void HandleRetransmitStatus()
     {
-        var serverSettings = SyncedServerSettings.Instance;
+        var serverSettings = CurrentServer.Settings;
         var dcsPlayerRadioInfo = _clientStateSingleton.DcsPlayerRadioInfo;
 
         if (dcsPlayerRadioInfo != null && dcsPlayerRadioInfo.IsCurrent() && serverSettings.Current.RetransmissionNodeLimit > 0)

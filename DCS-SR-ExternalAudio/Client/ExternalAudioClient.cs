@@ -4,20 +4,17 @@ using System;
 using System.Net;
 using System.Threading;
 using System.Threading.Tasks;
-using Caliburn.Micro;
 using Ciribob.DCS.SimpleRadio.Standalone.Common.Models;
 using Ciribob.DCS.SimpleRadio.Standalone.Common.Models.EventMessages;
 using Ciribob.DCS.SimpleRadio.Standalone.Common.Models.Player;
 using Ciribob.DCS.SimpleRadio.Standalone.Common.Network.Client;
-using Ciribob.DCS.SimpleRadio.Standalone.Common.Network.Singletons;
 using Ciribob.DCS.SimpleRadio.Standalone.ExternalAudioClient.Audio;
 using NLog;
-using LogManager = NLog.LogManager;
 using Timer = Cabhishek.Timers.Timer;
 
 namespace Ciribob.DCS.SimpleRadio.Standalone.ExternalAudioClient.Client;
 
-public class ExternalAudioClient : IHandle<TCPClientStatusMessage>
+public class ExternalAudioClient
 {
     private static readonly Logger Logger = LogManager.GetCurrentClassLogger();
 
@@ -52,10 +49,9 @@ public class ExternalAudioClient : IHandle<TCPClientStatusMessage>
         
         endPoint = new IPEndPoint(IPAddress.Loopback, opts.Port);
         
-        EventBus.Instance.SubscribeOnUIThread(this);
     }
     
-    public async Task HandleAsync(TCPClientStatusMessage message, CancellationToken cancellationToken)
+    private async Task OnStatusChangedAsync(TCPClientStatusMessage message)
     {
         if (message.Connected)
             await ReadyToSendAsync();
@@ -95,7 +91,8 @@ public class ExternalAudioClient : IHandle<TCPClientStatusMessage>
             Name = opts.Name,
             RadioInfo = radioInfoBase
         };
-        var srsClientSyncHandler = new TCPClientHandler(Guid, srClient);
+        var srsClientSyncHandler = new TCPClientHandler(srClient, new ConnectedClients(), new SyncedServerSettings());
+        srsClientSyncHandler.StatusChanged += OnStatusChangedAsync;
 
         using (finished = new CancellationTokenSource())
         {
@@ -124,7 +121,7 @@ public class ExternalAudioClient : IHandle<TCPClientStatusMessage>
 
     private void Disconnected()
     {
-        completedTCS.SetResult();
+        completedTCS.TrySetResult();
     }
 
     private async Task SendAudioAsync()
@@ -175,13 +172,13 @@ public class ExternalAudioClient : IHandle<TCPClientStatusMessage>
                 }
                 else
                 {
-                    audioSentTCS.SetResult();
+                    audioSentTCS.TrySetResult();
                 }
             }
             else
             {
                 Logger.Error("Client Disconnected");
-                audioSentTCS.SetCanceled();
+                audioSentTCS.TrySetCanceled();
             }
         }, TimeSpan.FromMilliseconds(40));
         _timer.Start();

@@ -8,12 +8,10 @@ using System.Net.Sockets;
 using System.Text;
 using System.Threading;
 using System.Threading.Tasks;
-using Caliburn.Micro;
 using Ciribob.DCS.SimpleRadio.Standalone.Common.Models;
 using Ciribob.DCS.SimpleRadio.Standalone.Common.Models.EventMessages;
 using Ciribob.DCS.SimpleRadio.Standalone.Common.Models.Player;
 using Ciribob.DCS.SimpleRadio.Standalone.Common.Network.Client;
-using Ciribob.DCS.SimpleRadio.Standalone.Common.Network.Singletons;
 using Ciribob.DCS.SimpleRadio.Standalone.Common.Settings;
 using Ciribob.DCS.SimpleRadio.Standalone.Common.Tests.Support;
 
@@ -23,28 +21,33 @@ namespace Ciribob.DCS.SimpleRadio.Standalone.Common.Tests.Network;
 ///     One client connected to a server played by the test. The only code that knows how the client is built, so the
 ///     tests stay the same when that changes.
 /// </summary>
-internal sealed class ConnectionDriver : IHandle<TCPClientStatusMessage>, IHandle<SRClientUpdateMessage>,
-    IHandle<EAMConnectedMessage>, IHandle<EAMDisconnectMessage>, IHandle<InvalidServerVersionMessage>,
-    IHandle<ServerSettingsUpdatedMessage>, IDisposable
+internal sealed class ConnectionDriver : IDisposable
 {
     private readonly TcpListener _listener = new(IPAddress.Loopback, 0);
     private readonly TCPClientHandler _tcp;
+    private readonly ConnectedClients _clients = new();
+    private readonly SyncedServerSettings _settings = new();
     private TcpClient _server;
     private StreamReader _reader;
 
     public ConnectionDriver(SRClientBase self)
     {
-        EventBus.Instance.SubscribeOnPublishedThread(this);
-        _tcp = new TCPClientHandler(self.ClientGuid, self);
+        _tcp = new TCPClientHandler(self, _clients, _settings);
+        _tcp.StatusChanged += m => Add(m.Connected ? "connected" : "disconnected");
+        _tcp.ClientChanged += (client, connected) => Add($"{(connected ? "client" : "gone")} {client.Name}");
+        _tcp.ExternalAwacsGranted += side => Add($"awacs {side}");
+        _tcp.ExternalAwacsEnded += () => Add("awacs off");
+        _tcp.IncompatibleServer += version => Add($"wrong version {version}");
+        _settings.Updated += () => Add("settings");
         _listener.Start();
     }
 
     /// <summary>What the client reported, in order.</summary>
     public ConcurrentQueue<string> Events { get; } = new();
 
-    public ICollection<SRClientBase> Clients => ConnectedClientsSingleton.Instance.Values;
-    public ServerSettings Settings => SyncedServerSettings.Instance.Current;
-    public string ServerVersion => SyncedServerSettings.Instance.ServerVersion;
+    public ICollection<SRClientBase> Clients => _clients.Values;
+    public ServerSettings Settings => _settings.Current;
+    public string ServerVersion => _settings.ServerVersion;
 
     public void Connect()
     {
@@ -107,23 +110,22 @@ internal sealed class ConnectionDriver : IHandle<TCPClientStatusMessage>, IHandl
 
     public Task Update(SRClientBase client, bool full)
     {
-        return EventBus.Instance.PublishOnCurrentThreadAsync(new UnitUpdateMessage { UnitUpdate = client, FullUpdate = full });
+        return _tcp.UpdateAsync(client, full);
     }
 
     public Task UpdateGateway(SRClientBase client, bool full)
     {
-        return EventBus.Instance.PublishOnCurrentThreadAsync(new GatewayUnitUpdateMessage
-            { UnitUpdate = client, FullUpdate = full });
+        return _tcp.UpdateGatewayClientAsync(client, full);
     }
 
     public Task RemoveGateway(SRClientBase client)
     {
-        return EventBus.Instance.PublishOnCurrentThreadAsync(new GatewayUnitDisconnectedMessage { UnitUpdate = client });
+        return _tcp.RemoveGatewayClientAsync(client);
     }
 
     public Task RequestExternalAwacs(string name, string password)
     {
-        return EventBus.Instance.PublishOnCurrentThreadAsync(new EAMConnectRequestMessage { Name = name, Password = password });
+        return _tcp.RequestExternalAwacsAsync(name, password);
     }
 
     public Task Disconnect()
@@ -137,18 +139,7 @@ internal sealed class ConnectionDriver : IHandle<TCPClientStatusMessage>, IHandl
         _server?.Dispose();
         _listener.Stop();
         if (_server != null) WaitForEvent("disconnected");
-        EventBus.Instance.Unsubscribe(this);
     }
-
-    public Task HandleAsync(TCPClientStatusMessage m, CancellationToken _) => Add(m.Connected ? "connected" : "disconnected");
-
-    public Task HandleAsync(SRClientUpdateMessage m, CancellationToken _) =>
-        Add($"{(m.Connected ? "client" : "gone")} {m.SrClient.Name}");
-
-    public Task HandleAsync(EAMConnectedMessage m, CancellationToken _) => Add($"awacs {m.ClientCoalition}");
-    public Task HandleAsync(EAMDisconnectMessage m, CancellationToken _) => Add("awacs off");
-    public Task HandleAsync(InvalidServerVersionMessage m, CancellationToken _) => Add($"wrong version {m.ServerVersion}");
-    public Task HandleAsync(ServerSettingsUpdatedMessage m, CancellationToken _) => Add("settings");
 
     private Task Add(string text)
     {

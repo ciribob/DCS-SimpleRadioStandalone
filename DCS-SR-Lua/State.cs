@@ -1,5 +1,4 @@
-﻿using Ciribob.DCS.SimpleRadio.Standalone.Common.Network;
-using System;
+﻿using System;
 using System.Collections.Generic;
 using System.Linq;
 using System.Runtime.InteropServices;

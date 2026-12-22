@@ -28,7 +28,7 @@ public class DCSRadioSyncHandler : IHandle<EAMConnectedMessage>, IHandle<EAMDisc
     private static readonly JsonSerializerOptions Json = new() { IncludeFields = true };
 
     private static readonly int RADIO_UPDATE_PING_INTERVAL = 60; //send update regardless of change every X seconds
-    private readonly ConnectedClientsSingleton _clients = ConnectedClientsSingleton.Instance;
+    private readonly ConnectedClients _clients = CurrentServer.Clients;
 
     private readonly ClientStateSingleton _clientStateSingleton = ClientStateSingleton.Instance;
     private readonly PlayerState _player = ClientStateSingleton.Instance.Player;
@@ -36,7 +36,7 @@ public class DCSRadioSyncHandler : IHandle<EAMConnectedMessage>, IHandle<EAMDisc
 
     private readonly ClientSettingsStore _globalSettings = ClientSettingsStore.Instance;
 
-    private readonly SyncedServerSettings _serverSettings = SyncedServerSettings.Instance;
+    private readonly SyncedServerSettings _serverSettings = CurrentServer.Settings;
     private UdpClient _dcsRadioUpdateSender;
 
     private UdpClient _dcsUdpListener;

@@ -10,7 +10,6 @@ using Ciribob.DCS.SimpleRadio.Standalone.Common.Models;
 using Ciribob.DCS.SimpleRadio.Standalone.Common.Models.Player;
 using Ciribob.DCS.SimpleRadio.Standalone.Common.Network.Client;
 using Ciribob.DCS.SimpleRadio.Standalone.Common.Network.Server;
-using Ciribob.DCS.SimpleRadio.Standalone.Common.Network.Singletons;
 using Ciribob.DCS.SimpleRadio.Standalone.Common.Settings;
 using Ciribob.DCS.SimpleRadio.Standalone.Common.Tests.Support;
 using Microsoft.VisualStudio.TestTools.UnitTesting;
@@ -20,9 +19,6 @@ namespace Ciribob.DCS.SimpleRadio.Standalone.Common.Tests.Server;
 /// <summary>
 ///     In-process integration tests: a real server on a loopback port, and real TCP/UDP client handlers.
 ///     They pin who the server forwards a voice packet to.
-///     Note: the server and client still use process-wide singletons (settings, connected clients, event bus),
-///     so all clients here share one client list, and only one server can run per test process. Removing
-///     that is phase 3 and 4 of the modernisation plan.
 /// </summary>
 [TestClass]
 [DoNotParallelize]
@@ -61,7 +57,7 @@ public class ServerRoutingTests
             LatLngPosition = new LatLngPosition(),
         };
 
-        var tcp = new TCPClientHandler(guid, self);
+        var tcp = new TCPClientHandler(self, new ConnectedClients(), new SyncedServerSettings());
         tcp.TryConnect(_endpoint);
         // start UDP only once the server knows the client from the TCP sync: pinging earlier loses the
         // voice endpoint until the next ping, 15 s later (known-bugs.md #16)

@@ -285,6 +285,7 @@
     </ItemGroup>
     <ItemGroup>
         <ProjectReference Include="..\Common\Common.csproj" />
+        <ProjectReference Include="..\SRS.Client.Net\SRS.Client.Net.csproj" />
         <ProjectReference Include="..\SRS.Radio\SRS.Radio.csproj" />
         <ProjectReference Include="..\SRS.Updates\SRS.Updates.csproj" />
         <ProjectReference Include="..\SharedAudio\SharedAudio.csproj" />
@@ -489,6 +490,7 @@
     </ItemGroup>
     <ItemGroup>
 
+        <PackageReference Include="Caliburn.Micro.Core" Version="5.0.258" />
         <PackageReference Include="Extended.Wpf.Toolkit" Version="5.1.2" />
         <PackageReference Include="Fody" Version="6.9.3">
           <PrivateAssets>all</PrivateAssets>

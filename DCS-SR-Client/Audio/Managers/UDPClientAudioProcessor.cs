@@ -17,8 +17,6 @@ using Ciribob.DCS.SimpleRadio.Standalone.Common.Network.Singletons;
 using Ciribob.DCS.SimpleRadio.Standalone.Common.Settings;
 using Ciribob.DCS.SimpleRadio.Standalone.Common.Settings.Input;
 using NLog;
-using ConnectedClientsSingleton =
-    Ciribob.DCS.SimpleRadio.Standalone.Common.Network.Singletons.ConnectedClientsSingleton;
 using RadioReceivingState = Ciribob.DCS.SimpleRadio.Standalone.Common.Models.RadioReceivingState;
 
 namespace Ciribob.DCS.SimpleRadio.Standalone.Client.Audio.Managers;
@@ -32,13 +30,13 @@ public class UDPClientAudioProcessor : IDisposable
     // private UDPStateSender _udpStateSender;
     private readonly AudioInputSingleton _audioInputSingleton = AudioInputSingleton.Instance;
     private readonly AudioManager _audioManager;
-    private readonly ConnectedClientsSingleton _clients = ConnectedClientsSingleton.Instance;
+    private readonly ConnectedClients _clients = CurrentServer.Clients;
     private readonly ClientStateSingleton _clientStateSingleton = ClientStateSingleton.Instance;
     private readonly ClientSettingsStore _globalSettings = ClientSettingsStore.Instance;
     private readonly string _guid;
     private readonly byte[] _guidAsciiBytes;
     private readonly RadioReceivingState[] _radioReceivingState;
-    private readonly SyncedServerSettings _serverSettings = SyncedServerSettings.Instance;
+    private readonly SyncedServerSettings _serverSettings = CurrentServer.Settings;
     private CancellationTokenSource _stopFlag;
     private readonly UDPVoiceHandler _udpClient;
     private readonly object lockObj = new();

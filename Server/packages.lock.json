@@ -471,7 +471,6 @@
       "SRS-Common": {
         "type": "Project",
         "dependencies": {
-          "Caliburn.Micro.Core": "[5.0.258, )",
           "Concentus.Oggfile": "[1.0.7, )",
           "NAudio.Core": "[2.4.0, )",
           "NLog": "[6.2.1, )",

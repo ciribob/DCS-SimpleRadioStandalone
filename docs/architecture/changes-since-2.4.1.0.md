@@ -84,3 +84,4 @@ the same: if it doesn't, that's a bug.
 | External AWACS mode reads the radio file again at every connection | #57 |
 | Reconnecting quickly in External AWACS mode no longer switches the player between both sides | #60 |
 | Radios stop being encrypted when the server forbids encryption | #59 |
+| External Audio plays files longer than 10 minutes to the end | #61 |

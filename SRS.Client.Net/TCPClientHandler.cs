@@ -7,65 +7,73 @@ using System.Text;
 using System.Text.Json;
 using System.Threading;
 using System.Threading.Tasks;
-using System.Timers;
-using Caliburn.Micro;
 using Ciribob.DCS.SimpleRadio.Standalone.Common.Helpers;
 using Ciribob.DCS.SimpleRadio.Standalone.Common.Models;
 using Ciribob.DCS.SimpleRadio.Standalone.Common.Models.EventMessages;
 using Ciribob.DCS.SimpleRadio.Standalone.Common.Models.Player;
-using Ciribob.DCS.SimpleRadio.Standalone.Common.Network.Singletons;
-using Ciribob.DCS.SimpleRadio.Standalone.Common.Settings;
 using NLog;
-using LogManager = NLog.LogManager;
-using Timer = System.Timers.Timer;
 
 namespace Ciribob.DCS.SimpleRadio.Standalone.Common.Network.Client;
 
-public class TCPClientHandler : IHandle<DisconnectRequestMessage>, IHandle<UnitUpdateMessage>,
-    IHandle<EAMConnectRequestMessage>, IHandle<GatewayUnitUpdateMessage>, IHandle<GatewayUnitDisconnectedMessage>
+/// <summary>One client's connection to a server. Every event is awaited before the next message is read.</summary>
+public class TCPClientHandler
 {
     private static readonly Logger Logger = LogManager.GetCurrentClassLogger();
 
     private static readonly int MAX_DECODE_ERRORS = 5;
-    private readonly ConnectedClientsSingleton _clients = ConnectedClientsSingleton.Instance;
-    private readonly string _guid;
+    private readonly ConnectedClients _clients;
+    private readonly SyncedServerSettings _serverSettings;
 
-    private readonly SyncedServerSettings _serverSettings = SyncedServerSettings.Instance;
-
+    // the server knows this client: before that, only the sync message may be sent
+    private volatile bool _joined;
     private long _lastSent = -1;
     private SRClientBase _playerUnitState;
     private IPEndPoint _serverEndpoint;
     private TcpClient _tcpClient;
     private CancellationTokenSource _cts;
 
-    public TCPClientHandler(string guid, SRClientBase playerUnitState)
+    /// <param name="clients">Kept up to date with the other clients.</param>
+    /// <param name="serverSettings">Kept up to date with the server's settings.</param>
+    public TCPClientHandler(SRClientBase playerUnitState, ConnectedClients clients, SyncedServerSettings serverSettings)
     {
+        _clients = clients;
+        _serverSettings = serverSettings;
         _clients.Clear();
-        _guid = guid;
         _playerUnitState = playerUnitState;
     }
 
-    public async Task HandleAsync(DisconnectRequestMessage message, CancellationToken cancellationToken)
-    {
-        await RequestDisconnectAsync();
-    }
+    /// <summary>Leave after sending nothing for this many seconds. Null, the default, is never.</summary>
+    public Func<int> IdleTimeoutSeconds { get; init; }
 
-    public async Task HandleAsync(EAMConnectRequestMessage eamConnectRequestMessage, CancellationToken cancellationToken)
+    public event Func<TCPClientStatusMessage, Task> StatusChanged;
+
+    /// <summary>A client joined or changed (true), or left (false).</summary>
+    public event Func<SRClientBase, bool, Task> ClientChanged;
+
+    /// <summary>The server accepted the External AWACS password, for this side.</summary>
+    public event Func<int, Task> ExternalAwacsGranted;
+
+    public event Func<Task> ExternalAwacsEnded;
+
+    /// <summary>The server's version, which this client can't talk to.</summary>
+    public event Func<string, Task> IncompatibleServer;
+
+    public async Task RequestExternalAwacsAsync(string name, string password)
     {
-        _playerUnitState.Name = eamConnectRequestMessage.Name;
+        _playerUnitState.Name = name;
         var message = new NetworkMessage
         {
             Client = _playerUnitState,
-            ExternalAWACSModePassword = eamConnectRequestMessage.Password,
+            ExternalAWACSModePassword = password,
             MsgType = NetworkMessage.MessageType.EXTERNAL_AWACS_MODE_PASSWORD
         };
 
         await SendToServerAsync(message);
     }
 
-    public async Task HandleAsync(GatewayUnitDisconnectedMessage message, CancellationToken cancellationToken)
+    public async Task RemoveGatewayClientAsync(SRClientBase client)
     {
-        var clone = message.UnitUpdate.DeepClone();
+        var clone = client.DeepClone();
         clone.GatewayClient = true;
 
         clone.RadioInfo = null;
@@ -78,63 +86,40 @@ public class TCPClientHandler : IHandle<DisconnectRequestMessage>, IHandle<UnitU
         await SendToServerAsync(updateMessage);
     }
 
-    public async Task HandleAsync(GatewayUnitUpdateMessage message, CancellationToken cancellationToken)
+    /// <param name="full">Whether to send the radios too.</param>
+    public async Task UpdateGatewayClientAsync(SRClientBase client, bool full)
     {
-        if (message.FullUpdate)
+        var clone = client.DeepClone();
+        clone.GatewayClient = true;
+        if (!full) clone.RadioInfo = null;
+        if (!NeedsPosition) clone.LatLngPosition = new LatLngPosition();
+
+        await SendToServerAsync(new NetworkMessage
         {
-            var clone = message.UnitUpdate.DeepClone();
-            clone.GatewayClient = true;
-
-            var updateMessage = new NetworkMessage
-            {
-                Client = clone,
-                MsgType = NetworkMessage.MessageType.GATEWAY_CLIENT_FULL_UPDATE
-            };
-
-            var needValidPosition = _serverSettings.Current.DistanceLimitEnabled ||
-                                    _serverSettings.Current.LineOfSightEnabled;
-
-            if (!needValidPosition)
-                updateMessage.Client.LatLngPosition = new LatLngPosition();
-
-
-            await SendToServerAsync(updateMessage);
-        }
-        else
-        {
-            var clone = message.UnitUpdate.DeepClone();
-            clone.GatewayClient = true;
-
-            var needValidPosition = _serverSettings.Current.DistanceLimitEnabled ||
-                                    _serverSettings.Current.LineOfSightEnabled;
-
-
-            clone.RadioInfo = null;
-            var updateMessage = new NetworkMessage
-            {
-                Client = clone,
-                MsgType = NetworkMessage.MessageType.GATEWAY_CLIENT_METADATA_UPDATE
-            };
-
-            if (!needValidPosition)
-                updateMessage.Client.LatLngPosition = new LatLngPosition();
-
-            //update state
-            await SendToServerAsync(updateMessage);
-        }
+            Client = clone,
+            MsgType = full
+                ? NetworkMessage.MessageType.GATEWAY_CLIENT_FULL_UPDATE
+                : NetworkMessage.MessageType.GATEWAY_CLIENT_METADATA_UPDATE
+        });
     }
 
-    public async Task HandleAsync(UnitUpdateMessage message, CancellationToken cancellationToken)
+    private bool NeedsPosition =>
+        _serverSettings.Current.DistanceLimitEnabled || _serverSettings.Current.LineOfSightEnabled;
+
+    /// <summary>Sends a change of this client.</summary>
+    /// <param name="full">Whether to send the radios too. If not, nothing is sent unless something changed.</param>
+    public async Task UpdateAsync(SRClientBase client, bool full)
     {
-        if (message.FullUpdate)
-            await ClientRadioUpdatedAsync(message.UnitUpdate);
-        else
-            await ClientCoalitionUpdateAsync(message.UnitUpdate);
+        client = client.DeepClone();
+        if (full) await SendRadiosAsync(client);
+        else await SendMetadataAsync(client);
     }
 
     private async Task CheckIfIdleTimeOutAsync()
     {
-        var timeout = ClientSettingsStore.Instance.Current.IdleTimeoutSeconds;
+        if (IdleTimeoutSeconds == null) return;
+
+        var timeout = IdleTimeoutSeconds();
         if (_lastSent > 1 && TimeSpan.FromTicks(MonotonicClock.Ticks - _lastSent).TotalSeconds > timeout)
         {
             Logger.Warn("Disconnecting - Idle Time out");
@@ -175,14 +160,16 @@ public class TCPClientHandler : IHandle<DisconnectRequestMessage>, IHandle<UnitU
                     _tcpClient.NoDelay = true;
                     using (var connectioncts = new CancellationTokenSource(TimeSpan.FromSeconds(10)))
                     {
-                        using (var linkedcts = CancellationTokenSource.CreateLinkedTokenSource([token, connectioncts.Token]))
+                        using (var linkedcts =
+                               CancellationTokenSource.CreateLinkedTokenSource([token, connectioncts.Token]))
                         {
                             // Wait for 10 seconds before aborting connection attempt - no SRS server running/port opened in that case
                             // Also abort if the user decides to cancel.
-                            await _tcpClient.ConnectAsync(_serverEndpoint.Address, _serverEndpoint.Port, linkedcts.Token);
+                            await _tcpClient.ConnectAsync(_serverEndpoint.Address, _serverEndpoint.Port,
+                                linkedcts.Token);
                         }
                     }
-                    
+
 
                     if (_tcpClient.Connected)
                     {
@@ -210,7 +197,7 @@ public class TCPClientHandler : IHandle<DisconnectRequestMessage>, IHandle<UnitU
                     else
                     {
                         Logger.Error($"Failed to connect to server @ {_serverEndpoint}");
-                        await EventBus.Instance.PublishOnUIThreadAsync(new TCPClientStatusMessage(false,
+                        await RaiseStatusAsync(new TCPClientStatusMessage(false,
                             TCPClientStatusMessage.ErrorCode.TIMEOUT));
                     }
                 }
@@ -227,74 +214,39 @@ public class TCPClientHandler : IHandle<DisconnectRequestMessage>, IHandle<UnitU
         _cts = null;
     }
 
-    private async Task ClientRadioUpdatedAsync(SRClientBase updatedUnitState)
+    private async Task SendRadiosAsync(SRClientBase client)
     {
-        Logger.Debug(
-            $"Sending Full Update to Server if there is a change or {Constants.CLIENT_UPDATE_INTERVAL_LIMIT} seconds have passed since last update");
+        if (!_joined) return;
 
-        //Only send if there is an actual change
-        if (!updatedUnitState.Equals(_playerUnitState)
-            || TimeSpan.FromTicks(MonotonicClock.Ticks - _lastSent).TotalSeconds > Constants.CLIENT_UPDATE_INTERVAL_LIMIT)
-        {
-            _playerUnitState = updatedUnitState;
-            var message = new NetworkMessage
-            {
-                Client = updatedUnitState,
-                MsgType = NetworkMessage.MessageType.RADIO_UPDATE
-            };
-
-            var needValidPosition = _serverSettings.Current.DistanceLimitEnabled ||
-                                    _serverSettings.Current.LineOfSightEnabled;
-
-            if (needValidPosition)
-                message.Client.LatLngPosition = updatedUnitState.LatLngPosition;
-            else
-                message.Client.LatLngPosition = new LatLngPosition();
-
-
-            await SendToServerAsync(message);
-        }
+        if (!NeedsPosition) client.LatLngPosition = new LatLngPosition();
+        _playerUnitState = client;
+        await SendToServerAsync(new NetworkMessage
+            { Client = client, MsgType = NetworkMessage.MessageType.RADIO_UPDATE });
     }
 
-    private async Task ClientCoalitionUpdateAsync(SRClientBase updatedMetadata)
+    private async Task SendMetadataAsync(SRClientBase client)
     {
-        Logger.Debug(
-            $"Sending Full Update to Server if there is a change or {Constants.CLIENT_UPDATE_INTERVAL_LIMIT} seconds have passed since last update");
-        var needValidPosition = _serverSettings.Current.DistanceLimitEnabled ||
-                                _serverSettings.Current.LineOfSightEnabled;
+        if (!_joined) return;
 
-        //only send if there is an actual change to metadata or 60 seconds have passed since last update
-        if (!_playerUnitState.MetaDataEquals(updatedMetadata, needValidPosition)
-            || TimeSpan.FromTicks(MonotonicClock.Ticks - _lastSent).TotalSeconds > Constants.CLIENT_UPDATE_INTERVAL_LIMIT)
-        {
-            _playerUnitState.AllowRecord = updatedMetadata.AllowRecord;
-            _playerUnitState.Coalition = updatedMetadata.Coalition;
-            _playerUnitState.Name = updatedMetadata.Name;
-            _playerUnitState.Seat = updatedMetadata.Seat;
-            _playerUnitState.LatLngPosition = updatedMetadata.LatLngPosition;
+        var needsPosition = NeedsPosition;
+        if (_playerUnitState.MetaDataEquals(client, needsPosition)
+            && TimeSpan.FromTicks(MonotonicClock.Ticks - _lastSent).TotalSeconds <=
+            Constants.CLIENT_UPDATE_INTERVAL_LIMIT)
+            return;
 
-            var message = new NetworkMessage
-            {
-                Client = updatedMetadata,
-                MsgType = NetworkMessage.MessageType.UPDATE
-            };
+        _playerUnitState.AllowRecord = client.AllowRecord;
+        _playerUnitState.Coalition = client.Coalition;
+        _playerUnitState.Name = client.Name;
+        _playerUnitState.Seat = client.Seat;
+        _playerUnitState.LatLngPosition = client.LatLngPosition;
 
-            //double check this doesnt break anything else
-            updatedMetadata.RadioInfo = null;
-
-            if (needValidPosition)
-                message.Client.LatLngPosition = updatedMetadata.LatLngPosition;
-            else
-                message.Client.LatLngPosition = new LatLngPosition();
-
-            //update state
-            await SendToServerAsync(message);
-        }
+        client.RadioInfo = null;
+        if (!needsPosition) client.LatLngPosition = new LatLngPosition();
+        await SendToServerAsync(new NetworkMessage { Client = client, MsgType = NetworkMessage.MessageType.UPDATE });
     }
 
     private async Task ClientSyncLoopAsync()
     {
-        EventBus.Instance.SubscribeOnBackgroundThread(this);
         //clear the clients list
         _clients.Clear();
         var decodeErrors = 0; //if the JSON is unreadable - new version likely
@@ -313,8 +265,9 @@ public class TCPClientHandler : IHandle<DisconnectRequestMessage>, IHandle<UnitU
                     Client = _playerUnitState,
                     MsgType = NetworkMessage.MessageType.SYNC
                 });
+                _joined = true;
 
-                await EventBus.Instance.PublishOnUIThreadAsync(new TCPClientStatusMessage(true, _serverEndpoint));
+                await RaiseStatusAsync(new TCPClientStatusMessage(true, _serverEndpoint));
 
                 string line;
                 while ((line = await reader.ReadLineAsync(_cts.Token)) != null)
@@ -362,7 +315,7 @@ public class TCPClientHandler : IHandle<DisconnectRequestMessage>, IHandle<UnitU
                                     //             serverMessage.Client.Coalition);
                                 }
 
-                                await EventBus.Instance.PublishOnBackgroundThreadAsync(new SRClientUpdateMessage(srClient));
+                                await RaiseClientAsync(srClient, true);
 
                                 break;
                             case NetworkMessage.MessageType.SYNC:
@@ -379,7 +332,7 @@ public class TCPClientHandler : IHandle<DisconnectRequestMessage>, IHandle<UnitU
                                 var serverVersion = Version.Parse(serverMessage.Version);
                                 var protocolVersion = Version.Parse(SRSVersion.MinimumProtocol);
 
-                                SyncedServerSettings.Instance.ServerVersion = serverMessage.Version;
+                                _serverSettings.ServerVersion = serverMessage.Version;
 
                                 if (serverVersion < protocolVersion)
                                 {
@@ -402,8 +355,7 @@ public class TCPClientHandler : IHandle<DisconnectRequestMessage>, IHandle<UnitU
                                         //0.0 is NO LOSS therefore full Line of sight
                                         _clients[client.ClientGuid] = client;
 
-                                        await EventBus.Instance.PublishOnBackgroundThreadAsync(
-                                            new SRClientUpdateMessage(client));
+                                        await RaiseClientAsync(client, true);
                                     }
 
                                 //add server settings
@@ -413,10 +365,10 @@ public class TCPClientHandler : IHandle<DisconnectRequestMessage>, IHandle<UnitU
                             case NetworkMessage.MessageType.SERVER_SETTINGS:
 
                                 _serverSettings.Decode(serverMessage.ServerSettings);
-                                SyncedServerSettings.Instance.ServerVersion = serverMessage.Version;
+                                _serverSettings.ServerVersion = serverMessage.Version;
 
                                 if (!_serverSettings.Current.ExternalAwacsMode)
-                                    await EventBus.Instance.PublishOnUIThreadAsync(new EAMDisconnectMessage());
+                                    await RaiseAsync(ExternalAwacsEnded, h => h());
 
                                 break;
                             case NetworkMessage.MessageType.CLIENT_DISCONNECT:
@@ -425,8 +377,7 @@ public class TCPClientHandler : IHandle<DisconnectRequestMessage>, IHandle<UnitU
                                 _clients.TryRemove(serverMessage.Client.ClientGuid, out outClient);
 
                                 if (outClient != null)
-                                    await EventBus.Instance.PublishOnBackgroundThreadAsync(
-                                        new SRClientUpdateMessage(outClient, false));
+                                    await RaiseClientAsync(outClient, false);
 
                                 break;
                             case NetworkMessage.MessageType.VERSION_MISMATCH:
@@ -445,13 +396,12 @@ public class TCPClientHandler : IHandle<DisconnectRequestMessage>, IHandle<UnitU
                                 {
                                     Logger.Info("External AWACS mode authentication failed");
                                     //TODO handle this on the client
-                                    await EventBus.Instance.PublishOnUIThreadAsync(new EAMDisconnectMessage());
+                                    await RaiseAsync(ExternalAwacsEnded, h => h());
                                 }
                                 else
                                 {
                                     //TODO handle this on the client
-                                    await EventBus.Instance.PublishOnUIThreadAsync(
-                                        new EAMConnectedMessage(serverMessage.Client.Coalition));
+                                    await RaiseAsync(ExternalAwacsGranted, h => h(serverMessage.Client.Coalition));
                                 }
 
                                 break;
@@ -512,20 +462,28 @@ public class TCPClientHandler : IHandle<DisconnectRequestMessage>, IHandle<UnitU
 
     private void ShowVersionMistmatchWarning(string serverVersion)
     {
-        //TODO handle this on the client
-        /*
-        MessageBox.Show($"The SRS server you're connecting to is incompatible with this Client. " +
-                        $"\n\nMake sure to always run the latest version of the SRS Server & Client" +
-                        $"\nClient Version: {SRSVersion.Current}",
-                        "SRS Server Incompatible",
-                        MessageBoxButton.OK,
-                        MessageBoxImage.Error);
-        */
-        EventBus.Instance.PublishOnUIThreadAsync(new InvalidServerVersionMessage(serverVersion));
+        _ = RaiseAsync(IncompatibleServer, h => h(serverVersion));
+    }
+
+    private Task RaiseStatusAsync(TCPClientStatusMessage status)
+    {
+        return RaiseAsync(StatusChanged, h => h(status));
+    }
+
+    private Task RaiseClientAsync(SRClientBase client, bool connected)
+    {
+        return RaiseAsync(ClientChanged, h => h(client, connected));
+    }
+
+    private static async Task RaiseAsync<T>(T handlers, Func<T, Task> call) where T : Delegate
+    {
+        foreach (var handler in Delegate.EnumerateInvocationList(handlers)) await call(handler);
     }
 
     private async Task SendToServerAsync(NetworkMessage message)
     {
+        if (!_joined && message.MsgType != NetworkMessage.MessageType.SYNC) return;
+
         try
         {
             _lastSent = MonotonicClock.Ticks;
@@ -556,7 +514,6 @@ public class TCPClientHandler : IHandle<DisconnectRequestMessage>, IHandle<UnitU
         });
     }
 
-    //implement IDispose? To close stuff properly?
     public async Task RequestDisconnectAsync()
     {
         var cts = _cts;
@@ -564,12 +521,12 @@ public class TCPClientHandler : IHandle<DisconnectRequestMessage>, IHandle<UnitU
         {
             await cts.CancelAsync();
         }
-        
     }
+
     private void Disconnect()
     {
         Logger.Info("Disconnecting from server...");
-        EventBus.Instance.Unsubscribe(this);
+        _joined = false;
 
         _lastSent = MonotonicClock.Ticks;
 
@@ -579,7 +536,7 @@ public class TCPClientHandler : IHandle<DisconnectRequestMessage>, IHandle<UnitU
             {
                 _tcpClient?.Close(); // this'll stop the socket blocking
                 _tcpClient = null;
-                EventBus.Instance.PublishOnUIThreadAsync(new TCPClientStatusMessage(false));
+                _ = RaiseStatusAsync(new TCPClientStatusMessage(false));
             }
         }
         catch (Exception ex)

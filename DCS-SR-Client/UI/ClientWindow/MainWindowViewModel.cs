@@ -15,6 +15,7 @@ using Ciribob.DCS.SimpleRadio.Standalone.Client.Audio.Managers;
 using Ciribob.DCS.SimpleRadio.Standalone.Client.Network.DCS;
 using Ciribob.DCS.SimpleRadio.Standalone.Client.Properties;
 using Ciribob.DCS.SimpleRadio.Standalone.Client.Settings.Favourites;
+using Ciribob.DCS.SimpleRadio.Standalone.Client.Network;
 using Ciribob.DCS.SimpleRadio.Standalone.Client.Singletons;
 using Ciribob.DCS.SimpleRadio.Standalone.Client.UI.ClientWindow.ClientList;
 using Ciribob.DCS.SimpleRadio.Standalone.Client.UI.ClientWindow.Favourites;
@@ -50,7 +51,7 @@ public class MainWindowViewModel : PropertyChangedBaseClass, IHandle<TCPClientSt
 
     private AudioPreview _audioPreview;
     private AwaRadioOverlayWindow _awacsRadioOverlay;
-    private TCPClientHandler _client;
+    private ServerConnection _client;
 
     private ClientListWindow _clientListWindow;
     private DCSRadioSyncManager _dcsManager;
@@ -148,14 +149,14 @@ public class MainWindowViewModel : PropertyChangedBaseClass, IHandle<TCPClientSt
     public DelegateCommand AwacsRadioOverlayCommand { get; set; }
 
     public ClientStateSingleton ClientState { get; } = ClientStateSingleton.Instance;
-    public ConnectedClientsSingleton Clients { get; } = ConnectedClientsSingleton.Instance;
+    public ConnectedClients Clients { get; } = CurrentServer.Clients;
     public AudioInputSingleton AudioInput { get; } = AudioInputSingleton.Instance;
     public AudioOutputSingleton AudioOutput { get; } = AudioOutputSingleton.Instance;
 
     public InputDeviceManager InputManager { get; set; }
 
     public bool IsEAMAvailable => ClientStateSingleton.Instance.IsConnected &&
-                                  SyncedServerSettings.Instance.Current.ExternalAwacsMode;
+                                  CurrentServer.Settings.Current.ExternalAwacsMode;
 
     public bool IsConnected { get; set; }
 
@@ -493,7 +494,7 @@ public class MainWindowViewModel : PropertyChangedBaseClass, IHandle<TCPClientSt
         if (ClientStateSingleton.Instance.IsConnected)
             NotifyPropertyChanged(nameof(EAMName));
 
-        ConnectedClientsSingleton.Instance.NotifyAll();
+        CurrentServer.Clients.NotifyAll();
     }
 
     public async Task ConnectAsync()
@@ -528,8 +529,7 @@ public class MainWindowViewModel : PropertyChangedBaseClass, IHandle<TCPClientSt
                     var port = GetPortFromTextBox();
 
 
-                    _client = new TCPClientHandler(ClientState.ShortGUID,
-                        new SRClientBase
+                    _client = new ServerConnection(new SRClientBase
                         {
                             LatLngPosition = new LatLngPosition(),
                             AllowRecord =
@@ -540,7 +540,7 @@ public class MainWindowViewModel : PropertyChangedBaseClass, IHandle<TCPClientSt
                             RadioInfo = ClientState.DcsPlayerRadioInfo.ConvertToRadioBase(),
                             Seat = 0
                         });
-                    _client.TryConnect(new IPEndPoint(resolvedIp, port));
+                    _client.Connect(new IPEndPoint(resolvedIp, port));
                 }
                 else
                 {
@@ -602,7 +602,7 @@ public class MainWindowViewModel : PropertyChangedBaseClass, IHandle<TCPClientSt
         _dcsManager?.Stop();
         _dcsManager = null;
 
-        _client?.RequestDisconnectAsync();
+        _client?.DisconnectAsync();
         _client = null;
 
         ClientState.DcsPlayerRadioInfo.Reset();
@@ -825,7 +825,7 @@ public class MainWindowViewModel : PropertyChangedBaseClass, IHandle<TCPClientSt
         //stop timer
         _updateTimer?.Stop();
 
-        _client?.RequestDisconnectAsync();
+        _client?.DisconnectAsync();
         _client = null;
 
         Stop();

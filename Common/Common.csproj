@@ -37,7 +37,6 @@
         <ProjectReference Include="..\SRS.Settings\SRS.Settings.csproj" />
     </ItemGroup>
     <ItemGroup>
-        <PackageReference Include="Caliburn.Micro.Core" Version="5.0.258" />
         <PackageReference Include="Concentus.Oggfile" Version="1.0.7" />
         <PackageReference Include="Microsoft.SourceLink.GitHub" Version="10.0.401">
           <PrivateAssets>all</PrivateAssets>

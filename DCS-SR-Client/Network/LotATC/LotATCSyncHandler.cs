@@ -7,6 +7,7 @@ using System.Text;
 using System.Text.Json;
 using System.Threading;
 using System.Threading.Tasks;
+using Ciribob.DCS.SimpleRadio.Standalone.Common.Network.Client;
 using Ciribob.DCS.SimpleRadio.Standalone.Client.Network.DCS;
 using Ciribob.DCS.SimpleRadio.Standalone.Client.Network.LotATC.Models;
 using Ciribob.DCS.SimpleRadio.Standalone.Client.Singletons;
@@ -26,13 +27,13 @@ public class LotATCSyncHandler
         UPDATE_SYNC_RATE =
             5 * 1000 * 10000; //There are 10,000 ticks in a millisecond, or 10 million ticks in a second. Update every 5 seconds
 
-    private readonly ConnectedClientsSingleton _clients = ConnectedClientsSingleton.Instance;
+    private readonly ConnectedClients _clients = CurrentServer.Clients;
     private readonly ClientStateSingleton _clientStateSingleton;
     private readonly ClientSettingsStore _globalSettings = ClientSettingsStore.Instance;
     private readonly string _guid;
 
     private readonly double _heightOffset;
-    private readonly SyncedServerSettings _serverSettings = SyncedServerSettings.Instance;
+    private readonly SyncedServerSettings _serverSettings = CurrentServer.Settings;
     private long _lastSent;
     private UdpClient _lotATCPositionListener;
     private volatile bool _stop;

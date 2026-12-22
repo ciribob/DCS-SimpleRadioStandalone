@@ -7,6 +7,7 @@ using System.Text;
 using System.Text.Json;
 using System.Threading;
 using System.Threading.Tasks;
+using Ciribob.DCS.SimpleRadio.Standalone.Common.Network.Client;
 using Ciribob.DCS.SimpleRadio.Standalone.Client.Network.DCS.Models;
 using Ciribob.DCS.SimpleRadio.Standalone.Client.Singletons;
 using Ciribob.DCS.SimpleRadio.Standalone.Common.Helpers;
@@ -20,10 +21,10 @@ namespace Ciribob.DCS.SimpleRadio.Standalone.Client.Network.DCS;
 public class DCSLineOfSightHandler
 {
     private static readonly Logger Logger = LogManager.GetCurrentClassLogger();
-    private readonly ConnectedClientsSingleton _clients = ConnectedClientsSingleton.Instance;
+    private readonly ConnectedClients _clients = CurrentServer.Clients;
     private readonly ClientSettingsStore _globalSettings = ClientSettingsStore.Instance;
     private readonly string _guid;
-    private readonly SyncedServerSettings _serverSettings = SyncedServerSettings.Instance;
+    private readonly SyncedServerSettings _serverSettings = CurrentServer.Settings;
     private UdpClient _dcsLOSListener;
     private volatile bool _stop;
 

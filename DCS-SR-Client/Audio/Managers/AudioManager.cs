@@ -282,6 +282,7 @@ public class AudioManager : IHandle<SRClientUpdateMessage>
         //Start UDP handler
         _udpVoiceHandler =
             new UDPVoiceHandler(guid, endPoint);
+        _udpVoiceHandler.ReadyChanged += ready => EventBus.Instance.PublishOnUIThreadAsync(new VOIPStatusMessage(ready));
         
 
         _udpClientAudioProcessor = new UDPClientAudioProcessor(_udpVoiceHandler, this, guid);

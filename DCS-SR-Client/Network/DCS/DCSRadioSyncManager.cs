@@ -1,6 +1,7 @@
 ﻿using System;
 using System.Windows;
 using System.Windows.Threading;
+using Ciribob.DCS.SimpleRadio.Standalone.Common.Network.Client;
 using Ciribob.DCS.SimpleRadio.Standalone.Client.Network.LotATC;
 using Ciribob.DCS.SimpleRadio.Standalone.Client.Network.VAICOM;
 using Ciribob.DCS.SimpleRadio.Standalone.Client.Singletons;
@@ -20,7 +21,7 @@ public class DCSRadioSyncManager
     private static readonly Logger Logger = LogManager.GetCurrentClassLogger();
     private readonly DispatcherTimer _clearRadio;
 
-    private readonly ConnectedClientsSingleton _clients = ConnectedClientsSingleton.Instance;
+    private readonly ConnectedClients _clients = CurrentServer.Clients;
 
     private readonly ClientStateSingleton _clientStateSingleton = ClientStateSingleton.Instance;
     private readonly DCSGameGuiHandler _dcsGameGuiHandler;

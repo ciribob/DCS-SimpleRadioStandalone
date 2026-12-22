@@ -6,15 +6,15 @@ using System.Text;
 using System.Threading;
 using System.Threading.Tasks;
 using Ciribob.DCS.SimpleRadio.Standalone.Common.Models;
-using Ciribob.DCS.SimpleRadio.Standalone.Common.Models.EventMessages;
-using Ciribob.DCS.SimpleRadio.Standalone.Common.Network.Singletons;
 using NLog;
 
 namespace Ciribob.DCS.SimpleRadio.Standalone.Common.Network.Client;
 
 public class UDPVoiceHandler
 {
-    private static readonly TimeSpan UDP_VOIP_TIMEOUT = TimeSpan.FromSeconds(42); // seconds for timeout before redoing VoIP
+    private static readonly TimeSpan
+        UDP_VOIP_TIMEOUT = TimeSpan.FromSeconds(42); // seconds for timeout before redoing VoIP
+
     private static readonly Logger Logger = LogManager.GetCurrentClassLogger();
 
     private readonly ConcurrentBag<byte[]> _outgoing = new ConcurrentBag<byte[]>();
@@ -34,6 +34,9 @@ public class UDPVoiceHandler
     public BlockingCollection<byte[]> EncodedAudio { get; } = new();
 
 
+    /// <summary>Voice starts or stops getting through to the server. Raised on the voice thread.</summary>
+    public event Action<bool> ReadyChanged;
+
     public bool Ready
     {
         get => field;
@@ -41,7 +44,7 @@ public class UDPVoiceHandler
         {
             if (Interlocked.CompareExchange(ref field, value, !value) != value)
             {
-                EventBus.Instance.PublishOnUIThreadAsync(new VOIPStatusMessage(field));
+                ReadyChanged?.Invoke(field);
             }
         }
     }
@@ -127,8 +130,8 @@ public class UDPVoiceHandler
                                 {
                                     Logger.Info($"Received initial Ping Back from Server");
                                 }
+
                                 Ready = true;
-                                
                             }
                             else if (Ready && bytes?.Length > 22)
                             {
@@ -215,7 +218,7 @@ public class UDPVoiceHandler
                     udpVoicePacket.GuidBytes ??= _guidAsciiBytes;
                     udpVoicePacket.OriginalClientGuidBytes ??= _guidAsciiBytes;
                 }
-                
+
                 _outgoing.Add(udpVoicePacket.EncodePacket());
                 _outgoingSemaphore.Release(1);
 

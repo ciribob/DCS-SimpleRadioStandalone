@@ -2,12 +2,6 @@
   "version": 1,
   "dependencies": {
     "net10.0": {
-      "Caliburn.Micro.Core": {
-        "type": "Direct",
-        "requested": "[5.0.258, )",
-        "resolved": "5.0.258",
-        "contentHash": "6QizhXetuR6TD0jXlf/ebqC7LI6bjK1uN/tl14z49lhtNYKhSEvJ5zT7evvDKLWux6idC9YqePq2CdtDSKiQaw=="
-      },
       "Concentus.Oggfile": {
         "type": "Direct",
         "requested": "[1.0.7, )",

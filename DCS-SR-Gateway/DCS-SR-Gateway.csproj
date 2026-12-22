@@ -21,21 +21,15 @@
     <IsAotCompatible>true</IsAotCompatible>
     <ProduceReferenceAssembly>False</ProduceReferenceAssembly>
     <RuntimeIdentifier>win-x64</RuntimeIdentifier>
-    <!-- Common's NetworkMessage uses reflection-based System.Text.Json and Caliburn's EventAggregator
-         dispatches IHandle<T> by reflection, so keep reflection JSON on and root Common/Caliburn
-         so nothing they need is trimmed away. -->
+    <!-- for the gateway's own config and DCS messages -->
     <JsonSerializerIsReflectionEnabledByDefault>true</JsonSerializerIsReflectionEnabledByDefault>
     <!-- not C#: Shim\ (the native shim, built by BuildWebRtcShim below) and Scripts\ (the server Lua hook) -->
     <DefaultItemExcludes>$(DefaultItemExcludes);Shim\**;Scripts\**</DefaultItemExcludes>
   </PropertyGroup>
 
   <ItemGroup>
-    <ProjectReference Include="..\Common\Common.csproj" />
-  </ItemGroup>
-
-  <ItemGroup>
-    <TrimmerRootAssembly Include="SRS-Common" />
-    <TrimmerRootAssembly Include="Caliburn.Micro.Core" />
+    <ProjectReference Include="..\SRS.Audio\SRS.Audio.csproj" />
+    <ProjectReference Include="..\SRS.Client.Net\SRS.Client.Net.csproj" />
   </ItemGroup>
 
   <ItemGroup>

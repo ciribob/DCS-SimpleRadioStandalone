@@ -9,13 +9,11 @@ using System.Text;
 using System.Threading;
 using System.Threading.Channels;
 using System.Threading.Tasks;
-using Caliburn.Micro;
 using Ciribob.DCS.SimpleRadio.Standalone.Common.Audio.Opus.Core;
 using Ciribob.DCS.SimpleRadio.Standalone.Common.Models;
 using Ciribob.DCS.SimpleRadio.Standalone.Common.Models.EventMessages;
 using Ciribob.DCS.SimpleRadio.Standalone.Common.Models.Player;
 using Ciribob.DCS.SimpleRadio.Standalone.Common.Network.Client;
-using Ciribob.DCS.SimpleRadio.Standalone.Common.Network.Singletons;
 using NLog;
 using LogManager = NLog.LogManager;
 using OpusApplication = Ciribob.DCS.SimpleRadio.Standalone.Common.Audio.Opus.Application;
@@ -77,7 +75,8 @@ public sealed class SRSGateway
     // SRS clients need a moment to receive a new client's radio info before they will play its audio
     private static readonly TimeSpan RegistrationSettle = TimeSpan.FromSeconds(1);
     private readonly string _gatewayGuid = ShortGuid.NewGuid();
-    private readonly StatusListener _statusListener;
+    private readonly ConnectedClients _clients = new();
+    private readonly SyncedServerSettings _serverSettings = new();
     private ConnectionState _state = ConnectionState.Disconnected;
     private DateTime _nextAttempt = DateTime.MinValue;
     private DateTime _connectStarted;
@@ -115,7 +114,6 @@ public sealed class SRSGateway
                 Interlocked.Increment(ref _dropped);
                 dropped.ReturnBuffer();
             });
-        _statusListener = new StatusListener(this);
         _worker = new Thread(WorkerLoop)
         {
             Name = "SRS Gateway",
@@ -127,7 +125,6 @@ public sealed class SRSGateway
     /// <summary>Returns immediately: the worker connects in the background.</summary>
     public void Start()
     {
-        EventBus.Instance.SubscribeOnBackgroundThread(_statusListener);
         _worker.Start();
     }
 
@@ -139,7 +136,6 @@ public sealed class SRSGateway
         // the worker asked the SRS connection to close; wait for it so the server drops our gateway client and
         // its dummies straight away (DCS may unload us right after this) rather than when its connection times out
         if (!_srsClosed.Wait(TimeSpan.FromSeconds(2))) Logger.Warn("SRS connection did not close in time");
-        EventBus.Instance.Unsubscribe(_statusListener);
     }
 
     // ---------------------------------------------------------------- DCS threads: enqueue only
@@ -403,8 +399,10 @@ public sealed class SRSGateway
 
             Logger.Info($"Connecting to SRS at {_endpoint}");
             _srsClosed.Reset();
-            _tcp = new TCPClientHandler(_gatewayGuid, self);
-            _tcp.TryConnect(_endpoint); // its own thread; reports back through TCPClientStatusMessage
+            _tcp = new TCPClientHandler(self, _clients, _serverSettings);
+            _tcp.StatusChanged += OnSRSStatusAsync;
+            if (DumpPackets) _tcp.ClientChanged += DumpClientAsync;
+            _tcp.TryConnect(_endpoint); // its own thread; reports back through StatusChanged
         }
         catch (Exception ex)
         {
@@ -454,7 +452,7 @@ public sealed class SRSGateway
 
         // the server echoes our dummies back without the GatewayClient flag, so skip them by GUID
         var realSeats = new HashSet<(uint unitId, int seat)>();
-        foreach (var client in ConnectedClientsSingleton.Instance.Values)
+        foreach (var client in _clients.Values)
         {
             if (client.GatewayClient || client.Gateway || client.RadioInfo == null) continue;
             if (client.ClientGuid == _gatewayGuid || ourGuids.Contains(client.ClientGuid)) continue;
@@ -492,8 +490,7 @@ public sealed class SRSGateway
                                 (current.MetaDataEquals(dummy, false) ? "radios changed" : "details changed"));
                 _registered[peer.PeerId] = dummy;
                 if (current == null) _registeredAt[peer.PeerId] = DateTime.UtcNow;
-                _ = EventBus.Instance.PublishOnBackgroundThreadAsync(new GatewayUnitUpdateMessage
-                    { FullUpdate = true, UnitUpdate = dummy });
+                _ = _tcp?.UpdateGatewayClientAsync(dummy, true);
                 changed = true;
             }
         }
@@ -501,9 +498,9 @@ public sealed class SRSGateway
         if (changed) UpdateAudioWanted();
     }
 
-    private static void Unregister(SRClientBase dummy)
+    private void Unregister(SRClientBase dummy)
     {
-        _ = EventBus.Instance.PublishOnBackgroundThreadAsync(new GatewayUnitDisconnectedMessage { UnitUpdate = dummy });
+        _ = _tcp?.RemoveGatewayClientAsync(dummy);
     }
 
     private SRClientBase BuildDummy(DCSPeer peer)
@@ -735,31 +732,20 @@ public sealed class SRSGateway
         }
     }
 
-    /// <summary>Forwards Common's TCP status messages (raised on its threads) to the worker queue.</summary>
-    private sealed class StatusListener : IHandle<TCPClientStatusMessage>, IHandle<SRClientUpdateMessage>
+    /// <summary>Raised on the connection's thread: only passes it on to the worker.</summary>
+    private Task OnSRSStatusAsync(TCPClientStatusMessage message)
     {
-        private readonly SRSGateway _gateway;
+        if (!message.Connected) _srsClosed.Set();
+        Enqueue(new GatewayEvent(message.Connected ? EventKind.SRSConnected : EventKind.SRSDisconnected));
+        return Task.CompletedTask;
+    }
 
-        public StatusListener(SRSGateway gateway)
-        {
-            _gateway = gateway;
-        }
-
-        public Task HandleAsync(TCPClientStatusMessage message, CancellationToken cancellationToken)
-        {
-            if (!message.Connected) _gateway._srsClosed.Set();
-            _gateway.Enqueue(new GatewayEvent(message.Connected ? EventKind.SRSConnected : EventKind.SRSDisconnected));
-            return Task.CompletedTask;
-        }
-
-        // debug (SRS_GATEWAY_DUMP=1): every client connect/update/disconnect the server tells us about
-        public Task HandleAsync(SRClientUpdateMessage message, CancellationToken cancellationToken)
-        {
-            if (DumpPackets)
-                Logger.Info(
-                    $"CLIENT {(message.Connected ? "update" : "DISCONNECT")} {message.SrClient?.Name} guid={message.SrClient?.ClientGuid} gw={message.SrClient?.GatewayClient}");
-            return Task.CompletedTask;
-        }
+    // debug (SRS_GATEWAY_DUMP=1): every client connect/update/disconnect the server tells us about
+    private static Task DumpClientAsync(SRClientBase client, bool connected)
+    {
+        Logger.Info(
+            $"CLIENT {(connected ? "update" : "DISCONNECT")} {client.Name} guid={client.ClientGuid} gw={client.GatewayClient}");
+        return Task.CompletedTask;
     }
 
     /// <summary>

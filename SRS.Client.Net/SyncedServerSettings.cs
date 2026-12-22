@@ -1,18 +1,15 @@
 ﻿using System;
 using System.Collections.Generic;
 using System.Text.Json;
-using Ciribob.DCS.SimpleRadio.Standalone.Common.Models.EventMessages;
 using Ciribob.DCS.SimpleRadio.Standalone.Common.Models.Player;
 using Ciribob.DCS.SimpleRadio.Standalone.Common.Settings;
 using NLog;
 
-namespace Ciribob.DCS.SimpleRadio.Standalone.Common.Network.Singletons;
+namespace Ciribob.DCS.SimpleRadio.Standalone.Common.Network.Client;
 
 /// <summary>The settings of the server this client is connected to, as far as the server shares them.</summary>
 public class SyncedServerSettings
 {
-    private static readonly Lazy<SyncedServerSettings> LazyInstance = new(() => new SyncedServerSettings());
-
     private static readonly JsonSerializerOptions PresetJson = new()
     {
         AllowTrailingCommas = true,
@@ -24,7 +21,8 @@ public class SyncedServerSettings
     private readonly Logger Logger = LogManager.GetCurrentClassLogger();
     private volatile ServerSettings _current = new();
 
-    public static SyncedServerSettings Instance => LazyInstance.Value;
+    /// <summary>The server sent its settings.</summary>
+    public event Action Updated;
 
     /// <summary>Never null: the defaults until a server has sent its own, and for what an older one doesn't send.</summary>
     public ServerSettings Current => _current;
@@ -66,7 +64,7 @@ public class SyncedServerSettings
             CustomEAMRadios = valid ? radios : new List<DCSRadioCustom>();
         }
 
-        EventBus.Instance.PublishOnBackgroundThreadAsync(new ServerSettingsUpdatedMessage());
+        Updated?.Invoke();
     }
 
     private static T DecodeJson<T>(string json) where T : new()

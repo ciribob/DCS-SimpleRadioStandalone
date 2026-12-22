@@ -4,6 +4,8 @@ using System.Threading;
 using System.Threading.Tasks;
 using System.Windows.Threading;
 using Caliburn.Micro;
+using Ciribob.DCS.SimpleRadio.Standalone.Common.Network.Client;
+using Ciribob.DCS.SimpleRadio.Standalone.Client.Singletons;
 using Ciribob.DCS.SimpleRadio.Standalone.Client.Network.DCS;
 using Ciribob.DCS.SimpleRadio.Standalone.Client.Network.DCS.Models.DCSState;
 using Ciribob.DCS.SimpleRadio.Standalone.Client.Network.Models;
@@ -82,7 +84,7 @@ public sealed class ClientStateSingleton : PropertyChangedBaseClass, IHandle<TCP
     }
 
     /// <summary>The player, for code that needs no user interface.</summary>
-    public PlayerState Player { get; } = new(() => SyncedServerSettings.Instance.Current);
+    public PlayerState Player { get; } = new(() => CurrentServer.Settings.Current);
     public RadioControls Controls { get; }
     public TransponderControls Transponder { get; }
 
@@ -181,8 +183,8 @@ public sealed class ClientStateSingleton : PropertyChangedBaseClass, IHandle<TCP
     public int ClientsOnFreq(double freq, Modulation modulation)
     {
         return Player.CountListeners(freq, modulation,
-            ConnectedClientsSingleton.Instance.Clients.Where(c => c.Key != ShortGUID).Select(c => c.Value),
-            SyncedServerSettings.Instance.GlobalFrequencies);
+            CurrentServer.Clients.Clients.Where(c => c.Key != ShortGUID).Select(c => c.Value),
+            CurrentServer.Settings.GlobalFrequencies);
     }
 
     // Holds the dynamic display name of the connected tool (e.g., "LotATC", "DCS Airspace").

@@ -3,6 +3,7 @@ using System.Windows;
 using System.Windows.Controls;
 using System.Windows.Input;
 using System.Windows.Media;
+using Ciribob.DCS.SimpleRadio.Standalone.Common.Network.Client;
 using Ciribob.DCS.SimpleRadio.Standalone.Client.Network.DCS.Models.DCSState;
 using Ciribob.DCS.SimpleRadio.Standalone.Client.Singletons;
 using Ciribob.DCS.SimpleRadio.Standalone.Client.UI.ClientWindow.AwacsRadioOverlayWindow.InstructorMode;
@@ -469,7 +470,7 @@ public partial class RadioControlGroup : UserControl
 
     private void HandleInstructorMode()
     {
-        var serverSettings = SyncedServerSettings.Instance;
+        var serverSettings = CurrentServer.Settings;
         var dcsPlayerRadioInfo = _clientStateSingleton.DcsPlayerRadioInfo;
         if (dcsPlayerRadioInfo != null
             && dcsPlayerRadioInfo.IsCurrent()
@@ -497,7 +498,7 @@ public partial class RadioControlGroup : UserControl
 
     public void HandleRetransmitStatus()
     {
-        var serverSettings = SyncedServerSettings.Instance;
+        var serverSettings = CurrentServer.Settings;
         var dcsPlayerRadioInfo = _clientStateSingleton.DcsPlayerRadioInfo;
 
         if (dcsPlayerRadioInfo != null && dcsPlayerRadioInfo.IsCurrent() && serverSettings.Current.RetransmissionNodeLimit > 0)

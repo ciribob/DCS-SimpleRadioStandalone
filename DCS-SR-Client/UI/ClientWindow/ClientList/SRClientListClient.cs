@@ -1,5 +1,6 @@
 ﻿using System.Windows.Input;
 using System.Windows.Media;
+using Ciribob.DCS.SimpleRadio.Standalone.Common.Network.Client;
 using Ciribob.DCS.SimpleRadio.Standalone.Client.Singletons;
 using Ciribob.DCS.SimpleRadio.Standalone.Client.Utils;
 using Ciribob.DCS.SimpleRadio.Standalone.Common.Models.Player;
@@ -48,7 +49,7 @@ public class SRClientListClient : SRClientBase
     public void ToggleClientMute()
     {
         if (ClientGuid != ClientStateSingleton.Instance.ShortGUID 
-            && ConnectedClientsSingleton.Instance.TryGetValue(this.ClientGuid, out var client))
+            && CurrentServer.Clients.TryGetValue(this.ClientGuid, out var client))
         {
             client.Muted = !client.Muted;
             this.Muted = !this.Muted;

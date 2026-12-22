@@ -4,6 +4,8 @@ using System.Collections.ObjectModel;
 using System.ComponentModel;
 using System.Linq;
 using System.Windows.Threading;
+using Ciribob.DCS.SimpleRadio.Standalone.Common.Network.Client;
+using Ciribob.DCS.SimpleRadio.Standalone.Client.Singletons;
 using Ciribob.DCS.SimpleRadio.Standalone.Common.Network.Singletons;
 using MahApps.Metro.Controls;
 using NLog;
@@ -43,7 +45,7 @@ public partial class ClientListWindow : MetroWindow
         var tempList = new List<SRClientListClient>();
 
 
-        foreach (var srClient in ConnectedClientsSingleton.Instance.Values)
+        foreach (var srClient in CurrentServer.Clients.Values)
             tempList.Add(new SRClientListClient(srClient));
 
         foreach (var clientListModel in tempList.OrderByDescending(model => model.Coalition)

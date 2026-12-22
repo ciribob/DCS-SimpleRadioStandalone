@@ -7,6 +7,7 @@ using System.Threading.Tasks;
 using System.Windows.Data;
 using System.Windows.Input;
 using Caliburn.Micro;
+using Ciribob.DCS.SimpleRadio.Standalone.Common.Network.Client;
 using Ciribob.DCS.SimpleRadio.Standalone.Client.Network.DCS;
 using Ciribob.DCS.SimpleRadio.Standalone.Client.Network.DCS.Models.DCSState;
 using Ciribob.DCS.SimpleRadio.Standalone.Client.Settings.RadioChannels;
@@ -90,7 +91,7 @@ public class InstructorModeViewModel: INotifyPropertyChanged, IHandle<ServerSett
             var aircraftIntercomModels = new Dictionary<uint,AircraftIntercomModel>();
 
             var guid = ClientStateSingleton.Instance.ShortGUID;
-            foreach (var client in ConnectedClientsSingleton.Instance.Clients)
+            foreach (var client in CurrentServer.Clients.Clients)
             {
                 //copying them to avoid race conditions
                 //as they can change during iteration
@@ -205,7 +206,7 @@ public class InstructorModeViewModel: INotifyPropertyChanged, IHandle<ServerSett
     
     public Task HandleAsync(ServerSettingsUpdatedMessage message, CancellationToken cancellationToken)
     {
-        if (!SyncedServerSettings.Instance.Current.InstructorModeAllowed)
+        if (!CurrentServer.Settings.Current.InstructorModeAllowed)
         {
             StopInstructorMode();
         }

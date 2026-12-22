@@ -2,6 +2,7 @@
 using System.Linq;
 using Ciribob.DCS.SimpleRadio.Standalone.Client;
 using Ciribob.DCS.SimpleRadio.Standalone.Common.Audio;
+using Ciribob.DCS.SimpleRadio.Standalone.Common.Network.Client;
 using Ciribob.DCS.SimpleRadio.Standalone.Common.Helpers;
 using Ciribob.DCS.SimpleRadio.Standalone.Common.Models;
 using Ciribob.DCS.SimpleRadio.Standalone.Common.Network.Server;
@@ -50,6 +51,12 @@ public class DependencyTests
     public void RadiosDependOnlyOnTheProtocolAndSettings()
     {
         AssertDependsOnlyOn(typeof(PlayerState), "SRS.Radio", "SRS.Protocol", "SRS.Settings", "NLog");
+    }
+
+    [TestMethod]
+    public void TheConnectionDependsOnlyOnTheProtocolAndSettings()
+    {
+        AssertDependsOnlyOn(typeof(TCPClientHandler), "SRS.Client.Net", "SRS.Protocol", "SRS.Settings", "NLog");
     }
 
     private static void AssertDependsOnlyOn(Type type, string library, params string[] allowed)

@@ -2,6 +2,12 @@
   "version": 1,
   "dependencies": {
     "net10.0-windows10.0.22621": {
+      "Caliburn.Micro.Core": {
+        "type": "Direct",
+        "requested": "[5.0.258, )",
+        "resolved": "5.0.258",
+        "contentHash": "6QizhXetuR6TD0jXlf/ebqC7LI6bjK1uN/tl14z49lhtNYKhSEvJ5zT7evvDKLWux6idC9YqePq2CdtDSKiQaw=="
+      },
       "Extended.Wpf.Toolkit": {
         "type": "Direct",
         "requested": "[5.1.2, )",
@@ -113,11 +119,6 @@
         "requested": "[1.3.2, )",
         "resolved": "1.3.2",
         "contentHash": "OzGRrbWRCAaH5bN81wO0VtUcGLfH+oneY6XwjRqLDdYJX7GqJGJ2o+GH0kdcP3Hc1uXrqKx/TEe+Uw29b1L9mw=="
-      },
-      "Caliburn.Micro.Core": {
-        "type": "Transitive",
-        "resolved": "5.0.258",
-        "contentHash": "6QizhXetuR6TD0jXlf/ebqC7LI6bjK1uN/tl14z49lhtNYKhSEvJ5zT7evvDKLWux6idC9YqePq2CdtDSKiQaw=="
       },
       "Concentus": {
         "type": "Transitive",
@@ -433,7 +434,6 @@
       "SRS-Common": {
         "type": "Project",
         "dependencies": {
-          "Caliburn.Micro.Core": "[5.0.258, )",
           "Concentus.Oggfile": "[1.0.7, )",
           "NAudio.Core": "[2.4.0, )",
           "NLog": "[6.2.1, )",
@@ -450,6 +450,14 @@
           "NAudio.Core": "[2.4.0, )",
           "NLog": "[6.2.1, )",
           "OggVorbisEncoder": "[1.2.2, )",
+          "SRS.Protocol": "[1.0.0, )",
+          "SRS.Settings": "[1.0.0, )"
+        }
+      },
+      "srs.client.net": {
+        "type": "Project",
+        "dependencies": {
+          "NLog": "[6.2.1, )",
           "SRS.Protocol": "[1.0.0, )",
           "SRS.Settings": "[1.0.0, )"
         }

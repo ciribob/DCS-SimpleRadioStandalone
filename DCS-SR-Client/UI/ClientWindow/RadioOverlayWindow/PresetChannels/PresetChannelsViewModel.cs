@@ -9,6 +9,7 @@ using System.Windows;
 using System.Windows.Data;
 using System.Windows.Input;
 using Caliburn.Micro;
+using Ciribob.DCS.SimpleRadio.Standalone.Common.Network.Client;
 using Ciribob.DCS.SimpleRadio.Standalone.Client.Settings.RadioChannels;
 using Ciribob.DCS.SimpleRadio.Standalone.Client.Singletons;
 using Ciribob.DCS.SimpleRadio.Standalone.Client.Utils;
@@ -113,7 +114,7 @@ public class PresetChannelsViewModel : INotifyPropertyChanged, IRadioPresets, IH
 
         var radio = _player.Radios.radios[_radioId];
         var serverPresets =
-            SyncedServerSettings.Instance.GetPresetChannels(FilePresetChannelsStore.NormaliseString(radio.name));
+            CurrentServer.Settings.GetPresetChannels(FilePresetChannelsStore.NormaliseString(radio.name));
         foreach (var channel in PresetList.Build(radio.name, radio.modulation, Min, Max,
                      _profileSettings.Current.ServerPresets, _channelsStore, serverPresets))
             PresetChannels.Add(channel);

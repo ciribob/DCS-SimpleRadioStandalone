@@ -2,6 +2,8 @@
 using System.ComponentModel;
 using System.Windows;
 using System.Windows.Threading;
+using Ciribob.DCS.SimpleRadio.Standalone.Common.Network.Client;
+using Ciribob.DCS.SimpleRadio.Standalone.Client.Singletons;
 using Ciribob.DCS.SimpleRadio.Standalone.Client.Network;
 using Ciribob.DCS.SimpleRadio.Standalone.Common.Network.Singletons;
 using MahApps.Metro.Controls;
@@ -16,7 +18,7 @@ public partial class ServerSettingsWindow : MetroWindow
 {
     private static readonly Logger Logger = LogManager.GetCurrentClassLogger();
 
-    private readonly SyncedServerSettings _serverSettings = SyncedServerSettings.Instance;
+    private readonly SyncedServerSettings _serverSettings = CurrentServer.Settings;
     private readonly DispatcherTimer _updateTimer;
 
     public ServerSettingsWindow()
@@ -97,7 +99,7 @@ public partial class ServerSettingsWindow : MetroWindow
                 ? Properties.Resources.ValueENABLED
                 : Properties.Resources.ValueDISABLED;
 
-            ServerVersion.Content = SyncedServerSettings.Instance.ServerVersion;
+            ServerVersion.Content = CurrentServer.Settings.ServerVersion;
 
             NodeLimit.Content = settings.Current.RetransmissionNodeLimit;
         }

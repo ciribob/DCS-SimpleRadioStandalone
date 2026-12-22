@@ -3,6 +3,8 @@
 Every change that users, server owners or other programs can notice on `modernisation/phase1-tests`, compared with release
 2.4.1.0 (`f7bdcd42`). It is the checklist for comparing both versions before a release, and raw material for its notes.
 
+[live-test-plan.md](live-test-plan.md) puts the rows that need a person in a sensible order.
+
 **Anything not listed here must behave the same. If it doesn't, that's a bug.** A commit that changes behaviour adds its row here.
 
 - **#** refers to [known-bugs.md](known-bugs.md).

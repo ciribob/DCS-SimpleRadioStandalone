@@ -79,12 +79,6 @@
         "resolved": "6.12.0",
         "contentHash": "7IRSoMWSxzjD204mFrQs0+kU7/ZAQRcqNdiFB8tN9R8CxgwZvP/rrD2nuWmQnFleQwA3yZYcpR8m3EtGfP5x5w=="
       },
-      "SharpConfig": {
-        "type": "Direct",
-        "requested": "[4.1.0, )",
-        "resolved": "4.1.0",
-        "contentHash": "UB/YeadHBGIIo0UvQ+vNxqdWD7VclFqYtDaaLnWw0SUQluYEeXsYEbpYU9+5xm427ovMLiIsRaXOkW9x09uoZw=="
-      },
       "SharpDX": {
         "type": "Direct",
         "requested": "[4.2.0, )",
@@ -450,8 +444,7 @@
           "NLog": "[6.2.1, )",
           "Octokit": "[14.0.0, )",
           "OggVorbisEncoder": "[1.2.2, )",
-          "SharpOpenNat": "[4.0.19, )",
-          "sharpconfig": "[4.1.0, )"
+          "SharpOpenNat": "[4.0.19, )"
         }
       }
     },

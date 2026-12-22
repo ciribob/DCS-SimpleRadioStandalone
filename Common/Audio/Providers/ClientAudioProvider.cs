@@ -21,17 +21,11 @@ public class ClientAudioProvider : AudioProvider
     private readonly Dictionary<string, int>[] ambientEffectProgress;
 
     private readonly CachedAudioEffectProvider audioEffectProvider = CachedAudioEffectProvider.Instance;
-    private readonly ClientTransmissionPipelineProvider pipeline = new ClientTransmissionPipelineProvider();
+    private readonly ClientTransmissionPipelineProvider pipeline = new ClientTransmissionPipelineProvider(ClientSettingsStore.Instance.Profiles);
 
-    private readonly ProfileStore settingsStore = ClientSettingsStore.Instance.Profiles;
-    private bool ambientCockpitEffectEnabled = true;
-
-    private float ambientCockpitEffectVolume = 1.0f;
-    private bool ambientCockpitIntercomEffectEnabled = true;
-
+    private readonly ClientSettingsStore settingsStore = ClientSettingsStore.Instance;
     private readonly SpeexPreprocessorProvider preprocessProvider = new SpeexPreprocessorProvider();
-
-    private double lastLoaded;
+    private ClientSettings preprocessorSettings;
 
     //   private readonly WaveFileWriter waveWriter;
     public ClientAudioProvider()
@@ -55,7 +49,6 @@ public class ClientAudioProvider : AudioProvider
 
     public override int AddClientAudioSamples(ClientAudio audio)
     {
-        ReLoadSettings();
         //sort out volume
         //            var timer = new Stopwatch();
         //            timer.Start();
@@ -119,42 +112,24 @@ public class ClientAudioProvider : AudioProvider
         return decodedLength;
     }
 
-    //high throughput - cache these settings for 3 seconds
-    private void ReLoadSettings()
+    // on the thread that uses the preprocessor
+    private void ApplyPreprocessorSettings()
     {
-        var now = MonotonicClock.Ticks;
-        if (now - lastLoaded > 30000000)
-        {
-            lastLoaded = now;
-            ambientCockpitEffectEnabled =
-                settingsStore.Current.AmbientCockpitNoise;
-            ambientCockpitEffectVolume =
-                VolumeConversionHelper.ConvertRadioVolumeSlider(
-                    settingsStore.Current.AmbientCockpitNoiseVolume, true);
-            ambientCockpitIntercomEffectEnabled =
-                settingsStore.Current.AmbientCockpitIntercomNoise;
+        // settings never change in place, so the same object means there is nothing to do
+        var settings = settingsStore.Current;
+        if (ReferenceEquals(settings, preprocessorSettings)) return;
+        preprocessorSettings = settings;
 
-            var globalStore = ClientSettingsStore.Instance;
+        //From https://github.com/mumble-voip/mumble/blob/a189969521081565b8bda93d253670370778d471/src/mumble/Settings.cpp
+        //and  https://github.com/mumble-voip/mumble/blob/3ffd9ad3ed18176774d8e1c64a96dffe0de69655/src/mumble/AudioInput.cpp#L605
+        var speex = preprocessProvider.Preprocessor;
+        if (settings.IncomingAudioAgc != speex.AutomaticGainControl) speex.AutomaticGainControl = settings.IncomingAudioAgc;
+        if (settings.IncomingAudioAgcTarget != speex.AutomaticGainControlTarget) speex.AutomaticGainControlTarget = settings.IncomingAudioAgcTarget;
+        if (settings.IncomingAudioAgcDecrement != speex.AutomaticGainControlDecrement) speex.AutomaticGainControlDecrement = settings.IncomingAudioAgcDecrement;
+        if (settings.IncomingAudioAgcLevelMax != speex.AutomaticGainControlMaxGain) speex.AutomaticGainControlMaxGain = settings.IncomingAudioAgcLevelMax;
 
-            var agc = globalStore.Current.IncomingAudioAgc;
-            var agcTarget = globalStore.Current.IncomingAudioAgcTarget;
-            var agcDecrement = globalStore.Current.IncomingAudioAgcDecrement;
-            var agcMaxGain = globalStore.Current.IncomingAudioAgcLevelMax;
-
-            var denoise = globalStore.Current.IncomingAudioDenoise;
-            var denoiseAttenuation = globalStore.Current.IncomingAudioDenoiseAttenuation;
-
-            //From https://github.com/mumble-voip/mumble/blob/a189969521081565b8bda93d253670370778d471/src/mumble/Settings.cpp
-            //and  https://github.com/mumble-voip/mumble/blob/3ffd9ad3ed18176774d8e1c64a96dffe0de69655/src/mumble/AudioInput.cpp#L605
-
-            if (agc != preprocessProvider.Preprocessor.AutomaticGainControl) preprocessProvider.Preprocessor.AutomaticGainControl = agc;
-            if (agcTarget != preprocessProvider.Preprocessor.AutomaticGainControlTarget) preprocessProvider.Preprocessor.AutomaticGainControlTarget = agcTarget;
-            if (agcDecrement != preprocessProvider.Preprocessor.AutomaticGainControlDecrement) preprocessProvider.Preprocessor.AutomaticGainControlDecrement = agcDecrement;
-            if (agcMaxGain != preprocessProvider.Preprocessor.AutomaticGainControlMaxGain) preprocessProvider.Preprocessor.AutomaticGainControlMaxGain = agcMaxGain;
-
-            if (denoise != preprocessProvider.Preprocessor.Denoise) preprocessProvider.Preprocessor.Denoise = denoise;
-            if (denoiseAttenuation != preprocessProvider.Preprocessor.DenoiseAttenuation) preprocessProvider.Preprocessor.DenoiseAttenuation = denoiseAttenuation;
-        }
+        if (settings.IncomingAudioDenoise != speex.Denoise) speex.Denoise = settings.IncomingAudioDenoise;
+        if (settings.IncomingAudioDenoiseAttenuation != speex.DenoiseAttenuation) speex.DenoiseAttenuation = settings.IncomingAudioDenoiseAttenuation;
     }
 
     // #TODO: Move to dedicated audio provider.
@@ -162,7 +137,8 @@ public class ClientAudioProvider : AudioProvider
     {
         //Add cockpit effect - but not for Intercom unless you specifically opt in
         //for MIDS - disable ambient volume for now
-        if (!ambientCockpitEffectEnabled || (modulation == Modulation.INTERCOM && !ambientCockpitIntercomEffectEnabled) 
+        var settings = settingsStore.Profiles.Current;
+        if (!settings.AmbientCockpitNoise || (modulation == Modulation.INTERCOM && !settings.AmbientCockpitIntercomNoise) 
                                          || modulation == Modulation.MIDS)
             return;
 
@@ -184,7 +160,8 @@ public class ClientAudioProvider : AudioProvider
 
         if (effect.Loaded)
         {
-            ambientEffectProg[abType] = VoiceMath.MixLoop(pcmAudio, effect.AudioEffectFloat, vol * ambientCockpitEffectVolume,
+            var cockpitVolume = VolumeConversionHelper.ConvertRadioVolumeSlider(settings.AmbientCockpitNoiseVolume, true);
+            ambientEffectProg[abType] = VoiceMath.MixLoop(pcmAudio, effect.AudioEffectFloat, vol * cockpitVolume,
                 ambientEffectProg.GetValueOrDefault(abType, 0));
         }
     }
@@ -222,6 +199,7 @@ public class ClientAudioProvider : AudioProvider
         if (transmission.PCMAudioLength == 0)
             return null;
 
+        ApplyPreprocessorSettings();
         preprocessProvider.Read(transmission.PCMMonoAudio, 0, transmission.PCMAudioLength);
         var segment = new TransmissionSegment(transmission);
 

@@ -194,7 +194,7 @@ public class AudioManager : IHandle<SRClientUpdateMessage>
         _encoder.ForwardErrorCorrection = false;
 
         //speex
-        _speex = new SpeexProcessor(Constants.MIC_SEGMENT_FRAMES, Constants.MIC_SAMPLE_RATE);
+        _speex = new SpeexProcessor(ClientSettingsStore.Instance, Constants.MIC_SEGMENT_FRAMES, Constants.MIC_SAMPLE_RATE);
     }
 
 

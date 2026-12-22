@@ -23,7 +23,7 @@ public class RadioMixingProvider : ISampleProvider
     private readonly CircularFloatBuffer effectsBuffer;
 
 
-    private readonly ClientEffectsPipeline pipeline = new();
+    private readonly ClientEffectsPipeline pipeline = new(ClientSettingsStore.Instance.Profiles);
 
     private readonly ProfileStore profileSettings =
         ClientSettingsStore.Instance.Profiles;

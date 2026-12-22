@@ -27,6 +27,8 @@
         <PackageReference Include="Microsoft.NET.Test.Sdk" Version="18.10.1" />
         <PackageReference Include="MSTest.TestAdapter" Version="4.5.3" />
         <PackageReference Include="MSTest.TestFramework" Version="4.5.3" />
+        <!-- the reference for what settings files mean -->
+        <PackageReference Include="SharpConfig" Version="4.1.0" />
     </ItemGroup>
     <ItemGroup>
         <ProjectReference Include="..\Common\Common.csproj" />
@@ -34,6 +36,8 @@
     <ItemGroup>
         <!-- golden files, also copied to the output for builds whose source paths are mapped -->
         <None Include="**\Golden\**" Exclude="bin\**;obj\**" CopyToOutputDirectory="PreserveNewest" />
+        <!-- for the radio effects tests -->
+        <None Include="..\DCS-SR-Client\AudioEffects\*_TONE.wav" Link="AudioEffects\%(Filename)%(Extension)" CopyToOutputDirectory="PreserveNewest" />
     </ItemGroup>
     <Choose>
         <When Condition="'$(VisualStudioVersion)' == '10.0' And '$(IsCodedUITest)' == 'True'">

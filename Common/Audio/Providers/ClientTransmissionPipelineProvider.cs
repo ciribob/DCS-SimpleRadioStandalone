@@ -24,17 +24,22 @@ namespace Ciribob.DCS.SimpleRadio.Standalone.Common.Audio.Providers
     // #TODO: ISampleProvider?
     internal class ClientTransmissionPipelineProvider
     {
-        public ClientTransmissionPipelineProvider()
+        private readonly ISettingsStore<ProfileSettings> _profile;
+
+        public ClientTransmissionPipelineProvider(ISettingsStore<ProfileSettings> profile)
         {
+            _profile = profile;
             LoadTones();
-            RefreshSettings();
         }
 
         public void Process(DeJitteredTransmission transmission, Span<float> audioOut)
         {
-            RefreshSettings();
             if (transmission.NoAudioEffects)
                 return;
+
+            // one snapshot for the whole buffer
+            Settings = _profile.Current;
+            ApplyToneSettings();
 
             // Copy to regular array for compatibility with ISampleProvider.
             var floatPool = ArrayPool<float>.Shared;
@@ -114,7 +119,7 @@ namespace Ciribob.DCS.SimpleRadio.Standalone.Common.Audio.Providers
                 voiceProvider = new ClippingProvider(voiceProvider, RadioFilter.CLIPPING_MIN, RadioFilter.CLIPPING_MAX);
             }
 
-            if (BackgroundNoiseEffect)
+            if (Settings.RadioBackgroundNoise)
             {
                 voiceProvider = BuildBackgroundNoiseEffect(voiceProvider, radioModel, transmission);
             }
@@ -147,7 +152,7 @@ namespace Ciribob.DCS.SimpleRadio.Standalone.Common.Audio.Providers
             var noiseGainDB = -Math.Log(transmission.Frequency / 1e6) * 10 / 2;
 
             // Apply user defined noise attenuation/gain
-            noiseGainDB += isHFNoise ? HFNoiseGainOffsetDB : NoiseGainOffsetDB;
+            noiseGainDB += isHFNoise ? Settings.HfNoiseGainDb : Settings.NoiseGainDb;
             // Apply radio model noise attenuation/gain.
             noiseGainDB += radioModel.NoiseGain;
 
@@ -228,7 +233,7 @@ namespace Ciribob.DCS.SimpleRadio.Standalone.Common.Audio.Providers
         private ISampleProvider BuildRadioPipeline(ISampleProvider voiceProvider, TxRadioModel radioModel, DeJitteredTransmission details)
         {
             radioModel.TxSource.Source = voiceProvider;
-            var encryptionEffects = RadioEncryptionEffect && (details.Modulation == Modulation.MIDS || details.Encryption > 0);
+            var encryptionEffects = Settings.RadioEncryptionEffects && (details.Modulation == Modulation.MIDS || details.Encryption > 0);
             if (encryptionEffects && radioModel.EncryptionProvider != null)
             {
                 voiceProvider = radioModel.EncryptionProvider;
@@ -267,7 +272,7 @@ namespace Ciribob.DCS.SimpleRadio.Standalone.Common.Audio.Providers
             }
 
             var candidateModel = string.Empty;
-            if (PerRadioModelEffect && guid != null && ConnectedClientsSingleton.Instance.Clients.TryGetValue(guid, out sender))
+            if (Settings.PerRadioModelEffects && guid != null && ConnectedClientsSingleton.Instance.Clients.TryGetValue(guid, out sender))
             {
                 if (sender != null && sender.RadioInfo != null && sender.RadioInfo.radios != null)
                 {
@@ -292,48 +297,20 @@ namespace Ciribob.DCS.SimpleRadio.Standalone.Common.Audio.Providers
             return radioModel;
         }
 
-        private void RefreshSettings()
+        private ProfileSettings Settings { get; set; }
+        private float RadioEffectsRatio => Settings.EffectsRatio;
+        private bool ClippingEnabled => RadioEffectsRatio > 0f && Settings.RadioEffectsClipping;
+
+        private void ApplyToneSettings()
         {
-            long now = MonotonicClock.Ticks;
+            var nato = ToneProviders[CachedAudioEffect.AudioEffectTypes.NATO_TONE];
+            nato.Enabled = Settings.NatoTone;
+            nato.Volume = Settings.NatoToneVolume;
 
-            if (TimeSpan.FromTicks(now - LastRefresh).TotalSeconds <= 3)
-                return;
-
-            //3 seconds since last refresh
-            LastRefresh = now;
-
-            var profileSettings = ClientSettingsStore.Instance.Profiles;
-            PerRadioModelEffect = profileSettings.Current.PerRadioModelEffects;
-
-            // Use RadioEffectsAmount as float (0..1), clamp for safety
-            RadioEffectsRatio = Math.Clamp(profileSettings.Current.RadioEffectsRatio, 0f, 1f);
-
-            RadioEncryptionEffect = profileSettings.Current.RadioEncryptionEffects;
-            clippingEnabled = profileSettings.Current.RadioEffectsClipping;
-            BackgroundNoiseEffect = profileSettings.Current.RadioBackgroundNoise;
-
-            NoiseGainOffsetDB = profileSettings.Current.NoiseGainDb;
-            HFNoiseGainOffsetDB = profileSettings.Current.HfNoiseGainDb;
-
-            ToneProviders[CachedAudioEffect.AudioEffectTypes.NATO_TONE].Enabled = profileSettings.Current.NatoTone;
-            ToneProviders[CachedAudioEffect.AudioEffectTypes.NATO_TONE].Volume = profileSettings.Current.NatoToneVolume;
-
-            ToneProviders[CachedAudioEffect.AudioEffectTypes.HAVEQUICK_TONE].Enabled = profileSettings.Current.HaveQuickTone;
-            ToneProviders[CachedAudioEffect.AudioEffectTypes.HAVEQUICK_TONE].Volume = profileSettings.Current.HaveQuickToneVolume;
-
+            var haveQuick = ToneProviders[CachedAudioEffect.AudioEffectTypes.HAVEQUICK_TONE];
+            haveQuick.Enabled = Settings.HaveQuickTone;
+            haveQuick.Volume = Settings.HaveQuickToneVolume;
         }
-
-        private long LastRefresh { get; set; }
-
-        private bool PerRadioModelEffect { get; set; }
-        private float RadioEffectsRatio { get; set; } = 1.0f;
-        private bool RadioEncryptionEffect { get; set; }
-        private bool BackgroundNoiseEffect { get; set; }
-
-        private bool clippingEnabled = false;
-        private bool ClippingEnabled => RadioEffectsRatio > 0f && clippingEnabled;
-        private float NoiseGainOffsetDB { get; set; } = 0f;
-        private float HFNoiseGainOffsetDB { get; set; } = 0f;
 
         private IDictionary<string, TxRadioModel> TxRadioModels { get; } = new Dictionary<string, TxRadioModel>();
         private IReadOnlyDictionary<CachedAudioEffect.AudioEffectTypes, VolumeCachedEffectProvider> ToneProviders { get; set; }

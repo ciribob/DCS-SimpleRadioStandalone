@@ -21,15 +21,8 @@ namespace Ciribob.DCS.SimpleRadio.Standalone.Common.Audio.Providers
 
     public class ClientEffectsPipeline
     {
+        private readonly ISettingsStore<ProfileSettings> _profile;
         private static readonly Logger Logger = LogManager.GetCurrentClassLogger();
-
-        private float radioEffectRatio = 1.0f; // Default to 1.0 (full effect)
-        private bool perRadioModelEffect;
-        private bool clippingEnabled;
-
-        private long lastRefresh = 0; //last refresh of settings
-
-        private bool irlRadioRXInterference = false;
 
         private string ModelsFolder
         {
@@ -47,30 +40,12 @@ namespace Ciribob.DCS.SimpleRadio.Standalone.Common.Audio.Providers
             }
         }
 
-        public ClientEffectsPipeline()
+        public ClientEffectsPipeline(ISettingsStore<ProfileSettings> profile)
         {
-            RefreshSettings();
+            _profile = profile;
         }
 
         private IDictionary<string, RxRadioModel> RxRadioModels { get; } = new Dictionary<string, RxRadioModel>();
-        private void RefreshSettings()
-        {
-            //only get settings every 3 seconds - and cache them - issues with performance
-            long now = MonotonicClock.Ticks;
-
-            if (TimeSpan.FromTicks(now - lastRefresh).TotalSeconds > 3) //3 seconds since last refresh
-            {
-                var profileSettings = ClientSettingsStore.Instance.Profiles;
-                var serverSettings = SyncedServerSettings.Instance;
-                lastRefresh = now;
-
-                perRadioModelEffect = profileSettings.Current.PerRadioModelEffects;
-                irlRadioRXInterference = serverSettings.Current.RealisticRadioRxInterference;
-                clippingEnabled = profileSettings.Current.RadioEffectsClipping;
-                radioEffectRatio = Math.Clamp(profileSettings.Current.RadioEffectsRatio, 0f, 1f);
-            }
-        }
-
         private ISampleProvider BuildRXPipeline(ISampleProvider voiceProvider, RxRadioModel radioModel)
         {
             radioModel.RxSource.Source = voiceProvider;
@@ -80,7 +55,11 @@ namespace Ciribob.DCS.SimpleRadio.Standalone.Common.Audio.Providers
 
         public int ProcessSegments(Span<float> audioOut, IReadOnlyList<TransmissionSegment> segments, string modelName = null)
         {
-            RefreshSettings();
+            // one snapshot for the whole buffer
+            var settings = _profile.Current;
+            var radioEffectRatio = settings.EffectsRatio;
+            var captureFM = SyncedServerSettings.Instance.Current.RealisticRadioRxInterference;
+
             using var drySourceBuffer = new PooledArray<float>(audioOut.Length);
             var drySpan = drySourceBuffer.Array.AsSpan(0, drySourceBuffer.Length);
             drySpan.Clear();
@@ -88,7 +67,7 @@ namespace Ciribob.DCS.SimpleRadio.Standalone.Common.Audio.Providers
             TransmissionSegment capturedFMSegment = null;
             foreach (var segment in segments)
             {
-                if (irlRadioRXInterference && !segment.NoAudioEffects && segment.Modulation == Modulation.FM)
+                if (captureFM && !segment.NoAudioEffects && segment.Modulation == Modulation.FM)
                 {
                     // FM Capture effect: sort out the segments and try to see if we latched
                     if (capturedFMSegment == null || capturedFMSegment.ReceivingPower < segment.ReceivingPower)
@@ -113,7 +92,7 @@ namespace Ciribob.DCS.SimpleRadio.Standalone.Common.Audio.Providers
             
 
             //Get desire RadioModel
-            var desiredName = perRadioModelEffect && modelName != null ? modelName : string.Empty;
+            var desiredName = settings.PerRadioModelEffects && modelName != null ? modelName : string.Empty;
             if (!RxRadioModels.TryGetValue(desiredName, out var radioModel))
             {
                 radioModel = RadioModelFactory.Instance.LoadRxOrDefaultIntercom(desiredName);
@@ -139,7 +118,7 @@ namespace Ciribob.DCS.SimpleRadio.Standalone.Common.Audio.Providers
 
             // Wrap with ClippingProvider if needed
             ISampleProvider finalProvider = mixer;
-            if (clippingEnabled && radioEffectRatio > 0f)
+            if (settings.RadioEffectsClipping && radioEffectRatio > 0f)
                 finalProvider = new ClippingProvider(mixer, -1f, 1f);
 
             using var mixerBuffer = new PooledArray<float>(audioOut.Length);

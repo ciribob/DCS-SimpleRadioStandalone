@@ -61,6 +61,9 @@ public sealed record ProfileSettings
     /// <summary>0 is clean audio, 1 the full radio effect.</summary>
     public float RadioEffectsRatio { get; init; } = 1;
 
+    /// <summary>The ratio, whatever is in the file.</summary>
+    public float EffectsRatio => Math.Clamp(RadioEffectsRatio, 0f, 1f);
+
     public bool RadioEffectsClipping { get; init; }
     public bool PerRadioModelEffects { get; init; } = true;
     public bool RadioEncryptionEffects { get; init; } = true;

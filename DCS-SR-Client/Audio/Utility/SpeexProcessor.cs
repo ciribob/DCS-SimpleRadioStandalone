@@ -7,19 +7,21 @@ namespace Ciribob.DCS.SimpleRadio.Standalone.Client.Audio.Utility
     internal class SpeexProcessor : IDisposable
     {
         private Preprocessor speex;
-        //every 40ms so 500
-        private int count;
+        private readonly ISettingsStore<ClientSettings> store;
+        private ClientSettings applied;
 
-        public SpeexProcessor(int frameSize, int sampleRate)
+        public SpeexProcessor(ISettingsStore<ClientSettings> store, int frameSize, int sampleRate)
         {
+            this.store = store;
             speex = new Preprocessor(frameSize, sampleRate);
-            RefreshSettings(true);
+            speex.AutomaticGainControl = false;
         }
 
         #region Disposable
 
         // https://learn.microsoft.com/en-us/dotnet/standard/garbage-collection/implementing-dispose#base-class-with-managed-resources
         private bool _isDisposed;
+
         public void Dispose()
         {
             Dispose(true);
@@ -38,34 +40,25 @@ namespace Ciribob.DCS.SimpleRadio.Standalone.Client.Audio.Utility
                 }
             }
         }
-#endregion Disposable
+
+        #endregion Disposable
 
         public void Process(ArraySegment<short> frame)
         {
-            RefreshSettings(false);
+            ApplySettings();
             speex.Process(frame);
         }
 
-        private void RefreshSettings(bool force)
+        private void ApplySettings()
         {
-            //only check every 5 seconds - 5000/40ms is 125 frames
-            if (count > 125 || force)
-            {
-                speex.AutomaticGainControl = false;
-                
-                //only check settings store every 5 seconds
-                var settingsStore = ClientSettingsStore.Instance;
+            // settings never change in place, so the same object means there is nothing to do
+            var settings = store.Current;
+            if (ReferenceEquals(settings, applied)) return;
+            applied = settings;
 
-                var denoise = settingsStore.Current.Denoise;
-                var denoiseAttenuation = settingsStore.Current.DenoiseAttenuation;
-                
-                if (denoise != speex.Denoise) speex.Denoise = denoise;
-                if (denoiseAttenuation != speex.DenoiseAttenuation) speex.DenoiseAttenuation = denoiseAttenuation;
-
-                count = 0;
-            }
-
-            count++;
+            if (settings.Denoise != speex.Denoise) speex.Denoise = settings.Denoise;
+            if (settings.DenoiseAttenuation != speex.DenoiseAttenuation)
+                speex.DenoiseAttenuation = settings.DenoiseAttenuation;
         }
     }
 }

@@ -191,12 +191,7 @@ SRS is used well beyond DCS, mostly in EAM mode (Arma, Star Citizen, and ATC and
 
 **Status:** done for the server (`ServerSettingsStore`), including what clients receive, and for the client (`ClientSettingsStore`, `ProfileStore`), on the same building blocks in `Common/Settings/Files`. The client still finds its store through `ClientSettingsStore.Instance`, which goes with dependency injection in phase 4. Point 5 (environment variables, and command-line options that aren't saved) is still to do: for now the options are saved to `server.cfg`, as in the release.
 
-**Migration order:**
-1. The characterisation tests (done for the server; client global and profile next).
-2. The typed `ServerSettings` and the INI reader/writer, used **behind** the existing `ServerSettingsStore` API, so the golden files must still match.
-3. Move callers over to `Current` and `Update`, one area at a time.
-4. Delete the old API and SharpConfig.
-5. Repeat for the client stores in phase 4.
+**Migration order:** done, all of it: characterisation tests, the typed settings and file reader/writer, the callers, and the audio path's caches. SharpConfig is only used by the tests now, as the reference for what older files mean.
 
 ### Hosting, DI, logging and configuration
 

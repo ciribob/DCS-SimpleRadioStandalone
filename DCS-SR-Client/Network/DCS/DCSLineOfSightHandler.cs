@@ -192,7 +192,7 @@ public class DCSLineOfSightHandler
         return requests;
     }
 
-    internal void Stop()
+    public void Stop()
     {
         _stop = true;
         try

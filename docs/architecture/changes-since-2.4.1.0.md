@@ -120,4 +120,4 @@ GitHub rate limits) aren't listed: they need their own check.
 | Stopping the server with the HTTP API on, or while someone connects, can crash it | It doesn't | 46, 50 | Fix | Stop it with clients connecting | |
 | A taken HTTP port stops the server from starting | It logs an error and runs without the API | 49 | Fix | Occupy the port | |
 | External Audio stops after 10 minutes, and can report an error when it disconnects at the end | It plays to the end | 61, 64 | Fix | Play a 12 minute file | |
-| A client sends updates before the server has accepted it | Only after joining | | Fix | Tests | |
+| An update can reach the server before the message that joins it | The join always goes first | | Fix | Tests | |

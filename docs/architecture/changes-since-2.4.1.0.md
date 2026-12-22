@@ -12,7 +12,7 @@ Every change that users, server owners or other programs can notice on `modernis
   that people may be used to having otherwise; needs a yes or no.
 - **Checked:** fill in when both versions have been compared by hand. Automated tests don't count here.
 
-Changes from other branches since 2.4.1.0 (the DCS voice gateway, dark mode, JF-17 datalink, `lua-srs.dll`, overlay keybinds,
+Changes from other branches since 2.4.1.0 (the DCS voice gateway, dark mode, JF-17 datalink, `lua-srs.dll`, overlay keybinds, the radio export from GameGUI instead of `Export.lua` (pull request 1046),
 GitHub rate limits) aren't listed: they need their own check.
 
 ## Kept as in 2.4.1.0 on purpose

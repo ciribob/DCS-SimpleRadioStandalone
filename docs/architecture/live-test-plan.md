@@ -23,7 +23,9 @@ The test build is in `install-build`, made by `publish.ps1 -NoSign -NoRedist`. I
 2. Start `install-build\Server\SRS-Server.exe`. It makes a new `server.cfg` with the default settings.
 3. Start `install-build\Client\SR-ClientRadio.exe` from its own folder. It has a copy of the settings and the default profile of
    the installed client, whose own files are not touched.
-4. The DCS scripts already installed are fine, because what DCS and SRS send each other hasn't changed. Don't run `Installer.exe`.
+4. The DCS scripts already installed work with this build, because what DCS and SRS send each other hasn't changed. They don't
+   test the new radio export, which runs from GameGUI instead of `Export.lua` (pull request 1046). For that, make a new build with
+   `publish.ps1` and install its scripts and `lua-srs.dll` with its `Installer.exe`. This replaces the installed SRS scripts.
 
 To go back: close both and start the installed ones.
 
@@ -139,5 +141,5 @@ They can use this build or 2.4.1.0. Do D1 with both if you can, because both hav
 | E6 | An Xbox controller | Buttons can be assigned and used | 90 | |
 | E7 | Windows set to German | The map link and lobby frequencies work | 38, 105 | |
 
-**Not in this plan:** the DCS voice gateway, dark mode, JF-17 data link, `lua-srs.dll` and the new key bindings in DCS. They came
+**Not in this plan:** the DCS voice gateway, dark mode, JF-17 data link, `lua-srs.dll`, the radio export from GameGUI and the new key bindings in DCS. They came
 from other branches and need their own check. The rows of the checklist marked "Tests" need nothing by hand.

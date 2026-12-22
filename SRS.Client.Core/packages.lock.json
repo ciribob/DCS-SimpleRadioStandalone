@@ -49,6 +49,13 @@
           "SRS.Settings": "[1.0.0, )"
         }
       },
+      "srs.audio.devices": {
+        "type": "Project",
+        "dependencies": {
+          "NAudio.Core": "[2.4.0, )",
+          "NLog": "[6.2.1, )"
+        }
+      },
       "srs.client.net": {
         "type": "Project",
         "dependencies": {

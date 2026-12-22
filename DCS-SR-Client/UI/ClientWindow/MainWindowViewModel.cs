@@ -70,7 +70,7 @@ public class MainWindowViewModel : PropertyChangedBaseClass, IHandle<TCPClientSt
 
     public MainWindowViewModel()
     {
-        _audioManager = new AudioManager(AudioOutput.WindowsN);
+        _audioManager = new AudioManager();
 
         PositionClickCommand = new DelegateCommand(() =>
         {
@@ -654,7 +654,7 @@ public class MainWindowViewModel : PropertyChangedBaseClass, IHandle<TCPClientSt
 
                 _audioPreview = new AudioPreview();
                 _audioPreview.SpeakerBoost = VolumeConversionHelper.ConvertVolumeSliderToScale((float)SpeakerBoost);
-                _audioPreview.StartPreview(AudioOutput.WindowsN);
+                _audioPreview.StartPreview();
             }
             catch (Exception ex)
             {

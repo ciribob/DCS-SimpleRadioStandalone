@@ -1,47 +1,24 @@
 ﻿using System;
-using System.Diagnostics;
 using System.Linq;
-using System.Runtime.InteropServices;
-using System.Windows.Forms;
-using Ciribob.DCS.SimpleRadio.Standalone.Client.Audio.Utility;
 using Ciribob.DCS.SimpleRadio.Standalone.Client.Singletons;
 using Ciribob.DCS.SimpleRadio.Standalone.Client.Voice;
-using Ciribob.DCS.SimpleRadio.Standalone.Common;
 using Ciribob.DCS.SimpleRadio.Standalone.Common.Models.EventMessages;
-using Ciribob.DCS.SimpleRadio.Standalone.Common.Audio.Utility;
 using Ciribob.DCS.SimpleRadio.Standalone.Common.Network.Singletons;
-using NAudio.CoreAudioApi;
-using NAudio.Wave;
 using NLog;
-using LogManager = NLog.LogManager;
 
 namespace Ciribob.DCS.SimpleRadio.Standalone.Client.Audio.Managers;
 
-/// <summary>
-///     Connects a <see cref="VoiceClient" /> to the Windows audio devices the player has chosen. Everything about voice that
-///     isn't Windows is in there.
-/// </summary>
+/// <summary>Connects a <see cref="VoiceClient" /> to the audio devices and buttons the player has chosen.</summary>
 public class AudioManager
 {
     private static readonly Logger Logger = LogManager.GetCurrentClassLogger();
     private readonly AudioInputSingleton _audioInputSingleton = AudioInputSingleton.Instance;
     private readonly AudioOutputSingleton _audioOutputSingleton = AudioOutputSingleton.Instance;
     private readonly object _lock = new();
-    private readonly bool _windowsN;
 
-    private byte[] _micOutputBytes = [];
-    private SRSWasapiOut _micWaveOut;
-    private BufferedWaveProvider _micWaveOutBuffer;
-    private EventDrivenResampler _resampler;
+    private VoiceDevices _devices;
     private float _speakerBoost = 1.0f;
     private VoiceClient _voice;
-    private WasapiCapture _wasapiCapture;
-    private SRSWasapiOut _waveOut;
-
-    public AudioManager(bool windowsN)
-    {
-        _windowsN = windowsN;
-    }
 
     public float MicMax => _voice?.Microphone.Level ?? -100;
     public float SpeakerMax => _voice?.Mixer.Level ?? -100;
@@ -62,198 +39,46 @@ public class AudioManager
         voice.ReadyChanged += ready => EventBus.Instance.PublishOnUIThreadAsync(new VOIPStatusMessage(ready));
         _voice = voice;
 
+        var devices = new VoiceDevices(voice, AudioDevices.Backend);
+        _devices = devices;
+
         try
         {
-            StartSpeakers();
+            devices.StartSpeakers(_audioOutputSingleton.SelectedAudioOutput.Id);
         }
         catch (Exception ex)
         {
             Logger.Error(ex, "Error starting audio Output - Quitting! " + ex.Message);
-            ShowOutputError("Problem Initialising Audio Output!");
+            AudioErrorDialogs.ShowOutput("Problem Initialising Audio Output!");
             Environment.Exit(1);
         }
 
         try
         {
-            StartMicPassthrough();
+            // unlike the others, without a choice it is off
+            if (_audioOutputSingleton.SelectedMicAudioOutput.Id is { } ownVoice) devices.StartOwnVoice(ownVoice);
         }
         catch (Exception ex)
         {
             Logger.Error(ex, "Error starting mic audio Output - Quitting! " + ex.Message);
-            ShowOutputError("Problem Initialising Mic Audio Output!");
+            AudioErrorDialogs.ShowOutput("Problem Initialising Mic Audio Output!");
             Environment.Exit(1);
         }
 
         if (_audioInputSingleton.MicrophoneAvailable)
             try
             {
-                StartMicrophone();
+                devices.StartMicrophone(_audioInputSingleton.SelectedAudioInput.Id);
             }
             catch (Exception ex)
             {
                 Logger.Error(ex, "Error starting audio Input - Quitting! " + ex.Message);
-                ShowInputError("Problem initialising Audio Input!");
+                AudioErrorDialogs.ShowInput();
                 Environment.Exit(1);
             }
 
         InputDeviceManager.Instance.StartPTTListening(pressed => voice.PushToTalk.Update(pressed
             .Where(binding => binding.IsActive).Select(binding => binding.MainDevice.InputBind)));
-    }
-
-    private void StartSpeakers()
-    {
-        var speakers = (MMDevice)_audioOutputSingleton.SelectedAudioOutput.Value ??
-                       SRSWasapiOut.GetDefaultAudioEndpoint();
-        _waveOut = new SRSWasapiOut(speakers, AudioClientShareMode.Shared, true, 40, _windowsN);
-
-        var output = _voice.Mixer.Output;
-        _waveOut.Init(speakers.AudioClient.MixFormat.Channels == 1 ? output.ToMono() : output.ToStereo());
-        _waveOut.Play();
-    }
-
-    /// <summary>Plays the player's own transmissions on a device of their choice.</summary>
-    private void StartMicPassthrough()
-    {
-        if (_audioOutputSingleton.SelectedMicAudioOutput.Value is not MMDevice device) return;
-
-        _micWaveOut = new SRSWasapiOut(device, AudioClientShareMode.Shared, true, 40, _windowsN);
-        var buffer = new BufferedWaveProvider(WaveFormat.CreateIeeeFloatWaveFormat(Constants.OUTPUT_SAMPLE_RATE, 1))
-        {
-            ReadFully = true,
-            DiscardOnBufferOverflow = true
-        };
-
-        var output = buffer.ToSampleProvider();
-        _micWaveOut.Init(device.AudioClient.MixFormat.Channels == 1 ? output : output.ToStereo());
-        _micWaveOut.Play();
-
-        _micWaveOutBuffer = buffer;
-        _voice.Microphone.Sent += PlayOwnVoice;
-    }
-
-    private void PlayOwnVoice(float[] samples)
-    {
-        var bytes = MemoryMarshal.AsBytes(samples.AsSpan());
-        if (_micOutputBytes.Length < bytes.Length) _micOutputBytes = new byte[bytes.Length];
-        bytes.CopyTo(_micOutputBytes);
-        _micWaveOutBuffer.AddSamples(_micOutputBytes, 0, bytes.Length);
-    }
-
-    private void StartMicrophone()
-    {
-        var device = (MMDevice)_audioInputSingleton.SelectedAudioInput.Value ?? WasapiCapture.GetDefaultCaptureDevice();
-
-        if (!WineDetector.IsRunningUnderWine())
-            try
-            {
-                device.AudioEndpointVolume.Mute = false;
-            }
-            catch (Exception ex)
-            {
-                Logger.Warn(ex, "Failed to forcibly unmute: " + ex.Message);
-            }
-
-        _wasapiCapture = new WasapiCapture(device, true);
-        _wasapiCapture.ShareMode = AudioClientShareMode.Shared;
-        _wasapiCapture.DataAvailable += WasapiCaptureOnDataAvailable;
-        _wasapiCapture.RecordingStopped += WasapiCaptureOnRecordingStopped;
-
-        _wasapiCapture.StartRecording();
-    }
-
-    private void WasapiCaptureOnRecordingStopped(object sender, StoppedEventArgs e)
-    {
-        Logger.Error("Recording Stopped");
-    }
-
-    private void WasapiCaptureOnDataAvailable(object sender, WaveInEventArgs e)
-    {
-        //create and use in the same thread or COM issues
-        _resampler ??= new EventDrivenResampler(_windowsN, _wasapiCapture.WaveFormat,
-            new WaveFormat(Constants.MIC_SAMPLE_RATE, 16, 1));
-
-        if (e.BytesRecorded > 0) _voice.Microphone.Add(_resampler.Resample(e.Buffer, e.BytesRecorded));
-    }
-
-    private void ShowInputError(string message)
-    {
-        var audioInputErrorDialog = TaskDialog.ShowDialog(new TaskDialogPage
-        {
-            Caption = "Audio Input Error",
-            Heading = message,
-            Text =
-                $"If you are using Windows 10 or above, this could be caused by your privacy settings (make sure to allow apps to access your microphone)." +
-                $"\nAlternatively, try a different Input device and please post your client log to the support Discord server.",
-            Icon = TaskDialogIcon.Error,
-            Buttons =
-            {
-                new TaskDialogButton
-                {
-                    Text = "OPEN PRIVACY SETTINGS",
-                    Tag = 1
-                },
-                new TaskDialogButton
-                {
-                    Text = "JOIN DISCORD SERVER",
-                    Tag = 2
-                },
-                new TaskDialogButton
-                {
-                    Text = "CLOSE",
-                    Tag = 3
-                }
-            }
-        });
-
-        if (audioInputErrorDialog.Tag is int choice)
-        {
-            switch (choice)
-            {
-                case 1:
-                    Process.Start(new ProcessStartInfo("ms-settings:privacy-microphone")
-                        { UseShellExecute = true });
-                    break;
-                case 2:
-                    Process.Start(new ProcessStartInfo("https://discord.gg/baw7g3t")
-                        { UseShellExecute = true });
-                    break;
-            }
-        }
-    }
-
-    private void ShowOutputError(string message)
-    {
-        var audioOutputErrorDialog = TaskDialog.ShowDialog(new TaskDialogPage
-        {
-            Caption = "Audio Output Error",
-            Heading = message,
-            Text = "Try a different output device and please post your client log to the support Discord server.",
-            Icon = TaskDialogIcon.Error,
-            Buttons =
-            {
-                new TaskDialogButton
-                {
-                    Text = "JOIN DISCORD SERVER",
-                    Tag = 2
-                },
-                new TaskDialogButton
-                {
-                    Text = "CLOSE",
-                    Tag = 3
-                }
-            }
-        });
-
-        if (audioOutputErrorDialog.Tag is int choice)
-        {
-            switch (choice)
-            {
-                case 2:
-                    Process.Start(new ProcessStartInfo("https://discord.gg/baw7g3t")
-                        { UseShellExecute = true });
-                    break;
-            }
-        }
     }
 
     public void StopEncoding()
@@ -263,20 +88,8 @@ public class AudioManager
             InputDeviceManager.Instance.StopListening();
             _voice?.Stop();
 
-            _wasapiCapture?.StopRecording();
-            _wasapiCapture?.Dispose();
-            _wasapiCapture = null;
-
-            _resampler?.Dispose(true);
-            _resampler = null;
-
-            _waveOut?.Stop();
-            _waveOut?.Dispose();
-            _waveOut = null;
-
-            _micWaveOut?.Stop();
-            _micWaveOut?.Dispose();
-            _micWaveOut = null;
+            _devices?.Dispose();
+            _devices = null;
 
             _voice = null;
         }

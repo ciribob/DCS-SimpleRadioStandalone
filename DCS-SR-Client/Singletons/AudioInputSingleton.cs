@@ -1,43 +1,43 @@
-﻿using System;
-using System.Collections.Generic;
+﻿using System.Collections.Generic;
 using System.Linq;
+using Ciribob.DCS.SimpleRadio.Standalone.Client.Audio;
 using Ciribob.DCS.SimpleRadio.Standalone.Client.Properties;
 using Ciribob.DCS.SimpleRadio.Standalone.Client.UI.ClientWindow;
 using Ciribob.DCS.SimpleRadio.Standalone.Common.Settings;
-using NAudio.CoreAudioApi;
 using NLog;
 
 namespace Ciribob.DCS.SimpleRadio.Standalone.Client.Singletons;
 
+/// <summary>The microphones to choose from, and the player's choice.</summary>
 public class AudioInputSingleton
 {
     private static readonly Logger Logger = LogManager.GetCurrentClassLogger();
+    private readonly ClientSettingsStore _settings = ClientSettingsStore.Instance;
 
-    #region Singleton Definition
-
-    private static volatile AudioInputSingleton _instance;
-    private static readonly object _lock = new();
-
-    public static AudioInputSingleton Instance
+    private AudioInputSingleton()
     {
-        get
-        {
-            if (_instance == null)
-                lock (_lock)
-                {
-                    if (_instance == null)
-                        _instance = new AudioInputSingleton();
-                }
+        var saved = _settings.Current.AudioInputDeviceId;
+        Logger.Info("Audio Input - Saved ID " + saved);
 
-            return _instance;
+        var devices = AudioDevices.Backend.Inputs();
+        MicrophoneAvailable = devices.Count > 0;
+        if (!MicrophoneAvailable)
+        {
+            Logger.Info("Audio Input - No audio input devices available, disabling mic preview");
+            InputAudioDevices = [];
+            return;
         }
+
+        InputAudioDevices =
+        [
+            new AudioDeviceListItem { Text = Resources.DefaultMicrophone },
+            .. devices.Select(device => new AudioDeviceListItem { Text = device.Name, Id = device.Id })
+        ];
+        SelectedAudioInput = InputAudioDevices.Find(item => item.Id != null && item.Id.Trim() == saved.Trim()) ??
+                             InputAudioDevices[0];
     }
 
-    #endregion
-
-    #region Instance Definition
-
-    private ClientSettingsStore _globalSettings = ClientSettingsStore.Instance;
+    public static AudioInputSingleton Instance { get; } = new();
 
     public List<AudioDeviceListItem> InputAudioDevices { get; }
 
@@ -46,95 +46,13 @@ public class AudioInputSingleton
         get;
         set
         {
-            if (!MicrophoneAvailable)
-            {
-                field = value;
-                return;
-            }
-
-            if (value == null || value.Value == null)
-            {
-                _globalSettings.Update(s => s with { AudioInputDeviceId = "default" });
-            }
-            else
-            {
-                var input = ((MMDevice)value.Value).ID;
-                _globalSettings.Update(s => s with { AudioInputDeviceId = input });
-            }
-
             field = value;
+            // the choice stays for when there is a microphone again
+            if (MicrophoneAvailable)
+                _settings.Update(s => s with { AudioInputDeviceId = value?.Id ?? "default" });
         }
     }
 
     // Indicates whether a valid microphone is available - deactivating audio input controls and transmissions otherwise
-    public bool MicrophoneAvailable { get; private set; }
-
-    private AudioInputSingleton()
-    {
-        InputAudioDevices = BuildAudioInputs();
-    }
-
-    private List<AudioDeviceListItem> BuildAudioInputs()
-    {
-        Logger.Info("Audio Input - Saved ID " +
-                    ClientSettingsStore.Instance.Current.AudioInputDeviceId);
-
-        var inputs = new List<AudioDeviceListItem>();
-
-        var deviceEnum = new MMDeviceEnumerator();
-        var devices = deviceEnum.EnumerateAudioEndPoints(DataFlow.Capture, DeviceState.Active).ToList();
-
-        if (devices.Count == 0)
-        {
-            MicrophoneAvailable = false;
-            Logger.Info("Audio Input - No audio input devices available, disabling mic preview");
-            return inputs;
-        }
-
-        Logger.Info("Audio Input - " + devices.Count + " audio input devices available, configuring as usual");
-
-        inputs.Add(new AudioDeviceListItem
-        {
-            Text = Resources.DefaultMicrophone,
-            Value = null
-        });
-
-        foreach (var item in devices)
-            try
-            {
-                var input = new AudioDeviceListItem
-                {
-                    Text = item.FriendlyName,
-                    Value = item
-                };
-
-                Logger.Info("Audio Input - " + item.DeviceFriendlyName + " " + item.ID + " CHN:" +
-                            item.AudioClient.MixFormat.Channels + " Rate:" +
-                            item.AudioClient.MixFormat.SampleRate);
-
-                inputs.Add(input);
-
-                if (item.ID.Trim().Equals(ClientSettingsStore.Instance
-                        .Current.AudioInputDeviceId.Trim()))
-                {
-                    SelectedAudioInput = input;
-                    Logger.Info("Audio Input - Found Saved ");
-                }
-            }
-            catch (Exception ex)
-            {
-                Logger.Error(ex, "Audio Input - " + item.DeviceFriendlyName);
-            }
-
-        MicrophoneAvailable = true;
-
-        if (SelectedAudioInput == null)
-        {
-            SelectedAudioInput = inputs[0];
-        }
-
-        return inputs;
-    }
-
-    #endregion
+    public bool MicrophoneAvailable { get; }
 }

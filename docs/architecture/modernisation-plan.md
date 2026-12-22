@@ -362,6 +362,20 @@ In this order, each step shippable:
 - **Done when:** `DCS-SR-Client` contains only views, view models, the WASAPI and DirectInput wiring, and `App` startup; a headless `ISRSClient` sample runs on Linux; and the in-process integration tests drive `ISRSClient` end to end.
 
 ### Phase 5: device abstractions and backends (about 3–4 weeks)
+
+**Status:** the abstraction is done. `SRS.Audio.Devices` has `IAudioBackend` and the Null backend, `SRS.Audio.Devices.Wasapi` has the Windows code from the client, and `VoiceDevices` in `SRS.Client.Core` connects a voice to them. `AudioBackendTests` is the contract every backend must pass. It runs on Windows with VB-Audio Virtual Cable and skips itself elsewhere. `SRS.Tools.AudioLatency` measures the delay. Not started: miniaudio, Linux and `SRS.Input`.
+
+Measured on 22 December 2026, from a tone in the mixer to the microphone callback, over a virtual cable that adds a delay of its own. Only the differences count, and other backends must be measured on the same cable:
+
+| Speaker buffer | WASAPI today | Runs |
+|---|---|---|
+| 80 ms | 148 to 153 ms | 2 |
+| 40 ms (what SRS uses) | 101 to 109 ms | 3 |
+| 20 ms | 92 to 102 ms | 3 |
+| 10 ms | 85 to 101 ms | 3 |
+
+The voice itself, from the microphone of one client through a local server to the mixer of another, takes 126 to 129 ms. That is more than the devices, as 4.3 expected.
+
 - Start with the backend bake-off (see 4.3): prototype the candidates and measure them with the latency harness on Windows, Linux and macOS.
 - `SRS.Audio.Devices` with the Wasapi, MiniAudio and Null backends (the miniaudio native built per RID in CI); `SRS.Input` with DirectInput and Sdl.
 - **Done when:** a headless client on Linux can capture, transmit, receive and play audio through miniaudio; the miniaudio backend works on Windows as an option; the backends pass a shared device contract suite (using virtual or loopback devices in CI); and the Null backend is used throughout the integration tests.

@@ -2,8 +2,10 @@
 
 public class AudioDeviceListItem
 {
-    public string Text { get; set; }
-    public object Value { get; set; }
+    public string Text { get; init; }
+
+    /// <summary>Null for the first entry, which stands for no choice.</summary>
+    public string Id { get; init; }
 
     public override string ToString()
     {

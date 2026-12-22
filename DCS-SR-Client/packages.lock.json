@@ -61,15 +61,6 @@
         "resolved": "1.1.161",
         "contentHash": "V20pH5zYDm6RPjqASdDiidUckWreGntPwDx1YUEMXiRqMVSHvypAiwSeET3ZwoJbFLMTsXXxqsoyhkNOB3Vp4Q=="
       },
-      "NAudio.Wasapi": {
-        "type": "Direct",
-        "requested": "[2.4.0, )",
-        "resolved": "2.4.0",
-        "contentHash": "DKwpFzgJkUkge4sR+5t/DND1SbuHOJXQX3BBqnmd0n/zjM/CqBqbKA1wMXKIKdN2R1PtETVDu5C9ODPif37hhw==",
-        "dependencies": {
-          "NAudio.Core": "2.4.0"
-        }
-      },
       "PropertyChanged.Fody": {
         "type": "Direct",
         "requested": "[4.1.0, )",
@@ -160,6 +151,14 @@
         "type": "Transitive",
         "resolved": "2.4.0",
         "contentHash": "VDXi1Wp1CUFgMxYyyajaG8sM9c9v5Mf2AdJkYUnksqwENSqVlrXsPe9l/mG55pNIv9eMYXGHiIxVuhS7+a3BQg=="
+      },
+      "NAudio.Wasapi": {
+        "type": "Transitive",
+        "resolved": "2.4.0",
+        "contentHash": "DKwpFzgJkUkge4sR+5t/DND1SbuHOJXQX3BBqnmd0n/zjM/CqBqbKA1wMXKIKdN2R1PtETVDu5C9ODPif37hhw==",
+        "dependencies": {
+          "NAudio.Core": "2.4.0"
+        }
       },
       "NETStandard.Library": {
         "type": "Transitive",
@@ -489,6 +488,22 @@
           "SRS.Settings": "[1.0.0, )"
         }
       },
+      "srs.audio.devices": {
+        "type": "Project",
+        "dependencies": {
+          "NAudio.Core": "[2.4.0, )",
+          "NLog": "[6.2.1, )"
+        }
+      },
+      "srs.audio.devices.wasapi": {
+        "type": "Project",
+        "dependencies": {
+          "NAudio.Wasapi": "[2.4.0, )",
+          "NLog": "[6.2.1, )",
+          "SRS.Audio": "[1.0.0, )",
+          "SRS.Audio.Devices": "[1.0.0, )"
+        }
+      },
       "srs.client.core": {
         "type": "Project",
         "dependencies": {
@@ -496,6 +511,7 @@
           "NAudio.Core": "[2.4.0, )",
           "NLog": "[6.2.1, )",
           "SRS.Audio": "[1.0.0, )",
+          "SRS.Audio.Devices": "[1.0.0, )",
           "SRS.Client.Net": "[1.0.0, )",
           "SRS.Protocol": "[1.0.0, )",
           "SRS.Radio": "[1.0.0, )",

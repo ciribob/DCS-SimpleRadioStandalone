@@ -1,0 +1,92 @@
+﻿using System;
+using System.Runtime.InteropServices;
+using Ciribob.DCS.SimpleRadio.Standalone.Common;
+using Ciribob.DCS.SimpleRadio.Standalone.Common.Audio.Devices;
+using NAudio.Wave;
+
+namespace Ciribob.DCS.SimpleRadio.Standalone.Client.Voice;
+
+/// <summary>
+///     Connects a <see cref="VoiceClient" /> to a microphone and speakers. Every device is optional. Start them one by one,
+///     to know which one doesn't work.
+/// </summary>
+public sealed class VoiceDevices(VoiceClient voice, IAudioBackend devices) : IDisposable
+{
+    /// <summary>How much sound the speakers have ready ahead of time. That much later the player hears everything.</summary>
+    public static readonly TimeSpan OutputBuffer = TimeSpan.FromMilliseconds(40);
+
+    private IAudioStream _microphone;
+    private IAudioStream _ownVoice;
+    private byte[] _ownVoiceBytes = [];
+    private BufferedWaveProvider _ownVoiceSound;
+    private IAudioStream _speakers;
+
+    /// <summary>Stops them all. The voice itself goes on.</summary>
+    public void Dispose()
+    {
+        voice.Microphone.Sent -= PlayOwnVoice;
+
+        _microphone?.Dispose();
+        _microphone = null;
+        _speakers?.Dispose();
+        _speakers = null;
+        _ownVoice?.Dispose();
+        _ownVoice = null;
+    }
+
+    /// <summary>A device stopped by itself, for example because it was unplugged. The others go on.</summary>
+    public event Action<Exception> Failed;
+
+    /// <param name="deviceId">Null for the default.</param>
+    public void StartSpeakers(string deviceId = null)
+    {
+        _speakers = Start(devices.OpenOutput(deviceId, voice.Mixer.Output, OutputBuffer), _speakers);
+    }
+
+    /// <param name="deviceId">Null for the default.</param>
+    public void StartMicrophone(string deviceId = null)
+    {
+        _microphone = Start(devices.OpenInput(deviceId, Constants.MIC_SAMPLE_RATE, voice.Microphone.Add), _microphone);
+    }
+
+    /// <summary>Plays the player's own transmissions on another device, usually for recording.</summary>
+    /// <param name="deviceId">Null for the default.</param>
+    public void StartOwnVoice(string deviceId = null)
+    {
+        var sound = new BufferedWaveProvider(WaveFormat.CreateIeeeFloatWaveFormat(Constants.OUTPUT_SAMPLE_RATE, 1))
+        {
+            ReadFully = true,
+            DiscardOnBufferOverflow = true
+        };
+        var opened = devices.OpenOutput(deviceId, sound.ToSampleProvider(), OutputBuffer);
+
+        voice.Microphone.Sent -= PlayOwnVoice;
+        _ownVoice = Start(opened, _ownVoice);
+        _ownVoiceSound = sound;
+        voice.Microphone.Sent += PlayOwnVoice;
+    }
+
+    private IAudioStream Start(IAudioStream opened, IAudioStream previous)
+    {
+        previous?.Dispose();
+        try
+        {
+            opened.Failed += ex => Failed?.Invoke(ex);
+            opened.Start();
+            return opened;
+        }
+        catch
+        {
+            opened.Dispose();
+            throw;
+        }
+    }
+
+    private void PlayOwnVoice(float[] samples)
+    {
+        var bytes = MemoryMarshal.AsBytes(samples.AsSpan());
+        if (_ownVoiceBytes.Length < bytes.Length) _ownVoiceBytes = new byte[bytes.Length];
+        bytes.CopyTo(_ownVoiceBytes);
+        _ownVoiceSound.AddSamples(_ownVoiceBytes, 0, bytes.Length);
+    }
+}

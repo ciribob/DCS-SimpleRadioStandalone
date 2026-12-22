@@ -1,5 +1,5 @@
 <Project Sdk="Microsoft.NET.Sdk">
-    <!-- One client: its radios, its voice, the server it is on, and the programs that supply them. Knows no user interface, no sound device and no game. -->
+    <!-- One client: its radios, its voice, the server it is on, and the programs that supply them. Knows no user interface, no real sound device and no game. -->
     <PropertyGroup>
         <TargetFramework>net10.0</TargetFramework>
         <RootNamespace>Ciribob.DCS.SimpleRadio.Standalone.Client</RootNamespace>
@@ -16,6 +16,7 @@
     </ItemGroup>
     <ItemGroup>
         <ProjectReference Include="..\SRS.Audio\SRS.Audio.csproj" />
+        <ProjectReference Include="..\SRS.Audio.Devices\SRS.Audio.Devices.csproj" />
         <ProjectReference Include="..\SRS.Client.Net\SRS.Client.Net.csproj" />
         <ProjectReference Include="..\SRS.Protocol\SRS.Protocol.csproj" />
         <ProjectReference Include="..\SRS.Radio\SRS.Radio.csproj" />

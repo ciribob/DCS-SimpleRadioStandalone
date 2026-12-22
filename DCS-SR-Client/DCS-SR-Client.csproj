@@ -289,6 +289,7 @@
         <ProjectReference Include="..\SRS.Adapters.LotATC\SRS.Adapters.LotATC.csproj" />
         <ProjectReference Include="..\SRS.Adapters.VAICOM\SRS.Adapters.VAICOM.csproj" />
         <ProjectReference Include="..\SRS.Client.Core\SRS.Client.Core.csproj" />
+        <ProjectReference Include="..\SRS.Audio.Devices.Wasapi\SRS.Audio.Devices.Wasapi.csproj" />
         <ProjectReference Include="..\SRS.Client.Net\SRS.Client.Net.csproj" />
         <ProjectReference Include="..\SRS.Radio\SRS.Radio.csproj" />
         <ProjectReference Include="..\SRS.Updates\SRS.Updates.csproj" />
@@ -503,7 +504,7 @@
         <PackageReference Include="MahApps.Metro" Version="2.4.11" />
         <PackageReference Include="Microsoft.Windows.Compatibility" Version="10.0.12" />
         <PackageReference Include="Microsoft.Xaml.Behaviors.Wpf" Version="1.1.161" />
-        <PackageReference Include="NAudio.Wasapi" Version="2.4.0" />
+
         <PackageReference Include="PropertyChanged.Fody" Version="4.1.0" />
         <PackageReference Include="Sentry" Version="6.12.0" />
         <PackageReference Include="SharpDX" Version="4.2.0" />

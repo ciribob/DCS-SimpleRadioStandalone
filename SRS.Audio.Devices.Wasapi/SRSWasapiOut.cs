@@ -10,7 +10,7 @@ namespace NAudio.Wave;
 /// <summary>
 ///     Support for playback using Wasapi
 /// </summary>
-public class SRSWasapiOut : IWavePlayer, IWavePosition
+internal class SRSWasapiOut : IWavePlayer, IWavePosition
 {
     private readonly bool isUsingEventSync;
     private readonly MMDevice mmDevice;

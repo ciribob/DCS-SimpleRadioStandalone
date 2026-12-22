@@ -69,6 +69,12 @@ Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "SRS.Adapters.VAICOM", "SRS.
 EndProject
 Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "SRS.Sample.Headless", "SRS.Sample.Headless\SRS.Sample.Headless.csproj", "{6D2C4C0E-53C0-4B57-9A0B-0C3B7C1E8A41}"
 EndProject
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "SRS.Audio.Devices", "SRS.Audio.Devices\SRS.Audio.Devices.csproj", "{3E0B5D0A-7B0E-4C5E-9C39-2B8C5E1D7A11}"
+EndProject
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "SRS.Audio.Devices.Wasapi", "SRS.Audio.Devices.Wasapi\SRS.Audio.Devices.Wasapi.csproj", "{9A6D1F72-1C4B-4E0D-8E57-64F0B2A9C322}"
+EndProject
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "SRS.Tools.AudioLatency", "SRS.Tools.AudioLatency\SRS.Tools.AudioLatency.csproj", "{5C7F2E19-04B8-4D3A-BC1A-7E9D2F6A5B43}"
+EndProject
 Global
 	GlobalSection(SolutionConfigurationPlatforms) = preSolution
 		Debug|x64 = Debug|x64
@@ -171,6 +177,18 @@ Global
 		{6D2C4C0E-53C0-4B57-9A0B-0C3B7C1E8A41}.Debug|x64.Build.0 = Debug|x64
 		{6D2C4C0E-53C0-4B57-9A0B-0C3B7C1E8A41}.Release|x64.ActiveCfg = Release|x64
 		{6D2C4C0E-53C0-4B57-9A0B-0C3B7C1E8A41}.Release|x64.Build.0 = Release|x64
+		{3E0B5D0A-7B0E-4C5E-9C39-2B8C5E1D7A11}.Debug|x64.ActiveCfg = Debug|x64
+		{3E0B5D0A-7B0E-4C5E-9C39-2B8C5E1D7A11}.Debug|x64.Build.0 = Debug|x64
+		{3E0B5D0A-7B0E-4C5E-9C39-2B8C5E1D7A11}.Release|x64.ActiveCfg = Release|x64
+		{3E0B5D0A-7B0E-4C5E-9C39-2B8C5E1D7A11}.Release|x64.Build.0 = Release|x64
+		{9A6D1F72-1C4B-4E0D-8E57-64F0B2A9C322}.Debug|x64.ActiveCfg = Debug|x64
+		{9A6D1F72-1C4B-4E0D-8E57-64F0B2A9C322}.Debug|x64.Build.0 = Debug|x64
+		{9A6D1F72-1C4B-4E0D-8E57-64F0B2A9C322}.Release|x64.ActiveCfg = Release|x64
+		{9A6D1F72-1C4B-4E0D-8E57-64F0B2A9C322}.Release|x64.Build.0 = Release|x64
+		{5C7F2E19-04B8-4D3A-BC1A-7E9D2F6A5B43}.Debug|x64.ActiveCfg = Debug|x64
+		{5C7F2E19-04B8-4D3A-BC1A-7E9D2F6A5B43}.Debug|x64.Build.0 = Debug|x64
+		{5C7F2E19-04B8-4D3A-BC1A-7E9D2F6A5B43}.Release|x64.ActiveCfg = Release|x64
+		{5C7F2E19-04B8-4D3A-BC1A-7E9D2F6A5B43}.Release|x64.Build.0 = Release|x64
 	EndGlobalSection
 	GlobalSection(SolutionProperties) = preSolution
 		HideSolutionNode = FALSE

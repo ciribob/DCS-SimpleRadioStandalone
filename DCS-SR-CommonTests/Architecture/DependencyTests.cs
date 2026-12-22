@@ -5,6 +5,7 @@ using Ciribob.DCS.SimpleRadio.Standalone.Client.Network.DCS;
 using Ciribob.DCS.SimpleRadio.Standalone.Client.Network.LotATC;
 using Ciribob.DCS.SimpleRadio.Standalone.Client.Network.VAICOM;
 using Ciribob.DCS.SimpleRadio.Standalone.Common.Audio;
+using Ciribob.DCS.SimpleRadio.Standalone.Common.Audio.Devices;
 using Ciribob.DCS.SimpleRadio.Standalone.Common.Network.Client;
 using Ciribob.DCS.SimpleRadio.Standalone.Common.Helpers;
 using Ciribob.DCS.SimpleRadio.Standalone.Common.Models;
@@ -39,6 +40,14 @@ public class DependencyTests
     }
 
     [TestMethod]
+    public void OnlyTheWindowsDevicesKnowWindows()
+    {
+        AssertDependsOnlyOn(typeof(IAudioBackend), "SRS.Audio.Devices", "NAudio.Core", "NLog");
+        AssertDependsOnlyOn(typeof(WasapiBackend), "SRS.Audio.Devices.Wasapi", "SRS.Audio.Devices", "SRS.Audio",
+            "NAudio.Core", "NAudio.Wasapi", "NLog");
+    }
+
+    [TestMethod]
     public void UpdatesDependOnlyOnTheProtocol()
     {
         AssertDependsOnlyOn(typeof(ReleaseChooser), "SRS.Updates", "SRS.Protocol", "NLog", "Octokit");
@@ -69,7 +78,7 @@ public class DependencyTests
     {
         AssertDependsOnlyOn(typeof(ClientSession), "SRS.Client.Core", "SRS.Audio", "SRS.Client.Net", "SRS.Protocol",
             "SRS.Radio", "SRS.Settings",
-            "NAudio.Core", "NLog", "Microsoft.Extensions.DependencyInjection.Abstractions");
+            "SRS.Audio.Devices", "NAudio.Core", "NLog", "Microsoft.Extensions.DependencyInjection.Abstractions");
     }
 
     [TestMethod]
@@ -86,7 +95,9 @@ public class DependencyTests
     {
         Type[] libraries =
         [
-            typeof(UDPVoicePacket), typeof(ClientSettingsStore), typeof(IClientAudioContext), typeof(PlayerState),
+            typeof(UDPVoicePacket), typeof(ClientSettingsStore), typeof(IClientAudioContext), typeof(IAudioBackend),
+            typeof(WasapiBackend),
+            typeof(PlayerState),
             typeof(TCPClientHandler), typeof(ClientSession), typeof(SRSServer)
         ];
         const string root = "Ciribob.DCS.SimpleRadio.Standalone.";

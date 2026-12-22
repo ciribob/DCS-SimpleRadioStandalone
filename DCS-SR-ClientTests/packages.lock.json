@@ -523,12 +523,12 @@
           "MahApps.Metro": "[2.4.11, )",
           "Microsoft.Windows.Compatibility": "[10.0.12, )",
           "Microsoft.Xaml.Behaviors.Wpf": "[1.1.161, )",
-          "NAudio.Wasapi": "[2.4.0, )",
           "PropertyChanged.Fody": "[4.1.0, )",
           "SRS-Common": "[1.0.0, )",
           "SRS.Adapters.DCS": "[1.0.0, )",
           "SRS.Adapters.LotATC": "[1.0.0, )",
           "SRS.Adapters.VAICOM": "[1.0.0, )",
+          "SRS.Audio.Devices.Wasapi": "[1.0.0, )",
           "SRS.Client.Core": "[1.0.0, )",
           "SRS.Client.Net": "[1.0.0, )",
           "SRS.Radio": "[1.0.0, )",
@@ -594,6 +594,22 @@
           "SRS.Settings": "[1.0.0, )"
         }
       },
+      "srs.audio.devices": {
+        "type": "Project",
+        "dependencies": {
+          "NAudio.Core": "[2.4.0, )",
+          "NLog": "[6.2.1, )"
+        }
+      },
+      "srs.audio.devices.wasapi": {
+        "type": "Project",
+        "dependencies": {
+          "NAudio.Wasapi": "[2.4.0, )",
+          "NLog": "[6.2.1, )",
+          "SRS.Audio": "[1.0.0, )",
+          "SRS.Audio.Devices": "[1.0.0, )"
+        }
+      },
       "srs.client.core": {
         "type": "Project",
         "dependencies": {
@@ -601,6 +617,7 @@
           "NAudio.Core": "[2.4.0, )",
           "NLog": "[6.2.1, )",
           "SRS.Audio": "[1.0.0, )",
+          "SRS.Audio.Devices": "[1.0.0, )",
           "SRS.Client.Net": "[1.0.0, )",
           "SRS.Protocol": "[1.0.0, )",
           "SRS.Radio": "[1.0.0, )",

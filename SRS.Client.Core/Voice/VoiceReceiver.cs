@@ -131,8 +131,7 @@ public sealed class VoiceReceiver(
             // 1.0 or more is total loss
             RecevingPower = on.ReceivingPowerLossPercent,
             LineOfSightLoss = on.LineOfSightLoss,
-            // someone the server hasn't told us about has none
-            Ambient = transmitter == null ? null : transmitter.RadioInfo?.ambient ?? new Ambient()
+            Ambient = transmitter?.RadioInfo?.ambient ?? new Ambient()
         };
     }
 

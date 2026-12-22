@@ -103,6 +103,27 @@ public class VoiceAudioTests
         Assert.IsGreaterThan(0.001f, Loudness(_voice.Hear(600)), "Ben");
     }
 
+    [TestMethod]
+    public void SomeoneTheClientDoesNotKnowYetIsHeard() // was bug #69
+    {
+        _voice.Press(InputBinding.Ptt);
+        _voice.Capture(Microphone(2000, true));
+        var packets = Sent(45);
+        _voice.Press();
+        _voice.Sending.IsSending = false;
+
+        foreach (var packet in packets.Skip(5).Take(20))
+        {
+            packet.GuidBytes = packet.OriginalClientGuidBytes = System.Text.Encoding.ASCII.GetBytes("Stranger--------------");
+            _voice.Receive(packet);
+        }
+
+        Assert.IsTrue(SpinWait.SpinUntil(() => _voice.Played.Count == 20, 5000));
+        _voice.StartMixing();
+        while (_voice.Played.TryDequeue(out var audio)) _voice.Play(audio);
+        Assert.IsGreaterThan(0.001f, Loudness(_voice.Hear(600)));
+    }
+
     private void Play(List<UDPVoicePacket> packets, string sender)
     {
         foreach (var packet in packets.Skip(5).Take(20))

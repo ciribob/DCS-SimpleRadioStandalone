@@ -20,6 +20,7 @@ public sealed class UDPListener : IDisposable
     private readonly Func<int> _port;
     private readonly Func<string, Task> _receive;
     private readonly CancellationTokenSource _stop = new();
+    private bool _reported;
     private UdpClient _socket;
 
     /// <param name="name">Who sends the messages, for the log.</param>
@@ -80,7 +81,9 @@ public sealed class UDPListener : IDisposable
             }
             catch (Exception ex)
             {
-                Logger.Warn(ex, $"Could not listen to {_name} on UDP port {port}");
+                // this is tried twice a second: once in the log is enough
+                if (!_reported) Logger.Warn(ex, $"Could not listen to {_name} on UDP port {port}. Trying until it is free");
+                _reported = true;
                 return false;
             }
         }

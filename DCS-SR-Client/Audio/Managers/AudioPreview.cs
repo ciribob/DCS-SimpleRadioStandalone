@@ -75,8 +75,7 @@ internal class AudioPreview
 
         try
         {
-            _speex = new SpeexProcessor(ClientSettingsStore.Instance, Constants.MIC_SEGMENT_FRAMES,
-                Constants.MIC_SAMPLE_RATE);
+            _speex = new SpeexProcessor(ClientSettingsStore.Instance, Constants.MIC_SAMPLE_RATE);
             _encoder = OpusEncoder.Create(Constants.MIC_SAMPLE_RATE, 1, Application.Voip);
             _encoder.ForwardErrorCorrection = false;
             _decoder = OpusDecoder.Create(Constants.OUTPUT_SAMPLE_RATE, 1);

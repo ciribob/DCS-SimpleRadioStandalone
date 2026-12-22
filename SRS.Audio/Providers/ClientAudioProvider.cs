@@ -25,7 +25,6 @@ public class ClientAudioProvider : AudioProvider
 
     private readonly IClientAudioContext _context;
     private readonly SpeexPreprocessorProvider preprocessProvider = new SpeexPreprocessorProvider();
-    private ClientSettings preprocessorSettings;
 
     //   private readonly WaveFileWriter waveWriter;
     public ClientAudioProvider(IClientAudioContext context)
@@ -90,6 +89,8 @@ public class ClientAudioProvider : AudioProvider
         // Most of the time, we shouldn't need 120ms of audio, typically more 20-40ms.
         var decodedAudio = new float[decodedLength];
         pcmFloats.Array.AsSpan(0, decodedLength).CopyTo(decodedAudio.AsSpan(0, decodedLength));
+        // here the sound comes in whole frames. Devices can read any amount
+        preprocessProvider.Process(decodedAudio, _context.Settings.Current);
 
         //return and skip jitter buffer if its passthrough as its local mic
         var jitter = new JitterBufferAudio
@@ -113,26 +114,6 @@ public class ClientAudioProvider : AudioProvider
 
         JitterBufferProviderInterface[audio.ReceivedRadio].AddSamples(jitter);
         return decodedLength;
-    }
-
-    // on the thread that uses the preprocessor
-    private void ApplyPreprocessorSettings()
-    {
-        // settings never change in place, so the same object means there is nothing to do
-        var settings = _context.Settings.Current;
-        if (ReferenceEquals(settings, preprocessorSettings)) return;
-        preprocessorSettings = settings;
-
-        //From https://github.com/mumble-voip/mumble/blob/a189969521081565b8bda93d253670370778d471/src/mumble/Settings.cpp
-        //and  https://github.com/mumble-voip/mumble/blob/3ffd9ad3ed18176774d8e1c64a96dffe0de69655/src/mumble/AudioInput.cpp#L605
-        var speex = preprocessProvider.Preprocessor;
-        if (settings.IncomingAudioAgc != speex.AutomaticGainControl) speex.AutomaticGainControl = settings.IncomingAudioAgc;
-        if (settings.IncomingAudioAgcTarget != speex.AutomaticGainControlTarget) speex.AutomaticGainControlTarget = settings.IncomingAudioAgcTarget;
-        if (settings.IncomingAudioAgcDecrement != speex.AutomaticGainControlDecrement) speex.AutomaticGainControlDecrement = settings.IncomingAudioAgcDecrement;
-        if (settings.IncomingAudioAgcLevelMax != speex.AutomaticGainControlMaxGain) speex.AutomaticGainControlMaxGain = settings.IncomingAudioAgcLevelMax;
-
-        if (settings.IncomingAudioDenoise != speex.Denoise) speex.Denoise = settings.IncomingAudioDenoise;
-        if (settings.IncomingAudioDenoiseAttenuation != speex.DenoiseAttenuation) speex.DenoiseAttenuation = settings.IncomingAudioDenoiseAttenuation;
     }
 
     // #TODO: Move to dedicated audio provider.
@@ -202,8 +183,6 @@ public class ClientAudioProvider : AudioProvider
         if (transmission.PCMAudioLength == 0)
             return null;
 
-        ApplyPreprocessorSettings();
-        preprocessProvider.Read(transmission.PCMMonoAudio, 0, transmission.PCMAudioLength);
         var segment = new TransmissionSegment(transmission);
 
         var segmentAudio = segment.Audio.AsSpan();

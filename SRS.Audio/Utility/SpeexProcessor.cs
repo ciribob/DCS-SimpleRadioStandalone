@@ -5,20 +5,24 @@ using NLog;
 
 namespace Ciribob.DCS.SimpleRadio.Standalone.Common.Audio.Utility
 {
-    /// <summary>Noise suppression for the microphone, with the player's settings.</summary>
-    public class SpeexProcessor : IDisposable
+    /// <summary>
+    ///     Noise suppression for the microphone, with the player's settings. It delays the sound by 10 ms, or not at all
+    ///     while it is off.
+    /// </summary>
+    public sealed class SpeexProcessor : IDisposable
     {
         private static readonly Logger Logger = LogManager.GetCurrentClassLogger();
-        private Preprocessor speex;
         private readonly ISettingsStore<ClientSettings> store;
         private ClientSettings applied;
+        private Preprocessor speex;
 
-        public SpeexProcessor(ISettingsStore<ClientSettings> store, int frameSize, int sampleRate)
+        public SpeexProcessor(ISettingsStore<ClientSettings> store, int sampleRate)
         {
             this.store = store;
             try
             {
-                speex = new Preprocessor(frameSize, sampleRate) { AutomaticGainControl = false };
+                // Speex holds back one frame, so a frame of 40 ms would be a delay of 40 ms. It is made for 10 to 20 ms
+                speex = new Preprocessor(sampleRate / 100, sampleRate) { AutomaticGainControl = false };
             }
             catch (DllNotFoundException ex)
             {
@@ -27,38 +31,22 @@ namespace Ciribob.DCS.SimpleRadio.Standalone.Common.Audio.Utility
             }
         }
 
-        #region Disposable
-
-        // https://learn.microsoft.com/en-us/dotnet/standard/garbage-collection/implementing-dispose#base-class-with-managed-resources
-        private bool _isDisposed;
-
         public void Dispose()
         {
-            Dispose(true);
-            GC.SuppressFinalize(this);
+            speex?.Dispose();
+            speex = null;
         }
 
-        protected virtual void Dispose(bool disposing)
-        {
-            if (!_isDisposed)
-            {
-                _isDisposed = true;
-                if (disposing)
-                {
-                    speex?.Dispose();
-                    speex = null;
-                }
-            }
-        }
-
-        #endregion Disposable
-
-        public void Process(ArraySegment<short> frame)
+        /// <param name="sound">Any multiple of 10 ms.</param>
+        public void Process(ArraySegment<short> sound)
         {
             if (speex == null) return;
 
             ApplySettings();
-            speex.Process(frame);
+            if (!applied.Denoise) return;
+
+            for (var at = 0; at + speex.FrameSize <= sound.Count; at += speex.FrameSize)
+                speex.Process(sound.Slice(at, speex.FrameSize));
         }
 
         private void ApplySettings()

@@ -383,7 +383,7 @@ Against miniaudio, measured the same day on the same cable (average of the media
 
 Neither had gaps. **No clear winner, so WASAPI stays the default on Windows** and miniaudio is for the other systems. A real headset may differ: the cable has delay of its own. PortAudio and cubeb haven't been tried.
 
-The voice itself, from the microphone of one client through a local server to the mixer of another, takes 126 to 129 ms. That is more than the devices, as 4.3 expected.
+The voice itself, from the microphone of one client through a local server to the mixer of another, took 106 to 129 ms. 50 ms of that was noise suppression holding sound back (bug 82). It now takes about 51 ms without noise suppression, and by the tests of each stage 20 ms more with it.
 
 - Start with the backend bake-off (see 4.3): prototype the candidates and measure them with the latency harness on Windows, Linux and macOS.
 - `SRS.Audio.Devices` with the Wasapi, MiniAudio and Null backends (the miniaudio native built per RID in CI); `SRS.Input` with DirectInput and Sdl.

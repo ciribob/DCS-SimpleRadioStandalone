@@ -17,6 +17,8 @@ namespace Ciribob.DCS.SimpleRadio.Standalone.Client.Tests.Voice;
 [DoNotParallelize]
 public class VoiceAudioTests
 {
+    // silence is -100. The noise suppression takes this artificial voice for noise after a second or two
+    private const float Audible = -50;
     private VoiceDriver _voice;
 
     [TestInitialize]
@@ -45,7 +47,7 @@ public class VoiceAudioTests
         Assert.IsInRange(45, 50, sent.Count);
         CollectionAssert.AreEqual(Enumerable.Range(1, sent.Count).ToList(),
             sent.Select(p => (int)p.PacketNumber).ToList());
-        Assert.IsGreaterThan(-40f, _voice.MicrophoneLevel);
+        Assert.IsGreaterThan(Audible, _voice.MicrophoneLevel);
     }
 
     [TestMethod]
@@ -55,7 +57,7 @@ public class VoiceAudioTests
 
         Thread.Sleep(200);
         Assert.IsEmpty(_voice.Sent);
-        Assert.IsGreaterThan(-40f, _voice.MicrophoneLevel, "the level still shows");
+        Assert.IsGreaterThan(Audible, _voice.MicrophoneLevel, "the level still shows");
     }
 
     [TestMethod]
@@ -114,7 +116,8 @@ public class VoiceAudioTests
 
         foreach (var packet in packets.Skip(5).Take(20))
         {
-            packet.GuidBytes = packet.OriginalClientGuidBytes = System.Text.Encoding.ASCII.GetBytes("Stranger--------------");
+            packet.GuidBytes = packet.OriginalClientGuidBytes =
+                System.Text.Encoding.ASCII.GetBytes("Stranger--------------");
             _voice.Receive(packet);
         }
 

@@ -81,7 +81,9 @@ public class ReceivedVoiceTests
         var before = Recordings(format);
         using var client = new Listener(Plain);
         client.Context.Settings.Update(s => s with
-            { RecordAudio = true, RecordingFormat = format, SingleFileMixdown = true });
+        {
+            RecordAudio = true, RecordingFormat = format, SingleFileMixdown = true
+        });
         client.Context.Clients[Sender] = new SRClientBase { ClientGuid = Sender, AllowRecord = true };
 
         client.Recording.Start("me");
@@ -96,9 +98,27 @@ public class ReceivedVoiceTests
         File.Delete(files[0]);
     }
 
+    [TestMethod]
+    [DataRow(false)]
+    [DataRow(true)]
+    public void HowMuchADeviceReadsAtOnceMakesNoDifference(bool clean) // was known bug #81
+    {
+        using var usual = new Listener(Plain, clean);
+        using var odd = new Listener(Plain, clean);
+        usual.Receive(25);
+        odd.Receive(25);
+
+        var expected = usual.Listen(90, 480).Left;
+        var actual = odd.Listen(97, 441).Left;
+        var difference = Enumerable.Range(0, 42000).Max(i => Math.Abs(expected[i] - actual[i]));
+        Assert.IsLessThan(0.001f, difference);
+    }
+
     private static List<string> Recordings(string format)
     {
-        return Directory.Exists("Recordings") ? Directory.GetFiles("Recordings", "*." + format).ToList() : new List<string>();
+        return Directory.Exists("Recordings")
+            ? Directory.GetFiles("Recordings", "*." + format).ToList()
+            : new List<string>();
     }
 
     private static double Loudness(IEnumerable<float> audio)
@@ -112,10 +132,10 @@ public class ReceivedVoiceTests
         private readonly RadioMixingProvider _radio;
         private readonly ClientAudioProvider _voice;
 
-        public Listener(ProfileSettings profile)
+        public Listener(ProfileSettings profile, bool clean = false)
         {
             Context = new TestAudioContext(profile);
-            Context.Settings.Update(s => s with { IncomingAudioAgc = false, IncomingAudioDenoise = false });
+            Context.Settings.Update(s => s with { IncomingAudioAgc = clean, IncomingAudioDenoise = clean });
             Recording = new AudioRecordingManager(Context);
             _voice = new ClientAudioProvider(Context);
             _radio = new RadioMixingProvider(WaveFormat.CreateIeeeFloatWaveFormat(Constants.OUTPUT_SAMPLE_RATE, 2),
@@ -147,19 +167,21 @@ public class ReceivedVoiceTests
                 var encoded = _encoder.Encode(pcm, pcm.Length, out var length);
                 _voice.AddClientAudioSamples(new ClientAudio
                 {
-                    EncodedAudio = encoded.AsSpan(0, length).ToArray(), ClientGuid = Sender, OriginalClientGuid = Sender,
+                    EncodedAudio = encoded.AsSpan(0, length).ToArray(), ClientGuid = Sender,
+                    OriginalClientGuid = Sender,
                     ReceivedRadio = Radio, Frequency = 251e6, Modulation = (short)modulation, Volume = 1,
                     Decryptable = true, PacketNumber = (ulong)packet + 1, Ambient = new Ambient()
                 });
             }
         }
 
-        public (float[] Left, float[] Right) Listen(int buffers)
+        public (float[] Left, float[] Right) Listen(int buffers, int frames = 0)
         {
+            if (frames == 0) frames = Constants.OUTPUT_SEGMENT_FRAMES;
             var heard = new List<float>();
             for (var i = 0; i < buffers; i++)
             {
-                var buffer = new float[Constants.OUTPUT_SEGMENT_FRAMES * 2];
+                var buffer = new float[frames * 2];
                 _radio.Read(buffer, 0, buffer.Length);
                 heard.AddRange(buffer);
             }

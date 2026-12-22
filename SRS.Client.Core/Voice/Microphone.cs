@@ -40,7 +40,7 @@ public sealed class Microphone : IDisposable
         _own = new ClientAudioProvider(context);
         _encoder = OpusEncoder.Create(Constants.MIC_SAMPLE_RATE, 1, Application.Voip);
         _encoder.ForwardErrorCorrection = false;
-        _speex = new SpeexProcessor(session.Settings, Constants.MIC_SEGMENT_FRAMES, Constants.MIC_SAMPLE_RATE);
+        _speex = new SpeexProcessor(session.Settings, Constants.MIC_SAMPLE_RATE);
     }
 
     /// <summary>The loudness of the last frame, in dB. It also shows while the player isn't talking.</summary>

@@ -27,7 +27,7 @@ What it's not: a rewrite, and not a change to the Windows installer or auto-upda
 | `DCS-SR-Gateway` | net10.0-windows | 1.2k lines | The new DCS VoIP gateway (NativeAOT) |
 | `DCS-SR-Lua` | net10.0-windows | 0.4k lines | `lua-srs.dll` for DCS (NativeAOT) |
 | `AutoUpdater`, `Installer` | net10.0-windows | 0.6k + 2.3k lines | WPF/WinForms tools. They stay Windows-only, out of scope (see 7.4) |
-| `DCS-SRS-Mobile` | **net8.0-android** | 4.7k lines, 13 XAML | MAUI app. **Not maintained and out of date: out of scope** (decided). **Reference only, no code reuse:** its own copies of client state, the receive logic and the DCS models show what a non-WPF client needed from a shared core, so they serve as a check on the `ISrsClient` API |
+| `DCS-SRS-Mobile` | **net8.0-android** | 4.7k lines, 13 XAML | MAUI app. **Not maintained and out of date: out of scope** (decided). **Reference only, no code reuse:** its own copies of client state, the receive logic and the DCS models show what a non-WPF client needed from a shared core, so they serve as a check on the `ISRSClient` API |
 | `DCS-SR-CommonTests` | net10.0-windows | 0.4k lines | The only tests |
 
 There's also a stale `Server/Server_s3vspq0t_wpftmp.csproj` (net4.6.1), which is a build leftover.
@@ -87,7 +87,7 @@ Each is one project and one NuGet package. All core libraries target plain `net1
                 │ SRS.ExternalAudio   SRS.Gateway.DCS   SRS.Lua   SRS.Web.Gateway         │
                 └──────────────────────────────┬────────────────────────────────────┘
       ┌────────────────────────────────────────┼────────────────────────────────────┐
-      │ SRS.Client.Core (facade, ISrsClient)    │  SRS.Server.Core (hosted services)  │
+      │ SRS.Client.Core (facade, ISRSClient)    │  SRS.Server.Core (hosted services)  │
       └───────┬───────────┬───────────┬────────┴──────────────┬──────────────────────┘
    SRS.Adapters.*      SRS.Input   SRS.Audio.Devices(.*)   SRS.Server.Net(vendored NetCoreServer)
    (DCS, LotATC, VAICOM,  (.DirectInput,(.Wasapi,.MiniAudio,.Null)
@@ -116,15 +116,15 @@ Each is one project and one NuGet package. All core libraries target plain `net1
 | **SRS.Adapters.DCS** | Export/GameGUI UDP listeners, autoconnect, the LOS handler, the DCS radio sync. It implements `IGameAdapter` and doesn't own state | Adapters.Abstractions |
 | **SRS.Adapters.LotATC / .VAICOM** | The same pattern. LotATC is a position/ATC source, VAICOM a PTT and inhibit source | Adapters.Abstractions |
 | *future adapters* | Arma, Star Citizen, IL-2 and others as separate, optional packages, which third parties could write too | Adapters.Abstractions |
-| **SRS.Client.Core** | **The public API.** `ISrsClient`: connect and disconnect, the radios model, PTT, transmit audio, receive events (`TransmissionStarted`/`Ended`, decoded audio per radio), client list, connection status. It composes Net, Radio, Audio and Settings, and wires them up with `services.AddSrsClient(...)` | all of the above (abstractions only for devices and input) |
-| **SRS.Server.Core** | Server state, sync, the UDP voice router, bans, transmission logging, NAT, the HTTP admin API, all as `IHostedService`s, plus `services.AddSrsServer(...)` | Protocol, Settings, the vendored NetCoreServer |
+| **SRS.Client.Core** | **The public API.** `ISRSClient`: connect and disconnect, the radios model, PTT, transmit audio, receive events (`TransmissionStarted`/`Ended`, decoded audio per radio), client list, connection status. It composes Net, Radio, Audio and Settings, and wires them up with `services.AddSRSClient(...)` | all of the above (abstractions only for devices and input) |
+| **SRS.Server.Core** | Server state, sync, the UDP voice router, bans, transmission logging, NAT, the HTTP admin API, all as `IHostedService`s, plus `services.AddSRSServer(...)` | Protocol, Settings, the vendored NetCoreServer |
 | **SRS.Updates** | The GitHub release check (Octokit). It comes out of Common so the core doesn't carry it | Protocol |
 
 ### 3.1 SRS is game-agnostic: games plug in through adapters
 
 SRS is used well beyond DCS, mostly in EAM mode (Arma, Star Citizen, and ATC and training setups). So the core has no idea which game, if any, is running:
 
-- **EAM is the core's default mode, not a DCS feature.** "No game connected: the user sets radios, frequencies, coalition and position by hand" is simply `ISrsClient` with no adapter, or with the built-in `ManualAdapter`. Today the EAM logic lives in `DCS-SR-Client/Network/DCS/DCSRadioSyncHandler.cs` and the EAM messages sit beside the DCS code. All of that moves into `SRS.Client.Core`.
+- **EAM is the core's default mode, not a DCS feature.** "No game connected: the user sets radios, frequencies, coalition and position by hand" is simply `ISRSClient` with no adapter, or with the built-in `ManualAdapter`. Today the EAM logic lives in `DCS-SR-Client/Network/DCS/DCSRadioSyncHandler.cs` and the EAM messages sit beside the DCS code. All of that moves into `SRS.Client.Core`.
 - **The radio model is SRS's, not DCS's.** `DCSPlayerRadioInfo`, `DCSRadio` and `DCSPlayerSideInfo` (now in the client's `Network/DCS` folder) are really the general player and radio state that everything uses. They become `PlayerRadioInfo`, `Radio` and `PlayerSideInfo` in `SRS.Protocol` and `SRS.Radio`, and the DCS adapter maps DCS's JSON onto them. The **wire format stays the same**, so the JSON field names are unchanged: only the C# names change. **Done.**
 - **The adapter contract** (`IGameAdapter`), roughly:
   - **Inputs to the core:** a stream of `PlayerRadioInfo` updates (radio count, frequencies, modulation, encryption, volume, which radio is selected), position and coalition, unit id and seat, a game-driven PTT, and whether the game is connected.
@@ -195,7 +195,7 @@ SRS is used well beyond DCS, mostly in EAM mode (Arma, Star Citizen, and ATC and
 
 ### Hosting, DI, logging and configuration
 
-- **Every host uses `Microsoft.Extensions.Hosting`** (generic host): the CLI server, gateways and ExternalAudio, and the GUIs too (WPF and Avalonia both work fine with a host started in `App`). Libraries expose `IServiceCollection` extensions, e.g. `AddSrsClient(o => …)`, `AddSrsServer()`, `AddWasapiAudio()`, `AddDcsIntegration()`.
+- **Every host uses `Microsoft.Extensions.Hosting`** (generic host): the CLI server, gateways and ExternalAudio, and the GUIs too (WPF and Avalonia both work fine with a host started in `App`). Libraries expose `IServiceCollection` extensions, e.g. `AddSRSClient(o => …)`, `AddSRSServer()`, `AddWasapiAudio()`, `AddDcsIntegration()`.
 - **The container: plain `Microsoft.Extensions.DependencyInjection`.** It's the .NET standard, built into the generic host, logging and options, and it works under NativeAOT as long as registrations are explicit (no assembly scanning). Keyed services pick between backends (`[FromKeyedServices("miniaudio")]`). No third-party container (Autofac and the like): nothing here needs one. If the NativeAOT apps (`lua-srs`, the DCS gateway) ever want compile-time-checked wiring, Pure.DI is a source-generated option, but MS DI is fine to start.
 - **Constructor injection only.** No service locator in the core. The only places allowed to reach into the container directly are the outer edges where we don't create the objects ourselves: the NativeAOT entry points DCS calls (`lua-srs`, the gateway's native exports), and XAML-created objects in the UI (converters, markup extensions).
 - **What happens to each singleton** ("singleton" as a lifetime is fine; the static `Instance` pattern goes):
@@ -203,13 +203,13 @@ SRS is used well beyond DCS, mostly in EAM mode (Arma, Star Citizen, and ATC and
   | Becomes | What | Why |
   |---|---|---|
   | **Process-wide singleton service** | Settings stores, the audio device catalog and backends, the input device manager, cached audio effects (loaded once from disk), the native library loader, the update checker, `TimeProvider`, logging | There really is one per process, but injected, so tests can swap them |
-  | **Per client** (one per `SrsClient` instance) | Client state, radios and PTT, connected clients, synced server settings, the TCP and UDP connections, the client's message bus, audio recording | The gateway, bots, the website gateway and tests all run many clients in one process |
+  | **Per client** (one per `SRSClient` instance) | Client state, radios and PTT, connected clients, synced server settings, the TCP and UDP connections, the client's message bus, audio recording | The gateway, bots, the website gateway and tests all run many clients in one process |
   | **Per server** | Server state, settings, bans, the voice router | Same reason: several servers in one test process |
   | **A plain static class** (no DI at all) | Stateless maths and helpers: frequency and range calculations, encryption maths, the packet codec | Pure functions gain nothing from injection |
 
-- **Per-client wiring: a factory, not DI scopes.** `ISrsClientFactory.Create(options)` builds each client's own object graph, while the process-wide services come from the container. Each `SrsClient` owns and disposes its parts. MS DI scopes are designed for web requests and would make this harder to follow.
+- **Per-client wiring: a factory, not DI scopes.** `ISRSClientFactory.Create(options)` builds each client's own object graph, while the process-wide services come from the container. Each `SRSClient` owns and disposes its parts. MS DI scopes are designed for web requests and would make this harder to follow.
 - **The event bus:** drop Caliburn.Micro from the core. The global `EventBus.Instance` goes, because it hides who depends on what and stops several clients running in one process. Three layers:
-  - **Public API:** typed .NET events or `IObservable<T>` on `ISrsClient` and `ISrsServer`. This is what third parties see.
+  - **Public API:** typed .NET events or `IObservable<T>` on `ISRSClient` and `ISRSServer`. This is what third parties see.
   - **Internal:** a tiny in-house `IMessageBus` that keeps the existing `IHandle<T>`/`Publish` shape, so the 68 call sites migrate mechanically. Over time, replace internal messages with direct calls where there's only one subscriber.
   - **UI only:** CommunityToolkit.Mvvm's `WeakReferenceMessenger`, for view models that don't know about each other. The core never uses it.
 - **Logging:** libraries use `ILogger<T>` (Microsoft.Extensions.Logging.Abstractions), and hosts plug in NLog as the provider, so the existing `NLog.config` files keep working. Hot paths (the audio callbacks) use `LoggerMessage` source generators.
@@ -309,7 +309,7 @@ There are about 10 tests today, so tests aren't a phase; they're part of every P
   - **Unit and table tests** for the pure logic: receive decisions, frequency and encryption maths, transponder and IFF, settings parsing, packet encode and decode.
   - **Golden-file tests** where output is data: protocol JSON, UDP packet bytes, audio PCM within a tolerance, `.cfg` files from real users (anonymised).
   - **Property-based tests** (FsCheck) for codecs and round-trips: any packet encodes and decodes back to itself; any settings file saves and loads back unchanged.
-  - **In-process integration tests:** a real `SRS.Server.Core` on a loopback port, plus headless `ISrsClient`s with the Null audio backend. They cover connect, sync, radio updates, voice routing, kick and ban, reconnect, and the DCS gateway's dummy clients. They're fast enough to run on every PR, on Linux.
+  - **In-process integration tests:** a real `SRS.Server.Core` on a loopback port, plus headless `ISRSClient`s with the Null audio backend. They cover connect, sync, radio updates, voice routing, kick and ban, reconnect, and the DCS gateway's dummy clients. They're fast enough to run on every PR, on Linux.
   - **Adapter contract tests:** one shared test suite every `IGameAdapter` must pass, fed by recorded DCS export and GameGUI UDP traffic (captured once from a real session, then replayed).
   - **Soak and latency tests (nightly):** 100 or more headless clients against one server for 10 minutes, tracking packet loss, jitter-buffer underruns, CPU and memory. This catches the audio regressions that unit tests can't.
   - **Architecture tests:** the dependency rules, no `.Instance`, no "DCS" outside the adapters.
@@ -357,9 +357,9 @@ In this order, each step shippable:
 3. Split `ClientStateSingleton` into a **core state model** (radios, PTT, connection, DCS link status) and **view models** (preset channels and so on). This is the riskiest refactor in the plan, because 133 call sites and UI bindings depend on it. **Done**: `ClientSession` in `SRS.Client.Core` is one whole client (settings, radios, controls, presets, server, everyone on it) and a program can have several. The WPF client has one, `CurrentClient.Session`, and `ClientStatusViewModel` for what its window binds to.
 4. Define `IGameAdapter` and move EAM into the core as the no-adapter default. Then make `SRS.Adapters.DCS`, LotATC and VAICOM implement it, with the `Dispatcher` calls removed. Rename `DCSPlayerRadioInfo`, `DCSRadio` and `DCSPlayerSideInfo` to the general names (the wire JSON stays the same). **Done**: the radio model is now `PlayerRadioInfo`, `Radio` and `PlayerSideInfo` in the namespace `Client.State` (also `CustomRadio` and `AircraftCapabilities`), and a test keeps "DCS" out of the type names of every library except `SRS.Adapters.DCS`. The namespace all of them start with still has it: that changes with the NuGet packages. `ExternalAwacsMode` is part of the session, and `SRS.Adapters.DCS`, `.LotATC` and `.VAICOM` know no window, dispatcher or message bus. `IGameAdapter` is only `Start` and `Dispose`: an adapter gets the session and reports to it, so a separate abstractions library had nothing to hold and the contract is in `SRS.Client.Core`.
 5. Move the receive and transmit pipelines (`UDPClientAudioProcessor`, `AudioManager` minus device code) into `SRS.Client.Core`. **Done**: `VoiceClient` is the voice of one session. A program feeds it a microphone (16 kHz samples), plays its `Mixer.Output` and reports pressed keys; each is optional. It consists of `PushToTalk`, `VoiceTransmitter`, `VoiceReceiver`, `VoiceMixer` and `Microphone`. `AudioManager` only opens the WASAPI devices and resamples. Voice detection (VOX) is behind `IVoiceDetector`, because the WebRTC library in use only exists for Windows: Linux and Android need another build of it.
-6. Introduce `ISrsClient` and `AddSrsClient()`, and make the WPF client a consumer of the facade.
+6. Introduce `ISRSClient` and `AddSRSClient()`, and make the WPF client a consumer of the facade. **Done**: `SRSClient` puts a `ClientSession`, its connection, its voice and its games together, says why a connection ended, and can be used again. `OwnRadios` gives a program without a game its radios. `SRS.Sample.Headless` shows it in about 100 lines. The WPF client uses it through `ServerConnection`, which only passes its events to the message bus. There is no factory: a program with several clients makes each `SRSClient` itself. Not there yet: events for the start and end of a transmission (`Player.Receiving` has to be polled), and a run on Linux.
 - **Tests per step:** each of steps 1–6 lands its characterisation tests first. Step 3 needs the most: tests on every public member of the current client state before it's split. Step 4 brings the adapter contract test suite and recorded DCS traffic.
-- **Done when:** `DCS-SR-Client` contains only views, view models, the WASAPI and DirectInput wiring, and `App` startup; a headless `ISrsClient` sample runs on Linux; and the in-process integration tests drive `ISrsClient` end to end.
+- **Done when:** `DCS-SR-Client` contains only views, view models, the WASAPI and DirectInput wiring, and `App` startup; a headless `ISRSClient` sample runs on Linux; and the in-process integration tests drive `ISRSClient` end to end.
 
 ### Phase 5: device abstractions and backends (about 3–4 weeks)
 - Start with the backend bake-off (see 4.3): prototype the candidates and measure them with the latency harness on Windows, Linux and macOS.
@@ -367,7 +367,7 @@ In this order, each step shippable:
 - **Done when:** a headless client on Linux can capture, transmit, receive and play audio through miniaudio; the miniaudio backend works on Windows as an option; the backends pass a shared device contract suite (using virtual or loopback devices in CI); and the Null backend is used throughout the integration tests.
 
 ### Phase 6: rebase every consumer onto the core (about 2–4 weeks)
-- ExternalAudio, the DCS gateway (its dummies become `SrsClient` instances with the Null audio backend) and the website gateway move onto `ISrsClient`.
+- ExternalAudio, the DCS gateway (its dummies become `SRSClient` instances with the Null audio backend) and the website gateway move onto `ISRSClient`.
 - Mobile is out of scope: it's unmaintained. It stays in the repo untouched, excluded from the architecture tests and CI, until you decide to delete it or a future Avalonia mobile client replaces it (see 7.6).
 - Publish the NuGet packages, with sample projects and a "build your own client" doc.
 - **Done when:** no project except `SRS.Client.Wpf` contains radio or network logic.
@@ -375,7 +375,7 @@ In this order, each step shippable:
 ### Phase 7: Avalonia (a separate plan)
 
 **Not before the codebase is modernised and the WPF client runs properly on top of it** (decided). WPF stays the shipping UI until then.
-By this point the UI consumes `ISrsClient` and view models only. The port means rewriting the XAML, converters and windowing (overlays); a CommunityToolkit.Mvvm view-model layer can be shared. It could run alongside WPF for a release or two.
+By this point the UI consumes `ISRSClient` and view models only. The port means rewriting the XAML, converters and windowing (overlays); a CommunityToolkit.Mvvm view-model layer can be shared. It could run alongside WPF for a release or two.
 
 ### Biggest risks
 
@@ -425,7 +425,7 @@ By this point the UI consumes `ISrsClient` and view models only. The port means 
 Already on .NET 10, the current LTS, so stay there. Plan the move to .NET 12 (the next LTS, November 2027) as a routine bump.
 
 ### 7.6 Mobile (out of scope for now)
-The MAUI app is unmaintained and out of scope. If a mobile client comes back later, the cheapest route is Avalonia on Android and iOS: the same view models as the desktop client on top of `ISrsClient`, plus a miniaudio backend and a platform input backend. The split is designed so that's possible, but nothing in it depends on mobile.
+The MAUI app is unmaintained and out of scope. If a mobile client comes back later, the cheapest route is Avalonia on Android and iOS: the same view models as the desktop client on top of `ISRSClient`, plus a miniaudio backend and a platform input backend. The split is designed so that's possible, but nothing in it depends on mobile.
 
 ### 7.7 UI pattern and MVVM toolkit
 **Keep MVVM for the desktop and mobile UIs.** It's the pattern WPF and Avalonia are built around (data binding, commands, templates), so it costs the least and ports directly. The alternatives considered:
@@ -437,7 +437,7 @@ How to apply MVVM here:
 - **Toolkit:** standardise on **CommunityToolkit.Mvvm** (source-generated `ObservableProperty` and `RelayCommand`, AOT-friendly). It replaces PropertyChanged.Fody, the hand-rolled `DelegateCommand`, and Caliburn in the server GUI. It's what Avalonia's own templates use now, and it works identically in WPF, so the view models written during phase 4 carry straight over into phase 7.
 - **The core stays UI-pattern-agnostic.** `SRS.Client.Core` doesn't implement `INotifyPropertyChanged` and doesn't know about UI threads. It exposes state as immutable snapshots (records) plus change events or `IObservable<T>`. The view models adapt that for binding and marshal to the UI thread. That keeps the core usable by a web UI, a bot or a game overlay that isn't MVVM at all.
 - **High-frequency data** (VU meters, receive indicators, which update 20–60 times a second) is polled by a UI timer from a cheap snapshot, rather than raising a property-changed event per audio frame.
-- **View models are tested without a UI.** Because they only depend on `ISrsClient` and services, they get plain unit tests, so phase 7 can swap the views and keep the tests.
+- **View models are tested without a UI.** Because they only depend on `ISRSClient` and services, they get plain unit tests, so phase 7 can swap the views and keep the tests.
 
 ## 8. Open questions for you
 

@@ -69,7 +69,7 @@ public class DependencyTests
     {
         AssertDependsOnlyOn(typeof(ClientSession), "SRS.Client.Core", "SRS.Audio", "SRS.Client.Net", "SRS.Protocol",
             "SRS.Radio", "SRS.Settings",
-            "NAudio.Core", "NLog");
+            "NAudio.Core", "NLog", "Microsoft.Extensions.DependencyInjection.Abstractions");
     }
 
     [TestMethod]

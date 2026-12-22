@@ -21,6 +21,11 @@
           "Concentus": "2.2.2"
         }
       },
+      "Microsoft.Extensions.DependencyInjection.Abstractions": {
+        "type": "Transitive",
+        "resolved": "10.0.12",
+        "contentHash": "9/qymSh7hVDMGTGwrLz8MRp5zRyXy9adGDOs4HwRdnLil3oZGYuWeZjbmHgCQ9BL1qBroVfgUK3U/nb61617Cw=="
+      },
       "NAudio.Core": {
         "type": "Transitive",
         "resolved": "2.4.0",
@@ -45,6 +50,7 @@
       "srs.client.core": {
         "type": "Project",
         "dependencies": {
+          "Microsoft.Extensions.DependencyInjection.Abstractions": "[10.0.12, )",
           "NAudio.Core": "[2.4.0, )",
           "NLog": "[6.2.1, )",
           "SRS.Audio": "[1.0.0, )",

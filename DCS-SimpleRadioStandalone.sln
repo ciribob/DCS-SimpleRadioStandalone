@@ -67,6 +67,8 @@ Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "SRS.Adapters.LotATC", "SRS.
 EndProject
 Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "SRS.Adapters.VAICOM", "SRS.Adapters.VAICOM\SRS.Adapters.VAICOM.csproj", "{8CD72D08-A5A0-493A-88B1-DC7C3B0B18AD}"
 EndProject
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "SRS.Sample.Headless", "SRS.Sample.Headless\SRS.Sample.Headless.csproj", "{6D2C4C0E-53C0-4B57-9A0B-0C3B7C1E8A41}"
+EndProject
 Global
 	GlobalSection(SolutionConfigurationPlatforms) = preSolution
 		Debug|x64 = Debug|x64
@@ -165,6 +167,10 @@ Global
 		{8CD72D08-A5A0-493A-88B1-DC7C3B0B18AD}.Debug|x64.Build.0 = Debug|x64
 		{8CD72D08-A5A0-493A-88B1-DC7C3B0B18AD}.Release|x64.ActiveCfg = Release|x64
 		{8CD72D08-A5A0-493A-88B1-DC7C3B0B18AD}.Release|x64.Build.0 = Release|x64
+		{6D2C4C0E-53C0-4B57-9A0B-0C3B7C1E8A41}.Debug|x64.ActiveCfg = Debug|x64
+		{6D2C4C0E-53C0-4B57-9A0B-0C3B7C1E8A41}.Debug|x64.Build.0 = Debug|x64
+		{6D2C4C0E-53C0-4B57-9A0B-0C3B7C1E8A41}.Release|x64.ActiveCfg = Release|x64
+		{6D2C4C0E-53C0-4B57-9A0B-0C3B7C1E8A41}.Release|x64.Build.0 = Release|x64
 	EndGlobalSection
 	GlobalSection(SolutionProperties) = preSolution
 		HideSolutionNode = FALSE

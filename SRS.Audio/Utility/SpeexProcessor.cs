@@ -1,12 +1,14 @@
 ﻿using Ciribob.DCS.SimpleRadio.Standalone.Common.Audio.Utility.Speex;
 using Ciribob.DCS.SimpleRadio.Standalone.Common.Settings;
 using System;
+using NLog;
 
 namespace Ciribob.DCS.SimpleRadio.Standalone.Common.Audio.Utility
 {
     /// <summary>Noise suppression for the microphone, with the player's settings.</summary>
     public class SpeexProcessor : IDisposable
     {
+        private static readonly Logger Logger = LogManager.GetCurrentClassLogger();
         private Preprocessor speex;
         private readonly ISettingsStore<ClientSettings> store;
         private ClientSettings applied;
@@ -14,8 +16,15 @@ namespace Ciribob.DCS.SimpleRadio.Standalone.Common.Audio.Utility
         public SpeexProcessor(ISettingsStore<ClientSettings> store, int frameSize, int sampleRate)
         {
             this.store = store;
-            speex = new Preprocessor(frameSize, sampleRate);
-            speex.AutomaticGainControl = false;
+            try
+            {
+                speex = new Preprocessor(frameSize, sampleRate) { AutomaticGainControl = false };
+            }
+            catch (DllNotFoundException ex)
+            {
+                // we only ship it for Windows
+                Logger.Warn(ex, "No noise suppression: speexdsp is missing");
+            }
         }
 
         #region Disposable
@@ -46,6 +55,8 @@ namespace Ciribob.DCS.SimpleRadio.Standalone.Common.Audio.Utility
 
         public void Process(ArraySegment<short> frame)
         {
+            if (speex == null) return;
+
             ApplySettings();
             speex.Process(frame);
         }

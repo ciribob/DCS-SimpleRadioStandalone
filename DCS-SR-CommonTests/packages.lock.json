@@ -285,6 +285,7 @@
       "srs.client.core": {
         "type": "Project",
         "dependencies": {
+          "Microsoft.Extensions.DependencyInjection.Abstractions": "[10.0.12, )",
           "NAudio.Core": "[2.4.0, )",
           "NLog": "[6.2.1, )",
           "SRS.Audio": "[1.0.0, )",

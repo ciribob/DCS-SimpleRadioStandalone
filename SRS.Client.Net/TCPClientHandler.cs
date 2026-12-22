@@ -47,6 +47,9 @@ public class TCPClientHandler
 
     public event Func<TCPClientStatusMessage, Task> StatusChanged;
 
+    /// <summary>The server has let this client in and sent its settings and clients.</summary>
+    public event Func<Task> Synchronised;
+
     /// <summary>A client joined or changed (true), or left (false).</summary>
     public event Func<SRClientBase, bool, Task> ClientChanged;
 
@@ -142,16 +145,18 @@ public class TCPClientHandler
         }
 
         Logger.Info($"TryConnect @ {_serverEndpoint}");
-        var tcpThread = new Thread(Connect);
+        // here, so that a disconnect right after this isn't lost
+        var cts = _cts = new CancellationTokenSource();
+        var tcpThread = new Thread(() => Connect(cts));
         tcpThread.Start();
     }
 
-    private async void Connect()
+    private async void Connect(CancellationTokenSource cts)
     {
         _lastSent = MonotonicClock.Ticks;
-        using (_cts = new CancellationTokenSource())
+        using (cts)
         {
-            var token = _cts.Token;
+            var token = cts.Token;
             using (_tcpClient = new TcpClient())
             {
                 try
@@ -209,9 +214,9 @@ public class TCPClientHandler
 
                 Disconnect();
             }
-        }
 
-        _cts = null;
+            Interlocked.CompareExchange(ref _cts, null, cts);
+        }
     }
 
     private async Task SendRadiosAsync(SRClientBase client)
@@ -360,6 +365,7 @@ public class TCPClientHandler
 
                                 //add server settings
                                 _serverSettings.Decode(serverMessage.ServerSettings);
+                                await RaiseAsync(Synchronised, h => h());
                                 break;
 
                             case NetworkMessage.MessageType.SERVER_SETTINGS:
@@ -516,10 +522,13 @@ public class TCPClientHandler
 
     public async Task RequestDisconnectAsync()
     {
-        var cts = _cts;
-        if (cts != null)
+        try
         {
-            await cts.CancelAsync();
+            if (_cts is { } cts) await cts.CancelAsync();
+        }
+        catch (ObjectDisposedException)
+        {
+            // it has just ended by itself
         }
     }
 

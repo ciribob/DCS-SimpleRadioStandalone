@@ -31,7 +31,7 @@ public class SyncedServerSettings
 
     private Dictionary<string, List<ServerPresetChannel>> ServerPresetChannels { get; set; } = new();
 
-    public List<DCSRadioCustom> CustomEAMRadios { get; private set; } = new();
+    public List<CustomRadio> CustomEAMRadios { get; private set; } = new();
 
     public string ServerVersion { get; set; }
 
@@ -59,9 +59,9 @@ public class SyncedServerSettings
 
         if (encoded.TryGetValue("SERVER_EAM_RADIO_PRESET", out var json))
         {
-            var radios = DecodeJson<List<DCSRadioCustom>>(json);
+            var radios = DecodeJson<List<CustomRadio>>(json);
             var valid = radios.Count == 11 && radios[0].modulation is (Modulation.DISABLED or Modulation.INTERCOM);
-            CustomEAMRadios = valid ? radios : new List<DCSRadioCustom>();
+            CustomEAMRadios = valid ? radios : new List<CustomRadio>();
         }
 
         Updated?.Invoke();

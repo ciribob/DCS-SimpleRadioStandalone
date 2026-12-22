@@ -1,9 +1,9 @@
 ﻿using Ciribob.DCS.SimpleRadio.Standalone.Common.Models.Player;
 using System;
 
-namespace Ciribob.DCS.SimpleRadio.Standalone.Client.Network.DCS.Models.DCSState;
+namespace Ciribob.DCS.SimpleRadio.Standalone.Client.State;
 
-public class DCSPlayerSideInfo
+public class PlayerSideInfo
 {
     public string name = "";
     public int seat; // 0 is front / normal - 1 is back seat
@@ -15,7 +15,7 @@ public class DCSPlayerSideInfo
     {
         if (obj == null) return false;
 
-        return obj is DCSPlayerSideInfo info &&
+        return obj is PlayerSideInfo info &&
                name == info.name &&
                side == info.side &&
                seat == info.seat;

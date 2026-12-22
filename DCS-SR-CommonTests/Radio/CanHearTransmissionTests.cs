@@ -3,12 +3,12 @@ using Ciribob.DCS.SimpleRadio.Standalone.Common.Models;
 using Ciribob.DCS.SimpleRadio.Standalone.Common.Models.Player;
 using Microsoft.VisualStudio.TestTools.UnitTesting;
 
-namespace Ciribob.DCS.SimpleRadio.Standalone.Common.Tests.Radio;
+namespace Ciribob.DCS.SimpleRadio.Standalone.Common.Tests.Radios;
 
 /// <summary>
 ///     Characterisation tests for the receive decision the server uses to route voice
 ///     (<see cref="PlayerRadioInfoBase.CanHearTransmission" />). The WPF client has a copy of the same logic
-///     (DCSPlayerRadioInfo) and Mobile a diverged one; see known-bugs.md.
+///     (PlayerRadioInfo) and Mobile a diverged one; see known-bugs.md.
 /// </summary>
 [TestClass]
 public class CanHearTransmissionTests

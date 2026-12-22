@@ -3,7 +3,7 @@ using System.Collections.Generic;
 using System.IO;
 using System.Linq;
 using System.Text.Json;
-using Ciribob.DCS.SimpleRadio.Standalone.Client.Network.DCS.Models.DCSState;
+using Ciribob.DCS.SimpleRadio.Standalone.Client.State;
 using Ciribob.DCS.SimpleRadio.Standalone.Common;
 using Ciribob.DCS.SimpleRadio.Standalone.Common.Models.Player;
 using NLog;
@@ -27,7 +27,7 @@ public static class ExternalAwacsRadios
 
     /// <param name="folder">Where the user's radio files are.</param>
     /// <param name="serverRadios">The server's, or null not to use them.</param>
-    public static DCSRadio[] Load(string folder, IReadOnlyList<DCSRadioCustom> serverRadios)
+    public static Radio[] Load(string folder, IReadOnlyList<CustomRadio> serverRadios)
     {
         var radios = FromServer(serverRadios) ?? FromFile(Path.Combine(folder, CustomFile)) ??
             FromFile(Path.Combine(folder, DefaultFile));
@@ -35,7 +35,7 @@ public static class ExternalAwacsRadios
         {
             Logger.Warn("Failed to load AWACS radio file from server, default or custom one");
             return Enumerable.Range(0, Constants.MAX_RADIOS)
-                .Select(_ => new DCSRadio { name = "No Radio", secFreq = 0 }).ToArray();
+                .Select(_ => new Radio { name = "No Radio", secFreq = 0 }).ToArray();
         }
 
         foreach (var radio in radios.Where(r => r.modulation == Modulation.MIDS))
@@ -43,22 +43,22 @@ public static class ExternalAwacsRadios
             radio.freq = 1030100000.0;
             radio.freqMin = 1030000000;
             radio.freqMax = 1060000000;
-            radio.encMode = DCSRadio.EncryptionMode.NO_ENCRYPTION;
-            radio.guardFreqMode = DCSRadio.FreqMode.COCKPIT;
-            radio.volMode = DCSRadio.VolumeMode.OVERLAY;
-            radio.freqMode = DCSRadio.FreqMode.OVERLAY;
+            radio.encMode = Radio.EncryptionMode.NO_ENCRYPTION;
+            radio.guardFreqMode = Radio.FreqMode.COCKPIT;
+            radio.volMode = Radio.VolumeMode.OVERLAY;
+            radio.freqMode = Radio.FreqMode.OVERLAY;
         }
 
         return radios;
     }
 
-    private static DCSRadio[] FromFile(string file)
+    private static Radio[] FromFile(string file)
     {
         if (!File.Exists(file)) return null;
 
         try
         {
-            var radios = JsonSerializer.Deserialize<DCSRadio[]>(File.ReadAllText(file), Json);
+            var radios = JsonSerializer.Deserialize<Radio[]>(File.ReadAllText(file), Json);
             if (radios?.All(r => r != null) == true) return radios;
 
             Logger.Warn($"{file} has no radios, or an empty one");
@@ -71,18 +71,18 @@ public static class ExternalAwacsRadios
         return null;
     }
 
-    private static DCSRadio[] FromServer(IReadOnlyList<DCSRadioCustom> radios)
+    private static Radio[] FromServer(IReadOnlyList<CustomRadio> radios)
     {
         if (radios?.Count != Constants.MAX_RADIOS || radios.Any(r => r == null)) return null;
 
-        return radios.Select(radio => new DCSRadio
+        return radios.Select(radio => new Radio
         {
             freq = radio.freq, freqMin = radio.freqMin, freqMax = radio.freqMax, secFreq = radio.secFreq,
             modulation = radio.modulation, name = radio.name, model = radio.model, expansion = radio.expansion,
             channel = radio.channel, enc = radio.enc, encKey = radio.encKey, rxOnly = radio.rxOnly, simul = radio.simul,
-            volume = 1.0f, freqMode = (DCSRadio.FreqMode)radio.freqMode,
-            guardFreqMode = (DCSRadio.FreqMode)radio.guardFreqMode, volMode = (DCSRadio.VolumeMode)radio.volMode,
-            encMode = (DCSRadio.EncryptionMode)radio.encMode, rtMode = (DCSRadio.RetransmitMode)radio.rtMode
+            volume = 1.0f, freqMode = (Radio.FreqMode)radio.freqMode,
+            guardFreqMode = (Radio.FreqMode)radio.guardFreqMode, volMode = (Radio.VolumeMode)radio.volMode,
+            encMode = (Radio.EncryptionMode)radio.encMode, rtMode = (Radio.RetransmitMode)radio.rtMode
         }).ToArray();
     }
 }

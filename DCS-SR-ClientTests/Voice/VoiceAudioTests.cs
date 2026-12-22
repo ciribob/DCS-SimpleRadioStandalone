@@ -2,7 +2,7 @@
 using System.Collections.Generic;
 using System.Linq;
 using System.Threading;
-using Ciribob.DCS.SimpleRadio.Standalone.Client.Network.DCS.Models.DCSState;
+using Ciribob.DCS.SimpleRadio.Standalone.Client.State;
 using Ciribob.DCS.SimpleRadio.Standalone.Common;
 using Ciribob.DCS.SimpleRadio.Standalone.Common.Audio.Models;
 using Ciribob.DCS.SimpleRadio.Standalone.Common.Models;
@@ -23,8 +23,8 @@ public class VoiceAudioTests
     public void Init()
     {
         _voice = new VoiceDriver();
-        _voice.Radios.radios[0] = new DCSRadio { freq = 100, modulation = Modulation.INTERCOM };
-        _voice.Radios.radios[1] = new DCSRadio { freq = 251e6, modulation = Modulation.AM };
+        _voice.Radios.radios[0] = new Radio { freq = 100, modulation = Modulation.INTERCOM };
+        _voice.Radios.radios[1] = new Radio { freq = 251e6, modulation = Modulation.AM };
         _voice.Radios.selected = 1;
         _voice.Radios.LastUpdate = MonotonicClock.Ticks;
     }

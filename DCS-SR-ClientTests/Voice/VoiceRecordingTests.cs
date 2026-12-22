@@ -4,7 +4,7 @@ using System.Globalization;
 using System.Linq;
 using System.Text;
 using System.Threading;
-using Ciribob.DCS.SimpleRadio.Standalone.Client.Network.DCS.Models.DCSState;
+using Ciribob.DCS.SimpleRadio.Standalone.Client.State;
 using Ciribob.DCS.SimpleRadio.Standalone.Common;
 using Ciribob.DCS.SimpleRadio.Standalone.Common.Audio.Models;
 using Ciribob.DCS.SimpleRadio.Standalone.Common.Models;
@@ -139,7 +139,7 @@ public class VoiceRecordingTests
                     Modulation.AM, Modulation.AM, Modulation.AM, Modulation.FM, Modulation.HAVEQUICK, Modulation.MIDS,
                     Modulation.DISABLED
                 ];
-            radios.radios[i] = new DCSRadio
+            radios.radios[i] = new Radio
             {
                 freq = i == 0 ? 100 : Frequencies[random.Next(Frequencies.Length)],
                 secFreq = random.Next(4) == 0 ? 243e6 : 0,
@@ -150,15 +150,15 @@ public class VoiceRecordingTests
             };
         }
 
-        radios.radios[MarkerRadio] = new DCSRadio { freq = MarkerFrequency, modulation = Modulation.AM };
+        radios.radios[MarkerRadio] = new Radio { freq = MarkerFrequency, modulation = Modulation.AM };
         radios.selected = (short)random.Next(-1, MarkerRadio);
         radios.simultaneousTransmission = random.Next(3) == 0;
         radios.intercomHotMic = random.Next(4) == 0;
         radios.inAircraft = random.Next(2) == 0;
         radios.unitId = (uint)random.Next(1, 4);
         radios.control = random.Next(3) == 0
-            ? DCSPlayerRadioInfo.RadioSwitchControls.IN_COCKPIT
-            : DCSPlayerRadioInfo.RadioSwitchControls.HOTAS;
+            ? PlayerRadioInfo.RadioSwitchControls.IN_COCKPIT
+            : PlayerRadioInfo.RadioSwitchControls.HOTAS;
 
         _voice.Profile(p => p with
         {

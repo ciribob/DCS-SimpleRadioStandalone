@@ -7,7 +7,7 @@ using System.Net;
 using System.Net.Sockets;
 using System.Text;
 using System.Text.Json;
-using Ciribob.DCS.SimpleRadio.Standalone.Client.Network.DCS.Models.DCSState;
+using Ciribob.DCS.SimpleRadio.Standalone.Client.State;
 using Ciribob.DCS.SimpleRadio.Standalone.Common.Models.Player;
 using Ciribob.DCS.SimpleRadio.Standalone.Common.Settings;
 using Ciribob.DCS.SimpleRadio.Standalone.Common.Tests.Support;
@@ -99,7 +99,7 @@ public class RadioRecordingTests
             JsonSerializer.Serialize(sent, new JsonSerializerOptions { WriteIndented = true }));
     }
 
-    private string Act(Random random, ref DCSPlayerRadioInfo message, out string action)
+    private string Act(Random random, ref PlayerRadioInfo message, out string action)
     {
         var radio = random.Next(-1, 12);
         var on = random.Next(2) == 0;
@@ -112,7 +112,7 @@ public class RadioRecordingTests
                 action =
                     $"DCS {message.unit}/{message.unitId}/{message.seat} control={message.control} iff={message.iff.control}";
                 _player.Receive(
-                    JsonSerializer.Deserialize<DCSPlayerRadioInfo>(JsonSerializer.Serialize(message, Json), Json));
+                    JsonSerializer.Deserialize<PlayerRadioInfo>(JsonSerializer.Serialize(message, Json), Json));
                 return "";
             case < 14:
                 double[] steps = [10, 1, 0.1, 0.01, 0.001, -10, -1, -0.1, -0.01, -0.001];
@@ -270,16 +270,16 @@ public class RadioRecordingTests
         return "";
     }
 
-    private static DCSPlayerRadioInfo Message(Random random)
+    private static PlayerRadioInfo Message(Random random)
     {
         string[] units = ["A-10C", "FA-18C_hornet", "UH-1H", "EAM"];
-        var message = new DCSPlayerRadioInfo
+        var message = new PlayerRadioInfo
         {
             name = "Pilot", unit = units[random.Next(units.Length)],
-            unitId = random.Next(5) == 0 ? DCSPlayerRadioInfo.UnitIdOffset + 1 : (uint)random.Next(1, 4),
+            unitId = random.Next(5) == 0 ? PlayerRadioInfo.UnitIdOffset + 1 : (uint)random.Next(1, 4),
             seat = random.Next(2), inAircraft = random.Next(4) != 0, selected = (short)random.Next(-1, 11),
-            control = (DCSPlayerRadioInfo.RadioSwitchControls)random.Next(2),
-            simultaneousTransmissionControl = (DCSPlayerRadioInfo.SimultaneousTransmissionControl)random.Next(2),
+            control = (PlayerRadioInfo.RadioSwitchControls)random.Next(2),
+            simultaneousTransmissionControl = (PlayerRadioInfo.SimultaneousTransmissionControl)random.Next(2),
             radios = Enumerable.Range(0, random.Next(4) == 0 ? 5 : 11).Select(i => Radio(random, i)).ToArray()
         };
         message.ambient.abType = "jet";
@@ -292,21 +292,21 @@ public class RadioRecordingTests
         return message;
     }
 
-    private static DCSRadio Radio(Random random, int index)
+    private static Radio Radio(Random random, int index)
     {
         if (index == 0)
-            return new DCSRadio
+            return new Radio
             {
                 name = "Intercom", freq = 100, freqMin = 100, freqMax = 100, secFreq = 0,
                 modulation = Modulation.INTERCOM,
                 volume = 0.8f, IntercomUnitId = (uint)random.Next(2)
             };
         if (index > 4 && random.Next(3) != 0)
-            return new DCSRadio { name = "No Radio", modulation = Modulation.DISABLED };
+            return new Radio { name = "No Radio", modulation = Modulation.DISABLED };
 
         var mids = random.Next(6) == 0;
         var vhf = random.Next(3) == 0;
-        return new DCSRadio
+        return new Radio
         {
             name = mids ? "MIDS" : vhf ? "ARC-222" : "ARC-164 UHF", model = "arc210",
             freq = mids ? 1030100000 :
@@ -315,15 +315,15 @@ public class RadioRecordingTests
             freqMax = mids ? 1060000000 : vhf ? 151975000 : 399975000,
             secFreq = random.Next(2) * 243000000, volume = random.Next(11) / 10f, channel = random.Next(-1, 9),
             modulation = mids ? Modulation.MIDS : (Modulation)random.Next(2),
-            freqMode = (DCSRadio.FreqMode)random.Next(2), guardFreqMode = (DCSRadio.FreqMode)random.Next(2),
-            volMode = (DCSRadio.VolumeMode)random.Next(2), encMode = (DCSRadio.EncryptionMode)random.Next(4),
-            rtMode = (DCSRadio.RetransmitMode)random.Next(3), enc = random.Next(2) == 0, encKey = (byte)random.Next(6),
+            freqMode = (Radio.FreqMode)random.Next(2), guardFreqMode = (Radio.FreqMode)random.Next(2),
+            volMode = (Radio.VolumeMode)random.Next(2), encMode = (Radio.EncryptionMode)random.Next(4),
+            rtMode = (Radio.RetransmitMode)random.Next(3), enc = random.Next(2) == 0, encKey = (byte)random.Next(6),
             retransmit = random.Next(2) == 0, simul = random.Next(4) == 0, rxOnly = random.Next(6) == 0,
             expansion = random.Next(5) == 0
         };
     }
 
-    private static void Vary(Random random, DCSPlayerRadioInfo message)
+    private static void Vary(Random random, PlayerRadioInfo message)
     {
         var radio = message.radios[random.Next(message.radios.Length)];
         switch (random.Next(8))
@@ -366,7 +366,7 @@ public class RadioRecordingTests
             ["iff"] = JsonSerializer.Serialize(radios.iff, Json)
         };
         for (var i = 0; i < radios.radios.Length; i++)
-            foreach (var field in typeof(DCSRadio).GetFields().Where(f => !f.IsStatic))
+            foreach (var field in typeof(Radio).GetFields().Where(f => !f.IsStatic))
                 state[$"{i}.{field.Name}"] =
                     string.Create(CultureInfo.InvariantCulture, $"{field.GetValue(radios.radios[i])}");
         for (var i = 0; i < radios.radios.Length; i++)

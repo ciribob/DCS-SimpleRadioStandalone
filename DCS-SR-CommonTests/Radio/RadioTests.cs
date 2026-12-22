@@ -4,13 +4,13 @@ using System.IO;
 using System.Linq;
 using System.Threading.Tasks;
 using Ciribob.DCS.SimpleRadio.Standalone.Client;
-using Ciribob.DCS.SimpleRadio.Standalone.Client.Network.DCS.Models.DCSState;
+using Ciribob.DCS.SimpleRadio.Standalone.Client.State;
 using Ciribob.DCS.SimpleRadio.Standalone.Client.Settings.RadioChannels;
 using Ciribob.DCS.SimpleRadio.Standalone.Common.Models.Player;
 using Ciribob.DCS.SimpleRadio.Standalone.Common.Settings;
 using Microsoft.VisualStudio.TestTools.UnitTesting;
 
-namespace Ciribob.DCS.SimpleRadio.Standalone.Common.Tests.Radio;
+namespace Ciribob.DCS.SimpleRadio.Standalone.Common.Tests.Radios;
 
 /// <summary>What the client's recordings (RadioRecordingTests) don't reach. Needs no Windows.</summary>
 [TestClass]
@@ -70,7 +70,7 @@ public class RadioTests
     [TestMethod]
     public void AwacsRadiosComeFromTheServerThenTheUserThenSRS()
     {
-        var server = Enumerable.Range(0, 11).Select(i => new DCSRadioCustom { name = "server" + i }).ToList();
+        var server = Enumerable.Range(0, 11).Select(i => new CustomRadio { name = "server" + i }).ToList();
         server[1].modulation = Modulation.MIDS;
         Write(ExternalAwacsRadios.DefaultFile, "srs");
         Assert.AreEqual("srs", Name(null));
@@ -89,7 +89,7 @@ public class RadioTests
         void Write(string file, string name) =>
             File.WriteAllText(Path.Combine(_dir, file), $"[{{}}, {{\"name\": \"{name}\"}},]");
 
-        string Name(List<DCSRadioCustom> custom) => ExternalAwacsRadios.Load(_dir, custom)[1].name;
+        string Name(List<CustomRadio> custom) => ExternalAwacsRadios.Load(_dir, custom)[1].name;
     }
 
     [TestMethod]
@@ -112,13 +112,13 @@ public class RadioTests
         Assert.IsFalse(player.Radios.radios[1].enc);
     }
 
-    private static DCSPlayerRadioInfo Aircraft()
+    private static PlayerRadioInfo Aircraft()
     {
-        var aircraft = new DCSPlayerRadioInfo { name = "Pilot", unit = "MiG-29A", unitId = 7 };
-        aircraft.radios[1] = new DCSRadio
+        var aircraft = new PlayerRadioInfo { name = "Pilot", unit = "MiG-29A", unitId = 7 };
+        aircraft.radios[1] = new Radio
         {
             name = "R-862", modulation = Modulation.AM, freq = 251e6, freqMin = 225e6, freqMax = 400e6,
-            freqMode = DCSRadio.FreqMode.OVERLAY, encMode = DCSRadio.EncryptionMode.ENCRYPTION_JUST_OVERLAY
+            freqMode = Radio.FreqMode.OVERLAY, encMode = Radio.EncryptionMode.ENCRYPTION_JUST_OVERLAY
         };
         return aircraft;
     }

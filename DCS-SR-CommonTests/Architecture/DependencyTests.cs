@@ -81,6 +81,21 @@ public class DependencyTests
         AssertDependsOnlyOn(typeof(VAICOMAdapter), "SRS.Adapters.VAICOM", allowed);
     }
 
+    [TestMethod]
+    public void OnlyAdaptersAreNamedAfterAGame()
+    {
+        Type[] libraries =
+        [
+            typeof(UDPVoicePacket), typeof(ClientSettingsStore), typeof(IClientAudioContext), typeof(PlayerState),
+            typeof(TCPClientHandler), typeof(ClientSession), typeof(SRSServer)
+        ];
+        const string root = "Ciribob.DCS.SimpleRadio.Standalone.";
+        var names = libraries.SelectMany(type => type.Assembly.GetTypes())
+            .Where(type => type.FullName.Replace(root, "").Contains("DCS"))
+            .Select(type => type.FullName).ToList();
+        Assert.AreEqual(0, names.Count, string.Join(", ", names));
+    }
+
     private static void AssertDependsOnlyOn(Type type, string library, params string[] allowed)
     {
         Assert.AreEqual(library, type.Assembly.GetName().Name);

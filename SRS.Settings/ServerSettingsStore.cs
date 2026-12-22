@@ -87,17 +87,17 @@ public sealed class ServerSettingsStore : FileSettingsStore<ServerSettings>, IDi
         return settings;
     }
 
-    private static List<DCSRadioCustom> ReadAwacsRadios(string path)
+    private static List<CustomRadio> ReadAwacsRadios(string path)
     {
         try
         {
             if (!System.IO.File.Exists(path))
             {
                 Logger.Error($"Custom Radios file not found at {path}");
-                return new List<DCSRadioCustom>();
+                return new List<CustomRadio>();
             }
 
-            var radios = JsonSerializer.Deserialize<List<DCSRadioCustom>>(System.IO.File.ReadAllText(path), PresetJson);
+            var radios = JsonSerializer.Deserialize<List<CustomRadio>>(System.IO.File.ReadAllText(path), PresetJson);
             if (radios?.Count == Constants.MAX_RADIOS) return radios;
 
             Logger.Error(
@@ -108,6 +108,6 @@ public sealed class ServerSettingsStore : FileSettingsStore<ServerSettings>, IDi
             Logger.Error($"Unable to parse custom radio file. Error: {ex.Message}");
         }
 
-        return new List<DCSRadioCustom>();
+        return new List<CustomRadio>();
     }
 }

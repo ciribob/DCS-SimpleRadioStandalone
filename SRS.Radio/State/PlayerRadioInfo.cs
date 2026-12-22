@@ -5,9 +5,9 @@ using Ciribob.DCS.SimpleRadio.Standalone.Common;
 using Ciribob.DCS.SimpleRadio.Standalone.Common.Models;
 using Ciribob.DCS.SimpleRadio.Standalone.Common.Models.Player;
 
-namespace Ciribob.DCS.SimpleRadio.Standalone.Client.Network.DCS.Models.DCSState;
+namespace Ciribob.DCS.SimpleRadio.Standalone.Client.State;
 
-public class DCSPlayerRadioInfo
+public class PlayerRadioInfo
 {
     //HOTAS or IN COCKPIT controls
     public enum RadioSwitchControls
@@ -31,7 +31,7 @@ public class DCSPlayerRadioInfo
         abType = ""
     };
 
-    public DCSAircraftCapabilities capabilities = new();
+    public AircraftCapabilities capabilities = new();
 
     public RadioSwitchControls control = RadioSwitchControls.HOTAS;
 
@@ -47,7 +47,7 @@ public class DCSPlayerRadioInfo
 
     public volatile bool ptt;
 
-    public DCSRadio[] radios = new DCSRadio[Constants.MAX_RADIOS]; //10 + intercom
+    public Radio[] radios = new Radio[Constants.MAX_RADIOS]; //10 + intercom
 
     public int seat;
 
@@ -63,9 +63,9 @@ public class DCSPlayerRadioInfo
 
     public uint unitId;
 
-    public DCSPlayerRadioInfo()
+    public PlayerRadioInfo()
     {
-        for (var i = 0; i < Constants.MAX_RADIOS; i++) radios[i] = new DCSRadio();
+        for (var i = 0; i < Constants.MAX_RADIOS; i++) radios[i] = new Radio();
     }
 
     [JsonIgnore] public long LastUpdate { get; set; }
@@ -87,7 +87,7 @@ public class DCSPlayerRadioInfo
         simultaneousTransmissionControl = SimultaneousTransmissionControl.EXTERNAL_DCS_CONTROL;
         LastUpdate = 0;
         seat = 0;
-        for (var i = 0; i < Constants.MAX_RADIOS; i++) radios[i] = new DCSRadio();
+        for (var i = 0; i < Constants.MAX_RADIOS; i++) radios[i] = new Radio();
     }
 
     // override object.Equals
@@ -97,7 +97,7 @@ public class DCSPlayerRadioInfo
         {
             if (compare == null || GetType() != compare.GetType()) return false;
 
-            var compareRadio = compare as DCSPlayerRadioInfo;
+            var compareRadio = compare as PlayerRadioInfo;
 
             if (control != compareRadio.control) return false;
             //if (side != compareRadio.side)
@@ -161,14 +161,14 @@ public class DCSPlayerRadioInfo
         return diff < 500;
     }
 
-    public DCSPlayerRadioInfo DeepClone()
+    public PlayerRadioInfo DeepClone()
     {
-        var clone = (DCSPlayerRadioInfo)MemberwiseClone();
+        var clone = (PlayerRadioInfo)MemberwiseClone();
 
         clone.iff = iff.Copy();
         clone.ambient = ambient.Copy();
         //ignore position
-        clone.radios = new DCSRadio[Constants.MAX_RADIOS];
+        clone.radios = new Radio[Constants.MAX_RADIOS];
 
         for (var i = 0; i < radios.Length; i++) clone.radios[i] = radios[i].DeepClone();
 
@@ -206,7 +206,7 @@ public class DCSPlayerRadioInfo
 
 
     //TODO merge this so we dont have two versions of CanHearTransmission!
-    public DCSRadio CanHearTransmission(double frequency,
+    public Radio CanHearTransmission(double frequency,
         Modulation modulation,
         byte encryptionKey,
         bool strictEncryption,
@@ -222,12 +222,12 @@ public class DCSPlayerRadioInfo
         //       return null;
         //   }
 
-        DCSRadio bestMatchingRadio = null;
+        Radio bestMatchingRadio = null;
         RadioReceivingState bestMatchingRadioState = null;
         var bestMatchingDecryptable = false;
 
         // Of the radios that can play this, prefer the selected one, then an audible one, then the lowest numbered
-        DCSRadio bestUsableRadio = null;
+        Radio bestUsableRadio = null;
         RadioReceivingState bestUsableState = null;
         var bestUsableScore = -1;
 

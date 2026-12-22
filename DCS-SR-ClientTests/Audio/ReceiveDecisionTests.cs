@@ -1,7 +1,7 @@
 ﻿using System.Collections.Generic;
 using System.Linq;
 using Ciribob.DCS.SimpleRadio.Standalone.Client.Audio.Managers;
-using Ciribob.DCS.SimpleRadio.Standalone.Client.Network.DCS.Models.DCSState;
+using Ciribob.DCS.SimpleRadio.Standalone.Client.State;
 using Ciribob.DCS.SimpleRadio.Standalone.Common.Helpers;
 using Ciribob.DCS.SimpleRadio.Standalone.Common.Models;
 using Ciribob.DCS.SimpleRadio.Standalone.Common.Models.Player;
@@ -23,9 +23,9 @@ public class ReceiveDecisionTests
     private static readonly LatLngPosition Kutaisi = new() { lat = 42.18, lng = 42.48, alt = 1000 }; // ~95 km
     private static readonly LatLngPosition FarAway = new() { lat = 10, lng = 10, alt = 1000 }; // thousands of km
 
-    private static DCSPlayerRadioInfo Radios(params (double freq, Modulation mod)[] radios)
+    private static PlayerRadioInfo Radios(params (double freq, Modulation mod)[] radios)
     {
-        var info = new DCSPlayerRadioInfo { unitId = 100, selected = 1 };
+        var info = new PlayerRadioInfo { unitId = 100, selected = 1 };
         for (var i = 0; i < radios.Length; i++)
         {
             info.radios[i + 1].freq = radios[i].freq;
@@ -240,7 +240,7 @@ public class ReceiveDecisionTests
         {
             return new RadioReceivingPriority
             {
-                Decryptable = decryptable, ReceivingRadio = new DCSRadio { volume = volume },
+                Decryptable = decryptable, ReceivingRadio = new Radio { volume = volume },
                 ReceivingState = new RadioReceivingState { ReceivedOn = on },
             };
         }

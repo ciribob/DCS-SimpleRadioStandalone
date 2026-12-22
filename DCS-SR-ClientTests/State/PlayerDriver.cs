@@ -3,7 +3,7 @@ using System.Collections.Generic;
 using System.IO;
 using System.Threading.Tasks;
 using Ciribob.DCS.SimpleRadio.Standalone.Client.Network.DCS;
-using Ciribob.DCS.SimpleRadio.Standalone.Client.Network.DCS.Models.DCSState;
+using Ciribob.DCS.SimpleRadio.Standalone.Client.State;
 using Ciribob.DCS.SimpleRadio.Standalone.Client.Singletons;
 using Ciribob.DCS.SimpleRadio.Standalone.Client.Utils;
 using Ciribob.DCS.SimpleRadio.Standalone.Common.Network.Client;
@@ -54,7 +54,7 @@ internal sealed class PlayerDriver : IDisposable
         _dcs.Start();
     }
 
-    public DCSPlayerRadioInfo Radios => _state.Player.Radios;
+    public PlayerRadioInfo Radios => _state.Player.Radios;
 
     /// <summary>What was sent to the server since the last look.</summary>
     public List<SRClientBase> Sent { get; } = new();
@@ -83,7 +83,7 @@ internal sealed class PlayerDriver : IDisposable
         CurrentClient.Session.Server.Decode(settings);
     }
 
-    public void Receive(DCSPlayerRadioInfo message)
+    public void Receive(PlayerRadioInfo message)
     {
         _state.UpdateRadiosAsync(message).GetAwaiter().GetResult();
     }

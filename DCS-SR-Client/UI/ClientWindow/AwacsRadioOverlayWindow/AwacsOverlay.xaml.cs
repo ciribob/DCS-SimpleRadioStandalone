@@ -4,7 +4,7 @@ using System.Windows;
 using System.Windows.Input;
 using System.Windows.Media;
 using System.Windows.Threading;
-using Ciribob.DCS.SimpleRadio.Standalone.Client.Network.DCS.Models.DCSState;
+using Ciribob.DCS.SimpleRadio.Standalone.Client.State;
 using Ciribob.DCS.SimpleRadio.Standalone.Client.Singletons;
 using Ciribob.DCS.SimpleRadio.Standalone.Client.Utils;
 using Ciribob.DCS.SimpleRadio.Standalone.Common.Models.Player;
@@ -109,7 +109,7 @@ public partial class AwaRadioOverlayWindow : Window
         {
             if (_session.Player.IsConnected && dcsPlayerRadioInfo.IsCurrent()
                                                   && _session.Player.Radios
-                                                      .simultaneousTransmissionControl == DCSPlayerRadioInfo
+                                                      .simultaneousTransmissionControl == PlayerRadioInfo
                                                       .SimultaneousTransmissionControl.ENABLED_INTERNAL_SRS_CONTROLS)
             {
                 ToggleGlobalSimultaneousTransmissionButton.IsEnabled = true;

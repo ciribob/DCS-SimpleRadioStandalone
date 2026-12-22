@@ -3,9 +3,9 @@
 
 using System;
 
-//Pretty much identical to DCSRadio.cs in the client - but i dont want to have to copy all the other DCS specific dependancies to common
-//any changes to DCSRadio.cs must also be here
-public class DCSRadioCustom
+//Pretty much identical to Radio.cs in the client - but i dont want to have to copy all the other DCS specific dependancies to common
+//any changes to Radio.cs must also be here
+public class CustomRadio
 {
     public int channel = -1;
 

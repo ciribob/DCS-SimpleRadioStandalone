@@ -1,7 +1,7 @@
 ﻿using System;
 using System.Collections.Generic;
 using System.Linq;
-using Ciribob.DCS.SimpleRadio.Standalone.Client.Network.DCS.Models.DCSState;
+using Ciribob.DCS.SimpleRadio.Standalone.Client.State;
 using Ciribob.DCS.SimpleRadio.Standalone.Client.Network.Models;
 using Ciribob.DCS.SimpleRadio.Standalone.Common;
 using Ciribob.DCS.SimpleRadio.Standalone.Common.Models;
@@ -23,8 +23,8 @@ public sealed class PlayerState
         _server = server;
     }
 
-    public DCSPlayerRadioInfo Radios { get; } = new();
-    public DCSPlayerSideInfo Side { get; } = new();
+    public PlayerRadioInfo Radios { get; } = new();
+    public PlayerSideInfo Side { get; } = new();
     public RadioSendingState Sending { get; set; } = new();
     public RadioReceivingState[] Receiving { get; } = new RadioReceivingState[Constants.MAX_RADIOS];
 

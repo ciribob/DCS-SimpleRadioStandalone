@@ -1,6 +1,6 @@
 ﻿using System;
 using System.Collections.Generic;
-using Ciribob.DCS.SimpleRadio.Standalone.Client.Network.DCS.Models.DCSState;
+using Ciribob.DCS.SimpleRadio.Standalone.Client.State;
 using Ciribob.DCS.SimpleRadio.Standalone.Client.Settings.RadioChannels;
 using Ciribob.DCS.SimpleRadio.Standalone.Common.Helpers;
 using Ciribob.DCS.SimpleRadio.Standalone.Common.Models.Player;
@@ -29,8 +29,8 @@ public sealed class RadioControls
         var radio = GetRadio(radioId);
 
         if (radio != null && radioId > 0)
-            if ((radio.freqMode == DCSRadio.FreqMode.OVERLAY
-                 || radio.guardFreqMode == DCSRadio.FreqMode.OVERLAY)
+            if ((radio.freqMode == Radio.FreqMode.OVERLAY
+                 || radio.guardFreqMode == Radio.FreqMode.OVERLAY)
                 && radio.modulation != Modulation.MIDS)
             {
                 if (radio.secFreq > 0)
@@ -47,8 +47,8 @@ public sealed class RadioControls
         var radio = GetRadio(radioId);
 
         if (radio != null && radioId > 0)
-            if ((radio.freqMode == DCSRadio.FreqMode.OVERLAY
-                 || radio.guardFreqMode == DCSRadio.FreqMode.OVERLAY)
+            if ((radio.freqMode == Radio.FreqMode.OVERLAY
+                 || radio.guardFreqMode == Radio.FreqMode.OVERLAY)
                 && radio.modulation != Modulation.MIDS)
             {
                 if (!enabled)
@@ -72,7 +72,7 @@ public sealed class RadioControls
         if (radio != null && radioId > 0)
             if (radio.modulation != Modulation.DISABLED
                 && radio.modulation != Modulation.INTERCOM
-                && radio.freqMode == DCSRadio.FreqMode.OVERLAY)
+                && radio.freqMode == Radio.FreqMode.OVERLAY)
             {
                 if (delta)
                 {
@@ -150,7 +150,7 @@ public sealed class RadioControls
         if (radio != null)
             if (radio.modulation != Modulation.DISABLED
                 && _player.Radios.control ==
-                DCSPlayerRadioInfo.RadioSwitchControls.HOTAS)
+                PlayerRadioInfo.RadioSwitchControls.HOTAS)
             {
                 _player.Radios.selected = (short)radioId;
                 return true;
@@ -159,7 +159,7 @@ public sealed class RadioControls
         return false;
     }
 
-    public DCSRadio GetRadio(int radio)
+    public Radio GetRadio(int radio)
     {
         var dcsPlayerRadioInfo = _player.Radios;
 
@@ -178,7 +178,7 @@ public sealed class RadioControls
             if (radio.modulation != Modulation.DISABLED &&
                 radio.modulation != Modulation.MIDS) // disabled or MIDS
                 //update stuff
-                if (radio.encMode == DCSRadio.EncryptionMode.ENCRYPTION_JUST_OVERLAY)
+                if (radio.encMode == Radio.EncryptionMode.ENCRYPTION_JUST_OVERLAY)
                 {
                     if (radio.enc)
                         radio.enc = false;
@@ -199,8 +199,8 @@ public sealed class RadioControls
             if (currentRadio.modulation != Modulation.DISABLED) // disabled
                 //update stuff
                 if (currentRadio.encMode ==
-                    DCSRadio.EncryptionMode.ENCRYPTION_COCKPIT_TOGGLE_OVERLAY_CODE ||
-                    currentRadio.encMode == DCSRadio.EncryptionMode.ENCRYPTION_JUST_OVERLAY)
+                    Radio.EncryptionMode.ENCRYPTION_COCKPIT_TOGGLE_OVERLAY_CODE ||
+                    currentRadio.encMode == Radio.EncryptionMode.ENCRYPTION_JUST_OVERLAY)
                 {
                     if (encKey > 252)
                         encKey = 252;
@@ -217,7 +217,7 @@ public sealed class RadioControls
         var dcsPlayerRadioInfo = _player.Radios;
 
         if (dcsPlayerRadioInfo.IsCurrent() &&
-            dcsPlayerRadioInfo.control == DCSPlayerRadioInfo.RadioSwitchControls.HOTAS)
+            dcsPlayerRadioInfo.control == PlayerRadioInfo.RadioSwitchControls.HOTAS)
         {
             if (dcsPlayerRadioInfo.selected < 0
                 || dcsPlayerRadioInfo.selected > dcsPlayerRadioInfo.radios.Length
@@ -247,7 +247,7 @@ public sealed class RadioControls
         var dcsPlayerRadioInfo = _player.Radios;
 
         if (dcsPlayerRadioInfo.IsCurrent() &&
-            dcsPlayerRadioInfo.control == DCSPlayerRadioInfo.RadioSwitchControls.HOTAS)
+            dcsPlayerRadioInfo.control == PlayerRadioInfo.RadioSwitchControls.HOTAS)
         {
             if (dcsPlayerRadioInfo.selected < 0
                 || dcsPlayerRadioInfo.selected > dcsPlayerRadioInfo.radios.Length)
@@ -292,7 +292,7 @@ public sealed class RadioControls
         if (radio != null && radioId > 0)
             if (radio.modulation != Modulation.DISABLED
                 && radio.modulation != Modulation.INTERCOM
-                && radio.freqMode == DCSRadio.FreqMode.OVERLAY)
+                && radio.freqMode == Radio.FreqMode.OVERLAY)
             {
                 radio.freq = (double)selectedPresetChannel.Value;
                 radio.channel = selectedPresetChannel.Channel;
@@ -308,7 +308,7 @@ public sealed class RadioControls
         if (currentRadio != null && radioId > 0)
             if (currentRadio.modulation != Modulation.DISABLED
                 && _player.Radios.control ==
-                DCSPlayerRadioInfo.RadioSwitchControls.HOTAS)
+                PlayerRadioInfo.RadioSwitchControls.HOTAS)
             {
                 var fixedChannels = _presets;
 
@@ -346,7 +346,7 @@ public sealed class RadioControls
         if (currentRadio != null && radioId > 0)
             if (currentRadio.modulation != Modulation.DISABLED
                 && _player.Radios.control ==
-                DCSPlayerRadioInfo.RadioSwitchControls.HOTAS)
+                PlayerRadioInfo.RadioSwitchControls.HOTAS)
             {
                 var fixedChannels = _presets;
 
@@ -387,7 +387,7 @@ public sealed class RadioControls
 
         if (currentRadio != null
             && currentRadio.modulation != Modulation.DISABLED
-            && currentRadio.volMode == DCSRadio.VolumeMode.OVERLAY)
+            && currentRadio.volMode == Radio.VolumeMode.OVERLAY)
             currentRadio.volume = volume;
     }
 
@@ -396,7 +396,7 @@ public sealed class RadioControls
         var radio = GetRadio(radioId);
 
         if (radio != null && radioId > 0)
-            if (radio.rtMode == DCSRadio.RetransmitMode.OVERLAY)
+            if (radio.rtMode == Radio.RetransmitMode.OVERLAY)
             {
                 radio.retransmit = !radio.retransmit;
 
@@ -409,7 +409,7 @@ public sealed class RadioControls
         var radio = GetRadio(radioId);
 
         if (radio != null && radioId > 0)
-            if (radio.rtMode == DCSRadio.RetransmitMode.OVERLAY)
+            if (radio.rtMode == Radio.RetransmitMode.OVERLAY)
             {
                 radio.retransmit = enabled;
 
@@ -488,7 +488,7 @@ public sealed class RadioControls
 
         if (currentRadio != null
             && currentRadio.modulation != Modulation.DISABLED
-            && currentRadio.volMode == DCSRadio.VolumeMode.OVERLAY)
+            && currentRadio.volMode == Radio.VolumeMode.OVERLAY)
         {
             var volume = currentRadio.volume;
 
@@ -506,7 +506,7 @@ public sealed class RadioControls
 
         if (currentRadio != null
             && currentRadio.modulation != Modulation.DISABLED
-            && currentRadio.volMode == DCSRadio.VolumeMode.OVERLAY)
+            && currentRadio.volMode == Radio.VolumeMode.OVERLAY)
         {
             var volume = currentRadio.volume;
 
@@ -523,10 +523,10 @@ public sealed class RadioControls
         var dcsPlayerRadioInfo = _player.Radios;
 
         if (dcsPlayerRadioInfo.IsCurrent() &&
-            dcsPlayerRadioInfo.unitId >= DCSPlayerRadioInfo.UnitIdOffset)
+            dcsPlayerRadioInfo.unitId >= PlayerRadioInfo.UnitIdOffset)
         {
             _player.IntercomOffset = chan;
-            dcsPlayerRadioInfo.unitId = (uint)(DCSPlayerRadioInfo.UnitIdOffset + chan);
+            dcsPlayerRadioInfo.unitId = (uint)(PlayerRadioInfo.UnitIdOffset + chan);
             _player.SendSoon();
         }
     }

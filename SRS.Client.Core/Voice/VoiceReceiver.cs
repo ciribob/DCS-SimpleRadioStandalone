@@ -3,7 +3,7 @@ using System.Collections.Generic;
 using System.Linq;
 using System.Text;
 using System.Threading;
-using Ciribob.DCS.SimpleRadio.Standalone.Client.Network.DCS.Models.DCSState;
+using Ciribob.DCS.SimpleRadio.Standalone.Client.State;
 using Ciribob.DCS.SimpleRadio.Standalone.Client.Audio.Managers;
 using Ciribob.DCS.SimpleRadio.Standalone.Common;
 using Ciribob.DCS.SimpleRadio.Standalone.Common.Audio.Models;
@@ -148,14 +148,14 @@ public sealed class VoiceReceiver(
             && on.ReceivingRadio.retransmit
             && !on.ReceivingState.IsSecondary
             && !globalFrequencies.Any(frequency =>
-                DCSPlayerRadioInfo.FreqCloseEnough(on.ReceivingRadio.freq, frequency))
+                PlayerRadioInfo.FreqCloseEnough(on.ReceivingRadio.freq, frequency))
         ).ToList();
         if (receivedOn.Count == 0) return;
 
         // not on the frequencies it came from, or it would go round in circles
         var sendOn = session.Player.Radios.radios.Where(radio =>
             radio.retransmit
-            && !receivedOn.Any(on => DCSPlayerRadioInfo.FreqCloseEnough(radio.freq, on.Frequency))
+            && !receivedOn.Any(on => PlayerRadioInfo.FreqCloseEnough(radio.freq, on.Frequency))
         ).ToList();
         if (sendOn.Count == 0) return;
 

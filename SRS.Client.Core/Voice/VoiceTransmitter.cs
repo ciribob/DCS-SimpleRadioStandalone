@@ -1,7 +1,7 @@
 ﻿using System;
 using System.Collections.Generic;
 using System.Text;
-using Ciribob.DCS.SimpleRadio.Standalone.Client.Network.DCS.Models.DCSState;
+using Ciribob.DCS.SimpleRadio.Standalone.Client.State;
 using Ciribob.DCS.SimpleRadio.Standalone.Client.Network.Models;
 using Ciribob.DCS.SimpleRadio.Standalone.Common;
 using Ciribob.DCS.SimpleRadio.Standalone.Common.Audio.Models;
@@ -57,7 +57,7 @@ public sealed class VoiceTransmitter(
         session.Player.Sending.IsSending = false;
     }
 
-    private ClientAudio Send(byte[] opus, List<DCSRadio> radios, int sendingOn)
+    private ClientAudio Send(byte[] opus, List<Radio> radios, int sendingOn)
     {
         var frequencies = new List<double>(radios.Count);
         var encryptions = new List<byte>(radios.Count);
@@ -140,7 +140,7 @@ public sealed class VoiceTransmitter(
     }
 
     /// <param name="sendingOn">The radio that shows as sending, or -1.</param>
-    private List<DCSRadio> TransmittingRadios(bool speech, out int sendingOn)
+    private List<Radio> TransmittingRadios(bool speech, out int sendingOn)
     {
         sendingOn = -1;
         if (session.TransmitInhibited) return [];
@@ -164,7 +164,7 @@ public sealed class VoiceTransmitter(
             return [intercom];
         }
 
-        var transmitting = new List<DCSRadio>();
+        var transmitting = new List<Radio>();
         if (!radioPtt) return transmitting;
 
         var selected = player.selected;
@@ -195,7 +195,7 @@ public sealed class VoiceTransmitter(
         return transmitting;
     }
 
-    private static bool CanTransmit(DCSRadio radio)
+    private static bool CanTransmit(Radio radio)
     {
         return radio != null
                && radio.modulation != Modulation.DISABLED

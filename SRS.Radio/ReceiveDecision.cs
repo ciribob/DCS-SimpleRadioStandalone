@@ -1,5 +1,5 @@
 ﻿using System.Collections.Generic;
-using Ciribob.DCS.SimpleRadio.Standalone.Client.Network.DCS.Models.DCSState;
+using Ciribob.DCS.SimpleRadio.Standalone.Client.State;
 using Ciribob.DCS.SimpleRadio.Standalone.Common.Helpers;
 using Ciribob.DCS.SimpleRadio.Standalone.Common.Models;
 using Ciribob.DCS.SimpleRadio.Standalone.Common.Models.Player;
@@ -26,7 +26,7 @@ public static class ReceiveDecision
     ///     for any global frequency.
     /// </summary>
     /// <param name="transmitter">The sending client as we know it, or null if we don't.</param>
-    public static List<RadioReceivingPriority> Decide(UDPVoicePacket packet, DCSPlayerRadioInfo myRadios,
+    public static List<RadioReceivingPriority> Decide(UDPVoicePacket packet, PlayerRadioInfo myRadios,
         LatLngPosition myPosition, SRClientBase transmitter, List<int> blockedRadios, ReceiveSettings settings)
     {
         var frequencyCount = packet.Frequencies.Length;
@@ -90,7 +90,7 @@ public static class ReceiveDecision
     }
 
     /// <summary>Our radios that can't receive because we're transmitting on them (IRL_RADIO_TX).</summary>
-    public static List<int> BlockedRadios(DCSPlayerRadioInfo myRadios, bool pttPressed, bool irlRadioTx)
+    public static List<int> BlockedRadios(PlayerRadioInfo myRadios, bool pttPressed, bool irlRadioTx)
     {
         var transmitting = new List<int>();
         if (!irlRadioTx) return transmitting;

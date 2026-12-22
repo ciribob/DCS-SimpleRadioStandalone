@@ -6,7 +6,7 @@ using System.Net;
 using System.Net.Sockets;
 using System.Text;
 using System.Threading;
-using Ciribob.DCS.SimpleRadio.Standalone.Client.Network.DCS.Models.DCSState;
+using Ciribob.DCS.SimpleRadio.Standalone.Client.State;
 using Ciribob.DCS.SimpleRadio.Standalone.Client.Audio.Managers;
 using Ciribob.DCS.SimpleRadio.Standalone.Client.Audio.Utility;
 using Ciribob.DCS.SimpleRadio.Standalone.Client.Singletons;
@@ -65,7 +65,7 @@ internal sealed class VoiceDriver : IDisposable
     }
 
     public string Guid => _session.Guid;
-    public DCSPlayerRadioInfo Radios => _session.Player.Radios;
+    public PlayerRadioInfo Radios => _session.Player.Radios;
     public RadioReceivingState[] Receiving => _session.Player.Receiving;
     public Client.Network.Models.RadioSendingState Sending => _session.Player.Sending;
 

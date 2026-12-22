@@ -5,7 +5,7 @@ using System.Text;
 using System.Text.Json;
 using System.Threading.Tasks;
 using Ciribob.DCS.SimpleRadio.Standalone.Client.Network.DCS.Models;
-using Ciribob.DCS.SimpleRadio.Standalone.Client.Network.DCS.Models.DCSState;
+using Ciribob.DCS.SimpleRadio.Standalone.Client.State;
 using Ciribob.DCS.SimpleRadio.Standalone.Common;
 using Ciribob.DCS.SimpleRadio.Standalone.Common.Models.Player;
 using NLog;
@@ -49,7 +49,7 @@ public sealed class DCSExport : IGameAdapter
 
     private async Task ReceiveAsync(string json)
     {
-        var message = JsonSerializer.Deserialize<DCSPlayerRadioInfo>(json.Trim(), Json);
+        var message = JsonSerializer.Deserialize<PlayerRadioInfo>(json.Trim(), Json);
         Logger.Debug($"Received from DCS: {json}");
 
         if (!string.IsNullOrWhiteSpace(message.name) && message.name != "Unknown" && message.name != _session.Name)

@@ -7,7 +7,7 @@ using System.Threading.Tasks;
 using Ciribob.DCS.SimpleRadio.Standalone.Client;
 using Ciribob.DCS.SimpleRadio.Standalone.Client.Network.DCS;
 using Ciribob.DCS.SimpleRadio.Standalone.Client.Voice;
-using Ciribob.DCS.SimpleRadio.Standalone.Client.Network.DCS.Models.DCSState;
+using Ciribob.DCS.SimpleRadio.Standalone.Client.State;
 using Ciribob.DCS.SimpleRadio.Standalone.Common.Models.Player;
 using Ciribob.DCS.SimpleRadio.Standalone.Common.Network.Client;
 using Ciribob.DCS.SimpleRadio.Standalone.Common.Settings;
@@ -45,7 +45,7 @@ public class ClientSessionTests
             await anna.UpdateRadiosAsync(Aircraft("Anna", 251000000));
             await ben.UpdateRadiosAsync(Aircraft("Ben", 251000000));
 
-            TestServer.WaitFor(() => Radio(ben, anna)?.freq == 251000000 && Radio(anna, ben)?.freq == 251000000,
+            TestServer.WaitFor(() => RadioOf(ben, anna)?.freq == 251000000 && RadioOf(anna, ben)?.freq == 251000000,
                 "each other's radios");
             Assert.AreEqual(1, anna.CountListeners(251000000, Modulation.AM));
             Assert.AreEqual(0, anna.CountListeners(252000000, Modulation.AM));
@@ -54,7 +54,7 @@ public class ClientSessionTests
             anna.Controls.UpdateRadioFrequency(252, 1, false);
             anna.Name = "Anna 2";
             await anna.UpdateRadiosAsync(Aircraft("Anna 2", 251000000));
-            TestServer.WaitFor(() => ben.Clients[anna.Guid].Name == "Anna 2" && Radio(ben, anna).freq == 252000000,
+            TestServer.WaitFor(() => ben.Clients[anna.Guid].Name == "Anna 2" && RadioOf(ben, anna).freq == 252000000,
                 "Anna's change");
             Assert.AreEqual("Ben", ben.Name);
             Assert.AreEqual(251000000, ben.Player.Radios.radios[1].freq);
@@ -78,7 +78,7 @@ public class ClientSessionTests
         {
             await anna.UpdateRadiosAsync(Aircraft("Anna", 251000000));
             await ben.UpdateRadiosAsync(Aircraft("Ben", 251000000));
-            TestServer.WaitFor(() => Radio(ben, anna)?.freq == 251000000 && Radio(anna, ben)?.freq == 251000000,
+            TestServer.WaitFor(() => RadioOf(ben, anna)?.freq == 251000000 && RadioOf(anna, ben)?.freq == 251000000,
                 "each other's radios");
             annasVoice.Start();
             bensVoice.Start();
@@ -228,20 +228,20 @@ public class ClientSessionTests
         return (session, tcp);
     }
 
-    private static RadioBase Radio(ClientSession at, ClientSession of)
+    private static RadioBase RadioOf(ClientSession at, ClientSession of)
     {
         return at.Clients.TryGetValue(of.Guid, out var client) ? client.RadioInfo?.radios[1] : null;
     }
 
-    private static DCSPlayerRadioInfo Aircraft(string name, double frequency)
+    private static PlayerRadioInfo Aircraft(string name, double frequency)
     {
-        var message = new DCSPlayerRadioInfo
+        var message = new PlayerRadioInfo
             { name = name, unit = "A-10C", unitId = 1, inAircraft = true, selected = 1 };
-        for (var i = 0; i < message.radios.Length; i++) message.radios[i] = new DCSRadio();
-        message.radios[1] = new DCSRadio
+        for (var i = 0; i < message.radios.Length; i++) message.radios[i] = new Radio();
+        message.radios[1] = new Radio
         {
             name = "Radio", freq = frequency, freqMin = 200000000, freqMax = 400000000, modulation = Modulation.AM,
-            freqMode = DCSRadio.FreqMode.OVERLAY
+            freqMode = Radio.FreqMode.OVERLAY
         };
         return message;
     }

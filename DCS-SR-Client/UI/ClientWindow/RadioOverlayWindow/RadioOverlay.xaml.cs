@@ -8,7 +8,7 @@ using System.Windows.Input;
 using System.Windows.Interop;
 using System.Windows.Threading;
 using Caliburn.Micro;
-using Ciribob.DCS.SimpleRadio.Standalone.Client.Network.DCS.Models.DCSState;
+using Ciribob.DCS.SimpleRadio.Standalone.Client.State;
 using Ciribob.DCS.SimpleRadio.Standalone.Client.Singletons;
 using Ciribob.DCS.SimpleRadio.Standalone.Client.UI.ClientWindow.ClientSettingsControl.Model;
 using Ciribob.DCS.SimpleRadio.Standalone.Common.Models.Player;
@@ -156,7 +156,7 @@ public partial class RadioOverlayWindow : Window,IHandle<CloseRadioOverlayMessag
 
             if (availableRadios > 1)
             {
-                if (dcsPlayerRadioInfo.control == DCSPlayerRadioInfo.RadioSwitchControls.HOTAS)
+                if (dcsPlayerRadioInfo.control == PlayerRadioInfo.RadioSwitchControls.HOTAS)
                     ControlText.Text = Properties.Resources.OverlayHotasControls;
                 else
                     ControlText.Text = Properties.Resources.OverlayCockpitControls;

@@ -1,6 +1,6 @@
 ﻿using System.Text.Json;
 using System.Threading.Tasks;
-using Ciribob.DCS.SimpleRadio.Standalone.Client.Network.DCS.Models.DCSState;
+using Ciribob.DCS.SimpleRadio.Standalone.Client.State;
 using Ciribob.DCS.SimpleRadio.Standalone.Common;
 
 namespace Ciribob.DCS.SimpleRadio.Standalone.Client.Network.DCS;
@@ -32,7 +32,7 @@ public sealed class DCSGameGui : IGameAdapter
 
     private async Task ReceiveAsync(string json)
     {
-        var message = JsonSerializer.Deserialize<DCSPlayerSideInfo>(json, Json);
+        var message = JsonSerializer.Deserialize<PlayerSideInfo>(json, Json);
         if (message == null) return;
 
         // not the position: this script doesn't know it

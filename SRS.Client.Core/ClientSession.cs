@@ -3,7 +3,7 @@ using System.Collections.Generic;
 using System.Linq;
 using System.Threading.Tasks;
 using Ciribob.DCS.SimpleRadio.Standalone.Common.Models;
-using Ciribob.DCS.SimpleRadio.Standalone.Client.Network.DCS.Models.DCSState;
+using Ciribob.DCS.SimpleRadio.Standalone.Client.State;
 using Ciribob.DCS.SimpleRadio.Standalone.Client.Settings.RadioChannels;
 using Ciribob.DCS.SimpleRadio.Standalone.Common;
 using Ciribob.DCS.SimpleRadio.Standalone.Common.Helpers;
@@ -78,7 +78,7 @@ public sealed class ClientSession
     ///     The player has a different aircraft or seat. Raised before its radios are set up, so that a profile selected here
     ///     already applies to them.
     /// </summary>
-    public event Func<DCSPlayerRadioInfo, Task> NewAircraft;
+    public event Func<PlayerRadioInfo, Task> NewAircraft;
 
     /// <summary>A game or External AWACS mode has updated the radios, whether or not anything changed.</summary>
     public event Func<Task> RadiosUpdated;
@@ -87,7 +87,7 @@ public sealed class ClientSession
     public event Func<SRClientBase, bool, Task> PlayerChanged;
 
     /// <summary>Takes over what a game reports, and tells the server if anything changed.</summary>
-    public async Task UpdateRadiosAsync(DCSPlayerRadioInfo message)
+    public async Task UpdateRadiosAsync(PlayerRadioInfo message)
     {
         var changed = await _updater.UpdateAsync(message);
         await RaiseAsync(RadiosUpdated, handler => handler());

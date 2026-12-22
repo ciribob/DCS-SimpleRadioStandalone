@@ -4,7 +4,7 @@ using System.Windows.Controls;
 using System.Windows.Input;
 using System.Windows.Media;
 using Ciribob.DCS.SimpleRadio.Standalone.Common.Network.Client;
-using Ciribob.DCS.SimpleRadio.Standalone.Client.Network.DCS.Models.DCSState;
+using Ciribob.DCS.SimpleRadio.Standalone.Client.State;
 using Ciribob.DCS.SimpleRadio.Standalone.Client.Singletons;
 using Ciribob.DCS.SimpleRadio.Standalone.Client.UI.ClientWindow.AwacsRadioOverlayWindow.InstructorMode;
 using Ciribob.DCS.SimpleRadio.Standalone.Client.UI.ClientWindow.RadioOverlayWindow.PresetChannels;
@@ -185,7 +185,7 @@ public partial class RadioControlGroup : UserControl
     {
         var currentRadio = _session.Player.Radios.radios[RadioId];
 
-        if (currentRadio.volMode == DCSRadio.VolumeMode.OVERLAY)
+        if (currentRadio.volMode == Radio.VolumeMode.OVERLAY)
         {
             var clientRadio = _session.Player.Radios.radios[RadioId];
 
@@ -258,11 +258,11 @@ public partial class RadioControlGroup : UserControl
             var currentRadio = _session.Player.Radios.radios[RadioId];
 
             if (_session.Player.Radios.simultaneousTransmissionControl ==
-                DCSPlayerRadioInfo.SimultaneousTransmissionControl.ENABLED_INTERNAL_SRS_CONTROLS
+                PlayerRadioInfo.SimultaneousTransmissionControl.ENABLED_INTERNAL_SRS_CONTROLS
                 && currentRadio.rxOnly == false)
             {
                 if (_session.Player.Radios.simultaneousTransmission
-                    && _session.Player.Radios.simultaneousTransmissionControl == DCSPlayerRadioInfo
+                    && _session.Player.Radios.simultaneousTransmissionControl == PlayerRadioInfo
                         .SimultaneousTransmissionControl.ENABLED_INTERNAL_SRS_CONTROLS)
                 {
                     var simulTransmission = 0;
@@ -396,7 +396,7 @@ public partial class RadioControlGroup : UserControl
                 switch (RadioCalculator.Link16.FrequencyToChannel(currentRadio.freq))
                 {
                     case > 0:
-                        if (!RadioFrequency.IsFocused || currentRadio.freqMode == DCSRadio.FreqMode.COCKPIT) 
+                        if (!RadioFrequency.IsFocused || currentRadio.freqMode == Radio.FreqMode.COCKPIT) 
                             RadioFrequency.Text = RadioCalculator.Link16.FrequencyToChannel(currentRadio.freq).ToString();
                         RadioMetaData.Text = Properties.Resources.OverlayMIDS;
                         break;
@@ -409,7 +409,7 @@ public partial class RadioControlGroup : UserControl
             else
             {
                 if (!RadioFrequency.IsFocused
-                    || currentRadio.freqMode == DCSRadio.FreqMode.COCKPIT
+                    || currentRadio.freqMode == Radio.FreqMode.COCKPIT
                     || currentRadio.modulation == Modulation.DISABLED)
                     RadioFrequency.Text =
                         (currentRadio.freq / RadioCalculator.MHz).ToString("0.000",
@@ -449,7 +449,7 @@ public partial class RadioControlGroup : UserControl
 
             if (count > 0) RadioMetaData.Text += " 👤" + count;
 
-            if (currentRadio.volMode == DCSRadio.VolumeMode.OVERLAY)
+            if (currentRadio.volMode == Radio.VolumeMode.OVERLAY)
                 RadioVolume.IsEnabled = true;
             //reset dragging just incase
             //    _dragging = false;
@@ -457,7 +457,7 @@ public partial class RadioControlGroup : UserControl
                 RadioVolume.IsEnabled = false;
             //reset dragging just incase
             //  _dragging = false;
-            ToggleButtons(currentRadio.freqMode == DCSRadio.FreqMode.OVERLAY,
+            ToggleButtons(currentRadio.freqMode == Radio.FreqMode.OVERLAY,
                 currentRadio.modulation == Modulation.MIDS);
 
             if (_dragging == false) RadioVolume.Value = currentRadio.volume * 100.0;
@@ -505,11 +505,11 @@ public partial class RadioControlGroup : UserControl
         {
             var currentRadio = dcsPlayerRadioInfo.radios[RadioId];
 
-            if (currentRadio.rtMode == DCSRadio.RetransmitMode.DISABLED)
+            if (currentRadio.rtMode == Radio.RetransmitMode.DISABLED)
             {
                 Retransmit.Visibility = Visibility.Hidden;
             }
-            else if (currentRadio.rtMode == DCSRadio.RetransmitMode.COCKPIT)
+            else if (currentRadio.rtMode == Radio.RetransmitMode.COCKPIT)
             {
                 Retransmit.Visibility = Visibility.Visible;
                 Retransmit.IsEnabled = false;
@@ -561,8 +561,8 @@ public partial class RadioControlGroup : UserControl
             EncryptionKeySpinner.Value = currentRadio.encKey;
 
             //update stuff
-            if (currentRadio.encMode == DCSRadio.EncryptionMode.NO_ENCRYPTION
-                || currentRadio.encMode == DCSRadio.EncryptionMode.ENCRYPTION_FULL
+            if (currentRadio.encMode == Radio.EncryptionMode.NO_ENCRYPTION
+                || currentRadio.encMode == Radio.EncryptionMode.ENCRYPTION_FULL
                 || currentRadio.modulation == Modulation.INTERCOM)
             {
                 //Disable everything
@@ -574,7 +574,7 @@ public partial class RadioControlGroup : UserControl
                 EncryptionTab.Visibility = Visibility.Collapsed;
             }
             else if (currentRadio.encMode ==
-                     DCSRadio.EncryptionMode.ENCRYPTION_COCKPIT_TOGGLE_OVERLAY_CODE)
+                     Radio.EncryptionMode.ENCRYPTION_COCKPIT_TOGGLE_OVERLAY_CODE)
             {
                 //allow spinner
                 EncryptionKeySpinner.IsEnabled = true;
@@ -586,7 +586,7 @@ public partial class RadioControlGroup : UserControl
                 EncryptionTab.Visibility = Visibility.Visible;
             }
             else if (currentRadio.encMode ==
-                     DCSRadio.EncryptionMode.ENCRYPTION_JUST_OVERLAY)
+                     Radio.EncryptionMode.ENCRYPTION_JUST_OVERLAY)
             {
                 EncryptionKeySpinner.IsEnabled = true;
                 EncryptionButton.IsEnabled = true;
@@ -676,7 +676,7 @@ public partial class RadioControlGroup : UserControl
         if (currentRadio != null &&
             currentRadio.modulation != Modulation.DISABLED) // disabled
             //update stuff
-            if (currentRadio.encMode == DCSRadio.EncryptionMode.ENCRYPTION_JUST_OVERLAY)
+            if (currentRadio.encMode == Radio.EncryptionMode.ENCRYPTION_JUST_OVERLAY)
             {
                 CurrentClient.Session.Controls.ToggleEncryption(RadioId);
 

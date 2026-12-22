@@ -1,6 +1,6 @@
-﻿namespace Ciribob.DCS.SimpleRadio.Standalone.Client.Network.DCS.Models.DCSState;
+﻿namespace Ciribob.DCS.SimpleRadio.Standalone.Client.State;
 
-public struct DCSAircraftCapabilities
+public struct AircraftCapabilities
 {
     public bool dcsPtt;
 

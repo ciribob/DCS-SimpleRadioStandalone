@@ -2,9 +2,9 @@
 using Ciribob.DCS.SimpleRadio.Standalone.Common.Models.Player;
 using System;
 
-namespace Ciribob.DCS.SimpleRadio.Standalone.Client.Network.DCS.Models.DCSState;
+namespace Ciribob.DCS.SimpleRadio.Standalone.Client.State;
 
-public class DCSRadio
+public class Radio
 {
     public enum EncryptionMode
     {
@@ -94,16 +94,16 @@ public class DCSRadio
         if (obj == null || GetType() != obj.GetType())
             return false;
 
-        var compare = (DCSRadio)obj;
+        var compare = (Radio)obj;
 
         if (!name.Equals(compare.name)) return false;
         if (!model.Equals(compare.model)) return false;
-        if (!DCSPlayerRadioInfo.FreqCloseEnough(freq, compare.freq)) return false;
+        if (!PlayerRadioInfo.FreqCloseEnough(freq, compare.freq)) return false;
         if (modulation != compare.modulation) return false;
         if (enc != compare.enc) return false;
         if (encKey != compare.encKey) return false;
         if (retransmit != compare.retransmit) return false;
-        if (!DCSPlayerRadioInfo.FreqCloseEnough(secFreq, compare.secFreq)) return false;
+        if (!PlayerRadioInfo.FreqCloseEnough(secFreq, compare.secFreq)) return false;
         if (IntercomUnitId != compare.IntercomUnitId) return false;
         //if (volume != compare.volume)
         //{
@@ -125,10 +125,10 @@ public class DCSRadio
     public override int GetHashCode() =>
         HashCode.Combine(name, freq, modulation, enc, encKey, retransmit, secFreq, IntercomUnitId);
 
-    public DCSRadio DeepClone()
+    public Radio DeepClone()
     {
         //probably can use memberswise clone
-        return new DCSRadio
+        return new Radio
         {
             channel = channel,
             enc = enc,

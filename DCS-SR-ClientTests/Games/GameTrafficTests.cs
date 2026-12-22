@@ -5,7 +5,7 @@ using System.Net;
 using System.Net.Sockets;
 using System.Text.Json;
 using System.Threading;
-using Ciribob.DCS.SimpleRadio.Standalone.Client.Network.DCS.Models.DCSState;
+using Ciribob.DCS.SimpleRadio.Standalone.Client.State;
 using Ciribob.DCS.SimpleRadio.Standalone.Common.Models.Player;
 using Microsoft.VisualStudio.TestTools.UnitTesting;
 
@@ -258,12 +258,12 @@ public class GameTrafficTests
         foreach (var port in GameDriver.IncomingPorts) new UdpClient(port).Dispose();
     }
 
-    private static void Aircraft(DCSPlayerRadioInfo radios)
+    private static void Aircraft(PlayerRadioInfo radios)
     {
-        radios.control = DCSPlayerRadioInfo.RadioSwitchControls.HOTAS;
+        radios.control = PlayerRadioInfo.RadioSwitchControls.HOTAS;
         radios.simultaneousTransmissionControl =
-            DCSPlayerRadioInfo.SimultaneousTransmissionControl.ENABLED_INTERNAL_SRS_CONTROLS;
-        radios.unitId = DCSPlayerRadioInfo.UnitIdOffset;
+            PlayerRadioInfo.SimultaneousTransmissionControl.ENABLED_INTERNAL_SRS_CONTROLS;
+        radios.unitId = PlayerRadioInfo.UnitIdOffset;
         radios.LastUpdate = Common.MonotonicClock.Ticks;
         radios.iff = new Transponder { control = Transponder.IFFControlMode.OVERLAY };
         for (var i = 0; i < 3; i++)
@@ -273,9 +273,9 @@ public class GameTrafficTests
             radio.freq = 251000000;
             radio.freqMin = 118000000;
             radio.freqMax = 399975000;
-            radio.freqMode = radio.guardFreqMode = DCSRadio.FreqMode.OVERLAY;
-            radio.volMode = DCSRadio.VolumeMode.OVERLAY;
-            radio.rtMode = DCSRadio.RetransmitMode.OVERLAY;
+            radio.freqMode = radio.guardFreqMode = Radio.FreqMode.OVERLAY;
+            radio.volMode = Radio.VolumeMode.OVERLAY;
+            radio.rtMode = Radio.RetransmitMode.OVERLAY;
         }
     }
 

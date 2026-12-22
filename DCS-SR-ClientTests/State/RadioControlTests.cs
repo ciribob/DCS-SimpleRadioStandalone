@@ -4,7 +4,7 @@ using System.IO;
 using System.Linq;
 using System.Text.Json;
 using System.Threading;
-using Ciribob.DCS.SimpleRadio.Standalone.Client.Network.DCS.Models.DCSState;
+using Ciribob.DCS.SimpleRadio.Standalone.Client.State;
 using Ciribob.DCS.SimpleRadio.Standalone.Common.Models.Player;
 using Microsoft.VisualStudio.TestTools.UnitTesting;
 
@@ -131,18 +131,18 @@ public class RadioControlTests
         File.WriteAllText(Path.Combine(_presets, CustomFile), JsonSerializer.Serialize(radios, Json));
     }
 
-    private static DCSPlayerRadioInfo Aircraft()
+    private static PlayerRadioInfo Aircraft()
     {
-        return new DCSPlayerRadioInfo
+        return new PlayerRadioInfo
         {
             name = "Pilot", unit = "UH-1H", unitId = 7, inAircraft = true,
             radios = Enumerable.Range(0, 11).Select(i => i is 1 or 2
-                ? new DCSRadio
+                ? new Radio
                 {
                     name = $"UHF {i}", modulation = Modulation.AM, freq = 260000000, freqMin = 225000000,
-                    freqMax = 400000000, secFreq = 0, freqMode = DCSRadio.FreqMode.OVERLAY
+                    freqMax = 400000000, secFreq = 0, freqMode = Radio.FreqMode.OVERLAY
                 }
-                : new DCSRadio()).ToArray()
+                : new Radio()).ToArray()
         };
     }
 

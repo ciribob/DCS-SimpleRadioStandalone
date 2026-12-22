@@ -9,7 +9,7 @@ using System.Windows.Input;
 using Caliburn.Micro;
 using Ciribob.DCS.SimpleRadio.Standalone.Common.Network.Client;
 using Ciribob.DCS.SimpleRadio.Standalone.Client.Network.DCS;
-using Ciribob.DCS.SimpleRadio.Standalone.Client.Network.DCS.Models.DCSState;
+using Ciribob.DCS.SimpleRadio.Standalone.Client.State;
 using Ciribob.DCS.SimpleRadio.Standalone.Client.Settings.RadioChannels;
 using Ciribob.DCS.SimpleRadio.Standalone.Client.Singletons;
 using Ciribob.DCS.SimpleRadio.Standalone.Client.Utils;
@@ -30,7 +30,7 @@ public class InstructorModeViewModel: INotifyPropertyChanged, IHandle<ServerSett
     private ObservableCollection<AircraftIntercomModel> _aircraftIntercomModels = [];
     private int _radioId;
     
-    private  DCSRadio _previousRadio;
+    private  Radio _previousRadio;
 
     public InstructorModeViewModel(int radioId)
     {
@@ -162,19 +162,19 @@ public class InstructorModeViewModel: INotifyPropertyChanged, IHandle<ServerSett
         }
         
         radio.IntercomUnitId = aircraftIntercomModel.UnitId;
-        radio.rtMode = DCSRadio.RetransmitMode.DISABLED;
+        radio.rtMode = Radio.RetransmitMode.DISABLED;
         radio.modulation = Modulation.INTERCOM;
-        radio.freqMode = DCSRadio.FreqMode.COCKPIT;
-        radio.guardFreqMode = DCSRadio.FreqMode.COCKPIT;
+        radio.freqMode = Radio.FreqMode.COCKPIT;
+        radio.guardFreqMode = Radio.FreqMode.COCKPIT;
         radio.secFreq = -1;
-        radio.volMode = DCSRadio.VolumeMode.OVERLAY;
+        radio.volMode = Radio.VolumeMode.OVERLAY;
         radio.freq = 10000;
         radio.freqMin = 1000;
         radio.freqMax = 100000;
         radio.channel = -1;
         radio.model = "INTERCOM";
         radio.name = "INTERCOM";
-        radio.encMode = DCSRadio.EncryptionMode.NO_ENCRYPTION;
+        radio.encMode = Radio.EncryptionMode.NO_ENCRYPTION;
         radio.rxOnly = false;
         
         EventBus.Instance.PublishOnCurrentThreadAsync(new InstructorModeMessage()

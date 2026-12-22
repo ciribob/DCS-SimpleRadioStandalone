@@ -2,7 +2,7 @@
 using System.Windows;
 using System.Windows.Controls;
 using System.Windows.Media;
-using Ciribob.DCS.SimpleRadio.Standalone.Client.Network.DCS.Models.DCSState;
+using Ciribob.DCS.SimpleRadio.Standalone.Client.State;
 using Ciribob.DCS.SimpleRadio.Standalone.Client.Singletons;
 using Ciribob.DCS.SimpleRadio.Standalone.Client.Utils;
 using Ciribob.DCS.SimpleRadio.Standalone.Common.Models.Player;
@@ -32,7 +32,7 @@ public partial class IntercomControlGroup : UserControl
 
         if (currentRadio.modulation != Modulation.DISABLED)
             if (_session.Player.Radios.control ==
-                DCSPlayerRadioInfo.RadioSwitchControls.HOTAS)
+                PlayerRadioInfo.RadioSwitchControls.HOTAS)
                 _session.Player.Radios.selected = (short)RadioId;
     }
 
@@ -47,7 +47,7 @@ public partial class IntercomControlGroup : UserControl
         var currentRadio = _session.Player.Radios.radios[RadioId];
 
         if (currentRadio.modulation != Modulation.DISABLED)
-            if (currentRadio.volMode == DCSRadio.VolumeMode.OVERLAY)
+            if (currentRadio.volMode == Radio.VolumeMode.OVERLAY)
             {
                 var clientRadio = _session.Player.Radios.radios[RadioId];
 
@@ -110,9 +110,9 @@ public partial class IntercomControlGroup : UserControl
             {
                 RadioLabel.Text = Properties.Resources.OverlayIntercom;
 
-                RadioVolume.IsEnabled = currentRadio.volMode == DCSRadio.VolumeMode.OVERLAY;
+                RadioVolume.IsEnabled = currentRadio.volMode == Radio.VolumeMode.OVERLAY;
 
-                if (dcsPlayerRadioInfo.unitId >= DCSPlayerRadioInfo.UnitIdOffset)
+                if (dcsPlayerRadioInfo.unitId >= PlayerRadioInfo.UnitIdOffset)
                 {
                     IntercomNumberSpinner.IsEnabled = true;
                     IntercomNumberSpinner.Value = _session.Player.IntercomOffset;

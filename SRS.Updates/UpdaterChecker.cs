@@ -1,12 +1,10 @@
 ﻿using NLog;
-using Octokit;
 using System;
 using System.ComponentModel;
 using System.Diagnostics;
 using System.IO;
-using System.Reflection;
+using System.Linq;
 using System.Security.Principal;
-using System.Threading;
 using System.Threading.Tasks;
 
 namespace Ciribob.DCS.SimpleRadio.Standalone.Common.Helpers;
@@ -35,118 +33,13 @@ public class UpdaterChecker
             // Get all releases using the new static helper
             var releases = await GitHubUpdater.GetAllReleasesAsync(null, SRSVersion.Current);
 
-            var latestStableVersion = new Version();
-            Release latestStableRelease = null;
-            var latestBetaVersion = new Version();
-            Release latestBetaRelease = null;
-
-            // Retrieve last stable and beta branch release as tagged on GitHub
-            foreach (var release in releases)
-            {
-                Version releaseVersion;
-
-                if (Version.TryParse(release.TagName.Replace("v", ""), out releaseVersion))
-                {
-                    if (release.Prerelease && releaseVersion > latestBetaVersion)
-                    {
-                        latestBetaRelease = release;
-                        latestBetaVersion = releaseVersion;
-                    }
-                    else if (!release.Prerelease && releaseVersion > latestStableVersion)
-                    {
-                        latestStableRelease = release;
-                        latestStableVersion = releaseVersion;
-                    }
-                }
-                else
-                {
-                    _logger.Warn($"Failed to parse GitHub release version {release.TagName}");
-                }
-            }
-
-            // Compare latest versions with currently running version depending on user branch choice
-            if (checkForBetaUpdates && latestBetaVersion > currentVersion)
-            {
-                return new()
-                {
-                    Beta = true,
-                    Branch = "beta",
-                    UpdateAvailable = true,
-                    Version = latestBetaVersion,
-                    Url = latestBetaRelease.HtmlUrl,
-                    Error = false
-                };
-            }
-
-            if (latestStableVersion > currentVersion)
-            {
-                return new()
-                {
-                    Beta = false,
-                    Branch = "stable",
-                    UpdateAvailable = true,
-                    Version = latestStableVersion,
-                    Url = latestStableRelease.HtmlUrl,
-                    Error = false
-                };
-            }
-
-            if (checkForBetaUpdates && latestBetaVersion == currentVersion)
-            {
-                _logger.Warn($"Running latest beta version: {currentVersion}");
-                return new()
-                {
-                    Beta = true,
-                    Branch = "beta",
-                    UpdateAvailable = false,
-                    Version = latestBetaVersion,
-                    Url = latestBetaRelease.HtmlUrl,
-                    Error = false
-                };
-               
-            }
-            
-            if (latestStableVersion == currentVersion)
-            {
-                _logger.Warn($"Running latest stable version: {currentVersion}");
-                return new()
-                {
-                    Beta = false,
-                    Branch = "stable",
-                    UpdateAvailable = false,
-                    Version = latestStableVersion,
-                    Url = latestStableRelease.HtmlUrl,
-                    Error = false
-                };
-                
-            }
-            else
-            {
-                _logger.Warn($"Running development version: {currentVersion}");
-                return new()
-                {
-                    Beta = false,
-                    Branch = "stable",
-                    UpdateAvailable = false,
-                    Version = latestStableVersion,
-                    Url = latestStableRelease.HtmlUrl,
-                    Error = false
-                };
-               
-            }
+            return ReleaseChooser.Choose(currentVersion,
+                releases.Select(r => new PublishedRelease(r.TagName, r.Prerelease, r.HtmlUrl)), checkForBetaUpdates);
         }
         catch (Exception ex)
         {
             _logger.Error(ex, "Failed to check for updated version");
-            return new()
-            {
-                Beta = false,
-                Branch = "unknown",
-                UpdateAvailable = false,
-                Version = null,
-                Url = null,
-                Error = true
-            };
+            return UpdateResult.Failed;
         }
 #endif
     }
@@ -244,4 +137,7 @@ public struct UpdateResult
     public string Url { get; set; }
     public bool Beta { get; set; }
     public bool Error { get; set; }
+
+    /// <summary>GitHub could not be asked, or had no answer.</summary>
+    public static UpdateResult Failed => new() { Branch = "unknown", Error = true };
 }

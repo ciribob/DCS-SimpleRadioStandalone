@@ -44,7 +44,7 @@
         <PackageReference Include="Octokit" Version="14.0.0" />
     </ItemGroup>
     <ItemGroup>
-      <ProjectReference Include="..\Common\Common.csproj" />
+      <ProjectReference Include="..\SRS.Updates\SRS.Updates.csproj" />
     </ItemGroup>
     <ItemGroup>
       <EmbeddedResource Update="Properties\Resources.resx">

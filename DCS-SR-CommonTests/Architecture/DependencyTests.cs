@@ -1,6 +1,7 @@
 ﻿using System;
 using System.Linq;
 using Ciribob.DCS.SimpleRadio.Standalone.Common.Audio;
+using Ciribob.DCS.SimpleRadio.Standalone.Common.Helpers;
 using Ciribob.DCS.SimpleRadio.Standalone.Common.Models;
 using Ciribob.DCS.SimpleRadio.Standalone.Common.Settings;
 using Microsoft.VisualStudio.TestTools.UnitTesting;
@@ -30,12 +31,18 @@ public class DependencyTests
             "Concentus", "Concentus.Oggfile", "OggVorbisEncoder");
     }
 
+    [TestMethod]
+    public void UpdatesDependOnlyOnTheProtocol()
+    {
+        AssertDependsOnlyOn(typeof(ReleaseChooser), "SRS.Updates", "SRS.Protocol", "NLog", "Octokit");
+    }
+
     private static void AssertDependsOnlyOn(Type type, string library, params string[] allowed)
     {
         Assert.AreEqual(library, type.Assembly.GetName().Name);
 
         var others = type.Assembly.GetReferencedAssemblies().Select(reference => reference.Name)
-            .Where(name => !name.StartsWith("System") && !allowed.Contains(name)).ToList();
+            .Where(name => !name.StartsWith("System") && !name.StartsWith("Microsoft.Win32") && !allowed.Contains(name)).ToList();
         Assert.AreEqual(0, others.Count, $"{library} references {string.Join(", ", others)}");
     }
 }

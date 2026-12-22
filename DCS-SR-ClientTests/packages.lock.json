@@ -524,6 +524,7 @@
           "NAudio.Wasapi": "[2.4.0, )",
           "PropertyChanged.Fody": "[4.1.0, )",
           "SRS-Common": "[1.0.0, )",
+          "SRS.Updates": "[1.0.0, )",
           "Sentry": "[6.12.0, )",
           "SharedAudio": "[1.0.0, )",
           "SharpDX": "[4.2.0, )",
@@ -539,7 +540,6 @@
           "Concentus.Oggfile": "[1.0.7, )",
           "NAudio.Core": "[2.4.0, )",
           "NLog": "[6.2.1, )",
-          "Octokit": "[14.0.0, )",
           "OggVorbisEncoder": "[1.2.2, )",
           "SRS.Audio": "[1.0.0, )",
           "SRS.Protocol": "[1.0.0, )",
@@ -565,6 +565,14 @@
         "type": "Project",
         "dependencies": {
           "NLog": "[6.2.1, )",
+          "SRS.Protocol": "[1.0.0, )"
+        }
+      },
+      "srs.updates": {
+        "type": "Project",
+        "dependencies": {
+          "NLog": "[6.2.1, )",
+          "Octokit": "[14.0.0, )",
           "SRS.Protocol": "[1.0.0, )"
         }
       }

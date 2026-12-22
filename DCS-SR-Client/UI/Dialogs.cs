@@ -137,6 +137,33 @@ public sealed class Dialogs : IClientDialogs
             "If the problem persists, disable ALL other outputs and restart DCS SRS", TaskDialogIcon.Error);
     }
 
+    public Task<string> AskFolderAsync(string start)
+    {
+        using var dialog = new FolderBrowserDialog { SelectedPath = start };
+        return Task.FromResult(dialog.ShowDialog() == DialogResult.OK ? dialog.SelectedPath : null);
+    }
+
+    public async Task<UpdateAnswer> AskToUpdateAsync(Update update)
+    {
+        var answer = await TaskDialog.ShowDialogAsync(new TaskDialogPage
+        {
+            Caption = Common.Properties.Resources.MsgBoxUpdateTitle,
+            Heading = $"{Common.Properties.Resources.MsgBoxUpdate1} {update.Branch} " +
+                      $"{Common.Properties.Resources.MsgBoxUpdate2} {update.Branch} {Common.Properties.Resources.MsgBoxUpdate3}",
+            Text = Common.Properties.Resources.MsgBoxUpdate4,
+            Icon = TaskDialogIcon.Information,
+            Buttons = [TaskDialogButton.Yes, TaskDialogButton.No, TaskDialogButton.Cancel]
+        });
+        if (answer == TaskDialogButton.Yes) return UpdateAnswer.Install;
+        return answer == TaskDialogButton.No ? UpdateAnswer.ShowPage : UpdateAnswer.Later;
+    }
+
+    public Task ShowUpdateFailedAsync()
+    {
+        return ShowAsync(Common.Properties.Resources.MsgBoxUpdateFailedTitle,
+            Common.Properties.Resources.MsgBoxUpdateFailed, null, TaskDialogIcon.Warning);
+    }
+
     private static Task ShowRestart(string text)
     {
         Show(Resources.MsgBoxRestart, text, MessageBoxButton.OK, MessageBoxImage.Warning, MessageBoxResult.OK);

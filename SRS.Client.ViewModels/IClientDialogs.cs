@@ -17,4 +17,12 @@ public interface IClientDialogs : ISettingsDialogs
     Task ShowSameDeviceWarningAsync();
 
     Task ShowAudioProblemAsync();
+
+    /// <returns>Null when the user gives up.</returns>
+    Task<string> AskFolderAsync(string start);
+
+    Task<UpdateAnswer> AskToUpdateAsync(Update update);
+
+    /// <summary>It couldn't be installed. The page to download it opens next.</summary>
+    Task ShowUpdateFailedAsync();
 }

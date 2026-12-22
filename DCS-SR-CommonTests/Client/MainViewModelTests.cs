@@ -177,7 +177,7 @@ public class MainViewModelTests
     [TestMethod]
     public async Task ThePreviewEndsWhenConnecting()
     {
-        _settings.Update(s => s with { MicOutputDeviceId = "a" });
+        _main.Audio.OwnVoiceOutput = _desktop.OwnVoiceOutputs[1];
         await _main.Audio.PreviewCommand.ExecuteAsync(null);
         Assert.AreEqual("same device", Log);
         Assert.IsTrue(_main.Audio.IsPreviewing);
@@ -192,6 +192,97 @@ public class MainViewModelTests
         _main.Audio.SpeakerBoost = 1;
         Assert.AreEqual(1, _settings.Current.SpeakerBoost);
         Assert.IsGreaterThan(1f, _desktop.SpeakerBoost);
+    }
+
+    [TestMethod]
+    public async Task TheChosenDevicesAreUsedAndSaved()
+    {
+        var audio = _main.Audio;
+        Assert.AreEqual("default, A, B", $"{audio.Microphone}, {audio.Speaker}, {audio.OwnVoiceOutput}");
+
+        audio.Microphone = audio.Microphones[1];
+        audio.Speaker = audio.Speakers[2];
+        audio.OwnVoiceOutput = audio.OwnVoiceOutputs[1];
+        await audio.PreviewCommand.ExecuteAsync(null);
+        Assert.AreEqual(new ChosenDevices("m", "b", "a"), _desktop.Chosen);
+        Assert.AreEqual(new ChosenDevices("m", "b", "a"), Saved());
+
+        audio.Microphone = audio.Microphones[0];
+        audio.Speaker = audio.Speakers[0];
+        audio.OwnVoiceOutput = audio.OwnVoiceOutputs[0];
+        Assert.AreEqual(new ChosenDevices("default", "default", ""), Saved(), "As 2.4.1.0 saves them");
+        audio.StopPreview();
+        _desktop.Log.Clear();
+        await audio.PreviewCommand.ExecuteAsync(null);
+        Assert.AreEqual(new ChosenDevices(null, null, null), _desktop.Chosen);
+        Assert.AreEqual("", Log, "No own voice is not the same device as the default speakers");
+    }
+
+    /// <summary>Bug #79.</summary>
+    [TestMethod]
+    public void AnUnpluggedDeviceStaysTheChoice()
+    {
+        var gone = new ChosenDevices("headset", "headset out", "cable");
+        _settings.Update(s => s with
+        {
+            AudioInputDeviceId = gone.Microphone, AudioOutputDeviceId = gone.Speakers, MicOutputDeviceId = gone.OwnVoice
+        });
+        var audio = New(_client).Audio;
+        Assert.AreEqual("default, default, none", $"{audio.Microphone}, {audio.Speaker}, {audio.OwnVoiceOutput}");
+        Assert.AreEqual(gone, Saved());
+
+        _desktop.Microphones = [];
+        audio = New(_client).Audio;
+        Assert.IsNull(audio.Microphone);
+        Assert.IsFalse(audio.IsMicrophoneAvailable || audio.CanPreview);
+        Assert.AreEqual(gone, Saved());
+    }
+
+    [TestMethod]
+    public async Task ThePresetsFolderCanBeChosen()
+    {
+        Assert.IsNull(_main.PresetsFolderName);
+        Assert.AreEqual(Directory.GetCurrentDirectory(), _main.PresetsFolder);
+
+        var changed = new List<string>();
+        _main.PropertyChanged += (_, e) => changed.Add(e.PropertyName);
+        await _main.ChoosePresetsFolderCommand.ExecuteAsync(null);
+        Assert.AreEqual($"folder from {Directory.GetCurrentDirectory()}", Log);
+        Assert.IsEmpty(changed, "The user gave up");
+
+        _desktop.Folder = _folder.FullName;
+        await _main.ChoosePresetsFolderCommand.ExecuteAsync(null);
+        Assert.AreEqual(_folder.FullName, _settings.Current.LastPresetsFolder);
+        Assert.AreEqual(_folder.Name, _main.PresetsFolderName);
+        CollectionAssert.AreEquivalent(new[] { "PresetsFolder", "PresetsFolderName" }, changed);
+
+        _desktop.Folder = Path.GetPathRoot(_folder.FullName);
+        await _main.ChoosePresetsFolderCommand.ExecuteAsync(null);
+        Assert.AreEqual(_desktop.Folder, _main.PresetsFolderName, "A drive has no name of its own");
+
+        _main.ResetPresetsFolderCommand.Execute(null);
+        Assert.AreEqual("", _settings.Current.LastPresetsFolder);
+        Assert.IsNull(_main.PresetsFolderName);
+    }
+
+    [TestMethod]
+    [DataRow(UpdateAnswer.Later, "yes", "")]
+    [DataRow(UpdateAnswer.ShowPage, "yes", ", open page")]
+    [DataRow(UpdateAnswer.Install, "yes", "")]
+    [DataRow(UpdateAnswer.Install, "no", ", update failed, open page")]
+    [DataRow(UpdateAnswer.Install, "throws", ", update failed, open page")]
+    public async Task AnUpdateIsOffered(UpdateAnswer answer, string installs, string expected)
+    {
+        await _main.CheckForUpdateAsync();
+        Assert.AreEqual("beta False", Log, "There is none");
+
+        _desktop.Log.Clear();
+        _settings.Update(s => s with { CheckForBetaUpdates = true });
+        _desktop.Update = new Update("beta", "page");
+        _desktop.UpdateAnswer = answer;
+        _desktop.Installing = () => installs == "throws" ? throw new InvalidOperationException() : installs == "yes";
+        await _main.CheckForUpdateAsync();
+        Assert.AreEqual("beta True, update to beta?" + expected, Log);
     }
 
     [TestMethod]
@@ -286,10 +377,16 @@ public class MainViewModelTests
         }
     }
 
+    private ChosenDevices Saved()
+    {
+        var saved = _settings.Current;
+        return new ChosenDevices(saved.AudioInputDeviceId, saved.AudioOutputDeviceId, saved.MicOutputDeviceId);
+    }
+
     private MainViewModel New(ISRSClient client)
     {
         return new MainViewModel(client, _desktop, _desktop, _desktop, new CsvFavouriteServerStore(_folder.FullName),
-            new FakeKeys());
+            new FakeKeys(), _desktop);
     }
 
     private sealed class FakeClient(ClientSession session) : ISRSClient
@@ -363,16 +460,25 @@ public class MainViewModelTests
         }
     }
 
-    private sealed class MainDesktop : FakeDesktop, IClientAudio, IClientDialogs
+    private sealed class MainDesktop : FakeDesktop, IClientAudio, IClientDialogs, IUpdates
     {
-        public bool IsMicrophoneAvailable => true;
+        public ChosenDevices Chosen { get; private set; }
+        public string Folder { get; set; }
+        public Update Update { get; set; }
+        public UpdateAnswer UpdateAnswer { get; set; }
+        public Func<bool> Installing { get; set; } = () => true;
+
+        public IReadOnlyList<SoundDevice> Microphones { get; set; } = [new(null, "default"), new("m", "Mic")];
+        public IReadOnlyList<SoundDevice> Speakers { get; } = [new(null, "default"), new("a", "A"), new("b", "B")];
+        public IReadOnlyList<SoundDevice> OwnVoiceOutputs { get; } = [new(null, "none"), new("a", "A"), new("b", "B")];
         public bool IsPreviewing { get; private set; }
         public float MicrophoneLevel => -50;
         public float SpeakerLevel => -40;
         public float SpeakerBoost { get; set; }
 
-        public void Start(VoiceClient voice)
+        public void Start(VoiceClient voice, ChosenDevices devices)
         {
+            Chosen = devices;
             Log.Enqueue("audio");
         }
 
@@ -380,8 +486,9 @@ public class MainViewModelTests
         {
         }
 
-        public void StartPreview()
+        public void StartPreview(ChosenDevices devices)
         {
+            Chosen = devices;
             IsPreviewing = true;
         }
 
@@ -424,6 +531,34 @@ public class MainViewModelTests
         public Task ShowAudioProblemAsync()
         {
             return Add("audio problem");
+        }
+
+        public Task<string> AskFolderAsync(string start)
+        {
+            Add($"folder from {start}");
+            return Task.FromResult(Folder);
+        }
+
+        public Task<UpdateAnswer> AskToUpdateAsync(Update update)
+        {
+            Add($"update to {update.Branch}?");
+            return Task.FromResult(UpdateAnswer);
+        }
+
+        public Task ShowUpdateFailedAsync()
+        {
+            return Add("update failed");
+        }
+
+        public Task<Update> FindAsync(bool betaAllowed)
+        {
+            Add($"beta {betaAllowed}");
+            return Task.FromResult(Update);
+        }
+
+        public bool Install(Update update)
+        {
+            return Installing();
         }
     }
 

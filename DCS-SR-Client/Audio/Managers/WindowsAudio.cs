@@ -1,9 +1,13 @@
 ﻿using System;
+using System.Collections.Generic;
+using System.Linq;
 using System.Media;
+using Ciribob.DCS.SimpleRadio.Standalone.Client.Properties;
 using Ciribob.DCS.SimpleRadio.Standalone.Client.Singletons;
 using Ciribob.DCS.SimpleRadio.Standalone.Client.UI;
 using Ciribob.DCS.SimpleRadio.Standalone.Client.ViewModels;
 using Ciribob.DCS.SimpleRadio.Standalone.Client.Voice;
+using Ciribob.DCS.SimpleRadio.Standalone.Common.Audio.Devices;
 using NLog;
 
 namespace Ciribob.DCS.SimpleRadio.Standalone.Client.Audio.Managers;
@@ -12,8 +16,6 @@ namespace Ciribob.DCS.SimpleRadio.Standalone.Client.Audio.Managers;
 public sealed class WindowsAudio : IClientAudio
 {
     private static readonly Logger Logger = LogManager.GetCurrentClassLogger();
-    private readonly AudioInputSingleton _audioInputSingleton = AudioInputSingleton.Instance;
-    private readonly AudioOutputSingleton _audioOutputSingleton = AudioOutputSingleton.Instance;
     private readonly WindowsInput _input;
     private readonly object _lock = new();
 
@@ -25,9 +27,17 @@ public sealed class WindowsAudio : IClientAudio
     public WindowsAudio(WindowsInput input)
     {
         _input = input;
+
+        var microphones = AudioDevices.Backend.Inputs();
+        Microphones = microphones.Count == 0 ? [] : Choices(Resources.DefaultMicrophone, microphones);
+        var speakers = AudioDevices.Backend.Outputs();
+        Speakers = Choices(Resources.DefaultSpeakers, speakers);
+        OwnVoiceOutputs = Choices(Resources.DefaultNoPassthru, speakers);
     }
 
-    public bool IsMicrophoneAvailable => _audioInputSingleton.MicrophoneAvailable;
+    public IReadOnlyList<SoundDevice> Microphones { get; }
+    public IReadOnlyList<SoundDevice> Speakers { get; }
+    public IReadOnlyList<SoundDevice> OwnVoiceOutputs { get; }
     public bool IsPreviewing => _preview is { IsPreviewing: true };
     public float MicrophoneLevel => _preview?.MicMax ?? _voice?.Microphone.Level ?? -100;
     public float SpeakerLevel => _preview?.SpeakerMax ?? _voice?.Mixer.Level ?? -100;
@@ -42,7 +52,7 @@ public sealed class WindowsAudio : IClientAudio
         }
     }
 
-    public void Start(VoiceClient voice)
+    public void Start(VoiceClient voice, ChosenDevices chosen)
     {
         voice.Mixer.Boost = _speakerBoost;
         _voice = voice;
@@ -52,7 +62,7 @@ public sealed class WindowsAudio : IClientAudio
 
         try
         {
-            devices.StartSpeakers(_audioOutputSingleton.SelectedAudioOutput.Id);
+            devices.StartSpeakers(chosen.Speakers);
         }
         catch (Exception ex)
         {
@@ -64,7 +74,7 @@ public sealed class WindowsAudio : IClientAudio
         try
         {
             // unlike the others, without a choice it is off
-            if (_audioOutputSingleton.SelectedMicAudioOutput.Id is { } ownVoice) devices.StartOwnVoice(ownVoice);
+            if (chosen.OwnVoice is { } ownVoice) devices.StartOwnVoice(ownVoice);
         }
         catch (Exception ex)
         {
@@ -73,10 +83,10 @@ public sealed class WindowsAudio : IClientAudio
             Environment.Exit(1);
         }
 
-        if (_audioInputSingleton.MicrophoneAvailable)
+        if (Microphones.Count > 0)
             try
             {
-                devices.StartMicrophone(_audioInputSingleton.SelectedAudioInput.Id);
+                devices.StartMicrophone(chosen.Microphone);
             }
             catch (Exception ex)
             {
@@ -88,12 +98,12 @@ public sealed class WindowsAudio : IClientAudio
         _input.Start(voice);
     }
 
-    public void StartPreview()
+    public void StartPreview(ChosenDevices chosen)
     {
         try
         {
             _preview = new AudioPreview { SpeakerBoost = _speakerBoost };
-            _preview.StartPreview();
+            _preview.StartPreview(chosen);
         }
         catch (Exception ex)
         {
@@ -129,6 +139,11 @@ public sealed class WindowsAudio : IClientAudio
 
             _voice = null;
         }
+    }
+
+    private static List<SoundDevice> Choices(string none, IEnumerable<AudioDevice> devices)
+    {
+        return [new SoundDevice(null, none), .. devices.Select(device => new SoundDevice(device.Id, device.Name))];
     }
 
     private static void Play(SoundPlayer sound)

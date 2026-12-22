@@ -1,6 +1,6 @@
 ﻿using System;
 using System.Runtime.InteropServices;
-using Ciribob.DCS.SimpleRadio.Standalone.Client.Singletons;
+using Ciribob.DCS.SimpleRadio.Standalone.Client.ViewModels;
 using Ciribob.DCS.SimpleRadio.Standalone.Common;
 using Ciribob.DCS.SimpleRadio.Standalone.Common.Audio.Devices;
 using Ciribob.DCS.SimpleRadio.Standalone.Common.Audio.Opus.Core;
@@ -17,8 +17,6 @@ namespace Ciribob.DCS.SimpleRadio.Standalone.Client.Audio.Managers;
 internal class AudioPreview
 {
     private static readonly Logger Logger = LogManager.GetCurrentClassLogger();
-    private readonly AudioInputSingleton _audioInputSingleton = AudioInputSingleton.Instance;
-    private readonly AudioOutputSingleton _audioOutputSingleton = AudioOutputSingleton.Instance;
     private readonly short[] _frame = new short[Constants.MIC_SEGMENT_FRAMES];
     private readonly object _lock = new();
     private readonly byte[] _pcm = new byte[Constants.MIC_SEGMENT_FRAMES * 2];
@@ -48,7 +46,7 @@ internal class AudioPreview
     public float MicMax { get; private set; } = -100;
     public float SpeakerMax { get; private set; } = -100;
 
-    public void StartPreview()
+    public void StartPreview(ChosenDevices devices)
     {
         try
         {
@@ -62,7 +60,7 @@ internal class AudioPreview
             _volume = new VolumeSampleProviderWithPeak(new RadioFilter(_sound.ToSampleProvider()),
                 peak => SpeakerMax = (float)VolumeConversionHelper.ConvertFloatToDB(peak)) { Volume = SpeakerBoost };
 
-            _speakers = AudioDevices.Backend.OpenOutput(_audioOutputSingleton.SelectedAudioOutput.Id, _volume,
+            _speakers = AudioDevices.Backend.OpenOutput(devices.Speakers, _volume,
                 TimeSpan.FromMilliseconds(80));
             _speakers.Start();
         }
@@ -82,7 +80,7 @@ internal class AudioPreview
             _decoder.ForwardErrorCorrection = false;
             _decoder.MaxDataBytes = Constants.OUTPUT_SAMPLE_RATE * 4;
 
-            _microphone = AudioDevices.Backend.OpenInput(_audioInputSingleton.SelectedAudioInput.Id,
+            _microphone = AudioDevices.Backend.OpenInput(devices.Microphone,
                 Constants.MIC_SAMPLE_RATE, Add);
             _microphone.Start();
         }

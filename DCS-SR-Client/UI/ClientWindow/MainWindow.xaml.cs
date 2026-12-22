@@ -2,13 +2,11 @@
 using Ciribob.DCS.SimpleRadio.Standalone.Common;
 using System.ComponentModel;
 using System.Diagnostics;
-using System.IO;
 using System.Linq;
 using System.Runtime;
 using System.Threading.Tasks;
 using System.Windows;
 using System.Windows.Documents;
-using System.Windows.Forms;
 using System.Windows.Threading;
 using Ciribob.DCS.SimpleRadio.Standalone.Client.Audio.Managers;
 using Ciribob.DCS.SimpleRadio.Standalone.Client.Network.DCS;
@@ -16,12 +14,9 @@ using Ciribob.DCS.SimpleRadio.Standalone.Client.Settings.Favourites;
 using Ciribob.DCS.SimpleRadio.Standalone.Client.Singletons;
 using Ciribob.DCS.SimpleRadio.Standalone.Client.Utils;
 using Ciribob.DCS.SimpleRadio.Standalone.Client.ViewModels;
-using Ciribob.DCS.SimpleRadio.Standalone.Common.Helpers;
 using Ciribob.DCS.SimpleRadio.Standalone.Common.Settings;
 using MahApps.Metro.Controls;
 using NLog;
-using Application = System.Windows.Application;
-using MessageBox = System.Windows.MessageBox;
 
 namespace Ciribob.DCS.SimpleRadio.Standalone.Client.UI.ClientWindow;
 
@@ -80,7 +75,7 @@ public partial class MainWindow : MetroWindow
         var input = new WindowsInput(this, CurrentClient.Session);
         input.Pressed += _windows.Press;
         _main = new MainViewModel(CurrentClient.Client, new WindowsAudio(input), new Dialogs(), _windows,
-            new CsvFavouriteServerStore(Environment.CurrentDirectory), input);
+            new CsvFavouriteServerStore(Environment.CurrentDirectory), input, new GitHubUpdates());
         DataContext = _main;
 
         _timer.Tick += (_, _) => _main.Refresh();
@@ -90,53 +85,7 @@ public partial class MainWindow : MetroWindow
             new DCSAutoConnect(() => _globalSettings.Current.DCSAutoConnectPort, _main.Connection.OfferAsync);
         _autoConnect.Start();
 
-        //TODO make this a singleton with a callback to check for updates
-        var updateStatus = Task.Run(async () =>
-            await UpdaterChecker.Instance.CheckForUpdateAsync(_globalSettings.Current.CheckForBetaUpdates));
-        updateStatus.Wait();
-        var result = updateStatus.Result;
-        if (result.UpdateAvailable)
-        {
-            var choice = TaskDialog.ShowDialog(new()
-            {
-                Caption = Common.Properties.Resources.MsgBoxUpdateTitle,
-                Heading =
-                    $"{Common.Properties.Resources.MsgBoxUpdate1} {result.Branch} {Common.Properties.Resources.MsgBoxUpdate2} {result.Branch} {Common.Properties.Resources.MsgBoxUpdate3}",
-                Text = $"{Common.Properties.Resources.MsgBoxUpdate4}",
-                Icon = TaskDialogIcon.Information,
-                Buttons = { TaskDialogButton.Yes, TaskDialogButton.No, TaskDialogButton.Cancel }
-            });
-
-            if (choice == TaskDialogButton.Yes)
-            {
-                try
-                {
-                    UpdaterChecker.Instance.LaunchUpdater(result.Beta);
-                }
-                catch (Exception)
-                {
-                    TaskDialog.ShowDialog(new()
-                    {
-                        Caption = Common.Properties.Resources.MsgBoxUpdateFailedTitle,
-                        Heading = Common.Properties.Resources.MsgBoxUpdateFailed,
-                        Icon = TaskDialogIcon.Warning,
-                        Buttons = { TaskDialogButton.OK }
-                    });
-
-                    Process.Start(new ProcessStartInfo(result.Url)
-                        { UseShellExecute = true });
-                }
-            }
-            else if (choice == TaskDialogButton.No)
-            {
-                Process.Start(new ProcessStartInfo(result.Url)
-                    { UseShellExecute = true });
-            }
-        }
-
-
-        //TODO move this
-        UpdatePresetsFolderLabel();
+        _ = _main.CheckForUpdateAsync();
 
         InitFlowDocument();
 
@@ -291,38 +240,6 @@ public partial class MainWindow : MetroWindow
     private void LaunchAddressTab(object sender, RoutedEventArgs e)
     {
         TabControl.SelectedItem = FavouritesSeversTab;
-    }
-
-    private void UpdatePresetsFolderLabel()
-    {
-        var presetsFolder = _globalSettings.Current.LastPresetsFolder;
-        if (!string.IsNullOrWhiteSpace(presetsFolder))
-        {
-            PresetsFolderLabel.Content = Path.GetFileName(presetsFolder);
-            PresetsFolderLabel.ToolTip = presetsFolder;
-        }
-        else
-        {
-            PresetsFolderLabel.Content = "(default)";
-            PresetsFolderLabel.ToolTip = Directory.GetCurrentDirectory();
-        }
-    }
-
-    private void PresetsFolderBrowseButton_Click(object sender, RoutedEventArgs e)
-    {
-        var selectPresetsFolder = new FolderBrowserDialog();
-        selectPresetsFolder.SelectedPath = PresetsFolderLabel.ToolTip.ToString();
-        if (selectPresetsFolder.ShowDialog() == System.Windows.Forms.DialogResult.OK)
-        {
-            _globalSettings.Update(s => s with { LastPresetsFolder = selectPresetsFolder.SelectedPath });
-            UpdatePresetsFolderLabel();
-        }
-    }
-
-    private void PresetsFolderResetButton_Click(object sender, RoutedEventArgs e)
-    {
-        _globalSettings.Update(s => s with { LastPresetsFolder = string.Empty });
-        UpdatePresetsFolderLabel();
     }
 
     private void InitFlowDocument()

@@ -98,9 +98,11 @@ public static class ReceiveDecision
         if (!pttPressed && !myRadios.ptt) return transmitting;
 
         //Currently transmitting - PTT must be true - figure out if we can hear on those radios
-        var currentRadio = myRadios.radios[myRadios.selected];
-
-        if (BlocksWhileTransmitting(currentRadio.modulation)) transmitting.Add(myRadios.selected);
+        // -1: some aircraft report that no radio is selected
+        var selected = myRadios.selected;
+        if (selected >= 0 && selected < myRadios.radios.Length &&
+            BlocksWhileTransmitting(myRadios.radios[selected].modulation))
+            transmitting.Add(selected);
 
         if (myRadios.simultaneousTransmission)
             // Skip intercom

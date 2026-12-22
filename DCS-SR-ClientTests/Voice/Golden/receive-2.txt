@@ -196,8 +196,8 @@
   PLAYED #86 from Ben------------------- original=Ben------------------- radio=8 243000000/AM key=0 decryptable=True volume=0.25 unit=3 loss=0/0.25 secondary=True plain=False ambient=Ben audio=560009
 86 GOT #87 Carl------------------ original=Carl------------------ unit=1 hops=1 audio=570009 on 100/INTERCOM/0
 87 GOT #88 Dora------------------ original=Dora------------------ unit=3 hops=2 audio=580009 on 251000000/AM/0
-  radio 5: on 5 secondary=False simultaneous=False by ''
-  PLAYED #88 from Dora------------------ original=Dora------------------ radio=5 251000000/AM key=0 decryptable=True volume=0 unit=3 loss=0/0 secondary=False plain=False ambient=Dora audio=580009
+  radio 1: on 1 secondary=False simultaneous=False by ''
+  PLAYED #88 from Dora------------------ original=Dora------------------ radio=1 251000000/AM key=0 decryptable=True volume=0.75 unit=3 loss=0/0 secondary=False plain=False ambient=Dora audio=580009
 88 GOT #89 Carl------------------ original=Carl------------------ unit=1 hops=2 audio=590009 on 251000000/AM/0, 243000000/AM/0
   radio 1: on 1 secondary=True simultaneous=True by ''
   radio 9: on 9 secondary=False simultaneous=False by ''
@@ -533,6 +533,8 @@
   radio 9: on 9 secondary=False simultaneous=True by 'Carl'
   PLAYED #246 from Carl------------------ original=Carl------------------ radio=8 30000000/AM key=0 decryptable=True volume=0.75 unit=1 loss=0.0612/0 secondary=False plain=False ambient= audio=F60009
 246 GOT #247 ME original=ME unit=2 hops=1 audio=F70009 on 252000000/AM/0, 30000000/MIDS/0, 251000400/HAVEQUICK/0
+  radio 1: on 1 secondary=False simultaneous=False by 'Me'
+  PLAYED #247 from ME original=ME radio=1 252000000/AM key=0 decryptable=True volume=1 unit=2 loss=0/0 secondary=False plain=False ambient= audio=F70009
 247 GOT #248 Dora------------------ original=Dora------------------ unit=2 hops=0 audio=F80009 on 243000000/MIDS/0
   radio 7: on 7 secondary=False simultaneous=False by 'Dora'
   PLAYED #248 from Dora------------------ original=Dora------------------ radio=7 243000000/MIDS key=0 decryptable=True volume=0 unit=2 loss=0/0 secondary=False plain=False ambient=Dora audio=F80009

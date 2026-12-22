@@ -176,12 +176,12 @@
   radio 7: on 7 secondary=True simultaneous=False by ''
   PLAYED #98 from Anna------------------ original=Anna------------------ radio=7 243000000/AM key=0 decryptable=True volume=0.5 unit=1 loss=0/0.25 secondary=True plain=False ambient=Anna audio=620009
 98 GOT #99 Carl------------------ original=Carl------------------ unit=3 hops=0 audio=630009 on 251000400/AM/2, 251000400/AM/0, 30000000/AM/0
-  radio 2: on 2 secondary=False simultaneous=True by ''
+  radio 1: on 1 secondary=False simultaneous=True by ''
   radio 6: on 6 secondary=False simultaneous=False by ''
   radio 8: on 8 secondary=False simultaneous=True by ''
   PLAYED #99 from Carl------------------ original=Carl------------------ radio=6 251000400/AM key=0 decryptable=True volume=0.75 unit=3 loss=0/0.75 secondary=False plain=False ambient= audio=630009
+  PLAYED #99 from Carl------------------ original=Carl------------------ radio=1 30000000/AM key=0 decryptable=True volume=0.75 unit=3 loss=0/0 secondary=False plain=False ambient= audio=630009
   PLAYED #99 from Carl------------------ original=Carl------------------ radio=8 251000400/AM key=2 decryptable=False volume=0.5 unit=3 loss=0/0.75 secondary=False plain=False ambient= audio=630009
-  PLAYED #99 from Carl------------------ original=Carl------------------ radio=2 30000000/AM key=0 decryptable=False volume=1 unit=3 loss=0/0 secondary=False plain=False ambient= audio=630009
 99 GOT #100 ME original=ME unit=2 hops=0 audio=640009 on 30000000/AM/1
   radio 2: on 2 secondary=False simultaneous=False by ''
   PLAYED #100 from ME original=ME radio=2 30000000/AM key=1 decryptable=True volume=1 unit=2 loss=0/0 secondary=False plain=False ambient= audio=640009

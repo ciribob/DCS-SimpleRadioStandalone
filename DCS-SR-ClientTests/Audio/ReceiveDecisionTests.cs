@@ -288,4 +288,17 @@ public class ReceiveDecisionTests
         radios.selected = 4;
         CollectionAssert.AreEqual(new[] { 4 }, ReceiveDecision.BlockedRadios(radios, true, true));
     }
+
+    [TestMethod]
+    public void NoSelectedRadioBlocksNothing() // was bug #66
+    {
+        var radios = Radios((251e6, Modulation.AM), (30e6, Modulation.FM));
+        radios.selected = -1;
+
+        CollectionAssert.AreEqual(new int[0], ReceiveDecision.BlockedRadios(radios, true, true));
+
+        radios.simultaneousTransmission = true;
+        radios.radios[2].simul = true;
+        CollectionAssert.AreEqual(new[] { 2 }, ReceiveDecision.BlockedRadios(radios, true, true));
+    }
 }

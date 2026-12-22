@@ -97,8 +97,6 @@ public class VoiceRecordingTests
         for (var step = 0; step < 600; step++)
         {
             if (step % 8 == 0) RandomSetup(random);
-            // no radio selected has its own test
-            if (_voice.Radios.selected < 0) _voice.Radios.selected = 1;
             _voice.Radios.LastUpdate = MonotonicClock.Ticks;
             _voice.Press(random.Next(4) == 0 ? [InputBinding.Ptt] : []);
 

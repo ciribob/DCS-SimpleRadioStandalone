@@ -39,6 +39,7 @@ GitHub rate limits) aren't listed: they need their own check.
 | Incoming MIDS calls start and end with normal radio tones, unless the player last transmitted on MIDS | No start tone and the MIDS end tone, as before August 2025 | 44 | Review | Receive a MIDS call without having transmitted | |
 | Guard hears any modulation, even while its radio is blocked | Only the modulation of its radio, and nothing while blocked. A HAVEQUICK radio no longer hears AM on 243 | 10 | Agreed | FM on 243 to an AM radio with guard | |
 | Realistic TX: a selected HAVEQUICK radio stops receiving while transmitting; MIDS only if selected | HAVEQUICK keeps receiving, MIDS always stops | 29 | Agreed | Transmit on each with realistic TX on, also with simultaneous transmission | |
+| Realistic TX: with no radio selected in the cockpit, holding PTT silences every incoming call | Calls are heard | 66 | Fix | A-10C with the radio panel off, realistic TX on, hold PTT while someone talks | |
 | Two radios on one frequency: always the lowest numbered, even if muted | The selected one, then an audible one, then the lowest numbered | 30 | Agreed | Mute radio 1, select radio 2, same frequency | |
 | HF and VHF sent together: VHF is heard through terrain | Terrain counts for VHF | 28 | Fix | Simultaneous HF and VHF behind a ridge | |
 | Exactly on the equator or Greenwich meridian: no terrain or range loss | As everywhere else | 6 | Fix | Tests only | |

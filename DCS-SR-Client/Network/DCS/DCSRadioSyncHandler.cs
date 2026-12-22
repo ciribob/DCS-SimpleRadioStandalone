@@ -521,7 +521,7 @@ public class DCSRadioSyncHandler : IHandle<EAMConnectedMessage>, IHandle<EAMDisc
                         if (_globalSettings.Profiles.Current.AutoSelectPresetChannel)
                             RadioHelper.RadioChannelUp(i);
                         else if (_clientStateSingleton.ExternalAWACSModeConnected)
-                            if (preselectedChannel != -1)
+                            if (preselectedChannel > 0 && preselectedChannel <= channelModel.PresetChannels.Count)
                             {
                                 // Keep whatever channel they preset in the json when in EAM mode.
                                 channelModel.SelectedPresetChannel =
@@ -619,8 +619,7 @@ public class DCSRadioSyncHandler : IHandle<EAMConnectedMessage>, IHandle<EAMDisc
     private void StartExternalAWACSModeLoop(int coalition)
     {
         _stopExternalAWACSMode = false;
-
-    
+        _awacsRadios = null; // not those of the last server, or from before the file was edited
 
         if (_globalSettings.Profiles.Current.AllowServerEamRadioPreset)
         {
@@ -672,24 +671,30 @@ public class DCSRadioSyncHandler : IHandle<EAMConnectedMessage>, IHandle<EAMDisc
 
                 // we want at most a 200ms delay between updates, make sure the delay task starts early.
                 var delayTask = Task.Delay(TimeSpan.FromMilliseconds(200));
-                //save
-                await ProcessRadioInfoAsync(new DCSPlayerRadioInfo
+                try
                 {
-                    LastUpdate = 0,
-                    control = DCSPlayerRadioInfo.RadioSwitchControls.HOTAS,
-                    name = _clientStateSingleton.LastSeenName,
-                    ptt = false,
-                    radios = _awacsRadios,
-                    selected = 1,
-                    latLng = new LatLngPosition { lat = 0, lng = 0, alt = 0 },
-                    simultaneousTransmission = false,
-                    simultaneousTransmissionControl = DCSPlayerRadioInfo.SimultaneousTransmissionControl
-                        .ENABLED_INTERNAL_SRS_CONTROLS,
-                    unit = "EAM",
-                    //TODO set this to the same for intercom
-                    unitId = (uint)unitId,
-                    inAircraft = false
-                });
+                    await ProcessRadioInfoAsync(new DCSPlayerRadioInfo
+                    {
+                        LastUpdate = 0,
+                        control = DCSPlayerRadioInfo.RadioSwitchControls.HOTAS,
+                        name = _clientStateSingleton.LastSeenName,
+                        ptt = false,
+                        radios = _awacsRadios,
+                        selected = 1,
+                        latLng = new LatLngPosition { lat = 0, lng = 0, alt = 0 },
+                        simultaneousTransmission = false,
+                        simultaneousTransmissionControl = DCSPlayerRadioInfo.SimultaneousTransmissionControl
+                            .ENABLED_INTERNAL_SRS_CONTROLS,
+                        unit = "EAM",
+                        //TODO set this to the same for intercom
+                        unitId = (uint)unitId,
+                        inAircraft = false
+                    });
+                }
+                catch (Exception ex)
+                {
+                    Logger.Error(ex, "Exception updating the external AWACS radios");
+                }
 
                 await delayTask;
             }

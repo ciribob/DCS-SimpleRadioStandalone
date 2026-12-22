@@ -1,0 +1,119 @@
+﻿using System;
+using System.Collections.Generic;
+using System.IO;
+using System.Linq;
+using System.Text.Json;
+using System.Threading;
+using Ciribob.DCS.SimpleRadio.Standalone.Client.Network.DCS.Models.DCSState;
+using Ciribob.DCS.SimpleRadio.Standalone.Common.Models.Player;
+using Microsoft.VisualStudio.TestTools.UnitTesting;
+
+namespace Ciribob.DCS.SimpleRadio.Standalone.Client.Tests.State;
+
+[TestClass]
+[DoNotParallelize]
+public class RadioControlTests
+{
+    private const string CustomFile = "awacs-radios-custom.json";
+    private static readonly JsonSerializerOptions Json = new() { IncludeFields = true };
+    private PlayerDriver _player;
+    private string _presets;
+
+    [TestInitialize]
+    public void Init()
+    {
+        _presets = Directory.CreateTempSubdirectory("srs-presets-").FullName;
+        File.WriteAllLines(Path.Combine(_presets, "UHF.txt"), ["Tower|251.0", "Ground|251.5"]);
+        _player = new PlayerDriver(_presets, 9);
+    }
+
+    [TestCleanup]
+    public void Cleanup()
+    {
+        _player.DisconnectEam();
+        Thread.Sleep(300); // its last update
+        _player.Dispose();
+        Directory.Delete(_presets, true);
+    }
+
+    [TestMethod]
+    public void ChannelDownFromAChannelBeyondThePresetsGoesToTheLastOne() // was known bug #55
+    {
+        _player.Profile(p => p with { AutoSelectPresetChannel = false });
+        _player.Receive(Aircraft());
+        _player.Radios.radios[1].channel = 20; // as after the preset file got shorter
+
+        _player.ChannelDown(1);
+        Assert.AreEqual(2, _player.Radios.radios[1].channel);
+        Assert.AreEqual(251500000, _player.Radios.radios[1].freq);
+    }
+
+    [TestMethod]
+    [DataRow(9, -1)]
+    [DataRow(0, -1)]
+    [DataRow(2, 2)]
+    public void AnAwacsRadioFileWithAnyChannelWorks(int channel, int expected) // was known bug #56
+    {
+        _player.Profile(p => p with { AutoSelectPresetChannel = false });
+        WriteAwacsRadios("UHF", channel);
+
+        _player.ConnectEam(2);
+        WaitFor(() => _player.Radios.radios[2].name == "UHF 2", "the second radio");
+        Assert.AreEqual(expected, _player.Radios.radios[1].channel);
+
+        // still being updated
+        var last = _player.Radios.LastUpdate;
+        WaitFor(() => _player.Radios.LastUpdate > last, "another update");
+        Assert.AreEqual(2, _player.Sent[0].Coalition);
+    }
+
+    [TestMethod]
+    [DataRow(true)]
+    [DataRow(false)]
+    public void ReconnectingReadsTheAwacsRadioFileAgain(bool allowServerPreset) // was known bug #57
+    {
+        _player.Profile(p => p with { AllowServerEamRadioPreset = allowServerPreset });
+        WriteAwacsRadios("UHF", -1);
+        _player.ConnectEam(2);
+        WaitFor(() => _player.Radios.radios[1].name == "UHF 1", "the first radio");
+        _player.DisconnectEam();
+        WaitFor(() => _player.Radios.radios[1].modulation == Modulation.DISABLED, "the radios to go");
+
+        WriteAwacsRadios("VHF", -1);
+        _player.ConnectEam(2);
+        WaitFor(() => _player.Radios.radios[1].modulation == Modulation.AM, "the first radio");
+        Assert.AreEqual("VHF 1", _player.Radios.radios[1].name);
+    }
+
+    private void WriteAwacsRadios(string name, int channel)
+    {
+        var radios = Aircraft().radios;
+        for (var i = 1; i < 3; i++)
+        {
+            radios[i].name = $"{name} {i}";
+            radios[i].channel = channel;
+        }
+
+        File.WriteAllText(Path.Combine(_presets, CustomFile), JsonSerializer.Serialize(radios, Json));
+    }
+
+    private static DCSPlayerRadioInfo Aircraft()
+    {
+        return new DCSPlayerRadioInfo
+        {
+            name = "Pilot", unit = "UH-1H", unitId = 7, inAircraft = true,
+            radios = Enumerable.Range(0, 11).Select(i => i is 1 or 2
+                ? new DCSRadio
+                {
+                    name = $"UHF {i}", modulation = Modulation.AM, freq = 260000000, freqMin = 225000000,
+                    freqMax = 400000000, secFreq = 0, freqMode = DCSRadio.FreqMode.OVERLAY
+                }
+                : new DCSRadio()).ToArray()
+        };
+    }
+
+    private static void WaitFor(Func<bool> condition, string what)
+    {
+        if (!SpinWait.SpinUntil(condition, 5000)) Assert.Fail("Timed out waiting for " + what);
+    }
+}

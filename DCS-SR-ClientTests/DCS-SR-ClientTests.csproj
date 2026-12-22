@@ -17,6 +17,10 @@
         <PackageReference Include="MSTest.TestFramework" Version="4.5.3" />
     </ItemGroup>
     <ItemGroup>
+        <Compile Include="..\DCS-SR-CommonTests\Support\Golden.cs" Link="Support\Golden.cs" />
+        <None Include="**\Golden\**" Exclude="bin\**;obj\**" CopyToOutputDirectory="PreserveNewest" />
+    </ItemGroup>
+    <ItemGroup>
         <ProjectReference Include="..\DCS-SR-Client\DCS-SR-Client.csproj" />
         <ProjectReference Include="..\Common\Common.csproj" />
     </ItemGroup>

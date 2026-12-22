@@ -353,7 +353,7 @@ public static class RadioHelper
                     {
                         var previous = currentRadio.channel - 1;
 
-                        if (previous < 1)
+                        if (previous < 1 || previous > radioChannels.PresetChannels.Count)
                         {
                             //set to last radio
                             SelectRadioChannel(radioChannels.PresetChannels.Last(), radioId);

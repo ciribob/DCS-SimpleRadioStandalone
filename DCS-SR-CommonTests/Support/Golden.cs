@@ -67,8 +67,9 @@ public static class Golden
 
         // deterministic CI builds map source paths (e.g. to /_/), so use the copy in the output folder instead
         var normalised = testFile.Replace('\\', '/');
-        var marker = "/DCS-SR-CommonTests/";
-        var relative = Path.GetDirectoryName(normalised[(normalised.IndexOf(marker, StringComparison.Ordinal) + marker.Length)..])!;
+        var project = Array.Find(new[] { "/DCS-SR-CommonTests/", "/DCS-SR-ClientTests/" }, normalised.Contains)!;
+        var relative = Path.GetDirectoryName(
+            normalised[(normalised.IndexOf(project, StringComparison.Ordinal) + project.Length)..])!;
         return Path.Combine(AppContext.BaseDirectory, relative, "Golden", name);
     }
 

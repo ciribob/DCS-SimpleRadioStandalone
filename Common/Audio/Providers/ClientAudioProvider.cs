@@ -184,64 +184,8 @@ public class ClientAudioProvider : AudioProvider
 
         if (effect.Loaded)
         {
-            var effectLength = effect.AudioEffectFloat.Length;
-            var progress = ambientEffectProg.GetValueOrDefault(abType, 0);
-
-            var vectorSize = Vector<float>.Count;
-            var remainder = pcmAudio.Length % vectorSize;
-            var limit = pcmAudio.Length - remainder;
-
-            var effectVolume = vol * ambientCockpitEffectVolume;
-            var v_effectVolume = new Vector<float>(effectVolume);
-            var v_min = new Vector<float>(-1.0f);
-            var v_max = new Vector<float>(1.0f);
-
-            ref float pcmAudioPtr = ref MemoryMarshal.GetReference(pcmAudio);
-            ref float effectPtr = ref effect.AudioEffectFloat[0];
-
-            if (progress + vectorSize >= effectLength)
-                progress = 0;
-
-            for (var i = 0; i < limit; i += vectorSize)
-            {
-                var v_samples = Vector.LoadUnsafe(ref pcmAudioPtr, (nuint)i);
-                var v_effect = Vector.LoadUnsafe(ref effectPtr, (nuint)progress);
-
-                var v_mixed = v_samples + v_effect * v_effectVolume;
-                
-                var v_tooLow = Vector.LessThan(v_mixed, v_min);
-                var v_tooHigh = Vector.GreaterThan(v_mixed, v_max);
-                var v_outOfAudioBounds = Vector.BitwiseOr(v_tooLow, v_tooHigh);
-                
-                // If out of bounds, pick original audio , else pick v_mixed (with effect)
-                var v_final = Vector.ConditionalSelect(v_outOfAudioBounds, v_samples, v_mixed);
-                
-                v_final.StoreUnsafe(ref pcmAudioPtr, (nuint)i);
-
-                progress += vectorSize;
-                if (progress >= effectLength)
-                    progress = 0;
-            }
-            
-            //should be impossible
-            if (limit != pcmAudio.Length && (pcmAudio.Length - limit) + progress >= effectLength)
-                progress = 0;
-
-            for (var i = limit; i < pcmAudio.Length; i++)
-            {
-                var mixed = pcmAudio[i] + effect.AudioEffectFloat[progress] * effectVolume;
-
-                if (mixed is > -1f and < 1f)
-                {
-                    pcmAudio[i] = mixed;
-                }
-
-                progress++;
-
-                if (progress >= effectLength) progress = 0;
-            }
-
-            ambientEffectProg[abType] = progress;
+            ambientEffectProg[abType] = VoiceMath.MixLoop(pcmAudio, effect.AudioEffectFloat, vol * ambientCockpitEffectVolume,
+                ambientEffectProg.GetValueOrDefault(abType, 0));
         }
     }
 
@@ -251,54 +195,7 @@ public class ClientAudioProvider : AudioProvider
         if (modulation == Modulation.MIDS || modulation == Modulation.SATCOM || modulation == Modulation.INTERCOM)
             return;
 
-
-        var vectorSize = Vector<float>.Count;
-        var remainder = pcmAudio.Length % vectorSize;
-        var limit = pcmAudio.Length - remainder;
-
-
-        // https://btburnett.com/csharp/2024/12/09/using-vectorization-in-csharp-to-boost-performance#lets-do-this
-
-        var v_powerLossFactor = Vector<float>.One; // No loss.
-
-        //add in radio loss
-        //if less than loss reduce volume
-        var applyPowerLoss = receivingPower > 0.85;
-        if (applyPowerLoss) // less than 20% or lower left
-            v_powerLossFactor -= new Vector<float>((float)receivingPower); //gives linear signal loss from 15% down to 0%
-
-        var v_lineOfSightLossFactor = Vector<float>.One; // No loss.
-
-        //0 is no loss so if more than 0 reduce volume
-        var applyLineOfSightLoss = lineOfSightLoss > 0;
-        if (applyLineOfSightLoss)
-            v_lineOfSightLossFactor -= new Vector<float>(lineOfSightLoss);
-
-        ref float pcmAudioPtr = ref MemoryMarshal.GetReference(pcmAudio);
-        
-        
-        for (var i = 0; i < limit; i += vectorSize)
-        {
-            var v_samples = Vector.LoadUnsafe(ref pcmAudioPtr, (nuint)i);
-            v_samples *= v_powerLossFactor;
-            v_samples *= v_lineOfSightLossFactor;
-
-            v_samples.StoreUnsafe(ref pcmAudioPtr, (nuint)i);
-        }
-
-        for (var i = remainder; i < pcmAudio.Length; i++)
-        {
-            var audioFloat = pcmAudio[i];
-
-            
-            if (applyPowerLoss)
-                
-                audioFloat = (float)(audioFloat * (1.0f - receivingPower));
-
-            if (applyLineOfSightLoss) audioFloat = audioFloat * (1.0f - lineOfSightLoss);
-
-            pcmAudio[i] = audioFloat;
-        }
+        VoiceMath.Multiply(pcmAudio, VoiceMath.VolumeAfterLoss(receivingPower, lineOfSightLoss));
     }
 
     private void AddEncryptionFailureEffect(Span<float> pcmAudio)

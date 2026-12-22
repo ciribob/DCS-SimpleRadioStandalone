@@ -1,5 +1,4 @@
-﻿using Ciribob.DCS.SimpleRadio.Standalone.Client.Utils;
-using Ciribob.DCS.SimpleRadio.Standalone.Common.Helpers;
+﻿using Ciribob.DCS.SimpleRadio.Standalone.Common.Helpers;
 using Ciribob.DCS.SimpleRadio.Standalone.Common.Models.Player;
 using System;
 
@@ -47,21 +46,16 @@ public class DCSRadio
 
     [JsonNetworkIgnoreSerialization] public EncryptionMode encMode = EncryptionMode.NO_ENCRYPTION;
 
-    [JsonNetworkIgnoreSerialization] [JsonDCSIgnoreSerialization]
     public bool expansion;
 
     public double freq = 1;
 
-    [JsonDCSIgnoreSerialization] [JsonNetworkIgnoreSerialization]
-    public double freqMax = 1;
+    [JsonNetworkIgnoreSerialization] public double freqMax = 1;
 
-    [JsonDCSIgnoreSerialization] [JsonNetworkIgnoreSerialization]
-    public double freqMin = 1;
+    [JsonNetworkIgnoreSerialization] public double freqMin = 1;
 
-    [JsonNetworkIgnoreSerialization] [JsonDCSIgnoreSerialization]
     public FreqMode freqMode = FreqMode.COCKPIT;
 
-    [JsonNetworkIgnoreSerialization] [JsonDCSIgnoreSerialization]
     public FreqMode guardFreqMode = FreqMode.COCKPIT;
 
     public Modulation modulation = Modulation.DISABLED;
@@ -75,11 +69,9 @@ public class DCSRadio
     public bool retransmit;
 
     [JsonNetworkIgnoreSerialization]
-    [JsonDCSIgnoreSerialization]
     //override for intercom - to allow tuning to another units intercom for instructor mode
     public uint IntercomUnitId { get; set; } = 0;
 
-    [JsonNetworkIgnoreSerialization] [JsonDCSIgnoreSerialization]
     public RetransmitMode rtMode = RetransmitMode.DISABLED;
 
     [JsonNetworkIgnoreSerialization] public bool rxOnly;
@@ -88,7 +80,6 @@ public class DCSRadio
 
     [JsonNetworkIgnoreSerialization] public bool simul;
 
-    [JsonNetworkIgnoreSerialization] [JsonDCSIgnoreSerialization]
     public VolumeMode volMode = VolumeMode.COCKPIT;
 
     [JsonNetworkIgnoreSerialization] public float volume = 1.0f;
@@ -131,7 +122,8 @@ public class DCSRadio
         return true;
     }
 
-    public override int GetHashCode() => HashCode.Combine(name, freq, modulation, enc, encKey, retransmit, secFreq, IntercomUnitId);
+    public override int GetHashCode() =>
+        HashCode.Combine(name, freq, modulation, enc, encKey, retransmit, secFreq, IntercomUnitId);
 
     public DCSRadio DeepClone()
     {

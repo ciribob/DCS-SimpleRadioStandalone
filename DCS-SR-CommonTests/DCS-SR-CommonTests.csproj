@@ -35,6 +35,7 @@
         <ProjectReference Include="..\Common\Common.csproj" />
         <ProjectReference Include="..\SRS.Updates\SRS.Updates.csproj" />
         <ProjectReference Include="..\SRS.Server.Core\SRS.Server.Core.csproj" />
+        <ProjectReference Include="..\SRS.Radio\SRS.Radio.csproj" />
     </ItemGroup>
     <ItemGroup>
         <!-- golden files, also copied to the output for builds whose source paths are mapped -->

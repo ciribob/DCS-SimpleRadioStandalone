@@ -33,7 +33,8 @@ public class RadioRecordingTests
     public void Init()
     {
         _presets = Directory.CreateTempSubdirectory("srs-presets-").FullName;
-        File.WriteAllLines(Path.Combine(_presets, "ARC-164.txt"), ["Tower|251.0", "Ground|251.5", "Tanker|260", "bad|x"]);
+        File.WriteAllLines(Path.Combine(_presets, "ARC-164.txt"),
+            ["Tower|251.0", "Ground|251.5", "Tanker|260", "bad|x"]);
         File.WriteAllLines(Path.Combine(_presets, "ARC-222.txt"), ["124.8", "Out of range|400"]);
         _player = new PlayerDriver(_presets, ((IPEndPoint)_dcs.Client.LocalEndPoint!).Port);
     }
@@ -94,7 +95,8 @@ public class RadioRecordingTests
         var remote = new IPEndPoint(IPAddress.Any, 0);
         _dcs.Client.ReceiveTimeout = 5000;
         using var sent = JsonDocument.Parse(_dcs.Receive(ref remote));
-        Golden.AssertText("to-dcs.json", JsonSerializer.Serialize(sent, new JsonSerializerOptions { WriteIndented = true }));
+        Golden.AssertText("to-dcs.json",
+            JsonSerializer.Serialize(sent, new JsonSerializerOptions { WriteIndented = true }));
     }
 
     private string Act(Random random, ref DCSPlayerRadioInfo message, out string action)
@@ -107,8 +109,10 @@ public class RadioRecordingTests
                 // the same aircraft sends most of the time
                 if (random.Next(4) == 0) message = Message(random);
                 else Vary(random, message);
-                action = $"DCS {message.unit}/{message.unitId}/{message.seat} control={message.control} iff={message.iff.control}";
-                _player.Receive(JsonSerializer.Deserialize<DCSPlayerRadioInfo>(JsonSerializer.Serialize(message, Json), Json));
+                action =
+                    $"DCS {message.unit}/{message.unitId}/{message.seat} control={message.control} iff={message.iff.control}";
+                _player.Receive(
+                    JsonSerializer.Deserialize<DCSPlayerRadioInfo>(JsonSerializer.Serialize(message, Json), Json));
                 return "";
             case < 14:
                 double[] steps = [10, 1, 0.1, 0.01, 0.001, -10, -1, -0.1, -0.01, -0.001];
@@ -120,31 +124,107 @@ public class RadioRecordingTests
                 var value = values[random.Next(values.Length)];
                 action = $"tune {radio} to {value.ToString(CultureInfo.InvariantCulture)}";
                 return $"{_player.Frequency(value, radio, false, true)}";
-            case 15: action = $"select {radio}"; return $"{_player.Select(radio)}";
-            case 16: action = "next radio"; _player.SelectNext(); return "";
-            case 17: action = "previous radio"; _player.SelectPrevious(); return "";
-            case 18: action = $"toggle guard {radio}"; _player.ToggleGuard(radio); return "";
-            case 19: action = $"guard {radio} {on}"; _player.SetGuard(radio, on); return "";
-            case 20: action = $"toggle encryption {radio}"; _player.ToggleEncryption(radio); return "";
-            case 21: var key = random.Next(-5, 300); action = $"key {radio} {key}"; _player.SetKey(radio, key); return "";
-            case 22: action = $"key up {radio}"; _player.KeyUp(radio); return "";
-            case 23: action = $"key down {radio}"; _player.KeyDown(radio); return "";
-            case 24 or 25: action = $"channel up {radio}"; _player.ChannelUp(radio); return Channel(radio);
-            case 26 or 27: action = $"channel down {radio}"; _player.ChannelDown(radio); return Channel(radio);
-            case 28: var volume = random.Next(-2, 13) / 10f; action = $"volume {radio} {volume.ToString(CultureInfo.InvariantCulture)}"; _player.Volume(volume, radio); return "";
-            case 29: action = $"volume up {radio}"; _player.VolumeUp(radio); return "";
-            case 30: action = $"volume down {radio}"; _player.VolumeDown(radio); return "";
-            case 31: action = $"retransmit {radio} {on}"; if (random.Next(2) == 0) _player.ToggleRetransmit(radio); else _player.SetRetransmit(radio, on); return "";
-            case 32: action = $"simultaneous {on}"; if (random.Next(2) == 0) _player.ToggleSimultaneous(); else _player.SetSimultaneous(on); return "";
-            case 33: action = $"simultaneous {radio} {on}"; if (random.Next(2) == 0) _player.ToggleSimultaneous(radio); else _player.SetSimultaneous(radio, on); return "";
-            case 34: action = $"intercom {radio}"; _player.SetIntercom(radio); return $"{_player.Intercom}";
-            case 35: action = "ident"; return $"{(random.Next(2) == 0 ? _player.ToggleIdent() : _player.SetIdent(on))}";
-            case 36: action = "iff power"; return $"{(random.Next(2) == 0 ? _player.TogglePower() : _player.SetPower(on))}";
-            case 37: action = "mode 4"; return $"{(random.Next(2) == 0 ? _player.ToggleMode4() : _player.SetMode4(on))}";
-            case 38: var code = random.Next(-10, 9999); action = $"modes {code}"; return $"{_player.SetMode1(code % 100)} {_player.SetMode2(code)} {_player.SetMode3(code)}";
-            case 39: action = $"sending {on} {radio}"; _player.Sending(on, radio); return "";
-            case 40: action = $"external awacs {on}"; _player.ExternalAwacs(on); return "";
-            case 41: action = "stale"; _player.Radios.LastUpdate = 1; return "";
+            case 15:
+                action = $"select {radio}";
+                return $"{_player.Select(radio)}";
+            case 16:
+                action = "next radio";
+                _player.SelectNext();
+                return "";
+            case 17:
+                action = "previous radio";
+                _player.SelectPrevious();
+                return "";
+            case 18:
+                action = $"toggle guard {radio}";
+                _player.ToggleGuard(radio);
+                return "";
+            case 19:
+                action = $"guard {radio} {on}";
+                _player.SetGuard(radio, on);
+                return "";
+            case 20:
+                action = $"toggle encryption {radio}";
+                _player.ToggleEncryption(radio);
+                return "";
+            case 21:
+                var key = random.Next(-5, 300);
+                action = $"key {radio} {key}";
+                _player.SetKey(radio, key);
+                return "";
+            case 22:
+                action = $"key up {radio}";
+                _player.KeyUp(radio);
+                return "";
+            case 23:
+                action = $"key down {radio}";
+                _player.KeyDown(radio);
+                return "";
+            case 24 or 25:
+                action = $"channel up {radio}";
+                _player.ChannelUp(radio);
+                return Channel(radio);
+            case 26 or 27:
+                action = $"channel down {radio}";
+                _player.ChannelDown(radio);
+                return Channel(radio);
+            case 28:
+                var volume = random.Next(-2, 13) / 10f;
+                action = $"volume {radio} {volume.ToString(CultureInfo.InvariantCulture)}";
+                _player.Volume(volume, radio);
+                return "";
+            case 29:
+                action = $"volume up {radio}";
+                _player.VolumeUp(radio);
+                return "";
+            case 30:
+                action = $"volume down {radio}";
+                _player.VolumeDown(radio);
+                return "";
+            case 31:
+                action = $"retransmit {radio} {on}";
+                if (random.Next(2) == 0) _player.ToggleRetransmit(radio);
+                else _player.SetRetransmit(radio, on);
+                return "";
+            case 32:
+                action = $"simultaneous {on}";
+                if (random.Next(2) == 0) _player.ToggleSimultaneous();
+                else _player.SetSimultaneous(on);
+                return "";
+            case 33:
+                action = $"simultaneous {radio} {on}";
+                if (random.Next(2) == 0) _player.ToggleSimultaneous(radio);
+                else _player.SetSimultaneous(radio, on);
+                return "";
+            case 34:
+                action = $"intercom {radio}";
+                _player.SetIntercom(radio);
+                return $"{_player.Intercom}";
+            case 35:
+                action = "ident";
+                return $"{(random.Next(2) == 0 ? _player.ToggleIdent() : _player.SetIdent(on))}";
+            case 36:
+                action = "iff power";
+                return $"{(random.Next(2) == 0 ? _player.TogglePower() : _player.SetPower(on))}";
+            case 37:
+                action = "mode 4";
+                return $"{(random.Next(2) == 0 ? _player.ToggleMode4() : _player.SetMode4(on))}";
+            case 38:
+                var code = random.Next(-10, 9999);
+                action = $"modes {code}";
+                return $"{_player.SetMode1(code % 100)} {_player.SetMode2(code)} {_player.SetMode3(code)}";
+            case 39:
+                action = $"sending {on} {radio}";
+                _player.Sending(on, radio);
+                return "";
+            case 40:
+                action = $"external awacs {on}";
+                _player.ExternalAwacs(on);
+                return "";
+            case 41:
+                action = "stale";
+                _player.Radios.LastUpdate = 1;
+                return "";
             case 42:
                 var client = OtherClient(random);
                 action = $"client {Summary(client)}";
@@ -173,12 +253,16 @@ public class RadioRecordingTests
             case 3: _player.Profile(p => p with { AutoSelectPresetChannel = on }); break;
             case 4: _player.Profile(p => p with { AllowDCSPtt = on }); break;
             case 5: _player.Profile(p => p with { DisableExpansionRadios = on }); break;
-            case 6: _player.Server(new Dictionary<string, string> { ["RADIO_EXPANSION"] = on ? "true" : "false" }); break;
-            case 7: _player.Server(new Dictionary<string, string> { ["ALLOW_RADIO_ENCRYPTION"] = on ? "true" : "false" }); break;
+            case 6:
+                _player.Server(new Dictionary<string, string> { ["RADIO_EXPANSION"] = on ? "true" : "false" }); break;
+            case 7:
+                _player.Server(new Dictionary<string, string>
+                    { ["ALLOW_RADIO_ENCRYPTION"] = on ? "true" : "false" }); break;
             case 8:
                 var radio = random.Next(1, 11);
                 action = $"presets change {radio} {on}";
-                File.WriteAllLines(Path.Combine(_presets, "ARC-164.txt"), on ? ["Only|252"] : ["A|251", "B|252", "C|253", "D|254"]);
+                File.WriteAllLines(Path.Combine(_presets, "ARC-164.txt"),
+                    on ? ["Only|252"] : ["A|251", "B|252", "C|253", "D|254"]);
                 _player.ReloadChannels(radio);
                 return Channel(radio);
         }
@@ -213,17 +297,20 @@ public class RadioRecordingTests
         if (index == 0)
             return new DCSRadio
             {
-                name = "Intercom", freq = 100, freqMin = 100, freqMax = 100, secFreq = 0, modulation = Modulation.INTERCOM,
+                name = "Intercom", freq = 100, freqMin = 100, freqMax = 100, secFreq = 0,
+                modulation = Modulation.INTERCOM,
                 volume = 0.8f, IntercomUnitId = (uint)random.Next(2)
             };
-        if (index > 4 && random.Next(3) != 0) return new DCSRadio { name = "No Radio", modulation = Modulation.DISABLED };
+        if (index > 4 && random.Next(3) != 0)
+            return new DCSRadio { name = "No Radio", modulation = Modulation.DISABLED };
 
         var mids = random.Next(6) == 0;
         var vhf = random.Next(3) == 0;
         return new DCSRadio
         {
             name = mids ? "MIDS" : vhf ? "ARC-222" : "ARC-164 UHF", model = "arc210",
-            freq = mids ? 1030100000 : vhf ? 124800000 + random.Next(4) * 100000 : 225000000 + random.Next(100) * 1000000,
+            freq = mids ? 1030100000 :
+                vhf ? 124800000 + random.Next(4) * 100000 : 225000000 + random.Next(100) * 1000000,
             freqMin = mids ? 1030000000 : vhf ? 116000000 : 225000000,
             freqMax = mids ? 1060000000 : vhf ? 151975000 : 399975000,
             secFreq = random.Next(2) * 243000000, volume = random.Next(11) / 10f, channel = random.Next(-1, 9),
@@ -254,8 +341,10 @@ public class RadioRecordingTests
     private static SRClientBase OtherClient(Random random)
     {
         var radios = Enumerable.Range(0, 11).Select(_ => new RadioBase()).ToArray();
-        radios[1] = new RadioBase { freq = 225000000 + random.Next(100) * 1000000, modulation = (Modulation)random.Next(2) };
-        radios[2] = new RadioBase { freq = 124800000 + random.Next(4) * 100000, modulation = (Modulation)random.Next(2) };
+        radios[1] = new RadioBase
+            { freq = 225000000 + random.Next(100) * 1000000, modulation = (Modulation)random.Next(2) };
+        radios[2] = new RadioBase
+            { freq = 124800000 + random.Next(4) * 100000, modulation = (Modulation)random.Next(2) };
         radios[3] = new RadioBase { freq = 1030100000, modulation = Modulation.MIDS };
         return new SRClientBase
         {
@@ -278,15 +367,20 @@ public class RadioRecordingTests
         };
         for (var i = 0; i < radios.radios.Length; i++)
             foreach (var field in typeof(DCSRadio).GetFields().Where(f => !f.IsStatic))
-                state[$"{i}.{field.Name}"] = string.Create(CultureInfo.InvariantCulture, $"{field.GetValue(radios.radios[i])}");
-        for (var i = 0; i < radios.radios.Length; i++) state[$"{i}.intercomUnit"] = $"{radios.radios[i].IntercomUnitId}";
+                state[$"{i}.{field.Name}"] =
+                    string.Create(CultureInfo.InvariantCulture, $"{field.GetValue(radios.radios[i])}");
+        for (var i = 0; i < radios.radios.Length; i++)
+            state[$"{i}.intercomUnit"] = $"{radios.radios[i].IntercomUnitId}";
         return state;
     }
 
     private static string Summary(SRClientBase client)
     {
-        var radios = client.RadioInfo?.radios?.Select((r, i) => (r, i)).Where(x => x.r.modulation != Modulation.DISABLED)
-            .Select(x => string.Create(CultureInfo.InvariantCulture, $"{x.i}:{x.r.freq}/{x.r.secFreq}/{x.r.modulation}/{(x.r.enc ? x.r.encKey : 0)}{(x.r.retransmit ? "/R" : "")}"));
-        return $"{client.Name} side={client.Coalition} {client.RadioInfo?.unit}/{client.RadioInfo?.unitId} [{string.Join(" ", radios ?? [])}]";
+        var radios = client.RadioInfo?.radios?.Select((r, i) => (r, i))
+            .Where(x => x.r.modulation != Modulation.DISABLED)
+            .Select(x => string.Create(CultureInfo.InvariantCulture,
+                $"{x.i}:{x.r.freq}/{x.r.secFreq}/{x.r.modulation}/{(x.r.enc ? x.r.encKey : 0)}{(x.r.retransmit ? "/R" : "")}"));
+        return
+            $"{client.Name} side={client.Coalition} {client.RadioInfo?.unit}/{client.RadioInfo?.unitId} [{string.Join(" ", radios ?? [])}]";
     }
 }

@@ -140,7 +140,7 @@ public partial class TransponderPanel : UserControl
     {
         if (!CanInteract()) return;
 
-        if (TransponderHelper.TogglePower()) RepaintTransponderStatus();
+        if (ClientStateSingleton.Instance.Transponder.TogglePower()) RepaintTransponderStatus();
     }
 
     private void ModeOnGotFocus(object sender, RoutedEventArgs routedEventArgs)
@@ -179,12 +179,12 @@ public partial class TransponderPanel : UserControl
         if (int.TryParse(Mode3.Text.Replace(',', '.').Trim(), NumberStyles.Integer, CultureInfo.InvariantCulture,
                 out mode3))
         {
-            TransponderHelper.SetMode3(mode3);
+            ClientStateSingleton.Instance.Transponder.SetMode3(mode3);
         }
         else
         {
             Mode1.Text = "--";
-            TransponderHelper.SetMode3(-1);
+            ClientStateSingleton.Instance.Transponder.SetMode3(-1);
         }
     }
 
@@ -196,28 +196,28 @@ public partial class TransponderPanel : UserControl
         if (int.TryParse(Mode1.Text.Replace(',', '.').Trim(), NumberStyles.Integer, CultureInfo.InvariantCulture,
                 out mode1))
         {
-            TransponderHelper.SetMode1(mode1);
+            ClientStateSingleton.Instance.Transponder.SetMode1(mode1);
         }
         else
         {
             Mode1.Text = "--";
-            TransponderHelper.SetMode1(-1);
+            ClientStateSingleton.Instance.Transponder.SetMode1(-1);
         }
     }
 
     private void Mode4ButtonOnClick(object sender, RoutedEventArgs e)
     {
-        if (TransponderHelper.Mode4Toggle()) RepaintTransponderStatus();
+        if (ClientStateSingleton.Instance.Transponder.Mode4Toggle()) RepaintTransponderStatus();
     }
 
     private void IdentButtonOnClick(object sender, RoutedEventArgs e)
     {
-        if (TransponderHelper.ToggleIdent()) RepaintTransponderStatus();
+        if (ClientStateSingleton.Instance.Transponder.ToggleIdent()) RepaintTransponderStatus();
     }
 
     private bool CanInteract()
     {
-        var trans = TransponderHelper.GetTransponder();
+        var trans = ClientStateSingleton.Instance.Transponder.GetTransponder();
 
         if (trans == null || trans.control != Common.Models.Player.Transponder.IFFControlMode.OVERLAY) return false;
 

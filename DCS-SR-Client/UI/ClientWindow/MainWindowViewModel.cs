@@ -69,7 +69,7 @@ public class MainWindowViewModel : PropertyChangedBaseClass, IHandle<TCPClientSt
 
         PositionClickCommand = new DelegateCommand(() =>
         {
-            var pos = ClientState.PlayerCoaltionLocationMetadata.LngLngPosition;
+            var pos = ClientState.Player.Side.LngLngPosition;
 
             try
             {
@@ -308,7 +308,7 @@ public class MainWindowViewModel : PropertyChangedBaseClass, IHandle<TCPClientSt
     public string CurrentUnit => ClientState.DcsPlayerRadioInfo.unit;
 
     public string LastKnownPosition =>
-        ClientState.PlayerCoaltionLocationMetadata.LngLngPosition.ToString();
+        ClientState.Player.Side.LngLngPosition.ToString();
 
     public DelegateCommand PositionClickCommand { get; }
     public DelegateCommand EAMConnectCommand { get; }
@@ -398,7 +398,7 @@ public class MainWindowViewModel : PropertyChangedBaseClass, IHandle<TCPClientSt
 
     public async Task HandleAsync(EAMDisconnectMessage message, CancellationToken cancellationToken)
     {
-        ClientStateSingleton.Instance.ExternalAWACSModelSelected = false;
+        ClientStateSingleton.Instance.Player.ExternalAwacsSelected = false;
         NotifyPropertyChanged(nameof(EAMConnectButtonText));
     }
 
@@ -606,7 +606,7 @@ public class MainWindowViewModel : PropertyChangedBaseClass, IHandle<TCPClientSt
         _client = null;
 
         ClientState.DcsPlayerRadioInfo.Reset();
-        ClientState.PlayerCoaltionLocationMetadata.Reset();
+        ClientState.Player.Side.Reset();
         ConnectIsEnabled = true;
     }
 

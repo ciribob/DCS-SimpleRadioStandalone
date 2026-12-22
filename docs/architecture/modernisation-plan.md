@@ -352,7 +352,7 @@ The server is small, already partly on DI, already has a CLI host, and has no au
 
 ### Phase 4: client core, the big one (about 6–10 weeks, in many small PRs)
 In this order, each step shippable:
-1. `SRS.Radio`: move the pure logic (`RadioHelper`, `TransponderHelper`, the receive decision table from phase 1).
+1. `SRS.Radio`: move the pure logic (`RadioHelper`, `TransponderHelper`, the receive decision table from phase 1). **Done**, with the radio models, the presets, the External AWACS radio files and `PlayerState`: the part of `ClientStateSingleton` that needs no user interface (step 3 started).
 2. `SRS.Client.Net`: the TCP and UDP handlers, client list and synced settings, as per-connection instances.
 3. Split `ClientStateSingleton` into a **core state model** (radios, PTT, connection, DCS link status) and **view models** (preset channels and so on). This is the riskiest refactor in the plan, because 133 call sites and UI bindings depend on it.
 4. Define `IGameAdapter` and move EAM into the core as the no-adapter default. Then make `SRS.Adapters.DCS`, LotATC and VAICOM implement it, with the `Dispatcher` calls removed. Rename `DCSPlayerRadioInfo`, `DCSRadio` and `DCSPlayerSideInfo` to the general names (the wire JSON stays the same).

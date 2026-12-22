@@ -30,7 +30,6 @@ public class DCSGameGuiHandler
 
     public void Start()
     {
-        _clientStateSingleton.LastPostionCoalitionSent = 0;
 
         Task.Run(async Task () =>
         {
@@ -67,7 +66,7 @@ public class DCSGameGuiHandler
                     if (updatedPlayerInfo != null)
                     {
 
-                        var currentInfo = _clientStateSingleton.PlayerCoaltionLocationMetadata;
+                        var currentInfo = _clientStateSingleton.Player.Side;
 
                         var changed = !updatedPlayerInfo.Equals(currentInfo);
 
@@ -79,7 +78,7 @@ public class DCSGameGuiHandler
                         _clientStateSingleton.LastSeenName = currentInfo.name;
                         
                         //this will clear any stale positions if nothing is currently connected
-                        _clientStateSingleton.ClearPositionsIfExpired();
+                        _clientStateSingleton.Player.ClearPositionIfExpired();
 
                         //TCPClient will automatically not send if its not actually changed
                         await EventBus.Instance.PublishOnCurrentThreadAsync(new UnitUpdateMessage()
@@ -88,16 +87,16 @@ public class DCSGameGuiHandler
                             UnitUpdate = new SRClientBase()
                             {
                                 ClientGuid = _clientStateSingleton.ShortGUID,
-                                Coalition = _clientStateSingleton.PlayerCoaltionLocationMetadata.side,
-                                LatLngPosition = _clientStateSingleton.PlayerCoaltionLocationMetadata.LngLngPosition,
-                                Seat = _clientStateSingleton.PlayerCoaltionLocationMetadata.seat,
+                                Coalition = _clientStateSingleton.Player.Side.side,
+                                LatLngPosition = _clientStateSingleton.Player.Side.LngLngPosition,
+                                Seat = _clientStateSingleton.Player.Side.seat,
                                 Name = _clientStateSingleton.LastSeenName,
                                 AllowRecord = _globalSettings.Current.AllowRecording,
                                 DISEntityId = _globalSettings.Current.DisEntityId
                             }
                         });
                         
-                        _clientStateSingleton.DcsGameGuiLastReceived = Common.MonotonicClock.Ticks;
+                        _clientStateSingleton.Player.GameGuiLastReceived = Common.MonotonicClock.Ticks;
                     }
                 }
                 catch (SocketException e)
@@ -133,6 +132,6 @@ public class DCSGameGuiHandler
             // ignored
         }
 
-        _clientStateSingleton.DcsGameGuiLastReceived = -1;
+        _clientStateSingleton.Player.GameGuiLastReceived = -1;
     }
 }

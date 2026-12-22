@@ -399,7 +399,7 @@ public class UDPClientAudioProcessor : IDisposable
                             currentlySelectedRadio.volume, currentlySelectedRadio.modulation);
 
                     //set radio overlay state
-                    _clientStateSingleton.RadioSendingState = new RadioSendingState
+                    _clientStateSingleton.Player.Sending = new RadioSendingState
                     {
                         IsSending = true,
                         LastSentAt = Common.MonotonicClock.Ticks,
@@ -484,7 +484,7 @@ public class UDPClientAudioProcessor : IDisposable
 
                                 var radioReceivingPriorities = ReceiveDecision.Decide(udpVoicePacket,
                                     _clientStateSingleton.DcsPlayerRadioInfo,
-                                    _clientStateSingleton.PlayerCoaltionLocationMetadata.LngLngPosition,
+                                    _clientStateSingleton.Player.Side.LngLngPosition,
                                     transmitter, blockedRadios, CurrentReceiveSettings());
 
                                 if (radioReceivingPriorities.Count > 0)
@@ -625,7 +625,7 @@ public class UDPClientAudioProcessor : IDisposable
                     {
                         var clientRadio = _clientStateSingleton.DcsPlayerRadioInfo.radios[radioId];
 
-                        if (RadioHelper.SelectRadio(radioId))
+                        if (ClientStateSingleton.Instance.Controls.SelectRadio(radioId))
                         {
                             //turn on PTT
                             if (radioSwitchPttWhenValid || radioSwitchPtt)

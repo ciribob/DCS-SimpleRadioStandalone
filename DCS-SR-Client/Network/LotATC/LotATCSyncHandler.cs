@@ -107,7 +107,7 @@ public class LotATCSyncHandler
 
     private async Task HandleLotATCUpdateAsync(LotATCMessageWrapper.LotATCPosition controller)
     {
-        _clientStateSingleton.LotATCLastReceived = Common.MonotonicClock.Ticks;
+        _clientStateSingleton.Player.LotATCLastReceived = Common.MonotonicClock.Ticks;
 
         // Check if the external tool provided a display name in the JSON payload
         if (!string.IsNullOrEmpty(controller.displayName))
@@ -119,9 +119,9 @@ public class LotATCSyncHandler
         var shouldUpdate = _serverSettings.Current.DistanceLimitEnabled ||
                            _serverSettings.Current.LineOfSightEnabled;
 
-        if (_clientStateSingleton.ShouldUseLotATCPosition())
+        if (_clientStateSingleton.Player.ShouldUseLotATCPosition())
         {
-            _clientStateSingleton.UpdatePlayerPosition(new LatLngPosition
+            _clientStateSingleton.Player.UpdatePosition(new LatLngPosition
                 { lat = controller.latitude, lng = controller.longitude, alt = controller.altitude + _heightOffset });
             var diff = Common.MonotonicClock.Ticks - _lastSent;
 
@@ -136,9 +136,9 @@ public class LotATCSyncHandler
                     UnitUpdate = new SRClientBase()
                     {
                         ClientGuid = _clientStateSingleton.ShortGUID,
-                        Coalition = _clientStateSingleton.PlayerCoaltionLocationMetadata.side,
-                        LatLngPosition = _clientStateSingleton.PlayerCoaltionLocationMetadata.LngLngPosition,
-                        Seat = _clientStateSingleton.PlayerCoaltionLocationMetadata.seat,
+                        Coalition = _clientStateSingleton.Player.Side.side,
+                        LatLngPosition = _clientStateSingleton.Player.Side.LngLngPosition,
+                        Seat = _clientStateSingleton.Player.Side.seat,
                         Name = _clientStateSingleton.LastSeenName,
                         AllowRecord = _globalSettings.Current.AllowRecording,
                         DISEntityId = _globalSettings.Current.DisEntityId
@@ -218,9 +218,9 @@ public class LotATCSyncHandler
 
         var requests = new List<LotATCLineOfSightRequest>();
 
-        if (_clientStateSingleton.PlayerCoaltionLocationMetadata.LngLngPosition != null
-            && _clientStateSingleton.PlayerCoaltionLocationMetadata.LngLngPosition.IsValid()
-            && _clientStateSingleton.ShouldUseLotATCPosition()
+        if (_clientStateSingleton.Player.Side.LngLngPosition != null
+            && _clientStateSingleton.Player.Side.LngLngPosition.IsValid()
+            && _clientStateSingleton.Player.ShouldUseLotATCPosition()
             && _serverSettings.Current.LineOfSightEnabled)
             foreach (var client in clients)
                 //only check if its worth it
@@ -230,9 +230,9 @@ public class LotATCSyncHandler
                    )
                     requests.Add(new LotATCLineOfSightRequest
                     {
-                        lat1 = _clientStateSingleton.PlayerCoaltionLocationMetadata.LngLngPosition.lat,
-                        long1 = _clientStateSingleton.PlayerCoaltionLocationMetadata.LngLngPosition.lng,
-                        alt1 = _clientStateSingleton.PlayerCoaltionLocationMetadata.LngLngPosition.alt,
+                        lat1 = _clientStateSingleton.Player.Side.LngLngPosition.lat,
+                        long1 = _clientStateSingleton.Player.Side.LngLngPosition.lng,
+                        alt1 = _clientStateSingleton.Player.Side.LngLngPosition.alt,
 
                         lat2 = client.LatLngPosition.lat,
                         long2 = client.LatLngPosition.lng,

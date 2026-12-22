@@ -1,5 +1,6 @@
 ﻿using System;
 using System.Linq;
+using Ciribob.DCS.SimpleRadio.Standalone.Client;
 using Ciribob.DCS.SimpleRadio.Standalone.Common.Audio;
 using Ciribob.DCS.SimpleRadio.Standalone.Common.Helpers;
 using Ciribob.DCS.SimpleRadio.Standalone.Common.Models;
@@ -43,6 +44,12 @@ public class DependencyTests
     {
         AssertDependsOnlyOn(typeof(SRSServer), "SRS.Server.Core", "SRS.Protocol", "SRS.Settings", "NLog", "SharpOpenNat",
             "Microsoft.Extensions.DependencyInjection.Abstractions", "Microsoft.Extensions.Hosting.Abstractions");
+    }
+
+    [TestMethod]
+    public void RadiosDependOnlyOnTheProtocolAndSettings()
+    {
+        AssertDependsOnlyOn(typeof(PlayerState), "SRS.Radio", "SRS.Protocol", "SRS.Settings", "NLog");
     }
 
     private static void AssertDependsOnlyOn(Type type, string library, params string[] allowed)

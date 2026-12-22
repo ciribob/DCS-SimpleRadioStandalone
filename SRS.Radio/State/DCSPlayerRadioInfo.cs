@@ -1,7 +1,6 @@
 ﻿using System;
 using System.Collections.Generic;
 using System.Text.Json.Serialization;
-using Ciribob.DCS.SimpleRadio.Standalone.Client.Utils;
 using Ciribob.DCS.SimpleRadio.Standalone.Common;
 using Ciribob.DCS.SimpleRadio.Standalone.Common.Models;
 using Ciribob.DCS.SimpleRadio.Standalone.Common.Models.Player;
@@ -23,8 +22,7 @@ public class DCSPlayerRadioInfo
         EXTERNAL_DCS_CONTROL = 0
     }
 
-    [JsonIgnore]
-    public static readonly uint
+    [JsonIgnore] public static readonly uint
         UnitIdOffset = 100000000; // this is where non aircraft "Unit" Ids start from for satcom intercom
 
     public Ambient ambient = new()
@@ -35,27 +33,26 @@ public class DCSPlayerRadioInfo
 
     public DCSAircraftCapabilities capabilities = new();
 
-    [JsonDCSIgnoreSerialization] public RadioSwitchControls control = RadioSwitchControls.HOTAS;
+    public RadioSwitchControls control = RadioSwitchControls.HOTAS;
 
     public Transponder iff = new();
 
-    [JsonDCSIgnoreSerialization] public bool inAircraft = false;
+    public bool inAircraft = false;
 
-    [JsonDCSIgnoreSerialization] public bool intercomHotMic = false; //if true switch to intercom and transmit
+    public bool intercomHotMic = false; //if true switch to intercom and transmit
 
-    [JsonDCSIgnoreSerialization] public LatLngPosition latLng = new();
+    public LatLngPosition latLng = new();
 
-    [JsonDCSIgnoreSerialization] public string name = "";
+    public string name = "";
 
-    [JsonDCSIgnoreSerialization] public volatile bool ptt;
+    public volatile bool ptt;
 
     public DCSRadio[] radios = new DCSRadio[Constants.MAX_RADIOS]; //10 + intercom
 
-    [JsonDCSIgnoreSerialization] public int seat;
+    public int seat;
 
     public short selected;
 
-    [JsonDCSIgnoreSerialization]
     public bool
         simultaneousTransmission; // Global toggle enabling simultaneous transmission on multiple radios, activated via the AWACS panel
 
@@ -143,7 +140,8 @@ public class DCSPlayerRadioInfo
         return true;
     }
 
-    public override int GetHashCode() => HashCode.Combine(control, name, unit, unitId, inAircraft, iff, ambient, radios);
+    public override int GetHashCode() =>
+        HashCode.Combine(control, name, unit, unitId, inAircraft, iff, ambient, radios);
 
 
     /*
@@ -254,18 +252,17 @@ public class DCSPlayerRadioInfo
 
             if (receivingRadio != null)
             {
-                
                 if (modulation == Modulation.DISABLED
                     || receivingRadio.modulation == Modulation.DISABLED)
                     continue;
-                
+
                 //handle INTERCOM Modulation is 2
                 if (receivingRadio.modulation == Modulation.INTERCOM &&
                     modulation == Modulation.INTERCOM)
                 {
                     if ((unitId > 0 && sendingUnitId > 0
-                                   && unitId == sendingUnitId)
-                            || (sendingUnitId > 0 && receivingRadio.IntercomUnitId == sendingUnitId))
+                                    && unitId == sendingUnitId)
+                        || (sendingUnitId > 0 && receivingRadio.IntercomUnitId == sendingUnitId))
                     {
                         Usable(i, false);
                     }

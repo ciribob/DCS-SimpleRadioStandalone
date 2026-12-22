@@ -1,16 +1,23 @@
 ﻿using System;
-using Ciribob.DCS.SimpleRadio.Standalone.Client.Singletons;
 using Ciribob.DCS.SimpleRadio.Standalone.Common.Models.Player;
 
-namespace Ciribob.DCS.SimpleRadio.Standalone.Client.Utils;
+namespace Ciribob.DCS.SimpleRadio.Standalone.Client;
 
-public static class TransponderHelper
+/// <summary>What the user can do to the transponder, if the aircraft leaves it to SRS.</summary>
+public sealed class TransponderControls
 {
-    public static Transponder GetTransponder(bool onlyIfOverlayControls = false)
-    {
-        var dcsPlayerRadioInfo = ClientStateSingleton.Instance.DcsPlayerRadioInfo;
+    private readonly PlayerState _player;
 
-        if (dcsPlayerRadioInfo != null && dcsPlayerRadioInfo.IsCurrent() && dcsPlayerRadioInfo.iff != null &&
+    public TransponderControls(PlayerState player)
+    {
+        _player = player;
+    }
+
+    public Transponder GetTransponder(bool onlyIfOverlayControls = false)
+    {
+        var dcsPlayerRadioInfo = _player.Radios;
+
+        if (dcsPlayerRadioInfo.IsCurrent() && dcsPlayerRadioInfo.iff != null &&
             dcsPlayerRadioInfo.iff.control != Transponder.IFFControlMode.DISABLED)
         {
             if (onlyIfOverlayControls)
@@ -26,9 +33,9 @@ public static class TransponderHelper
         return null;
     }
 
-    public static bool ToggleIdent()
+    public bool ToggleIdent()
     {
-        ClientStateSingleton.Instance.LastSent = 0;
+        _player.SendSoon();
         var trans = GetTransponder(true);
 
         if (trans != null && trans.status != Transponder.IFFStatus.OFF)
@@ -46,9 +53,9 @@ public static class TransponderHelper
         return false;
     }
 
-    public static bool Mode4Toggle()
+    public bool Mode4Toggle()
     {
-        ClientStateSingleton.Instance.LastSent = 0;
+        _player.SendSoon();
         var trans = GetTransponder(true);
 
         if (trans != null) trans.mode4 = !trans.mode4;
@@ -56,9 +63,9 @@ public static class TransponderHelper
         return false;
     }
 
-    public static bool SetMode3(int mode3)
+    public bool SetMode3(int mode3)
     {
-        ClientStateSingleton.Instance.LastSent = 0;
+        _player.SendSoon();
         var trans = GetTransponder(true);
 
         if (trans != null)
@@ -84,9 +91,9 @@ public static class TransponderHelper
         return false;
     }
 
-    public static bool SetMode2(int mode2)
+    public bool SetMode2(int mode2)
     {
-        ClientStateSingleton.Instance.LastSent = 0;
+        _player.SendSoon();
         var trans = GetTransponder(true);
 
         if (trans != null)
@@ -112,9 +119,9 @@ public static class TransponderHelper
         return false;
     }
 
-    public static bool SetMode1(int mode1)
+    public bool SetMode1(int mode1)
     {
-        ClientStateSingleton.Instance.LastSent = 0;
+        _player.SendSoon();
         var trans = GetTransponder(true);
 
         if (trans != null)
@@ -147,9 +154,9 @@ public static class TransponderHelper
         return false;
     }
 
-    public static bool TogglePower()
+    public bool TogglePower()
     {
-        ClientStateSingleton.Instance.LastSent = 0;
+        _player.SendSoon();
         var trans = GetTransponder(true);
 
         if (trans != null)
@@ -165,9 +172,9 @@ public static class TransponderHelper
         return false;
     }
 
-    public static bool SetPower(bool on)
+    public bool SetPower(bool on)
     {
-        ClientStateSingleton.Instance.LastSent = 0;
+        _player.SendSoon();
         var trans = GetTransponder(true);
 
         if (trans != null)
@@ -183,9 +190,9 @@ public static class TransponderHelper
         return false;
     }
 
-    public static bool SetMode4(bool on)
+    public bool SetMode4(bool on)
     {
-        ClientStateSingleton.Instance.LastSent = 0;
+        _player.SendSoon();
         var trans = GetTransponder(true);
 
         if (trans != null)
@@ -197,9 +204,9 @@ public static class TransponderHelper
         return false;
     }
 
-    public static bool SetIdent(bool on)
+    public bool SetIdent(bool on)
     {
-        ClientStateSingleton.Instance.LastSent = 0;
+        _player.SendSoon();
         var trans = GetTransponder(true);
 
         if (trans != null && trans.status != Transponder.IFFStatus.OFF)

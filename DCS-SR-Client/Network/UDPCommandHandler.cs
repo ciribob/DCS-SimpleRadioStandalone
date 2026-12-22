@@ -15,8 +15,16 @@ public class UDPCommandHandler
 {
     private static readonly Logger Logger = LogManager.GetCurrentClassLogger();
     private readonly ClientSettingsStore _globalSettings = ClientSettingsStore.Instance;
+    private readonly RadioControls _controls;
+    private readonly TransponderControls _transponder;
     private volatile bool _stop;
     private UdpClient _udpCommandListener;
+
+    public UDPCommandHandler(RadioControls controls, TransponderControls transponder)
+    {
+        _controls = controls;
+        _transponder = transponder;
+    }
 
     public void Start()
     {
@@ -55,47 +63,47 @@ public class UDPCommandHandler
                             bytes, 0, bytes.Length), new JsonSerializerOptions() { IncludeFields = true, PropertyNameCaseInsensitive = true, });
 
                     if (message?.Command == UDPInterfaceCommand.UDPCommandType.FREQUENCY_DELTA)
-                        RadioHelper.UpdateRadioFrequency(message.Frequency, message.RadioId);
+                        _controls.UpdateRadioFrequency(message.Frequency, message.RadioId);
                     else if (message?.Command == UDPInterfaceCommand.UDPCommandType.FREQUENCY_SET)
-                        RadioHelper.UpdateRadioFrequency(message.Frequency, message.RadioId, false);
+                        _controls.UpdateRadioFrequency(message.Frequency, message.RadioId, false);
                     else if (message?.Command == UDPInterfaceCommand.UDPCommandType.ACTIVE_RADIO)
-                        RadioHelper.SelectRadio(message.RadioId);
+                        _controls.SelectRadio(message.RadioId);
                     else if (message?.Command == UDPInterfaceCommand.UDPCommandType.TOGGLE_GUARD)
-                        RadioHelper.ToggleGuard(message.RadioId);
+                        _controls.ToggleGuard(message.RadioId);
                     else if (message?.Command == UDPInterfaceCommand.UDPCommandType.GUARD)
-                        RadioHelper.SetGuard(message.RadioId, message.Enabled);
+                        _controls.SetGuard(message.RadioId, message.Enabled);
                     else if (message?.Command == UDPInterfaceCommand.UDPCommandType.CHANNEL_UP)
-                        RadioHelper.RadioChannelUp(message.RadioId);
+                        _controls.RadioChannelUp(message.RadioId);
                     else if (message?.Command == UDPInterfaceCommand.UDPCommandType.CHANNEL_DOWN)
-                        RadioHelper.RadioChannelDown(message.RadioId);
+                        _controls.RadioChannelDown(message.RadioId);
                     else if (message?.Command == UDPInterfaceCommand.UDPCommandType.SET_VOLUME)
-                        RadioHelper.SetRadioVolume(message.Volume, message.RadioId);
+                        _controls.SetRadioVolume(message.Volume, message.RadioId);
                     else if (message?.Command == UDPInterfaceCommand.UDPCommandType.TRANSPONDER_POWER)
-                        TransponderHelper.SetPower(message.Enabled);
+                        _transponder.SetPower(message.Enabled);
                     else if (message?.Command == UDPInterfaceCommand.UDPCommandType.TRANSPONDER_M1_CODE)
-                        TransponderHelper.SetMode1(message.Code);
+                        _transponder.SetMode1(message.Code);
                     else if (message?.Command == UDPInterfaceCommand.UDPCommandType.TRANSPONDER_M2_CODE)
-                        TransponderHelper.SetMode2(message.Code);
+                        _transponder.SetMode2(message.Code);
                     else if (message?.Command == UDPInterfaceCommand.UDPCommandType.TRANSPONDER_M3_CODE)
-                        TransponderHelper.SetMode3(message.Code);
+                        _transponder.SetMode3(message.Code);
                     else if (message?.Command == UDPInterfaceCommand.UDPCommandType.TRANSPONDER_M4)
-                        TransponderHelper.SetMode4(message.Enabled);
+                        _transponder.SetMode4(message.Enabled);
                     else if (message?.Command == UDPInterfaceCommand.UDPCommandType.TRANSPONDER_IDENT)
-                        TransponderHelper.SetIdent(message.Enabled);
+                        _transponder.SetIdent(message.Enabled);
                     else if (message?.Command == UDPInterfaceCommand.UDPCommandType.TOGGLE_RADIO_RETRANSMIT)
-                        RadioHelper.ToggleRetransmit(message.RadioId);
+                        _controls.ToggleRetransmit(message.RadioId);
                     else if (message?.Command == UDPInterfaceCommand.UDPCommandType.RADIO_RETRANSMIT)
-                        RadioHelper.SetRetransmit(message.RadioId, message.Enabled);
+                        _controls.SetRetransmit(message.RadioId, message.Enabled);
                     else if (message?.Command == UDPInterfaceCommand.UDPCommandType.TOGGLE_GLOBAL_SIMULTANEOUS_TRANSMISSION)
-                        RadioHelper.ToggleGlobalSimultaneousTransmission();
+                        _controls.ToggleGlobalSimultaneousTransmission();
                     else if (message?.Command == UDPInterfaceCommand.UDPCommandType.GLOBAL_SIMULTANEOUS_TRANSMISSION)
-                        RadioHelper.SetGlobalSimultaneousTransmission(message.Enabled);
+                        _controls.SetGlobalSimultaneousTransmission(message.Enabled);
                     else if (message?.Command == UDPInterfaceCommand.UDPCommandType.TOGGLE_SIMULTANEOUS_RADIO)
-                        RadioHelper.ToggleSimultaneous(message.RadioId);
+                        _controls.ToggleSimultaneous(message.RadioId);
                     else if (message?.Command == UDPInterfaceCommand.UDPCommandType.SIMULTANEOUS_RADIO)
-                        RadioHelper.SetSimultaneous(message.RadioId, message.Enabled);
+                        _controls.SetSimultaneous(message.RadioId, message.Enabled);
                     else if (message?.Command == UDPInterfaceCommand.UDPCommandType.INTERCOM_CHANNEL)
-                        RadioHelper.SetIntercom(message.RadioId);
+                        _controls.SetIntercom(message.RadioId);
                     else
                         Logger.Error("Unknown UDP Command!");
                 }

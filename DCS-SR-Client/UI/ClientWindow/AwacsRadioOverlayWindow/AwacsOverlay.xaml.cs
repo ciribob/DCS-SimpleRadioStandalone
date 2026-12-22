@@ -234,7 +234,7 @@ public partial class AwaRadioOverlayWindow : Window
 
     private void ToggleGlobalSimultaneousTransmissionButton_Click(object sender, RoutedEventArgs e)
     {
-        RadioHelper.ToggleGlobalSimultaneousTransmission();
+        ClientStateSingleton.Instance.Controls.ToggleGlobalSimultaneousTransmission();
     }
 
     #region ScaleValue Depdency Property //StackOverflow: http://stackoverflow.com/questions/3193339/tips-on-developing-resolution-independent-application/5000120#5000120

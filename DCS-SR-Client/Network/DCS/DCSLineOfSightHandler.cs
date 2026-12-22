@@ -164,7 +164,7 @@ public class DCSLineOfSightHandler
 
         var requests = new List<DCSLosCheckRequest>();
 
-        var playerLocation = ClientStateSingleton.Instance.PlayerCoaltionLocationMetadata;
+        var playerLocation = ClientStateSingleton.Instance.Player.Side;
 
         if (_serverSettings.Current.LineOfSightEnabled
             && playerLocation != null

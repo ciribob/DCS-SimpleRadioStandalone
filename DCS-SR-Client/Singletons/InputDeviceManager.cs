@@ -582,76 +582,76 @@ public class InputDeviceManager : IDisposable
                                 switch (bindState.MainDevice.InputBind)
                                 {
                                     case InputBinding.Up100:
-                                        RadioHelper.UpdateRadioFrequency(100, dcsPlayerRadioInfo.selected);
+                                        ClientStateSingleton.Instance.Controls.UpdateRadioFrequency(100, dcsPlayerRadioInfo.selected);
                                         break;
                                     case InputBinding.Up10:
-                                        RadioHelper.UpdateRadioFrequency(10, dcsPlayerRadioInfo.selected);
+                                        ClientStateSingleton.Instance.Controls.UpdateRadioFrequency(10, dcsPlayerRadioInfo.selected);
                                         break;
                                     case InputBinding.Up1:
-                                        RadioHelper.UpdateRadioFrequency(1, dcsPlayerRadioInfo.selected);
+                                        ClientStateSingleton.Instance.Controls.UpdateRadioFrequency(1, dcsPlayerRadioInfo.selected);
                                         break;
                                     case InputBinding.Up01:
-                                        RadioHelper.UpdateRadioFrequency(0.1, dcsPlayerRadioInfo.selected);
+                                        ClientStateSingleton.Instance.Controls.UpdateRadioFrequency(0.1, dcsPlayerRadioInfo.selected);
                                         break;
                                     case InputBinding.Up001:
-                                        RadioHelper.UpdateRadioFrequency(0.01, dcsPlayerRadioInfo.selected);
+                                        ClientStateSingleton.Instance.Controls.UpdateRadioFrequency(0.01, dcsPlayerRadioInfo.selected);
                                         break;
                                     case InputBinding.Up0001:
-                                        RadioHelper.UpdateRadioFrequency(0.001, dcsPlayerRadioInfo.selected);
+                                        ClientStateSingleton.Instance.Controls.UpdateRadioFrequency(0.001, dcsPlayerRadioInfo.selected);
                                         break;
                                     case InputBinding.Down100:
-                                        RadioHelper.UpdateRadioFrequency(-100, dcsPlayerRadioInfo.selected);
+                                        ClientStateSingleton.Instance.Controls.UpdateRadioFrequency(-100, dcsPlayerRadioInfo.selected);
                                         break;
                                     case InputBinding.Down10:
-                                        RadioHelper.UpdateRadioFrequency(-10, dcsPlayerRadioInfo.selected);
+                                        ClientStateSingleton.Instance.Controls.UpdateRadioFrequency(-10, dcsPlayerRadioInfo.selected);
                                         break;
                                     case InputBinding.Down1:
-                                        RadioHelper.UpdateRadioFrequency(-1, dcsPlayerRadioInfo.selected);
+                                        ClientStateSingleton.Instance.Controls.UpdateRadioFrequency(-1, dcsPlayerRadioInfo.selected);
                                         break;
                                     case InputBinding.Down01:
-                                        RadioHelper.UpdateRadioFrequency(-0.1, dcsPlayerRadioInfo.selected);
+                                        ClientStateSingleton.Instance.Controls.UpdateRadioFrequency(-0.1, dcsPlayerRadioInfo.selected);
                                         break;
                                     case InputBinding.Down001:
-                                        RadioHelper.UpdateRadioFrequency(-0.01, dcsPlayerRadioInfo.selected);
+                                        ClientStateSingleton.Instance.Controls.UpdateRadioFrequency(-0.01, dcsPlayerRadioInfo.selected);
                                         break;
                                     case InputBinding.Down0001:
-                                        RadioHelper.UpdateRadioFrequency(-0.001, dcsPlayerRadioInfo.selected);
+                                        ClientStateSingleton.Instance.Controls.UpdateRadioFrequency(-0.001, dcsPlayerRadioInfo.selected);
                                         break;
                                     case InputBinding.ToggleGuard:
-                                        RadioHelper.ToggleGuard(dcsPlayerRadioInfo.selected);
+                                        ClientStateSingleton.Instance.Controls.ToggleGuard(dcsPlayerRadioInfo.selected);
                                         break;
                                     case InputBinding.ToggleEncryption:
-                                        RadioHelper.ToggleEncryption(dcsPlayerRadioInfo.selected);
+                                        ClientStateSingleton.Instance.Controls.ToggleEncryption(dcsPlayerRadioInfo.selected);
                                         break;
                                     case InputBinding.NextRadio:
-                                        RadioHelper.SelectNextRadio();
+                                        ClientStateSingleton.Instance.Controls.SelectNextRadio();
                                         break;
                                     case InputBinding.PreviousRadio:
-                                        RadioHelper.SelectPreviousRadio();
+                                        ClientStateSingleton.Instance.Controls.SelectPreviousRadio();
                                         break;
                                     case InputBinding.EncryptionKeyIncrease:
-                                        RadioHelper.IncreaseEncryptionKey(dcsPlayerRadioInfo.selected);
+                                        ClientStateSingleton.Instance.Controls.IncreaseEncryptionKey(dcsPlayerRadioInfo.selected);
                                         break;
                                     case InputBinding.EncryptionKeyDecrease:
-                                        RadioHelper.DecreaseEncryptionKey(dcsPlayerRadioInfo.selected);
+                                        ClientStateSingleton.Instance.Controls.DecreaseEncryptionKey(dcsPlayerRadioInfo.selected);
                                         break;
                                     case InputBinding.RadioChannelUp:
-                                        RadioHelper.RadioChannelUp(dcsPlayerRadioInfo.selected);
+                                        ClientStateSingleton.Instance.Controls.RadioChannelUp(dcsPlayerRadioInfo.selected);
                                         break;
                                     case InputBinding.RadioChannelDown:
-                                        RadioHelper.RadioChannelDown(dcsPlayerRadioInfo.selected);
+                                        ClientStateSingleton.Instance.Controls.RadioChannelDown(dcsPlayerRadioInfo.selected);
                                         break;
                                     case InputBinding.TransponderIDENT:
-                                        TransponderHelper.ToggleIdent();
+                                        ClientStateSingleton.Instance.Transponder.ToggleIdent();
                                         break;
                                     case InputBinding.TransponderPowerToggle:
-                                        TransponderHelper.TogglePower();
+                                        ClientStateSingleton.Instance.Transponder.TogglePower();
                                         break;
                                     case InputBinding.RadioVolumeUp:
-                                        RadioHelper.RadioVolumeUp(dcsPlayerRadioInfo.selected);
+                                        ClientStateSingleton.Instance.Controls.RadioVolumeUp(dcsPlayerRadioInfo.selected);
                                         break;
                                     case InputBinding.RadioVolumeDown:
-                                        RadioHelper.RadioVolumeDown(dcsPlayerRadioInfo.selected);
+                                        ClientStateSingleton.Instance.Controls.RadioVolumeDown(dcsPlayerRadioInfo.selected);
                                         break;
                                 }
 

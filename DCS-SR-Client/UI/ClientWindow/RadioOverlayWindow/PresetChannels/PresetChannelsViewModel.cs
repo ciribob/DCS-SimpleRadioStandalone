@@ -20,19 +20,22 @@ using Ciribob.DCS.SimpleRadio.Standalone.Common.Settings;
 
 namespace Ciribob.DCS.SimpleRadio.Standalone.Client.UI.ClientWindow.RadioOverlayWindow.PresetChannels;
 
-public class PresetChannelsViewModel : INotifyPropertyChanged, IHandle<ProfileChangedMessage>, IHandle<ServerSettingsPresetsSettingChangedMessage>
+public class PresetChannelsViewModel : INotifyPropertyChanged, IRadioPresets, IHandle<ProfileChangedMessage>,
+    IHandle<ServerSettingsPresetsSettingChangedMessage>
 {
     private readonly IPresetChannelsStore _channelsStore;
-
-
+    private readonly RadioControls _controls;
+    private readonly PlayerState _player;
     private readonly object _presetChannelLock = new();
     private ObservableCollection<PresetChannel> _presetChannels;
     private int _radioId;
     private Visibility _showPresetCreate = Visibility.Visible;
     private ProfileStore _profileSettings = ClientSettingsStore.Instance.Profiles;
 
-    public PresetChannelsViewModel(IPresetChannelsStore channels, int radioId)
+    public PresetChannelsViewModel(IPresetChannelsStore channels, int radioId, PlayerState player, RadioControls controls)
     {
+        _player = player;
+        _controls = controls;
         _radioId = radioId;
         _channelsStore = channels;
         ReloadCommand = new DelegateCommand(OnReload);
@@ -79,6 +82,8 @@ public class PresetChannelsViewModel : INotifyPropertyChanged, IHandle<ProfileCh
 
     public ICommand ReloadCommand { get; }
 
+    IReadOnlyList<PresetChannel> IRadioPresets.Channels => PresetChannels;
+
     public PresetChannel SelectedPresetChannel { get; set; }
 
     public double Max { get; set; }
@@ -91,7 +96,14 @@ public class PresetChannelsViewModel : INotifyPropertyChanged, IHandle<ProfileCh
         if (SelectedPresetChannel != null
             && SelectedPresetChannel.Value is double
             && (double)SelectedPresetChannel.Value > 0 && RadioId > 0)
-            RadioHelper.SelectRadioChannel(SelectedPresetChannel, RadioId);
+            _controls.SelectRadioChannel(SelectedPresetChannel, RadioId);
+    }
+
+    public void Load(double min, double max)
+    {
+        Min = min;
+        Max = max;
+        Reload();
     }
 
     public void Reload()
@@ -99,140 +111,14 @@ public class PresetChannelsViewModel : INotifyPropertyChanged, IHandle<ProfileCh
         PresetChannels.Clear();
         ShowPresetCreate = Visibility.Collapsed;
 
-        var radios = ClientStateSingleton.Instance.DcsPlayerRadioInfo.radios;
+        var radio = _player.Radios.radios[_radioId];
+        var serverPresets =
+            SyncedServerSettings.Instance.GetPresetChannels(FilePresetChannelsStore.NormaliseString(radio.name));
+        foreach (var channel in PresetList.Build(radio.name, radio.modulation, Min, Max,
+                     _profileSettings.Current.ServerPresets, _channelsStore, serverPresets))
+            PresetChannels.Add(channel);
 
-        var radio = radios[_radioId];
-        
-        var presetChannelSettingsEnum = _profileSettings.Current.ServerPresets;
-        var presetChannelsClientList = new List<PresetChannel>();
-        var presetChannelServerList = new List<PresetChannel>();
-        
-        if (radio.modulation != Modulation.MIDS)
-        {
-            foreach (var channel in _channelsStore.LoadFromStore(radio.name))
-                if ((double)channel.Value <= Max
-                    && (double)channel.Value >= Min)
-                {
-                    presetChannelsClientList.Add(channel);
-                }
-            
-            foreach (var channel in SyncedServerSettings.Instance.GetPresetChannels(FilePresetChannelsStore.NormaliseString(radio.name)))
-            {
-                var freq = channel.Frequency * RadioCalculator.MHz; //convert to Hz from MHz,
-                if (freq <= Max
-                    && freq >= Min)
-                    presetChannelServerList.Add( new PresetChannel()
-                    {
-                        Value = (double)freq, 
-                        Text = channel.Name
-                    });
-            }
-        }
-        else
-        {
-            foreach (var channel in _channelsStore.LoadFromStore(radio.name, true))
-            {
-                presetChannelsClientList.Add(channel);
-            }
-            
-            foreach (var channel in SyncedServerSettings.Instance.GetPresetChannels(FilePresetChannelsStore.NormaliseString(radio.name)))
-            {
-                //frequency is calculated off the channel for mids
-                var midsChannel = (int)channel.Frequency;
-
-                if (midsChannel is > 0 and < 127)
-                {
-                    presetChannelServerList.Add( new PresetChannel()
-                    {
-                        Value = RadioCalculator.Link16.ChannelToFrequency(midsChannel),
-                        Text = channel.Name,
-                        MidsChannel = midsChannel
-                    });
-                }
-            }
-        }
-        
-        if (presetChannelSettingsEnum == ServerPresetConfiguration.USE_CLIENT_ONLY)
-        {
-            var channel = 1;
-            foreach (var presetChannel in presetChannelsClientList)
-            {
-                presetChannel.Channel = channel++;
-                NameChannel(presetChannel);
-                PresetChannels.Add(presetChannel);
-            }
-        }
-        else if (presetChannelSettingsEnum == ServerPresetConfiguration.USE_SERVER_ONLY_IF_SET)
-        {
-            var channel = 1;
-            if (presetChannelServerList.Count > 0)
-            {
-                foreach (var presetChannel in presetChannelServerList)
-                {
-                    presetChannel.Channel = channel++;
-                    NameChannel(presetChannel);
-                    PresetChannels.Add(presetChannel);
-                }
-            }
-            else
-            {
-                   
-                foreach (var presetChannel in presetChannelsClientList)
-                {
-                    presetChannel.Channel = channel++;
-                    NameChannel(presetChannel);
-                    PresetChannels.Add(presetChannel);
-                }
-            }
-        }
-        else
-        {
-            //USE BOTH - priority to client
-                
-            var channel = 1;
-            foreach (var presetChannel in presetChannelsClientList)
-            {
-                presetChannel.Channel = channel++;
-                NameChannel(presetChannel);
-                PresetChannels.Add(presetChannel);
-            }
-                
-            foreach (var presetChannel in presetChannelServerList)
-            {
-                presetChannel.Channel = channel++;
-                NameChannel(presetChannel);
-                PresetChannels.Add(presetChannel);
-            }
-        }
-
-        //if no preset channels are loaded, create a default one for MIDS
-        if (radio.modulation == Modulation.MIDS)
-        {
-            if (PresetChannels.Count == 0)
-            {
-                for (var chn = 1; chn < 127; chn++)
-                    PresetChannels.Add(new PresetChannel
-                    {
-                        MidsChannel = chn,
-                        Channel = chn,
-                        Text = "MIDS " + chn,
-                        Value = RadioCalculator.Link16.ChannelToFrequency(chn)
-                    });
-            }
-        }
-
-        if (PresetChannels.Count > 0)
-            ShowPresetCreate = Visibility.Collapsed;
-        else
-            ShowPresetCreate = Visibility.Visible;
-    }
-
-    private void NameChannel(PresetChannel presetChannel)
-    {
-        if (presetChannel.MidsChannel > 0)
-            presetChannel.Text = presetChannel.Text + " | " + presetChannel.MidsChannel;
-        else
-            presetChannel.Text = presetChannel.Channel + ": " + presetChannel.Text;
+        if (PresetChannels.Count == 0) ShowPresetCreate = Visibility.Visible;
     }
 
     private void OnReload()
@@ -242,7 +128,7 @@ public class PresetChannelsViewModel : INotifyPropertyChanged, IHandle<ProfileCh
 
     private void CreatePreset()
     {
-        var radios = ClientStateSingleton.Instance.DcsPlayerRadioInfo.radios;
+        var radios = _player.Radios.radios;
 
         var radio = radios[_radioId];
 

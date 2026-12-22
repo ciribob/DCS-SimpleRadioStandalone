@@ -93,15 +93,15 @@ public class RadioCalculator
         //distance^2 and height^2 
         return Math.Sqrt(distance * distance + height * height);
     }
-    
+
     public const double MHz = 1e6;
 
     public static class Link16
     {
-        public static double BaseFreq => ( 1030.0 * MHz );
+        public static double BaseFreq => (1030.0 * MHz);
 
-        public static double ChannelSeperation => ( 0.1 * MHz ); // 0.1Mhz
-        
+        public static double ChannelSeperation => (0.1 * MHz); // 0.1Mhz
+
         public static double MinimalFrequency => BaseFreq;
         public static double MaximalFrequency => (BaseFreq + (127.0 * ChannelSeperation));
 
@@ -110,10 +110,10 @@ public class RadioCalculator
             int clampedChannel = Link16.Validate(channel);
             return (BaseFreq + (ChannelSeperation * clampedChannel));
         }
-        
+
         public static int FrequencyToChannel(double frequency)
         {
-            double clampedFrequency = Validate( frequency );
+            double clampedFrequency = Validate(frequency);
             return (int)((clampedFrequency - BaseFreq) / ChannelSeperation);
         }
 
@@ -124,7 +124,7 @@ public class RadioCalculator
         /// <returns></returns>
         public static double Validate(double frequency)
         {
-            return Math.Clamp( frequency, MinimalFrequency, MaximalFrequency );
+            return Math.Clamp(frequency, MinimalFrequency, MaximalFrequency);
         }
 
         /// <summary>
@@ -136,6 +136,5 @@ public class RadioCalculator
         {
             return Math.Clamp(Channel, 0, 127);
         }
-        
     }
 }

@@ -41,13 +41,18 @@ internal sealed class PlayerDriver : IHandle<UnitUpdateMessage>, IDisposable
         Radios.Reset();
         Radios.unitId = 0;
         Radios.iff = new Transponder();
-        _state.PlayerCoaltionLocationMetadata.Reset();
-        _state.LastSent = 0;
-        _state.IntercomOffset = 0;
+        _state.Player.Side.Reset();
+        _state.Player.LastSent = 0;
+        _state.Player.IntercomOffset = 0;
         _state.IsConnected = true;
-        _state.ExternalAWACSModelSelected = false;
+        _state.Player.ExternalAwacsSelected = false;
         ConnectedClientsSingleton.Instance.Clear();
-        foreach (var channels in _state.FixedChannels) channels.Clear();
+        foreach (var channels in _state.FixedChannels)
+        {
+            channels.Clear();
+            channels.SelectedPresetChannel = null;
+        }
+
         EventBus.Instance.SubscribeOnPublishedThread(this);
     }
 
@@ -56,7 +61,7 @@ internal sealed class PlayerDriver : IHandle<UnitUpdateMessage>, IDisposable
     /// <summary>What was sent to the server since the last look.</summary>
     public List<SRClientBase> Sent { get; } = new();
 
-    public bool MustSend => _state.LastSent == 0;
+    public bool MustSend => _state.Player.LastSent == 0;
 
     public void Dispose()
     {
@@ -96,24 +101,24 @@ internal sealed class PlayerDriver : IHandle<UnitUpdateMessage>, IDisposable
 
     public void Side(int side)
     {
-        _state.PlayerCoaltionLocationMetadata.side = side;
+        _state.Player.Side.side = side;
     }
 
     public void Sending(bool sending, int radio)
     {
-        _state.RadioSendingState = new Client.Network.Models.RadioSendingState
+        _state.Player.Sending = new Client.Network.Models.RadioSendingState
             { IsSending = sending, SendingOn = radio };
     }
 
     public void ExternalAwacs(bool on)
     {
-        _state.DcsExportLastReceived = 0;
-        _state.ExternalAWACSModelSelected = on;
+        _state.Player.GameExportLastReceived = 0;
+        _state.Player.ExternalAwacsSelected = on;
     }
 
     public void ConnectEam(int side)
     {
-        _state.DcsExportLastReceived = 0;
+        _state.Player.GameExportLastReceived = 0;
         _sync.HandleAsync(new EAMConnectedMessage(side), default).GetAwaiter().GetResult();
     }
 
@@ -133,38 +138,46 @@ internal sealed class PlayerDriver : IHandle<UnitUpdateMessage>, IDisposable
         _state.FixedChannels[radio - 1].Reload();
     }
 
-    public int Intercom => _state.IntercomOffset;
+    public int Intercom => _state.Player.IntercomOffset;
 
     // the controls
-    public object Frequency(double value, int radio, bool delta, bool mhz) => RadioHelper.UpdateRadioFrequency(value, radio, delta, mhz);
-    public object Select(int radio) => RadioHelper.SelectRadio(radio);
-    public void SelectNext() => RadioHelper.SelectNextRadio();
-    public void SelectPrevious() => RadioHelper.SelectPreviousRadio();
-    public void ToggleGuard(int radio) => RadioHelper.ToggleGuard(radio);
-    public void SetGuard(int radio, bool on) => RadioHelper.SetGuard(radio, on);
-    public void ToggleEncryption(int radio) => RadioHelper.ToggleEncryption(radio);
-    public void SetKey(int radio, int key) => RadioHelper.SetEncryptionKey(radio, key);
-    public void KeyUp(int radio) => RadioHelper.IncreaseEncryptionKey(radio);
-    public void KeyDown(int radio) => RadioHelper.DecreaseEncryptionKey(radio);
-    public void ChannelUp(int radio) => RadioHelper.RadioChannelUp(radio);
-    public void ChannelDown(int radio) => RadioHelper.RadioChannelDown(radio);
-    public void Volume(float volume, int radio) => RadioHelper.SetRadioVolume(volume, radio);
-    public void VolumeUp(int radio) => RadioHelper.RadioVolumeUp((short)radio);
-    public void VolumeDown(int radio) => RadioHelper.RadioVolumeDown((short)radio);
-    public void ToggleRetransmit(int radio) => RadioHelper.ToggleRetransmit(radio);
-    public void SetRetransmit(int radio, bool on) => RadioHelper.SetRetransmit(radio, on);
-    public void ToggleSimultaneous() => RadioHelper.ToggleGlobalSimultaneousTransmission();
-    public void SetSimultaneous(bool on) => RadioHelper.SetGlobalSimultaneousTransmission(on);
-    public void ToggleSimultaneous(int radio) => RadioHelper.ToggleSimultaneous(radio);
-    public void SetSimultaneous(int radio, bool on) => RadioHelper.SetSimultaneous(radio, on);
-    public void SetIntercom(int channel) => RadioHelper.SetIntercom(channel);
-    public object ToggleIdent() => TransponderHelper.ToggleIdent();
-    public object SetIdent(bool on) => TransponderHelper.SetIdent(on);
-    public object TogglePower() => TransponderHelper.TogglePower();
-    public object SetPower(bool on) => TransponderHelper.SetPower(on);
-    public object ToggleMode4() => TransponderHelper.Mode4Toggle();
-    public object SetMode4(bool on) => TransponderHelper.SetMode4(on);
-    public object SetMode1(int code) => TransponderHelper.SetMode1(code);
-    public object SetMode2(int code) => TransponderHelper.SetMode2(code);
-    public object SetMode3(int code) => TransponderHelper.SetMode3(code);
+    public object Frequency(double value, int radio, bool delta, bool mhz) =>
+        ClientStateSingleton.Instance.Controls.UpdateRadioFrequency(value, radio, delta, mhz);
+
+    public object Select(int radio) => ClientStateSingleton.Instance.Controls.SelectRadio(radio);
+    public void SelectNext() => ClientStateSingleton.Instance.Controls.SelectNextRadio();
+    public void SelectPrevious() => ClientStateSingleton.Instance.Controls.SelectPreviousRadio();
+    public void ToggleGuard(int radio) => ClientStateSingleton.Instance.Controls.ToggleGuard(radio);
+    public void SetGuard(int radio, bool on) => ClientStateSingleton.Instance.Controls.SetGuard(radio, on);
+    public void ToggleEncryption(int radio) => ClientStateSingleton.Instance.Controls.ToggleEncryption(radio);
+    public void SetKey(int radio, int key) => ClientStateSingleton.Instance.Controls.SetEncryptionKey(radio, key);
+    public void KeyUp(int radio) => ClientStateSingleton.Instance.Controls.IncreaseEncryptionKey(radio);
+    public void KeyDown(int radio) => ClientStateSingleton.Instance.Controls.DecreaseEncryptionKey(radio);
+    public void ChannelUp(int radio) => ClientStateSingleton.Instance.Controls.RadioChannelUp(radio);
+    public void ChannelDown(int radio) => ClientStateSingleton.Instance.Controls.RadioChannelDown(radio);
+    public void Volume(float volume, int radio) => ClientStateSingleton.Instance.Controls.SetRadioVolume(volume, radio);
+    public void VolumeUp(int radio) => ClientStateSingleton.Instance.Controls.RadioVolumeUp((short)radio);
+    public void VolumeDown(int radio) => ClientStateSingleton.Instance.Controls.RadioVolumeDown((short)radio);
+    public void ToggleRetransmit(int radio) => ClientStateSingleton.Instance.Controls.ToggleRetransmit(radio);
+    public void SetRetransmit(int radio, bool on) => ClientStateSingleton.Instance.Controls.SetRetransmit(radio, on);
+    public void ToggleSimultaneous() => ClientStateSingleton.Instance.Controls.ToggleGlobalSimultaneousTransmission();
+
+    public void SetSimultaneous(bool on) =>
+        ClientStateSingleton.Instance.Controls.SetGlobalSimultaneousTransmission(on);
+
+    public void ToggleSimultaneous(int radio) => ClientStateSingleton.Instance.Controls.ToggleSimultaneous(radio);
+
+    public void SetSimultaneous(int radio, bool on) =>
+        ClientStateSingleton.Instance.Controls.SetSimultaneous(radio, on);
+
+    public void SetIntercom(int channel) => ClientStateSingleton.Instance.Controls.SetIntercom(channel);
+    public object ToggleIdent() => ClientStateSingleton.Instance.Transponder.ToggleIdent();
+    public object SetIdent(bool on) => ClientStateSingleton.Instance.Transponder.SetIdent(on);
+    public object TogglePower() => ClientStateSingleton.Instance.Transponder.TogglePower();
+    public object SetPower(bool on) => ClientStateSingleton.Instance.Transponder.SetPower(on);
+    public object ToggleMode4() => ClientStateSingleton.Instance.Transponder.Mode4Toggle();
+    public object SetMode4(bool on) => ClientStateSingleton.Instance.Transponder.SetMode4(on);
+    public object SetMode1(int code) => ClientStateSingleton.Instance.Transponder.SetMode1(code);
+    public object SetMode2(int code) => ClientStateSingleton.Instance.Transponder.SetMode2(code);
+    public object SetMode3(int code) => ClientStateSingleton.Instance.Transponder.SetMode3(code);
 }

@@ -36,7 +36,7 @@ public class DCSRadioSyncManager
     {
         IsListening = false;
         _lineOfSightHandler = new DCSLineOfSightHandler(guid);
-        _udpCommandHandler = new UDPCommandHandler();
+        _udpCommandHandler = new UDPCommandHandler(_clientStateSingleton.Controls, _clientStateSingleton.Transponder);
         _dcsGameGuiHandler = new DCSGameGuiHandler();
         _dcsRadioSyncHandler = new DCSRadioSyncHandler();
         _vaicomHandler = new VAICOMSyncHandler();
@@ -56,9 +56,9 @@ public class DCSRadioSyncManager
             //check if we've had an update
             if (_clientStateSingleton.DcsPlayerRadioInfo.LastUpdate > 0)
             {
-                _clientStateSingleton.PlayerCoaltionLocationMetadata.Reset();
+                _clientStateSingleton.Player.Side.Reset();
                 _clientStateSingleton.DcsPlayerRadioInfo.Reset();
-                _clientStateSingleton.LastSent = 0;
+                _clientStateSingleton.Player.LastSent = 0;
 
                 //TODO handle this
 

@@ -1,5 +1,5 @@
 ﻿using System;
-using System.Collections.Generic;
+using System.Linq;
 using System.Threading;
 using System.Threading.Tasks;
 using System.Windows.Threading;
@@ -32,8 +32,6 @@ public sealed class ClientStateSingleton : PropertyChangedBaseClass, IHandle<TCP
     private readonly DCSAutoConnectHandler _dcsAutoConnectHandler;
     
 
-    private bool isConnected;
-
     private bool isConnectionErrored;
 
     private bool isVoipConnected;
@@ -46,17 +44,10 @@ public sealed class ClientStateSingleton : PropertyChangedBaseClass, IHandle<TCP
 
     private ClientStateSingleton()
     {
-        RadioSendingState = new RadioSendingState();
-        RadioReceivingState = new RadioReceivingState[11];
-
         ShortGUID = ShortGuid.NewGuid();
-        DcsPlayerRadioInfo = new DCSPlayerRadioInfo();
-        PlayerCoaltionLocationMetadata = new DCSPlayerSideInfo();
 
         // The following members are not updated due to events. Therefore we need to setup a polling action so that they are
         // periodically checked.
-        DcsGameGuiLastReceived = 0;
-        DcsExportLastReceived = 0;
         _timer.Interval = TimeSpan.FromSeconds(1);
         _timer.Tick += (s, e) =>
         {
@@ -74,14 +65,14 @@ public sealed class ClientStateSingleton : PropertyChangedBaseClass, IHandle<TCP
         _timer.Start();
 
         FixedChannels = new PresetChannelsViewModel[Constants.MAX_RADIOS];
-
+        Controls = new RadioControls(Player, ClientSettingsStore.Instance.Profiles, FixedChannels);
+        Transponder = new TransponderControls(Player);
         for (var i = 0; i < FixedChannels.Length; i++)
-            FixedChannels[i] = new PresetChannelsViewModel(new FilePresetChannelsStore(), i + 1);
-
-        LastSent = 0;
+            FixedChannels[i] = new PresetChannelsViewModel(new FilePresetChannelsStore(ClientSettingsStore.Instance), i + 1,
+                Player, Controls);
 
         IsConnected = false;
-        ExternalAWACSModelSelected = false;
+        Player.ExternalAwacsSelected = false;
 
         LastSeenName = ClientSettingsStore.Instance.Current.LastSeenName;
 
@@ -90,34 +81,23 @@ public sealed class ClientStateSingleton : PropertyChangedBaseClass, IHandle<TCP
         _dcsAutoConnectHandler = new DCSAutoConnectHandler();
     }
 
-    public DCSPlayerRadioInfo DcsPlayerRadioInfo { get; }
-    public DCSPlayerSideInfo PlayerCoaltionLocationMetadata { get; set; }
+    /// <summary>The player, for code that needs no user interface.</summary>
+    public PlayerState Player { get; } = new(() => SyncedServerSettings.Instance.Current);
+    public RadioControls Controls { get; }
+    public TransponderControls Transponder { get; }
 
-    // Timestamp the last UDP Game GUI broadcast was received from DCS, used for determining active game connection
-    public long DcsGameGuiLastReceived { get; set; }
-
-    // Timestamp the last UDP Export broadcast was received from DCS, used for determining active game connection
-    public long DcsExportLastReceived { get; set; }
-
-    // Timestamp for the last time 
-    public long LotATCLastReceived { get; set; }
-
-    //store radio channels here?
+    public DCSPlayerRadioInfo DcsPlayerRadioInfo => Player.Radios;
     public PresetChannelsViewModel[] FixedChannels { get; }
 
-    public long LastSent { get; set; }
-
-    public long LastPostionCoalitionSent { get; set; }
-
-    public RadioSendingState RadioSendingState { get; set; }
-    public RadioReceivingState[] RadioReceivingState { get; }
+    public RadioSendingState RadioSendingState => Player.Sending;
+    public RadioReceivingState[] RadioReceivingState => Player.Receiving;
 
     public bool IsConnected
     {
-        get => isConnected;
+        get => Player.IsConnected;
         set
         {
-            isConnected = value;
+            Player.IsConnected = value;
             NotifyPropertyChanged();
         }
     }
@@ -144,28 +124,11 @@ public sealed class ClientStateSingleton : PropertyChangedBaseClass, IHandle<TCP
         }
     }
 
-    // Indicates the user's desire to be in External Awacs Mode or not
-    public bool ExternalAWACSModelSelected { get; set; }
+    // Whether we are actually connected in External Awacs Mode: the name and password can't be changed then
+    public bool ExternalAWACSModeConnected => Player.ExternalAwacsConnected;
 
-    // Indicates whether we are *actually* connected in External Awacs Mode
-    // Used by the Name and Password related UI elements to determine if they are editable or not
-    public bool ExternalAWACSModeConnected
-    {
-        get
-        {
-            var EamEnabled = SyncedServerSettings.Instance.Current.ExternalAwacsMode;
-            return IsConnected && EamEnabled && ExternalAWACSModelSelected && !IsGameExportConnected;
-        }
-    }
-
-    public bool IsLotATCConnected => LotATCLastReceived >= Common.MonotonicClock.Ticks - 50000000;
-
-    public bool IsGameGuiConnected => DcsGameGuiLastReceived >= Common.MonotonicClock.Ticks - 100000000;
-
-    public bool IsGameExportConnected => DcsExportLastReceived >= Common.MonotonicClock.Ticks - 100000000;
-
-    // Indicates an active game connection has been detected (1 tick = 100ns, 100000000 ticks = 10s stale timer), not updated by EAM
-    public bool IsGameConnected => IsGameGuiConnected && IsGameExportConnected;
+    public bool IsLotATCConnected => Player.IsLotATCConnected;
+    public bool IsGameConnected => Player.IsGameConnected;
 
     public string LastSeenName
     {
@@ -199,8 +162,6 @@ public sealed class ClientStateSingleton : PropertyChangedBaseClass, IHandle<TCP
         }
     }
 
-    public int IntercomOffset { get; set; }
-
     public Task HandleAsync(TCPClientStatusMessage message, CancellationToken cancellationToken)
     {
         IsConnected = message.Connected;
@@ -217,68 +178,11 @@ public sealed class ClientStateSingleton : PropertyChangedBaseClass, IHandle<TCP
         return Task.CompletedTask;
     }
 
-    public bool ShouldUseLotATCPosition()
-    {
-        if (!IsLotATCConnected) return false;
-
-        if (IsGameExportConnected)
-            if (DcsPlayerRadioInfo.inAircraft)
-                return false;
-
-        return true;
-    }
-
-    public void ClearPositionsIfExpired()
-    {
-        //not game or Lotatc - clear it!
-        if (!IsLotATCConnected && !IsGameExportConnected)
-            PlayerCoaltionLocationMetadata.LngLngPosition = new LatLngPosition();
-    }
-
-    public void UpdatePlayerPosition(LatLngPosition latLngPosition)
-    {
-        PlayerCoaltionLocationMetadata.LngLngPosition = latLngPosition;
-        DcsPlayerRadioInfo.latLng = latLngPosition;
-    }
-
-
     public int ClientsOnFreq(double freq, Modulation modulation)
     {
-        if (!SyncedServerSettings.Instance.Current.ShowTunedCount) return 0;
-        var currentClientPos = PlayerCoaltionLocationMetadata;
-        var currentUnitId = DcsPlayerRadioInfo.unitId;
-        var coalitionSecurity =
-            SyncedServerSettings.Instance.Current.CoalitionAudioSecurity;
-        var globalFrequencies = SyncedServerSettings.Instance.GlobalFrequencies;
-        var global = globalFrequencies.Contains(freq);
-        var count = 0;
-
-        foreach (var client in ConnectedClientsSingleton.Instance.Clients)
-            if (!client.Key.Equals(ShortGUID))
-                // check that either coalition radio security is disabled OR the coalitions match
-                if (global || !coalitionSecurity || client.Value.Coalition == currentClientPos.side)
-                {
-                    var radioInfo = client.Value.RadioInfo;
-
-                    if (radioInfo != null)
-                    {
-                        RadioReceivingState radioReceivingState = null;
-                        bool decryptable;
-                        var receivingRadio = radioInfo.CanHearTransmission(freq,
-                            modulation,
-                            0,
-                            false,
-                            currentUnitId,
-                            new List<int>(),
-                            out radioReceivingState,
-                            out decryptable);
-
-                        //only send if we can hear!
-                        if (receivingRadio != null) count++;
-                    }
-                }
-
-        return count;
+        return Player.CountListeners(freq, modulation,
+            ConnectedClientsSingleton.Instance.Clients.Where(c => c.Key != ShortGUID).Select(c => c.Value),
+            SyncedServerSettings.Instance.GlobalFrequencies);
     }
 
     // Holds the dynamic display name of the connected tool (e.g., "LotATC", "DCS Airspace").

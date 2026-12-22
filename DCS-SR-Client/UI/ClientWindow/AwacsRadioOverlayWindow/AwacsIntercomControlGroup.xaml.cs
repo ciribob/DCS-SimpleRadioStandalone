@@ -115,13 +115,13 @@ public partial class IntercomControlGroup : UserControl
                 if (dcsPlayerRadioInfo.unitId >= DCSPlayerRadioInfo.UnitIdOffset)
                 {
                     IntercomNumberSpinner.IsEnabled = true;
-                    IntercomNumberSpinner.Value = _clientStateSingleton.IntercomOffset;
+                    IntercomNumberSpinner.Value = _clientStateSingleton.Player.IntercomOffset;
                 }
                 else
                 {
                     IntercomNumberSpinner.IsEnabled = false;
                     IntercomNumberSpinner.Value = 1;
-                    _clientStateSingleton.IntercomOffset = 1;
+                    _clientStateSingleton.Player.IntercomOffset = 1;
                 }
             }
             else
@@ -131,7 +131,7 @@ public partial class IntercomControlGroup : UserControl
                 RadioVolume.IsEnabled = false;
                 IntercomNumberSpinner.Value = 1;
                 IntercomNumberSpinner.IsEnabled = false;
-                _clientStateSingleton.IntercomOffset = 1;
+                _clientStateSingleton.Player.IntercomOffset = 1;
             }
 
             if (_dragging == false) RadioVolume.Value = currentRadio.volume * 100.0;
@@ -147,6 +147,6 @@ public partial class IntercomControlGroup : UserControl
             return;
         }
 
-        RadioHelper.SetIntercom((int)IntercomNumberSpinner.Value);
+        ClientStateSingleton.Instance.Controls.SetIntercom((int)IntercomNumberSpinner.Value);
     }
 }

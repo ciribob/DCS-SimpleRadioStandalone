@@ -1,17 +1,30 @@
 ﻿using System;
-using System.Linq;
+using System.Collections.Generic;
 using Ciribob.DCS.SimpleRadio.Standalone.Client.Network.DCS.Models.DCSState;
 using Ciribob.DCS.SimpleRadio.Standalone.Client.Settings.RadioChannels;
-using Ciribob.DCS.SimpleRadio.Standalone.Client.Singletons;
 using Ciribob.DCS.SimpleRadio.Standalone.Common.Helpers;
 using Ciribob.DCS.SimpleRadio.Standalone.Common.Models.Player;
 using Ciribob.DCS.SimpleRadio.Standalone.Common.Settings;
 
-namespace Ciribob.DCS.SimpleRadio.Standalone.Client.Utils;
+namespace Ciribob.DCS.SimpleRadio.Standalone.Client;
 
-public static class RadioHelper
+/// <summary>What the user can do to a player's radios, from any window, button or program.</summary>
+public sealed class RadioControls
 {
-    public static void ToggleGuard(int radioId)
+    private readonly PlayerState _player;
+    private readonly IReadOnlyList<IRadioPresets> _presets;
+    private readonly ISettingsStore<ProfileSettings> _profile;
+
+    /// <param name="presets">One for each radio, starting with radio 1.</param>
+    public RadioControls(PlayerState player, ISettingsStore<ProfileSettings> profile,
+        IReadOnlyList<IRadioPresets> presets)
+    {
+        _player = player;
+        _profile = profile;
+        _presets = presets;
+    }
+
+    public void ToggleGuard(int radioId)
     {
         var radio = GetRadio(radioId);
 
@@ -25,12 +38,11 @@ public static class RadioHelper
                 else
                     radio.secFreq = 1; //indicates we want it back
 
-                //make radio data stale to force resysnc
-                ClientStateSingleton.Instance.LastSent = 0;
+                _player.SendSoon();
             }
     }
 
-    public static void SetGuard(int radioId, bool enabled)
+    public void SetGuard(int radioId, bool enabled)
     {
         var radio = GetRadio(radioId);
 
@@ -44,15 +56,14 @@ public static class RadioHelper
                 else
                     radio.secFreq = 1; //indicates we want it back
 
-                //make radio data stale to force resysnc
-                ClientStateSingleton.Instance.LastSent = 0;
+                _player.SendSoon();
             }
     }
 
-    public static bool UpdateRadioFrequency(double requestedValue, int radioId, bool delta = true, bool inMHz = true)
+    public bool UpdateRadioFrequency(double requestedValue, int radioId, bool delta = true, bool inMHz = true)
     {
         var inLimit = true;
-        
+
         var frequency = requestedValue;
         if (inMHz) frequency *= RadioCalculator.MHz;
 
@@ -68,11 +79,11 @@ public static class RadioHelper
                     switch (radio.modulation)
                     {
                         case Modulation.MIDS:
-                            radio.freq = Math.Round( RadioCalculator.Link16.Validate(radio.freq + frequency) );
-                            break; 
-                        
+                            radio.freq = Math.Round(RadioCalculator.Link16.Validate(radio.freq + frequency));
+                            break;
+
                         default:
-                            if (ClientSettingsStore.Instance.Profiles.Current.RotaryStyleIncrement)
+                            if (_profile.Current.RotaryStyleIncrement)
                             {
                                 // Easier to simply shift the decimal place value to the ones position for finding numeral at specific position
                                 double adjustedFrequency = Math.Abs((int)Math.Round(radio.freq / frequency));
@@ -92,7 +103,7 @@ public static class RadioHelper
                             }
 
                             radio.freq = (int)Math.Round(radio.freq + frequency);
-                            
+
                             break;
                     }
                 }
@@ -103,12 +114,11 @@ public static class RadioHelper
                         case Modulation.MIDS:
                             radio.freq = RadioCalculator.Link16.ChannelToFrequency((int)requestedValue);
                             break;
-                        
+
                         default:
                             radio.freq = (int)Math.Round(frequency);
                             break;
                     }
-                    
                 }
 
                 //make sure we're not over or under a limit
@@ -126,42 +136,41 @@ public static class RadioHelper
                 //set to no channel
                 radio.channel = -1;
 
-                //make radio data stale to force resysnc
-                ClientStateSingleton.Instance.LastSent = 0;
+                _player.SendSoon();
             }
 
         return inLimit;
     }
 
 
-    public static bool SelectRadio(int radioId)
+    public bool SelectRadio(int radioId)
     {
         var radio = GetRadio(radioId);
 
         if (radio != null)
             if (radio.modulation != Modulation.DISABLED
-                && ClientStateSingleton.Instance.DcsPlayerRadioInfo.control ==
+                && _player.Radios.control ==
                 DCSPlayerRadioInfo.RadioSwitchControls.HOTAS)
             {
-                ClientStateSingleton.Instance.DcsPlayerRadioInfo.selected = (short)radioId;
+                _player.Radios.selected = (short)radioId;
                 return true;
             }
 
         return false;
     }
 
-    public static DCSRadio GetRadio(int radio)
+    public DCSRadio GetRadio(int radio)
     {
-        var dcsPlayerRadioInfo = ClientStateSingleton.Instance.DcsPlayerRadioInfo;
+        var dcsPlayerRadioInfo = _player.Radios;
 
-        if (dcsPlayerRadioInfo != null && dcsPlayerRadioInfo.IsCurrent() &&
+        if (dcsPlayerRadioInfo.IsCurrent() &&
             radio < dcsPlayerRadioInfo.radios.Length && radio >= 0)
             return dcsPlayerRadioInfo.radios[radio];
 
         return null;
     }
 
-    public static void ToggleEncryption(int radioId)
+    public void ToggleEncryption(int radioId)
     {
         var radio = GetRadio(radioId);
 
@@ -176,12 +185,11 @@ public static class RadioHelper
                     else
                         radio.enc = true;
 
-                    //make radio data stale to force resysnc
-                    ClientStateSingleton.Instance.LastSent = 0;
+                    _player.SendSoon();
                 }
     }
 
-    public static void SetEncryptionKey(int radioId, int encKey)
+    public void SetEncryptionKey(int radioId, int encKey)
     {
         var currentRadio = GetRadio(radioId);
 
@@ -200,16 +208,15 @@ public static class RadioHelper
                         encKey = 1;
 
                     currentRadio.encKey = (byte)encKey;
-                    //make radio data stale to force resysnc
-                    ClientStateSingleton.Instance.LastSent = 0;
+                    _player.SendSoon();
                 }
     }
 
-    public static void SelectNextRadio()
+    public void SelectNextRadio()
     {
-        var dcsPlayerRadioInfo = ClientStateSingleton.Instance.DcsPlayerRadioInfo;
+        var dcsPlayerRadioInfo = _player.Radios;
 
-        if (dcsPlayerRadioInfo != null && dcsPlayerRadioInfo.IsCurrent() &&
+        if (dcsPlayerRadioInfo.IsCurrent() &&
             dcsPlayerRadioInfo.control == DCSPlayerRadioInfo.RadioSwitchControls.HOTAS)
         {
             if (dcsPlayerRadioInfo.selected < 0
@@ -235,11 +242,11 @@ public static class RadioHelper
         }
     }
 
-    public static void SelectPreviousRadio()
+    public void SelectPreviousRadio()
     {
-        var dcsPlayerRadioInfo = ClientStateSingleton.Instance.DcsPlayerRadioInfo;
+        var dcsPlayerRadioInfo = _player.Radios;
 
-        if (dcsPlayerRadioInfo != null && dcsPlayerRadioInfo.IsCurrent() &&
+        if (dcsPlayerRadioInfo.IsCurrent() &&
             dcsPlayerRadioInfo.control == DCSPlayerRadioInfo.RadioSwitchControls.HOTAS)
         {
             if (dcsPlayerRadioInfo.selected < 0
@@ -264,21 +271,21 @@ public static class RadioHelper
         }
     }
 
-    public static void IncreaseEncryptionKey(int radioId)
+    public void IncreaseEncryptionKey(int radioId)
     {
         var currentRadio = GetRadio(radioId);
 
         if (currentRadio != null) SetEncryptionKey(radioId, currentRadio.encKey + 1);
     }
 
-    public static void DecreaseEncryptionKey(int radioId)
+    public void DecreaseEncryptionKey(int radioId)
     {
         var currentRadio = GetRadio(radioId);
 
         if (currentRadio != null) SetEncryptionKey(radioId, currentRadio.encKey - 1);
     }
 
-    public static void SelectRadioChannel(PresetChannel selectedPresetChannel, int radioId)
+    public void SelectRadioChannel(PresetChannel selectedPresetChannel, int radioId)
     {
         var radio = GetRadio(radioId);
 
@@ -290,40 +297,39 @@ public static class RadioHelper
                 radio.freq = (double)selectedPresetChannel.Value;
                 radio.channel = selectedPresetChannel.Channel;
 
-                //make radio data stale to force resysnc
-                ClientStateSingleton.Instance.LastSent = 0;
+                _player.SendSoon();
             }
     }
 
-    public static void RadioChannelUp(int radioId)
+    public void RadioChannelUp(int radioId)
     {
         var currentRadio = GetRadio(radioId);
 
         if (currentRadio != null && radioId > 0)
             if (currentRadio.modulation != Modulation.DISABLED
-                && ClientStateSingleton.Instance.DcsPlayerRadioInfo.control ==
+                && _player.Radios.control ==
                 DCSPlayerRadioInfo.RadioSwitchControls.HOTAS)
             {
-                var fixedChannels = ClientStateSingleton.Instance.FixedChannels;
+                var fixedChannels = _presets;
 
                 //now get model
-                if (fixedChannels != null && fixedChannels[radioId - 1] != null)
+                if (fixedChannels[radioId - 1] != null)
                 {
                     var radioChannels = fixedChannels[radioId - 1];
 
-                    if (radioChannels.PresetChannels.Count > 0)
+                    if (radioChannels.Channels.Count > 0)
                     {
                         var next = currentRadio.channel + 1;
 
-                        if (radioChannels.PresetChannels.Count < next || currentRadio.channel < 1)
+                        if (radioChannels.Channels.Count < next || currentRadio.channel < 1)
                         {
                             //set to first radio
-                            SelectRadioChannel(radioChannels.PresetChannels[0], radioId);
-                            radioChannels.SelectedPresetChannel = radioChannels.PresetChannels[0];
+                            SelectRadioChannel(radioChannels.Channels[0], radioId);
+                            radioChannels.SelectedPresetChannel = radioChannels.Channels[0];
                         }
                         else
                         {
-                            var preset = radioChannels.PresetChannels[next - 1];
+                            var preset = radioChannels.Channels[next - 1];
 
                             SelectRadioChannel(preset, radioId);
                             radioChannels.SelectedPresetChannel = preset;
@@ -333,35 +339,35 @@ public static class RadioHelper
             }
     }
 
-    public static void RadioChannelDown(int radioId)
+    public void RadioChannelDown(int radioId)
     {
         var currentRadio = GetRadio(radioId);
 
         if (currentRadio != null && radioId > 0)
             if (currentRadio.modulation != Modulation.DISABLED
-                && ClientStateSingleton.Instance.DcsPlayerRadioInfo.control ==
+                && _player.Radios.control ==
                 DCSPlayerRadioInfo.RadioSwitchControls.HOTAS)
             {
-                var fixedChannels = ClientStateSingleton.Instance.FixedChannels;
+                var fixedChannels = _presets;
 
                 //now get model
-                if (fixedChannels != null && fixedChannels[radioId - 1] != null)
+                if (fixedChannels[radioId - 1] != null)
                 {
                     var radioChannels = fixedChannels[radioId - 1];
 
-                    if (radioChannels.PresetChannels.Count > 0)
+                    if (radioChannels.Channels.Count > 0)
                     {
                         var previous = currentRadio.channel - 1;
 
-                        if (previous < 1 || previous > radioChannels.PresetChannels.Count)
+                        if (previous < 1 || previous > radioChannels.Channels.Count)
                         {
                             //set to last radio
-                            SelectRadioChannel(radioChannels.PresetChannels.Last(), radioId);
-                            radioChannels.SelectedPresetChannel = radioChannels.PresetChannels.Last();
+                            SelectRadioChannel(radioChannels.Channels[^1], radioId);
+                            radioChannels.SelectedPresetChannel = radioChannels.Channels[^1];
                         }
                         else
                         {
-                            var preset = radioChannels.PresetChannels[previous - 1];
+                            var preset = radioChannels.Channels[previous - 1];
                             //set to previous radio
                             SelectRadioChannel(preset, radioId);
                             radioChannels.SelectedPresetChannel = preset;
@@ -371,7 +377,7 @@ public static class RadioHelper
             }
     }
 
-    public static void SetRadioVolume(float volume, int radioId)
+    public void SetRadioVolume(float volume, int radioId)
     {
         if (volume > 1.0)
             volume = 1.0f;
@@ -385,7 +391,7 @@ public static class RadioHelper
             currentRadio.volume = volume;
     }
 
-    public static void ToggleRetransmit(int radioId)
+    public void ToggleRetransmit(int radioId)
     {
         var radio = GetRadio(radioId);
 
@@ -394,12 +400,11 @@ public static class RadioHelper
             {
                 radio.retransmit = !radio.retransmit;
 
-                //make radio data stale to force resysnc
-                ClientStateSingleton.Instance.LastSent = 0;
+                _player.SendSoon();
             }
     }
 
-    public static void SetRetransmit(int radioId, bool enabled)
+    public void SetRetransmit(int radioId, bool enabled)
     {
         var radio = GetRadio(radioId);
 
@@ -408,23 +413,22 @@ public static class RadioHelper
             {
                 radio.retransmit = enabled;
 
-                //make radio data stale to force resysnc
-                ClientStateSingleton.Instance.LastSent = 0;
+                _player.SendSoon();
             }
     }
 
-    public static void ToggleGlobalSimultaneousTransmission()
+    public void ToggleGlobalSimultaneousTransmission()
     {
-        var dcsPlayerRadioInfo = ClientStateSingleton.Instance.DcsPlayerRadioInfo;
+        var dcsPlayerRadioInfo = _player.Radios;
         if (dcsPlayerRadioInfo != null)
         {
             SetGlobalSimultaneousTransmission(!dcsPlayerRadioInfo.simultaneousTransmission);
         }
     }
 
-    public static void SetGlobalSimultaneousTransmission(bool enabled)
+    public void SetGlobalSimultaneousTransmission(bool enabled)
     {
-        var dcsPlayerRadioInfo = ClientStateSingleton.Instance.DcsPlayerRadioInfo;
+        var dcsPlayerRadioInfo = _player.Radios;
         if (dcsPlayerRadioInfo != null)
         {
             dcsPlayerRadioInfo.simultaneousTransmission = enabled;
@@ -440,9 +444,9 @@ public static class RadioHelper
         }
     }
 
-    public static void ToggleSimultaneous(int radioId)
+    public void ToggleSimultaneous(int radioId)
     {
-        var dcsPlayerRadioInfo = ClientStateSingleton.Instance.DcsPlayerRadioInfo;
+        var dcsPlayerRadioInfo = _player.Radios;
         if (dcsPlayerRadioInfo != null)
         {
             if (dcsPlayerRadioInfo.simultaneousTransmission)
@@ -453,16 +457,15 @@ public static class RadioHelper
                 {
                     radio.simul = !radio.simul;
 
-                    //make radio data stale to force resysnc
-                    ClientStateSingleton.Instance.LastSent = 0;
+                    _player.SendSoon();
                 }
             }
         }
     }
 
-    public static void SetSimultaneous(int radioId, bool enabled)
+    public void SetSimultaneous(int radioId, bool enabled)
     {
-        var dcsPlayerRadioInfo = ClientStateSingleton.Instance.DcsPlayerRadioInfo;
+        var dcsPlayerRadioInfo = _player.Radios;
         if (dcsPlayerRadioInfo != null)
         {
             if (dcsPlayerRadioInfo.simultaneousTransmission)
@@ -473,14 +476,13 @@ public static class RadioHelper
                 {
                     radio.simul = enabled;
 
-                    //make radio data stale to force resysnc
-                    ClientStateSingleton.Instance.LastSent = 0;
+                    _player.SendSoon();
                 }
             }
         }
     }
 
-    public static void RadioVolumeUp(short radioId)
+    public void RadioVolumeUp(short radioId)
     {
         var currentRadio = GetRadio(radioId);
 
@@ -498,7 +500,7 @@ public static class RadioHelper
         }
     }
 
-    public static void RadioVolumeDown(short radioId)
+    public void RadioVolumeDown(short radioId)
     {
         var currentRadio = GetRadio(radioId);
 
@@ -516,23 +518,16 @@ public static class RadioHelper
         }
     }
 
-    public static void SetIntercom(int chan)
+    public void SetIntercom(int chan)
     {
-        var dcsPlayerRadioInfo = ClientStateSingleton.Instance.DcsPlayerRadioInfo;
+        var dcsPlayerRadioInfo = _player.Radios;
 
-        if (dcsPlayerRadioInfo != null && dcsPlayerRadioInfo.IsCurrent() &&
+        if (dcsPlayerRadioInfo.IsCurrent() &&
             dcsPlayerRadioInfo.unitId >= DCSPlayerRadioInfo.UnitIdOffset)
-            try
-            {
-                ClientStateSingleton.Instance.IntercomOffset = chan;
-                dcsPlayerRadioInfo.unitId =
-                    (uint)(DCSPlayerRadioInfo.UnitIdOffset + ClientStateSingleton.Instance.IntercomOffset);
-
-                ClientStateSingleton.Instance.LastSent = 0; //force refresh
-            }
-            catch (Exception)
-            {
-                //ignore 
-            }
+        {
+            _player.IntercomOffset = chan;
+            dcsPlayerRadioInfo.unitId = (uint)(DCSPlayerRadioInfo.UnitIdOffset + chan);
+            _player.SendSoon();
+        }
     }
 }

@@ -102,7 +102,7 @@ public partial class RadioControlGroup : UserControl
         // Using an invariant culture makes sure the decimal point is parsed properly for all locales - replacing any commas makes sure people entering numbers in a weird format still get correct results
         if (double.TryParse(RadioFrequency.Text.Replace(',', '.').Trim(), NumberStyles.AllowDecimalPoint,
                 CultureInfo.InvariantCulture, out freq))
-            RadioHelper.UpdateRadioFrequency(freq, RadioId, false);
+            ClientStateSingleton.Instance.Controls.UpdateRadioFrequency(freq, RadioId, false);
         else
             RadioFrequency.Text = "";
     }
@@ -110,68 +110,68 @@ public partial class RadioControlGroup : UserControl
 
     private void Up0001_Click(object sender, RoutedEventArgs e)
     {
-        RadioHelper.UpdateRadioFrequency(0.001, RadioId);
+        ClientStateSingleton.Instance.Controls.UpdateRadioFrequency(0.001, RadioId);
     }
 
     private void Up001_Click(object sender, RoutedEventArgs e)
     {
-        RadioHelper.UpdateRadioFrequency(0.01, RadioId);
+        ClientStateSingleton.Instance.Controls.UpdateRadioFrequency(0.01, RadioId);
     }
 
     private void Up01_Click(object sender, RoutedEventArgs e)
     {
-        RadioHelper.UpdateRadioFrequency(0.1, RadioId);
+        ClientStateSingleton.Instance.Controls.UpdateRadioFrequency(0.1, RadioId);
     }
 
     private void Up1_Click(object sender, RoutedEventArgs e)
     {
-        RadioHelper.UpdateRadioFrequency(1, RadioId);
+        ClientStateSingleton.Instance.Controls.UpdateRadioFrequency(1, RadioId);
     }
 
     private void Up10_Click(object sender, RoutedEventArgs e)
     {
-        RadioHelper.UpdateRadioFrequency(10, RadioId);
+        ClientStateSingleton.Instance.Controls.UpdateRadioFrequency(10, RadioId);
     }
 
     private void Down10_Click(object sender, RoutedEventArgs e)
     {
-        RadioHelper.UpdateRadioFrequency(-10, RadioId);
+        ClientStateSingleton.Instance.Controls.UpdateRadioFrequency(-10, RadioId);
     }
 
     private void Down1_Click(object sender, RoutedEventArgs e)
     {
-        RadioHelper.UpdateRadioFrequency(-1, RadioId);
+        ClientStateSingleton.Instance.Controls.UpdateRadioFrequency(-1, RadioId);
     }
 
     private void Down01_Click(object sender, RoutedEventArgs e)
     {
-        RadioHelper.UpdateRadioFrequency(-0.1, RadioId);
+        ClientStateSingleton.Instance.Controls.UpdateRadioFrequency(-0.1, RadioId);
     }
 
     private void Down001_Click(object sender, RoutedEventArgs e)
     {
-        RadioHelper.UpdateRadioFrequency(-0.01, RadioId);
+        ClientStateSingleton.Instance.Controls.UpdateRadioFrequency(-0.01, RadioId);
     }
 
     private void Down0001_Click(object sender, RoutedEventArgs e)
     {
-        RadioHelper.UpdateRadioFrequency(-0.001, RadioId);
+        ClientStateSingleton.Instance.Controls.UpdateRadioFrequency(-0.001, RadioId);
     }
 
 
     private void RadioSelectSwitch(object sender, RoutedEventArgs e)
     {
-        RadioHelper.SelectRadio(RadioId);
+        ClientStateSingleton.Instance.Controls.SelectRadio(RadioId);
     }
 
     private void RadioFrequencyText_Click(object sender, MouseButtonEventArgs e)
     {
-        RadioHelper.SelectRadio(RadioId);
+        ClientStateSingleton.Instance.Controls.SelectRadio(RadioId);
     }
 
     private void RadioFrequencyText_RightClick(object sender, MouseButtonEventArgs e)
     {
-        RadioHelper.ToggleGuard(RadioId);
+        ClientStateSingleton.Instance.Controls.ToggleGuard(RadioId);
     }
 
     private void RadioVolume_DragStarted(object sender, RoutedEventArgs e)
@@ -670,14 +670,14 @@ public partial class RadioControlGroup : UserControl
 
     private void Encryption_ButtonClick(object sender, RoutedEventArgs e)
     {
-        var currentRadio = RadioHelper.GetRadio(RadioId);
+        var currentRadio = ClientStateSingleton.Instance.Controls.GetRadio(RadioId);
 
         if (currentRadio != null &&
             currentRadio.modulation != Modulation.DISABLED) // disabled
             //update stuff
             if (currentRadio.encMode == DCSRadio.EncryptionMode.ENCRYPTION_JUST_OVERLAY)
             {
-                RadioHelper.ToggleEncryption(RadioId);
+                ClientStateSingleton.Instance.Controls.ToggleEncryption(RadioId);
 
                 if (currentRadio.enc)
                     EncryptionButton.Content = Properties.Resources.BtnEnable;
@@ -689,17 +689,17 @@ public partial class RadioControlGroup : UserControl
     private void EncryptionKeySpinner_OnValueChanged(object sender, RoutedPropertyChangedEventArgs<object> e)
     {
         if (EncryptionKeySpinner?.Value != null)
-            RadioHelper.SetEncryptionKey(RadioId, (byte)EncryptionKeySpinner.Value);
+            ClientStateSingleton.Instance.Controls.SetEncryptionKey(RadioId, (byte)EncryptionKeySpinner.Value);
     }
 
     private void ToggleSimultaneousTransmissionButton_Click(object sender, RoutedEventArgs e)
     {
-        RadioHelper.ToggleSimultaneous(RadioId);
+        ClientStateSingleton.Instance.Controls.ToggleSimultaneous(RadioId);
     }
 
     private void RetransmitClick(object sender, RoutedEventArgs e)
     {
-        RadioHelper.ToggleRetransmit(RadioId);
+        ClientStateSingleton.Instance.Controls.ToggleRetransmit(RadioId);
     }
 
     public void OnClose()

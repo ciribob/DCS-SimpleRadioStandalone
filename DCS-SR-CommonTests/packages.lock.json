@@ -261,6 +261,14 @@
       "srs.protocol": {
         "type": "Project"
       },
+      "srs.radio": {
+        "type": "Project",
+        "dependencies": {
+          "NLog": "[6.2.1, )",
+          "SRS.Protocol": "[1.0.0, )",
+          "SRS.Settings": "[1.0.0, )"
+        }
+      },
       "srs.server.core": {
         "type": "Project",
         "dependencies": {

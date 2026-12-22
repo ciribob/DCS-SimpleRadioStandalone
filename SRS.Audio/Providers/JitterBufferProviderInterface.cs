@@ -22,6 +22,8 @@ internal class JitterBufferProviderInterface
 
 
     private readonly CatchUp _catchUp = new();
+    private readonly MissingPackets _missing = new();
+    private long _asked;
     private int _tooLate;
 
     private readonly Lock _lock = new();
@@ -52,6 +54,7 @@ internal class JitterBufferProviderInterface
         using (_lock.EnterScope())
         {
             if (packet.timestamp + packet.span <= _jitter.PointerTimestamp) _tooLate = 1;
+            _missing.Arrived(packet.timestamp + packet.span, _asked);
             _jitter.Put(packet);
         }
     }
@@ -75,6 +78,14 @@ internal class JitterBufferProviderInterface
         }
     }
 
+    int Fill()
+    {
+        using (_lock.EnterScope())
+        {
+            return _missing.Fill(_jitter.Gap);
+        }
+    }
+
     bool Available()
     {
         using (_lock.EnterScope())
@@ -88,6 +99,13 @@ internal class JitterBufferProviderInterface
         // Hydrate the packet from the jitter buffer.
         while (_packet == null && Available())
         {
+            var fill = Fill();
+            if (fill > 0)
+            {
+                _packet = new JitterBuffer<JitterBufferAudio>.Packet { span = fill };
+                break;
+            }
+
             var status = Get(Constants.OUTPUT_SEGMENT_FRAMES, out _packet);
             switch (status)
             {
@@ -140,6 +158,7 @@ internal class JitterBufferProviderInterface
                     // Want to read <fromBuffer> bytes from packet.
                     var startIndex = (int)(_packet.Data.Audio.Length - _packet.span);
                     var source = _packet.Data.Audio.AsSpan().Slice(startIndex, fromBuffer);
+                    _missing.Played(source);
                     source.CopyTo(buffer);
                     _catchUp.Played(source);
                     _packet.span -= source.Length;
@@ -148,7 +167,7 @@ internal class JitterBufferProviderInterface
                 else
                 {
                     // 'fake' packet (insertion case).
-                    // 'fake' read (keep silence)
+                    _missing.PlaySilence(buffer[..fromBuffer]);
                     _packet.span -= fromBuffer;
                     read += fromBuffer;
                 }
@@ -183,8 +202,15 @@ internal class JitterBufferProviderInterface
             }
         }
 
+        var got = read;
+        if (read < count && _missing.PlayEnd(pcmSpan[read..])) read = count;
+        using (_lock.EnterScope())
+        {
+            _asked += count;
+        }
+
         Tick();
-        _catchUp.Read(count, read, Waiting(), Interlocked.Exchange(ref _tooLate, 0) > 0);
+        _catchUp.Read(count, got, Waiting(), Interlocked.Exchange(ref _tooLate, 0) > 0);
 
 
         lastTransmission.PCMAudioLength = read;

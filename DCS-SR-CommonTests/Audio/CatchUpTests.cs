@@ -71,8 +71,8 @@ public class CatchUpTests
             holes += Play(Words(), packet => late[packet], 10).Holes;
         }
 
-        // 251 in 2.4.1.0. 101 also without catching up: known bug #85
-        Assert.IsLessThan(105, holes);
+        // 251 in 2.4.1.0
+        Assert.IsLessThan(2, holes);
     }
 
     [TestMethod]
@@ -81,6 +81,43 @@ public class CatchUpTests
         // every four seconds
         var played = Play(Words(), packet => Hiccup(packet % 100 - 50, 100), 10);
         Assert.IsInRange(1, 3, played.Holes);
+    }
+
+    [TestMethod]
+    [DataRow(0, DisplayName = "nothing in reserve")]
+    [DataRow(60, DisplayName = "something in reserve")]
+    public void ALostPacketLeavesItsPlaceEmpty(int reserve) // was known bug #85
+    {
+        // a tone, so that it doesn't catch up
+        var tone = Enumerable.Range(0, Packets * Frame).Select(Tone).ToArray();
+        var played = Play(tone, packet => Hiccup(packet - 5, reserve), 10, packet => packet >= 100 && packet % 50 == 0);
+
+        Assert.AreEqual(played.Delay(3), played.Delay(27), 1, "it stays as late as it was");
+        Assert.AreEqual(0, played.Holes, "the transmission goes on");
+        // the tone itself has 0.012, and the start of the transmission 0.3
+        Assert.IsLessThan(0.03f,
+            played.Sound.Skip(48000).Zip(played.Sound.Skip(48001), (a, b) => Math.Abs(a - b)).Max(), "no clicks");
+        var empty = played.Sound.Skip(48000).Count(sample => sample == 0) / 48;
+        Assert.AreEqual(13 * 30, empty, 13 * 5, "40 ms, of which 10 fade out");
+    }
+
+    [TestMethod]
+    public void ABreakIsNotALostPacket()
+    {
+        // the radio was on another frequency for two seconds
+        var played = Play(Words(), _ => 0, 10, packet => packet is >= 100 and < 150);
+        Assert.AreEqual(1, played.Holes);
+        Assert.AreEqual(played.Delay(3), played.Delay(10), 11);
+    }
+
+    [TestMethod]
+    public void SomebodyWhoSkipsNumbersLosesNothing()
+    {
+        var played = Play(Words(), _ => 0, 10, numbers: 2);
+        Assert.AreEqual(0, played.Holes);
+        var words = Words();
+        // it takes a moment to notice: at most ten packets
+        Assert.IsGreaterThan(words.SkipLast(48 * 900).Count(IsLoud), played.Sound.Count(IsLoud));
     }
 
     /// <summary>One packet is late, and the ones behind it wait for it.</summary>
@@ -110,10 +147,11 @@ public class CatchUpTests
         return Math.Abs(sample) > 0.03;
     }
 
-    private static Played Play(float[] sound, Func<int, double> late, int read)
+    private static Played Play(float[] sound, Func<int, double> late, int read, Func<int, bool> lost = null,
+        int numbers = 1)
     {
         var buffer = new JitterBufferProviderInterface(new WaveFormat(48000, 1));
-        var arrivals = Enumerable.Range(0, Packets)
+        var arrivals = Enumerable.Range(0, Packets).Where(packet => lost?.Invoke(packet) != true)
             .Select(packet => (At: 40 * packet + 1 + late(packet), Packet: packet))
             .OrderBy(arrival => arrival.At).ToList();
         var heard = new List<float>();
@@ -130,7 +168,8 @@ public class CatchUpTests
                 newest = Math.Max(newest, packet);
                 buffer.AddSamples(new JitterBufferAudio
                 {
-                    PacketNumber = (ulong)packet + 1, Audio = sound[(packet * Frame)..((packet + 1) * Frame)]
+                    PacketNumber = (ulong)(packet * numbers) + 1,
+                    Audio = sound[(packet * Frame)..((packet + 1) * Frame)]
                 });
             }
 

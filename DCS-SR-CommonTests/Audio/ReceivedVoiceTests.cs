@@ -114,6 +114,30 @@ public class ReceivedVoiceTests
         Assert.IsLessThan(0.001f, difference);
     }
 
+    [TestMethod]
+    public void ALostPacketIsNotTheEndOfATransmission() // was known bug #87
+    {
+        // the tone would play in the middle
+        var without = Talk(Plain);
+        var with = Talk(Plain with { RadioRxEndEffect = true });
+        CollectionAssert.AreEqual(without, with);
+        return;
+
+        List<float> Talk(ProfileSettings profile)
+        {
+            using var client = new Listener(profile);
+            var heard = new List<float>();
+            for (var packet = 0; packet < 60; packet++)
+            {
+                client.Receive(1, first: packet, lost: packet % 25 == 24);
+                heard.AddRange(client.Listen(4, 480).Left);
+            }
+
+            Assert.IsGreaterThan(0.05, Loudness(heard));
+            return heard;
+        }
+    }
+
     private static List<string> Recordings(string format)
     {
         return Directory.Exists("Recordings")
@@ -152,9 +176,9 @@ public class ReceivedVoiceTests
         }
 
         /// <summary>Packets of 40 ms, as the microphone sends them.</summary>
-        public void Receive(int packets, Modulation modulation = Modulation.AM)
+        public void Receive(int packets, Modulation modulation = Modulation.AM, int first = 0, bool lost = false)
         {
-            for (var packet = 0; packet < packets; packet++)
+            for (var packet = first; packet < first + packets; packet++)
             {
                 var pcm = new byte[Constants.MIC_SEGMENT_FRAMES * 2];
                 for (var i = 0; i < Constants.MIC_SEGMENT_FRAMES; i++)
@@ -165,6 +189,7 @@ public class ReceivedVoiceTests
                 }
 
                 var encoded = _encoder.Encode(pcm, pcm.Length, out var length);
+                if (lost) continue;
                 _voice.AddClientAudioSamples(new ClientAudio
                 {
                     EncodedAudio = encoded.AsSpan(0, length).ToArray(), ClientGuid = Sender,

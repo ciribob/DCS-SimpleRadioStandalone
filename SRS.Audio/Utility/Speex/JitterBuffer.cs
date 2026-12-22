@@ -564,6 +564,23 @@ namespace Ciribob.DCS.SimpleRadio.Standalone.Common.Audio.Utility.Speex
             }
         }
 
+        /// <summary>How much is missing between what was fetched last and the next packet that is there.</summary>
+        public long Gap
+        {
+            get
+            {
+                if (reset_state) return 0;
+
+                // an insertion comes first, and moves the pointer back to where it was
+                var from = pointer_timestamp + interp_requested;
+                var next = long.MaxValue;
+                foreach (var packet in packets)
+                    if (packet != null && packet.timestamp + packet.span > from)
+                        next = Math.Min(next, packet.timestamp);
+                return next == long.MaxValue ? 0 : Math.Max(0, next - from);
+            }
+        }
+
         /// <summary>Whether it may leave out sound when more is waiting than necessary. It doesn't look at what it leaves out.</summary>
         public bool MayShorten { get; set; } = true;
 

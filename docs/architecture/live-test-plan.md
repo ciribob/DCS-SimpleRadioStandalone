@@ -74,6 +74,7 @@ Open questions, where nothing has changed yet:
 | 76 | When the chosen **microphone** is unplugged, the default one, such as a webcam, transmits meanwhile. Keep that, or stay silent? | Stay silent: nobody expects another microphone to be live |
 | 121 | With profiles `F-1` and `F-16`, an F-16 can get `F-1`. Choose the longest match? | Yes |
 | 158 | With RX interference and the distance limit, the farther of two FM callers is heard instead of the nearer one. Turn that round? | Yes: the comment in the code says the strongest should win |
+| 58 | DCS and flight panel tools on the same PC are sent fields that were meant to be hidden: position, name, PTT, seat and more. They were hidden up to 2.2.0.3. Hide them again? | No: tools made since 2.3.0.0 may use them, and they never leave the PC |
 | 65 | "Disconnect" in External AWACS mode doesn't tell the server. Should it? | Yes |
 | 136 | "Auto Connect" and "Auto Connect Prompt" do nothing. Make them work, or remove them? | Make them work: whoever switched them off expects that |
 | 63 | Should `SERVER_IP` limit TCP as well as voice? | Not in this release: it could cut off servers that players reach at another address |

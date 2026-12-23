@@ -29,11 +29,11 @@ public class AudioGenerator
 
     public static readonly int INPUT_SAMPLE_RATE = 16000;
 
-    private Program.Options opts;
+    private Program.Options _opts;
 
     public AudioGenerator(Program.Options opts)
     {
-        this.opts = opts;
+        _opts = opts;
 
         if (opts.Gender.Trim().ToLower() == "male")
         {
@@ -58,14 +58,14 @@ public class AudioGenerator
         {
             TextToSpeechClientBuilder builder = new TextToSpeechClientBuilder
             {
-                GoogleCredential = CredentialFactory.FromFile<GoogleCredential>(opts.GoogleCredentials)
+                GoogleCredential = CredentialFactory.FromFile<GoogleCredential>(_opts.GoogleCredentials)
             };
 
             TextToSpeechClient client = builder.Build();
 
             SynthesisInput input;
 
-            if (opts.SSML)
+            if (_opts.SSML)
             {
                 input = new SynthesisInput
                 {
@@ -82,22 +82,22 @@ public class AudioGenerator
 
             VoiceSelectionParams voice = null;
 
-            if (!string.IsNullOrEmpty(opts.Voice))
+            if (!string.IsNullOrEmpty(_opts.Voice))
             {
                 voice = new VoiceSelectionParams()
                 {
-                    Name = opts.Voice,
-                    LanguageCode = opts.Voice.Substring(0,5),
+                    Name = _opts.Voice,
+                    LanguageCode = _opts.Voice.Substring(0,5),
                 };
             }
             else
             {
                 voice = new VoiceSelectionParams
                 {
-                    LanguageCode = opts.Culture,
+                    LanguageCode = _opts.Culture,
                 };
 
-                switch (opts.Gender.ToLowerInvariant().Trim())
+                switch (_opts.Gender.ToLowerInvariant().Trim())
                 {
                     case "male":
                         voice.SsmlGender = SsmlVoiceGender.Male;
@@ -158,16 +158,16 @@ public class AudioGenerator
     {
         try
         {
-            string[] connstring = opts.AzureCredentials.Split(';');
+            string[] connstring = _opts.AzureCredentials.Split(';');
             string speechKey = connstring[0];
             string speechRegion = connstring[1];
 
             var speechConfig = SpeechConfig.FromSubscription(speechKey, speechRegion);
             // Set either the `SpeechSynthesisVoiceName` or `SpeechSynthesisLanguage`.
             //speechConfig.SpeechSynthesisLanguage = "en-US";
-            speechConfig.SpeechSynthesisLanguage = opts.Voice.Substring(0, 5);
+            speechConfig.SpeechSynthesisLanguage = _opts.Voice.Substring(0, 5);
             //speechConfig.SpeechSynthesisVoiceName = "en-US-AvaMultilingualNeural";
-            speechConfig.SpeechSynthesisVoiceName = opts.Voice;
+            speechConfig.SpeechSynthesisVoiceName = _opts.Voice;
 
             var speechSynthesizer = new Microsoft.CognitiveServices.Speech.SpeechSynthesizer(speechConfig, null);
 
@@ -205,25 +205,25 @@ public class AudioGenerator
             using (var synth = new System.Speech.Synthesis.SpeechSynthesizer())
             using (var stream = new MemoryStream())
             {
-                if (opts.Voice == null || opts.Voice.Length == 0)
+                if (_opts.Voice == null || _opts.Voice.Length == 0)
                 {
-                    if (opts.Culture == null)
+                    if (_opts.Culture == null)
                     {
                         synth.SelectVoiceByHints(this.SpeakerGender, VoiceAge.Adult);
                     }
                     else
                     {
-                        synth.SelectVoiceByHints(this.SpeakerGender, VoiceAge.Adult, 0, new CultureInfo(opts.Culture, false));
+                        synth.SelectVoiceByHints(this.SpeakerGender, VoiceAge.Adult, 0, new CultureInfo(_opts.Culture, false));
                     }
                 }
                 else
                 {
-                    synth.SelectVoice(opts.Voice);
+                    synth.SelectVoice(_opts.Voice);
                 }
                 
-                synth.Rate = opts.speed;
+                synth.Rate = _opts.speed;
         
-                var intVol = (int)(opts.Volume * 100.0);
+                var intVol = (int)(_opts.Volume * 100.0);
         
                 if (intVol > 100)
                 {
@@ -255,32 +255,32 @@ public class AudioGenerator
 
         byte[] resampledBytes;
 
-        if (opts.File != null && opts.File.ToLowerInvariant().EndsWith(".mp3"))
+        if (_opts.File != null && _opts.File.ToLowerInvariant().EndsWith(".mp3"))
         {
             Logger.Info($"Reading MP3 it looks like a file");
-            resampledBytes = ReadFile(new Mp3FileReader(opts.File), "MP3");
+            resampledBytes = ReadFile(new Mp3FileReader(_opts.File), "MP3");
         }
-        else if (opts.File != null && opts.File.ToLowerInvariant().EndsWith(".ogg"))
+        else if (_opts.File != null && _opts.File.ToLowerInvariant().EndsWith(".ogg"))
         {
             Logger.Info($"Reading OGG it looks like a file");
-            resampledBytes = ReadFile(new VorbisWaveReader(opts.File), "Ogg");
+            resampledBytes = ReadFile(new VorbisWaveReader(_opts.File), "Ogg");
         }
         else
         {
             Logger.Info($"Doing Text To Speech as its not an MP3/Ogg path");
 
-            var msg = opts.Text;
-            if (opts.TextFile != null)
+            var msg = _opts.Text;
+            if (_opts.TextFile != null)
             {
-                Logger.Info($"Reading text in file from path: {opts.TextFile}");
-                msg = File.ReadAllText(opts.TextFile);
+                Logger.Info($"Reading text in file from path: {_opts.TextFile}");
+                msg = File.ReadAllText(_opts.TextFile);
             }
 
-            if (!string.IsNullOrEmpty(opts.GoogleCredentials))
+            if (!string.IsNullOrEmpty(_opts.GoogleCredentials))
             {
                 resampledBytes = GoogleTTS(msg);
             }
-            else if (!string.IsNullOrEmpty(opts.AzureCredentials))
+            else if (!string.IsNullOrEmpty(_opts.AzureCredentials))
             {
                 resampledBytes = AzureTTS(msg).GetAwaiter().GetResult();
             }
@@ -307,7 +307,7 @@ public class AudioGenerator
     {
         using (reader)
         {
-            Logger.Info($"Reading {kind} @ {opts.File} - {reader.WaveFormat}");
+            Logger.Info($"Reading {kind} @ {_opts.File} - {reader.WaveFormat}");
             if (reader.WaveFormat.SampleRate < INPUT_SAMPLE_RATE)
             {
                 Logger.Error($"{kind} Sample rate must be at least 16000 but is {reader.WaveFormat.SampleRate} - Quitting. Use Audacity or another tool to resample as 16000 or Higher");
@@ -318,7 +318,7 @@ public class AudioGenerator
             var file = new byte[reader.Length];
             var length = reader.Read(file, 0, file.Length);
             var all = new RawSourceWaveStream(file, 0, length, reader.WaveFormat);
-            var mono = new VolumeSampleProvider(all.ToSampleProvider()) { Volume = opts.Volume }.ToMono().ToWaveProvider16();
+            var mono = new VolumeSampleProvider(all.ToSampleProvider()) { Volume = _opts.Volume }.ToMono().ToWaveProvider16();
             using var resampler = new Resampler(mono.WaveFormat, new WaveFormat(INPUT_SAMPLE_RATE, 1));
 
             var resampled = new List<byte>();

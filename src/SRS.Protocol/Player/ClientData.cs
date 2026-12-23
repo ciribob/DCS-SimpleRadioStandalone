@@ -25,7 +25,7 @@ public class ClientData
         CopyMetadataFrom(other);
     }
 
-    [JsonPropertyName("ClientGuid")] public string ClientGuid { get; set; }
+    [JsonPropertyName("ClientGuid")] public string ClientGuid { get; set; } = null!; // messages without one are refused
 
     [JsonPropertyName("Name")] public string Name
     {
@@ -40,9 +40,9 @@ public class ClientData
 
     [JsonPropertyName("Seat")] public int Seat { get; set; }
 
-    [JsonPropertyName("RadioInfo")] public PlayerRadioData RadioInfo { get; set; }
+    [JsonPropertyName("RadioInfo")] public PlayerRadioData? RadioInfo { get; set; }
 
-    [JsonPropertyName("LatLngPosition")] public LatLngPosition LatLngPosition { get; set; }
+    [JsonPropertyName("LatLngPosition")] public LatLngPosition? LatLngPosition { get; set; }
 
     /// <summary>A program that speaks for others over its connection.</summary>
     [JsonPropertyName("Gateway")] public bool Gateway { get; set; }
@@ -74,7 +74,7 @@ public class ClientData
         DISEntityId = other.DISEntityId;
     }
 
-    public bool MetaDataEquals(ClientData other, bool usePosition)
+    public bool MetaDataEquals(ClientData? other, bool usePosition)
     {
         if (other == null) return false;
 

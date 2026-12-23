@@ -5,36 +5,36 @@ namespace SRS.Audio.Effects;
 
 internal class VolumeCachedEffectProvider : ISampleProvider
 {
-    private readonly VolumeSampleProvider volumeProvider;
-    private readonly CachedEffectProvider effectProvider;
+    private readonly VolumeSampleProvider _volumeProvider;
+    private readonly CachedEffectProvider _effectProvider;
 
-    public WaveFormat WaveFormat => volumeProvider.WaveFormat;
+    public WaveFormat WaveFormat => _volumeProvider.WaveFormat;
 
     public int Read(float[] buffer, int offset, int count)
     {
-        return volumeProvider.Read(buffer, offset, count);
+        return _volumeProvider.Read(buffer, offset, count);
     }
 
     public VolumeCachedEffectProvider(CachedEffectProvider effectProvider)
     {
-        this.effectProvider = effectProvider;
-        volumeProvider = new VolumeSampleProvider(effectProvider);
+        _effectProvider = effectProvider;
+        _volumeProvider = new VolumeSampleProvider(effectProvider);
     }
 
     public float Volume
     {
-        get { return volumeProvider.Volume; }
+        get { return _volumeProvider.Volume; }
         set
         {
-            volumeProvider.Volume = value;
+            _volumeProvider.Volume = value;
         }
     }
 
     public bool Enabled
     {
-        get { return effectProvider.Enabled; }
-        set { effectProvider.Enabled = value; }
+        get { return _effectProvider.Enabled; }
+        set { _effectProvider.Enabled = value; }
     }
 
-    public bool Active => effectProvider.Active;
+    public bool Active => _effectProvider.Active;
 }

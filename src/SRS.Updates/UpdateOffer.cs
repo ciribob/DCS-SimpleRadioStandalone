@@ -19,7 +19,7 @@ public enum UpdateAnswer
 public interface IUpdates
 {
     /// <returns>Null when there is nothing newer, or nobody could be asked.</returns>
-    Task<Update> FindAsync(bool betaAllowed);
+    Task<Update?> FindAsync(bool betaAllowed);
 
     /// <summary>Starts the installation, which may wait until the game is closed.</summary>
     /// <returns>Whether it could start.</returns>
@@ -42,7 +42,7 @@ public static class UpdateOffer
 
     /// <summary>Doesn't throw. It can take several seconds, so nothing should wait for it.</summary>
     /// <returns>The page to open now, or null.</returns>
-    public static async Task<string> MakeAsync(IUpdates updates, bool betaAllowed, IUpdateDialogs dialogs)
+    public static async Task<string?> MakeAsync(IUpdates updates, bool betaAllowed, IUpdateDialogs dialogs)
     {
         try
         {

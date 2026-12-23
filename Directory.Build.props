@@ -1,4 +1,9 @@
 <Project>
+    <!-- the names in .editorconfig are checked by the build -->
+    <PropertyGroup>
+        <EnforceCodeStyleInBuild>true</EnforceCodeStyleInBuild>
+        <WarningsAsErrors>$(WarningsAsErrors);IDE1006</WarningsAsErrors>
+    </PropertyGroup>
     <PropertyGroup Condition="'$(MSBuildProjectName)' != 'DCS-SRS-Mobile'">
         <Company>Ciribob - GitHub.com/Ciribob</Company>
         <Product>DCS-SimpleRadio Standalone</Product>
@@ -39,6 +44,8 @@
         <!-- for the editor of whoever uses the package. Not everything has a complete comment -->
         <GenerateDocumentationFile>true</GenerateDocumentationFile>
         <NoWarn>$(NoWarn);CS1591;CS1572;CS1573;CS1587</NoWarn>
+        <!-- where a library checks for null, it stays that way -->
+        <WarningsAsErrors>$(WarningsAsErrors);nullable</WarningsAsErrors>
     </PropertyGroup>
     <PropertyGroup>
         <!-- they don't belong in a release -->

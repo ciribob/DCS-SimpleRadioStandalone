@@ -11,31 +11,31 @@ internal class CVSD
     private static readonly float DeltaMin = 0.01f;
     private static readonly float DeltaMax = 1f;
 
-    private float reference = 0f;
-    private int bitref = 0;
-    private float delta = 0f;
+    private float _reference = 0f;
+    private int _bitref = 0;
+    private float _delta = 0f;
     
     public float Transform(float sample)
     {
-        var bit = (reference > sample) ? 0 : 1;
-        bitref <<= 1;
-        bitref |= bit;
-        bitref &= BitMask;
+        var bit = (_reference > sample) ? 0 : 1;
+        _bitref <<= 1;
+        _bitref |= bit;
+        _bitref &= BitMask;
 
-        if (bitref == 0 || bitref == BitMask)
+        if (_bitref == 0 || _bitref == BitMask)
         {
-            delta *= Zeta;
+            _delta *= Zeta;
         }
         else
         {
-            delta /= Zeta;
+            _delta /= Zeta;
         }
 
-        delta = Math.Max(Math.Min(delta, DeltaMax), DeltaMin);
-        reference += (bit != 0 ? 1 : -1) * delta;
+        _delta = Math.Max(Math.Min(_delta, DeltaMax), DeltaMin);
+        _reference += (bit != 0 ? 1 : -1) * _delta;
 
-        reference = Math.Max(Math.Min(reference, 1f), -1f);
+        _reference = Math.Max(Math.Min(_reference, 1f), -1f);
 
-        return reference;
+        return _reference;
     }
 }

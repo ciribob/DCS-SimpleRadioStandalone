@@ -132,8 +132,8 @@ public sealed class SettingsMap<T> where T : class
 
     private abstract class Entry
     {
-        public string Section { get; init; }
-        public string Key { get; init; }
+        public required string Section { get; init; }
+        public required string Key { get; init; }
 
         public abstract string Format(T settings);
         public abstract bool TryParse(string text, ref T settings);
@@ -152,10 +152,10 @@ public sealed class SettingsMap<T> where T : class
 
     private sealed class ValueEntry<TValue> : Entry
     {
-        public Func<T, TValue> Get { get; init; }
-        public Func<T, TValue, T> Set { get; init; }
-        public Func<TValue, string> ToText { get; init; }
-        public Func<string, (bool, TValue)> Parse { get; init; }
+        public required Func<T, TValue> Get { get; init; }
+        public required Func<T, TValue, T> Set { get; init; }
+        public required Func<TValue, string> ToText { get; init; }
+        public required Func<string, (bool, TValue)> Parse { get; init; }
 
         public override string Format(T settings)
         {
@@ -172,8 +172,8 @@ public sealed class SettingsMap<T> where T : class
 
     private sealed class ListEntry : Entry
     {
-        public Func<T, IReadOnlyList<string>> Get { get; init; }
-        public Func<T, IReadOnlyList<string>, T> Set { get; init; }
+        public required Func<T, IReadOnlyList<string>> Get { get; init; }
+        public required Func<T, IReadOnlyList<string>, T> Set { get; init; }
 
         public override string Format(T settings)
         {

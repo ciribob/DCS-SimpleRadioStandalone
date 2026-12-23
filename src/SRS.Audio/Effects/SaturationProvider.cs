@@ -8,7 +8,7 @@ namespace SRS.Audio.Effects;
 
 internal class SaturationProvider : ISampleProvider
 {
-    private ISampleProvider source;
+    private ISampleProvider _source;
 
     private float _gainLinear;
     public float GainDB
@@ -36,15 +36,15 @@ internal class SaturationProvider : ISampleProvider
         }
     }
 
-    public WaveFormat WaveFormat => source.WaveFormat;
+    public WaveFormat WaveFormat => _source.WaveFormat;
     public SaturationProvider(ISampleProvider source)
     {
-        this.source = source;
+        _source = source;
     }
 
     public int Read(float[] buffer, int offset, int count)
     {
-        var samplesRead = source.Read(buffer, offset, count);
+        var samplesRead = _source.Read(buffer, offset, count);
 
         // https://www.elementary.audio/docs/tutorials/distortion-saturation-wave-shaping
         // simple tanh() = (e^2x - 1) / (e^2x + 1)

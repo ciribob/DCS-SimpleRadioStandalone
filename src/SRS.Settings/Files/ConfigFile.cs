@@ -36,13 +36,13 @@ public sealed class ConfigFile
     }
 
     /// <summary>The value as text, or null if it isn't there. The first one wins if it's there twice.</summary>
-    public string Get(string section, string key)
+    public string? Get(string section, string key)
     {
         return Find(section, key)?.Value;
     }
 
     /// <summary>The value as a list, or null if it isn't there or isn't one.</summary>
-    public string[] GetArray(string section, string key)
+    public string[]? GetArray(string section, string key)
     {
         var value = Find(section, key)?.Value;
         return value == null ? null : ParseArray(value);
@@ -69,7 +69,7 @@ public sealed class ConfigFile
     public IEnumerable<KeyValuePair<string, string>> Settings(string section)
     {
         return FirstSection(section).Where(l => l.Key != null)
-            .Select(l => new KeyValuePair<string, string>(l.Key, l.Value));
+            .Select(l => new KeyValuePair<string, string>(l.Key!, l.Value ?? ""));
     }
 
     public void AddSection(string section)
@@ -109,7 +109,7 @@ public sealed class ConfigFile
         return _lines.Skip(start).TakeWhile(l => !l.IsHeader);
     }
 
-    private Line Find(string section, string key)
+    private Line? Find(string section, string key)
     {
         return FirstSection(section).FirstOrDefault(l => l.Key != null && Same(l.Key, key));
     }
@@ -129,7 +129,7 @@ public sealed class ConfigFile
         }
 
         line.Value = value;
-        line.Text = $"{EncodeKey(line.Key)}={encoded}{(line.Comment == null ? "" : " " + line.Comment)}";
+        line.Text = $"{EncodeKey(line.Key!)}={encoded}{(line.Comment == null ? "" : " " + line.Comment)}";
     }
 
     private void Read(StringReader reader)
@@ -219,7 +219,7 @@ public sealed class ConfigFile
 
     private static bool SplitSetting(string line, out string key, out string value)
     {
-        key = value = null;
+        key = value = "";
         int equals;
         if (line[0] == '"')
         {
@@ -322,7 +322,7 @@ public sealed class ConfigFile
     }
 
     /// <summary>{a,"b, c",{d}}: commas inside quotes or inner braces don't separate. Null if it isn't a list.</summary>
-    private static string[] ParseArray(string text)
+    private static string[]? ParseArray(string text)
     {
         text = text.Trim(' ');
         if (text.Length < 2 || text[0] != '{' || text[^1] != '}') return null;
@@ -377,11 +377,11 @@ public sealed class ConfigFile
         public bool IsHeader { get; init; }
 
         /// <summary>Null for headers, comments and blank lines.</summary>
-        public string Key { get; init; }
+        public string? Key { get; init; }
 
-        public string Value { get; set; }
+        public string? Value { get; set; }
 
         /// <summary>The comment after the value, with its # or ;</summary>
-        public string Comment { get; init; }
+        public string? Comment { get; init; }
     }
 }

@@ -53,7 +53,7 @@ public class FilePresetChannelsStore
         }
     }
 
-    public string CreatePresetFile(string radioName)
+    public string? CreatePresetFile(string radioName)
     {
         var normalisedName = PresetFile.RadioKey(radioName);
         var path = Path.ChangeExtension(Path.Combine(PresetsFolder, normalisedName), "txt");

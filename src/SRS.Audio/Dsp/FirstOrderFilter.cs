@@ -5,18 +5,18 @@ namespace SRS.Audio.Dsp;
 // https://dsp.stackexchange.com/a/93451
 internal class FirstOrderFilter : IFilter
 {
-    private double b0;
-    private double b1;
-    private double a1;
+    private double _b0;
+    private double _b1;
+    private double _a1;
 
-    private float x_n1;
-    private float y_n1;
+    private float _x_n1;
+    private float _y_n1;
 
     private void SetCoefficients(double aa0, double bb0, double bb1, double aa1)
     {
-        b0 = bb0 / aa0;
-        b1 = bb1 / aa0;
-        a1 = aa1 / aa0;
+        _b0 = bb0 / aa0;
+        _b1 = bb1 / aa0;
+        _a1 = aa1 / aa0;
     }
 
     public static FirstOrderFilter LowPass(float sampleRate, float cutoffFrequency)
@@ -53,9 +53,9 @@ internal class FirstOrderFilter : IFilter
 
     public float Transform(float input)
     {
-        y_n1 = (float)(b0 * input + b1 * x_n1 - a1 * y_n1);
-        x_n1 = input;
+        _y_n1 = (float)(_b0 * input + _b1 * _x_n1 - _a1 * _y_n1);
+        _x_n1 = input;
 
-        return y_n1;
+        return _y_n1;
     }
 }

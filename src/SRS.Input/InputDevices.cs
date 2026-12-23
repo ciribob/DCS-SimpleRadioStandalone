@@ -35,7 +35,7 @@ public sealed class InputDevices : IDisposable
     }
 
     /// <summary>A device doesn't answer any more. It isn't used again until <see cref="Rescan" />.</summary>
-    public event Action<IInputDevice> Failed;
+    public event Action<IInputDevice>? Failed;
 
     /// <summary>Looks for devices again. The old ones can be used until that is done.</summary>
     public void Rescan()
@@ -94,7 +94,7 @@ public sealed class InputDevices : IDisposable
     private List<(IInputDevice Device, IReadOnlyList<Press> Down)> ReadAll()
     {
         var all = new List<(IInputDevice, IReadOnlyList<Press>)>();
-        List<IInputDevice> failed = null;
+        List<IInputDevice>? failed = null;
         lock (_lock)
         {
             foreach (var device in _devices)

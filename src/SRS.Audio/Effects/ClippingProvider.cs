@@ -10,20 +10,20 @@ internal class ClippingProvider : ISampleProvider
     private float Min { get; set; }
     private float Max { get; set; }
 
-    public WaveFormat WaveFormat => Source.WaveFormat;
+    public WaveFormat WaveFormat => _source.WaveFormat;
 
-    private ISampleProvider Source;
+    private ISampleProvider _source;
 
     public ClippingProvider(ISampleProvider source, float min, float max)
     {
-        Source = source;
+        _source = source;
         Min = min;
         Max = max;
     }
 
     public int Read(float[] buffer, int offset, int count)
     {
-        int samplesRead = Source.Read(buffer, offset, count);
+        int samplesRead = _source.Read(buffer, offset, count);
 
         var vectorSize = Vector<float>.Count;
         var remainder = samplesRead % vectorSize;

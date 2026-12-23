@@ -28,11 +28,11 @@ namespace SRS.Client.WPF;
 /// </summary>
 public partial class App : Application
 {
-    private static Logger Logger = LogManager.GetCurrentClassLogger();
+    private static readonly Logger Logger = LogManager.GetCurrentClassLogger();
     private readonly ISettingsStore<AppSettings> _appSettings;
     private NotifyIcon _notifyIcon;
     private readonly ClientSettingsStore _settings;
-    private bool loggingReady;
+    private bool _loggingReady;
     private Mutex SingleInstanceMutex { get; set; }
 
     public App()
@@ -265,7 +265,7 @@ public partial class App : Application
         // If there is a configuration file then this will already be set
         if (LogManager.Configuration != null)
         {
-            loggingReady = true;
+            _loggingReady = true;
             return;
         }
 
@@ -285,9 +285,7 @@ public partial class App : Application
         config.LoggingRules.Add(new LoggingRule("*", LogLevel.Info, wrapper));
 
         LogManager.Configuration = config;
-        loggingReady = true;
-
-        Logger = LogManager.GetCurrentClassLogger();
+        _loggingReady = true;
     }
 
 
@@ -348,7 +346,7 @@ public partial class App : Application
 
     private void UnhandledExceptionHandler(object sender, UnhandledExceptionEventArgs e)
     {
-        if (loggingReady)
+        if (_loggingReady)
         {
             var logger = LogManager.GetCurrentClassLogger();
             logger.Error((Exception)e.ExceptionObject, "Received unhandled exception, {0}",

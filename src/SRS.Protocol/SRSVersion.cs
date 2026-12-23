@@ -27,13 +27,13 @@ public static class SRSVersion
         if (Released(typeof(SRSVersion).Assembly) == null) Current = Usable(host);
     }
 
-    private static string Usable(Assembly program)
+    private static string Usable(Assembly? program)
     {
         var version = program?.GetName().Version;
         return version == null || version < Version.Parse(MinimumProtocol) ? MinimumProtocol : version.ToString();
     }
 
-    private static string Released(Assembly assembly)
+    private static string? Released(Assembly assembly)
     {
         // what a build without a version gets
         var version = assembly.GetName().Version;

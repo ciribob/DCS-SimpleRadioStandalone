@@ -13,7 +13,7 @@ namespace SRS.Audio.Mixing;
 public class SRSMixingSampleProvider : ISampleProvider
 {
     private const int MaxInputs = 1024; // protect ourselves against doing something silly
-    private readonly List<ISampleProvider> sources;
+    private readonly List<ISampleProvider> _sources;
 
     /// <summary>
     ///     Creates a new MixingSampleProvider, with no inputs, but a specified WaveFormat
@@ -23,7 +23,7 @@ public class SRSMixingSampleProvider : ISampleProvider
     {
         if (waveFormat.Encoding != WaveFormatEncoding.IeeeFloat)
             throw new ArgumentException("Mixer wave format must be IEEE float");
-        sources = new List<ISampleProvider>();
+        _sources = new List<ISampleProvider>();
         WaveFormat = waveFormat;
     }
 
@@ -36,15 +36,15 @@ public class SRSMixingSampleProvider : ISampleProvider
     /// </param>
     public SRSMixingSampleProvider(IEnumerable<ISampleProvider> sources)
     {
-        this.sources = new List<ISampleProvider>();
+        _sources = new List<ISampleProvider>();
         foreach (var source in sources) AddMixerInput(source);
-        if (this.sources.Count == 0) throw new ArgumentException("Must provide at least one input in this constructor");
+        if (_sources.Count == 0) throw new ArgumentException("Must provide at least one input in this constructor");
     }
 
     /// <summary>
     ///     Returns the mixer inputs (read-only - use AddMixerInput to add an input
     /// </summary>
-    public IEnumerable<ISampleProvider> MixerInputs => sources;
+    public IEnumerable<ISampleProvider> MixerInputs => _sources;
 
     /// <summary>
     ///     When set to true, the Read method always returns the number
@@ -72,12 +72,12 @@ public class SRSMixingSampleProvider : ISampleProvider
         var outputSamples = 0;
         var floatPool = ArrayPool<float>.Shared;
         var sourceBuffer = floatPool.Rent(count);
-        lock (sources)
+        lock (_sources)
         {
-            var index = sources.Count - 1;
+            var index = _sources.Count - 1;
             while (index >= 0)
             {
-                var source = sources[index];
+                var source = _sources[index];
                 Array.Clear(sourceBuffer, 0, count);
                 var samplesRead = source.Read(sourceBuffer, 0, count);
                 var outIndex = offset;
@@ -141,10 +141,10 @@ public class SRSMixingSampleProvider : ISampleProvider
     {
         // we'll just call the lock around add since we are protecting against an AddMixerInput at
         // the same time as a Read, rather than two AddMixerInput calls at the same time
-        lock (sources)
+        lock (_sources)
         {
-            if (sources.Count >= MaxInputs) throw new InvalidOperationException("Too many mixer inputs");
-            sources.Add(mixerInput);
+            if (_sources.Count >= MaxInputs) throw new InvalidOperationException("Too many mixer inputs");
+            _sources.Add(mixerInput);
         }
 
         if (WaveFormat == null)
@@ -170,9 +170,9 @@ public class SRSMixingSampleProvider : ISampleProvider
     /// <param name="mixerInput">Mixer input to remove</param>
     public void RemoveMixerInput(ISampleProvider mixerInput)
     {
-        lock (sources)
+        lock (_sources)
         {
-            sources.Remove(mixerInput);
+            _sources.Remove(mixerInput);
         }
     }
 
@@ -181,9 +181,9 @@ public class SRSMixingSampleProvider : ISampleProvider
     /// </summary>
     public void RemoveAllMixerInputs()
     {
-        lock (sources)
+        lock (_sources)
         {
-            sources.Clear();
+            _sources.Clear();
         }
     }
 }

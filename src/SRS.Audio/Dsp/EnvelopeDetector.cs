@@ -5,9 +5,9 @@ namespace SRS.Audio.Dsp;
 // Source: https://github.com/naudio/NAudio/blob/master/NAudio.Core/Dsp/EnvelopeDetector.cs
 internal class EnvelopeDetector
 {
-    private double sampleRate;
-    private double ms;
-    private double coeff;
+    private double _sampleRate;
+    private double _ms;
+    private double _coeff;
 
     public EnvelopeDetector() : this(1.0, 44100.0)
     {
@@ -17,41 +17,41 @@ internal class EnvelopeDetector
     {
         System.Diagnostics.Debug.Assert(sampleRate > 0.0);
         System.Diagnostics.Debug.Assert(ms > 0.0);
-        this.sampleRate = sampleRate;
-        this.ms = ms;
+        _sampleRate = sampleRate;
+        _ms = ms;
         SetCoef();
     }
 
     public double TimeConstant
     {
-        get => ms;
+        get => _ms;
         set
         {
             System.Diagnostics.Debug.Assert(value > 0.0);
-            this.ms = value;
+            _ms = value;
             SetCoef();
         }
     }
 
     public double SampleRate
     {
-        get => sampleRate;
+        get => _sampleRate;
         set
         {
             System.Diagnostics.Debug.Assert(value > 0.0);
-            this.sampleRate = value;
+            _sampleRate = value;
             SetCoef();
         }
     }
 
     public double Run(double inValue, double state)
     {
-        return inValue + coeff * (state - inValue);
+        return inValue + _coeff * (state - inValue);
     }
 
     private void SetCoef()
     {
-        coeff = Math.Exp(-1.0 / (0.001 * ms * sampleRate));
+        _coeff = Math.Exp(-1.0 / (0.001 * _ms * _sampleRate));
     }
 }
 
@@ -60,31 +60,31 @@ internal class AttRelEnvelope
     // DC offset to prevent denormal
     protected const double DC_OFFSET = 1.0E-25;
 
-    private readonly EnvelopeDetector attack;
-    private readonly EnvelopeDetector release;
+    private readonly EnvelopeDetector _attack;
+    private readonly EnvelopeDetector _release;
 
     public AttRelEnvelope(double attackMilliseconds, double releaseMilliseconds, double sampleRate)
     {
-        attack = new EnvelopeDetector(attackMilliseconds, sampleRate);
-        release = new EnvelopeDetector(releaseMilliseconds, sampleRate);
+        _attack = new EnvelopeDetector(attackMilliseconds, sampleRate);
+        _release = new EnvelopeDetector(releaseMilliseconds, sampleRate);
     }
 
     public double Attack
     {
-        get => attack.TimeConstant;
-        set => attack.TimeConstant = value;
+        get => _attack.TimeConstant;
+        set => _attack.TimeConstant = value;
     }
 
     public double Release
     {
-        get => release.TimeConstant;
-        set => release.TimeConstant = value;
+        get => _release.TimeConstant;
+        set => _release.TimeConstant = value;
     }
 
     public double SampleRate
     {
-        get => attack.SampleRate;
-        set => attack.SampleRate = release.SampleRate = value;
+        get => _attack.SampleRate;
+        set => _attack.SampleRate = _release.SampleRate = value;
     }
 
     public double Run(double inValue, double state)
@@ -93,6 +93,6 @@ internal class AttRelEnvelope
         // positive delta = attack
         // negative delta = release
         // good for linear & log values
-        return inValue > state ? attack.Run(inValue, state) : release.Run(inValue, state);
+        return inValue > state ? _attack.Run(inValue, state) : _release.Run(inValue, state);
     }
 }

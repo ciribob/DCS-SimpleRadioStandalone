@@ -19,21 +19,21 @@ public class ClientAudioProvider : AudioProvider
     public static readonly int MaxSamples = Constants.OUTPUT_SAMPLE_RATE * 120 / 1000; // 120ms is the max opus frame size.
 
     //progress per radio
-    private readonly Dictionary<string, int>[] ambientEffectProgress;
+    private readonly Dictionary<string, int>[] _ambientEffectProgress;
 
-    private readonly AudioEffectLibrary audioEffectProvider;
-    private readonly ClientTransmissionPipelineProvider pipeline;
+    private readonly AudioEffectLibrary _audioEffectProvider;
+    private readonly ClientTransmissionPipelineProvider _pipeline;
 
     private readonly IClientAudioContext _context;
-    private readonly SpeexPreprocessorProvider preprocessProvider = new SpeexPreprocessorProvider();
+    private readonly SpeexPreprocessorProvider _preprocessProvider = new SpeexPreprocessorProvider();
 
     //   private readonly WaveFileWriter waveWriter;
     /// <param name="own">For our own voice, which has no lost packets.</param>
     public ClientAudioProvider(IClientAudioContext context, bool own = false)
     {
         _context = context;
-        audioEffectProvider = context.Sounds.Effects;
-        pipeline = new ClientTransmissionPipelineProvider(context);
+        _audioEffectProvider = context.Sounds.Effects;
+        _pipeline = new ClientTransmissionPipelineProvider(context);
 
         var radios = Constants.MAX_RADIOS;
         VoiceJitterBuffer =
@@ -45,9 +45,9 @@ public class ClientAudioProvider : AudioProvider
         //    waveWriter = new NAudio.Wave.WaveFileWriter($@"C:\\temp\\output{RandomFloat()}.wav", new WaveFormat(Constants.OUTPUT_SAMPLE_RATE, 1));
 
 
-        ambientEffectProgress = new Dictionary<string, int>[radios];
+        _ambientEffectProgress = new Dictionary<string, int>[radios];
 
-        for (var i = 0; i < radios; i++) ambientEffectProgress[i] = new Dictionary<string, int>();
+        for (var i = 0; i < radios; i++) _ambientEffectProgress[i] = new Dictionary<string, int>();
     }
 
     private VoiceJitterBuffer[] VoiceJitterBuffer { get; }
@@ -93,7 +93,7 @@ public class ClientAudioProvider : AudioProvider
         var decodedAudio = new float[decodedLength];
         pcmFloats.Array.AsSpan(0, decodedLength).CopyTo(decodedAudio.AsSpan(0, decodedLength));
         // here the sound comes in whole frames. Devices can read any amount
-        preprocessProvider.Process(decodedAudio, _context.Settings.Current);
+        _preprocessProvider.Process(decodedAudio, _context.Settings.Current);
 
         //return and skip jitter buffer if its passthrough as its local mic
         var jitter = new JitterBufferAudio
@@ -139,11 +139,11 @@ public class ClientAudioProvider : AudioProvider
 
         if (string.IsNullOrEmpty(abType)) return;
 
-        var effect = audioEffectProvider.GetAmbientEffect(abType);
+        var effect = _audioEffectProvider.GetAmbientEffect(abType);
         
         var vol = (float) Decibels.DecibelsToLinear(Decibels.GetTargetdB( effect.RMS,ambient.vol));
         
-        var ambientEffectProg = ambientEffectProgress[receiveRadio];
+        var ambientEffectProg = _ambientEffectProgress[receiveRadio];
 
         if (effect.Loaded)
         {
@@ -201,7 +201,7 @@ public class ClientAudioProvider : AudioProvider
             AddEncryptionFailureEffect(segmentAudio);
         }
 
-        pipeline.Process(transmission, segmentAudio);
+        _pipeline.Process(transmission, segmentAudio);
 
         VoiceJitterBuffer[radioId].Dispose(ref transmission);
         return segment;

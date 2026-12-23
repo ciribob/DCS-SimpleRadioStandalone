@@ -29,7 +29,7 @@ public class FileSettingsStore<T> : ISettingsStore<T> where T : class
 
     public T Current => _current;
 
-    public event Action<T, T> Changed;
+    public event Action<T, T>? Changed;
 
     public void Update(Func<T, T> change)
     {

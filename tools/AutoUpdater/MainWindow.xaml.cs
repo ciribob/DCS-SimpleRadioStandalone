@@ -33,7 +33,7 @@ public partial class MainWindow : Window
     private DispatcherTimer _progressCheckTimer;
     private Uri _uri;
 
-    private string changelogURL = "";
+    private string _changelogURL = "";
 
     private DispatcherTimer _rateLimitTimer;
     private DateTime _rateLimitEndTime;
@@ -193,7 +193,7 @@ public partial class MainWindow : Window
 
         if (releaseAsset == null) throw new InvalidOperationException("The release has no download yet");
 
-        changelogURL = release.HtmlUrl;
+        _changelogURL = release.HtmlUrl;
         Status.Content = $"Downloading SRS Version {release.TagName}...";
 
         if (ServerInstall())
@@ -385,7 +385,7 @@ public partial class MainWindow : Window
 
                 if (releaseNotes == MessageBoxResult.Yes)
                 {
-                    Process.Start(new ProcessStartInfo(changelogURL)
+                    Process.Start(new ProcessStartInfo(_changelogURL)
                         { UseShellExecute = true });
                 }
             }

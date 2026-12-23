@@ -27,7 +27,7 @@ public partial class MainWindow : MetroWindow
 {
     private readonly DCSAutoConnect _autoConnect;
     private readonly ISettingsStore<AppSettings> _settings;
-    private readonly Logger Logger = LogManager.GetCurrentClassLogger();
+    private static readonly Logger Logger = LogManager.GetCurrentClassLogger();
     private readonly MainViewModel _main;
     private readonly DispatcherTimer _timer = new() { Interval = TimeSpan.FromMilliseconds(100) };
     private readonly ClientWindows _windows;

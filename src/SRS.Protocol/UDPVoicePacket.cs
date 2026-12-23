@@ -49,10 +49,11 @@ public class UDPVoicePacket
 
     // AUDIO SEGMENT
     public ushort AudioPart1Length { get; set; }
-    public byte[] AudioPart1Bytes { get; set; }
+    /// <summary>Null when it was read without its sound. Needed to send it, like both GuidBytes.</summary>
+    public byte[]? AudioPart1Bytes { get; set; }
 
     // FREQUENCY SEGMENT
-    public double[] Frequencies { get; set; }
+    public required double[] Frequencies { get; set; }
 
     /*
     AM = 0,
@@ -63,17 +64,17 @@ public class UDPVoicePacket
     SATCOM = 5,
     MIDS = 6,
     SINCGARS = 7*/
-    public byte[] Modulations { get; set; }
+    public required byte[] Modulations { get; set; }
 
-    public byte[] Encryptions { get; set; }
+    public required byte[] Encryptions { get; set; }
 
     // FIXED SEGMENT
     public uint UnitId { get; set; }
-    public byte[] GuidBytes { get; set; }
-    public string Guid { get; set; }
+    public byte[]? GuidBytes { get; set; }
+    public string? Guid { get; set; }
 
-    public byte[] OriginalClientGuidBytes { get; set; }
-    public string OriginalClientGuid { get; set; }
+    public byte[]? OriginalClientGuidBytes { get; set; }
+    public string? OriginalClientGuid { get; set; }
     public ulong PacketNumber { get; set; }
 
     //Number of times its been retransmitted - added to stop retransmission loop with sensible limit
@@ -117,7 +118,7 @@ public class UDPVoicePacket
          */
 
         // Copy segment after length headers
-        Buffer.BlockCopy(AudioPart1Bytes, 0, combinedBytes, 6, AudioPart1Bytes.Length);
+        Buffer.BlockCopy(AudioPart1Bytes!, 0, combinedBytes, 6, AudioPart1Bytes!.Length);
 
         /**
          * FREQUENCY SEGMENT
@@ -181,11 +182,11 @@ public class UDPVoicePacket
         combinedBytes[totalPacketLength - (GuidLength + GuidLength + 1)] = RetransmissionCount;
 
         //Copy Transmission nearly at the end - just before the clientGUID
-        Buffer.BlockCopy(OriginalClientGuidBytes, 0, combinedBytes, totalPacketLength - (GuidLength + GuidLength),
+        Buffer.BlockCopy(OriginalClientGuidBytes!, 0, combinedBytes, totalPacketLength - (GuidLength + GuidLength),
             GuidLength);
 
         // Copy client GUID to end of packet
-        Buffer.BlockCopy(GuidBytes, 0, combinedBytes, totalPacketLength - GuidLength, GuidLength);
+        Buffer.BlockCopy(GuidBytes!, 0, combinedBytes, totalPacketLength - GuidLength, GuidLength);
 
         return combinedBytes;
     }
@@ -205,7 +206,7 @@ public class UDPVoicePacket
                && PacketHeaderLength + audioLength + frequencyLength + FixedPacketLength == packet.Length;
     }
 
-    public static UDPVoicePacket DecodeVoicePacket(byte[] encodedOpusAudio, bool decode = true)
+    public static UDPVoicePacket? DecodeVoicePacket(byte[] encodedOpusAudio, bool decode = true)
     {
         if (!LengthsMatch(encodedOpusAudio)) return null;
 
@@ -233,7 +234,7 @@ public class UDPVoicePacket
         var freqLength = BitConverter.ToUInt16(encodedOpusAudio, 4);
         var freqCount = freqLength / FrequencySegmentLength;
 
-        byte[] part1 = null;
+        byte[]? part1 = null;
 
         if (decode)
         {

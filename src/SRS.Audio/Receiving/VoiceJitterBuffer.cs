@@ -24,7 +24,7 @@ internal class VoiceJitterBuffer
 
     private readonly Lock _lock = new();
 
-    private DeJitteredTransmission lastTransmission;
+    private DeJitteredTransmission _lastTransmission;
 
     internal VoiceJitterBuffer(WaveFormat waveFormat)
     {
@@ -110,7 +110,7 @@ internal class VoiceJitterBuffer
             switch (status)
             {
                 case JitterBuffer<JitterBufferAudio>.Status.OK:
-                    lastTransmission = new DeJitteredTransmission
+                    _lastTransmission = new DeJitteredTransmission
                     {
                         Modulation = _packet.Data.Modulation,
                         Frequency = _packet.Data.Frequency,
@@ -200,21 +200,21 @@ internal class VoiceJitterBuffer
         Tick();
 
 
-        lastTransmission.PCMAudioLength = read;
+        _lastTransmission.PCMAudioLength = read;
 
         if (read > 0)
         {
-            lastTransmission.PCMMonoAudio = pcmBuffer;
+            _lastTransmission.PCMMonoAudio = pcmBuffer;
         }
 
         else
         {
-            lastTransmission.PCMMonoAudio = null;
+            _lastTransmission.PCMMonoAudio = null;
             PCMPool.Return(pcmBuffer);
         }
 
 
-        return ref lastTransmission;
+        return ref _lastTransmission;
     }
 
     internal void AddSamples(JitterBufferAudio jitterBufferAudio)

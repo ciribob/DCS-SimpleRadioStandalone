@@ -8,11 +8,11 @@ namespace SRS.Audio;
 /// </summary>
 public class CircularFloatBuffer
 {
-    private readonly float[] buffer;
-    private readonly object lockObject;
-    private int byteCount;
-    private int readPosition;
-    private int writePosition;
+    private readonly float[] _buffer;
+    private readonly object _lockObject;
+    private int _byteCount;
+    private int _readPosition;
+    private int _writePosition;
 
     /// <summary>
     ///     Create a new circular buffer
@@ -20,14 +20,14 @@ public class CircularFloatBuffer
     /// <param name="size">Max buffer size in bytes</param>
     public CircularFloatBuffer(int size)
     {
-        buffer = new float[size];
-        lockObject = new object();
+        _buffer = new float[size];
+        _lockObject = new object();
     }
 
     /// <summary>
     ///     Maximum length of this circular buffer
     /// </summary>
-    public int MaxLength => buffer.Length;
+    public int MaxLength => _buffer.Length;
 
     /// <summary>
     ///     Number of bytes currently stored in the circular buffer
@@ -36,9 +36,9 @@ public class CircularFloatBuffer
     {
         get
         {
-            lock (lockObject)
+            lock (_lockObject)
             {
-                return byteCount;
+                return _byteCount;
             }
         }
     }
@@ -52,26 +52,26 @@ public class CircularFloatBuffer
     /// <returns>number of bytes written</returns>
     public int Write(float[] data, int offset, int count)
     {
-        lock (lockObject)
+        lock (_lockObject)
         {
             var bytesWritten = 0;
-            if (count > buffer.Length - byteCount) count = buffer.Length - byteCount;
+            if (count > _buffer.Length - _byteCount) count = _buffer.Length - _byteCount;
             // write to end
-            var writeToEnd = Math.Min(buffer.Length - writePosition, count);
-            Array.Copy(data, offset, buffer, writePosition, writeToEnd);
-            writePosition += writeToEnd;
-            writePosition %= buffer.Length;
+            var writeToEnd = Math.Min(_buffer.Length - _writePosition, count);
+            Array.Copy(data, offset, _buffer, _writePosition, writeToEnd);
+            _writePosition += writeToEnd;
+            _writePosition %= _buffer.Length;
             bytesWritten += writeToEnd;
             if (bytesWritten < count)
             {
-                Debug.Assert(writePosition == 0);
+                Debug.Assert(_writePosition == 0);
                 // must have wrapped round. Write to start
-                Array.Copy(data, offset + bytesWritten, buffer, writePosition, count - bytesWritten);
-                writePosition += count - bytesWritten;
+                Array.Copy(data, offset + bytesWritten, _buffer, _writePosition, count - bytesWritten);
+                _writePosition += count - bytesWritten;
                 bytesWritten = count;
             }
 
-            byteCount += bytesWritten;
+            _byteCount += bytesWritten;
             return bytesWritten;
         }
     }
@@ -85,27 +85,27 @@ public class CircularFloatBuffer
     /// <returns>Number of bytes actually read</returns>
     public int Read(float[] data, int offset, int count)
     {
-        lock (lockObject)
+        lock (_lockObject)
         {
-            if (count > byteCount) count = byteCount;
+            if (count > _byteCount) count = _byteCount;
             var bytesRead = 0;
-            var readToEnd = Math.Min(buffer.Length - readPosition, count);
-            Array.Copy(buffer, readPosition, data, offset, readToEnd);
+            var readToEnd = Math.Min(_buffer.Length - _readPosition, count);
+            Array.Copy(_buffer, _readPosition, data, offset, readToEnd);
             bytesRead += readToEnd;
-            readPosition += readToEnd;
-            readPosition %= buffer.Length;
+            _readPosition += readToEnd;
+            _readPosition %= _buffer.Length;
 
             if (bytesRead < count)
             {
                 // must have wrapped round. Read from start
-                Debug.Assert(readPosition == 0);
-                Array.Copy(buffer, readPosition, data, offset + bytesRead, count - bytesRead);
-                readPosition += count - bytesRead;
+                Debug.Assert(_readPosition == 0);
+                Array.Copy(_buffer, _readPosition, data, offset + bytesRead, count - bytesRead);
+                _readPosition += count - bytesRead;
                 bytesRead = count;
             }
 
-            byteCount -= bytesRead;
-            Debug.Assert(byteCount >= 0);
+            _byteCount -= bytesRead;
+            Debug.Assert(_byteCount >= 0);
             return bytesRead;
         }
     }
@@ -115,7 +115,7 @@ public class CircularFloatBuffer
     /// </summary>
     public void Reset()
     {
-        lock (lockObject)
+        lock (_lockObject)
         {
             ResetInner();
         }
@@ -123,9 +123,9 @@ public class CircularFloatBuffer
 
     private void ResetInner()
     {
-        byteCount = 0;
-        readPosition = 0;
-        writePosition = 0;
+        _byteCount = 0;
+        _readPosition = 0;
+        _writePosition = 0;
     }
 
     /// <summary>
@@ -134,17 +134,17 @@ public class CircularFloatBuffer
     /// <param name="count">Bytes to advance</param>
     public void Advance(int count)
     {
-        lock (lockObject)
+        lock (_lockObject)
         {
-            if (count >= byteCount)
+            if (count >= _byteCount)
             {
                 ResetInner();
             }
             else
             {
-                byteCount -= count;
-                readPosition += count;
-                readPosition %= MaxLength;
+                _byteCount -= count;
+                _readPosition += count;
+                _readPosition %= MaxLength;
             }
         }
     }

@@ -12,7 +12,7 @@ public class PlayerSideInfo
 
     [JsonPropertyName("LngLngPosition")] public LatLngPosition LngLngPosition { get; set; } = new();
 
-    public override bool Equals(object obj)
+    public override bool Equals(object? obj)
     {
         if (obj == null) return false;
 

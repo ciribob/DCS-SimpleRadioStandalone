@@ -2,8 +2,8 @@
 
 public class PresetChannel
 {
-    public string Text { get; set; }
-    public object Value { get; set; }
+    public required string Text { get; set; }
+    public required object Value { get; set; }
     public int Channel { get; set; }
 
     public int MidsChannel { get; set; }

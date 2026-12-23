@@ -1,6 +1,7 @@
 ﻿using System.Collections.Concurrent;
 using System.Collections.Generic;
 using System.ComponentModel;
+using System.Diagnostics.CodeAnalysis;
 
 namespace SRS.Client.Net;
 
@@ -22,14 +23,14 @@ public sealed class ConnectedClients : INotifyPropertyChanged
     public ICollection<RemoteClient> Values => Clients.Values;
     public int Total => Clients.Count;
 
-    public event PropertyChangedEventHandler PropertyChanged;
+    public event PropertyChangedEventHandler? PropertyChanged;
 
     public void NotifyAll()
     {
         PropertyChanged?.Invoke(this, new PropertyChangedEventArgs(nameof(Total)));
     }
 
-    public bool TryRemove(string key, out RemoteClient value)
+    public bool TryRemove(string key, [MaybeNullWhen(false)] out RemoteClient value)
     {
         var result = Clients.TryRemove(key, out value);
         if (result) NotifyAll();
@@ -42,7 +43,7 @@ public sealed class ConnectedClients : INotifyPropertyChanged
         NotifyAll();
     }
 
-    public bool TryGetValue(string key, out RemoteClient value)
+    public bool TryGetValue(string key, [MaybeNullWhen(false)] out RemoteClient value)
     {
         return Clients.TryGetValue(key, out value);
     }

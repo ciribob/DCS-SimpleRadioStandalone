@@ -28,7 +28,7 @@ public class ServerConnection
     private long _lastSent = -1;
     private ClientData _playerUnitState;
     private readonly CancellationTokenSource _stop = new();
-    private NetworkStream _stream;
+    private NetworkStream? _stream;
     private int _started;
 
     /// <param name="clients">Kept up to date with the other clients.</param>
@@ -42,23 +42,23 @@ public class ServerConnection
     }
 
     /// <summary>Leave after sending nothing for this many seconds. Null, the default, is never.</summary>
-    public Func<int> IdleTimeoutSeconds { get; init; }
+    public Func<int>? IdleTimeoutSeconds { get; init; }
 
-    public event Func<ConnectionStatus, Task> StatusChanged;
+    public event Func<ConnectionStatus, Task>? StatusChanged;
 
     /// <summary>The server has let this client in and sent its settings and clients.</summary>
-    public event Func<Task> Synchronised;
+    public event Func<Task>? Synchronised;
 
     /// <summary>A client joined or changed (true), or left (false).</summary>
-    public event Func<ClientData, bool, Task> ClientChanged;
+    public event Func<ClientData, bool, Task>? ClientChanged;
 
     /// <summary>The server accepted the External AWACS password, for this side.</summary>
-    public event Func<int, Task> ExternalAWACSGranted;
+    public event Func<int, Task>? ExternalAWACSGranted;
 
-    public event Func<Task> ExternalAWACSEnded;
+    public event Func<Task>? ExternalAWACSEnded;
 
     /// <summary>The server's version, which this client can't talk to.</summary>
-    public event Func<string, Task> IncompatibleServer;
+    public event Func<string, Task>? IncompatibleServer;
 
     public async Task RequestExternalAWACSAsync(string name, string password)
     {
@@ -224,7 +224,7 @@ public class ServerConnection
         _serverSettings.Reset();
         var decodeErrors = 0; //if the JSON is unreadable - new version likely
 
-        using (var reader = new StreamReader(_stream, Encoding.UTF8))
+        using (var reader = new StreamReader(_stream!, Encoding.UTF8))
         {
             try
             {
@@ -238,14 +238,14 @@ public class ServerConnection
 
                 await RaiseStatusAsync(new ConnectionStatus(true, server));
 
-                string line;
+                string? line;
                 while ((line = await reader.ReadLineAsync(_stop.Token)) != null)
                     try
                     {
-                        var serverMessage = NetworkMessage.Decode(line);
+                        // a message without what it needs is an error, like one that can't be read
+                        var serverMessage = NetworkMessage.Decode(line)!;
                         decodeErrors = 0; //reset counter
-                        if (serverMessage != null)
-                            Logger.Debug("Received " + serverMessage.MsgType);
+                        Logger.Debug("Received " + serverMessage.MsgType);
                         switch (serverMessage.MsgType)
                         {
                             case NetworkMessage.MessageType.PING:
@@ -255,13 +255,13 @@ public class ServerConnection
                             case NetworkMessage.MessageType.UPDATE:
 
                                 if (serverMessage.ServerSettings != null)
-                                    _serverSettings.Decode(serverMessage.ServerSettings);
+                                    _serverSettings.Decode(serverMessage.ServerSettings!);
 
-                                if (_clients.TryGetValue(serverMessage.Client.ClientGuid, out var srClient))
+                                if (_clients.TryGetValue(serverMessage.Client!.ClientGuid, out var srClient))
                                 {
                                     srClient.CopyMetadataFrom(serverMessage.Client);
                                     if (serverMessage.MsgType == NetworkMessage.MessageType.RADIO_UPDATE)
-                                        srClient.RadioInfo = serverMessage.Client.RadioInfo ?? srClient.RadioInfo;
+                                        srClient.RadioInfo = serverMessage.Client!.RadioInfo ?? srClient.RadioInfo;
                                 }
                                 else
                                 {
@@ -283,7 +283,7 @@ public class ServerConnection
                                     break;
                                 }
 
-                                var serverVersion = Version.Parse(serverMessage.Version);
+                                var serverVersion = Version.Parse(serverMessage.Version!);
                                 var protocolVersion = Version.Parse(SRSVersion.MinimumProtocol);
 
                                 _serverSettings.ServerVersion = serverMessage.Version;
@@ -294,7 +294,7 @@ public class ServerConnection
                                         $"Server version ({serverMessage.Version}) older than minimum procotol version ({SRSVersion.MinimumProtocol}) - disconnecting");
 
                                     //TODO show warning
-                                    ShowVersionMistmatchWarning(serverMessage.Version);
+                                    ShowVersionMistmatchWarning(serverMessage.Version!);
 
                                     await RequestDisconnectAsync();
                                     break;
@@ -309,13 +309,13 @@ public class ServerConnection
                                     }
 
                                 //add server settings
-                                _serverSettings.Decode(serverMessage.ServerSettings);
+                                _serverSettings.Decode(serverMessage.ServerSettings!);
                                 await RaiseAsync(Synchronised, h => h());
                                 break;
 
                             case NetworkMessage.MessageType.SERVER_SETTINGS:
 
-                                _serverSettings.Decode(serverMessage.ServerSettings);
+                                _serverSettings.Decode(serverMessage.ServerSettings!);
                                 _serverSettings.ServerVersion = serverMessage.Version;
 
                                 if (!_serverSettings.Current.ExternalAWACSMode)
@@ -324,7 +324,7 @@ public class ServerConnection
                                 break;
                             case NetworkMessage.MessageType.CLIENT_DISCONNECT:
 
-                                if (_clients.TryRemove(serverMessage.Client.ClientGuid, out var outClient))
+                                if (_clients.TryRemove(serverMessage.Client!.ClientGuid, out var outClient))
                                     await RaiseClientAsync(outClient, false);
 
                                 break;
@@ -333,14 +333,14 @@ public class ServerConnection
                                     $"Version Mismatch Between Client ({SRSVersion.Current}) & Server ({serverMessage.Version}) - Disconnecting");
 
                                 //TODO handle this on the client
-                                ShowVersionMistmatchWarning(serverMessage.Version);
+                                ShowVersionMistmatchWarning(serverMessage.Version!);
 
                                 await RequestDisconnectAsync();
                                 break;
                             case NetworkMessage.MessageType.EXTERNAL_AWACS_MODE_PASSWORD:
 
 
-                                if (serverMessage.Client.Coalition == 0)
+                                if (serverMessage.Client!.Coalition == 0)
                                 {
                                     Logger.Info("External AWACS mode authentication failed");
                                     //TODO handle this on the client
@@ -349,7 +349,7 @@ public class ServerConnection
                                 else
                                 {
                                     //TODO handle this on the client
-                                    await RaiseAsync(ExternalAWACSGranted, h => h(serverMessage.Client.Coalition));
+                                    await RaiseAsync(ExternalAWACSGranted, h => h(serverMessage.Client!.Coalition));
                                 }
 
                                 break;
@@ -400,7 +400,7 @@ public class ServerConnection
         return RaiseAsync(ClientChanged, h => h(client, connected));
     }
 
-    private static async Task RaiseAsync<T>(T handlers, Func<T, Task> call) where T : Delegate
+    private static async Task RaiseAsync<T>(T? handlers, Func<T, Task> call) where T : Delegate
     {
         foreach (var handler in Delegate.EnumerateInvocationList(handlers)) await call(handler);
     }
@@ -420,7 +420,7 @@ public class ServerConnection
                 Logger.Debug("Sending Radio Update To Server: " + json);
 
             var bytes = Encoding.UTF8.GetBytes(json);
-            await _stream.WriteAsync(bytes);
+            await _stream!.WriteAsync(bytes);
         }
         catch (Exception ex)
         {

@@ -10,7 +10,7 @@ public class VolumeSampleProviderWithPeak : ISampleProvider
     public delegate void SamplePeak(float peak);
 
     private readonly SamplePeak _samplePeak;
-    private readonly ISampleProvider source;
+    private readonly ISampleProvider _source;
 
     /// <summary>
     ///     Initializes a new instance of VolumeSampleProvider
@@ -18,7 +18,7 @@ public class VolumeSampleProviderWithPeak : ISampleProvider
     /// <param name="source">Source Sample Provider</param>
     public VolumeSampleProviderWithPeak(ISampleProvider source, SamplePeak samplePeak)
     {
-        this.source = source;
+        _source = source;
         _samplePeak = samplePeak;
         Volume = 1.0f;
     }
@@ -31,7 +31,7 @@ public class VolumeSampleProviderWithPeak : ISampleProvider
     /// <summary>
     ///     WaveFormat
     /// </summary>
-    public WaveFormat WaveFormat => source.WaveFormat;
+    public WaveFormat WaveFormat => _source.WaveFormat;
 
     /// <summary>
     ///     Reads samples from this sample provider
@@ -42,7 +42,7 @@ public class VolumeSampleProviderWithPeak : ISampleProvider
     /// <returns>Number of samples read</returns>
     public int Read(float[] buffer, int offset, int sampleCount)
     {
-        var samplesRead = source.Read(buffer, offset, sampleCount);
+        var samplesRead = _source.Read(buffer, offset, sampleCount);
 
         var vectorSize = Vector<float>.Count;
         var v_volume = new Vector<float>(Volume);

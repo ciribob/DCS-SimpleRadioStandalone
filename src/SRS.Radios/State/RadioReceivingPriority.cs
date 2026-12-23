@@ -10,7 +10,7 @@ public class RadioReceivingPriority
     public float LineOfSightLoss;
     public short Modulation;
     public double ReceivingPowerLossPercent;
-    public Radio ReceivingRadio;
+    public Radio? ReceivingRadio;
 
-    public RadioReceivingState ReceivingState;
+    public RadioReceivingState? ReceivingState;
 }

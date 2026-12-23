@@ -13,14 +13,14 @@ internal class CachedEffectProvider : ISampleProvider
         var processed = 0;
         do
         {
-            var availableSamples = Effect.AudioEffectFloat.Length - Position;
+            var availableSamples = _effect.AudioEffectFloat.Length - Position;
             var samplesToCopy = Math.Min(availableSamples, count - processed);
-            Array.Copy(Effect.AudioEffectFloat, Position, buffer, offset + processed, samplesToCopy);
+            Array.Copy(_effect.AudioEffectFloat, Position, buffer, offset + processed, samplesToCopy);
             Position += samplesToCopy;
 
-            if (Position == Effect.AudioEffectFloat.Length)
+            if (Position == _effect.AudioEffectFloat.Length)
             {
-                Position = PositionRollover(Position, Effect.AudioEffectFloat.Length);
+                Position = PositionRollover(Position, _effect.AudioEffectFloat.Length);
             }
 
             processed += samplesToCopy;
@@ -30,17 +30,17 @@ internal class CachedEffectProvider : ISampleProvider
     }
 
     public bool Enabled { get; set; } = true;
-    public bool Active => Enabled && Effect.Loaded;
+    public bool Active => Enabled && _effect.Loaded;
 
 
     private int Position { get; set; } = 0;
 
 
-    private CachedAudioEffect Effect;
+    private CachedAudioEffect _effect;
 
     public CachedEffectProvider(CachedAudioEffect Effect)
     {
-        this.Effect = Effect;
+        _effect = Effect;
     }
 
     protected virtual int PositionRollover(int position, int toneLength)

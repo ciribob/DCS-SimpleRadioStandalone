@@ -18,11 +18,11 @@ public class SyncedServerSettings
         IncludeFields = true
     };
 
-    private readonly Logger Logger = LogManager.GetCurrentClassLogger();
+    private static readonly Logger Logger = LogManager.GetCurrentClassLogger();
     private volatile ServerSettings _current = new();
 
     /// <summary>The server sent its settings.</summary>
-    public event Action Updated;
+    public event Action? Updated;
 
     /// <summary>Never null: the defaults until a server has sent its own, and for what an older one doesn't send.</summary>
     public ServerSettings Current => _current;
@@ -33,7 +33,7 @@ public class SyncedServerSettings
 
     public List<AWACSRadioPreset> CustomEAMRadios { get; private set; } = new();
 
-    public string ServerVersion { get; set; }
+    public string? ServerVersion { get; set; }
 
     public List<ServerPresetChannel> GetPresetChannels(string radio)
     {

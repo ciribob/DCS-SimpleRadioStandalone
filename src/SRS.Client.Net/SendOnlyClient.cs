@@ -22,7 +22,7 @@ public sealed class SendOnlyClient
     /// <param name="voiceReceived">
     ///     Gets the voice packets of others, on the voice thread. Without it they are thrown away.
     /// </param>
-    public SendOnlyClient(ClientData self, IPEndPoint server, Action<byte[]> voiceReceived = null)
+    public SendOnlyClient(ClientData self, IPEndPoint server, Action<byte[]>? voiceReceived = null)
     {
         Server = server;
         _tcp = new ServerConnection(self, Clients, new SyncedServerSettings());
@@ -52,7 +52,7 @@ public sealed class SendOnlyClient
     public bool VoiceReady => _udp.Ready;
 
     /// <summary>Someone joined or changed (true), or left (false). Raised on the thread of the connection.</summary>
-    public event Action<ClientData, bool> ClientChanged;
+    public event Action<ClientData, bool>? ClientChanged;
 
     /// <summary>Returns at once.</summary>
     public void Connect()

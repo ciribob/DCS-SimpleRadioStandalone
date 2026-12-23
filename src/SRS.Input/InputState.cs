@@ -30,7 +30,7 @@ public sealed class InputState(IReadOnlyDictionary<Guid, IReadOnlyList<Press>> p
     /// </summary>
     public IReadOnlyList<InputBinding> Pressed(IReadOnlyDictionary<InputBinding, InputDevice> bound)
     {
-        var active = new List<(InputBinding Binding, InputDevice Main, InputDevice Modifier)>();
+        var active = new List<(InputBinding Binding, InputDevice Main, InputDevice? Modifier)>();
         foreach (var binding in Bindings)
         {
             if (!bound.TryGetValue(binding, out var main) || !IsPressed(main)) continue;

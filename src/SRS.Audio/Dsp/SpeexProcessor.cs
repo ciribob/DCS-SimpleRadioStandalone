@@ -12,17 +12,17 @@ namespace SRS.Audio.Dsp;
 public sealed class SpeexProcessor : IDisposable
 {
     private static readonly Logger Logger = LogManager.GetCurrentClassLogger();
-    private readonly ISettingsStore<ClientSettings> store;
-    private ClientSettings applied;
-    private Preprocessor speex;
+    private readonly ISettingsStore<ClientSettings> _store;
+    private ClientSettings _applied;
+    private Preprocessor _speex;
 
     public SpeexProcessor(ISettingsStore<ClientSettings> store, int sampleRate)
     {
-        this.store = store;
+        _store = store;
         try
         {
             // Speex holds back one frame, so a frame of 40 ms would be a delay of 40 ms. It is made for 10 to 20 ms
-            speex = new Preprocessor(sampleRate / 100, sampleRate) { AutomaticGainControl = false };
+            _speex = new Preprocessor(sampleRate / 100, sampleRate) { AutomaticGainControl = false };
         }
         catch (DllNotFoundException ex)
         {
@@ -33,31 +33,31 @@ public sealed class SpeexProcessor : IDisposable
 
     public void Dispose()
     {
-        speex?.Dispose();
-        speex = null;
+        _speex?.Dispose();
+        _speex = null;
     }
 
     /// <param name="sound">Any multiple of 10 ms.</param>
     public void Process(ArraySegment<short> sound)
     {
-        if (speex == null) return;
+        if (_speex == null) return;
 
         ApplySettings();
-        if (!applied.Denoise) return;
+        if (!_applied.Denoise) return;
 
-        for (var at = 0; at + speex.FrameSize <= sound.Count; at += speex.FrameSize)
-            speex.Process(sound.Slice(at, speex.FrameSize));
+        for (var at = 0; at + _speex.FrameSize <= sound.Count; at += _speex.FrameSize)
+            _speex.Process(sound.Slice(at, _speex.FrameSize));
     }
 
     private void ApplySettings()
     {
         // settings never change in place, so the same object means there is nothing to do
-        var settings = store.Current;
-        if (ReferenceEquals(settings, applied)) return;
-        applied = settings;
+        var settings = _store.Current;
+        if (ReferenceEquals(settings, _applied)) return;
+        _applied = settings;
 
-        if (settings.Denoise != speex.Denoise) speex.Denoise = settings.Denoise;
-        if (settings.DenoiseAttenuation != speex.DenoiseAttenuation)
-            speex.DenoiseAttenuation = settings.DenoiseAttenuation;
+        if (settings.Denoise != _speex.Denoise) _speex.Denoise = settings.Denoise;
+        if (settings.DenoiseAttenuation != _speex.DenoiseAttenuation)
+            _speex.DenoiseAttenuation = settings.DenoiseAttenuation;
     }
 }

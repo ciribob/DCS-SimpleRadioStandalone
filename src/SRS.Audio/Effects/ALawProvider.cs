@@ -5,17 +5,17 @@ namespace SRS.Audio.Effects;
 
 internal class ALawProvider : ISampleProvider
 {
-    private ISampleProvider source;
-    public WaveFormat WaveFormat => source.WaveFormat;
+    private ISampleProvider _source;
+    public WaveFormat WaveFormat => _source.WaveFormat;
 
     public ALawProvider(ISampleProvider source)
     {
-        this.source = source;
+        _source = source;
     }
 
     public int Read(float[] buffer, int offset, int count)
     {
-        var samplesRead = source.Read(buffer, offset, count);
+        var samplesRead = _source.Read(buffer, offset, count);
         for (int i = 0; i < samplesRead; ++i)
         {
             // A-law works with 13-bit signed integer samples - 2^13 = 8192.

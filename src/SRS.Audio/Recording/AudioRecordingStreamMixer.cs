@@ -6,11 +6,11 @@ namespace SRS.Audio.Recording;
 
 internal class AudioRecordingStreamMixer : AudioRecordingStream
 {
-    private readonly List<AudioRecordingStream> streams;
+    private readonly List<AudioRecordingStream> _streams;
 
     public AudioRecordingStreamMixer(List<AudioRecordingStream> theStreams, string tag)
     {
-        streams = theStreams;
+        _streams = theStreams;
         Tag = tag;
     }
 
@@ -20,7 +20,7 @@ internal class AudioRecordingStreamMixer : AudioRecordingStream
     public override int Count()
     {
         var count = int.MaxValue;
-        for (var i = 0; i < streams.Count(); i++) count = Math.Min(count, streams[i].Count());
+        for (var i = 0; i < _streams.Count(); i++) count = Math.Min(count, _streams[i].Count());
         return count;
     }
 
@@ -33,16 +33,16 @@ internal class AudioRecordingStreamMixer : AudioRecordingStream
     public override int Read(float[] samples, int maxSampleCount)
     {
         var count = Math.Min(Count(), maxSampleCount);
-        if (count > 0 && streams.Count() > 0)
+        if (count > 0 && _streams.Count() > 0)
         {
             var samplesSpan = samples.AsSpan(0, count);
-            streams[0].Read(samples, count);
+            _streams[0].Read(samples, count);
 
             var buffer = new float[maxSampleCount];
             var bufferSpan = buffer.AsSpan(0, count);
-            for (var i = 1; i < streams.Count(); i++)
+            for (var i = 1; i < _streams.Count(); i++)
             {
-                streams[i].Read(buffer, count);
+                _streams[i].Read(buffer, count);
 
                 // to optimize copies, MixArraysNoClipping always mixes into the larger of the
                 // two buffers (second if buffers are equal in size). samples (where we want

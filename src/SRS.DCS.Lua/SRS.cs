@@ -30,7 +30,7 @@ public sealed class SRS
 
     public static readonly SRS Instance = new();
 
-    static Native.Register[] registry = [
+    static Native.Register[] _registry = [
         State.CreateRegister("start_srs", Start_SRS),
         State.CreateRegister("get_srs_path", Get_SRS_Path),
         new()
@@ -43,7 +43,7 @@ public sealed class SRS
         try
         {
             Logger.Trace("SRS LuaOpen for state {stateIn}", stateIn);
-            lua.Register("srs", registry);
+            lua.Register("srs", _registry);
 
             // loaded by DCS, so there's no .NET entry assembly to take the version from: use ours
             SRSVersion.SetHost(typeof(SRS).Assembly);

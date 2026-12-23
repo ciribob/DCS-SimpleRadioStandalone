@@ -89,7 +89,7 @@ public class Radio
      * We only need to do that if something that would stop us Receiving happens which
      * is frequencies and modulation
      */
-    public override bool Equals(object obj)
+    public override bool Equals(object? obj)
     {
         if (obj == null || GetType() != obj.GetType())
             return false;

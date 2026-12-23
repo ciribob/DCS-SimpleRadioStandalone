@@ -12,18 +12,18 @@ namespace SRS.Audio.Effects;
 internal class FiltersProvider : ISampleProvider
 {
     public Dsp.IFilter[] Filters { get; set; }
-    ISampleProvider Source;
+    ISampleProvider _source;
 
     public FiltersProvider(ISampleProvider source)
     {
-        Source = source;
+        _source = source;
     }
 
-    public WaveFormat WaveFormat => Source.WaveFormat;
+    public WaveFormat WaveFormat => _source.WaveFormat;
 
     public int Read(float[] buffer, int offset, int count)
     {
-        var samplesRead = Source.Read(buffer, offset, count);
+        var samplesRead = _source.Read(buffer, offset, count);
         foreach (var filter in Filters)
         {
             for (int i = 0; i < samplesRead; ++i)

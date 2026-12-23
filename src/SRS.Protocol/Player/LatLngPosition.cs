@@ -53,7 +53,7 @@ public class LatLngPosition
         return lat.Equals(other.lat) && lng.Equals(other.lng) && alt.Equals(other.alt);
     }
 
-    public override bool Equals(object obj)
+    public override bool Equals(object? obj)
     {
         if (ReferenceEquals(null, obj)) return false;
         if (ReferenceEquals(this, obj)) return true;

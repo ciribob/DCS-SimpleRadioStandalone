@@ -14,8 +14,8 @@ public static class ReleaseChooser
 
     public static UpdateResult Choose(Version current, IEnumerable<PublishedRelease> releases, bool betaAllowed)
     {
-        var stable = (Version: new Version(), Url: (string)null);
-        var beta = (Version: new Version(), Url: (string)null);
+        var stable = (Version: new Version(), Url: (string?)null);
+        var beta = (Version: new Version(), Url: (string?)null);
 
         foreach (var release in releases)
         {
@@ -50,7 +50,7 @@ public static class ReleaseChooser
         return Result(stable, false, false);
     }
 
-    private static UpdateResult Result((Version Version, string Url) release, bool beta, bool available)
+    private static UpdateResult Result((Version Version, string? Url) release, bool beta, bool available)
     {
         return new UpdateResult
         {

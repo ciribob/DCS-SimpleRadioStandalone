@@ -13,7 +13,7 @@ public static class PresetList
     {
         var mids = modulation == Modulation.MIDS;
         var own = files.LoadFromStore(radioName, mids).Where(c => mids || InRange((double)c.Value)).ToList();
-        var server = serverPresets.Select(c => mids ? Mids(c) : Channel(c)).Where(c => c != null).ToList();
+        var server = serverPresets.Select(c => mids ? Mids(c) : Channel(c)).OfType<PresetChannel>().ToList();
 
         var channels = use switch
         {
@@ -47,13 +47,13 @@ public static class PresetList
             return frequency <= max && frequency >= min;
         }
 
-        PresetChannel Channel(ServerPresetChannel preset)
+        PresetChannel? Channel(ServerPresetChannel preset)
         {
             var frequency = preset.Frequency * RadioCalculator.MHz;
             return InRange(frequency) ? new PresetChannel { Value = frequency, Text = preset.Name } : null;
         }
 
-        PresetChannel Mids(ServerPresetChannel preset)
+        PresetChannel? Mids(ServerPresetChannel preset)
         {
             var channel = (int)preset.Frequency;
             return channel is > 0 and <= PresetFile.LastMidsChannel

@@ -12,22 +12,22 @@ namespace SRS.Audio.Devices.Wasapi;
 /// </summary>
 internal class SRSWasapiOut : IWavePlayer, IWavePosition
 {
-    private readonly bool isUsingEventSync;
-    private readonly MMDevice mmDevice;
-    private readonly AudioClientShareMode shareMode;
-    private readonly SynchronizationContext syncContext;
-    private AudioClient audioClient;
-    private int bufferFrameCount;
-    private int bytesPerFrame;
-    private bool dmoResamplerNeeded;
-    private EventWaitHandle frameEventWaitHandle;
-    private int latencyMilliseconds;
-    private volatile PlaybackState playbackState;
-    private Thread playThread;
-    private byte[] readBuffer;
-    private AudioRenderClient renderClient;
-    private IWaveProvider sourceProvider;
-    private bool windowsN;
+    private readonly bool _isUsingEventSync;
+    private readonly MMDevice _mmDevice;
+    private readonly AudioClientShareMode _shareMode;
+    private readonly SynchronizationContext _syncContext;
+    private AudioClient _audioClient;
+    private int _bufferFrameCount;
+    private int _bytesPerFrame;
+    private bool _dmoResamplerNeeded;
+    private EventWaitHandle _frameEventWaitHandle;
+    private int _latencyMilliseconds;
+    private volatile PlaybackState _playbackState;
+    private Thread _playThread;
+    private byte[] _readBuffer;
+    private AudioRenderClient _renderClient;
+    private IWaveProvider _sourceProvider;
+    private bool _windowsN;
 
     /// <summary>
     ///     WASAPI Out shared mode, defauult
@@ -67,19 +67,19 @@ internal class SRSWasapiOut : IWavePlayer, IWavePosition
     /// <param name="latency">Desired latency in milliseconds</param>
     public SRSWasapiOut(MMDevice device, AudioClientShareMode shareMode, bool useEventSync, int latency)
     {
-        audioClient = device.AudioClient;
-        mmDevice = device;
-        this.shareMode = shareMode;
-        isUsingEventSync = useEventSync;
-        latencyMilliseconds = latency;
-        syncContext = SynchronizationContext.Current;
-        OutputWaveFormat = audioClient.MixFormat; // allow the user to query the default format for shared mode streams
+        _audioClient = device.AudioClient;
+        _mmDevice = device;
+        _shareMode = shareMode;
+        _isUsingEventSync = useEventSync;
+        _latencyMilliseconds = latency;
+        _syncContext = SynchronizationContext.Current;
+        OutputWaveFormat = _audioClient.MixFormat; // allow the user to query the default format for shared mode streams
     }
 
     public SRSWasapiOut(MMDevice device, AudioClientShareMode shareMode, bool useEventSync, int latency, bool windowsN)
         : this(device, shareMode, useEventSync, latency)
     {
-        this.windowsN = windowsN;
+        _windowsN = windowsN;
     }
 
     /// <summary>
@@ -99,13 +99,13 @@ internal class SRSWasapiOut : IWavePlayer, IWavePosition
     /// </summary>
     public void Dispose()
     {
-        if (audioClient != null)
+        if (_audioClient != null)
         {
             Stop();
 
-            audioClient.Dispose();
-            audioClient = null;
-            renderClient = null;
+            _audioClient.Dispose();
+            _audioClient = null;
+            _renderClient = null;
         }
     }
 
@@ -119,8 +119,8 @@ internal class SRSWasapiOut : IWavePlayer, IWavePosition
     /// <returns>Position in bytes</returns>
     public long GetPosition()
     {
-        if (playbackState == PlaybackState.Stopped) return 0;
-        return (long)audioClient.AudioClockClient.AdjustedPosition;
+        if (_playbackState == PlaybackState.Stopped) return 0;
+        return (long)_audioClient.AudioClockClient.AdjustedPosition;
     }
 
     public static MMDevice GetDefaultAudioEndpoint()
@@ -134,70 +134,70 @@ internal class SRSWasapiOut : IWavePlayer, IWavePosition
     private void PlayThread()
     {
         ResamplerDmoStream resamplerDmoStream = null;
-        var playbackProvider = sourceProvider;
+        var playbackProvider = _sourceProvider;
         Exception exception = null;
         WdlResamplingSampleProvider resamplerWdlStream = null;
         try
         {
-            if (dmoResamplerNeeded)
+            if (_dmoResamplerNeeded)
             {
-                if (!windowsN)
+                if (!_windowsN)
                 {
-                    resamplerDmoStream = new ResamplerDmoStream(sourceProvider, OutputWaveFormat);
+                    resamplerDmoStream = new ResamplerDmoStream(_sourceProvider, OutputWaveFormat);
                     playbackProvider = resamplerDmoStream;
                 }
                 else
                 {
-                    resamplerWdlStream = new WdlResamplingSampleProvider(sourceProvider.ToSampleProvider(),
+                    resamplerWdlStream = new WdlResamplingSampleProvider(_sourceProvider.ToSampleProvider(),
                         OutputWaveFormat.SampleRate);
                     playbackProvider = resamplerWdlStream.ToWaveProvider();
                 }
             }
 
             // fill a whole buffer
-            bufferFrameCount = audioClient.BufferSize;
-            bytesPerFrame = OutputWaveFormat.Channels * OutputWaveFormat.BitsPerSample / 8;
-            readBuffer = new byte[bufferFrameCount * bytesPerFrame];
-            FillBuffer(playbackProvider, bufferFrameCount);
+            _bufferFrameCount = _audioClient.BufferSize;
+            _bytesPerFrame = OutputWaveFormat.Channels * OutputWaveFormat.BitsPerSample / 8;
+            _readBuffer = new byte[_bufferFrameCount * _bytesPerFrame];
+            FillBuffer(playbackProvider, _bufferFrameCount);
 
             // Create WaitHandle for sync
-            var waitHandles = new WaitHandle[] { frameEventWaitHandle };
+            var waitHandles = new WaitHandle[] { _frameEventWaitHandle };
 
-            audioClient.Start();
+            _audioClient.Start();
 
-            while (playbackState != PlaybackState.Stopped)
+            while (_playbackState != PlaybackState.Stopped)
             {
                 // If using Event Sync, Wait for notification from AudioClient or Sleep half latency
                 var indexHandle = 0;
-                if (isUsingEventSync)
-                    indexHandle = WaitHandle.WaitAny(waitHandles, 3 * latencyMilliseconds, false);
+                if (_isUsingEventSync)
+                    indexHandle = WaitHandle.WaitAny(waitHandles, 3 * _latencyMilliseconds, false);
                 else
-                    Thread.Sleep(latencyMilliseconds / 2);
+                    Thread.Sleep(_latencyMilliseconds / 2);
 
                 // If still playing and notification is ok
-                if (playbackState == PlaybackState.Playing && indexHandle != WaitHandle.WaitTimeout)
+                if (_playbackState == PlaybackState.Playing && indexHandle != WaitHandle.WaitTimeout)
                 {
                     // See how much buffer space is available.
                     int numFramesPadding;
-                    if (isUsingEventSync)
+                    if (_isUsingEventSync)
                         // In exclusive mode, always ask the max = bufferFrameCount = audioClient.BufferSize
-                        numFramesPadding = shareMode == AudioClientShareMode.Shared ? audioClient.CurrentPadding : 0;
+                        numFramesPadding = _shareMode == AudioClientShareMode.Shared ? _audioClient.CurrentPadding : 0;
                     else
-                        numFramesPadding = audioClient.CurrentPadding;
-                    var numFramesAvailable = bufferFrameCount - numFramesPadding;
+                        numFramesPadding = _audioClient.CurrentPadding;
+                    var numFramesAvailable = _bufferFrameCount - numFramesPadding;
                     if (numFramesAvailable > 10) // see https://naudio.codeplex.com/workitem/16363
                         FillBuffer(playbackProvider, numFramesAvailable);
                 }
                 else if (indexHandle == WaitHandle.WaitTimeout)
                 {
                     // a device that is gone doesn't signal any more. This throws then
-                    _ = audioClient.CurrentPadding;
+                    _ = _audioClient.CurrentPadding;
                 }
             }
 
-            Thread.Sleep(latencyMilliseconds / 2);
-            audioClient.Stop();
-            if (playbackState == PlaybackState.Stopped) audioClient.Reset();
+            Thread.Sleep(_latencyMilliseconds / 2);
+            _audioClient.Stop();
+            if (_playbackState == PlaybackState.Stopped) _audioClient.Reset();
         }
         catch (Exception e)
         {
@@ -215,36 +215,36 @@ internal class SRSWasapiOut : IWavePlayer, IWavePosition
         var handler = PlaybackStopped;
         if (handler != null)
         {
-            if (syncContext == null)
+            if (_syncContext == null)
                 handler(this, new StoppedEventArgs(e));
             else
-                syncContext.Post(state => handler(this, new StoppedEventArgs(e)), null);
+                _syncContext.Post(state => handler(this, new StoppedEventArgs(e)), null);
         }
     }
 
     private void FillBuffer(IWaveProvider playbackProvider, int frameCount)
     {
-        var buffer = renderClient.GetBuffer(frameCount);
-        var readLength = frameCount * bytesPerFrame;
-        var read = playbackProvider.Read(readBuffer, 0, readLength);
-        if (read == 0) playbackState = PlaybackState.Stopped;
-        Marshal.Copy(readBuffer, 0, buffer, read);
-        var actualFrameCount = read / bytesPerFrame;
+        var buffer = _renderClient.GetBuffer(frameCount);
+        var readLength = frameCount * _bytesPerFrame;
+        var read = playbackProvider.Read(_readBuffer, 0, readLength);
+        if (read == 0) _playbackState = PlaybackState.Stopped;
+        Marshal.Copy(_readBuffer, 0, buffer, read);
+        var actualFrameCount = read / _bytesPerFrame;
         /*if (actualFrameCount != frameCount)
         {
             Debug.WriteLine(String.Format("WASAPI wanted {0} frames, supplied {1}", frameCount, actualFrameCount ));
         }*/
-        renderClient.ReleaseBuffer(actualFrameCount, AudioClientBufferFlags.None);
+        _renderClient.ReleaseBuffer(actualFrameCount, AudioClientBufferFlags.None);
     }
 
     private WaveFormat GetFallbackFormat()
     {
-        var correctSampleRateFormat = audioClient.MixFormat;
+        var correctSampleRateFormat = _audioClient.MixFormat;
         /*WaveFormat.CreateIeeeFloatWaveFormat(
         audioClient.MixFormat.SampleRate,
         audioClient.MixFormat.Channels);*/
 
-        if (!audioClient.IsFormatSupported(shareMode, correctSampleRateFormat))
+        if (!_audioClient.IsFormatSupported(_shareMode, correctSampleRateFormat))
         {
             // Iterate from Worst to Best Format
             WaveFormatExtensible[] bestToWorstFormats =
@@ -264,7 +264,7 @@ internal class SRSWasapiOut : IWavePlayer, IWavePosition
             for (var i = 0; i < bestToWorstFormats.Length; i++)
             {
                 correctSampleRateFormat = bestToWorstFormats[i];
-                if (audioClient.IsFormatSupported(shareMode, correctSampleRateFormat)) break;
+                if (_audioClient.IsFormatSupported(_shareMode, correctSampleRateFormat)) break;
                 correctSampleRateFormat = null;
             }
 
@@ -273,7 +273,7 @@ internal class SRSWasapiOut : IWavePlayer, IWavePosition
             {
                 // Last Last Last Chance (Thanks WASAPI)
                 correctSampleRateFormat = new WaveFormatExtensible(OutputWaveFormat.SampleRate, 16, 2);
-                if (!audioClient.IsFormatSupported(shareMode, correctSampleRateFormat))
+                if (!_audioClient.IsFormatSupported(_shareMode, correctSampleRateFormat))
                     throw new NotSupportedException("Can't find a supported format to use");
             }
         }
@@ -288,17 +288,17 @@ internal class SRSWasapiOut : IWavePlayer, IWavePosition
     /// </summary>
     public void Play()
     {
-        if (playbackState != PlaybackState.Playing)
+        if (_playbackState != PlaybackState.Playing)
         {
-            if (playbackState == PlaybackState.Stopped)
+            if (_playbackState == PlaybackState.Stopped)
             {
-                playThread = new Thread(PlayThread);
-                playbackState = PlaybackState.Playing;
-                playThread.Start();
+                _playThread = new Thread(PlayThread);
+                _playbackState = PlaybackState.Playing;
+                _playThread.Start();
             }
             else
             {
-                playbackState = PlaybackState.Playing;
+                _playbackState = PlaybackState.Playing;
             }
         }
     }
@@ -308,11 +308,11 @@ internal class SRSWasapiOut : IWavePlayer, IWavePosition
     /// </summary>
     public void Stop()
     {
-        if (playbackState != PlaybackState.Stopped)
+        if (_playbackState != PlaybackState.Stopped)
         {
-            playbackState = PlaybackState.Stopped;
-            playThread.Join();
-            playThread = null;
+            _playbackState = PlaybackState.Stopped;
+            _playThread.Join();
+            _playThread = null;
         }
     }
 
@@ -321,7 +321,7 @@ internal class SRSWasapiOut : IWavePlayer, IWavePosition
     /// </summary>
     public void Pause()
     {
-        if (playbackState == PlaybackState.Playing) playbackState = PlaybackState.Paused;
+        if (_playbackState == PlaybackState.Playing) _playbackState = PlaybackState.Paused;
     }
 
     /// <summary>
@@ -330,11 +330,11 @@ internal class SRSWasapiOut : IWavePlayer, IWavePosition
     /// <param name="waveProvider">IWaveProvider to play</param>
     public void Init(IWaveProvider waveProvider)
     {
-        long latencyRefTimes = latencyMilliseconds * 10000;
+        long latencyRefTimes = _latencyMilliseconds * 10000;
         OutputWaveFormat = waveProvider.WaveFormat;
         // first attempt uses the WaveFormat from the WaveStream
         WaveFormatExtensible closestSampleRateFormat;
-        if (!audioClient.IsFormatSupported(shareMode, OutputWaveFormat, out closestSampleRateFormat))
+        if (!_audioClient.IsFormatSupported(_shareMode, OutputWaveFormat, out closestSampleRateFormat))
         {
             // Use closesSampleRateFormat (in sharedMode, it equals usualy to the audioClient.MixFormat)
             // See documentation : http://msdn.microsoft.com/en-us/library/ms678737(VS.85).aspx 
@@ -345,7 +345,7 @@ internal class SRSWasapiOut : IWavePlayer, IWavePosition
             else
                 OutputWaveFormat = closestSampleRateFormat;
 
-            if (!windowsN)
+            if (!_windowsN)
                 try
                 {
                     // just check that we can make it.
@@ -367,63 +367,63 @@ internal class SRSWasapiOut : IWavePlayer, IWavePosition
                     catch (Exception)
                     {
                         //still something wrong - assume windows N and DMO is broken in some way
-                        windowsN = true;
+                        _windowsN = true;
                     }
                 }
 
-            dmoResamplerNeeded = true;
+            _dmoResamplerNeeded = true;
         }
         else
         {
-            dmoResamplerNeeded = false;
+            _dmoResamplerNeeded = false;
         }
 
-        sourceProvider = waveProvider;
+        _sourceProvider = waveProvider;
 
         // If using EventSync, setup is specific with shareMode
-        if (isUsingEventSync)
+        if (_isUsingEventSync)
         {
             // Init Shared or Exclusive
-            if (shareMode == AudioClientShareMode.Shared)
+            if (_shareMode == AudioClientShareMode.Shared)
             {
                 // With EventCallBack and Shared, both latencies must be set to 0 (update - not sure this is true anymore)
                 // 
-                audioClient.Initialize(shareMode, AudioClientStreamFlags.EventCallback, latencyRefTimes, 0,
+                _audioClient.Initialize(_shareMode, AudioClientStreamFlags.EventCallback, latencyRefTimes, 0,
                     OutputWaveFormat, Guid.Empty);
 
                 // Windows 10 returns 0 from stream latency, resulting in maxing out CPU usage later
-                var streamLatency = audioClient.StreamLatency;
+                var streamLatency = _audioClient.StreamLatency;
                 if (streamLatency != 0)
                     // Get back the effective latency from AudioClient
-                    latencyMilliseconds = (int)(streamLatency / 10000);
+                    _latencyMilliseconds = (int)(streamLatency / 10000);
             }
             else
             {
                 // With EventCallBack and Exclusive, both latencies must equals
-                audioClient.Initialize(shareMode, AudioClientStreamFlags.EventCallback, latencyRefTimes,
+                _audioClient.Initialize(_shareMode, AudioClientStreamFlags.EventCallback, latencyRefTimes,
                     latencyRefTimes,
                     OutputWaveFormat, Guid.Empty);
             }
 
             // Create the Wait Event Handle
-            frameEventWaitHandle = new EventWaitHandle(false, EventResetMode.AutoReset);
-            audioClient.SetEventHandle(frameEventWaitHandle.SafeWaitHandle.DangerousGetHandle());
+            _frameEventWaitHandle = new EventWaitHandle(false, EventResetMode.AutoReset);
+            _audioClient.SetEventHandle(_frameEventWaitHandle.SafeWaitHandle.DangerousGetHandle());
         }
         else
         {
             // Normal setup for both sharedMode
-            audioClient.Initialize(shareMode, AudioClientStreamFlags.None, latencyRefTimes, 0,
+            _audioClient.Initialize(_shareMode, AudioClientStreamFlags.None, latencyRefTimes, 0,
                 OutputWaveFormat, Guid.Empty);
         }
 
         // Get the RenderClient
-        renderClient = audioClient.AudioRenderClient;
+        _renderClient = _audioClient.AudioRenderClient;
     }
 
     /// <summary>
     ///     Playback State
     /// </summary>
-    public PlaybackState PlaybackState => playbackState;
+    public PlaybackState PlaybackState => _playbackState;
 
     /// <summary>
     ///     Volume
@@ -452,9 +452,9 @@ internal class SRSWasapiOut : IWavePlayer, IWavePosition
     {
         get
         {
-            if (shareMode == AudioClientShareMode.Exclusive)
+            if (_shareMode == AudioClientShareMode.Exclusive)
                 throw new InvalidOperationException("AudioStreamVolume is ONLY supported for shared audio streams.");
-            return audioClient.AudioStreamVolume;
+            return _audioClient.AudioStreamVolume;
         }
     }
 

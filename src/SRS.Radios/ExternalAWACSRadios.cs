@@ -52,7 +52,7 @@ public static class ExternalAWACSRadios
         return radios;
     }
 
-    private static Radio[] FromFile(string file)
+    private static Radio[]? FromFile(string file)
     {
         if (!File.Exists(file)) return null;
 
@@ -71,7 +71,7 @@ public static class ExternalAWACSRadios
         return null;
     }
 
-    private static Radio[] FromServer(IReadOnlyList<AWACSRadioPreset> radios)
+    private static Radio[]? FromServer(IReadOnlyList<AWACSRadioPreset> radios)
     {
         if (radios?.Count != Constants.MAX_RADIOS || radios.Any(r => r == null)) return null;
 

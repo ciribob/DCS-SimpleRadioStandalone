@@ -11,13 +11,13 @@ namespace SRS.Audio.Effects;
 internal class GaussianWhiteNoise : ISampleProvider
 {
     public WaveFormat WaveFormat { get; } = WaveFormat.CreateIeeeFloatWaveFormat(Constants.OUTPUT_SAMPLE_RATE, 1);
-    private Random random = new Random();
+    private Random _random = new Random();
 
     // Generate normal distribution via Box-Mueller.
     private (double, double) NextRandoms()
     {
-        var u1 = Math.Max(random.NextDouble(), 1e-9);
-        var u2 = Math.Max(random.NextDouble(), 1e-9);
+        var u1 = Math.Max(_random.NextDouble(), 1e-9);
+        var u2 = Math.Max(_random.NextDouble(), 1e-9);
 
         var radius = Math.Sqrt(-2 * Math.Log(u1));
         var theta = 2 * Math.PI * u2;

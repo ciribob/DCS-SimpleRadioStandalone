@@ -89,13 +89,11 @@ public class PlayerRadios
     }
 
     // override object.Equals
-    public override bool Equals(object compare)
+    public override bool Equals(object? compare)
     {
         try
         {
-            if (compare == null || GetType() != compare.GetType()) return false;
-
-            var compareRadio = compare as PlayerRadios;
+            if (compare is not PlayerRadios compareRadio || GetType() != compare.GetType()) return false;
 
             if (control != compareRadio.control) return false;
             if (!name.Equals(compareRadio.name)) return false;
@@ -182,8 +180,8 @@ public class PlayerRadios
 
         return new PlayerRadioData
         {
-            ambient = ambient?.Copy(),
-            iff = iff?.Copy(),
+            ambient = ambient?.Copy()!,
+            iff = iff?.Copy()!,
             unit = unit,
             unitId = unitId,
             radios = radiosBase
@@ -195,13 +193,13 @@ public class PlayerRadios
     ///     The radio that plays it: preferably the selected one, then an audible one, then the lowest numbered. If none
     ///     can, the last one that receives only noise. Null without either.
     /// </summary>
-    public Radio CanHearTransmission(double frequency,
+    public Radio? CanHearTransmission(double frequency,
         Modulation modulation,
         byte encryptionKey,
         bool strictEncryption,
         uint sendingUnitId,
         List<int> blockedRadios,
-        out RadioReceivingState receivingState,
+        out RadioReceivingState? receivingState,
         out bool decryptable)
     {
         var signal = new Signal(frequency, modulation, encryptionKey, sendingUnitId);

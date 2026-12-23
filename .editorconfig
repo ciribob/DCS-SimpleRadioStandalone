@@ -25,10 +25,26 @@ csharp_style_var_elsewhere = true:suggestion
 dotnet_sort_system_directives_first = true
 csharp_using_directive_placement = outside_namespace:suggestion
 
-# private fields are _camelCase
+# private fields are _camelCase, except constants and what is static and never changes. The build checks this
+dotnet_diagnostic.IDE1006.severity = warning
+
+dotnet_naming_rule.constants.symbols = constants
+dotnet_naming_rule.constants.style = any_capitals
+dotnet_naming_rule.constants.severity = none
+dotnet_naming_symbols.constants.applicable_kinds = field
+dotnet_naming_symbols.constants.applicable_accessibilities = private
+dotnet_naming_symbols.constants.required_modifiers = const
+dotnet_naming_rule.static_readonly.symbols = static_readonly
+dotnet_naming_rule.static_readonly.style = any_capitals
+dotnet_naming_rule.static_readonly.severity = none
+dotnet_naming_symbols.static_readonly.applicable_kinds = field
+dotnet_naming_symbols.static_readonly.applicable_accessibilities = private
+dotnet_naming_symbols.static_readonly.required_modifiers = static, readonly
+dotnet_naming_style.any_capitals.capitalization = pascal_case
+
 dotnet_naming_rule.private_fields.symbols = private_fields
 dotnet_naming_rule.private_fields.style = underscore_camel
-dotnet_naming_rule.private_fields.severity = suggestion
+dotnet_naming_rule.private_fields.severity = warning
 dotnet_naming_symbols.private_fields.applicable_kinds = field
 dotnet_naming_symbols.private_fields.applicable_accessibilities = private
 dotnet_naming_style.underscore_camel.required_prefix = _

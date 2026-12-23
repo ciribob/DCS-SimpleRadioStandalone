@@ -42,7 +42,7 @@ public class Transponder
 
     [JsonPropertyName("status")] public IFFStatus status = IFFStatus.OFF;
 
-    public override bool Equals(object obj)
+    public override bool Equals(object? obj)
     {
         if (obj == null || GetType() != obj.GetType())
             return false;

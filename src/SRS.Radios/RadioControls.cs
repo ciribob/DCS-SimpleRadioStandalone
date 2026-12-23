@@ -129,7 +129,7 @@ public sealed class RadioControls
     }
 
     /// <summary>Null if there is no such radio, or nothing has updated the radios for a while.</summary>
-    public Radio GetRadio(int radio)
+    public Radio? GetRadio(int radio)
     {
         var radios = _player.Radios;
         return radios.IsCurrent() && radio >= 0 && radio < radios.radios.Length ? radios.radios[radio] : null;

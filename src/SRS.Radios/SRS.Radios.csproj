@@ -1,6 +1,7 @@
 <Project Sdk="Microsoft.NET.Sdk">
     <!-- A player's radios: their state, what the controls do to it, what a game changes, and what they can hear. -->
     <PropertyGroup>
+        <Nullable>enable</Nullable>
         <Description>The radios of an SRS player: their state, what the controls do to it, and what they can hear.</Description>
     </PropertyGroup>
     <ItemGroup>

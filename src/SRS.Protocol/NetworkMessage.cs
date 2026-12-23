@@ -48,19 +48,19 @@ public class NetworkMessage
     private static readonly JsonTypeInfo<NetworkMessage> DecodeInfo =
         (JsonTypeInfo<NetworkMessage>)DecodeOptions.GetTypeInfo(typeof(NetworkMessage));
 
-    public static NetworkMessage Decode(string json) => JsonSerializer.Deserialize(json, DecodeInfo);
+    public static NetworkMessage? Decode(string json) => JsonSerializer.Deserialize(json, DecodeInfo);
 
-    [JsonPropertyName("Client")] public ClientData Client { get; set; }
+    [JsonPropertyName("Client")] public ClientData? Client { get; set; }
 
     [JsonPropertyName("MsgType")] public MessageType MsgType { get; set; }
 
-    [JsonPropertyName("Clients")] public List<ClientData> Clients { get; set; }
+    [JsonPropertyName("Clients")] public List<ClientData>? Clients { get; set; }
 
-    [JsonPropertyName("ServerSettings")] public Dictionary<string, string> ServerSettings { get; set; }
+    [JsonPropertyName("ServerSettings")] public Dictionary<string, string>? ServerSettings { get; set; }
 
-    [JsonPropertyName("ExternalAWACSModePassword")] public string ExternalAWACSModePassword { get; set; }
+    [JsonPropertyName("ExternalAWACSModePassword")] public string? ExternalAWACSModePassword { get; set; }
 
-    [JsonPropertyName("Version")] public string Version { get; set; }
+    [JsonPropertyName("Version")] public string? Version { get; set; }
 
     public string Encode()
     {

@@ -10,7 +10,7 @@ internal class ClientTransmissionBuffer
 {
     private readonly List<LinkedList<ClientAudio>> _clientAudioSamples;
     private readonly int _sampleRate = Constants.OUTPUT_SAMPLE_RATE;
-    private long lastAccess;
+    private long _lastAccess;
 
     public ClientTransmissionBuffer()
     {
@@ -19,7 +19,7 @@ internal class ClientTransmissionBuffer
 
     public void AddSample(ClientAudio clientAudio)
     {
-        if (clientAudio.ReceiveTime > lastAccess + TimeSpan.FromMilliseconds(400).Ticks ||
+        if (clientAudio.ReceiveTime > _lastAccess + TimeSpan.FromMilliseconds(400).Ticks ||
             _clientAudioSamples.Count == 0)
         {
             _clientAudioSamples.Add(new LinkedList<ClientAudio>());
@@ -58,9 +58,9 @@ internal class ClientTransmissionBuffer
         var assembledOut = new List<short[]>();
 
         foreach (var transmission in _clientAudioSamples)
-            if (lastAccess > 0)
+            if (_lastAccess > 0)
             {
-                var timeBetween = transmission.First.Value.ReceiveTime - lastAccess;
+                var timeBetween = transmission.First.Value.ReceiveTime - _lastAccess;
 
                 // Discard multiple intervals of silence
                 if (timeBetween > TimeSpan.TicksPerSecond * 2)

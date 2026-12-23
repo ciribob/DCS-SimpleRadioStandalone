@@ -13,7 +13,7 @@ public class RadioReceivingState
 
     [JsonPropertyName("PlayedEndOfTransmission")] public bool PlayedEndOfTransmission { get; set; }
 
-    [JsonPropertyName("SentBy")] public string SentBy { get; set; }
+    [JsonPropertyName("SentBy")] public string? SentBy { get; set; }
 
     [JsonPropertyName("IsReceiving")] public bool IsReceiving => TimeSpan.FromTicks(MonotonicClock.Ticks - LastReceivedAt).TotalMilliseconds < 350;
 

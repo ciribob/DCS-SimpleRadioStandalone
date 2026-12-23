@@ -25,7 +25,7 @@ public class VoiceConnection
         Channel.CreateUnbounded<byte[]>(new UnboundedChannelOptions { SingleReader = true });
 
     private readonly byte[] _guidAsciiBytes;
-    private CancellationTokenSource _stopRequest;
+    private CancellationTokenSource? _stopRequest;
     private readonly IPEndPoint _serverEndpoint;
     private bool _started;
 
@@ -39,11 +39,11 @@ public class VoiceConnection
     public BlockingCollection<byte[]> EncodedAudio { get; } = new();
 
     /// <summary>Gets voice packets instead of <see cref="EncodedAudio" />, which grows until someone reads it. Called for one packet at a time.</summary>
-    public Action<byte[]> VoiceReceived { get; init; }
+    public Action<byte[]>? VoiceReceived { get; init; }
 
 
     /// <summary>Voice starts or stops getting through to the server.</summary>
-    public event Action<bool> ReadyChanged;
+    public event Action<bool>? ReadyChanged;
 
     public bool Ready
     {
@@ -94,7 +94,7 @@ public class VoiceConnection
         {
         }
 
-        _stopRequest.Dispose();
+        _stopRequest?.Dispose();
         Interlocked.Exchange(ref _started, false);
         Logger.Info("Voice connection stopped");
     }

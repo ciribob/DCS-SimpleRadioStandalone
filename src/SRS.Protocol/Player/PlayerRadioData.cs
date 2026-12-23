@@ -41,13 +41,11 @@ public class PlayerRadioData
     }
 
     // override object.Equals
-    public override bool Equals(object compare)
+    public override bool Equals(object? compare)
     {
         try
         {
-            if (compare == null || GetType() != compare.GetType()) return false;
-
-            var compareRadio = compare as PlayerRadioData;
+            if (compare is not PlayerRadioData compareRadio || GetType() != compare.GetType()) return false;
 
             if (!unit.Equals(compareRadio.unit)) return false;
 
@@ -89,8 +87,8 @@ public class PlayerRadioData
     {
         var clone = (PlayerRadioData)MemberwiseClone();
 
-        clone.iff = iff?.Copy();
-        clone.ambient = ambient?.Copy();
+        clone.iff = iff?.Copy()!;
+        clone.ambient = ambient?.Copy()!;
         //ignore position
 
         clone.radios = new RadioData[Constants.MAX_RADIOS];
@@ -101,13 +99,13 @@ public class PlayerRadioData
     }
 
     /// <summary>The first radio that receives it, or else the last one that receives only noise. Null without either.</summary>
-    public RadioData CanHearTransmission(double frequency,
+    public RadioData? CanHearTransmission(double frequency,
         Modulation modulation,
         byte encryptionKey,
         bool strictEncryption,
         uint sendingUnitId,
         List<int> blockedRadios,
-        out RadioReceivingState receivingState,
+        out RadioReceivingState? receivingState,
         out bool decryptable)
     {
         var signal = new Signal(frequency, modulation, encryptionKey, sendingUnitId);

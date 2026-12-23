@@ -26,7 +26,7 @@ public sealed class SettingsFile : IDisposable
     private readonly Timer _timer;
     private volatile bool _disposed;
     private int _failures;
-    private string _saved;
+    private string? _saved;
 
     /// <param name="path">Read now if it exists.</param>
     /// <param name="versionSection">The section to keep the version of the file format in.</param>
@@ -95,12 +95,12 @@ public sealed class SettingsFile : IDisposable
         Save();
     }
 
-    private void OnProcessExit(object sender, EventArgs e)
+    private void OnProcessExit(object? sender, EventArgs e)
     {
         Save();
     }
 
-    private string ReadText()
+    private string? ReadText()
     {
         for (var attempt = 0;; attempt++)
             try

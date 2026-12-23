@@ -47,7 +47,7 @@ public sealed class ProfileStore : ISettingsStore<ProfileSettings>, IDisposable
     /// <summary>The selected profile's keys and buttons. Never changes; a new one replaces it.</summary>
     public IReadOnlyDictionary<InputBinding, InputDevice> Bindings => _selected.Bindings;
 
-    private Profile Default => Find(DefaultName);
+    private Profile Default => Find(DefaultName)!;
 
     public void Dispose()
     {
@@ -56,10 +56,10 @@ public sealed class ProfileStore : ISettingsStore<ProfileSettings>, IDisposable
 
     public ProfileSettings Current => _selected.Current;
 
-    public event Action<ProfileSettings, ProfileSettings> Changed;
+    public event Action<ProfileSettings, ProfileSettings>? Changed;
 
     /// <summary>Another profile was selected, with other settings and keys. Raised after Changed, on the same thread.</summary>
-    public event Action Selected;
+    public event Action? Selected;
 
     public void Update(Func<ProfileSettings, ProfileSettings> change)
     {
@@ -207,7 +207,7 @@ public sealed class ProfileStore : ISettingsStore<ProfileSettings>, IDisposable
         Selected?.Invoke();
     }
 
-    private Profile Find(string name)
+    private Profile? Find(string name)
     {
         return _profiles.Find(p => p.Name.Equals(WithoutExtension(name), StringComparison.OrdinalIgnoreCase));
     }
@@ -272,7 +272,7 @@ public sealed class ProfileStore : ISettingsStore<ProfileSettings>, IDisposable
         {
             Name = name;
             _bindings = File.Read(f => Enum.GetValues<InputBinding>().Select(b => ReadBinding(f, b))
-                .Where(d => d != null).ToDictionary(d => d.InputBind));
+                .OfType<InputDevice>().ToDictionary(d => d.InputBind));
             Flush();
         }
 
@@ -310,7 +310,7 @@ public sealed class ProfileStore : ISettingsStore<ProfileSettings>, IDisposable
             });
         }
 
-        private static InputDevice ReadBinding(ConfigFile file, InputBinding binding)
+        private static InputDevice? ReadBinding(ConfigFile file, InputBinding binding)
         {
             var section = binding.ToString();
             if (!file.HasSection(section)) return null;

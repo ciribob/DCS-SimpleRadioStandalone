@@ -77,7 +77,7 @@ public static class UpdaterChecker
         }
 
 
-        Task.Run(async Task () =>
+        Task.Run(async () =>
         {
             while (IsDCSRunning())
             {
@@ -135,7 +135,7 @@ public struct UpdateResult
     public bool UpdateAvailable { get; set; }
     public string Branch { get; set; }
     public Version Version { get; set; }
-    public string Url { get; set; }
+    public string? Url { get; set; }
     public bool Beta { get; set; }
     public bool Error { get; set; }
 

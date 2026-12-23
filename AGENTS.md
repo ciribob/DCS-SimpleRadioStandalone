@@ -88,7 +88,7 @@ Libraries and programs are in `src/`, their tests in `tests/`, everything else t
 - Audio constants live in `src/SRS.Protocol/Constants.cs`: 16 kHz mic, 48 kHz output, 40 ms frames,
   50 ms jitter buffer, max 11 radios.
 - WPF apps use MahApps.Metro, NLog and Sentry. Their view models use CommunityToolkit.Mvvm and live in libraries
-  that must not know a UI framework (`DependencyTests` checks this). Nullable is only on in the Lua bridge and the gateway.
+  that must not know a UI framework (`DependencyTests` checks this). Null checks are on in the libraries up to `SRS.Client.Net`, the Lua bridge and the gateway, where a warning about null fails the build.
 - Radio models/presets are JSON under `src/SRS.Client.WPF/RadioModels/` and `src/SRS.Client.WPF/Presets/`,
   selected by the `model` name in Lua. See `src/SRS.Client.WPF/RadioModels/HOWTO.md`.
 

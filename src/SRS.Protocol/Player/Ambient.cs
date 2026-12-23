@@ -9,7 +9,7 @@ public class Ambient
     [JsonPropertyName("abType")] public string abType = "";
     [JsonPropertyName("vol")] public float vol = 0.15f;
 
-    public override bool Equals(object obj)
+    public override bool Equals(object? obj)
     {
         if (obj == null || GetType() != obj.GetType())
             return false;

@@ -113,7 +113,7 @@ public struct ShortGuid
     /// </summary>
     /// <param name="obj">The object to compare</param>
     /// <returns></returns>
-    public override bool Equals(object obj)
+    public override bool Equals(object? obj)
     {
         if (obj is ShortGuid)
             return _guid.Equals(((ShortGuid)obj)._guid);

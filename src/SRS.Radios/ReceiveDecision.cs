@@ -132,7 +132,7 @@ public static class ReceiveDecision
 
         if (x.ReceivingRadio == null || x.ReceivingState == null) return 1;
 
-        if ((y.ReceivingRadio == null) | (y.ReceivingState == null)) return -1;
+        if (y.ReceivingRadio == null || y.ReceivingState == null) return -1;
 
         if (x.Decryptable) xScore += 16;
 

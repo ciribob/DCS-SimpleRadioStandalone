@@ -34,7 +34,7 @@ public sealed class GatewayClient
     private readonly Func<IPEndPoint> _server;
     private TimeSpan _backoff = MinBackoff;
     private long _nextAttempt = long.MinValue;
-    private SendOnlyClient _connection;
+    private SendOnlyClient? _connection;
     private long _started;
 
     /// <param name="name">Of the gateway itself.</param>
@@ -46,13 +46,13 @@ public sealed class GatewayClient
     }
 
     /// <summary>Gets every voice packet the server sends. Called on the voice thread.</summary>
-    public Action<byte[]> VoiceReceived { get; init; }
+    public Action<byte[]>? VoiceReceived { get; init; }
 
     /// <summary>Someone joined or changed (true), or left (false). Called on the thread of the connection.</summary>
-    public Action<ClientData, bool> ClientChanged { get; init; }
+    public Action<ClientData, bool>? ClientChanged { get; init; }
 
     /// <summary>The connection was made or lost: call <see cref="Update" /> soon. Raised on any thread.</summary>
-    public event Action UpdateNeeded;
+    public event Action? UpdateNeeded;
 
     /// <summary>As of the last <see cref="Update" />.</summary>
     public bool IsConnected { get; private set; }
@@ -98,7 +98,7 @@ public sealed class GatewayClient
     /// <summary>Adds a client, or changes it if it is different. Does nothing without a connection.</summary>
     public void Set(ClientData client)
     {
-        if (!IsConnected) return;
+        if (!IsConnected || _connection == null) return;
 
         var since = MonotonicClock.Ticks;
         if (_registered.TryGetValue(client.ClientGuid, out var current))
@@ -121,7 +121,7 @@ public sealed class GatewayClient
     public bool Remove(string guid)
     {
         if (!_registered.Remove(guid, out var current)) return false;
-        _connection.Unregister(current.Client);
+        _connection?.Unregister(current.Client);
         return true;
     }
 
@@ -141,7 +141,7 @@ public sealed class GatewayClient
     public bool Send(VoiceSender sender, byte[] opus, double[] frequencies, byte[] modulations, byte[] encryptions,
         uint unitId)
     {
-        return IsConnected && _registered.ContainsKey(sender.Guid) &&
+        return IsConnected && _connection != null && _registered.ContainsKey(sender.Guid) &&
                _connection.Send(sender, opus, frequencies, modulations, encryptions, unitId);
     }
 

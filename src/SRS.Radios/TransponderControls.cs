@@ -14,7 +14,7 @@ public sealed class TransponderControls
         _player = player;
     }
 
-    public Transponder GetTransponder(bool onlyIfOverlayControls = false)
+    public Transponder? GetTransponder(bool onlyIfOverlayControls = false)
     {
         var radios = _player.Radios;
 

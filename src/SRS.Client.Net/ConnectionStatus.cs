@@ -15,7 +15,7 @@ public class ConnectionStatus
         Address = address;
     }
 
-    public IPEndPoint Address { get; }
+    public IPEndPoint? Address { get; }
 
     public bool Connected { get; }
 }

@@ -15,17 +15,16 @@ full checklist: tick a row there once it is checked. Numbers such as #44 are bug
 
 ## Setup
 
-The test build is in `install-build`, made by `publish.ps1 -NoSign -NoRedist`. It isn't in git. Running `publish.ps1` again
-**deletes the folder**, with the settings and logs of the test.
+The test build is in `install-build-2`. It isn't in git. It was made on 23 December 2026 from commit `06be4cb5`, with
+`publish.ps1 -NoSign -NoRedist`, so it has everything up to and including the fixes of the third review.
 
-It was made on 23 December 2026 from commit `4aac2f48`, so it has everything up to and including the second review and the clean-up. It lacks
-the two structure rounds and the fixes of the third review (`06be4cb5`), so test recordings (#164) and reconnecting in flight
-(#166) with a newer build.
+`install-build` has an older build, from `4aac2f48`. It lacks the two structure rounds and those fixes, such as recordings (#164)
+and reconnecting in flight (#166), so don't use it for this test. `publish.ps1` **deletes `install-build`** when it runs.
 
-1. Close the installed SRS client **and** server. Both versions use the same ports. Both also show 2.4.1.0, so check which one
-   is running by its folder.
-2. Start `install-build\Server\SRS-Server.exe`. It makes a new `server.cfg` with the default settings.
-3. Start `install-build\Client\SR-ClientRadio.exe` from its own folder. It has a copy of the settings and the default profile of
+1. Close every other SRS client **and** server: the installed ones and those from `install-build`. They all use the same ports.
+   They also all show 2.4.1.0, so check which one is running by its folder.
+2. Start `install-build-2\Server\SRS-Server.exe`. It makes a new `server.cfg` with the default settings.
+3. Start `install-build-2\Client\SR-ClientRadio.exe` from its own folder. It has a copy of the settings and the default profile of
    the installed client, whose own files are not touched.
 4. The DCS scripts already installed work with this build, because what DCS and SRS send each other hasn't changed. They don't
    test the new radio export, which runs from GameGUI instead of `Export.lua` (pull request 1046). For that, run this build's
@@ -34,7 +33,7 @@ the two structure rounds and the fixes of the third review (`06be4cb5`), so test
 
 To go back: close both and start the installed ones. After using the new installer, install 2.4.1.0 again.
 
-**A voice to listen to**, instead of a second person. In PowerShell, in `install-build\ExternalAudio`:
+**A voice to listen to**, instead of a second person. In PowerShell, in `install-build-2\ExternalAudio`:
 
 ```powershell
 .\DCS-SR-ExternalAudio.exe -t "Radio check, one two three four five six seven eight nine ten" -f 251 -m AM -c 2 -n Tester

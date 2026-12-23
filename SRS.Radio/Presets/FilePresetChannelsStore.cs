@@ -1,8 +1,7 @@
 ﻿using System;
 using System.Collections.Generic;
-using System.Globalization;
 using System.IO;
-using System.Text.RegularExpressions;
+using System.Linq;
 using Ciribob.DCS.SimpleRadio.Standalone.Common.Helpers;
 using Ciribob.DCS.SimpleRadio.Standalone.Common.Settings;
 using NLog;
@@ -10,7 +9,7 @@ using LogManager = NLog.LogManager;
 
 namespace Ciribob.DCS.SimpleRadio.Standalone.Client.Settings.RadioChannels;
 
-public partial class FilePresetChannelsStore
+public class FilePresetChannelsStore
 {
     private static readonly Logger Logger = LogManager.GetCurrentClassLogger();
     private readonly ISettingsStore<ClientSettings> _settings;
@@ -36,10 +35,17 @@ public partial class FilePresetChannelsStore
     {
         try
         {
-            var file = FindRadioFile(NormaliseString(radioName));
+            var file = FindRadioFile(PresetFile.RadioKey(radioName));
             if (file == null) return [];
 
-            return mids ? ReadMidsFrequenciesFromFile(file) : ReadFrequenciesFromFile(file);
+            return mids
+                ? PresetFile.ReadMidsChannels(file).Select(channel => new PresetChannel
+                {
+                    Text = channel.Name, MidsChannel = (int)channel.Frequency,
+                    Value = RadioCalculator.Link16.ChannelToFrequency((int)channel.Frequency)
+                }).ToList()
+                : PresetFile.ReadFrequencies(file).Select(channel => new PresetChannel
+                    { Text = channel.Name, Value = channel.Frequency * RadioCalculator.MHz }).ToList();
         }
         catch (Exception ex) when (ex is IOException or UnauthorizedAccessException or ArgumentException)
         {
@@ -50,7 +56,7 @@ public partial class FilePresetChannelsStore
 
     public string CreatePresetFile(string radioName)
     {
-        var normalisedName = NormaliseString(radioName);
+        var normalisedName = PresetFile.RadioKey(radioName);
         var path = Path.ChangeExtension(Path.Combine(PresetsFolder, normalisedName), "txt");
         try
         {
@@ -67,114 +73,8 @@ public partial class FilePresetChannelsStore
         }
     }
 
-    private List<PresetChannel> ReadFrequenciesFromFile(string filePath)
+    private string FindRadioFile(string radio)
     {
-        var channels = new List<PresetChannel>();
-        var lines = File.ReadAllLines(filePath);
-
-        if (lines?.Length > 0)
-            foreach (var line in lines)
-            {
-                var trimmed = line.Trim();
-                if (trimmed.Length > 0)
-                    try
-                    {
-                        var split = trimmed.Split('|');
-
-                        var name = "";
-                        double frequency = 0;
-                        if (split.Length >= 2)
-                        {
-                            name = split[0];
-                            frequency = double.Parse(split[1], CultureInfo.InvariantCulture);
-                        }
-                        else
-                        {
-                            name = trimmed;
-                            frequency = double.Parse(trimmed, CultureInfo.InvariantCulture);
-                        }
-
-                        channels.Add(new PresetChannel
-                        {
-                            Text = name,
-                            Value = frequency * RadioCalculator.MHz
-                        });
-                    }
-                    catch (Exception)
-                    {
-                        Logger.Log(LogLevel.Info, "Error parsing frequency  " + trimmed);
-                    }
-            }
-
-        return channels;
+        return PresetFile.In(PresetsFolder).FirstOrDefault(file => radio.StartsWith(file.Radio)).Path;
     }
-
-    private List<PresetChannel> ReadMidsFrequenciesFromFile(string filePath)
-    {
-        var channels = new List<PresetChannel>();
-        var lines = File.ReadAllLines(filePath);
-
-
-        if (lines?.Length > 0)
-            foreach (var line in lines)
-            {
-                var trimmed = line.Trim();
-                if (trimmed.Length > 0)
-                    try
-                    {
-                        var split = trimmed.Split('|');
-
-                        var name = "";
-                        var midsChannel = 0;
-                        if (split.Length >= 2)
-                        {
-                            name = split[0];
-                            midsChannel = int.Parse(split[1], CultureInfo.InvariantCulture);
-                        }
-                        else
-                        {
-                            name = trimmed;
-                            midsChannel = int.Parse(trimmed, CultureInfo.InvariantCulture);
-                        }
-
-                        if (midsChannel > 0 && midsChannel < 127)
-                            channels.Add(new PresetChannel
-                            {
-                                Text = name,
-                                Value = RadioCalculator.Link16.ChannelToFrequency(midsChannel),
-                                MidsChannel = midsChannel
-                            });
-                    }
-                    catch (Exception)
-                    {
-                        Logger.Log(LogLevel.Info, "Error parsing frequency  " + trimmed);
-                    }
-            }
-
-        return channels;
-    }
-
-    private string FindRadioFile(string radioName)
-    {
-        var files = Directory.EnumerateFiles(PresetsFolder);
-
-        foreach (var fileAndPath in files)
-            if (Path.GetExtension(fileAndPath).ToLowerInvariant() == ".txt")
-            {
-                var name = Path.GetFileNameWithoutExtension(fileAndPath);
-
-                if (radioName.StartsWith(NormaliseString(name))) return fileAndPath;
-            }
-
-        return null;
-    }
-
-    public static string NormaliseString(string str)
-    {
-        //only allow alphanumeric, remove all spaces etc
-        return NormaliseRegex().Replace(str, "").ToLower();
-    }
-
-    [GeneratedRegex("[^a-zA-Z0-9]")]
-    private static partial Regex NormaliseRegex();
 }

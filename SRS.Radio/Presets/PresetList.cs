@@ -9,8 +9,6 @@ namespace Ciribob.DCS.SimpleRadio.Standalone.Client.Settings.RadioChannels;
 /// <summary>Puts together a radio's presets from the user's files and the server's.</summary>
 public static class PresetList
 {
-    private const int LastMidsChannel = 126;
-
     public static List<PresetChannel> Build(string radioName, Modulation modulation, double min, double max,
         ServerPresetConfiguration use, FilePresetChannelsStore files, IEnumerable<ServerPresetChannel> serverPresets)
     {
@@ -36,7 +34,7 @@ public static class PresetList
 
         // without presets, a MIDS radio offers every channel
         if (mids && channels.Count == 0)
-            for (var i = 1; i <= LastMidsChannel; i++)
+            for (var i = 1; i <= PresetFile.LastMidsChannel; i++)
                 channels.Add(new PresetChannel
                 {
                     MidsChannel = i, Channel = i, Text = "MIDS " + i,
@@ -59,7 +57,7 @@ public static class PresetList
         PresetChannel Mids(ServerPresetChannel preset)
         {
             var channel = (int)preset.Frequency;
-            return channel is > 0 and <= LastMidsChannel
+            return channel is > 0 and <= PresetFile.LastMidsChannel
                 ? new PresetChannel
                 {
                     Value = RadioCalculator.Link16.ChannelToFrequency(channel), Text = preset.Name,

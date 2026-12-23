@@ -40,11 +40,7 @@ public sealed class ServerSettingsStore : FileSettingsStore<ServerSettings>, IDi
 
         var folder = Path.GetDirectoryName(File.FullPath)!;
         _channels = new Lazy<string>(() =>
-        {
-            var helper = new ServerChannelPresetHelper(folder);
-            helper.LoadPresets();
-            return JsonSerializer.Serialize(helper.Presets, PresetJson);
-        });
+            JsonSerializer.Serialize(ReadPresets(Path.Combine(folder, "Presets")), PresetJson));
         _awacsRadios = new Lazy<string>(() =>
             JsonSerializer.Serialize(ReadAwacsRadios(Path.Combine(folder, "Presets", AwacsRadiosFile)), PresetJson));
 
@@ -85,6 +81,29 @@ public sealed class ServerSettingsStore : FileSettingsStore<ServerSettings>, IDi
         settings["SERVER_PRESETS"] = current.PresetsEnabled ? _channels.Value : "{}";
         settings["SERVER_EAM_RADIO_PRESET"] = current.ExternalAwacsRadioPresetEnabled ? _awacsRadios.Value : "[]";
         return settings;
+    }
+
+    private static Dictionary<string, List<ServerPresetChannel>> ReadPresets(string folder)
+    {
+        var presets = new Dictionary<string, List<ServerPresetChannel>>();
+        try
+        {
+            if (!Directory.Exists(folder)) return presets;
+
+            foreach (var (radio, path) in PresetFile.In(folder))
+            {
+                var mids = radio.Contains("mids");
+                var channels = mids ? PresetFile.ReadMidsChannels(path) : PresetFile.ReadFrequencies(path);
+                if (mids) channels.ForEach(channel => channel.Name += " | " + channel.Frequency);
+                if (channels.Count > 0) presets[radio] = channels;
+            }
+        }
+        catch (Exception ex)
+        {
+            Logger.Error(ex, "Error loading Server Presets");
+        }
+
+        return presets;
     }
 
     private static List<CustomRadio> ReadAwacsRadios(string path)

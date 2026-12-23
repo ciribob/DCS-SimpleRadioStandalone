@@ -1,5 +1,6 @@
 ﻿using System.Collections.Generic;
 using Ciribob.DCS.SimpleRadio.Standalone.Client.Settings.RadioChannels;
+using Ciribob.DCS.SimpleRadio.Standalone.Common.Settings;
 
 namespace Ciribob.DCS.SimpleRadio.Standalone.Client;
 
@@ -25,7 +26,7 @@ public sealed class RadioPresets : IRadioPresets
         var radio = _session.Player.Radios.radios[_radio];
         Channels = PresetList.Build(radio.name, radio.modulation, min, max,
             _session.Settings.Profiles.Current.ServerPresets,
-            _files, _session.Server.GetPresetChannels(FilePresetChannelsStore.NormaliseString(radio.name)));
+            _files, _session.Server.GetPresetChannels(PresetFile.RadioKey(radio.name)));
     }
 
     public void Clear()

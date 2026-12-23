@@ -72,6 +72,7 @@ GitHub rate limits, F-104G) aren't listed: they need their own check.
 | 2.4.1.0 | Now | # | Kind | How to check | Checked |
 |---|---|---|---|---|---|
 | Changing the PC's clock upsets DCS and LotATC status, PTT delays and receive lights | No effect | 1 | Fix | Change the clock by an hour while connected | |
+| A server's MIDS preset for channel 126 never reaches clients | It does | 146 | Fix | A server preset file `MIDS.txt` with `Last\|126` | |
 | Channel down from beyond the last preset does nothing | Goes to the last preset | 55 | Fix | Shorten a preset file, then channel down | |
 | "Create" in the overlay makes a preset file that can't be saved in Notepad for a while | It can be saved at once | 104 | Fix | A radio without presets, "Create", open it, add a line and save | |
 | The preset list in the overlay is sometimes blank although a channel was chosen automatically | It shows the channel | 103 | Fix | Automatic presets on, overlay open, change aircraft a few times | |

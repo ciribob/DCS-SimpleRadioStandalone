@@ -2,6 +2,7 @@
 using System.Threading.Tasks;
 using Ciribob.DCS.SimpleRadio.Standalone.Client.Settings.RadioChannels;
 using Ciribob.DCS.SimpleRadio.Standalone.Common.Models.Player;
+using Ciribob.DCS.SimpleRadio.Standalone.Common.Settings;
 using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
 
@@ -69,7 +70,7 @@ public sealed partial class PresetChannelsViewModel : ObservableObject, IRadioPr
         var radio = _session.Player.Radios.radios[_radioId];
         var channels = PresetList.Build(radio.name, radio.modulation, _min, _max,
             _session.Settings.Profiles.Current.ServerPresets, _files,
-            _session.Server.GetPresetChannels(FilePresetChannelsStore.NormaliseString(radio.name)));
+            _session.Server.GetPresetChannels(PresetFile.RadioKey(radio.name)));
         Replace(channels);
         CanCreate = channels.Count == 0;
     }

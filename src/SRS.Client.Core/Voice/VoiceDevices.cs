@@ -34,8 +34,10 @@ public sealed class VoiceDevices(VoiceClient voice, IAudioBackend devices) : IDi
         _ownVoice = null;
     }
 
-    /// <summary>A device stopped by itself, for example because it was unplugged. The default one takes over, until the chosen one
-    ///     is back.</summary>
+    /// <summary>
+    ///     A device stopped by itself, for example because it was unplugged. The default speakers take over until the chosen
+    ///     ones are back. For a chosen microphone nothing takes over: the player is silent until it is back.
+    /// </summary>
     public event Action<Exception> Failed;
 
     /// <param name="deviceId">Null for the default.</param>
@@ -48,8 +50,11 @@ public sealed class VoiceDevices(VoiceClient voice, IAudioBackend devices) : IDi
     /// <param name="deviceId">Null for the default.</param>
     public void StartMicrophone(string deviceId = null)
     {
-        _microphone = Start(new SteadyAudioStream(devices, deviceId,
-            id => devices.OpenInput(id, Constants.MIC_SAMPLE_RATE, voice.Microphone.Add)), _microphone);
+        // nobody expects another microphone, such as that of a webcam, to be live
+        var opened = new SteadyAudioStream(devices, deviceId,
+            id => devices.OpenInput(id, Constants.MIC_SAMPLE_RATE, voice.Microphone.Add), false);
+        opened.Failed += _ => voice.MicrophoneLost();
+        _microphone = Start(opened, _microphone);
     }
 
     /// <summary>Plays the player's own transmissions on another device, usually for recording.</summary>

@@ -1,9 +1,11 @@
 ﻿using System;
 using System.IO;
 using System.Net;
+using System.Threading;
 using Microsoft.VisualStudio.TestTools.UnitTesting;
 using SRS.Client.Core;
 using SRS.Client.Core.Voice;
+using SRS.Radios.State;
 using SRS.Settings;
 using SRS.Tests.Support;
 
@@ -19,6 +21,7 @@ public class VoiceDevicesTests
         Path.Combine(Path.GetTempPath(), "srs-voice-devices-" + Guid.NewGuid().ToString("N"));
 
     private VoiceDevices _devices;
+    private ClientSession _session;
     private ClientSettingsStore _settings;
     private VoiceClient _voice;
 
@@ -27,7 +30,8 @@ public class VoiceDevicesTests
     {
         Directory.CreateDirectory(_folder);
         _settings = new ClientSettingsStore(_folder + Path.DirectorySeparatorChar);
-        _voice = new VoiceClient(new ClientSession(_settings), new IPEndPoint(IPAddress.Loopback, 1));
+        _session = new ClientSession(_settings);
+        _voice = new VoiceClient(_session, new IPEndPoint(IPAddress.Loopback, 1));
         _devices = new VoiceDevices(_voice, _backend);
     }
 
@@ -96,5 +100,35 @@ public class VoiceDevicesTests
         _backend.Streams[1].Fail(unplugged);
         Assert.AreSame(unplugged, reported);
         Assert.IsFalse(_backend.Streams[0].Closed);
+    }
+
+    [TestMethod]
+    public void NoOtherMicrophoneGoesLive() // was known bug #76
+    {
+        _devices.StartMicrophone("headset");
+        var loud = new short[640];
+        Array.Fill<short>(loud, 8000);
+        _backend.Captured(loud);
+        _session.Player.Sending = new RadioSendingState { IsSending = true, SendingOn = 1 };
+
+        _backend.Unplugged.Add("headset");
+        _backend.Streams[0].Fail(new IOException("unplugged"));
+        TestServer.WaitFor(() => _backend.Streams[0].Closed, "the end of it");
+        Assert.IsFalse(_session.Player.Sending.IsSending, "the radio doesn't show as sending");
+        Assert.AreEqual(-100, _voice.Microphone.Level);
+        Thread.Sleep(1000);
+        CollectionAssert.AreEqual(new[] { "in headset 16000" }, _backend.Opened);
+
+        _backend.Unplugged.Remove("headset");
+        TestServer.WaitFor(() => _backend.Streams.Count == 2 && _backend.Streams[1].Started, "the headset again");
+        Assert.AreEqual("in headset 16000", _backend.Opened[1]);
+    }
+
+    [TestMethod]
+    public void AnotherDefaultMicrophoneReplacesTheDefault()
+    {
+        _devices.StartMicrophone();
+        _backend.Streams[0].Fail(new IOException("unplugged"));
+        TestServer.WaitFor(() => _backend.Streams.Count == 2 && _backend.Streams[1].Started, "the next default");
     }
 }

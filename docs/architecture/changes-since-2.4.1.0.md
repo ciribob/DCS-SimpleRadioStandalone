@@ -20,10 +20,10 @@ GitHub rate limits, F-104G) aren't listed: they need their own check.
 | What | # | How to compare |
 |---|---|---|
 | **Loudness of weak signals.** 2.4.1.0 applies range and terrain losses twice by accident, so the voice drops off much faster than the code meant: at 90% of the range it is at 1% (-40 dB), not 10% (-20 dB). The rewrite fixed that for a while, which made weak signals louder; it now has the same curve as 2.4.1.0, written down as `VoiceMath.VolumeAfterLoss`. `WeakSignalsAreAsLoudAsIn2410` compares it with the released code | 42 | Fly out to 80–100% of the range, and behind a ridge, with both versions. To change the drop-off, change that one function |
-| Fields meant to be left out of the messages to DCS are still sent | 58 | |
-| `SERVER_IP` limits voice only, not TCP | 63 | Open question |
+| Fields meant to be left out of the messages to DCS are still sent | 58 | Decided: tools may use them by now |
+| `SERVER_IP` limits voice only, not TCP | 63 | Decided: not in this release |
+| The first automatic profile that fits an aircraft wins, not the longest: with `F-1` before `F-16`, an F-16 gets `F-1` | 121 | Decided |
 | After packets were late once, the rest of that transmission plays late | | It mattered too rarely for the code it took, see optimisation 15 |
-| Leaving External AWACS mode with "Disconnect" doesn't tell the server, which keeps the player on that side until the next message from DCS or a reconnect | 65 | Leave the mode without DCS running, look at the client list |
 
 ## Compatibility
 
@@ -47,12 +47,13 @@ GitHub rate limits, F-104G) aren't listed: they need their own check.
 | Reconnecting in the same aircraft sets radios that are tuned in the overlay to their lowest frequency. The same after DCS hangs for more than 10 seconds | They get the frequencies of the aircraft | 71 | Fix | Sit in an FC3 aircraft, disconnect and connect again | |
 | After disconnecting, the icon could show a failed connection | Only after a connection failed or was lost | 72 | Fix | Disconnect and look at the server and VOIP icons. Then stop the server while connected | |
 | Without a working microphone, Audio Preview and connecting showed slightly different messages | The same message | | Fix | Block the microphone in the privacy settings of Windows, then try both | |
-| Unplugging a headset while connected silenced it until reconnecting | The default device of Windows takes over within about a second, and the headset again within about 2 seconds after plugging it in. With a chosen microphone, the default microphone transmits meanwhile. The mic output never moves to another device | 76 | Fix | Choose the headset in SRS, connect, pull the plug, talk and listen, and plug it in again | |
+| Unplugging a headset while connected silenced it until reconnecting | The default speakers of Windows take over within about a second, and the headset again within about 2 seconds after plugging it in. A chosen microphone stays silent until it is back, so no other one is live The mic output never moves to another device | 76 | Fix | Choose the headset in SRS, connect, pull the plug, talk and listen, and plug it in again | |
 | Voice reached others 50 ms later than necessary | 30 ms earlier with noise suppression on, which is the default. 50 ms earlier if both sides have it off, and the incoming volume control too | 82 | Fix | Talk to someone next to you, or compare with 2.4.1.0 | |
 | Noise suppression needed about 3 seconds to remove a constant hum or tone | About 2 seconds. Voices sound the same: at most 0.4 dB off the original instead of 0.8 | 82 | Review | Talk with a fan or engine noise in the background, also for long without a pause | |
 | On uneven connections, words lost 40 ms now and then | Nothing is left out. The voice can stay a little later until the transmission ends | 86 | Fix | Listen to somebody with a bad connection | |
 | A lost packet moved the words around it together. Often it also played the end and start tones in the middle of a sentence | 40 ms of silence, faded in and out, and no tones | 85, 87, 126 | Fix | Listen to somebody on bad Wi-Fi, who was already talking before you joined | |
 | The end tone came as soon as the voice stopped | 80 ms later, because it could have been a lost packet. With interference on, an FM voice that was suppressed is also heard 80 ms later | 87 | Review | Listen to the end of several transmissions | |
+| With realistic RX interference and the distance limit, the farther of two FM callers on a frequency was heard | The nearer one is. A station without a position, such as External Audio without coordinates, counts as the nearest | 158 | Agreed | Two people at different distances call on FM at the same time | |
 | "Transponder Power" did nothing when pressed | It turns the transponder on and off | 88 | Fix | Assign it, connect, press it in an aircraft with IFF controlled by the overlay | |
 | Two control keys held together repeated all the time. A held overlay key made the overlay flicker | Each acts once when it is pressed. Two pressed at the same moment both act | 89 | Fix | Hold two frequency keys, then the overlay key | |
 | Letting go of a hat, mouse or Xbox button could assign it. A hat could end up bound to its centre | Only pressing assigns. **A binding to the centre of a hat no longer does anything**, and has to be assigned again | 90 | Fix | Hold a hat, click "Set", let go: nothing. Press it: assigned | |
@@ -104,18 +105,20 @@ GitHub rate limits, F-104G) aren't listed: they need their own check.
 | With betas allowed, an old beta is offered over a newer release | The newest is offered | 45 | Fix | Tests only | |
 | Emptying the intercom number in the AWACS overlay probably crashes the client | It is ignored | 145 | Fix | AWACS overlay, External AWACS mode: select the intercom number and press Delete | |
 | The buttons for 0.001 MHz in the AWACS overlay say 0.01 MHz | They say 0.001 MHz | | Fix | Point at them | |
-| Changing the profile always reads the preset files again and clears the chosen preset in the list | Only if "server presets" is different in the two profiles. "Reload" still does it | | Review | Change the profile with a preset chosen | |
+| Changing the profile always reads the preset files again and clears the chosen preset in the list | Only if "server presets" is different in the two profiles. "Reload" still does it | | Agreed | Change the profile with a preset chosen | |
+| "Auto Connect" and "Auto Connect Prompt" do nothing | With the first off, SRS ignores the server that DCS reports. The second asks before connecting. Nothing changes with the default settings | 136 | Agreed | Join a server with each of them changed | |
 | The question about an update is a plain Windows message | A Windows dialog with the same words and answers | | Fix | Only with a new release | |
 | If the presets folder is gone, or a preset file can't be read, radios that are tuned in the overlay stop every update from DCS | The radios work, without presets. The log says why | 134 | Fix | Choose a presets folder, rename it, and connect in an aircraft with such a radio | |
 | The last half second before leaving isn't in a recording | It is | 164 | Fix | Record, talk, and disconnect in the middle of a word | |
 | Without a `Recordings` folder that can be written to, connecting fails with a message about sound output | Connecting works, and the log says that nothing is recorded | 164 | Fix | Recording on, make a file called `Recordings` instead of the folder | |
-| `-cfg=` with a folder that doesn't exist probably stops SRS from starting (read in the code, not tried) | It starts with default settings and can't save changes. The log says so | | Review | A shortcut with a typing error in the folder | |
+| `-cfg=` with a folder that doesn't exist probably stops SRS from starting (read in the code, not tried) | It starts with default settings and can't save changes. The log says so | | Agreed | A shortcut with a typing error in the folder | |
 | A favourites file that can't be read shows the whole error | A short message with a title and icon | | Internal | Put a folder called `FavouriteServers.csv` in its place | |
 
 ### External AWACS mode
 
 | 2.4.1.0 | Now | # | Kind | How to check | Checked |
 |---|---|---|---|---|---|
+| "Disconnect" doesn't tell the server, which keeps the player on that side until the next message from DCS or a reconnect | The side is given up at once | 65 | Agreed | Leave the mode without DCS running, look at the client list | |
 | A channel without a preset in the radio file stops all updates | It is ignored | 56 | Fix | Channel 0 in `awacs-radios-custom.json`, automatic presets off | |
 | The radio file is read once, until SRS restarts | Read at every connection | 57 | Fix | Edit it, disconnect and connect the mode | |
 | Reconnecting quickly can switch the player between both sides | It can't | 60 | Fix | Disconnect and connect the mode at once, with the other side's password | |
@@ -126,29 +129,29 @@ GitHub rate limits, F-104G) aren't listed: they need their own check.
 |---|---|---|---|---|---|
 | Names, passwords and device names lose quotes, and `{x}` causes errors | Kept exactly | 17, 18, 19 | Fix | Use `{x}` and `"x"` as name and password, restart | |
 | A bad value counts as false or 0; an unreadable line resets the whole file | A bad value gets its default; other lines are kept | | Fix | Break one line by hand | |
-| Settings appear in the file once used | All are written at the start | | Review | Start with empty files and compare them | |
-| `ClientIdLong`, `MicBoost` and `RadioSize` are written, but unused | Not added; left alone if there | | Review | As above | |
+| Settings appear in the file once used | All are written at the start | | Agreed | Start with empty files and compare them | |
+| `ClientIdLong`, `MicBoost` and `RadioSize` are written, but unused | Not added; left alone if there | | Agreed | As above | |
 | A profile that can't be read is emptied | Kept as `.cfg.bak` | 25 | Fix | Put rubbish in a profile file | |
 | A profile called `global` overwrites `global.cfg` | It doesn't | 26 | Fix | Add one | |
 | A profile list without `default` is reset | It is kept | 27 | Fix | Edit the list in `global.cfg` | |
 | Renaming with `-cfg=` loses the profile | It works | 35 | Fix | Start with `-cfg=`, rename a profile | |
 | Adding, copying or renaming to an existing name overwrites that profile | The name is refused | 36 | Fix | Try each | |
-| Adding a profile whose file exists starts empty and overwrites it | Opens the file | | Review | Remove a profile from the list only, add it again | |
+| Adding a profile whose file exists starts empty and overwrites it | Opens the file | | Agreed | Remove a profile from the list only, add it again | |
 
 ## Server owners
 
 | 2.4.1.0 | Now | # | Kind | How to check | Checked |
 |---|---|---|---|---|---|
 | Clients get only the rules written in `server.cfg`, and use their own defaults for the rest | Always every rule | 14 | Agreed | New server without a `server.cfg` | |
-| `server.cfg` lists settings once used | Lists every setting from the start | 15 | Review | Start without a file and compare | |
-| Unknown keys in `[General Settings]` are passed on to clients | Kept in the file, not passed on | | Review | Does any tool rely on it? | |
+| `server.cfg` lists settings once used | Lists every setting from the start | 15 | Agreed | Start without a file and compare | |
+| Unknown keys in `[General Settings]` are passed on to clients | Kept in the file, not passed on | | Agreed | Does any tool rely on it? | |
 | One bad line resets the file or stops the server | Only that line is ignored | | Fix | Break one line by hand | |
 | Changed test and lobby frequencies reach clients later | At once | 39 | Fix | Change one while a client is connected | |
-| Players who vanish stay listed for up to two hours | About 45 s | 2 | Review | Pull a client's network cable | |
+| Players who vanish stay listed for up to two hours | About 45 s | 2 | Agreed | Pull a client's network cable | |
 | A corrupt `server.cfg` is backed up to the current folder | Next to the file | 12 | Fix | With `-cfg=` elsewhere | |
-| Booleans are sometimes `True`, sometimes `true` | Always lower case, also towards clients and the HTTP API | 13 | Review | Does any tool compare text exactly? | |
+| Booleans are sometimes `True`, sometimes `true` | Always lower case, also towards clients and the HTTP API | 13 | Agreed | Does any tool compare text exactly? | |
 | No such setting | `ALLOW_VOICE_FROM_OTHER_IPS`, off by default | 32 | Agreed | See Security | |
-| Nobody can connect until UPnP has finished; ports can stay open after exit | Clients connect at once; stopping waits up to 4 s to close the ports | 54 | Review | A router with UPnP | |
+| Nobody can connect until UPnP has finished; ports can stay open after exit | Clients connect at once; stopping waits up to 4 s to close the ports | 54 | Agreed | A router with UPnP | |
 | A port in use ends the program silently with code 0, or leaves it without voice | The window shows why; the command line exits with code 1 | 51 | Fix | Start two servers | |
 | A relative client list path stops the server from starting | It works | 52 | Fix | Set one | |
 | Quick restarts leave old exports running | They end with their run | 48 | Fix | Stop and start several times | |
@@ -169,7 +172,7 @@ GitHub rate limits, F-104G) aren't listed: they need their own check.
 | A rejected client's messages still count | Ignored | 20, 37 | Fix | Tests | |
 | Messages can grow without limit | Dropped after 1 MB | 24 | Fix | Tests | |
 | Bad voice packets fill the log, and can decode wrongly | Dropped quietly | 9 | Fix | Tests | |
-| Two connections can use one ID at the same time | A reconnect from the same IP replaces the old one; from another IP it waits | 21, 34 | Review | Kill a client and start it again | |
+| Two connections can use one ID at the same time | A reconnect from the same IP replaces the old one; from another IP it waits | 21, 34 | Agreed | Kill a client and start it again | |
 
 ## Other programs
 
@@ -199,4 +202,4 @@ GitHub rate limits, F-104G) aren't listed: they need their own check.
 | The message about a sound output error has a "Close" button | "OK" | | Internal | Choose an output that is in use | |
 | Settings and presets of the last server stay if a 2.4.1.0 server doesn't send its own | Every connection starts afresh | 142 | Fix | Leave a server with presets, join a 2.4.1.0 server without | |
 | Two stations exactly north, south, east or west of each other count as no distance apart | The real distance counts | 157 | Fix | Only with typed positions, such as External Audio's | |
-| An overlay hotkey changed in `SRSConfig.lua` is used | It isn't: the key is set in the DCS controls (Ctrl+Shift+Esc until then). From the overlay keybinds branch | | Review | Mention it in the release notes | |
+| An overlay hotkey changed in `SRSConfig.lua` is used | It isn't: the key is set in the DCS controls (Ctrl+Shift+Esc until then). From the overlay keybinds branch | | Agreed | Mention it in the release notes | |

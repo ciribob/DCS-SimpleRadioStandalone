@@ -35,6 +35,7 @@ public sealed partial class ConnectionViewModel : ObservableObject
     [ObservableProperty] private bool _isVoiceConnected;
     private int _attempt;
     private Task _leaving = Task.CompletedTask;
+    private bool _asking;
     private int _preparing;
 
     /// <summary>Finds the addresses of a server name.</summary>
@@ -85,8 +86,16 @@ public sealed partial class ConnectionViewModel : ObservableObject
     {
         return _ui.RunAsync(async () =>
         {
+            if (!_settings.Current.AutoConnect)
+            {
+                Logger.Info($"Ignoring auto connect message for {address} - auto connect is off");
+                return;
+            }
+
             if (!IsConnected)
             {
+                if (_settings.Current.AutoConnectPrompt && !await MayConnectAsync(address)) return;
+
                 Logger.Info($"Received auto connect message for {address} - Connecting");
                 ServerAddress = address;
                 await ConnectAsync();
@@ -117,6 +126,22 @@ public sealed partial class ConnectionViewModel : ObservableObject
                 CanConnect = --_preparing == 0;
             }
         });
+    }
+
+    private async Task<bool> MayConnectAsync(string address)
+    {
+        if (_asking) return false; // DCS can say it again before there is an answer
+
+        _asking = true;
+        try
+        {
+            // the user may have connected meanwhile
+            return await _dialogs.AskToConnectAsync(address) && !IsConnected;
+        }
+        finally
+        {
+            _asking = false;
+        }
     }
 
     /// <summary>Doesn't wait until the server is told.</summary>

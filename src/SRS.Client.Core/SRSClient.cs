@@ -229,6 +229,7 @@ public sealed class SRSClient : ISRSClient
         {
             _wasConnected = true;
             _session.PlayerChanged += _tcp.UpdateAsync;
+            _session.ExternalAWACS.Ending += _tcp.EndExternalAWACSAsync;
             _session.Player.IsConnected = true;
 
             _detector = _client.VoiceDetector?.Invoke();
@@ -260,6 +261,7 @@ public sealed class SRSClient : ISRSClient
             _leaving = true;
 
             _session.PlayerChanged -= _tcp.UpdateAsync;
+            _session.ExternalAWACS.Ending -= _tcp.EndExternalAWACSAsync;
             _session.Player.IsConnected = false;
             _voice?.Stop();
             if (_games != null) _games.Dispose();

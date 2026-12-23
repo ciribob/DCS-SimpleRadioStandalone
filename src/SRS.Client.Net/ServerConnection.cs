@@ -73,6 +73,18 @@ public class ServerConnection
         await SendToServerAsync(message);
     }
 
+    /// <summary>The server takes the side away, and the name until the next update.</summary>
+    public async Task EndExternalAWACSAsync()
+    {
+        var client = _playerUnitState.DeepClone();
+        client.Coalition = 0;
+        await SendToServerAsync(new NetworkMessage
+        {
+            Client = client,
+            MsgType = NetworkMessage.MessageType.EXTERNAL_AWACS_MODE_DISCONNECT
+        });
+    }
+
     public async Task RemoveGatewayClientAsync(ClientData client)
     {
         var clone = client.DeepClone();

@@ -175,6 +175,56 @@ public class MainViewModelTests
     }
 
     [TestMethod]
+    public async Task WithoutAutoConnectTheGameChoosesNothing() // was known bug #136
+    {
+        _settings.Update(s => s with { AutoConnect = false, AutoConnectPrompt = true });
+        var before = Connection.ServerAddress;
+        await Connection.OfferAsync("127.0.0.1:7000");
+        Assert.AreEqual(before, Connection.ServerAddress);
+
+        await Connection.ConnectAsync();
+        await _client.RaiseConnected();
+        _desktop.Log.Clear();
+        await Connection.OfferAsync("127.0.0.1:8000");
+        Assert.HasCount(1, _client.Servers);
+        Assert.IsTrue(Connection.IsConnected);
+        Assert.AreEqual("", Log);
+    }
+
+    [TestMethod]
+    public async Task TheAutoConnectPromptAsksFirst() // was known bug #136
+    {
+        _settings.Update(s => s with { AutoConnectPrompt = true });
+        var before = Connection.ServerAddress;
+        _desktop.Answer = false;
+        await Connection.OfferAsync("127.0.0.1:7000");
+        Assert.AreEqual("connect to 127.0.0.1:7000", Log);
+        Assert.AreEqual(before, Connection.ServerAddress);
+        Assert.IsEmpty(_client.Servers);
+
+        _desktop.Answer = true;
+        await Connection.OfferAsync("127.0.0.1:7000");
+        Assert.AreEqual("127.0.0.1:7000", _client.Servers.Single().ToString());
+    }
+
+    [TestMethod]
+    public async Task TheAutoConnectPromptAsksOnlyOnce()
+    {
+        _settings.Update(s => s with { AutoConnectPrompt = true });
+        _desktop.ConnectAnswer = new TaskCompletionSource<bool>();
+        var first = Connection.OfferAsync("127.0.0.1:7000");
+        await Connection.OfferAsync("127.0.0.1:7000");
+        Assert.AreEqual("connect to 127.0.0.1:7000", Log);
+
+        // connected by hand meanwhile: the answer comes too late
+        await Connection.ConnectAsync();
+        await _client.RaiseConnected();
+        _desktop.ConnectAnswer.SetResult(true);
+        await first;
+        Assert.HasCount(1, _client.Servers);
+    }
+
+    [TestMethod]
     public async Task TheGameCanChooseAnotherServerDuringTheNameLookup() // was known bug #128
     {
         var slow = new TaskCompletionSource<IPAddress[]>();
@@ -539,6 +589,14 @@ public class MainViewModelTests
         public void PlayDisconnected()
         {
             Log.Enqueue("disconnected");
+        }
+
+        public TaskCompletionSource<bool> ConnectAnswer { get; set; }
+
+        public Task<bool> AskToConnectAsync(string address)
+        {
+            Log.Enqueue($"connect to {address}");
+            return ConnectAnswer?.Task ?? Task.FromResult(Answer);
         }
 
         public Task<bool> AskToSwitchServerAsync(string advertised, string current)

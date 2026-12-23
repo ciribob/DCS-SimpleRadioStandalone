@@ -337,7 +337,7 @@ public class RadioMixingProvider : ISampleProvider
         }
     }
 
-    public void PlaySoundEffectStartTransmit(bool encrypted, float volume, Modulation modulation)
+    public void PlaySoundEffectStartTransmit(bool encrypted, Modulation modulation)
     {
         _lastModulation = modulation;
 
@@ -368,7 +368,7 @@ public class RadioMixingProvider : ISampleProvider
         }
     }
 
-    public void PlaySoundEffectEndTransmit(float volume, Modulation modulation)
+    public void PlaySoundEffectEndTransmit(Modulation modulation)
     {
         _lastModulation = modulation;
 

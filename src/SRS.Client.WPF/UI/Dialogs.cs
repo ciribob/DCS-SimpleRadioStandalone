@@ -45,6 +45,21 @@ public sealed class Dialogs : IClientDialogs
         }
     }
 
+    public async Task<bool> AskToConnectAsync(string address)
+    {
+        WindowHelper.BringProcessToFront(Process.GetCurrentProcess());
+        var answer = await TaskDialog.ShowDialogAsync(WindowHelper.GetForegroundWindow(), new TaskDialogPage
+        {
+            Caption = Resources.MsgBoxAutoConnect,
+            Heading = Resources.MsgBoxAutoConnect,
+            Text = $"{Resources.MsgBoxAutoConnectText} {address}?",
+            Icon = TaskDialogIcon.Information,
+            Buttons = [TaskDialogButton.Yes, TaskDialogButton.No],
+            SizeToContent = true
+        });
+        return answer == TaskDialogButton.Yes;
+    }
+
     public async Task<bool> AskToSwitchServerAsync(string advertised, string current)
     {
         WindowHelper.BringProcessToFront(Process.GetCurrentProcess());

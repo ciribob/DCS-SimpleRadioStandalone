@@ -1,5 +1,6 @@
 ﻿using System;
 using System.Net;
+using NLog;
 using SRS.Audio.Recording;
 using SRS.Client.Net;
 
@@ -12,6 +13,7 @@ namespace SRS.Client.Core.Voice;
 /// </summary>
 public sealed class VoiceClient : IDisposable
 {
+    private static readonly Logger Logger = LogManager.GetCurrentClassLogger();
     private readonly VoiceConnection _connection;
     private readonly VoiceReceiver _receiver;
     private readonly AudioRecordingManager _recording;
@@ -67,6 +69,14 @@ public sealed class VoiceClient : IDisposable
         _connection.Connect();
         _receiver.Start();
         _recording.Start(_session.Guid);
+    }
+
+    /// <summary>No more sound comes from it, so nothing else would end a transmission.</summary>
+    internal void MicrophoneLost()
+    {
+        Microphone.Lost();
+        _transmitter.End();
+        Logger.Warn("The microphone is gone. Nothing is sent until it is back");
     }
 
     /// <summary>Stops playing what is received. The player no longer shows as sending.</summary>

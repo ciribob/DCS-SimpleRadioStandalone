@@ -61,14 +61,14 @@ public sealed class VoiceMixer : IVoiceOutput
         sender.AddClientAudioSamples(audio);
     }
 
-    public void TransmissionStarted(int radio, bool encrypted, float volume, Modulation modulation)
+    public void TransmissionStarted(int radio, bool encrypted, Modulation modulation)
     {
-        _radios[radio].PlaySoundEffectStartTransmit(encrypted, volume, modulation);
+        _radios[radio].PlaySoundEffectStartTransmit(encrypted, modulation);
     }
 
-    public void TransmissionEnded(int radio, float volume, Modulation modulation)
+    public void TransmissionEnded(int radio, Modulation modulation)
     {
-        _radios[radio].PlaySoundEffectEndTransmit(volume, modulation);
+        _radios[radio].PlaySoundEffectEndTransmit(modulation);
     }
 
     /// <summary>Someone has left the server.</summary>

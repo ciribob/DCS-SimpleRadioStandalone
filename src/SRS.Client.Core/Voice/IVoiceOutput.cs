@@ -9,6 +9,6 @@ public interface IVoiceOutput
     /// <summary>A packet to play on one radio.</summary>
     void Play(ClientAudio audio);
 
-    void TransmissionStarted(int radio, bool encrypted, float volume, Modulation modulation);
-    void TransmissionEnded(int radio, float volume, Modulation modulation);
+    void TransmissionStarted(int radio, bool encrypted, Modulation modulation);
+    void TransmissionEnded(int radio, Modulation modulation);
 }

@@ -237,6 +237,37 @@ public class SRSClientTests
 
     [TestMethod]
     [Timeout(30000)]
+    public async Task TheServerIsToldThatExternalAWACSModeEnds() // was known bug #65
+    {
+        TestServer.Settings.Update(s => s with { ExternalAWACSMode = true, ExternalAWACSBluePassword = "secret" });
+        await using var anna = Client("Anna", 251e6);
+        await using var ben = Client("Ben", 251e6);
+        await ben.ConnectAsync(TestServer.Endpoint);
+        await anna.ConnectAsync(TestServer.Endpoint);
+
+        for (var i = 0; i < 2; i++)
+        {
+            Assert.IsTrue(await anna.StartExternalAWACSAsync("secret"));
+            TestServer.WaitFor(() => SeenByBen() is { Coalition: 2, Name: "Anna" }, "her side");
+            anna.Session.ExternalAWACS.Stop();
+            TestServer.WaitFor(() => SeenByBen() is { Coalition: 0, Name: "Anna" }, "no side any more");
+            Assert.AreEqual(0, anna.Session.Player.Side.side);
+        }
+
+        // asking again without stopping first must not end it
+        Assert.IsTrue(await anna.StartExternalAWACSAsync("secret"));
+        Assert.IsTrue(await anna.StartExternalAWACSAsync("secret"));
+        Thread.Sleep(600);
+        Assert.IsTrue(SeenByBen() is { Coalition: 2, Name: "Anna" });
+
+        ClientData SeenByBen()
+        {
+            return ben.Session.Clients.Clients.GetValueOrDefault(anna.Session.Guid);
+        }
+    }
+
+    [TestMethod]
+    [Timeout(30000)]
     public async Task AHandlerThatFailsDoesNoHarm()
     {
         await using var anna = Client("Anna", 251e6);

@@ -77,6 +77,12 @@ public sealed class Microphone : IDisposable
         }
     }
 
+    internal void Lost()
+    {
+        _filled = 0;
+        Level = -100;
+    }
+
     private void SendFrame()
     {
         // before the noise suppression changes it

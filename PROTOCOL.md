@@ -409,7 +409,7 @@ being driven by DCS.
 5. `EXTERNAL_AWACS_MODE_DISCONNECT` resets the client to coalition `0` and clears its name. The
    server broadcasts a `RADIO_UPDATE` with an empty radio state to the other clients; the
    requesting client is excluded. `Coalition` and `Name` in it are those of the request, so the
-   request should carry `0` and an empty name.
+   request should carry `0`. The server has cleared the name, so the SRS client then sends a `RADIO_UPDATE` with it.
 
 The password is sent in clear text; see Section 7.
 

@@ -16,7 +16,8 @@ full checklist: tick a row there once it is checked. Numbers such as #44 are bug
 ## Setup
 
 The test build is in `install-build-2`. It isn't in git. It was made on 23 December 2026 from commit `06be4cb5`, with
-`publish.ps1 -NoSign -NoRedist`, so it has everything up to and including the fixes of the third review.
+`publish.ps1 -NoSign -NoRedist`, so it has everything up to and including the fixes of the third review. It lacks what was
+decided in part A: the silent microphone (#76), auto connect (#136), External AWACS (#65) and FM callers (#158).
 
 `install-build` has an older build, from `4aac2f48`. It lacks the two structure rounds and those fixes, such as recordings (#164)
 and reconnecting in flight (#166), so don't use it for this test. `publish.ps1` **deletes `install-build`** when it runs.
@@ -46,20 +47,10 @@ Change `-f` and `-m` for other radios: `-f 243 -m FM` for guard, `-m MIDS` for d
 
 ## A. Decisions
 
-Rows marked *Review*: choices made during the rewrite. Write yes or no. The first group can be decided by reading.
+Everything that could be decided by reading was decided on 23 December 2026. The rows in
+[changes-since-2.4.1.0.md](changes-since-2.4.1.0.md) and the bugs in [known-bugs.md](known-bugs.md) say how.
 
-| # | Now | 2.4.1.0 | Suggestion | Yes / no |
-|---|---|---|---|---|
-| 2 | Players who vanish leave the list after about 45 s | Up to two hours | Yes | |
-| 21, 34 | A reconnect from the same IP replaces the old connection at once | Two connections with one ID | Yes | |
-| 54 | Players can connect while UPnP is still looking for the router; stopping takes up to 4 s | Everybody waits for UPnP | Yes | |
-| 15 | `server.cfg`, `global.cfg` and profiles list every setting from the start | A setting appears once it is used | Yes | |
-| | `ClientIdLong`, `MicBoost` and `RadioSize` are no longer added | Written, but unused | Yes | |
-| | Adding a profile whose file exists opens it | Starts empty and overwrites it | Yes | |
-| | Unknown keys in `[General Settings]` stay in the file, but don't reach clients | They reach clients | Yes, unless a tool relies on it | |
-| 13 | `true` and `false` always in lower case, also for clients and the HTTP API | Sometimes `True` | Yes, unless a tool compares the text exactly | |
-
-These need listening or trying first:
+These are left, and need listening or trying first. Write yes or no:
 
 | # | Now | 2.4.1.0 | Where | Yes / no |
 |---|---|---|---|---|
@@ -67,19 +58,6 @@ These need listening or trying first:
 | 44 | MIDS calls: no start tone, and the MIDS end tone | Normal radio tones | C5 | |
 | 87 | The end tone comes 80 ms later | At once | B2, D1 | |
 | 82 | A constant hum fades in 2 s | 3 s | D2 | |
-
-Open questions, where nothing has changed yet:
-
-| # | Question | Suggestion |
-|---|---|---|
-| 76 | When the chosen **microphone** is unplugged, the default one, such as a webcam, transmits meanwhile. Keep that, or stay silent? | Stay silent: nobody expects another microphone to be live |
-| 121 | With profiles `F-1` and `F-16`, an F-16 can get `F-1`. Choose the longest match? | Yes |
-| 158 | With RX interference and the distance limit, the farther of two FM callers is heard instead of the nearer one. Turn that round? | Yes: the comment in the code says the strongest should win |
-| 58 | DCS and flight panel tools on the same PC are sent fields that were meant to be hidden: position, name, PTT, seat and more. They were hidden up to 2.2.0.3. Hide them again? | No: tools made since 2.3.0.0 may use them, and they never leave the PC |
-| 65 | "Disconnect" in External AWACS mode doesn't tell the server. Should it? | Yes |
-| 136 | "Auto Connect" and "Auto Connect Prompt" do nothing. Make them work, or remove them? | Make them work: whoever switched them off expects that |
-| 63 | Should `SERVER_IP` limit TCP as well as voice? | Not in this release: it could cut off servers that players reach at another address |
-| 68 | The start tone of your own transmission ignores the volume curve, so it is louder than the end tone below full volume. Fix it? | Yes, if you notice it |
 
 ## B. Alone, without DCS
 
@@ -89,7 +67,7 @@ Open questions, where nothing has changed yet:
 | B2 | Audio Preview, then connect. In the server window turn on "External AWACS Mode (EAM)" and set a blue password. Connect the mode in the client, tune a radio to 251 AM and play the test voice | The voice is clear, with start and end tones | 87 | |
 | B3 | Hold push-to-talk on the keyboard, then on the joystick. Select radios and change frequencies with your keys. Press the overlay key | Everything reacts once per press, and the overlay opens and closes | 89, 116 | |
 | B4 | Drag and click the volume while the test voice speaks | It follows at once | 111 | |
-| B5 | Unplug the headset while the test voice speaks, then plug it in again | The default device takes over in about 1 s, and the headset again in about 2 s | 76 | |
+| B5 | Unplug the headset while the test voice speaks, then plug it in again. Do it once more while you hold the PTT | The default speakers take over in about 1 s, the headset again in about 2 s. No other microphone is live meanwhile, and the radio stops showing as sending | 76 | |
 | B6 | Assign a hat: hold it, click "Set", let go, then press it. Assign Insert. Then clear both | Letting go assigns nothing. Pressing does | 90, 94 | |
 | B7 | Unplug the joystick while connected, use push-to-talk on the keyboard, plug it in and rescan | The keyboard goes on working, and so does the joystick afterwards | 91, 95 | |
 | B8 | Move the overlay, "Reset Radio Overlay", open it again | It opens at its default place | 109 | |

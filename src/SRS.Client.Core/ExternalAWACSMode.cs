@@ -28,6 +28,9 @@ public sealed class ExternalAWACSMode
     /// <summary>It was on, and is not any more. Also when the connection ends.</summary>
     public event Action Stopped;
 
+    /// <summary>To tell the server that it ends, while there is a connection.</summary>
+    internal event Func<Task> Ending;
+
     /// <summary>The server has accepted the password of this side.</summary>
     public void Start(int coalition)
     {
@@ -46,7 +49,7 @@ public sealed class ExternalAWACSMode
 
             // one at a time: an earlier connection clears its radios before this one sets them
             var previous = _loop;
-            _loop = Task.Run(() => RunAsync(previous, coalition, stop.Token));
+            _loop = Task.Run(() => RunAsync(previous, coalition, stop));
         }
     }
 
@@ -72,8 +75,9 @@ public sealed class ExternalAWACSMode
         _session.Player.SendSoon();
     }
 
-    private async Task RunAsync(Task previous, int coalition, CancellationToken stop)
+    private async Task RunAsync(Task previous, int coalition, CancellationTokenSource source)
     {
+        var stop = source.Token;
         await previous;
         Logger.Debug("Starting External AWACS mode");
 
@@ -106,12 +110,33 @@ public sealed class ExternalAWACSMode
             await delay.ConfigureAwait(ConfigureAwaitOptions.SuppressThrowing);
         }
 
+        // not when it only starts again, perhaps for another side
+        if (source == _stop)
+        {
+            player.Side.side = 0;
+            await TellServerAsync();
+        }
+
+        // after that: the server forgets the name, and this tells it again
+        player.SendSoon();
         var none = new PlayerRadios();
         none.Reset();
         await UpdateAsync(none);
         player.IntercomOffset = 1;
 
         Logger.Debug("Stopped External AWACS mode");
+    }
+
+    private async Task TellServerAsync()
+    {
+        try
+        {
+            if (Ending != null) await Ending();
+        }
+        catch (Exception ex)
+        {
+            Logger.Error(ex, "Could not tell the server that External AWACS mode ends");
+        }
     }
 
     private async Task UpdateAsync(PlayerRadios message)

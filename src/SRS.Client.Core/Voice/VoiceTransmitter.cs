@@ -84,8 +84,7 @@ public sealed class VoiceTransmitter(
         var main = session.Player.Radios.radios[sendingOn];
         var sending = session.Player.Sending;
         if (main != null && (!sending.IsSending || sending.SendingOn != sendingOn))
-            // the volume isn't converted here, unlike at the end: known bug #68
-            output.TransmissionStarted(sendingOn, main.enc && main.encKey > 0, main.volume, main.modulation);
+            output.TransmissionStarted(sendingOn, main.enc && main.encKey > 0, main.modulation);
 
         session.Player.Sending = new RadioSendingState
         {
@@ -112,7 +111,8 @@ public sealed class VoiceTransmitter(
         };
     }
 
-    private void End()
+    /// <summary>The player no longer talks, or can't.</summary>
+    internal void End()
     {
         var sending = session.Player.Sending;
         if (!sending.IsSending) return;
@@ -120,8 +120,7 @@ public sealed class VoiceTransmitter(
         if (sending.SendingOn < 0) return;
 
         var radio = session.Player.Radios.radios[sending.SendingOn];
-        output.TransmissionEnded(sending.SendingOn, Decibels.ConvertRadioVolumeSlider(radio.volume),
-            radio.modulation);
+        output.TransmissionEnded(sending.SendingOn, radio.modulation);
     }
 
     /// <param name="sendingOn">The radio that shows as sending, or -1.</param>

@@ -156,10 +156,10 @@ internal sealed class VoiceDriver : IDisposable
     {
         public void Play(ClientAudio audio) => driver.Played.Enqueue(audio);
 
-        public void TransmissionStarted(int radio, bool encrypted, float volume, Modulation modulation) =>
+        public void TransmissionStarted(int radio, bool encrypted, Modulation modulation) =>
             driver.Tones.Enqueue($"start {radio} encrypted={encrypted} {modulation}");
 
-        public void TransmissionEnded(int radio, float volume, Modulation modulation) =>
+        public void TransmissionEnded(int radio, Modulation modulation) =>
             driver.Tones.Enqueue($"end {radio} {modulation}");
     }
 

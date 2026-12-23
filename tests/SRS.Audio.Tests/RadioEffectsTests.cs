@@ -86,6 +86,28 @@ public class RadioEffectsTests
     }
 
     [TestMethod]
+    [DataRow(0.2, 0.8)]
+    [DataRow(0.8, 0.2)]
+    public void TheNearerOfTwoFMCallersIsHeard(double firstLoss, double secondLoss) // was known bug #158
+    {
+        var context = new TestAudioContext(Quiet with { RadioEffectsRatio = 0 });
+        context.Server = context.Server with { RealisticRadioRxInterference = true };
+        var audio = new float[BufferLength];
+        new ClientEffectsPipeline(context).ProcessSegments(audio, [Caller(firstLoss, 0.1f), Caller(secondLoss, 0.3f)]);
+        Assert.AreEqual(firstLoss < secondLoss ? 0.1f : 0.3f, audio[100], 0.001f);
+
+        TransmissionSegment Caller(double loss, float level)
+        {
+            var transmission = new DeJitteredTransmission
+            {
+                Modulation = Modulation.FM, Frequency = 30e6, Volume = 1, Decryptable = true, ReceivingPower = loss,
+                PCMMonoAudio = Enumerable.Repeat(level, BufferLength).ToArray(), PCMAudioLength = BufferLength
+            };
+            return new TransmissionSegment(transmission);
+        }
+    }
+
+    [TestMethod]
     public void AChangedSettingAppliesToTheNextBuffer()
     {
         var context = new TestAudioContext(Quiet);

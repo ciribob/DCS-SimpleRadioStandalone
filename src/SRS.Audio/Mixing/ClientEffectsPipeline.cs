@@ -53,8 +53,8 @@ public class ClientEffectsPipeline
         {
             if (captureFM && !segment.NoAudioEffects && segment.Modulation == Modulation.FM)
             {
-                // FM Capture effect: sort out the segments and try to see if we latched
-                if (capturedFMSegment == null || capturedFMSegment.ReceivingPower < segment.ReceivingPower)
+                // FM Capture effect: only the strongest is heard. The "power" is what is lost of it: 0 is all there
+                if (capturedFMSegment == null || capturedFMSegment.ReceivingPower > segment.ReceivingPower)
                 {
                     capturedFMSegment = segment;
                 }
@@ -69,7 +69,7 @@ public class ClientEffectsPipeline
 
         if (capturedFMSegment != null)
         {
-            // Use the last one (highest power).
+            // Use the last one (least loss).
             Mix(drySpan, capturedFMSegment.Audio.AsSpan());
         }
 

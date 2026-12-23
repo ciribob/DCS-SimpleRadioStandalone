@@ -226,7 +226,7 @@ public class ClientSessionTests
         var tcp = new ServerConnection(new ClientData
         {
             ClientGuid = session.Guid, Name = name, Coalition = 2,
-            RadioInfo = session.Player.Radios.ConvertToRadioBase(),
+            RadioInfo = session.Player.Radios.ToData(),
             LatLngPosition = new LatLngPosition()
         }, session.Clients, session.Server);
         tcp.StatusChanged += status =>

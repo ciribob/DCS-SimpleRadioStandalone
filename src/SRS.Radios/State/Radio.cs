@@ -4,6 +4,7 @@ using SRS.Protocol.Player;
 
 namespace SRS.Radios.State;
 
+/// <summary>One of the player's radios. The JSON names are those of the files with External AWACS radios.</summary>
 public class Radio
 {
     public enum EncryptionMode

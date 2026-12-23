@@ -8,6 +8,7 @@ using System.Net.Sockets;
 using System.Text;
 using System.Text.Json;
 using Microsoft.VisualStudio.TestTools.UnitTesting;
+using SRS.Adapters.DCS;
 using SRS.Client.Net;
 using SRS.Protocol.Player;
 using SRS.Radios.State;
@@ -112,7 +113,7 @@ public class RadioRecordingTests
                 action =
                     $"DCS {message.unit}/{message.unitId}/{message.seat} control={message.control} iff={message.iff.control}";
                 _player.Receive(
-                    JsonSerializer.Deserialize<PlayerRadios>(JsonSerializer.Serialize(message, Json), Json));
+                    JsonSerializer.Deserialize<DCSRadios>(JsonSerializer.Serialize(DCSRadios.From(message), Json), Json).ToPlayerRadios());
                 return "";
             case < 14:
                 double[] steps = [10, 1, 0.1, 0.01, 0.001, -10, -1, -0.1, -0.01, -0.001];

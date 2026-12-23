@@ -150,7 +150,7 @@ public sealed class ClientSession
         // a copy: the connection keeps it, and the player goes on changing
         var client = new ClientData
         {
-            RadioInfo = radios ? Player.Radios.ConvertToRadioBase() : null,
+            RadioInfo = radios ? Player.Radios.ToData() : null,
             ClientGuid = Guid,
             Coalition = Player.Side.side,
             LatLngPosition = Player.Side.LngLngPosition,

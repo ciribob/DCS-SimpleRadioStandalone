@@ -172,7 +172,7 @@ public class DCSPlayerRadioInfo
         return clone;
     }
 
-    public PlayerRadioInfoBase ConvertToRadioBase()
+    public PlayerRadioInfoBase ToData()
     {
         var radiosBase = new RadioBase[Constants.MAX_RADIOS];
         for (var i = 0; i < radiosBase.Length; i++)

@@ -151,7 +151,7 @@ public class SRSConnectionManager : IHandle<TCPClientStatusMessage>, IHandle<SRC
             _srsClientSyncHandler =
                 new TCPClientHandler(Guid, new SRClientBase()
                 {
-                     RadioInfo = ClientStateSingleton.Instance.DcsPlayerRadioInfo.ConvertToRadioBase(),
+                     RadioInfo = ClientStateSingleton.Instance.DcsPlayerRadioInfo.ToData(),
                      AllowRecord = true,
                      ClientGuid = ClientStateSingleton.Instance.ShortGUID,
                      Coalition = 1,

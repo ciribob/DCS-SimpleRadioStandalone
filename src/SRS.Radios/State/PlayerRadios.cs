@@ -1,11 +1,11 @@
 ﻿using System;
 using System.Collections.Generic;
-using System.Text.Json.Serialization;
 using SRS.Protocol;
 using SRS.Protocol.Player;
 
 namespace SRS.Radios.State;
 
+/// <summary>The radios of one player. The user and the game both change them; adapters translate what a game sends.</summary>
 public class PlayerRadios
 {
     //HOTAS or IN COCKPIT controls
@@ -21,52 +21,52 @@ public class PlayerRadios
         EXTERNAL_DCS_CONTROL = 0
     }
 
-    [JsonIgnore] public static readonly uint
+    public static readonly uint
         UnitIdOffset = 100000000; // this is where non aircraft "Unit" Ids start from for satcom intercom
 
-    [JsonPropertyName("ambient")] public Ambient ambient = new()
+    public Ambient ambient = new()
     {
         vol = 0.0f,
         abType = ""
     };
 
-    [JsonPropertyName("capabilities")] public AircraftCapabilities capabilities = new();
+    public AircraftCapabilities capabilities = new();
 
-    [JsonPropertyName("control")] public RadioSwitchControls control = RadioSwitchControls.HOTAS;
+    public RadioSwitchControls control = RadioSwitchControls.HOTAS;
 
-    [JsonPropertyName("iff")] public Transponder iff = new();
+    public Transponder iff = new();
 
-    [JsonPropertyName("inAircraft")] public bool inAircraft = false;
+    public bool inAircraft = false;
 
-    [JsonPropertyName("intercomHotMic")] public bool intercomHotMic = false; //if true switch to intercom and transmit
+    public bool intercomHotMic = false; //if true switch to intercom and transmit
 
-    [JsonPropertyName("latLng")] public LatLngPosition latLng = new();
+    public LatLngPosition latLng = new();
 
-    [JsonPropertyName("name")] public string name = "";
+    public string name = "";
 
-    [JsonPropertyName("ptt")] public volatile bool ptt;
+    public volatile bool ptt;
 
-    [JsonPropertyName("radios")] public Radio[] radios = new Radio[Constants.MAX_RADIOS]; //10 + intercom
+    public Radio[] radios = new Radio[Constants.MAX_RADIOS]; //10 + intercom
 
-    [JsonPropertyName("seat")] public int seat;
+    public int seat;
 
-    [JsonPropertyName("selected")] public short selected;
+    public short selected;
 
-    [JsonPropertyName("simultaneousTransmission")] public bool simultaneousTransmission; // Global toggle enabling simultaneous transmission on multiple radios, activated via the AWACS panel
+    public bool simultaneousTransmission; // Global toggle enabling simultaneous transmission on multiple radios, activated via the AWACS panel
 
-    [JsonPropertyName("simultaneousTransmissionControl")] public SimultaneousTransmissionControl simultaneousTransmissionControl =
+    public SimultaneousTransmissionControl simultaneousTransmissionControl =
         SimultaneousTransmissionControl.EXTERNAL_DCS_CONTROL;
 
-    [JsonPropertyName("unit")] public string unit = "";
+    public string unit = "";
 
-    [JsonPropertyName("unitId")] public uint unitId;
+    public uint unitId;
 
     public PlayerRadios()
     {
         for (var i = 0; i < Constants.MAX_RADIOS; i++) radios[i] = new Radio();
     }
 
-    [JsonIgnore] public long LastUpdate { get; set; }
+    public long LastUpdate { get; set; }
 
     public void Reset()
     {
@@ -161,7 +161,7 @@ public class PlayerRadios
         return clone;
     }
 
-    public PlayerRadioData ConvertToRadioBase()
+    public PlayerRadioData ToData()
     {
         var radiosBase = new RadioData[Constants.MAX_RADIOS];
         for (var i = 0; i < radiosBase.Length; i++)

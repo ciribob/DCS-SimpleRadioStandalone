@@ -49,16 +49,16 @@ public sealed class DCSExport : IGameAdapter
 
     private async Task ReceiveAsync(string json)
     {
-        var message = JsonSerializer.Deserialize<PlayerRadios>(json.Trim(), Json);
+        var message = JsonSerializer.Deserialize<DCSRadios>(json.Trim(), Json);
         Logger.Debug($"Received from DCS: {json}");
 
-        if (!string.IsNullOrWhiteSpace(message.name) && message.name != "Unknown" && message.name != _session.Name)
-            _session.Name = message.name;
+        if (!string.IsNullOrWhiteSpace(message.Name) && message.Name != "Unknown" && message.Name != _session.Name)
+            _session.Name = message.Name;
 
         _session.Player.GameExportLastReceived = MonotonicClock.Ticks;
 
         // External AWACS mode has its own radios
-        if (!_session.Player.ExternalAWACSSelected) await _session.UpdateRadiosAsync(message);
+        if (!_session.Player.ExternalAWACSSelected) await _session.UpdateRadiosAsync(message.ToPlayerRadios());
     }
 
     private async Task ReportAsync()
@@ -73,16 +73,15 @@ public sealed class DCSExport : IGameAdapter
                     if (radios.radios[i].modulation != Modulation.DISABLED)
                         listeners[i] = _session.CountListeners(radios.radios[i].freq, radios.radios[i].modulation);
 
-            var bytes = Encoding.UTF8.GetBytes(JsonSerializer.Serialize(new CombinedRadioState
+            var bytes = Encoding.UTF8.GetBytes(JsonSerializer.Serialize(new DCSState
             {
-                RadioInfo = radios,
-                RadioSendingState = player.Sending,
-                RadioReceivingState = player.Receiving,
-                ClientCountConnected = _session.Clients.Total,
+                Radios = DCSRadios.From(radios),
+                Sending = player.Sending,
+                Receiving = player.Receiving,
+                ClientsConnected = _session.Clients.Total,
                 TunedClients = listeners
             }, Json) + "\n");
 
-            var settings = _session.Settings.Current;
             var ports = DCSSettings.In(_session.Settings).Current;
             await _sender.SendAsync(bytes, new IPEndPoint(IPAddress.Loopback, ports.DCSOutgoingInfoPort)); // DCS
             await _sender.SendAsync(bytes, new IPEndPoint(IPAddress.Loopback, ports.DCSOutgoingOtherPort)); // panels

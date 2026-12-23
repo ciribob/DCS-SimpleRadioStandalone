@@ -163,7 +163,7 @@ public sealed class SRSClient : ISRSClient
                 Name = _session.Name,
                 AllowRecord = _session.Settings.Current.AllowRecording,
                 LatLngPosition = new LatLngPosition(),
-                RadioInfo = _session.Player.Radios.ConvertToRadioBase()
+                RadioInfo = _session.Player.Radios.ToData()
             }, _session.Clients, _session.Server)
             {
                 IdleTimeoutSeconds = () => _session.Settings.Current.IdleTimeoutSeconds

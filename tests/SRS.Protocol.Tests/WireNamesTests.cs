@@ -33,9 +33,9 @@ public class WireNamesTests
             ("client list for programs", typeof(ClientListExport)),
             ("AWACS radios file", typeof(AWACSRadioPreset)),
             ("server presets", typeof(ServerPresetChannel)),
-            ("radios from DCS", typeof(PlayerRadios)),
+            ("radios from DCS", typeof(DCSRadios)),
             ("player from DCS", typeof(PlayerSideInfo)),
-            ("state for programs", typeof(CombinedRadioState)),
+            ("state for programs", typeof(DCSState)),
             ("line of sight to DCS", typeof(DCSLOSCheckRequest)),
             ("line of sight from DCS", typeof(DCSLOSCheckResult)),
             ("line of sight to LotATC", typeof(LotATCLineOfSightRequest)),
@@ -46,6 +46,7 @@ public class WireNamesTests
 
         Golden.AssertText("wire_names.txt", string.Join("\n", messages.Select(x => WireNames.Of(x.Item1, x.Item2, true))));
     }
+
     /// <summary>
     ///     2.4.1.0 hides these with [JsonIgnore]. Here they are in the server's and the client's own classes.
     /// </summary>

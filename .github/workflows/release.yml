@@ -23,22 +23,57 @@ jobs:
       uses: actions/upload-artifact@v7
       id: upload
       with:
-        name: DCS-SimpleRadioStandalone-${{ github.ref_name }}
+        name: DCS-SimpleRadioStandalone-${{ github.ref_name }}-unsigned
         path: install-build
+  # Temporary: signs with our Certum certificate until SignPath approves its release policy (signing.yml).
+  # The "signing" environment holds the login, and each run waits there for approval.
   sign:
+    needs: publish
+    name: Sign (Certum)
+    runs-on: windows-2025
+    environment: signing
     permissions:
       actions: read
       contents: read
-    needs: publish
-    name: Sign (Release)
-    uses: $/.github/workflows/signing.yml
-    with:
-      policy: release
-      artifact-id: ${{ fromJSON(needs.publish.outputs.srs-install-zip) }}
-      artifact-slug: ${{ needs.publish.outputs.artifact-slug }}
-    secrets:
-      organization-id: ${{ secrets.SIGNPATH_ORGANIZATION_ID }}
-      api-token: ${{ secrets.SIGNPATH_API_TOKEN }}
+    env:
+      # Which certificate on the Certum account to use. Change it when the certificate is renewed.
+      CERTUM_CERT_SERIAL: 61A478F4FCDC0E7D871385A680CC8F78
+    outputs:
+      install-zip-id: ${{ steps.upload.outputs.artifact-id }}
+    steps:
+    - uses: actions/download-artifact@v8
+      with:
+        artifact-ids: ${{ needs.publish.outputs.srs-install-zip }}
+        path: install-build
+    # Pinned to a reviewed commit (v0.1.13), because it handles our Certum login.
+    - name: Build ssign
+      run: cargo install ssign --locked --git https://github.com/Le-Syl21/ssign --rev 8c0fd11946d970771abbdbba8f8485fc49a8346d
+    - name: Sign
+      env:
+        CERTUM_EMAIL: ${{ secrets.CERTUM_EMAIL }}
+        CERTUM_OTP: ${{ secrets.CERTUM_OTP }}
+      run: |
+        $files = Get-ChildItem install-build -Recurse -File -Include *.exe, lua-srs.dll -Exclude VC_redist*
+        ssign --verbose $files.FullName
+    - name: Verify signatures
+      run: |
+        $files = Get-ChildItem install-build -Recurse -File -Include *.exe, lua-srs.dll -Exclude VC_redist*
+        if (-not $files) { throw "No files to verify" }
+        foreach ($file in $files) {
+            $signature = Get-AuthenticodeSignature $file.FullName
+            Write-Host "$($file.Name): $($signature.Status), $($signature.SignerCertificate.Subject)"
+            if ($signature.Status -ne 'Valid') { throw "$($file.Name): $($signature.StatusMessage)" }
+            if ($signature.SignerCertificate.SerialNumber -ne $env:CERTUM_CERT_SERIAL) { throw "$($file.Name): signed with the wrong certificate" }
+            if (-not $signature.TimeStamperCertificate) { throw "$($file.Name): no timestamp" }
+        }
+    - name: Zip
+      run: Compress-Archive -Path install-build/* -DestinationPath DCS-SimpleRadioStandalone-${{ github.ref_name }}.zip
+    - name: Upload (signed)
+      id: upload
+      uses: actions/upload-artifact@v7
+      with:
+        path: DCS-SimpleRadioStandalone-${{ github.ref_name }}.zip
+        archive: false
   scan:
     needs: sign
     name: virustotal-scan
@@ -50,12 +85,10 @@ jobs:
   release:
     name: Create Release
     needs: sign
-    runs-on: ubuntu-slim
+    runs-on: ubuntu-latest
     permissions:
         contents: write
     steps:
-    - name: Dependencies
-      run: apt-get install -y unzip
     - uses: actions/checkout@v7
       with:
         sparse-checkout: release-notes.template.md
@@ -73,13 +106,13 @@ jobs:
       # We need to figure out whether the tag was pushed standalone (from git client for instance),
       # Or through the release page (creating a draft release with a new tag).
       # From the docs, we don't get an event for draft releases being created, so handle both manually.
-      # For this, run gh release view. If it comes back with an error, it (most likely) means we need to create the release.
+      # Use the draft if there is one, otherwise create it, then add the files.
       run: |
-        gh release view ${{ github.ref_name }} --json tagName
-        [ $? -eq 0 ] && action="edit" || action="create"
+        gh release view "${{ github.ref_name }}" --json tagName || \
+            gh release create "${{ github.ref_name }}" \
+                --title "Release ${{ github.ref_name }}" \
+                --notes-file release-notes.template.md \
+                --verify-tag --draft
 
-        gh release $action "${{ github.ref_name }}" \
-            SRS-AutoUpdater.exe DCS-SimpleRadioStandalone-${{ github.ref_name }}.zip SRS-Server-Commandline-Linux \
-            --title "Release ${{ github.ref_name }}" \
-            --notes-file release-notes.template.md \
-            --verify-tag --draft
+        gh release upload "${{ github.ref_name }}" --clobber \
+            SRS-AutoUpdater.exe DCS-SimpleRadioStandalone-${{ github.ref_name }}.zip SRS-Server-Commandline-Linux

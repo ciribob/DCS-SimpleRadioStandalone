@@ -11,7 +11,7 @@ public sealed class DCSState
 
     [JsonPropertyName("RadioSendingState")] public RadioSendingState Sending { get; init; }
 
-    [JsonPropertyName("RadioReceivingState")] public RadioReceivingState[] Receiving { get; init; }
+    [JsonPropertyName("RadioReceivingState")] public DCSReceivingState[] Receiving { get; init; }
 
     [JsonPropertyName("ClientCountConnected")] public int ClientsConnected { get; init; }
 

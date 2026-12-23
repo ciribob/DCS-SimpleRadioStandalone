@@ -6,6 +6,8 @@
     <AllowUnsafeBlocks>True</AllowUnsafeBlocks>
     <AssemblyName>lua-srs</AssemblyName>
     <PublishAot>true</PublishAot>
+    <!-- the libraries are inside the DLL, so their symbols are of no use beside it -->
+    <AllowedReferenceRelatedFileExtensions>none</AllowedReferenceRelatedFileExtensions>
     <IsAotCompatible>true</IsAotCompatible>
     <IsTrimmable>true</IsTrimmable>
     <ProduceReferenceAssembly>False</ProduceReferenceAssembly>

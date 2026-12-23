@@ -69,13 +69,10 @@ internal class AudioRecordingLameWriter : AudioRecordingWriterBase
         ProcessAudio();
         ProcessAudio();
 
-        foreach (var writer in _mp3FileWriters)
+        Complete(_mp3FileWriters, writer =>
         {
-            writer.Flush();
-            writer.Dispose();
-        }
-
-        _mp3FileWriters.Clear();
+            using (writer) writer.Flush();
+        });
         _mp3FilePaths.Clear();
     }
 }

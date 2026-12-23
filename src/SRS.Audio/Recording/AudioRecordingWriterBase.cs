@@ -61,6 +61,22 @@ internal abstract class AudioRecordingWriterBase
     public abstract void Start();
     public abstract void Stop();
 
+    /// <summary>So that one file that can't be completed doesn't spoil the others.</summary>
+    protected static void Complete<T>(List<T> files, Action<T> complete)
+    {
+        foreach (var file in files)
+            try
+            {
+                complete(file);
+            }
+            catch (Exception ex)
+            {
+                _logger.Error(ex, "Could not complete a recording");
+            }
+
+        files.Clear();
+    }
+
     protected abstract void DoPrepareProcessAudio();
     protected abstract void DoProcessAudioStream(int streamIndex, ReadOnlySpan<float> samples);
 }

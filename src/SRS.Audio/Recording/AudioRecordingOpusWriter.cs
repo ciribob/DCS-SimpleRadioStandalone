@@ -55,10 +55,10 @@ internal class AudioRecordingOpusWriter : AudioRecordingWriterBase
 
     public override void Stop()
     {
-        foreach (var stream in _opusFileWriters)
-        {
-            stream.Finish();
-        }
+        if (_opusFileWriters.Count == 0) return;
+
+        ProcessAudio();
+        Complete(_opusFileWriters, stream => stream.Finish());
     }
 
     protected override void DoPrepareProcessAudio()

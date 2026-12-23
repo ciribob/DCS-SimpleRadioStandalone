@@ -13,6 +13,8 @@
     <AllowUnsafeBlocks>True</AllowUnsafeBlocks>
     <AssemblyName>srs-gateway</AssemblyName>
     <PublishAot>true</PublishAot>
+    <!-- the libraries are inside the DLL, so their symbols are of no use beside it -->
+    <AllowedReferenceRelatedFileExtensions>none</AllowedReferenceRelatedFileExtensions>
     <IsAotCompatible>true</IsAotCompatible>
     <ProduceReferenceAssembly>False</ProduceReferenceAssembly>
     <RuntimeIdentifier>win-x64</RuntimeIdentifier>

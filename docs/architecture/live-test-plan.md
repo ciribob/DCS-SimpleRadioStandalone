@@ -149,4 +149,5 @@ They can use this build or 2.4.1.0. Do D1 with both if you can, because both hav
 from other branches and need their own check. The rows of the checklist marked "Tests" need nothing by hand.
 
 **Recording (#155), alone, 2 min.** Turn on recording in the settings, connect, talk on a radio, and close the window while
-connected. The file in `Recordings` must play to the end, and `SR-ClientRadio.exe` must be gone from the Task Manager.
+connected. The file in `Recordings` must play to the end, and `SR-ClientRadio.exe` must be gone from the Task Manager. Then disconnect in the middle of a
+word instead (#164): the word must be in the recording.

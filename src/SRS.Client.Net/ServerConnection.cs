@@ -309,7 +309,8 @@ public class ServerConnection
                                     }
 
                                 //add server settings
-                                _serverSettings.Decode(serverMessage.ServerSettings!);
+                                if (serverMessage.ServerSettings != null)
+                                    _serverSettings.Decode(serverMessage.ServerSettings);
                                 await RaiseAsync(Synchronised, h => h());
                                 break;
 

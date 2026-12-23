@@ -107,6 +107,10 @@ GitHub rate limits, F-104G) aren't listed: they need their own check.
 | Changing the profile always reads the preset files again and clears the chosen preset in the list | Only if "server presets" is different in the two profiles. "Reload" still does it | | Review | Change the profile with a preset chosen | |
 | The question about an update is a plain Windows message | A Windows dialog with the same words and answers | | Fix | Only with a new release | |
 | If the presets folder is gone, or a preset file can't be read, radios that are tuned in the overlay stop every update from DCS | The radios work, without presets. The log says why | 134 | Fix | Choose a presets folder, rename it, and connect in an aircraft with such a radio | |
+| The last half second before leaving isn't in a recording | It is | 164 | Fix | Record, talk, and disconnect in the middle of a word | |
+| Without a `Recordings` folder that can be written to, connecting fails with a message about sound output | Connecting works, and the log says that nothing is recorded | 164 | Fix | Recording on, make a file called `Recordings` instead of the folder | |
+| `-cfg=` with a folder that doesn't exist probably stops SRS from starting (read in the code, not tried) | It starts with default settings and can't save changes. The log says so | | Review | A shortcut with a typing error in the folder | |
+| A favourites file that can't be read shows the whole error | A short message with a title and icon | | Internal | Put a folder called `FavouriteServers.csv` in its place | |
 
 ### External AWACS mode
 
@@ -154,6 +158,7 @@ GitHub rate limits, F-104G) aren't listed: they need their own check.
 | A number that can't be read, such as `SERVER_PORT=54O2`, crashes the server | The default is used, and the log says so | 130 | Fix | Try it, and read `serverlog.txt` | |
 | With a `SERVER_IP` that isn't on the computer, the server runs without voice | It says why it can't start. The command line exits with code 1 | 63 | Fix | Set it to an address of another computer | |
 | The question before a kick is titled "Ban Confirmation" | "Kick Confirmation" | | Fix | Kick somebody in the server window | |
+| The list of clients starts from the top with every change, and doesn't show new names | It keeps its place, and names are up to date | | Fix | Scroll in Client Admin while players join | |
 
 ## Security
 

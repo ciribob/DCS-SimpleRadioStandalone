@@ -171,6 +171,7 @@ public sealed class SRSClient : ISRSClient
             _tcp.StatusChanged += status => status.Connected ? OnConnectedAsync() : OnDisconnectedAsync();
             _tcp.Synchronised += () =>
             {
+                StartGames();
                 _joined.TrySetResult(null);
                 return Task.CompletedTask;
             };
@@ -237,6 +238,12 @@ public sealed class SRSClient : ISRSClient
 
             // after the handlers: they connect microphone and speakers
             _voice.Start();
+        }
+
+        /// <summary>When the rules of the server are known: they decide which radios there are.</summary>
+        private void StartGames()
+        {
+            if (_leaving || _games != null) return;
             _games = new GameLinks(_session, _client._games.Select(make => make(_session)).ToList());
             _games.Start();
         }

@@ -6,6 +6,7 @@ using System.Net.Sockets;
 using System.Text.Json;
 using System.Threading;
 using Microsoft.VisualStudio.TestTools.UnitTesting;
+using SRS.Adapters.DCS;
 using SRS.Protocol;
 using SRS.Protocol.Player;
 using SRS.Radios.State;
@@ -56,6 +57,23 @@ public class GameTrafficTests
                 json.RootElement.GetProperty("RadioInfo").GetProperty("radios")[1].GetProperty("freq").GetDouble());
             Assert.AreEqual(11, json.RootElement.GetProperty("TunedClients").GetArrayLength());
         }
+    }
+
+    [TestMethod]
+    public void OtherProgramsAreToldTheLocalTime() // was known bug #165
+    {
+        var elsewhere = DateTime.UtcNow.AddHours(5);
+        var received = RadioReceivingState.Now(3, true);
+        received.SentBy = "Anna";
+        var told = DCSReceivingState.From(received, elsewhere);
+
+        Assert.AreEqual(0, (elsewhere - new DateTime(told.LastReceivedAt)).TotalSeconds, 1);
+        Assert.IsTrue(told.IsReceiving);
+        Assert.IsTrue(told.IsSecondary);
+        Assert.AreEqual(3, told.ReceivedOn);
+        Assert.AreEqual("Anna", told.SentBy);
+        Assert.AreEqual(0, DCSReceivingState.From(new RadioReceivingState(), elsewhere).LastReceivedAt);
+        Assert.IsNull(DCSReceivingState.From(null, elsewhere));
     }
 
     [TestMethod]

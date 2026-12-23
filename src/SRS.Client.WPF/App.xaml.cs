@@ -149,7 +149,9 @@ public partial class App : Application
         foreach (var arg in Environment.GetCommandLineArgs())
             if (arg.Trim().StartsWith("-cfg="))
                 folder = arg.Trim().Replace("-cfg=", "").Trim();
-        return folder;
+
+        // "D:" alone would be the current folder of that drive
+        return folder.EndsWith(':') ? folder + Path.DirectorySeparatorChar : folder;
     }
 
     private void ListArgs()

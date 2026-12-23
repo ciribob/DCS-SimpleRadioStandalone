@@ -109,16 +109,7 @@ public class AudioRecordingManager
         {
             try
             {
-                tickTime = timer.ElapsedMilliseconds;
-                for (var i = 0; i < MAX_RADIOS; i++)
-                {
-                    var playerAudioLength = _playerRawQueues[i].Read(playerBuffer, 0, playerBuffer.Length);
-                    _playerFullQueues[i].WriteRawSamples(tickTime, playerBuffer, playerAudioLength);
-
-                    var clientAudioLength = _clientRawQueues[i].Read(clientBuffer, 0, clientBuffer.Length);
-                    _clientFullQueues[i].WriteRawSamples(tickTime, clientBuffer, clientAudioLength);
-                }
-
+                Collect();
                 _audioRecordingWriter.ProcessAudio();
             }
             catch (Exception ex)
@@ -137,6 +128,7 @@ public class AudioRecordingManager
         // to any recording files.
 
         Thread.Sleep(500);
+        if (isRecording) Collect(); // what came after the last look
 
         var maxSamples = int.MinValue;
         var minSamples = int.MaxValue;
@@ -161,6 +153,28 @@ public class AudioRecordingManager
         timer.Stop();
 
         _logger.Info("Stop recording thread");
+        return;
+
+        void Collect()
+        {
+            tickTime = timer.ElapsedMilliseconds;
+            for (var i = 0; i < MAX_RADIOS; i++)
+            {
+                var playerAudioLength = _playerRawQueues[i].Read(playerBuffer, 0, playerBuffer.Length);
+                _playerFullQueues[i].WriteRawSamples(tickTime, playerBuffer, playerAudioLength);
+
+                var clientAudioLength = _clientRawQueues[i].Read(clientBuffer, 0, clientBuffer.Length);
+                _clientFullQueues[i].WriteRawSamples(tickTime, clientBuffer, clientAudioLength);
+            }
+        }
+    }
+
+    private AudioRecordingWriterBase CreateWriter()
+    {
+        // one file with a mix of all radios, or a file for each
+        return _context.Settings.Current.SingleFileMixdown
+            ? CreateWriter([new AudioRecordingStreamMixer(_radioFullQueues, "-All")], SampleRate, MaxSamples)
+            : CreateWriter(_radioFullQueues, SampleRate, MaxSamples);
     }
 
     private AudioRecordingWriterBase CreateWriter(IReadOnlyList<AudioRecordingStream> streams, int sampleRate, int maxSamples)
@@ -215,26 +229,15 @@ public class AudioRecordingManager
             _radioFullQueues.Add(new AudioRecordingStreamMixer(streams, $"-Radio-{i}"));
         }
 
-        // setup the recording writer to emit a single file that contains a mix of all radios
-        // or multiple files that contains per radio traffic..
-
-        if (_context.Settings.Current.SingleFileMixdown)
+        // a folder that can't be written to is no reason to lose the connection
+        try
         {
-            // write single mixed file. create a writer with a single stream source: a mixer
-            // that combines all per-radio streams.
-
-            var streams = new List<AudioRecordingStream>
-            {
-                new AudioRecordingStreamMixer(_radioFullQueues, "-All")
-            };
-            _audioRecordingWriter = CreateWriter(streams, SampleRate, MaxSamples);
+            _audioRecordingWriter = CreateWriter();
         }
-        else
+        catch (Exception ex)
         {
-            // write per-radio audio files. create a write with N streams, one for each of the
-            // radios.
-
-            _audioRecordingWriter = CreateWriter(_radioFullQueues, SampleRate, MaxSamples);
+            _logger.Error(ex, "Can't record");
+            return;
         }
 
         _stop = false;
@@ -254,7 +257,16 @@ public class AudioRecordingManager
             _logger.Error(ex, "Recording failed");
         }
 
-        _audioRecordingWriter.Stop();
+        // nobody catches what goes wrong on this thread, and it would end the program
+        try
+        {
+            _audioRecordingWriter.Stop();
+        }
+        catch (Exception ex)
+        {
+            _logger.Error(ex, "Could not complete the recording");
+        }
+
         _logger.Info("Transmission recording stopped.");
     }
 

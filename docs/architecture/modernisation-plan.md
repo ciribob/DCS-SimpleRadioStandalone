@@ -133,7 +133,10 @@ The programs that people have don't notice any of this: files in a release, sett
 | `Installer/`, `AutoUpdater/` | `tools/` |
 | `SRClientBase` | `ClientData` (sent), `ServerClient` (the server's own), `RemoteClient` (the client's own) |
 | `PlayerRadioInfoBase`, `RadioBase` | `PlayerRadioData`, `RadioData` |
-| `DCSPlayerRadioInfo`, `DCSRadio` | `PlayerRadios`, `Radio` |
+| `DCSPlayerRadioInfo`, `DCSRadio` | `PlayerRadios`, `Radio` (the state); `DCSRadios`, `DCSRadio` in `SRS.Adapters.DCS` (what the scripts of DCS send) |
+| `CombinedRadioState` | `DCSState` (what DCS and flight panels are told) |
+| `ClientStateSingleton`, `GlobalSettingsStore.Instance` and the rest of `Singletons` | `ClientSession`, made once in `App` with `ClientFactory` and handed to the windows |
+| `CachedAudioEffectProvider`, `RadioModelFactory` | `RadioSounds` with its `AudioEffectLibrary`, one per program |
 | `TCPClientHandler`, `UDPVoiceHandler` | `ServerConnection`, `VoiceConnection` |
 | `JitterBufferProviderInterface` | `VoiceJitterBuffer` |
 | `ConversionHelpers`, `AudioManipulationHelper` | `PCM16`, `SampleMath` |
@@ -143,9 +146,9 @@ The programs that people have don't notice any of this: files in a release, sett
 SRS is used well beyond DCS, mostly in EAM mode (Arma, Star Citizen, and ATC and training setups). So the core has no idea which game, if any, is running:
 
 - **EAM is the core's default mode, not a DCS feature.** "No game connected: the user sets radios, frequencies, coalition and position by hand" is simply `ISRSClient` with no adapter, or with the built-in `ManualAdapter`. Today the EAM logic lives in `DCS-SR-Client/Network/DCS/DCSRadioSyncHandler.cs` and the EAM messages sit beside the DCS code. All of that moves into `SRS.Client.Core`.
-- **The radio model is SRS's, not DCS's.** `DCSPlayerRadioInfo`, `DCSRadio` and `DCSPlayerSideInfo` (now in the client's `Network/DCS` folder) are really the general player and radio state that everything uses. They become `PlayerRadioInfo`, `Radio` and `PlayerSideInfo` in `SRS.Protocol` and `SRS.Radios`, and the DCS adapter maps DCS's JSON onto them. The **wire format stays the same**, so the JSON field names are unchanged: only the C# names change. **Done.**
+- **The radio model is SRS's, not DCS's.** `DCSPlayerRadioInfo`, `DCSRadio` and `DCSPlayerSideInfo` (now in the client's `Network/DCS` folder) are really the general player and radio state that everything uses. They became `PlayerRadios`, `Radio` and `PlayerSideInfo` in `SRS.Protocol` and `SRS.Radios`, and the DCS adapter maps DCS's JSON onto them. The **wire format stays the same**, so the JSON field names are unchanged: only the C# names change. **Done.**
 - **The adapter contract** (`IGameAdapter`), roughly:
-  - **Inputs to the core:** a stream of `PlayerRadioInfo` updates (radio count, frequencies, modulation, encryption, volume, which radio is selected), position and coalition, unit id and seat, a game-driven PTT, and whether the game is connected.
+  - **Inputs to the core:** a stream of `PlayerRadios` updates (radio count, frequencies, modulation, encryption, volume, which radio is selected), position and coalition, unit id and seat, a game-driven PTT, and whether the game is connected.
   - **Capabilities it declares:** LOS checks (`ILineOfSightProvider`, which only DCS offers today), whether the game controls the radios or the user can (the current "in cockpit" versus overlay control), intercom, ambient cockpit sound.
   - **Outputs from the core:** transmitting and receiving state per radio, so the game can show it (as DCS does via its export scripts).
 - **Adapters are optional packages.** The desktop client ships DCS, LotATC and VAICOM by default. Headless tools, the website gateway and bots take none, and new games are a new package rather than edits to the client.

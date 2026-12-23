@@ -99,6 +99,45 @@ public class ReceivedVoiceTests
     }
 
     [TestMethod]
+    [DataRow("mp3")]
+    [DataRow("opus")]
+    public void TheLastWordsAreRecorded(string format) // was known bug #164
+    {
+        var before = Recordings(format);
+        using var client = new Listener(Plain);
+        client.Context.Settings.Update(s => s with
+        {
+            RecordAudio = true, RecordingFormat = format, SingleFileMixdown = true
+        });
+
+        client.Recording.Start("me");
+        var tone = Enumerable.Range(0, 48000).Select(i => (float)Math.Sin(i * 0.05) * 0.3f).ToArray();
+        client.Recording.AppendPlayerAudio(tone, 4800, Radio);
+        Thread.Sleep(700); // it looks for audio twice a second
+        client.Recording.AppendPlayerAudio(tone, tone.Length, Radio);
+        client.Recording.Stop();
+
+        var file = Recordings(format).Except(before).Single();
+        // a tenth of a second is far less than this
+        Assert.IsGreaterThan(5000, new FileInfo(file).Length);
+        File.Delete(file);
+    }
+
+    [TestMethod]
+    public void ARecordingThatCannotBeWrittenDoesNotEndTheProgram() // was known bug #164
+    {
+        using var client = new Listener(Plain);
+        client.Context.Settings.Update(s => s with
+        {
+            RecordAudio = true, RecordingFormat = "mp3", RecordingQuality = "not one of LAME"
+        });
+
+        // what goes wrong on the thread of the recording would end this test run
+        client.Recording.Start("me");
+        client.Recording.Stop();
+    }
+
+    [TestMethod]
     [DataRow(false)]
     [DataRow(true)]
     public void HowMuchADeviceReadsAtOnceMakesNoDifference(bool clean) // was known bug #81

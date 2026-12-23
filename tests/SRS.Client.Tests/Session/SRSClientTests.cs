@@ -102,6 +102,27 @@ public class SRSClientTests
 
     [TestMethod]
     [Timeout(30000)]
+    public async Task GamesStartWhenTheRulesOfTheServerAreKnown() // was known bug #166
+    {
+        TestServer.Settings.Update(s => s with { RadioExpansion = true });
+        try
+        {
+            var known = new List<bool>();
+            await using var anna = new SRSClient(new ClientSession(Settings("Anna")),
+                session => new Game(() => known.Add(session.Server.Current.RadioExpansion)));
+            await anna.ConnectAsync(TestServer.Endpoint);
+            await anna.DisconnectAsync();
+            await anna.ConnectAsync(TestServer.Endpoint);
+            CollectionAssert.AreEqual(new[] { true, true }, known);
+        }
+        finally
+        {
+            TestServer.Settings.Update(s => s with { RadioExpansion = false });
+        }
+    }
+
+    [TestMethod]
+    [Timeout(30000)]
     public async Task ItCanLeaveAndComeBack()
     {
         await using var anna = Client("Anna", 251e6);
@@ -278,6 +299,18 @@ public class SRSClientTests
     private static string[] Recordings(string format)
     {
         return Directory.Exists("Recordings") ? Directory.GetFiles("Recordings", "*." + format) : [];
+    }
+
+    private sealed class Game(Action started) : IGameAdapter
+    {
+        public void Start()
+        {
+            started();
+        }
+
+        public void Dispose()
+        {
+        }
     }
 
     private SRSClient Client(string name, params double[] frequencies)

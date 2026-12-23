@@ -77,7 +77,7 @@ public sealed class DCSExport : IGameAdapter
             {
                 Radios = DCSRadios.From(radios),
                 Sending = player.Sending,
-                Receiving = player.Receiving,
+                Receiving = Array.ConvertAll(player.Receiving, state => DCSReceivingState.From(state, DateTime.Now)),
                 ClientsConnected = _session.Clients.Total,
                 TunedClients = listeners
             }, Json) + "\n");

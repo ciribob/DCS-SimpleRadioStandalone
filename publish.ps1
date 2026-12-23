@@ -49,7 +49,7 @@ if (-not $NoSign -and -not (Test-Path $signToolPath)) {
 # Define common parameters for signtool
 $signParameters = @(
     "sign",                                     # The sign command for signtool
-    "/n", "`"Open Source Developer, Ciaran Fisher`"", # Subject Name of the certificate (explicitly quoted)
+    "/n", "`"Ciaran Fisher`"",                 # Part of the certificate's subject name (explicitly quoted)
     "/a",                                       # Automatically select the best signing certificate
     "/t", "`"http://time.certum.pl/`"",             # Timestamp server URL (explicitly quoted)
     "/fd", "`"sha256`"",                              # File digest algorithm (explicitly quoted)

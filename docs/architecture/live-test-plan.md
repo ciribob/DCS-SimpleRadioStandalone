@@ -18,9 +18,7 @@ full checklist: tick a row there once it is checked. Numbers such as #44 are bug
 The test build is in `install-build`, made by `publish.ps1 -NoSign -NoRedist`. It isn't in git. Running `publish.ps1` again
 **deletes the folder**, with the settings and logs of the test.
 
-It was made on 23 December 2026 from commit `39037118`, with the fixes from the review and without the catch-up after a hiccup.
-It is **older than the branch**: the shared preset reader, the split of the player model, the new connection code and the fixes
-#142 to #157 aren't in it. Make a new one before relying on it for those.
+It was made on 23 December 2026 from commit `4aac2f48`, so it has everything up to and including the second review and the clean-up.
 
 1. Close the installed SRS client **and** server. Both versions use the same ports. Both also show 2.4.1.0, so check which one
    is running by its folder.

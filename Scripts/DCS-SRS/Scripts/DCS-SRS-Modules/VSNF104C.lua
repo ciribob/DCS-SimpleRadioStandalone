@@ -1,4 +1,4 @@
-function exportRadioVSNF104C(_data, SR)
+local function exportRadioVSNF104C(_data, SR)
     _data.capabilities	= { dcsPtt = true, dcsIFF = true, dcsRadioSwitch = false, intercomHotMic = false, desc = "" }
     _data.control		= 0 -- full radio			
 
@@ -6,13 +6,13 @@ function exportRadioVSNF104C(_data, SR)
     local arc66		= {}
     arc66.DeviceId	= 1
     arc66.Frequency	= 0
-    arc66.Volume	= GetDevice(0):get_argument_value(506)--TEST-- --0		-- no volume control in cockpit definitions
+    arc66.Volume	= Export.GetDevice(0):get_argument_value(506)--TEST-- --0		-- no volume control in cockpit definitions
     arc66.Mode		= { OFF = 0, TR = 1, TRG = 2 }
-    arc66.ModeSw	= (GetDevice(0):get_argument_value(505))*2
-    arc66.ChannelSw	= GetDevice(0):get_argument_value(302)
-    arc66.PttSw		= 0 -- GetDevice(arc66.DeviceId):is_ptt_pressed()
-    arc66.Power		= GetDevice(arc66.DeviceId):is_on()
-    arc66.Manual	= GetDevice(0):get_argument_value(504)
+    arc66.ModeSw	= (Export.GetDevice(0):get_argument_value(505))*2
+    arc66.ChannelSw	= Export.GetDevice(0):get_argument_value(302)
+    arc66.PttSw		= 0 -- Export.GetDevice(arc66.DeviceId):is_ptt_pressed()
+    arc66.Power		= Export.GetDevice(arc66.DeviceId):is_on()
+    arc66.Manual	= Export.GetDevice(0):get_argument_value(504)
     --new
     arc66.Channel	= math.floor(arc66.ChannelSw * 100.0)
 
@@ -29,13 +29,13 @@ function exportRadioVSNF104C(_data, SR)
     local iff		= {}
     iff.DeviceId	= 24	-- defined in devices, but not used by this script
     iff.MstrMode	= { OFF = 0, STBY = 1, LOW = 2, NORM = 3, EMER = 4 }
-    iff.MstrModeSw	= (GetDevice(0):get_argument_value(243))*4
+    iff.MstrModeSw	= (Export.GetDevice(0):get_argument_value(243))*4
     iff.Ident		= { MIC = 0, OUT = 1, IP = 2 }
-    iff.IdentSw		= (GetDevice(0):get_argument_value(240))*2
+    iff.IdentSw		= (Export.GetDevice(0):get_argument_value(240))*2
     iff.Mode1Code	= 0	-- not in cockpit definitions yet
     iff.Mode		= { OUT = 0, ON = 1 }
-    iff.Mode2Sw		= GetDevice(0):get_argument_value(242)
-    iff.Mode3Sw		= GetDevice(0):get_argument_value(241)
+    iff.Mode2Sw		= Export.GetDevice(0):get_argument_value(242)
+    iff.Mode3Sw		= Export.GetDevice(0):get_argument_value(241)
     iff.Mode3Code	= 0	-- not in cockpit definitions yet
 
     if (arc66.PttSw == 1) then
@@ -43,12 +43,12 @@ function exportRadioVSNF104C(_data, SR)
     end
 
     if arc66.Power and (arc66.ModeSw ~= arc66.Mode.OFF) then
-        arc66.Frequency	= math.floor((GetDevice(arc66.DeviceId):get_frequency() + 5000 / 2) / 5000) * 5000
+        arc66.Frequency	= math.floor((Export.GetDevice(arc66.DeviceId):get_frequency() + 5000 / 2) / 5000) * 5000
         ics.Frequency	= 100.0
         --arc66.Volume	= 1.0
 
         if arc66.ModeSw == arc66.Mode.TRG then
-            guard.Frequency = math.floor((GetDevice(guard.DeviceId):get_frequency() + 5000 / 2) / 5000) * 5000
+            guard.Frequency = math.floor((Export.GetDevice(guard.DeviceId):get_frequency() + 5000 / 2) / 5000) * 5000
         end
     end
 

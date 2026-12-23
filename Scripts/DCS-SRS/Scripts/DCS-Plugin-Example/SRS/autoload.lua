@@ -1,8 +1,8 @@
 -- For better examples see any function like:
---   function SR.exportRadio...(_data)
--- in file DCS-SimpleRadioStandalone.lua
+--   local function exportRadio...(_data, SR)
+-- in the DCS-SRS-Modules folder
 
-function exportRadioMyModName(_data)
+local function exportRadioMyModName(_data)
     _data.capabilities = { dcsPtt = false, dcsIFF = false, dcsRadioSwitch = true, intercomHotMic = false, desc = "" }
     _data.iff = {status=0,mode1=0,mode2=-1,mode3=0,mode4=0,control=1,expansion=false,mic=-1}
 

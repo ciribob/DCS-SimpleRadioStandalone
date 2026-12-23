@@ -1,5 +1,5 @@
 --for F-14
-function exportRadioF14(_data, SR)
+local function exportRadioF14(_data, SR)
 
     _data.capabilities = { dcsPtt = true, dcsIFF = true, dcsRadioSwitch = true, intercomHotMic = true, desc = "" }
 
@@ -7,9 +7,9 @@ function exportRadioF14(_data, SR)
     local arc159_devid = 3
     local arc182_devid = 4
 
-    local ICS_device = GetDevice(ics_devid)
-    local ARC159_device = GetDevice(arc159_devid)
-    local ARC182_device = GetDevice(arc182_devid)
+    local ICS_device = Export.GetDevice(ics_devid)
+    local ARC159_device = Export.GetDevice(arc159_devid)
+    local ARC182_device = Export.GetDevice(arc182_devid)
 
     local intercom_transmit = ICS_device:intercom_transmit()
     local ARC159_ptt = ARC159_device:is_ptt_pressed()

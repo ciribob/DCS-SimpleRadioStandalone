@@ -1,4 +1,4 @@
-function exportRadioC101EB(_data, SR)
+local function exportRadioC101EB(_data, SR)
 
     _data.capabilities = { dcsPtt = false, dcsIFF = true, dcsRadioSwitch = true, intercomHotMic = true, desc = "Pull the HOT MIC breaker up to enable HOT MIC" }
 
@@ -33,7 +33,7 @@ function exportRadioC101EB(_data, SR)
     _data.radios[3].freq = SR.getRadioFrequency(10)
     _data.radios[3].model = SR.RadioModels.AN_ARC134
 
-    local _seat = GetDevice(0):get_current_seat()
+    local _seat = Export.GetDevice(0):get_current_seat()
 
     local _selector
 

@@ -1,4 +1,4 @@
-function exportRadioF15ESE(_data, SR)
+local function exportRadioF15ESE(_data, SR)
 
 
     _data.capabilities = { dcsPtt = false, dcsIFF = true, dcsRadioSwitch = false, intercomHotMic = true, desc = "" }
@@ -90,7 +90,7 @@ function exportRadioF15ESE(_data, SR)
       -- HANDLE TRANSPONDER
     _data.iff = {status=0,mode1=0,mode2=-1,mode3=0,mode4=false,control=0,expansion=false}
 
-    local _iffDevice = GetDevice(68)
+    local _iffDevice = Export.GetDevice(68)
 
     if _iffDevice:hasPower() then
         _data.iff.status = 1 -- NORMAL

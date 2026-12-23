@@ -36,7 +36,7 @@ Frequency Band(MHz) Modulation  Guard Channel (MHz)
 *Cannot transmit on 108 thru 117.995 MHz
 ]]--
 
-function exportRadioFA18C(_data, SR)
+local function exportRadioFA18C(_data, SR)
 
     _data.capabilities = { dcsPtt = false, dcsIFF = true, dcsRadioSwitch = false, intercomHotMic = false, desc = "" }
 
@@ -376,9 +376,9 @@ function exportRadioFA18C(_data, SR)
     -- Mode 1/3 IDENT, requires mode 1 or mode 3 to be on and I/P pushbutton press
     if iff.status > 0 then
         if SR.getButtonPosition(99) == 1 and (iff.mode1 ~= -1 or iff.mode3 ~= -1) then
-            _fa18.identEnd = LoGetModelTime() + 18
+            _fa18.identEnd = Export.LoGetModelTime() + 18
             iff.status = 2
-        elseif iff.status == 2 and LoGetModelTime() >= _fa18.identEnd then
+        elseif iff.status == 2 and Export.LoGetModelTime() >= _fa18.identEnd then
             iff.status = 1
         end
     end

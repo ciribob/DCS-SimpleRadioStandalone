@@ -1,4 +1,4 @@
-function exportRadioC101CC(_data, SR)
+local function exportRadioC101CC(_data, SR)
 
     _data.capabilities = { dcsPtt = false, dcsIFF = true, dcsRadioSwitch = true, intercomHotMic = true, desc = "The hot mic talk button (labeled TALK in cockpit) must be pulled out" }
 
@@ -45,7 +45,7 @@ function exportRadioC101CC(_data, SR)
     --    _data.radios[3].freq = 1
     --end
     --
-    local _seat = GetDevice(0):get_current_seat()
+    local _seat = Export.GetDevice(0):get_current_seat()
     local _selector
 
     if _seat == 0 then

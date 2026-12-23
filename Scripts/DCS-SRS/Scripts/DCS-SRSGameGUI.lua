@@ -50,17 +50,9 @@ SRS.UDPSendSocket:settimeout(0)
 
 local _lastSent = 0;
 
--- Reads the aircraft's radios and sends them to the client
-local radioExport = dofile(lfs.writedir()..[[Mods\Services\DCS-SRS\Scripts\DCS-SRS-ExportGameGUI.lua]])
+-- Sends the aircraft's radios to the client
+local SR = dofile(lfs.writedir()..[[Mods\Services\DCS-SRS\Scripts\DCS-SimpleRadioStandalone.lua]])
 local _lastSeat = nil
-
-SRS.onSimulationStart = function()
-	radioExport.start(function() return SRS.getSlot(net.get_my_player_id()) end)
-end
-
-SRS.onSimulationStop = function()
-	radioExport.stop()
-end
 
 SRS.onPlayerChangeSlot = function(_id)
 
@@ -77,54 +69,23 @@ SRS.onSimulationFrame = function()
 
     local _now = DCS.getRealTime()
 
-    radioExport.frame(_now)
-
     -- send every 5 seconds, and when the player moves to another seat
-    if _now > _lastSent + 5.0 or radioExport.getSeat() ~= _lastSeat then
+    if _now > _lastSent + 5.0 or SR.lastKnownSeat ~= _lastSeat then
         _lastSent = _now
-        _lastSeat = radioExport.getSeat()
+        _lastSeat = SR.lastKnownSeat
      --    SRS.log("sending update")
         SRS.sendUpdate(net.get_my_player_id())
     end
 
 end
 
--- returns the slot, and the seat it implies: 0 is the first
-SRS.getSlot = function(playerID)
-
-	local slot = net.get_player_info(playerID, "slot")
-
-	if not slot or slot == '' then
-		return "", 0
-	end
-
-	slot = tostring(slot)
-
-	-- Slot 2744_2 -- backseat slot is Unit ID  _2 
-	local separator = string.find(slot, "_", 1, true)
-
-	if separator then
-		--extract substring - get the seat ID
-		local slotNum = tonumber(string.sub(slot, separator + 1))
-
-		if slotNum ~= nil and slotNum >= 1 then
-			return slot, slotNum - 1 -- -1 as seat starts at 2
-		end
-	end
-
-	return slot, 0
-end
-
 SRS.sendUpdate = function(playerID)
-
-	local slot, seat = SRS.getSlot(playerID)
 
 	local _update = {
 		name = net.get_player_info(playerID, "name"),
 		side = net.get_player_info(playerID, "side"),
-		-- the same seat as the radio export sends, which can be more accurate than the slot
-		seat = radioExport.getSeat() or seat,
-		slot = slot,
+		seat = SR.lastKnownSeat,
+		slot = SR.getSlot(),
 	}
 
 	local _jsonUpdate = SRS.JSON:encode(_update).." \n"

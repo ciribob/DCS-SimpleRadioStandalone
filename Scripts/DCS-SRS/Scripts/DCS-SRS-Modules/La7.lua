@@ -1,4 +1,4 @@
-function exportRadioLa7(_data, SR)
+local function exportRadioLa7(_data, SR)
 
     _data.capabilities = { dcsPtt = true, dcsIFF = false, dcsRadioSwitch = false, intercomHotMic = false, desc = "" }
 

@@ -1,4 +1,4 @@
-function exportRadioFW190(_data, SR)
+local function exportRadioFW190(_data, SR)
 
     _data.capabilities = { dcsPtt = false, dcsIFF = false, dcsRadioSwitch = false, intercomHotMic = false, desc = "" }
 
@@ -7,7 +7,7 @@ function exportRadioFW190(_data, SR)
     _data.radios[2].modulation = 0
     _data.radios[2].model = SR.RadioModels.FUG_16_ZY
 
-    local _volRaw = GetDevice(0):get_argument_value(83)
+    local _volRaw = Export.GetDevice(0):get_argument_value(83)
     if _volRaw >= 0 and _volRaw <= 0.25 then
         _data.radios[2].volume = (1.0 - SR.getRadioVolume(0, 83,{0,0.5},true)) + 0.5 -- Volume knob is not behaving..
     else

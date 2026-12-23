@@ -8,7 +8,7 @@ _av8.radio2.guard = 0
 _av8.radio2.encKey = -1
 _av8.radio2.enc = false
 
-function exportRadioAV8BNA(_data, SR)
+local function exportRadioAV8BNA(_data, SR)
     
     _data.capabilities = { dcsPtt = false, dcsIFF = false, dcsRadioSwitch = false, intercomHotMic = false, desc = "" }
 

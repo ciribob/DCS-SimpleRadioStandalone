@@ -1,5 +1,5 @@
 local _oh58RetranPersist = nil -- For persistence of retrans variable
-function exportRadioOH58D(_data, SR)
+local function exportRadioOH58D(_data, SR)
     _data.capabilities = { dcsPtt = true, dcsIFF = false, dcsRadioSwitch = true, intercomHotMic = true, desc = "VOX control for intercom volume" }
 
 
@@ -52,7 +52,7 @@ function exportRadioOH58D(_data, SR)
 
     local _getActiveRadio = function () -- Probably a better way to do this, but it works...
         for i = 1, 5 do
-            if tonumber(get_param_handle(_activeRadioParamPrefix .. i):get()) == 1 then
+            if tonumber(SR.getParam(_activeRadioParamPrefix .. i)) == 1 then
                 if i >= 5 then
                     return i - 1
                 else
@@ -140,7 +140,7 @@ function exportRadioOH58D(_data, SR)
                 end
             end
 
-            _data.radios[_radioTranslate].enc = tonumber(get_param_handle('Cipher_vis' .. i):get()) == 1
+            _data.radios[_radioTranslate].enc = tonumber(SR.getParam('Cipher_vis' .. i)) == 1
             _data.radios[_radioTranslate].encKey = _channelToEncKey()
 
             if _radioChannel ~= 'M' and _radioChannel ~= 'C' then

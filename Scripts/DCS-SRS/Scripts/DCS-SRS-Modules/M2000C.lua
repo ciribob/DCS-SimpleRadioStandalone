@@ -1,12 +1,12 @@
 local _mirageEncStatus = false
 local _previousEncState = 0
 
-function exportRadioM2000C(_data, SR)
+local function exportRadioM2000C(_data, SR)
 
     local RED_devid = 20
     local GREEN_devid = 19
-    local RED_device = GetDevice(RED_devid)
-    local GREEN_device = GetDevice(GREEN_devid)
+    local RED_device = Export.GetDevice(RED_devid)
+    local GREEN_device = Export.GetDevice(GREEN_devid)
     
     local has_cockpit_ptt = false;
     
@@ -111,7 +111,7 @@ function exportRadioM2000C(_data, SR)
     _data.iff = {status=0,mode1=0,mode2=-1,mode3=0,mode4=false,control=0,expansion=false}
 
 
-    local _iffDevice = GetDevice(42)
+    local _iffDevice = Export.GetDevice(42)
 
     if _iffDevice:hasPower() then
         _data.iff.status = 1 -- NORMAL

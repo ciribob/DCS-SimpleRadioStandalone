@@ -1,0 +1,37 @@
+﻿<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <TargetFramework>net10.0-windows10.0.22621.0</TargetFramework>
+    <OutputType>Exe</OutputType>
+    <AssemblyName>DCS-SR-ExternalAudio</AssemblyName>
+    <RootNamespace>SRS.ExternalAudio</RootNamespace>
+    <UseWindowsForms>true</UseWindowsForms>
+    <RuntimeIdentifier>win-x64</RuntimeIdentifier>
+    <StartupObject>SRS.ExternalAudio.Client.Program</StartupObject>
+  </PropertyGroup>
+  <ItemGroup>
+    <ProjectReference Include="..\SRS.Audio\SRS.Audio.csproj" />
+    <ProjectReference Include="..\SRS.Client.Net\SRS.Client.Net.csproj" />
+    <ProjectReference Include="..\SharedAudio\SharedAudio.csproj" />
+  </ItemGroup>
+  <ItemGroup>
+    <PackageReference Include="CommandLineParser" />
+    <PackageReference Include="Google.Api.CommonProtos" />
+    <PackageReference Include="Google.Api.Gax" />
+    <PackageReference Include="Google.Api.Gax.Grpc" />
+    <PackageReference Include="Google.Api.Gax.Grpc.GrpcCore" />
+    <PackageReference Include="Google.Apis" />
+    <PackageReference Include="Google.Apis.Auth" />
+    <PackageReference Include="Google.Apis.Core" />
+    <PackageReference Include="Google.Cloud.TextToSpeech.V1" />
+    <PackageReference Include="Google.Protobuf" />
+    <PackageReference Include="Grpc.Auth" />
+    <PackageReference Include="Grpc.Core" />
+    <PackageReference Include="Grpc.Core.Api" />
+    <PackageReference Include="Microsoft.CognitiveServices.Speech" />
+    <PackageReference Include="NAudio" />
+    <PackageReference Include="NAudio.Core" />
+    <PackageReference Include="NAudio.Vorbis" />
+    <PackageReference Include="NVorbis" />
+    <PackageReference Include="System.Speech" />
+  </ItemGroup>
+</Project>

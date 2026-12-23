@@ -3,23 +3,29 @@
         <Company>Ciribob - GitHub.com/Ciribob</Company>
         <Product>DCS-SimpleRadio Standalone</Product>
     </PropertyGroup>
+    <PropertyGroup>
+        <!-- What starts with SRS. is a library, except tests and these programs. By folder: WPF also compiles under another project name. -->
+        <ProjectFolder>$([System.IO.Path]::GetFileName($(MSBuildProjectDirectory)))</ProjectFolder>
+        <IsLibrary Condition="$(ProjectFolder.StartsWith('SRS.')) And !$(ProjectFolder.EndsWith('.Tests'))">true</IsLibrary>
+        <IsLibrary Condition="$([System.String]::new(';SRS.Client.WPF;SRS.Server.WPF;SRS.Server.CommandLine;SRS.ExternalAudio;SRS.DCS.Gateway;SRS.DCS.Lua;').Contains(';$(ProjectFolder);'))">false</IsLibrary>
+    </PropertyGroup>
     <!-- Programs. Releases have no debug symbols; those of the tests say where one failed. -->
-    <PropertyGroup Condition="'$(MSBuildProjectName)' != 'DCS-SRS-Mobile' And !$(MSBuildProjectName.StartsWith('SRS.'))">
+    <PropertyGroup Condition="'$(MSBuildProjectName)' != 'DCS-SRS-Mobile' And '$(IsLibrary)' != 'true'">
         <PlatformTarget>x64</PlatformTarget>
         <DebugType Condition="'$(Configuration)' == 'Release' And !$(MSBuildProjectName.EndsWith('Tests'))">none</DebugType>
     </PropertyGroup>
     <!-- Libraries, for Windows and Linux -->
-    <PropertyGroup Condition="$(MSBuildProjectName.StartsWith('SRS.'))">
+    <PropertyGroup Condition="'$(IsLibrary)' == 'true'">
         <TargetFramework>net10.0</TargetFramework>
         <Platforms>AnyCPU;x64</Platforms>
         <PlatformTarget>AnyCPU</PlatformTarget>
         <RuntimeIdentifiers>win-x64;linux-x64</RuntimeIdentifiers>
     </PropertyGroup>
-    <!-- The libraries, SRS.*, are also NuGet packages: dotnet pack DCS-SimpleRadioStandalone.sln. Nothing else is. -->
+    <!-- The libraries are also NuGet packages: dotnet pack DCS-SimpleRadioStandalone.sln. Nothing else is. -->
     <PropertyGroup>
         <IsPackable>false</IsPackable>
     </PropertyGroup>
-    <PropertyGroup Condition="$(MSBuildProjectName.StartsWith('SRS.'))">
+    <PropertyGroup Condition="'$(IsLibrary)' == 'true'">
         <IsPackable>true</IsPackable>
         <Authors>Ciribob and contributors</Authors>
         <PackageLicenseExpression>GPL-3.0-only</PackageLicenseExpression>
@@ -39,7 +45,7 @@
         <PublishDocumentationFiles>false</PublishDocumentationFiles>
         <PublishReferencesDocumentationFiles>false</PublishReferencesDocumentationFiles>
     </PropertyGroup>
-    <ItemGroup Condition="$(MSBuildProjectName.StartsWith('SRS.'))">
+    <ItemGroup Condition="'$(IsLibrary)' == 'true'">
         <None Include="$(MSBuildThisFileDirectory)docs\build-your-own-client.md" Pack="true" PackagePath="README.md" Visible="false" />
     </ItemGroup>
 </Project>

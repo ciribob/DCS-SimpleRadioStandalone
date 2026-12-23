@@ -1,0 +1,20 @@
+<Project Sdk="Microsoft.NET.Sdk">
+    <!-- Connections, sessions, radios, keys and view models of the client, and what each library may depend on -->
+    <ItemGroup>
+        <Compile Include="../Support/FakeAudioBackend.cs" Link="Support/FakeAudioBackend.cs" />
+        <Compile Include="../Support/FakeDesktop.cs" Link="Support/FakeDesktop.cs" />
+        <Compile Include="../Support/RecordingServer.cs" Link="Support/RecordingServer.cs" />
+        <Compile Include="../Support/TestServer.cs" Link="Support/TestServer.cs" />
+    </ItemGroup>
+    <ItemGroup>
+        <ProjectReference Include="../../src/SRS.Adapters.DCS/SRS.Adapters.DCS.csproj" />
+        <ProjectReference Include="../../src/SRS.Audio.Devices.Wasapi/SRS.Audio.Devices.Wasapi.csproj" />
+        <ProjectReference Include="../../src/SRS.Client.ViewModels/SRS.Client.ViewModels.csproj" />
+        <ProjectReference Include="../../src/SRS.Input.DirectInput/SRS.Input.DirectInput.csproj" />
+        <ProjectReference Include="../../src/SRS.Server.ViewModels/SRS.Server.ViewModels.csproj" />
+    </ItemGroup>
+    <ItemGroup>
+        <None Include="../../src/SRS.Client.WPF/AudioEffects/*.wav" Link="AudioEffects/%(Filename)%(Extension)" CopyToOutputDirectory="PreserveNewest" />
+        <None Include="../../src/SharedAudio/*.dll" Link="%(Filename)%(Extension)" CopyToOutputDirectory="PreserveNewest" />
+    </ItemGroup>
+</Project>

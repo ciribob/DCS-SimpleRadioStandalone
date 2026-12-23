@@ -1,0 +1,66 @@
+﻿<Project Sdk="Microsoft.NET.Sdk">
+    <PropertyGroup>
+        <TargetFramework>net10.0-windows10.0.22621.0</TargetFramework>
+        <OutputType>WinExe</OutputType>
+        <RootNamespace>SRS.Client.WPF</RootNamespace>
+        <AssemblyName>SR-ClientRadio</AssemblyName>
+        <UseWindowsForms>true</UseWindowsForms>
+        <UseWPF>true</UseWPF>
+        <AllowUnsafeBlocks>true</AllowUnsafeBlocks>
+        <ApplicationIcon>audio-headset.ico</ApplicationIcon>
+        <RuntimeIdentifier>win-x64</RuntimeIdentifier>
+        <StartupObject>SRS.Client.WPF.App</StartupObject>
+        <ApplicationManifest>Properties\app.manifest</ApplicationManifest>
+    </PropertyGroup>
+    <ItemGroup>
+        <None Update="NLog.config;awacs-radios.json;Presets\*;RadioModels\*;RadioModels\WW2_WIP\*" CopyToOutputDirectory="PreserveNewest" />
+        <!-- not AudioEffects\Original, which has what they were made from -->
+        <None Update="AudioEffects\*.wav;AudioEffects\Ambient\*.wav" CopyToOutputDirectory="PreserveNewest" />
+    </ItemGroup>
+    <ItemGroup>
+        <ProjectReference Include="..\SRS.Texts\SRS.Texts.csproj" />
+        <ProjectReference Include="..\SRS.Adapters.DCS\SRS.Adapters.DCS.csproj" />
+        <ProjectReference Include="..\SRS.Client.Core\SRS.Client.Core.csproj" />
+        <ProjectReference Include="..\SRS.Audio.Devices.Wasapi\SRS.Audio.Devices.Wasapi.csproj" />
+        <ProjectReference Include="..\SRS.Client.Net\SRS.Client.Net.csproj" />
+        <ProjectReference Include="..\SRS.Client.ViewModels\SRS.Client.ViewModels.csproj" />
+        <ProjectReference Include="..\SRS.Radios\SRS.Radios.csproj" />
+        <ProjectReference Include="..\SRS.Updates\SRS.Updates.csproj" />
+        <ProjectReference Include="..\SharedAudio\SharedAudio.csproj" />
+    </ItemGroup>
+    <ItemGroup>
+        <Resource Include="audio-headset.ico" />
+    </ItemGroup>
+    <ItemGroup>
+        <Resource Include="status-disconnected-game.png" />
+        <Resource Include="status-connected.png" />
+        <Resource Include="status-disconnected-error.png" />
+        <Resource Include="status-disconnected.png" />
+    </ItemGroup>
+    <ItemGroup>
+        <PackageReference Include="Extended.Wpf.Toolkit" />
+        <PackageReference Include="MahApps.Metro" />
+        <PackageReference Include="Microsoft.Xaml.Behaviors.Wpf" />
+        <PackageReference Include="Sentry" />
+        <ProjectReference Include="..\SRS.Input.DirectInput\SRS.Input.DirectInput.csproj" />
+        <PackageReference Include="WebRtcVadSharp" />
+    </ItemGroup>
+    <ItemGroup>
+        <Compile Update="Properties\Resources.Designer.cs">
+          <DesignTime>True</DesignTime>
+          <AutoGen>True</AutoGen>
+          <DependentUpon>Resources.resx</DependentUpon>
+        </Compile>
+        <EmbeddedResource Update="Properties\Resources.resx">
+          <Generator>PublicResXFileCodeGenerator</Generator>
+          <LastGenOutput>Resources.Designer.cs</LastGenOutput>
+        </EmbeddedResource>
+        <EmbeddedResource Update="Properties\Resources.zh.resx">
+          <Generator>PublicResXFileCodeGenerator</Generator>
+          <DependentUpon>Resources.resx</DependentUpon>
+        </EmbeddedResource>
+        <EmbeddedResource Update="Properties\Resources.ru-RU.resx">
+          <Generator>PublicResXFileCodeGenerator</Generator>
+        </EmbeddedResource>
+    </ItemGroup>
+</Project>

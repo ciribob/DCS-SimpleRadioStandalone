@@ -1,0 +1,15 @@
+<Project Sdk="Microsoft.NET.Sdk">
+    <!-- Microphones and speakers on Windows. -->
+    <PropertyGroup>
+        <Description>Microphones and speakers on Windows for SRS, through WASAPI.</Description>
+    </PropertyGroup>
+    <ItemGroup>
+        <InternalsVisibleTo Include="SRS.Programs.Tests" />
+    </ItemGroup>
+    <ItemGroup>
+        <PackageReference Include="NAudio.Wasapi" />
+        <PackageReference Include="NLog" />
+        <ProjectReference Include="..\SRS.Audio\SRS.Audio.csproj" />
+        <ProjectReference Include="..\SRS.Audio.Devices\SRS.Audio.Devices.csproj" />
+    </ItemGroup>
+</Project>

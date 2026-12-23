@@ -1,0 +1,53 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <!--
+    SRS gateway for DCS's built-in (WebRTC) voice chat.
+    Built as a NativeAOT DLL (srs-gateway.dll) that the gateway shim (Shim\webrtc_plugin.dll) loads inside the
+    DCS dedicated server process, the same way DCS-SR-Lua (lua-srs.dll) is loaded by DCS.
+    It connects to an SRS server as a Gateway client and registers one gateway ("dummy")
+    client per DCS voice-chat player, then relays their in-sim radio transmissions to SRS.
+  -->
+  <PropertyGroup>
+    <TargetFramework>net10.0-windows10.0.22621.0</TargetFramework>
+    <RootNamespace>SRS.DCS.Gateway</RootNamespace>
+    <Nullable>enable</Nullable>
+    <AllowUnsafeBlocks>True</AllowUnsafeBlocks>
+    <AssemblyName>srs-gateway</AssemblyName>
+    <PublishAot>true</PublishAot>
+    <IsAotCompatible>true</IsAotCompatible>
+    <ProduceReferenceAssembly>False</ProduceReferenceAssembly>
+    <RuntimeIdentifier>win-x64</RuntimeIdentifier>
+    <!-- for the gateway's own config and DCS messages -->
+    <JsonSerializerIsReflectionEnabledByDefault>true</JsonSerializerIsReflectionEnabledByDefault>
+    <!-- not C#: Shim\ (the native shim, built by BuildWebRtcShim below) and Scripts\ (the server Lua hook) -->
+    <DefaultItemExcludes>$(DefaultItemExcludes);Shim\**;Scripts\**</DefaultItemExcludes>
+  </PropertyGroup>
+  <ItemGroup>
+    <ProjectReference Include="..\SRS.Audio\SRS.Audio.csproj" />
+    <ProjectReference Include="..\SRS.Client.Net\SRS.Client.Net.csproj" />
+  </ItemGroup>
+  <ItemGroup>
+    <None Update="srs-gateway.json">
+      <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
+      <CopyToPublishDirectory>PreserveNewest</CopyToPublishDirectory>
+    </None>
+    <!-- the native Opus codec Common's encoder P/Invokes (same copy the client and server ship) -->
+    <None Include="..\SharedAudio\opus.dll" Link="opus.dll">
+      <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
+      <CopyToPublishDirectory>PreserveNewest</CopyToPublishDirectory>
+    </None>
+  </ItemGroup>
+  <!--
+    The native half: Shim\build.bat builds webrtc_plugin.dll (needs the VC++ x64 toolset), and it is
+    copied into the publish folder beside srs-gateway.dll. On a DCS server the shim goes in bin-mt and
+    the rest of this folder in bin-mt\srs-gateway (publish.ps1 lays it out that way).
+    Without Visual Studio the shim is skipped with a warning and the gateway still publishes.
+  -->
+  <PropertyGroup>
+    <VsWherePath>$(MSBuildProgramFiles32)\Microsoft Visual Studio\Installer\vswhere.exe</VsWherePath>
+  </PropertyGroup>
+  <Target Name="BuildWebRtcShim" AfterTargets="Publish" Condition="'$(OS)' == 'Windows_NT'">
+    <Warning Condition="!Exists('$(VsWherePath)')" Text="Visual Studio not found: webrtc_plugin.dll (the DCS gateway shim) was not built" />
+    <Exec Condition="Exists('$(VsWherePath)')" Command="&quot;$(MSBuildProjectDirectory)\Shim\build.bat&quot;" />
+    <Copy Condition="Exists('$(VsWherePath)')" SourceFiles="$(MSBuildProjectDirectory)\Shim\build\webrtc_plugin.dll" DestinationFolder="$(PublishDir)" />
+  </Target>
+</Project>

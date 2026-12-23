@@ -1,0 +1,150 @@
+﻿using System;
+using System.Linq;
+using Microsoft.VisualStudio.TestTools.UnitTesting;
+using SRS.Adapters.DCS;
+using SRS.Audio;
+using SRS.Audio.Devices;
+using SRS.Audio.Devices.Wasapi;
+using SRS.Client.Core;
+using SRS.Client.Net;
+using SRS.Client.ViewModels;
+using SRS.Input;
+using SRS.Input.DirectInput;
+using SRS.Protocol;
+using SRS.Radios.State;
+using SRS.Server.Core;
+using SRS.Server.ViewModels;
+using SRS.Settings;
+using SRS.Updates;
+
+namespace SRS.Client.Tests.Architecture;
+
+/// <summary>Keeps the libraries as independent as docs/architecture/modernisation-plan.md wants them.</summary>
+[TestClass]
+public class DependencyTests
+{
+    private static readonly Type[] Libraries =
+    [
+        typeof(UDPVoicePacket), typeof(ClientSettingsStore), typeof(IClientAudioContext), typeof(IAudioBackend),
+        typeof(WasapiBackend), typeof(IInputDevice), typeof(DirectInputBackend),
+        typeof(PlayerState),
+        typeof(ServerConnection), typeof(ClientSession), typeof(ClientListViewModel), typeof(SRSServer),
+        typeof(ServerViewModel),
+        typeof(GitHubUpdates)
+    ];
+
+    [TestMethod]
+    public void TheProtocolDependsOnNothing()
+    {
+        AssertDependsOnlyOn(typeof(NetworkMessage), "SRS.Protocol");
+    }
+
+    [TestMethod]
+    public void SettingsDependOnlyOnTheProtocol()
+    {
+        AssertDependsOnlyOn(typeof(ServerSettings), "SRS.Settings", "SRS.Protocol", "NLog");
+    }
+
+    [TestMethod]
+    public void AudioDoesNotDependOnNetworkingOrDevices()
+    {
+        AssertDependsOnlyOn(typeof(IClientAudioContext), "SRS.Audio", "SRS.Protocol", "SRS.Settings", "NLog",
+            "NAudio.Core",
+            "Concentus", "Concentus.Oggfile", "OggVorbisEncoder");
+    }
+
+    [TestMethod]
+    public void OnlyTheWindowsDevicesKnowWindows()
+    {
+        AssertDependsOnlyOn(typeof(IAudioBackend), "SRS.Audio.Devices", "NAudio.Core", "NLog");
+        AssertDependsOnlyOn(typeof(WasapiBackend), "SRS.Audio.Devices.Wasapi", "SRS.Audio.Devices", "SRS.Audio",
+            "NAudio.Core", "NAudio.Wasapi", "NLog");
+    }
+
+    [TestMethod]
+    public void OnlyDirectInputKnowsRealKeys()
+    {
+        AssertDependsOnlyOn(typeof(IInputDevice), "SRS.Input", "SRS.Settings", "NLog");
+        AssertDependsOnlyOn(typeof(DirectInputBackend), "SRS.Input.DirectInput", "SRS.Input", "SRS.Settings", "SharpDX",
+            "SharpDX.DirectInput", "SharpDX.XInput", "NLog");
+    }
+
+    [TestMethod]
+    public void UpdatesDependOnlyOnTheProtocol()
+    {
+        AssertDependsOnlyOn(typeof(ReleaseChooser), "SRS.Updates", "SRS.Protocol", "NLog", "Octokit");
+    }
+
+    [TestMethod]
+    public void TheServerDoesNotDependOnAudioOrTheClient()
+    {
+        AssertDependsOnlyOn(typeof(SRSServer), "SRS.Server.Core", "SRS.Protocol", "SRS.Settings", "NLog",
+            "SharpOpenNat",
+            "Microsoft.Extensions.DependencyInjection.Abstractions", "Microsoft.Extensions.Hosting.Abstractions");
+    }
+
+    [TestMethod]
+    public void RadiosDependOnlyOnTheProtocolAndSettings()
+    {
+        AssertDependsOnlyOn(typeof(PlayerState), "SRS.Radios", "SRS.Protocol", "SRS.Settings", "NLog");
+    }
+
+    [TestMethod]
+    public void TheConnectionDependsOnlyOnTheProtocolAndSettings()
+    {
+        AssertDependsOnlyOn(typeof(ServerConnection), "SRS.Client.Net", "SRS.Protocol", "SRS.Settings", "NLog");
+    }
+
+    [TestMethod]
+    public void AClientSessionKnowsNoGameOrWindow()
+    {
+        AssertDependsOnlyOn(typeof(ClientSession), "SRS.Client.Core", "SRS.Audio", "SRS.Client.Net", "SRS.Protocol",
+            "SRS.Radios", "SRS.Settings",
+            "SRS.Audio.Devices", "SRS.Input", "NAudio.Core", "NLog");
+    }
+
+    [TestMethod]
+    public void ViewModelsKnowNoUserInterface()
+    {
+        AssertDependsOnlyOn(typeof(ClientListViewModel), "SRS.Client.ViewModels", "SRS.Client.Core", "SRS.Client.Net",
+            "SRS.Protocol", "SRS.Radios", "SRS.Settings", "SRS.Audio", "SRS.Updates", "CommunityToolkit.Mvvm", "NLog");
+        AssertDependsOnlyOn(typeof(ServerViewModel), "SRS.Server.ViewModels", "SRS.Server.Core", "SRS.Protocol",
+            "SRS.Settings", "SRS.Updates", "CommunityToolkit.Mvvm", "NLog");
+    }
+
+    [TestMethod]
+    public void AdaptersDependOnlyOnTheSession()
+    {
+        string[] allowed = ["SRS.Client.Core", "SRS.Client.Net", "SRS.Protocol", "SRS.Radios", "SRS.Settings", "NLog"];
+        AssertDependsOnlyOn(typeof(DCSAdapter), "SRS.Adapters.DCS", allowed);
+    }
+
+    [TestMethod]
+    public void OnlyAdaptersAreNamedAfterAGame()
+    {
+        var names = Libraries.SelectMany(type => type.Assembly.GetTypes())
+            .Where(type => type.FullName.Contains("DCS"))
+            .Select(type => type.FullName).ToList();
+        Assert.AreEqual(0, names.Count, string.Join(", ", names));
+    }
+
+    [TestMethod]
+    public void NamespacesAreNamedAfterTheirLibrary()
+    {
+        var others = Libraries.Append(typeof(DCSAdapter)).SelectMany(type => type.Assembly.GetTypes())
+            .Where(type => type.Namespace?.StartsWith("SRS.") == true || type.IsPublic)
+            .Where(type => !$"{type.Namespace}.".StartsWith(type.Assembly.GetName().Name + "."))
+            .Select(type => type.FullName).ToList();
+        Assert.IsEmpty(others, string.Join(", ", others));
+    }
+
+    private static void AssertDependsOnlyOn(Type type, string library, params string[] allowed)
+    {
+        Assert.AreEqual(library, type.Assembly.GetName().Name);
+
+        var others = type.Assembly.GetReferencedAssemblies().Select(reference => reference.Name)
+            .Where(name => !name.StartsWith("System") && !name.StartsWith("Microsoft.Win32") && !allowed.Contains(name))
+            .ToList();
+        Assert.AreEqual(0, others.Count, $"{library} references {string.Join(", ", others)}");
+    }
+}

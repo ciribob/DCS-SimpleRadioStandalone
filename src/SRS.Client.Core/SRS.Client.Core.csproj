@@ -1,0 +1,24 @@
+<Project Sdk="Microsoft.NET.Sdk">
+    <!-- One client: its radios, its voice, the server it is on, and the programs that supply them. Knows no user interface, no real sound device and no game. -->
+    <PropertyGroup>
+        <Description>A complete SRS client without a user interface: connect, tune radios, talk and listen. Start here.</Description>
+    </PropertyGroup>
+    <ItemGroup>
+        <InternalsVisibleTo Include="SRS.Client.Tests" />
+        <InternalsVisibleTo Include="SRS.Protocol.Tests" />
+        <InternalsVisibleTo Include="SRS.Programs.Tests" />
+    </ItemGroup>
+    <ItemGroup>
+        <PackageReference Include="NAudio.Core" />
+        <PackageReference Include="NLog" />
+    </ItemGroup>
+    <ItemGroup>
+        <ProjectReference Include="..\SRS.Audio\SRS.Audio.csproj" />
+        <ProjectReference Include="..\SRS.Audio.Devices\SRS.Audio.Devices.csproj" />
+        <ProjectReference Include="..\SRS.Client.Net\SRS.Client.Net.csproj" />
+        <ProjectReference Include="..\SRS.Input\SRS.Input.csproj" />
+        <ProjectReference Include="..\SRS.Protocol\SRS.Protocol.csproj" />
+        <ProjectReference Include="..\SRS.Radios\SRS.Radios.csproj" />
+        <ProjectReference Include="..\SRS.Settings\SRS.Settings.csproj" />
+    </ItemGroup>
+</Project>

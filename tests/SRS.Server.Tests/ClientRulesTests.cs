@@ -1,0 +1,231 @@
+using System;
+using System.Collections.Concurrent;
+using System.Collections.Generic;
+using System.IO;
+using System.Linq;
+using System.Net;
+using System.Text.Json;
+using Microsoft.VisualStudio.TestTools.UnitTesting;
+using SRS.Protocol;
+using SRS.Protocol.Player;
+using SRS.Server.Core;
+using SRS.Settings;
+using SRS.Tests.Support;
+using MessageType = SRS.Protocol.NetworkMessage.MessageType;
+
+namespace SRS.Server.Tests;
+
+/// <summary>The server's rules on their own, without sockets. How they work over a network is in the other tests here.</summary>
+[TestClass]
+public class ClientRulesTests : IClientConnections
+{
+    private readonly ConcurrentDictionary<string, ServerClient> _clients = new();
+    private readonly List<Connection> _connections = [];
+    private readonly string _directory = Directory.CreateTempSubdirectory("srs-rules").FullName;
+    private readonly List<(NetworkMessage Message, Guid? Except)> _toAll = [];
+    private ClientRules _rules;
+    private ServerSettingsStore _settings;
+
+    IClientConnection IClientConnections.Find(Guid id)
+    {
+        return _connections.Find(c => c.Id == id && c.Open);
+    }
+
+    void IClientConnections.SendToAll(string message, Guid? except)
+    {
+        _toAll.Add((NetworkMessage.Decode(message), except));
+    }
+
+    [TestInitialize]
+    public void Start()
+    {
+        _settings = new ServerSettingsStore(Path.Combine(_directory, "server.cfg"));
+        _rules = new ClientRules(_clients, this, _settings, new ServerEvents());
+    }
+
+    [TestCleanup]
+    public void Stop()
+    {
+        _settings.Dispose();
+        Directory.Delete(_directory, true);
+    }
+
+    [TestMethod]
+    public void OnlyChangesAreAnnounced()
+    {
+        var (connection, client) = Join("Anna");
+
+        _toAll.Clear();
+        Handle(connection, MessageType.RADIO_UPDATE, client); // nobody has been told since joining
+        Handle(connection, MessageType.RADIO_UPDATE, client);
+        Handle(connection, MessageType.UPDATE, client);
+        Assert.AreEqual("RADIO_UPDATE", Announced());
+
+        client.Seat = 1;
+        Handle(connection, MessageType.UPDATE, client);
+        Assert.AreEqual("RADIO_UPDATE UPDATE", Announced());
+        Assert.IsNull(_toAll[^1].Message.Client.RadioInfo);
+
+        client.RadioInfo = new PlayerRadioData { unit = "UH-1H" };
+        Handle(connection, MessageType.RADIO_UPDATE, client);
+        Assert.AreEqual("RADIO_UPDATE UPDATE RADIO_UPDATE", Announced());
+        Assert.AreEqual("UH-1H", _clients[client.ClientGuid].RadioInfo.unit);
+    }
+
+    [TestMethod]
+    public void WhatTheServerKnowsIsNotOverwrittenByUpdates()
+    {
+        var (connection, client) = Join("Anna");
+        var known = _clients[client.ClientGuid];
+        known.Muted = true;
+
+        client.Name = "Anna 2";
+        Handle(connection, MessageType.RADIO_UPDATE, client);
+        Assert.AreSame(known, _clients[client.ClientGuid]);
+        Assert.IsTrue(known.Muted);
+        Assert.AreEqual("Anna 2", known.Name);
+        Assert.AreEqual(connection.Id, known.Session);
+    }
+
+    [TestMethod]
+    public void AClientThatNeverSentAPositionCanStillUpdate() // was known bug #147
+    {
+        var client = RawSRSConnection.NewClient("Anna");
+        client.LatLngPosition = null;
+        var connection = Connect();
+        Handle(connection, MessageType.SYNC, client);
+
+        client.Name = "Anna 2";
+        client.LatLngPosition = null;
+        Handle(connection, MessageType.UPDATE, client);
+        Assert.AreEqual("Anna 2", _clients[client.ClientGuid].Name);
+    }
+
+    [TestMethod]
+    public void AGatewayClientKeepsItsNewEntity() // was known bug #148
+    {
+        var (gateway, _) = Join("Gate");
+        var person = RawSRSConnection.NewClient("Ben");
+        Handle(gateway, MessageType.GATEWAY_CLIENT_FULL_UPDATE, person);
+        person.DISEntityId = 7;
+
+        _toAll.Clear();
+        Handle(gateway, MessageType.GATEWAY_CLIENT_METADATA_UPDATE, person);
+        Handle(gateway, MessageType.GATEWAY_CLIENT_METADATA_UPDATE, person);
+        Assert.AreEqual("UPDATE", Announced(), "Told again although nothing changed");
+        Assert.AreEqual(7, _toAll[0].Message.Client.DISEntityId);
+    }
+
+    [TestMethod]
+    public void LeavingTakesTheGatewaysClientsAlong()
+    {
+        var (_, watcher) = Join("Watcher");
+        var (gateway, self) = Join("Gate");
+        Handle(gateway, MessageType.GATEWAY_CLIENT_FULL_UPDATE, RawSRSConnection.NewClient("Ben"));
+        Handle(gateway, MessageType.GATEWAY_CLIENT_FULL_UPDATE, RawSRSConnection.NewClient("Carl"));
+
+        _toAll.Clear();
+        _rules.HandleDisconnect(gateway);
+        CollectionAssert.AreEqual(new[] { watcher.ClientGuid }, _clients.Keys.ToArray());
+        CollectionAssert.AreEquivalent(new[] { "Gate", "Ben", "Carl" },
+            _toAll.Select(sent => sent.Message.Client.Name).ToArray());
+        Assert.IsTrue(_toAll.All(sent => sent.Except == gateway.Id && sent.Message.MsgType == MessageType.CLIENT_DISCONNECT));
+        Assert.AreEqual(self.ClientGuid, _toAll[0].Message.Client.ClientGuid);
+    }
+
+    [TestMethod]
+    public void TheSameAddressTakesOverAndAnotherOneWaits()
+    {
+        var (old, client) = Join("Anna");
+
+        var stranger = Connect("10.0.0.9");
+        Handle(stranger, MessageType.SYNC, client);
+        Assert.AreEqual(old.Id, _clients[client.ClientGuid].Session);
+        Assert.AreEqual(MessageType.SYNC, stranger.Sent.Single().MsgType, "It is answered, but doesn't join");
+
+        var again = Connect();
+        Handle(again, MessageType.SYNC, client);
+        Assert.IsFalse(old.Open);
+        Assert.AreEqual(again.Id, _clients[client.ClientGuid].Session);
+
+        _rules.HandleDisconnect(again);
+        Handle(stranger, MessageType.UPDATE, client);
+        Assert.AreEqual(stranger.Id, _clients[client.ClientGuid].Session, "Its turn once the GUID is free");
+    }
+
+    [TestMethod]
+    public void AReconnectedClientIsHeardAtOnce() // was known bug #150
+    {
+        var (_, client) = Join("Anna");
+        // the voice of the new connection can get here before its first message
+        var voice = new IPEndPoint(IPAddress.Parse("10.0.0.1"), 4711);
+        _clients[client.ClientGuid].VoipPort = voice;
+
+        Handle(Connect(), MessageType.SYNC, client);
+        Assert.AreEqual(voice, _clients[client.ClientGuid].VoipPort);
+    }
+
+    [TestMethod]
+    public void ABadMessageDoesNotHarmOthers() // was known bug #151
+    {
+        var (connection, client) = Join("Anna");
+        var json = new NetworkMessage { MsgType = MessageType.RADIO_UPDATE, Client = client }.Encode();
+
+        // no radios at all: every voice packet looks at them
+        var start = json.IndexOf("\"radios\":[", StringComparison.Ordinal);
+        var without = json[..start] + "\"radios\":null" + json[(json.IndexOf(']', start) + 1)..];
+        _rules.Handle(connection, NetworkMessage.Decode(without));
+        Assert.IsNotNull(_clients[client.ClientGuid].RadioInfo.radios);
+
+        // a number that can't be sent on: nobody could join any more
+        var endless = json.Replace("\"freq\":1,", "\"freq\":1e999,");
+        Assert.AreNotEqual(json, endless);
+        Assert.ThrowsExactly<JsonException>(() => NetworkMessage.Decode(endless));
+    }
+
+    private string Announced()
+    {
+        return string.Join(' ', _toAll.Select(sent => sent.Message.MsgType));
+    }
+
+    private (Connection, ClientData) Join(string name)
+    {
+        var connection = Connect();
+        var client = RawSRSConnection.NewClient(name);
+        Handle(connection, MessageType.SYNC, client);
+        return (connection, client);
+    }
+
+    private Connection Connect(string address = "10.0.0.1")
+    {
+        var connection = new Connection(IPAddress.Parse(address), closed => _rules.HandleDisconnect(closed));
+        _connections.Add(connection);
+        return connection;
+    }
+
+    private void Handle(Connection connection, MessageType type, ClientData client)
+    {
+        // as it would arrive: a message of its own
+        _rules.Handle(connection, NetworkMessage.Decode(new NetworkMessage { MsgType = type, Client = client }.Encode()));
+    }
+
+    private sealed class Connection(IPAddress address, Action<Connection> closed) : IClientConnection
+    {
+        public bool Open { get; private set; } = true;
+        public List<NetworkMessage> Sent { get; } = [];
+        public Guid Id { get; } = Guid.NewGuid();
+        public IPAddress Address => address;
+        public ConnectionState State { get; } = new();
+
+        public void Send(string message)
+        {
+            Sent.Add(NetworkMessage.Decode(message));
+        }
+
+        public void Disconnect()
+        {
+            Open = false;
+            closed(this);
+        }
+    }
+}

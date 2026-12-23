@@ -120,6 +120,24 @@ Each is one project and one NuGet package. All core libraries target plain `net1
 | **SRS.Server.Core** | Server state, sync, the UDP voice router, bans, transmission logging, NAT, the HTTP admin API, all as `IHostedService`s, plus `services.AddSRSServer(...)` | Protocol, Settings, the vendored NetCoreServer |
 | **SRS.Updates** | The GitHub release check (Octokit). It comes out of Common so the core doesn't carry it | Protocol |
 
+### Where things went
+
+The programs that people have don't notice any of this: files in a release, settings and messages keep their names.
+
+| 2.4.1.0 | Now |
+| --- | --- |
+| `Common/` | `src/SRS.Protocol`, `SRS.Settings`, `SRS.Radios`, `SRS.Audio`, `SRS.Client.Net`, `SRS.Server.Core` |
+| `DCS-SR-Client/` | `src/SRS.Client.WPF`, with most of it in `SRS.Client.Core`, `SRS.Client.ViewModels`, `SRS.Adapters.DCS`, `SRS.Input*` and `SRS.Audio.Devices*` |
+| `Server/`, `ServerCommandLine/` | `src/SRS.Server.WPF`, `src/SRS.Server.CommandLine` |
+| `DCS-SR-ExternalAudio/`, `DCS-SR-Lua/` | `src/SRS.ExternalAudio`, `src/SRS.DCS.Lua` |
+| `Installer/`, `AutoUpdater/` | `tools/` |
+| `SRClientBase` | `ClientData` (sent), `ServerClient` (the server's own), `RemoteClient` (the client's own) |
+| `PlayerRadioInfoBase`, `RadioBase` | `PlayerRadioData`, `RadioData` |
+| `DCSPlayerRadioInfo`, `DCSRadio` | `PlayerRadios`, `Radio` |
+| `TCPClientHandler`, `UDPVoiceHandler` | `ServerConnection`, `VoiceConnection` |
+| `JitterBufferProviderInterface` | `VoiceJitterBuffer` |
+| `ConversionHelpers`, `AudioManipulationHelper` | `PCM16`, `SampleMath` |
+
 ### 3.1 SRS is game-agnostic: games plug in through adapters
 
 SRS is used well beyond DCS, mostly in EAM mode (Arma, Star Citizen, and ATC and training setups). So the core has no idea which game, if any, is running:

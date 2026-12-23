@@ -762,18 +762,18 @@ below are relative to that repository's root.
 
 | Area | File |
 | --- | --- |
-| Message envelope | `SRS.Protocol/NetworkMessage.cs` |
-| Control client | `SRS.Client.Net/TCPClientHandler.cs` |
-| Control server | `SRS.Server.Core/ServerSync.cs` |
-| Control session framing | `SRS.Server.Core/SRSClientSession.cs` |
-| Voice packet | `SRS.Protocol/UDPVoicePacket.cs` |
-| Voice server router | `SRS.Server.Core/UDPVoiceRouter.cs` |
-| Voice client | `SRS.Client.Net/UDPVoiceHandler.cs` |
-| Client and radio models | `SRS.Protocol/Player/` |
-| Audio and timing constants | `SRS.Protocol/Constants.cs` |
-| Server settings and defaults | `SRS.Settings/` |
-| Short GUID | `SRS.Protocol/ShortGuid.cs` |
-| UDP packet tests | `DCS-SR-CommonTests/Network/UDPVoicePacketTests.cs` |
+| Message envelope | `src/SRS.Protocol/NetworkMessage.cs` |
+| Control client | `src/SRS.Client.Net/ServerConnection.cs` |
+| Control server | `src/SRS.Server.Core/ServerSync.cs` |
+| Control session framing | `src/SRS.Server.Core/SRSClientSession.cs` |
+| Voice packet | `src/SRS.Protocol/UDPVoicePacket.cs` |
+| Voice server router | `src/SRS.Server.Core/UDPVoiceRouter.cs` |
+| Voice client | `src/SRS.Client.Net/VoiceConnection.cs` |
+| Client and radio models | `src/SRS.Protocol/Player/` |
+| Audio and timing constants | `src/SRS.Protocol/Constants.cs` |
+| Server settings and defaults | `src/SRS.Settings/` |
+| Short GUID | `src/SRS.Protocol/ShortGuid.cs` |
+| UDP packet tests | `tests/SRS.Protocol.Tests/UDPVoicePacketTests.cs` |
 
 ### A.2 JSON Encoding Profile
 
@@ -781,22 +781,23 @@ Control messages are serialized with `System.Text.Json` using:
 
 - `IncludeFields = true`;
 - `DefaultIgnoreCondition = JsonIgnoreCondition.WhenWritingNull`;
-- no naming policy, so CLR property names are emitted with their declared PascalCase spelling and
-  public fields with their declared lower-case spelling;
+- no naming policy: every member has its JSON name in a `[JsonPropertyName]`, so that renaming a class or property in
+  the code can't change it. `WireNamesTests` compares all names with those of 2.4.1.0;
 - no string-enum converter, so enums are emitted as numbers.
 
 `NetworkMessage.Encode()` overwrites `Version` with the running build version and appends `"\n"`.
 That is why every transmitted message ends with LF.
 
-The following CLR members are local-only and are excluded from the wire format with `[JsonIgnore]`:
+The following is local-only and never on the wire. 2.4.1.0 leaves it out with `[JsonIgnore]`; now most of it is in classes
+of its own, `ServerClient` and `RemoteClient`, which are sent as the `ClientData` they extend:
 
-- `SRClientBase`: `Muted`, `VoipPort`, `LineOfSightLoss`, `TransmittingFrequency`,
-  `LastTransmissionReceived`, `ClientSession`, `AllowRecordingStatus`;
-- `PlayerRadioInfoBase`: `LastUpdate`;
+- about a client: `Muted`, `VoipPort`, `LineOfSightLoss`, `TransmittingFrequency`, `LastTransmissionReceived`,
+  `ClientSession`, `AllowRecordingStatus`;
+- `PlayerRadioData`: `LastUpdate`;
 - `Transponder`: `expansion`.
 
-`SRClientBase.Name` is replaced with `"---"` when set to an empty or null string. `RadioBase.Model`
-and `RadioBase.Name` are lower-cased, stripped of non-alphanumeric characters, and truncated to
+`ClientData.Name` is replaced with `"---"` when set to an empty or null string. `RadioData.Model`
+and `RadioData.Name` are lower-cased, stripped of non-alphanumeric characters, and truncated to
 32 characters. These are display-quality rules, not protocol requirements.
 
 ### A.3 Control Connection Behavior
@@ -852,7 +853,7 @@ and `RadioBase.Name` are lower-cased, stripped of non-alphanumeric characters, a
 | `Constants.OUTPUT_SAMPLE_RATE` | `48000` |
 | `Constants.OUTPUT_AUDIO_LENGTH_MS` | `40` ms |
 | `Constants.JITTER_BUFFER` | `50` ms |
-| `RadioBase.FreqCloseEnough` | absolute difference `< 500` Hz |
+| `RadioData.FreqCloseEnough` | absolute difference `< 500` Hz |
 | Default `SERVER_PORT` | `5002` |
 | Default `SERVER_IP` | `0.0.0.0` |
 | Default `RETRANSMISSION_NODE_LIMIT` | `0` |
@@ -868,7 +869,7 @@ passwords.
 
 ### A.6 Tests
 
-`DCS-SR-CommonTests/Network/UDPVoicePacketTests.cs` contains encode and decode tests for the
+`tests/SRS.Protocol.Tests/UDPVoicePacketTests.cs` contains encode and decode tests for the
 79-byte example in Section 5.6, including the exact byte sequence, GUID placement, and
 retransmission count. These tests are the only code that reads `PacketLength`; production code
 ignores it.

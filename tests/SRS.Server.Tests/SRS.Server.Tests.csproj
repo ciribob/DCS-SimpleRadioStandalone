@@ -1,0 +1,14 @@
+<Project Sdk="Microsoft.NET.Sdk">
+    <!-- The server and its view models -->
+    <ItemGroup>
+        <Compile Include="../Support/OwnServer.cs" Link="Support/OwnServer.cs" />
+        <Compile Include="../Support/TestServer.cs" Link="Support/TestServer.cs" />
+    </ItemGroup>
+    <ItemGroup>
+        <ProjectReference Include="../../src/SRS.Client.Net/SRS.Client.Net.csproj" />
+        <ProjectReference Include="../../src/SRS.Server.ViewModels/SRS.Server.ViewModels.csproj" />
+    </ItemGroup>
+    <ItemGroup>
+        <PackageReference Include="Microsoft.Extensions.DependencyInjection" />
+    </ItemGroup>
+</Project>

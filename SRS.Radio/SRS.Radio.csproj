@@ -1,17 +1,11 @@
 <Project Sdk="Microsoft.NET.Sdk">
     <!-- A player's radios: their state, what the controls do to it, what a game changes, and what they can hear. -->
     <PropertyGroup>
-        <TargetFramework>net10.0</TargetFramework>
         <RootNamespace>Ciribob.DCS.SimpleRadio.Standalone.Client</RootNamespace>
-        <Company>Ciribob - GitHub.com/Ciribob</Company>
-        <Product>DCS-SimpleRadio Standalone</Product>
         <Description>The radios of an SRS player: their state, what the controls do to it, and what they can hear.</Description>
-        <Platforms>AnyCPU;x64</Platforms>
-        <PlatformTarget>AnyCPU</PlatformTarget>
-        <RuntimeIdentifiers>win-x64;linux-x64</RuntimeIdentifiers>
     </PropertyGroup>
     <ItemGroup>
-        <PackageReference Include="NLog" Version="6.2.1" />
+        <PackageReference Include="NLog" />
     </ItemGroup>
     <ItemGroup>
         <ProjectReference Include="..\SRS.Protocol\SRS.Protocol.csproj" />

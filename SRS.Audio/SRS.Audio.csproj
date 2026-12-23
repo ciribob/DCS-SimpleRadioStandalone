@@ -4,24 +4,18 @@
         speakers are the program's business. The native libraries (opus, speexdsp, mp3lame) come from SharedAudio.
     -->
     <PropertyGroup>
-        <TargetFramework>net10.0</TargetFramework>
         <RootNamespace>Ciribob.DCS.SimpleRadio.Standalone.Common.Audio</RootNamespace>
         <AllowUnsafeBlocks>true</AllowUnsafeBlocks>
-        <Company>Ciribob - GitHub.com/Ciribob</Company>
-        <Product>DCS-SimpleRadio Standalone</Product>
         <Description>The sound of SRS: Opus, radio effects, mixing and recording. Includes the native libraries for Windows, and on Linux those for Opus and MP3, and the effect sounds.</Description>
-        <Platforms>AnyCPU;x64</Platforms>
-        <PlatformTarget>AnyCPU</PlatformTarget>
-        <RuntimeIdentifiers>win-x64;linux-x64</RuntimeIdentifiers>
     </PropertyGroup>
     <ItemGroup>
         <InternalsVisibleTo Include="DCS-SR-CommonTests" />
     </ItemGroup>
     <ItemGroup>
-        <PackageReference Include="Concentus.Oggfile" Version="1.0.7" />
-        <PackageReference Include="NAudio.Core" Version="2.4.0" />
-        <PackageReference Include="NLog" Version="6.2.1" />
-        <PackageReference Include="OggVorbisEncoder" Version="1.2.2" />
+        <PackageReference Include="Concentus.Oggfile" />
+        <PackageReference Include="NAudio.Core" />
+        <PackageReference Include="NLog" />
+        <PackageReference Include="OggVorbisEncoder" />
     </ItemGroup>
     <ItemGroup>
         <ProjectReference Include="..\SRS.Protocol\SRS.Protocol.csproj" />
@@ -29,7 +23,7 @@
     </ItemGroup>
     <!-- What the package brings along. In this repository the programs copy these files themselves. -->
     <ItemGroup>
-        <None Include="..\SharedAudio\*.dll;..\DCS-SR-Client\speexdsp.dll" Pack="true" PackagePath="runtimes/win-x64/native/" Visible="false" />
+        <None Include="..\SharedAudio\*.dll" Pack="true" PackagePath="runtimes/win-x64/native/" Visible="false" />
         <None Include="..\SharedAudio\*.so" Pack="true" PackagePath="runtimes/linux-x64/native/" Visible="false" />
         <None Include="..\DCS-SR-Client\AudioEffects\*.wav" Exclude="..\DCS-SR-Client\AudioEffects\beep-*.wav" Pack="true" PackagePath="AudioEffects/" Visible="false" />
         <None Update="SRS.Audio.targets" Pack="true" PackagePath="buildTransitive/;build/" />

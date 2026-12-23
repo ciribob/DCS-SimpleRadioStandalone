@@ -1,4 +1,20 @@
 <Project>
+    <PropertyGroup Condition="'$(MSBuildProjectName)' != 'DCS-SRS-Mobile'">
+        <Company>Ciribob - GitHub.com/Ciribob</Company>
+        <Product>DCS-SimpleRadio Standalone</Product>
+    </PropertyGroup>
+    <!-- Programs. Releases have no debug symbols; those of the tests say where one failed. -->
+    <PropertyGroup Condition="'$(MSBuildProjectName)' != 'DCS-SRS-Mobile' And !$(MSBuildProjectName.StartsWith('SRS.'))">
+        <PlatformTarget>x64</PlatformTarget>
+        <DebugType Condition="'$(Configuration)' == 'Release' And !$(MSBuildProjectName.EndsWith('Tests'))">none</DebugType>
+    </PropertyGroup>
+    <!-- Libraries, for Windows and Linux -->
+    <PropertyGroup Condition="$(MSBuildProjectName.StartsWith('SRS.'))">
+        <TargetFramework>net10.0</TargetFramework>
+        <Platforms>AnyCPU;x64</Platforms>
+        <PlatformTarget>AnyCPU</PlatformTarget>
+        <RuntimeIdentifiers>win-x64;linux-x64</RuntimeIdentifiers>
+    </PropertyGroup>
     <!-- The libraries, SRS.*, are also NuGet packages: dotnet pack DCS-SimpleRadioStandalone.sln. Nothing else is. -->
     <PropertyGroup>
         <IsPackable>false</IsPackable>

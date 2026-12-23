@@ -1,18 +1,12 @@
 <Project Sdk="Microsoft.NET.Sdk">
     <!-- Microphones and speakers on Windows. -->
     <PropertyGroup>
-        <TargetFramework>net10.0</TargetFramework>
         <RootNamespace>Ciribob.DCS.SimpleRadio.Standalone.Common.Audio.Devices</RootNamespace>
-        <Company>Ciribob - GitHub.com/Ciribob</Company>
-        <Product>DCS-SimpleRadio Standalone</Product>
         <Description>Microphones and speakers on Windows for SRS, through WASAPI.</Description>
-        <Platforms>AnyCPU;x64</Platforms>
-        <PlatformTarget>AnyCPU</PlatformTarget>
-        <RuntimeIdentifiers>win-x64;linux-x64</RuntimeIdentifiers>
     </PropertyGroup>
     <ItemGroup>
-        <PackageReference Include="NAudio.Wasapi" Version="2.4.0" />
-        <PackageReference Include="NLog" Version="6.2.1" />
+        <PackageReference Include="NAudio.Wasapi" />
+        <PackageReference Include="NLog" />
         <ProjectReference Include="..\SRS.Audio\SRS.Audio.csproj" />
         <ProjectReference Include="..\SRS.Audio.Devices\SRS.Audio.Devices.csproj" />
     </ItemGroup>

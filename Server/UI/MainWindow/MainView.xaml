@@ -6,7 +6,7 @@
              xmlns:viewModels="clr-namespace:Ciribob.DCS.SimpleRadio.Standalone.Server.ViewModels;assembly=SRS.Server.ViewModels"
              xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
              xmlns:p="clr-namespace:Ciribob.DCS.SimpleRadio.Standalone.Server.Properties"
-             xmlns:common="clr-namespace:Ciribob.DCS.SimpleRadio.Standalone.Common.Properties;assembly=SRS-Common"
+             xmlns:common="clr-namespace:Ciribob.DCS.SimpleRadio.Standalone.Common.Properties;assembly=SRS.Texts"
              Width="330"
              Height="575"
              d:DataContext="{d:DesignInstance viewModels:ServerViewModel}"

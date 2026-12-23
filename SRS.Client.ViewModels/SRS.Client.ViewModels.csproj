@@ -1,21 +1,15 @@
 <Project Sdk="Microsoft.NET.Sdk">
     <!-- What the windows of a client show and do, without the windows. Knows no user interface framework, so WPF and others can use the same. -->
     <PropertyGroup>
-        <TargetFramework>net10.0</TargetFramework>
         <RootNamespace>Ciribob.DCS.SimpleRadio.Standalone.Client.ViewModels</RootNamespace>
-        <Company>Ciribob - GitHub.com/Ciribob</Company>
-        <Product>DCS-SimpleRadio Standalone</Product>
         <Description>View models for the windows of an SRS client, for any user interface framework with data binding.</Description>
-        <Platforms>AnyCPU;x64</Platforms>
-        <PlatformTarget>AnyCPU</PlatformTarget>
-        <RuntimeIdentifiers>win-x64;linux-x64</RuntimeIdentifiers>
     </PropertyGroup>
     <ItemGroup>
         <InternalsVisibleTo Include="DCS-SR-CommonTests" />
     </ItemGroup>
     <ItemGroup>
-        <PackageReference Include="CommunityToolkit.Mvvm" Version="8.4.0" />
-        <PackageReference Include="NLog" Version="6.2.1" />
+        <PackageReference Include="CommunityToolkit.Mvvm" />
+        <PackageReference Include="NLog" />
     </ItemGroup>
     <ItemGroup>
         <ProjectReference Include="..\SRS.Client.Core\SRS.Client.Core.csproj" />

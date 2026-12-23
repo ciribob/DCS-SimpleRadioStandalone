@@ -5,37 +5,36 @@ using System.Linq;
 using System.Text;
 using System.Threading.Tasks;
 
-namespace Ciribob.DCS.SimpleRadio.Standalone.Common.Audio.Providers
+namespace Ciribob.DCS.SimpleRadio.Standalone.Common.Audio.Providers;
+
+internal class FiltersProvider : ISampleProvider
 {
-    internal class FiltersProvider : ISampleProvider
+    public Dsp.IFilter[] Filters { get; set; }
+    ISampleProvider Source;
+
+    public FiltersProvider(ISampleProvider source)
     {
-        public Dsp.IFilter[] Filters { get; set; }
-        ISampleProvider Source;
+        Source = source;
+    }
 
-        public FiltersProvider(ISampleProvider source)
+    public WaveFormat WaveFormat => Source.WaveFormat;
+
+    public int Read(float[] buffer, int offset, int count)
+    {
+        var samplesRead = Source.Read(buffer, offset, count);
+        foreach (var filter in Filters)
         {
-            Source = source;
-        }
-
-        public WaveFormat WaveFormat => Source.WaveFormat;
-
-        public int Read(float[] buffer, int offset, int count)
-        {
-            var samplesRead = Source.Read(buffer, offset, count);
-            foreach (var filter in Filters)
+            for (int i = 0; i < samplesRead; ++i)
             {
-                for (int i = 0; i < samplesRead; ++i)
+                // ignore perfect silence.
+                if (buffer[offset + i] != 0)
                 {
-                    // ignore perfect silence.
-                    if (buffer[offset + i] != 0)
-                    {
-                        buffer[offset + i] = filter.Transform(buffer[offset + i]);
-                    }
-                    
+                    buffer[offset + i] = filter.Transform(buffer[offset + i]);
                 }
+                
             }
-
-            return samplesRead;
         }
+
+        return samplesRead;
     }
 }

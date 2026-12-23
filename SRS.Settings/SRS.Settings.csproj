@@ -1,20 +1,14 @@
 <Project Sdk="Microsoft.NET.Sdk">
     <!-- The settings of the client, its profiles and the server, and the files they are kept in. -->
     <PropertyGroup>
-        <TargetFramework>net10.0</TargetFramework>
         <RootNamespace>Ciribob.DCS.SimpleRadio.Standalone.Common.Settings</RootNamespace>
-        <Company>Ciribob - GitHub.com/Ciribob</Company>
-        <Product>DCS-SimpleRadio Standalone</Product>
         <Description>The settings of an SRS client, its profiles and a server, and the files they are kept in.</Description>
-        <Platforms>AnyCPU;x64</Platforms>
-        <PlatformTarget>AnyCPU</PlatformTarget>
-        <RuntimeIdentifiers>win-x64;linux-x64</RuntimeIdentifiers>
     </PropertyGroup>
     <ItemGroup>
         <InternalsVisibleTo Include="DCS-SR-CommonTests" />
     </ItemGroup>
     <ItemGroup>
-        <PackageReference Include="NLog" Version="6.2.1" />
+        <PackageReference Include="NLog" />
     </ItemGroup>
     <ItemGroup>
         <ProjectReference Include="..\SRS.Protocol\SRS.Protocol.csproj" />

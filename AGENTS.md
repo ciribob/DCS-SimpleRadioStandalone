@@ -38,6 +38,7 @@ Publishing:
 - Output goes to `install-build/`; add `-Zip` to create the release archive.
 - Release tags drive `VersionPrefix`; `publish.ps1` replaces the `VersionPrefix` token in `Scripts/**/*.lua`.
 
+Package versions are in `Directory.Packages.props`, and settings that projects share in `Directory.Build.props`.
 `packages.lock.json` is committed. Do not hand-edit lock files; after changing a package
 reference run `dotnet restore --force-evaluate` and commit the updated lock file.
 
@@ -55,8 +56,8 @@ reference run `dotnet restore --force-evaluate` and commit the updated lock file
 | `SRS.Server.Core/` | The server without a window |
 | `SRS.Client.ViewModels/`, `SRS.Server.ViewModels/` | What the windows show and do, without WPF |
 | `SRS.Updates/` | Check for new releases |
-| `Common/` | What is left: shared resources and helpers |
-| `SharedAudio/` | Opus/LAME native wrappers (`net10.0`, nullable enabled) |
+| `SRS.Texts/` | Translated texts that the client and server windows share |
+| `SharedAudio/` | The native libraries of `SRS.Audio`: Opus, SpeexDSP and LAME. No code |
 | `DCS-SR-Client/` | WPF client and radio overlay (`SR-ClientRadio.exe`) |
 | `Server/` | WPF server GUI (`SRS-Server.exe`) |
 | `ServerCommandLine/` | Headless server; publishes win-x64 and linux-x64 |
@@ -81,7 +82,7 @@ reference run `dotnet restore --force-evaluate` and commit the updated lock file
 - Audio constants live in `SRS.Protocol/Constants.cs`: 16 kHz mic, 48 kHz output, 40 ms frames,
   50 ms jitter buffer, max 11 radios.
 - WPF apps use MahApps.Metro, NLog and Sentry. Their view models use CommunityToolkit.Mvvm and live in libraries
-  that must not know a UI framework (`DependencyTests` checks this). `SharedAudio` enables nullable + implicit usings; the other projects do not.
+  that must not know a UI framework (`DependencyTests` checks this). Nullable is only on in the Lua bridge and the gateway.
 - Radio models/presets are JSON under `DCS-SR-Client/RadioModels/` and `DCS-SR-Client/Presets/`,
   selected by the `model` name in Lua. See `DCS-SR-Client/RadioModels/HOWTO.md`.
 

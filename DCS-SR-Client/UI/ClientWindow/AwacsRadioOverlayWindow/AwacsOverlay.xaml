@@ -1,11 +1,12 @@
-﻿<Window
+﻿<clientWindow:OverlayWindow
     x:Class="Ciribob.DCS.SimpleRadio.Standalone.Client.UI.ClientWindow.AwacsRadioOverlayWindow.AwaRadioOverlayWindow"
     xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
     xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
-             xmlns:vc="clr-namespace:Ciribob.DCS.SimpleRadio.Standalone.Client.Utils.ValueConverters"
+    xmlns:clientWindow="clr-namespace:Ciribob.DCS.SimpleRadio.Standalone.Client.UI.ClientWindow"
+    xmlns:vc="clr-namespace:Ciribob.DCS.SimpleRadio.Standalone.Client.Utils.ValueConverters"
     xmlns:p="clr-namespace:Ciribob.DCS.SimpleRadio.Standalone.Client.Properties"
     xmlns:awacsRadioOverlayWindow="clr-namespace:Ciribob.DCS.SimpleRadio.Standalone.Client.UI.ClientWindow.AwacsRadioOverlayWindow"
-    Name="RadioOverlayWin"
+    x:Name="RadioOverlayWin"
     Title="DCS-SimpleRadio"
     Width="805"
     Height="220"
@@ -20,7 +21,8 @@
     WindowStyle="None">
 
     <Grid Name="containerPanel"
-          SizeChanged="containerPanel_SizeChanged"
+          MouseLeftButtonDown="Content_MouseLeftButtonDown"
+          SizeChanged="Content_SizeChanged"
           Style="{x:Null}">
 
         <Grid.LayoutTransform>
@@ -155,7 +157,7 @@
                 Minimum="0.05"
                 Style="{x:Null}"
                 ToolTip="{x:Static p:Resources.ToolTipOpacity}"
-                ValueChanged="windowOpacitySlider_ValueChanged"
+                ValueChanged="Opacity_ValueChanged"
                 Value="1.0" />
 
         <awacsRadioOverlayWindow:IntercomControlGroup x:Name="intercom"
@@ -176,4 +178,4 @@
                 IsEnabled="{Binding CanUseSimultaneous}"
                 Foreground="{Binding IsSimultaneous, Converter={x:Static vc:OverlayBrushConverter.Instance}, ConverterParameter='Orange,White'}" />
     </Grid>
-</Window>
+</clientWindow:OverlayWindow>

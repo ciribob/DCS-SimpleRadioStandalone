@@ -1,17 +1,11 @@
 <Project Sdk="Microsoft.NET.Sdk">
     <!-- Links a client to DCS and the programs used with it: LotATC and VAICOM. -->
     <PropertyGroup>
-        <TargetFramework>net10.0</TargetFramework>
         <RootNamespace>Ciribob.DCS.SimpleRadio.Standalone.Client.Network.DCS</RootNamespace>
-        <Company>Ciribob - GitHub.com/Ciribob</Company>
-        <Product>DCS-SimpleRadio Standalone</Product>
         <Description>Links an SRS client to DCS World, LotATC and VAICOM.</Description>
-        <Platforms>AnyCPU;x64</Platforms>
-        <PlatformTarget>AnyCPU</PlatformTarget>
-        <RuntimeIdentifiers>win-x64;linux-x64</RuntimeIdentifiers>
     </PropertyGroup>
     <ItemGroup>
-        <PackageReference Include="NLog" Version="6.2.1" />
+        <PackageReference Include="NLog" />
     </ItemGroup>
     <ItemGroup>
         <ProjectReference Include="..\SRS.Client.Core\SRS.Client.Core.csproj" />

@@ -4,15 +4,9 @@
         It has no dependencies, so anything that talks to SRS can use it. Keep it that way.
     -->
     <PropertyGroup>
-        <TargetFramework>net10.0</TargetFramework>
         <RootNamespace>Ciribob.DCS.SimpleRadio.Standalone.Common</RootNamespace>
         <IsAotCompatible>true</IsAotCompatible>
-        <Company>Ciribob - GitHub.com/Ciribob</Company>
-        <Product>DCS-SimpleRadio Standalone</Product>
         <Description>What SRS programs send each other: messages, voice packets, players and radios. No dependencies.</Description>
-        <Platforms>AnyCPU;x64</Platforms>
-        <PlatformTarget>AnyCPU</PlatformTarget>
-        <RuntimeIdentifiers>win-x64;linux-x64</RuntimeIdentifiers>
     </PropertyGroup>
     <ItemGroup>
         <InternalsVisibleTo Include="DCS-SR-CommonTests" />

@@ -5,34 +5,20 @@
         <RootNamespace>Ciribob.DCS.SimpleRadio.Standalone.Common.Tests</RootNamespace>
         <GenerateAssemblyInfo>false</GenerateAssemblyInfo>
         <AssemblyTitle>DCS-SR-CommonTests</AssemblyTitle>
-        <Product>DCS-SimpleRadio Standalone</Product>
         <Copyright>Copyright © 2016</Copyright>
-        <Company>DCS-SimpleRadio Standalone</Company>
         <RuntimeIdentifiers>win-x64;linux-x64</RuntimeIdentifiers>
     </PropertyGroup>
-    <PropertyGroup Condition=" '$(Configuration)|$(Platform)' == 'Release|AnyCPU' ">
-        <PlatformTarget>x64</PlatformTarget>
-    </PropertyGroup>
-    <PropertyGroup Condition="'$(Configuration)|$(Platform)' == 'Debug|x64'">
-        <OutputPath>bin\x64\Debug\</OutputPath>
-        <CodeAnalysisRuleSet>MinimumRecommendedRules.ruleset</CodeAnalysisRuleSet>
-    </PropertyGroup>
-    <PropertyGroup Condition="'$(Configuration)|$(Platform)' == 'Release|x64'">
-        <OutputPath>bin\x64\Release\</OutputPath>
-        <CodeAnalysisRuleSet>MinimumRecommendedRules.ruleset</CodeAnalysisRuleSet>
-    </PropertyGroup>
     <ItemGroup>
-        <PackageReference Include="Microsoft.Extensions.DependencyInjection" Version="10.0.12" />
-        <PackageReference Include="coverlet.collector" Version="10.1.1" />
-        <PackageReference Include="FsCheck" Version="3.6.0" />
-        <PackageReference Include="Microsoft.NET.Test.Sdk" Version="18.10.1" />
-        <PackageReference Include="MSTest.TestAdapter" Version="4.5.3" />
-        <PackageReference Include="MSTest.TestFramework" Version="4.5.3" />
+        <PackageReference Include="Microsoft.Extensions.DependencyInjection" />
+        <PackageReference Include="coverlet.collector" />
+        <PackageReference Include="FsCheck" />
+        <PackageReference Include="Microsoft.NET.Test.Sdk" />
+        <PackageReference Include="MSTest.TestAdapter" />
+        <PackageReference Include="MSTest.TestFramework" />
         <!-- the reference for what settings files mean -->
-        <PackageReference Include="SharpConfig" Version="4.1.0" />
+        <PackageReference Include="SharpConfig" />
     </ItemGroup>
     <ItemGroup>
-        <ProjectReference Include="..\Common\Common.csproj" />
         <ProjectReference Include="..\SRS.Updates\SRS.Updates.csproj" />
         <ProjectReference Include="..\SRS.Server.Core\SRS.Server.Core.csproj" />
         <ProjectReference Include="..\SRS.Adapters.DCS\SRS.Adapters.DCS.csproj" />
@@ -49,24 +35,6 @@
         <None Include="**\Golden\**" Exclude="bin\**;obj\**" CopyToOutputDirectory="PreserveNewest" />
         <!-- for the audio tests -->
         <None Include="..\DCS-SR-Client\AudioEffects\*.wav" Link="AudioEffects\%(Filename)%(Extension)" CopyToOutputDirectory="PreserveNewest" />
-        <None Include="..\DCS-SR-Client\speexdsp.dll;..\SharedAudio\opus.dll;..\SharedAudio\libmp3lame.dll" Link="%(Filename)%(Extension)" CopyToOutputDirectory="PreserveNewest" />
+        <None Include="..\SharedAudio\speexdsp.dll;..\SharedAudio\opus.dll;..\SharedAudio\libmp3lame.dll" Link="%(Filename)%(Extension)" CopyToOutputDirectory="PreserveNewest" />
     </ItemGroup>
-    <Choose>
-        <When Condition="'$(VisualStudioVersion)' == '10.0' And '$(IsCodedUITest)' == 'True'">
-            <ItemGroup>
-                <Reference Include="Microsoft.VisualStudio.QualityTools.CodedUITestFramework, Version=10.0.0.0, Culture=neutral, PublicKeyToken=b03f5f7f11d50a3a, processorArchitecture=MSIL">
-                    <Private>False</Private>
-                </Reference>
-                <Reference Include="Microsoft.VisualStudio.TestTools.UITest.Common, Version=10.0.0.0, Culture=neutral, PublicKeyToken=b03f5f7f11d50a3a, processorArchitecture=MSIL">
-                    <Private>False</Private>
-                </Reference>
-                <Reference Include="Microsoft.VisualStudio.TestTools.UITest.Extension, Version=10.0.0.0, Culture=neutral, PublicKeyToken=b03f5f7f11d50a3a, processorArchitecture=MSIL">
-                    <Private>False</Private>
-                </Reference>
-                <Reference Include="Microsoft.VisualStudio.TestTools.UITesting, Version=10.0.0.0, Culture=neutral, PublicKeyToken=b03f5f7f11d50a3a, processorArchitecture=MSIL">
-                    <Private>False</Private>
-                </Reference>
-            </ItemGroup>
-        </When>
-    </Choose>
 </Project>

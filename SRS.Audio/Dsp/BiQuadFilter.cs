@@ -1,13 +1,12 @@
 ﻿using System.Text.Json.Serialization;
 
-namespace Ciribob.DCS.SimpleRadio.Standalone.Common.Audio.Dsp
+namespace Ciribob.DCS.SimpleRadio.Standalone.Common.Audio.Dsp;
+
+internal class BiQuadFilter : IFilter
 {
-    internal class BiQuadFilter : IFilter
+    public NAudio.Dsp.BiQuadFilter Filter { get; set; }
+    public float Transform(float input)
     {
-        public NAudio.Dsp.BiQuadFilter Filter { get; set; }
-        public float Transform(float input)
-        {
-            return Filter.Transform(input);
-        }
+        return Filter.Transform(input);
     }
 }

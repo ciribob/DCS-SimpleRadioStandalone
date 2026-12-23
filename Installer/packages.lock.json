@@ -1,5 +1,5 @@
 {
-  "version": 1,
+  "version": 2,
   "dependencies": {
     "net10.0-windows10.0.22621": {
       "MahApps.Metro": {
@@ -542,11 +542,6 @@
           "Microsoft.IdentityModel.Tokens": "8.14.0"
         }
       },
-      "Microsoft.Xaml.Behaviors.Wpf": {
-        "type": "Transitive",
-        "resolved": "1.1.19",
-        "contentHash": "5sPWkbqImc2t1aQwIfJcKsUo7tOg1Tr8+6xVzZJB56Nzt4u9NlpcLofgdX/aRYpPKdWDA3U23Akw1KQzU5e82g=="
-      },
       "System.ServiceModel.NetFramingBase": {
         "type": "Transitive",
         "resolved": "10.0.652802",
@@ -554,6 +549,12 @@
         "dependencies": {
           "System.ServiceModel.Primitives": "10.0.652802"
         }
+      },
+      "Microsoft.Xaml.Behaviors.Wpf": {
+        "type": "CentralTransitive",
+        "requested": "[1.1.161, )",
+        "resolved": "1.1.19",
+        "contentHash": "5sPWkbqImc2t1aQwIfJcKsUo7tOg1Tr8+6xVzZJB56Nzt4u9NlpcLofgdX/aRYpPKdWDA3U23Akw1KQzU5e82g=="
       }
     },
     "net10.0-windows10.0.22621/win-x64": {}

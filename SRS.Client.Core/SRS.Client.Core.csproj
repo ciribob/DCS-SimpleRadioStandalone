@@ -1,18 +1,12 @@
 <Project Sdk="Microsoft.NET.Sdk">
     <!-- One client: its radios, its voice, the server it is on, and the programs that supply them. Knows no user interface, no real sound device and no game. -->
     <PropertyGroup>
-        <TargetFramework>net10.0</TargetFramework>
         <RootNamespace>Ciribob.DCS.SimpleRadio.Standalone.Client</RootNamespace>
-        <Company>Ciribob - GitHub.com/Ciribob</Company>
-        <Product>DCS-SimpleRadio Standalone</Product>
         <Description>A complete SRS client without a user interface: connect, tune radios, talk and listen. Start here.</Description>
-        <Platforms>AnyCPU;x64</Platforms>
-        <PlatformTarget>AnyCPU</PlatformTarget>
-        <RuntimeIdentifiers>win-x64;linux-x64</RuntimeIdentifiers>
     </PropertyGroup>
     <ItemGroup>
-        <PackageReference Include="NAudio.Core" Version="2.4.0" />
-        <PackageReference Include="NLog" Version="6.2.1" />
+        <PackageReference Include="NAudio.Core" />
+        <PackageReference Include="NLog" />
     </ItemGroup>
     <ItemGroup>
         <ProjectReference Include="..\SRS.Audio\SRS.Audio.csproj" />

@@ -16,6 +16,7 @@ using Ciribob.DCS.SimpleRadio.Standalone.Client.Network.Models;
 using Ciribob.DCS.SimpleRadio.Standalone.Client.Singletons;
 using Ciribob.DCS.SimpleRadio.Standalone.Client.State;
 using Ciribob.DCS.SimpleRadio.Standalone.Client.Tests.State;
+using Ciribob.DCS.SimpleRadio.Standalone.Client.UI.ClientWindow;
 using Ciribob.DCS.SimpleRadio.Standalone.Client.UI.ClientWindow.AwacsRadioOverlayWindow;
 using Ciribob.DCS.SimpleRadio.Standalone.Client.UI.ClientWindow.RadioOverlayWindow;
 using Ciribob.DCS.SimpleRadio.Standalone.Common;
@@ -76,7 +77,7 @@ public class OverlayRecordingTests
             WPFThread.Run(() =>
             {
                 Window window = overlay == "radio" ? new RadioOverlayWindow() : new AwaRadioOverlayWindow();
-                ((DispatcherTimer)window.GetType().GetField("_updateTimer", Private)!.GetValue(window)!).Stop();
+                ((DispatcherTimer)typeof(OverlayWindow).GetField("_updateTimer", Private)!.GetValue(window)!).Stop();
                 window.ShowInTaskbar = false;
                 window.ShowActivated = false;
                 window.Left = -5000;
@@ -115,7 +116,7 @@ public class OverlayRecordingTests
                 foreach (var receiving in Session.Player.Receiving)
                     if (receiving is { LastReceivedAt: > 0 })
                         receiving.LastReceivedAt = MonotonicClock.Ticks;
-                window.GetType().GetMethod("RadioRefresh", Private)!.Invoke(window, [null, null]);
+                ((OverlayWindow)window).Refresh();
                 WPFThread.Pump();
             }
 

@@ -5,7 +5,7 @@ VisualStudioVersion = 18.3.11505.172
 MinimumVisualStudioVersion = 10.0.40219.1
 Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "AutoUpdater", "AutoUpdater\AutoUpdater.csproj", "{B5956387-B0A8-085C-7A60-C58090962AF1}"
 EndProject
-Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "Common", "Common\Common.csproj", "{E15E491A-E872-91D8-DF7A-CA59C792F064}"
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "SRS.Texts", "SRS.Texts\SRS.Texts.csproj", "{E15E491A-E872-91D8-DF7A-CA59C792F064}"
 EndProject
 Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "DCS-SR-Client", "DCS-SR-Client\DCS-SR-Client.csproj", "{BF8877CF-8453-D748-9349-2EF323C8E66B}"
 EndProject

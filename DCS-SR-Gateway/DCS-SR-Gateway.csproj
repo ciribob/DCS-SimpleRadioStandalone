@@ -1,5 +1,4 @@
 <Project Sdk="Microsoft.NET.Sdk">
-
   <!--
     SRS gateway for DCS's built-in (WebRTC) voice chat.
     Built as a NativeAOT DLL (srs-gateway.dll) that the gateway shim (Shim\webrtc_plugin.dll) loads inside the
@@ -7,14 +6,10 @@
     It connects to an SRS server as a Gateway client and registers one gateway ("dummy")
     client per DCS voice-chat player, then relays their in-sim radio transmissions to SRS.
   -->
-
   <PropertyGroup>
     <TargetFramework>net10.0-windows10.0.22621.0</TargetFramework>
     <RootNamespace>Ciribob.DCS.SimpleRadio.Standalone.Gateway</RootNamespace>
     <Nullable>enable</Nullable>
-    <PlatformTarget>x64</PlatformTarget>
-    <Company>Ciribob - GitHub.com/Ciribob</Company>
-    <Product>DCS-SimpleRadio Standalone</Product>
     <AllowUnsafeBlocks>True</AllowUnsafeBlocks>
     <AssemblyName>srs-gateway</AssemblyName>
     <PublishAot>true</PublishAot>
@@ -26,12 +21,10 @@
     <!-- not C#: Shim\ (the native shim, built by BuildWebRtcShim below) and Scripts\ (the server Lua hook) -->
     <DefaultItemExcludes>$(DefaultItemExcludes);Shim\**;Scripts\**</DefaultItemExcludes>
   </PropertyGroup>
-
   <ItemGroup>
     <ProjectReference Include="..\SRS.Audio\SRS.Audio.csproj" />
     <ProjectReference Include="..\SRS.Client.Net\SRS.Client.Net.csproj" />
   </ItemGroup>
-
   <ItemGroup>
     <None Update="srs-gateway.json">
       <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
@@ -43,7 +36,6 @@
       <CopyToPublishDirectory>PreserveNewest</CopyToPublishDirectory>
     </None>
   </ItemGroup>
-
   <!--
     The native half: Shim\build.bat builds webrtc_plugin.dll (needs the VC++ x64 toolset), and it is
     copied into the publish folder beside srs-gateway.dll. On a DCS server the shim goes in bin-mt and
@@ -58,5 +50,4 @@
     <Exec Condition="Exists('$(VsWherePath)')" Command="&quot;$(MSBuildProjectDirectory)\Shim\build.bat&quot;" />
     <Copy Condition="Exists('$(VsWherePath)')" SourceFiles="$(MSBuildProjectDirectory)\Shim\build\webrtc_plugin.dll" DestinationFolder="$(PublishDir)" />
   </Target>
-
 </Project>

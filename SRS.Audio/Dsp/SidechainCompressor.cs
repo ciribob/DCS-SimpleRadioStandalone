@@ -5,60 +5,59 @@ using System.Linq;
 using System.Text;
 using System.Threading.Tasks;
 
-namespace Ciribob.DCS.SimpleRadio.Standalone.Common.Audio.Dsp
+namespace Ciribob.DCS.SimpleRadio.Standalone.Common.Audio.Dsp;
+
+internal class SidechainCompressor : AttRelEnvelope
 {
-    internal class SidechainCompressor : AttRelEnvelope
+    private double EnvelopeDB { get; set; } = DC_OFFSET;
+    public double MakeUpGain { get; set; } = 0;
+
+    public double Threshold { get; set; } = 0;
+
+    public double Ratio { get; set; } = 1;
+
+    public SidechainCompressor(double attackMilliseconds, double releaseMilliseconds, double sampleRate)
+        : base(attackMilliseconds, releaseMilliseconds, sampleRate)
     {
-        private double EnvelopeDB { get; set; } = DC_OFFSET;
-        public double MakeUpGain { get; set; } = 0;
+    }
 
-        public double Threshold { get; set; } = 0;
+    public double Process(double sideIn, double signalIn)
+    {
+        // sidechain
 
-        public double Ratio { get; set; } = 1;
+        // rectify input
+        double rectSideIn = Math.Abs(sideIn); // n.b. was fabs
 
-        public SidechainCompressor(double attackMilliseconds, double releaseMilliseconds, double sampleRate)
-            : base(attackMilliseconds, releaseMilliseconds, sampleRate)
-        {
-        }
+        // if desired, one could use another EnvelopeDetector to smooth
+        // the rectified signal.
 
-        public double Process(double sideIn, double signalIn)
-        {
-            // sidechain
+        rectSideIn += DC_OFFSET; // add DC offset to avoid log( 0 )
+        double keydB = Decibels.LinearToDecibels(rectSideIn); // convert linear -> dB
 
-            // rectify input
-            double rectSideIn = Math.Abs(sideIn); // n.b. was fabs
+        // threshold
+        double overdB = keydB - Threshold; // delta over threshold
+        if (overdB < 0.0)
+            overdB = 0.0;
 
-            // if desired, one could use another EnvelopeDetector to smooth
-            // the rectified signal.
+        // attack/release
 
-            rectSideIn += DC_OFFSET; // add DC offset to avoid log( 0 )
-            double keydB = Decibels.LinearToDecibels(rectSideIn); // convert linear -> dB
+        overdB += DC_OFFSET; // add DC offset to avoid denormal
 
-            // threshold
-            double overdB = keydB - Threshold; // delta over threshold
-            if (overdB < 0.0)
-                overdB = 0.0;
+        EnvelopeDB = Run(overdB, EnvelopeDB); // run attack/release envelope
 
-            // attack/release
+        overdB = EnvelopeDB - DC_OFFSET; // subtract DC offset
 
-            overdB += DC_OFFSET; // add DC offset to avoid denormal
+        // Regarding the DC offset: In this case, since the offset is added before 
+        // the attack/release processes, the envelope will never fall below the offset,
+        // thereby avoiding denormals. However, to prevent the offset from causing
+        // constant gain reduction, we must subtract it from the envelope, yielding
+        // a minimum value of 0dB.
 
-            EnvelopeDB = Run(overdB, EnvelopeDB); // run attack/release envelope
+        // transfer function
+        double gr = overdB * (Ratio - 1.0);	// gain reduction (dB)
+        gr = Decibels.DecibelsToLinear(gr) * Decibels.DecibelsToLinear(MakeUpGain); // convert dB -> linear
 
-            overdB = EnvelopeDB - DC_OFFSET; // subtract DC offset
-
-            // Regarding the DC offset: In this case, since the offset is added before 
-            // the attack/release processes, the envelope will never fall below the offset,
-            // thereby avoiding denormals. However, to prevent the offset from causing
-            // constant gain reduction, we must subtract it from the envelope, yielding
-            // a minimum value of 0dB.
-
-            // transfer function
-            double gr = overdB * (Ratio - 1.0);	// gain reduction (dB)
-            gr = Decibels.DecibelsToLinear(gr) * Decibels.DecibelsToLinear(MakeUpGain); // convert dB -> linear
-
-            // output gain
-            return signalIn * gr;	// apply gain reduction to input
-        }
+        // output gain
+        return signalIn * gr;	// apply gain reduction to input
     }
 }

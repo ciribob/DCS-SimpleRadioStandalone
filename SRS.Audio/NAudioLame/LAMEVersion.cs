@@ -1,4 +1,4 @@
-﻿namespace Ciribob.DCS.SimpleRadio.Standalone.Common.Audio.NAudioLame;
+﻿namespace SRS.Audio.NAudioLame;
 
 /// <summary>LAME DLL version information</summary>
 public class LAMEVersion

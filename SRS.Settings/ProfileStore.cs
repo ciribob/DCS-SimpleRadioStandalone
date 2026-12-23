@@ -4,11 +4,11 @@ using System.Collections.Immutable;
 using System.Globalization;
 using System.IO;
 using System.Linq;
-using Ciribob.DCS.SimpleRadio.Standalone.Common.Settings.Files;
-using Ciribob.DCS.SimpleRadio.Standalone.Common.Settings.Input;
 using NLog;
+using SRS.Settings.Files;
+using SRS.Settings.Input;
 
-namespace Ciribob.DCS.SimpleRadio.Standalone.Common.Settings;
+namespace SRS.Settings;
 
 /// <summary>
 ///     The client's profiles, one file each. As a settings store it's always the selected profile, so selecting

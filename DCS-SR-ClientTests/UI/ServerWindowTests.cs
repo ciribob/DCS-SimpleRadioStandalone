@@ -9,13 +9,13 @@ using System.Windows;
 using System.Windows.Automation.Peers;
 using System.Windows.Automation.Provider;
 using System.Windows.Controls;
-using Ciribob.DCS.SimpleRadio.Standalone.Common.Helpers;
-using Ciribob.DCS.SimpleRadio.Standalone.Common.Network.Server;
-using Ciribob.DCS.SimpleRadio.Standalone.Common.Settings;
 using Ciribob.DCS.SimpleRadio.Standalone.Common.Tests.Support;
 using Ciribob.DCS.SimpleRadio.Standalone.Server.UI;
-using Ciribob.DCS.SimpleRadio.Standalone.Server.ViewModels;
 using Microsoft.VisualStudio.TestTools.UnitTesting;
+using SRS.Server.Core;
+using SRS.Server.ViewModels;
+using SRS.Settings;
+using SRS.Updates;
 
 namespace Ciribob.DCS.SimpleRadio.Standalone.Client.Tests.UI;
 

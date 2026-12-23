@@ -3,17 +3,16 @@ using System.Collections.Generic;
 using System.Linq;
 using System.Text;
 using System.Threading;
-using Ciribob.DCS.SimpleRadio.Standalone.Client.State;
-using Ciribob.DCS.SimpleRadio.Standalone.Client.Audio.Managers;
-using Ciribob.DCS.SimpleRadio.Standalone.Common;
-using Ciribob.DCS.SimpleRadio.Standalone.Common.Audio.Models;
-using Ciribob.DCS.SimpleRadio.Standalone.Common.Audio.Utility;
-using Ciribob.DCS.SimpleRadio.Standalone.Common.Models;
-using Ciribob.DCS.SimpleRadio.Standalone.Common.Models.Player;
-using Ciribob.DCS.SimpleRadio.Standalone.Common.Network.Client;
 using NLog;
+using SRS.Audio.Models;
+using SRS.Audio.Utility;
+using SRS.Client.Net;
+using SRS.Protocol;
+using SRS.Protocol.Player;
+using SRS.Radios;
+using SRS.Radios.State;
 
-namespace Ciribob.DCS.SimpleRadio.Standalone.Client.Voice;
+namespace SRS.Client.Core.Voice;
 
 /// <summary>
 ///     Plays received voice on the radios that hear it, and passes it on for radios that retransmit. Which radios those are

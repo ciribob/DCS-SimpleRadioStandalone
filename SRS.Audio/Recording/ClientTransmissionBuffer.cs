@@ -1,9 +1,10 @@
 ﻿using System;
 using System.Collections.Generic;
 using System.Linq;
-using Ciribob.DCS.SimpleRadio.Standalone.Common.Audio.Models;
+using SRS.Audio.Models;
+using SRS.Protocol;
 
-namespace Ciribob.DCS.SimpleRadio.Standalone.Common.Audio.Recording;
+namespace SRS.Audio.Recording;
 
 internal class ClientTransmissionBuffer
 {

@@ -1,8 +1,8 @@
 ﻿using System;
-using Ciribob.DCS.SimpleRadio.Standalone.Common.Settings;
 using CommunityToolkit.Mvvm.ComponentModel;
+using SRS.Settings;
 
-namespace Ciribob.DCS.SimpleRadio.Standalone.Server.ViewModels;
+namespace SRS.Server.ViewModels;
 
 /// <summary>The settings that can be changed while the server runs.</summary>
 public sealed class ServerSettingsViewModel : ObservableObject

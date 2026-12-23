@@ -2,12 +2,11 @@
 using System.Collections.Generic;
 using System.IO;
 using System.Linq;
-using Ciribob.DCS.SimpleRadio.Standalone.Common.Helpers;
-using Ciribob.DCS.SimpleRadio.Standalone.Common.Settings;
 using NLog;
+using SRS.Settings;
 using LogManager = NLog.LogManager;
 
-namespace Ciribob.DCS.SimpleRadio.Standalone.Client.Settings.RadioChannels;
+namespace SRS.Radios.Presets;
 
 public class FilePresetChannelsStore
 {

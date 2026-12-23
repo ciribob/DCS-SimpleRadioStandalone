@@ -5,10 +5,10 @@ using System.Net;
 using System.Net.Sockets;
 using System.Threading;
 using System.Threading.Tasks;
-using Ciribob.DCS.SimpleRadio.Standalone.Common.Helpers;
 using Ciribob.DCS.SimpleRadio.Standalone.Common.Tests.Support;
-using Ciribob.DCS.SimpleRadio.Standalone.Server.ViewModels;
 using Microsoft.VisualStudio.TestTools.UnitTesting;
+using SRS.Server.ViewModels;
+using SRS.Updates;
 
 namespace Ciribob.DCS.SimpleRadio.Standalone.Common.Tests.Server;
 

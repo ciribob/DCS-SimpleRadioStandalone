@@ -6,12 +6,12 @@ using System.Text;
 using System.Text.Json;
 using System.Threading;
 using System.Threading.Tasks;
-using Ciribob.DCS.SimpleRadio.Standalone.Client.Network.LotATC.Models;
-using Ciribob.DCS.SimpleRadio.Standalone.Common;
-using Ciribob.DCS.SimpleRadio.Standalone.Common.Models.Player;
 using NLog;
+using SRS.Client.Core;
+using SRS.Protocol;
+using SRS.Protocol.Player;
 
-namespace Ciribob.DCS.SimpleRadio.Standalone.Client.Network.LotATC;
+namespace SRS.Adapters.DCS.LotATC;
 
 /// <summary>Places a controller without an aircraft where LotATC says, and asks it about line of sight.</summary>
 public sealed class LotATCAdapter : IGameAdapter

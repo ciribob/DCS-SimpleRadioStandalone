@@ -4,12 +4,12 @@ using System.Collections.Concurrent;
 using System.Net;
 using System.Net.Sockets;
 using System.Text;
-using Ciribob.DCS.SimpleRadio.Standalone.Common.Models;
-using Ciribob.DCS.SimpleRadio.Standalone.Common.Models.Player;
-using Ciribob.DCS.SimpleRadio.Standalone.Common.NetCoreServer;
 using NLog;
+using SRS.Protocol;
+using SRS.Protocol.Player;
+using SRS.Server.Core.NetCoreServer;
 
-namespace Ciribob.DCS.SimpleRadio.Standalone.Common.Network.Server;
+namespace SRS.Server.Core;
 
 internal class SRSClientSession : TcpSession
 {

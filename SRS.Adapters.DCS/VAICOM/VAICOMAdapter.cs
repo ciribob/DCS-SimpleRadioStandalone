@@ -1,8 +1,8 @@
 ﻿using System.Text.Json;
 using System.Threading.Tasks;
-using Ciribob.DCS.SimpleRadio.Standalone.Client.Network.VAICOM.Models;
+using SRS.Client.Core;
 
-namespace Ciribob.DCS.SimpleRadio.Standalone.Client.Network.VAICOM;
+namespace SRS.Adapters.DCS.VAICOM;
 
 /// <summary>Keeps SRS from transmitting while the player talks to VAICOM.</summary>
 public sealed class VAICOMAdapter : IGameAdapter

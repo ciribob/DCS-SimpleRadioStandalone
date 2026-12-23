@@ -1,13 +1,13 @@
 ﻿using System;
 using System.Collections.Generic;
 using System.Runtime.Versioning;
-using Ciribob.DCS.SimpleRadio.Standalone.Common.Audio.Utility;
 using NAudio.CoreAudioApi;
 using NAudio.Dmo;
 using NAudio.Wave;
 using NLog;
+using SRS.Audio.Utility;
 
-namespace Ciribob.DCS.SimpleRadio.Standalone.Common.Audio.Devices;
+namespace SRS.Audio.Devices.Wasapi;
 
 /// <summary>Microphones and speakers of Windows, shared with other programs.</summary>
 [SupportedOSPlatform("windows")]

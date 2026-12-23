@@ -1,4 +1,4 @@
-﻿namespace Ciribob.DCS.SimpleRadio.Standalone.Client.Network.DCS.Models;
+﻿namespace SRS.Adapters.DCS;
 
 public struct DCSLosCheckRequest
 {

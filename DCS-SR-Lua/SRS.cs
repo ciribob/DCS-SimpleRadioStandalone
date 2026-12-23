@@ -1,10 +1,9 @@
-﻿using Ciribob.DCS.SimpleRadio.Standalone.Common.Helpers;
-using Ciribob.DCS.SimpleRadio.Standalone.Common;
-using Microsoft.Win32;
-using System;
+﻿using System;
 using System.Diagnostics;
 using System.IO;
 using System.Runtime.InteropServices;
+using Microsoft.Win32;
+using SRS.Protocol;
 
 namespace Ciribob.DCS.SimpleRadio.Standalone.Lua;
 

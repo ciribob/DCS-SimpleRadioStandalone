@@ -1,8 +1,8 @@
-﻿using Ciribob.DCS.SimpleRadio.Standalone.Common.Audio;
-using Ciribob.DCS.SimpleRadio.Standalone.Common.Models.Player;
-using Ciribob.DCS.SimpleRadio.Standalone.Common.Settings;
+﻿using SRS.Audio;
+using SRS.Protocol.Player;
+using SRS.Settings;
 
-namespace Ciribob.DCS.SimpleRadio.Standalone.Client;
+namespace SRS.Client.Core;
 
 /// <summary>What the audio code needs to know about a client.</summary>
 public sealed class SessionAudioContext(ClientSession session) : IClientAudioContext

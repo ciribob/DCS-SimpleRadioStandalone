@@ -1,7 +1,7 @@
 ﻿using System;
 using System.Diagnostics;
 
-namespace Ciribob.DCS.SimpleRadio.Standalone.Common;
+namespace SRS.Protocol;
 
 /// <summary>
 ///     Ticks for measuring elapsed time and timeouts. Unlike DateTime.Now it never jumps when the clock changes

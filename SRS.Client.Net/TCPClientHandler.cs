@@ -7,13 +7,11 @@ using System.Text;
 using System.Text.Json;
 using System.Threading;
 using System.Threading.Tasks;
-using Ciribob.DCS.SimpleRadio.Standalone.Common.Helpers;
-using Ciribob.DCS.SimpleRadio.Standalone.Common.Models;
-using Ciribob.DCS.SimpleRadio.Standalone.Common.Models.EventMessages;
-using Ciribob.DCS.SimpleRadio.Standalone.Common.Models.Player;
 using NLog;
+using SRS.Protocol;
+using SRS.Protocol.Player;
 
-namespace Ciribob.DCS.SimpleRadio.Standalone.Common.Network.Client;
+namespace SRS.Client.Net;
 
 /// <summary>One client's connection to a server. Every event is awaited before the next message is read.</summary>
 public class TCPClientHandler

@@ -1,6 +1,6 @@
 ﻿using System;
 
-namespace Ciribob.DCS.SimpleRadio.Standalone.Common.Network.Server.TransmissionLogging;
+namespace SRS.Server.Core.TransmissionLogging;
 
 internal class TransmissionLog
 {

@@ -1,7 +1,6 @@
 <Project Sdk="Microsoft.NET.Sdk">
     <!-- Microphones and speakers on Windows. -->
     <PropertyGroup>
-        <RootNamespace>Ciribob.DCS.SimpleRadio.Standalone.Common.Audio.Devices</RootNamespace>
         <Description>Microphones and speakers on Windows for SRS, through WASAPI.</Description>
     </PropertyGroup>
     <ItemGroup>

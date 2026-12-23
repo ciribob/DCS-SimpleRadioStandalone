@@ -93,7 +93,7 @@ Each is one project and one NuGet package. All core libraries target plain `net1
    (DCS, LotATC, VAICOM,  (.DirectInput,(.Wasapi,.Null)
                          .Sdl)
       ┌──────────────┬────────────┴───────┬──────────────────┐
-   SRS.Client.Net  SRS.Radio          SRS.Audio          SRS.Settings
+   SRS.Client.Net  SRS.Radios          SRS.Audio          SRS.Settings
       └──────────────┴──────────┬─────────┴──────────────────┘
                            SRS.Protocol   (no dependencies)
 ```
@@ -102,7 +102,7 @@ Each is one project and one NuGet package. All core libraries target plain `net1
 |---|---|---|
 | **SRS.Protocol** | Wire models (`NetworkMessage`, `SRClientBase`, radio info, IFF, LatLng), the UDP voice packet codec, the JSON source-gen context, protocol version and capabilities, golden-file tests | nothing |
 | **SRS.Audio** | Opus/Speex/LAME interop with per-RID natives, DSP (filters, AGC, compression), radio effects, noise, mixing providers, jitter buffer, recording. PCM in, PCM out, **no devices** | Protocol, NAudio.Core |
-| **SRS.Radio** | The radio simulation as pure logic: which radio receives a packet (frequency, modulation, encryption, guard, retransmit, intercom, LOS/range), transmit selection, `RadioReceivingState`, `RadioHelper`/`TransponderHelper` logic. **No I/O at all**, so it's the easiest win for tests | Protocol |
+| **SRS.Radios** | The radio simulation as pure logic: which radio receives a packet (frequency, modulation, encryption, guard, retransmit, intercom, LOS/range), transmit selection, `RadioReceivingState`, `RadioHelper`/`TransponderHelper` logic. **No I/O at all**, so it's the easiest win for tests | Protocol |
 | **SRS.Client.Net** | TCP sync connection, UDP voice transport, reconnect and backoff, client list, synced server settings (instances, not singletons) | Protocol |
 | **SRS.Settings** | Typed settings models, an `ISettingsStore` with change notifications, the `.cfg` reader/writer (compatible with today's files), per-OS paths | Protocol |
 | **SRS.Audio.Devices** | Abstractions `IAudioCaptureDevice`, `IAudioPlaybackDevice`, `IAudioDeviceCatalog` with device-change events | Audio |
@@ -125,7 +125,7 @@ Each is one project and one NuGet package. All core libraries target plain `net1
 SRS is used well beyond DCS, mostly in EAM mode (Arma, Star Citizen, and ATC and training setups). So the core has no idea which game, if any, is running:
 
 - **EAM is the core's default mode, not a DCS feature.** "No game connected: the user sets radios, frequencies, coalition and position by hand" is simply `ISRSClient` with no adapter, or with the built-in `ManualAdapter`. Today the EAM logic lives in `DCS-SR-Client/Network/DCS/DCSRadioSyncHandler.cs` and the EAM messages sit beside the DCS code. All of that moves into `SRS.Client.Core`.
-- **The radio model is SRS's, not DCS's.** `DCSPlayerRadioInfo`, `DCSRadio` and `DCSPlayerSideInfo` (now in the client's `Network/DCS` folder) are really the general player and radio state that everything uses. They become `PlayerRadioInfo`, `Radio` and `PlayerSideInfo` in `SRS.Protocol` and `SRS.Radio`, and the DCS adapter maps DCS's JSON onto them. The **wire format stays the same**, so the JSON field names are unchanged: only the C# names change. **Done.**
+- **The radio model is SRS's, not DCS's.** `DCSPlayerRadioInfo`, `DCSRadio` and `DCSPlayerSideInfo` (now in the client's `Network/DCS` folder) are really the general player and radio state that everything uses. They become `PlayerRadioInfo`, `Radio` and `PlayerSideInfo` in `SRS.Protocol` and `SRS.Radios`, and the DCS adapter maps DCS's JSON onto them. The **wire format stays the same**, so the JSON field names are unchanged: only the C# names change. **Done.**
 - **The adapter contract** (`IGameAdapter`), roughly:
   - **Inputs to the core:** a stream of `PlayerRadioInfo` updates (radio count, frequencies, modulation, encryption, volume, which radio is selected), position and coalition, unit id and seat, a game-driven PTT, and whether the game is connected.
   - **Capabilities it declares:** LOS checks (`ILineOfSightProvider`, which only DCS offers today), whether the game controls the radios or the user can (the current "in cockpit" versus overlay control), intercom, ambient cockpit sound.
@@ -290,7 +290,7 @@ During migration, a singleton's `Instance` property becomes a thin shim over the
 There are about 10 tests today, so tests aren't a phase; they're part of every PR:
 
 - **No code moves without a test pinning its behaviour first.** Order: write a characterisation test against the current code, see it pass, move or refactor, see it still pass. The test lands in its own PR, before the move PR.
-- **Every new library gets a test project from day one** (`SRS.Protocol.Tests`, `SRS.Radio.Tests` and so on), mirroring its folders. A library with no tests can't be packaged.
+- **Every new library gets a test project from day one** (`SRS.Protocol.Tests`, `SRS.Radios.Tests` and so on), mirroring its folders. A library with no tests can't be packaged.
 - **Every bug fix during the migration comes with a regression test.**
 - **Flag bugs as we find them; don't fix them silently inside a move.** Characterisation tests will expose existing bugs, especially in networking (reconnects, races between the TCP sync and the UDP voice, threading in the client list) and in the receive logic. The rule:
   1. The characterisation test **pins the current behaviour, even when it's wrong**. It's marked `[TestCategory("KnownBug")]` and names the bug, so the move stays a pure move.
@@ -354,7 +354,7 @@ The server is small, already partly on DI, already has a CLI host, and has no au
 
 ### Phase 4: client core, the big one (about 6–10 weeks, in many small PRs)
 In this order, each step shippable:
-1. `SRS.Radio`: move the pure logic (`RadioHelper`, `TransponderHelper`, the receive decision table from phase 1). **Done**, with the radio models, the presets, the External AWACS radio files and `PlayerState`: the part of `ClientStateSingleton` that needs no user interface (step 3 started).
+1. `SRS.Radios`: move the pure logic (`RadioHelper`, `TransponderHelper`, the receive decision table from phase 1). **Done**, with the radio models, the presets, the External AWACS radio files and `PlayerState`: the part of `ClientStateSingleton` that needs no user interface (step 3 started).
 2. `SRS.Client.Net`: the TCP and UDP handlers, client list and synced settings, as per-connection instances. **Done**: typed events instead of the message bus, which now lives in the WPF client only. The gateway and External Audio use it directly.
 3. Split `ClientStateSingleton` into a **core state model** (radios, PTT, connection, DCS link status) and **view models** (preset channels and so on). This is the riskiest refactor in the plan, because 133 call sites and UI bindings depend on it. **Done**: `ClientSession` in `SRS.Client.Core` is one whole client (settings, radios, controls, presets, server, everyone on it) and a program can have several. The WPF client has one, `CurrentClient.Session`, and `ClientStatusViewModel` for what its window binds to.
 4. Define `IGameAdapter` and move EAM into the core as the no-adapter default. Then make `SRS.Adapters.DCS`, LotATC and VAICOM implement it, with the `Dispatcher` calls removed. Rename `DCSPlayerRadioInfo`, `DCSRadio` and `DCSPlayerSideInfo` to the general names (the wire JSON stays the same). **Done**: the radio model is now `PlayerRadioInfo`, `Radio` and `PlayerSideInfo` in the namespace `Client.State` (also `CustomRadio` and `AircraftCapabilities`), and a test keeps "DCS" out of the type names of every library except `SRS.Adapters.DCS`. The namespace all of them start with still has it: that changes with the NuGet packages. `ExternalAwacsMode` is part of the session, and `SRS.Adapters.DCS`, `.LotATC` and `.VAICOM` know no window, dispatcher or message bus. `IGameAdapter` is only `Start` and `Dispose`: an adapter gets the session and reports to it, so a separate abstractions library had nothing to hold and the contract is in `SRS.Client.Core`.
@@ -425,7 +425,7 @@ By this point the UI consumes `ISRSClient` and view models only. The port means 
 
 ## 6. Packaging and versioning
 
-- **NuGet packages** for `SRS.Protocol`, `SRS.Audio`, `SRS.Radio`, `SRS.Client.Net`, `SRS.Client.Core`, `SRS.Server.Core`, and the device and input backends. The version comes from the release tag (the same `VersionPrefix` flow `release.yml` already uses).
+- **NuGet packages** for `SRS.Protocol`, `SRS.Audio`, `SRS.Radios`, `SRS.Client.Net`, `SRS.Client.Core`, `SRS.Server.Core`, and the device and input backends. The version comes from the release tag (the same `VersionPrefix` flow `release.yml` already uses).
 - Publish to **nuget.org**: public, the easiest for third parties. GitHub Packages needs authentication even for public consumers.
 - Track the API surface with `Microsoft.CodeAnalysis.PublicApiAnalyzers`, and treat Protocol and Client.Core as semver: break only in a major version.
 - One repo, one solution, one version for everything (simpler than independent versioning, and it matches how SRS releases today).

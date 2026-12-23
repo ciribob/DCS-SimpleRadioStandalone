@@ -1,7 +1,7 @@
 ﻿using System.Text;
-using Ciribob.DCS.SimpleRadio.Standalone.Common.Models;
+using SRS.Protocol;
 
-namespace Ciribob.DCS.SimpleRadio.Standalone.Common.Network.Client;
+namespace SRS.Client.Net;
 
 /// <summary>
 ///     Numbers and addresses the voice of one client. Receivers put packets in order, and notice lost ones, by their number.

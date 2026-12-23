@@ -5,11 +5,11 @@ using System.Linq;
 using System.Net;
 using System.Threading;
 using System.Threading.Tasks;
-using Ciribob.DCS.SimpleRadio.Standalone.Client;
-using Ciribob.DCS.SimpleRadio.Standalone.Common.Settings;
-using Ciribob.DCS.SimpleRadio.Standalone.Common.Settings.Input;
+using SRS.Client.Core;
+using SRS.Settings;
+using SRS.Settings.Input;
 
-namespace Ciribob.DCS.SimpleRadio.Standalone.Sample;
+namespace SRS.Sample.Headless;
 
 /// <summary>
 ///     An SRS client without a window, a game or a sound card: it joins a server with one radio, says who it hears, and can

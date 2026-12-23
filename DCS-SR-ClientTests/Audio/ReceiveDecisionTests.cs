@@ -1,11 +1,11 @@
 ﻿using System.Collections.Generic;
 using System.Linq;
 using Ciribob.DCS.SimpleRadio.Standalone.Client.Audio.Managers;
-using Ciribob.DCS.SimpleRadio.Standalone.Client.State;
-using Ciribob.DCS.SimpleRadio.Standalone.Common.Helpers;
-using Ciribob.DCS.SimpleRadio.Standalone.Common.Models;
-using Ciribob.DCS.SimpleRadio.Standalone.Common.Models.Player;
 using Microsoft.VisualStudio.TestTools.UnitTesting;
+using SRS.Protocol;
+using SRS.Protocol.Player;
+using SRS.Radios;
+using SRS.Radios.State;
 
 namespace Ciribob.DCS.SimpleRadio.Standalone.Client.Tests.Audio;
 

@@ -4,9 +4,9 @@ using System.IO;
 using System.Linq;
 using System.Text.RegularExpressions;
 using System.Threading;
-using Ciribob.DCS.SimpleRadio.Standalone.Common.Settings;
 using Ciribob.DCS.SimpleRadio.Standalone.Common.Tests.Support;
 using Microsoft.VisualStudio.TestTools.UnitTesting;
+using SRS.Settings;
 
 namespace Ciribob.DCS.SimpleRadio.Standalone.Common.Tests.Settings;
 

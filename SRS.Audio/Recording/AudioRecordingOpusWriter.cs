@@ -1,15 +1,13 @@
-﻿using Ciribob.DCS.SimpleRadio.Standalone.Common.Audio.NAudioLame;
-using Ciribob.DCS.SimpleRadio.Standalone.Common.Helpers;
-using Ciribob.DCS.SimpleRadio.Standalone.Common.Settings;
-using Concentus;
-using Concentus.Oggfile;
-using System;
+﻿using System;
 using System.Buffers;
 using System.Collections.Generic;
 using System.Globalization;
 using System.IO;
+using Concentus;
+using Concentus.Oggfile;
+using SRS.Protocol;
 
-namespace Ciribob.DCS.SimpleRadio.Standalone.Common.Audio.Recording;
+namespace SRS.Audio.Recording;
 
 internal class AudioRecordingOpusWriter : AudioRecordingWriterBase
 {

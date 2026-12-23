@@ -1,6 +1,7 @@
 ﻿using CommunityToolkit.Mvvm.ComponentModel;
+using SRS.Client.Core;
 
-namespace Ciribob.DCS.SimpleRadio.Standalone.Client.ViewModels;
+namespace SRS.Client.ViewModels.Overlays;
 
 /// <summary>What works from the cockpit of the player's aircraft.</summary>
 public sealed partial class RadioCapabilitiesViewModel : ObservableObject

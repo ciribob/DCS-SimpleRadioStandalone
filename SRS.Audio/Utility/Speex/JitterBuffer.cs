@@ -1,7 +1,7 @@
 ﻿using System;
 using System.Diagnostics;
 
-namespace Ciribob.DCS.SimpleRadio.Standalone.Common.Audio.Utility.Speex;
+namespace SRS.Audio.Utility.Speex;
 
 // Freely inspired from Speex's JitterBuffer: https://gitlab.xiph.org/xiph/speexdsp/-/blob/main/libspeexdsp/jitter.c?ref_type=heads
 // BSD-3-Clause Copyright (C) 2002 Jean-Marc Valin

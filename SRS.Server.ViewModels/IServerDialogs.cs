@@ -1,7 +1,7 @@
 ﻿using System.Threading.Tasks;
-using Ciribob.DCS.SimpleRadio.Standalone.Common.Helpers;
+using SRS.Updates;
 
-namespace Ciribob.DCS.SimpleRadio.Standalone.Server.ViewModels;
+namespace SRS.Server.ViewModels;
 
 /// <summary>What the windows of a server have to tell or ask the user. The words are up to the user interface.</summary>
 public interface IServerDialogs : IUpdateDialogs

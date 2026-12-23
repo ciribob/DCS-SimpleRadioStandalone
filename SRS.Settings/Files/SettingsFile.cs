@@ -5,7 +5,7 @@ using System.Text;
 using System.Threading;
 using NLog;
 
-namespace Ciribob.DCS.SimpleRadio.Standalone.Common.Settings.Files;
+namespace SRS.Settings.Files;
 
 /// <summary>
 ///     A .cfg file on disk. Changes are saved a moment later in the background, so a burst of them is one write and

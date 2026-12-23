@@ -1,10 +1,10 @@
 ﻿using System.Collections.Generic;
 using System.Text.Json;
 using System.Text.Json.Serialization.Metadata;
-using Ciribob.DCS.SimpleRadio.Standalone.Common.Helpers;
-using Ciribob.DCS.SimpleRadio.Standalone.Common.Models;
-using Ciribob.DCS.SimpleRadio.Standalone.Common.Models.Player;
 using Microsoft.VisualStudio.TestTools.UnitTesting;
+using SRS.Protocol;
+using SRS.Protocol.Json;
+using SRS.Protocol.Player;
 
 namespace Ciribob.DCS.SimpleRadio.Standalone.Common.Tests.Network;
 

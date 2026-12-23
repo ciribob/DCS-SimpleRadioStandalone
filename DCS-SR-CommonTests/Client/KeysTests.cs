@@ -5,14 +5,15 @@ using System.Linq;
 using System.Net;
 using System.Threading;
 using System.Threading.Tasks;
-using Ciribob.DCS.SimpleRadio.Standalone.Client;
-using Ciribob.DCS.SimpleRadio.Standalone.Client.State;
-using Ciribob.DCS.SimpleRadio.Standalone.Client.Voice;
-using Ciribob.DCS.SimpleRadio.Standalone.Common.Input;
-using Ciribob.DCS.SimpleRadio.Standalone.Common.Settings;
-using Ciribob.DCS.SimpleRadio.Standalone.Common.Settings.Input;
 using Ciribob.DCS.SimpleRadio.Standalone.Common.Tests.Support;
 using Microsoft.VisualStudio.TestTools.UnitTesting;
+using SRS.Client.Core;
+using SRS.Client.Core.Voice;
+using SRS.Input;
+using SRS.Protocol;
+using SRS.Radios.State;
+using SRS.Settings;
+using SRS.Settings.Input;
 
 namespace Ciribob.DCS.SimpleRadio.Standalone.Common.Tests.Client;
 

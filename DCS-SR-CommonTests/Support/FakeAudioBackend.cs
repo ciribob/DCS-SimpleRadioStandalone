@@ -1,7 +1,7 @@
 ﻿using System;
 using System.Collections.Generic;
-using Ciribob.DCS.SimpleRadio.Standalone.Common.Audio.Devices;
 using NAudio.Wave;
+using SRS.Audio.Devices;
 
 namespace Ciribob.DCS.SimpleRadio.Standalone.Common.Tests.Support;
 

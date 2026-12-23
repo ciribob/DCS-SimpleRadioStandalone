@@ -1,6 +1,7 @@
-﻿using Ciribob.DCS.SimpleRadio.Standalone.Common.Audio.Utility;
+﻿using SRS.Audio.Utility;
+using SRS.Protocol;
 
-namespace Ciribob.DCS.SimpleRadio.Standalone.Common.Audio.Recording;
+namespace SRS.Audio.Recording;
 
 // AudioRecordingStream for a stream of audio samples that excludes dead air. this class
 // provides the ability to (with some inaccuracies) reconstruct (or "hydrate") the dead

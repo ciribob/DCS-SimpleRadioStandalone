@@ -1,14 +1,11 @@
 ﻿using System;
 using System.Collections.Generic;
 using System.Linq;
-using Ciribob.DCS.SimpleRadio.Standalone.Client.State;
-using Ciribob.DCS.SimpleRadio.Standalone.Client.Network.Models;
-using Ciribob.DCS.SimpleRadio.Standalone.Common;
-using Ciribob.DCS.SimpleRadio.Standalone.Common.Models;
-using Ciribob.DCS.SimpleRadio.Standalone.Common.Models.Player;
-using Ciribob.DCS.SimpleRadio.Standalone.Common.Settings;
+using SRS.Protocol;
+using SRS.Protocol.Player;
+using SRS.Settings;
 
-namespace Ciribob.DCS.SimpleRadio.Standalone.Client;
+namespace SRS.Radios.State;
 
 /// <summary>One player: their radios, side and position, and which programs supply them. Knows no user interface.</summary>
 public sealed class PlayerState

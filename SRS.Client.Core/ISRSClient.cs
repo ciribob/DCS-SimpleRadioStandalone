@@ -2,10 +2,10 @@
 using System.Net;
 using System.Threading;
 using System.Threading.Tasks;
-using Ciribob.DCS.SimpleRadio.Standalone.Client.Voice;
-using Ciribob.DCS.SimpleRadio.Standalone.Common.Models.Player;
+using SRS.Client.Core.Voice;
+using SRS.Protocol.Player;
 
-namespace Ciribob.DCS.SimpleRadio.Standalone.Client;
+namespace SRS.Client.Core;
 
 /// <summary>
 ///     One SRS client, for programs that aren't the SRS client itself: connect it to a server, give it radios, and talk and

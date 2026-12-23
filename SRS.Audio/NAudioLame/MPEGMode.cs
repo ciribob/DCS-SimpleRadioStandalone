@@ -1,4 +1,4 @@
-﻿namespace Ciribob.DCS.SimpleRadio.Standalone.Common.Audio.NAudioLame;
+﻿namespace SRS.Audio.NAudioLame;
 
 /// <summary>MPEG channel mode</summary>
 public enum MPEGMode : uint

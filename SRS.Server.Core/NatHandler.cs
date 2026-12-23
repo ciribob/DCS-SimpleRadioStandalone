@@ -4,7 +4,7 @@ using System.Threading.Tasks;
 using NLog;
 using SharpOpenNat;
 
-namespace Ciribob.DCS.SimpleRadio.Standalone.Common.Network.Server;
+namespace SRS.Server.Core;
 
 /// <summary>Opens the server's port on the router, if it speaks UPnP or NAT-PMP.</summary>
 internal sealed class NatHandler
@@ -17,8 +17,8 @@ internal sealed class NatHandler
 
     public NatHandler(int port)
     {
-        _tcpMapping = new Mapping(Protocol.Tcp, port, port, $"SRS Server TCP - {port}");
-        _udpMapping = new Mapping(Protocol.Udp, port, port, $"SRS Server UDP - {port}");
+        _tcpMapping = new Mapping(SharpOpenNat.Protocol.Tcp, port, port, $"SRS Server TCP - {port}");
+        _udpMapping = new Mapping(SharpOpenNat.Protocol.Udp, port, port, $"SRS Server UDP - {port}");
     }
 
     /// <summary>Finding a router can take 10 seconds, so this doesn't wait for it.</summary>

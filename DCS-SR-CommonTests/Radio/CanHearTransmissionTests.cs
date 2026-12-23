@@ -1,7 +1,7 @@
 using System.Collections.Generic;
-using Ciribob.DCS.SimpleRadio.Standalone.Common.Models;
-using Ciribob.DCS.SimpleRadio.Standalone.Common.Models.Player;
 using Microsoft.VisualStudio.TestTools.UnitTesting;
+using SRS.Protocol;
+using SRS.Protocol.Player;
 
 namespace Ciribob.DCS.SimpleRadio.Standalone.Common.Tests.Radios;
 

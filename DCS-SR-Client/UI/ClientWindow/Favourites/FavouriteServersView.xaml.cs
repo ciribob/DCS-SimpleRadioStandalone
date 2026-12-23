@@ -2,8 +2,7 @@
 using System.Windows;
 using System.Windows.Controls;
 using System.Windows.Input;
-using Ciribob.DCS.SimpleRadio.Standalone.Client.Settings.Favourites;
-using Ciribob.DCS.SimpleRadio.Standalone.Client.ViewModels;
+using SRS.Client.ViewModels;
 
 namespace Ciribob.DCS.SimpleRadio.Standalone.Client.UI.ClientWindow.Favourites;
 

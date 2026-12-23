@@ -6,13 +6,13 @@ using System.Net;
 using System.Net.Sockets;
 using System.Threading;
 using System.Threading.Tasks;
-using Ciribob.DCS.SimpleRadio.Standalone.Common.Models;
-using Ciribob.DCS.SimpleRadio.Standalone.Common.Models.Player;
-using Ciribob.DCS.SimpleRadio.Standalone.Common.NetCoreServer;
-using Ciribob.DCS.SimpleRadio.Standalone.Common.Settings;
 using NLog;
+using SRS.Protocol;
+using SRS.Protocol.Player;
+using SRS.Server.Core.NetCoreServer;
+using SRS.Settings;
 
-namespace Ciribob.DCS.SimpleRadio.Standalone.Common.Network.Server;
+namespace SRS.Server.Core;
 
 internal class ServerSync : TcpServer
 {

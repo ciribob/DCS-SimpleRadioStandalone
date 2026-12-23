@@ -1,9 +1,8 @@
 ﻿using System;
 using System.Net;
 using System.Text.Json.Serialization;
-using Ciribob.DCS.SimpleRadio.Standalone.Common.Helpers;
 
-namespace Ciribob.DCS.SimpleRadio.Standalone.Common.Models.Player;
+namespace SRS.Protocol.Player;
 
 public class SRClientBase : PropertyChangedBaseClass
 {

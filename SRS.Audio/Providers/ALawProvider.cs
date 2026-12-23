@@ -1,7 +1,7 @@
 ﻿using NAudio.Codecs;
 using NAudio.Wave;
 
-namespace Ciribob.DCS.SimpleRadio.Standalone.Common.Audio.Providers;
+namespace SRS.Audio.Providers;
 
 internal class ALawProvider : ISampleProvider
 {

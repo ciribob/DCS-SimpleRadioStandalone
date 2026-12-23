@@ -1,12 +1,13 @@
 ﻿using System.Collections.Generic;
 using System.Threading.Tasks;
-using Ciribob.DCS.SimpleRadio.Standalone.Client.Settings.RadioChannels;
-using Ciribob.DCS.SimpleRadio.Standalone.Common.Models.Player;
-using Ciribob.DCS.SimpleRadio.Standalone.Common.Settings;
 using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
+using SRS.Client.Core;
+using SRS.Protocol.Player;
+using SRS.Radios.Presets;
+using SRS.Settings;
 
-namespace Ciribob.DCS.SimpleRadio.Standalone.Client.ViewModels;
+namespace SRS.Client.ViewModels;
 
 /// <summary>
 ///     The preset channels of one radio. They are loaded on the thread that hears from the game, so they are replaced

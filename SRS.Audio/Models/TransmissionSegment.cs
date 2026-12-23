@@ -1,12 +1,12 @@
-﻿using Ciribob.DCS.SimpleRadio.Standalone.Common.Models.Player;
-using System;
+﻿using System;
 using System.Buffers;
 using System.Collections.Generic;
 using System.Linq;
 using System.Text;
 using System.Threading.Tasks;
+using SRS.Protocol.Player;
 
-namespace Ciribob.DCS.SimpleRadio.Standalone.Common.Audio.Models;
+namespace SRS.Audio.Models;
 
 // https://stackoverflow.com/questions/538060/proper-use-of-the-idisposable-interface#538238
 public class TransmissionSegment

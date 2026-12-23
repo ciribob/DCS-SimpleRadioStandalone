@@ -2,14 +2,14 @@
 using System.Collections.Generic;
 using System.Runtime.CompilerServices;
 using System.Threading.Tasks;
-using Ciribob.DCS.SimpleRadio.Standalone.Common.Audio.Models;
-using Ciribob.DCS.SimpleRadio.Standalone.Common.Audio.Providers;
-using Ciribob.DCS.SimpleRadio.Standalone.Common.Audio.Recording;
-using Ciribob.DCS.SimpleRadio.Standalone.Common.Settings;
 using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
+using SRS.Audio.Models;
+using SRS.Audio.Providers;
+using SRS.Audio.Recording;
+using SRS.Settings;
 
-namespace Ciribob.DCS.SimpleRadio.Standalone.Client.ViewModels;
+namespace SRS.Client.ViewModels;
 
 /// <summary>The settings page. Everything is saved at once, in the client's settings or in the selected profile.</summary>
 public sealed partial class SettingsViewModel : ObservableObject

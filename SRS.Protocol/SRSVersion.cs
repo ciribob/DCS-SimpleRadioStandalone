@@ -1,7 +1,7 @@
 ﻿using System;
 using System.Reflection;
 
-namespace Ciribob.DCS.SimpleRadio.Standalone.Common;
+namespace SRS.Protocol;
 
 /// <summary>The versions SRS programs tell each other.</summary>
 public static class SRSVersion

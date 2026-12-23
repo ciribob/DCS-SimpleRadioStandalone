@@ -1,11 +1,11 @@
-﻿using NAudio.Wave;
-using NLog;
-using System;
+﻿using System;
 using System.Buffers;
 using System.Collections.Generic;
 using System.IO;
+using NAudio.Wave;
+using NLog;
 
-namespace Ciribob.DCS.SimpleRadio.Standalone.Common.Audio.Recording;
+namespace SRS.Audio.Recording;
 
 internal abstract class AudioRecordingWriterBase
 {

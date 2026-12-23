@@ -1,6 +1,6 @@
 ﻿using CommunityToolkit.Mvvm.ComponentModel;
 
-namespace Ciribob.DCS.SimpleRadio.Standalone.Client.Settings.Favourites;
+namespace SRS.Client.ViewModels;
 
 /// <summary>A favourite server.</summary>
 public sealed partial class ServerAddress : ObservableObject

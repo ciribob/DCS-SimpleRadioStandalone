@@ -1,4 +1,5 @@
-﻿using Ciribob.DCS.SimpleRadio.Standalone.Common.Audio.Devices;
+﻿using SRS.Audio.Devices;
+using SRS.Audio.Devices.Wasapi;
 
 namespace Ciribob.DCS.SimpleRadio.Standalone.Client.Audio;
 

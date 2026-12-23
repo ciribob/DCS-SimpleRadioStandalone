@@ -7,13 +7,14 @@ using System.Net;
 using System.Net.Sockets;
 using System.Threading;
 using System.Threading.Tasks;
-using Ciribob.DCS.SimpleRadio.Standalone.Client;
-using Ciribob.DCS.SimpleRadio.Standalone.Common.Audio.Devices;
-using Ciribob.DCS.SimpleRadio.Standalone.Common.Network.Server;
-using Ciribob.DCS.SimpleRadio.Standalone.Common.Settings;
-using Ciribob.DCS.SimpleRadio.Standalone.Common.Settings.Input;
+using SRS.Audio.Devices;
+using SRS.Audio.Devices.Wasapi;
+using SRS.Client.Core;
+using SRS.Server.Core;
+using SRS.Settings;
+using SRS.Settings.Input;
 
-namespace Ciribob.DCS.SimpleRadio.Standalone.Tools;
+namespace SRS.Tools.AudioLatency;
 
 /// <summary>
 ///     Two measurements that together are the way from mouth to ear: from speakers through a virtual cable to a microphone,

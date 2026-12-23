@@ -1,9 +1,9 @@
-﻿using Ciribob.DCS.SimpleRadio.Standalone.Common.Audio.Utility.Speex;
-using Ciribob.DCS.SimpleRadio.Standalone.Common.Settings;
-using System;
+﻿using System;
 using NLog;
+using SRS.Audio.Utility.Speex;
+using SRS.Settings;
 
-namespace Ciribob.DCS.SimpleRadio.Standalone.Common.Audio.Utility;
+namespace SRS.Audio.Utility;
 
 /// <summary>
 ///     Noise suppression for the microphone, with the player's settings. It delays the sound by 10 ms, or not at all

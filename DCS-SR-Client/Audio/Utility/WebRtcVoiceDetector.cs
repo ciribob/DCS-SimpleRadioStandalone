@@ -1,6 +1,6 @@
 ﻿using System;
 using System.Runtime.InteropServices;
-using Ciribob.DCS.SimpleRadio.Standalone.Client.Voice;
+using SRS.Client.Core.Voice;
 using WebRtcVadSharp;
 
 namespace Ciribob.DCS.SimpleRadio.Standalone.Client.Audio.Utility;

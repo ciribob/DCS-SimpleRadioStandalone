@@ -4,14 +4,14 @@ using System.ComponentModel;
 using System.IO;
 using System.Linq;
 using System.Threading.Tasks;
-using Ciribob.DCS.SimpleRadio.Standalone.Client;
-using Ciribob.DCS.SimpleRadio.Standalone.Client.Settings.Favourites;
-using Ciribob.DCS.SimpleRadio.Standalone.Client.Settings.RadioChannels;
-using Ciribob.DCS.SimpleRadio.Standalone.Client.State;
-using Ciribob.DCS.SimpleRadio.Standalone.Client.ViewModels;
-using Ciribob.DCS.SimpleRadio.Standalone.Common.Models.Player;
-using Ciribob.DCS.SimpleRadio.Standalone.Common.Settings;
 using Microsoft.VisualStudio.TestTools.UnitTesting;
+using SRS.Client.Core;
+using SRS.Client.ViewModels;
+using SRS.Protocol;
+using SRS.Protocol.Player;
+using SRS.Radios.Presets;
+using SRS.Radios.State;
+using SRS.Settings;
 
 namespace Ciribob.DCS.SimpleRadio.Standalone.Common.Tests.Client;
 

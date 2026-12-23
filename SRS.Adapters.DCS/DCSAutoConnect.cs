@@ -1,8 +1,9 @@
 ﻿using System;
 using System.Threading.Tasks;
 using NLog;
+using SRS.Client.Core;
 
-namespace Ciribob.DCS.SimpleRadio.Standalone.Client.Network.DCS;
+namespace SRS.Adapters.DCS;
 
 /// <summary>Learns from DCS which SRS server belongs to the DCS server the player has joined.</summary>
 public sealed class DCSAutoConnect : IDisposable

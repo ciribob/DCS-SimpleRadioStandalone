@@ -1,13 +1,13 @@
-﻿using Ciribob.DCS.SimpleRadio.Standalone.Common.Audio.LameWrapper;
-using NAudio.Wave;
-using System;
+﻿using System;
 using System.Buffers;
 using System.Collections.Generic;
 using System.Diagnostics.CodeAnalysis;
 using System.IO;
 using System.Runtime.InteropServices;
+using NAudio.Wave;
+using SRS.Audio.LameWrapper;
 
-namespace Ciribob.DCS.SimpleRadio.Standalone.Common.Audio.NAudioLame;
+namespace SRS.Audio.NAudioLame;
 #pragma warning disable IDE1006 // Naming Styles
 
 /// <summary>Delegate for receiving output messages</summary>

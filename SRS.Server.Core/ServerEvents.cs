@@ -1,7 +1,7 @@
 ﻿using System;
 using NLog;
 
-namespace Ciribob.DCS.SimpleRadio.Standalone.Common.Network.Server;
+namespace SRS.Server.Core;
 
 /// <summary>A connection made or lost. A client that has only just connected has no GUID yet.</summary>
 public sealed record ConnectionEvent(bool Connected, string Address, string ClientGuid);

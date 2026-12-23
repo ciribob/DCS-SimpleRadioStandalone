@@ -1,9 +1,9 @@
-﻿using NAudio.Wave;
-using System;
+﻿using System;
 using System.Numerics;
 using System.Runtime.InteropServices;
+using NAudio.Wave;
 
-namespace Ciribob.DCS.SimpleRadio.Standalone.Common.Audio.Providers;
+namespace SRS.Audio.Providers;
 
 internal class ClippingProvider : ISampleProvider
 {

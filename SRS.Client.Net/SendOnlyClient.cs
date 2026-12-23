@@ -1,10 +1,9 @@
 ﻿using System;
 using System.Net;
 using System.Threading.Tasks;
-using Ciribob.DCS.SimpleRadio.Standalone.Common.Models.EventMessages;
-using Ciribob.DCS.SimpleRadio.Standalone.Common.Models.Player;
+using SRS.Protocol.Player;
 
-namespace Ciribob.DCS.SimpleRadio.Standalone.Common.Network.Client;
+namespace SRS.Client.Net;
 
 /// <summary>
 ///     One connection of a program that already has the sound it sends, and plays none: announcements, or a gateway to

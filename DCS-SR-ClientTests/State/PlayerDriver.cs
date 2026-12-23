@@ -2,13 +2,13 @@
 using System.Collections.Generic;
 using System.IO;
 using System.Threading.Tasks;
-using Ciribob.DCS.SimpleRadio.Standalone.Client.Network.DCS;
-using Ciribob.DCS.SimpleRadio.Standalone.Client.State;
 using Ciribob.DCS.SimpleRadio.Standalone.Client.Singletons;
 using Ciribob.DCS.SimpleRadio.Standalone.Client.Utils;
-using Ciribob.DCS.SimpleRadio.Standalone.Common.Network.Client;
-using Ciribob.DCS.SimpleRadio.Standalone.Common.Models.Player;
-using Ciribob.DCS.SimpleRadio.Standalone.Common.Settings;
+using SRS.Adapters.DCS;
+using SRS.Client.Core;
+using SRS.Protocol.Player;
+using SRS.Radios.State;
+using SRS.Settings;
 
 namespace Ciribob.DCS.SimpleRadio.Standalone.Client.Tests.State;
 
@@ -107,7 +107,7 @@ internal sealed class PlayerDriver : IDisposable
 
     public void Sending(bool sending, int radio)
     {
-        _state.Player.Sending = new Client.Network.Models.RadioSendingState
+        _state.Player.Sending = new RadioSendingState
             { IsSending = sending, SendingOn = radio };
     }
 

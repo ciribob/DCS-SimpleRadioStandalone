@@ -6,10 +6,12 @@ using System.Threading.Tasks;
 using System.Windows;
 using System.Windows.Interop;
 using Ciribob.DCS.SimpleRadio.Standalone.Client.Properties;
-using Ciribob.DCS.SimpleRadio.Standalone.Client.ViewModels;
-using Ciribob.DCS.SimpleRadio.Standalone.Client.Voice;
-using Ciribob.DCS.SimpleRadio.Standalone.Common.Input;
-using Ciribob.DCS.SimpleRadio.Standalone.Common.Settings.Input;
+using SRS.Client.Core;
+using SRS.Client.Core.Voice;
+using SRS.Client.ViewModels;
+using SRS.Input;
+using SRS.Input.DirectInput;
+using SRS.Settings.Input;
 
 namespace Ciribob.DCS.SimpleRadio.Standalone.Client.Singletons;
 

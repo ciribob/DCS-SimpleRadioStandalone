@@ -1,11 +1,11 @@
 ﻿using System.Collections.Generic;
 using System.Linq;
-using Ciribob.DCS.SimpleRadio.Standalone.Client.State;
-using Ciribob.DCS.SimpleRadio.Standalone.Common.Models.Player;
 using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
+using SRS.Client.Core;
+using SRS.Radios.State;
 
-namespace Ciribob.DCS.SimpleRadio.Standalone.Client.ViewModels;
+namespace SRS.Client.ViewModels.Overlays;
 
 /// <summary>The big overlay: ten radios and the intercom.</summary>
 public sealed partial class AwacsOverlayViewModel : ObservableObject

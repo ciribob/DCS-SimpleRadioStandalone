@@ -1,16 +1,16 @@
 ﻿using System;
 using System.Collections.Concurrent;
-using Ciribob.DCS.SimpleRadio.Standalone.Common;
-using Ciribob.DCS.SimpleRadio.Standalone.Common.Audio;
-using Ciribob.DCS.SimpleRadio.Standalone.Common.Audio.Models;
-using Ciribob.DCS.SimpleRadio.Standalone.Common.Audio.Providers;
-using Ciribob.DCS.SimpleRadio.Standalone.Common.Audio.Recording;
-using Ciribob.DCS.SimpleRadio.Standalone.Common.Audio.Utility;
-using Ciribob.DCS.SimpleRadio.Standalone.Common.Models.Player;
 using NAudio.Wave;
 using NLog;
+using SRS.Audio;
+using SRS.Audio.Models;
+using SRS.Audio.Providers;
+using SRS.Audio.Recording;
+using SRS.Audio.Utility;
+using SRS.Protocol;
+using SRS.Protocol.Player;
 
-namespace Ciribob.DCS.SimpleRadio.Standalone.Client.Voice;
+namespace SRS.Client.Core.Voice;
 
 /// <summary>Everything the player hears: all senders on all radios, with their effects and tones.</summary>
 public sealed class VoiceMixer : IVoiceOutput

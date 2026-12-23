@@ -1,10 +1,10 @@
 ﻿using System;
 using System.Threading;
-using Ciribob.DCS.SimpleRadio.Standalone.Client.Voice;
-using Ciribob.DCS.SimpleRadio.Standalone.Common.Input;
 using NLog;
+using SRS.Client.Core.Voice;
+using SRS.Input;
 
-namespace Ciribob.DCS.SimpleRadio.Standalone.Client;
+namespace SRS.Client.Core;
 
 /// <summary>Lets the keys of the current profile control the radios and push-to-talk.</summary>
 public sealed class KeyListener(ClientSession session, InputDevices devices) : IDisposable

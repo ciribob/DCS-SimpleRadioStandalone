@@ -1,7 +1,6 @@
 <Project Sdk="Microsoft.NET.Sdk">
     <!-- What the windows of a client show and do, without the windows. Knows no user interface framework, so WPF and others can use the same. -->
     <PropertyGroup>
-        <RootNamespace>Ciribob.DCS.SimpleRadio.Standalone.Client.ViewModels</RootNamespace>
         <Description>View models for the windows of an SRS client, for any user interface framework with data binding.</Description>
     </PropertyGroup>
     <ItemGroup>
@@ -15,7 +14,7 @@
         <ProjectReference Include="..\SRS.Client.Core\SRS.Client.Core.csproj" />
         <ProjectReference Include="..\SRS.Client.Net\SRS.Client.Net.csproj" />
         <ProjectReference Include="..\SRS.Protocol\SRS.Protocol.csproj" />
-        <ProjectReference Include="..\SRS.Radio\SRS.Radio.csproj" />
+        <ProjectReference Include="..\SRS.Radios\SRS.Radios.csproj" />
         <ProjectReference Include="..\SRS.Settings\SRS.Settings.csproj" />
         <ProjectReference Include="..\SRS.Updates\SRS.Updates.csproj" />
     </ItemGroup>

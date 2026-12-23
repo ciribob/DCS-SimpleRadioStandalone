@@ -1,9 +1,10 @@
-﻿using Ciribob.DCS.SimpleRadio.Standalone.Client.State;
-using Ciribob.DCS.SimpleRadio.Standalone.Common.Models.Player;
-using CommunityToolkit.Mvvm.ComponentModel;
+﻿using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
+using SRS.Client.Core;
+using SRS.Protocol.Player;
+using SRS.Radios.State;
 
-namespace Ciribob.DCS.SimpleRadio.Standalone.Client.ViewModels;
+namespace SRS.Client.ViewModels.Overlays;
 
 /// <summary>The intercom of an overlay. Refresh it all the time, like a radio.</summary>
 public sealed partial class IntercomViewModel : ObservableObject

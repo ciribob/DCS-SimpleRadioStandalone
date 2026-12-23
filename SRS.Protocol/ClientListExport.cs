@@ -1,9 +1,9 @@
 ﻿using System.Collections.Generic;
 using System.Text.Json;
 using System.Text.Json.Serialization.Metadata;
-using Ciribob.DCS.SimpleRadio.Standalone.Common.Models.Player;
+using SRS.Protocol.Player;
 
-namespace Ciribob.DCS.SimpleRadio.Standalone.Common.Models;
+namespace SRS.Protocol;
 
 /// <summary>What the server tells other programs, such as LotATC, about its clients.</summary>
 public struct ClientListExport

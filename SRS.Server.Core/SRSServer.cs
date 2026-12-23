@@ -4,11 +4,11 @@ using System.Collections.Generic;
 using System.IO;
 using System.Net;
 using System.Threading;
-using Ciribob.DCS.SimpleRadio.Standalone.Common.Models.Player;
-using Ciribob.DCS.SimpleRadio.Standalone.Common.Settings;
 using NLog;
+using SRS.Protocol.Player;
+using SRS.Settings;
 
-namespace Ciribob.DCS.SimpleRadio.Standalone.Common.Network.Server;
+namespace SRS.Server.Core;
 
 /// <summary>An SRS server. Several can run in one program, each on its own port with its own settings.</summary>
 public sealed class SRSServer : IDisposable

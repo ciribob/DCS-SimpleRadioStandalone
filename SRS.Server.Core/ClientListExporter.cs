@@ -7,12 +7,12 @@ using System.Net.Sockets;
 using System.Text;
 using System.Threading;
 using System.Threading.Tasks;
-using Ciribob.DCS.SimpleRadio.Standalone.Common.Models;
-using Ciribob.DCS.SimpleRadio.Standalone.Common.Models.Player;
-using Ciribob.DCS.SimpleRadio.Standalone.Common.Settings;
 using NLog;
+using SRS.Protocol;
+using SRS.Protocol.Player;
+using SRS.Settings;
 
-namespace Ciribob.DCS.SimpleRadio.Standalone.Common.Network.Server;
+namespace SRS.Server.Core;
 
 /// <summary>Writes the client list to a file and sends it to LotATC, while the server runs and the settings say so.</summary>
 internal sealed class ClientListExporter

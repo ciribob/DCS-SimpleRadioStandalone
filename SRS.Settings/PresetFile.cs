@@ -3,10 +3,10 @@ using System.Collections.Generic;
 using System.Globalization;
 using System.IO;
 using System.Text.RegularExpressions;
-using Ciribob.DCS.SimpleRadio.Standalone.Common.Models.Player;
 using NLog;
+using SRS.Protocol.Player;
 
-namespace Ciribob.DCS.SimpleRadio.Standalone.Common.Settings;
+namespace SRS.Settings;
 
 /// <summary>
 ///     A text file with a radio's presets, one on each line: "Name|251.5" or only "251.5", in MHz. For MIDS it's the

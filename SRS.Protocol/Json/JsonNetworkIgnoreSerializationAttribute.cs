@@ -1,6 +1,6 @@
 ﻿using System;
 
-namespace Ciribob.DCS.SimpleRadio.Standalone.Common.Helpers;
+namespace SRS.Protocol.Json;
 
 public class JsonNetworkIgnoreSerializationAttribute : Attribute
 {

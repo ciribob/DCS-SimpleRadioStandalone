@@ -1,12 +1,13 @@
-﻿using Ciribob.DCS.SimpleRadio.Standalone.Common.Audio.Models;
-using Ciribob.DCS.SimpleRadio.Standalone.Common.Audio.Utility.Speex;
-using NAudio.Wave;
-using NLog;
-using System;
+﻿using System;
 using System.Buffers;
 using System.Threading;
+using NAudio.Wave;
+using NLog;
+using SRS.Audio.Models;
+using SRS.Audio.Utility.Speex;
+using SRS.Protocol;
 
-namespace Ciribob.DCS.SimpleRadio.Standalone.Common.Audio.Providers;
+namespace SRS.Audio.Providers;
 
 internal class JitterBufferProviderInterface
 {

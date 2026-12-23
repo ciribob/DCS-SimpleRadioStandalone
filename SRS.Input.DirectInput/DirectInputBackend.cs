@@ -2,12 +2,12 @@
 using System.Collections.Generic;
 using System.IO;
 using System.Linq;
-using Ciribob.DCS.SimpleRadio.Standalone.Common.Settings;
 using NLog;
 using SharpDX.DirectInput;
+using SRS.Settings;
 using DeviceType = SharpDX.DirectInput.DeviceType;
 
-namespace Ciribob.DCS.SimpleRadio.Standalone.Common.Input;
+namespace SRS.Input.DirectInput;
 
 /// <summary>Everything DirectInput finds that has buttons, and an Xbox controller if the player wants one.</summary>
 /// <param name="window">DirectInput wants to know a window of the program. The keys also work without focus.</param>
@@ -28,7 +28,7 @@ public sealed class DirectInputBackend(nint window, Func<ClientSettings> setting
         new Guid("00f2068e-0000-0000-0000-504944564944") //CH PRO PEDALS USB
     ]);
 
-    private readonly DirectInput _directInput = new();
+    private readonly SharpDX.DirectInput.DirectInput _directInput = new();
 
     // devices that report incorrectly but should work
     private readonly HashSet<Guid> _whitelist = Load(Path.Combine(folder, "whitelist.txt"),

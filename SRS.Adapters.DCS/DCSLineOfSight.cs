@@ -6,10 +6,10 @@ using System.Text;
 using System.Text.Json;
 using System.Threading;
 using System.Threading.Tasks;
-using Ciribob.DCS.SimpleRadio.Standalone.Client.Network.DCS.Models;
 using NLog;
+using SRS.Client.Core;
 
-namespace Ciribob.DCS.SimpleRadio.Standalone.Client.Network.DCS;
+namespace SRS.Adapters.DCS;
 
 /// <summary>Asks DCS how much terrain is between the player and everyone else.</summary>
 public sealed class DCSLineOfSight : IGameAdapter

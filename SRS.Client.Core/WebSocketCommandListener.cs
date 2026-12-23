@@ -11,7 +11,7 @@ using System.Threading.Channels;
 using System.Threading.Tasks;
 using NLog;
 
-namespace Ciribob.DCS.SimpleRadio.Standalone.Client;
+namespace SRS.Client.Core;
 
 /// <summary>
 ///     Lets web pages work the radios: what they send goes to the UDP ports for commands and LotATC, and they get what

@@ -5,7 +5,7 @@ using System.Linq;
 using System.Text;
 using NLog;
 
-namespace Ciribob.DCS.SimpleRadio.Standalone.Client.Settings.Favourites;
+namespace SRS.Client.ViewModels;
 
 /// <summary>One line for each server: name,address,default,password.</summary>
 /// <param name="folder">Where FavouriteServers.csv is.</param>

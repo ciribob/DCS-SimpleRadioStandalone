@@ -4,7 +4,6 @@
         speakers are the program's business. The native libraries (opus, speexdsp, mp3lame) come from SharedAudio.
     -->
     <PropertyGroup>
-        <RootNamespace>Ciribob.DCS.SimpleRadio.Standalone.Common.Audio</RootNamespace>
         <AllowUnsafeBlocks>true</AllowUnsafeBlocks>
         <Description>The sound of SRS: Opus, radio effects, mixing and recording. Includes the native libraries for Windows, and on Linux those for Opus and MP3, and the effect sounds.</Description>
     </PropertyGroup>

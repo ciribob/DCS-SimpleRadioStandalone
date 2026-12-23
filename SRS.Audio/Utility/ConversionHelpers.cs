@@ -1,6 +1,6 @@
 ﻿using System;
 
-namespace Ciribob.DCS.SimpleRadio.Standalone.Common.Audio.Utility;
+namespace SRS.Audio.Utility;
 
 public class ConversionHelpers
 {

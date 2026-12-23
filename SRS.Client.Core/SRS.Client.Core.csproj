@@ -1,7 +1,6 @@
 <Project Sdk="Microsoft.NET.Sdk">
     <!-- One client: its radios, its voice, the server it is on, and the programs that supply them. Knows no user interface, no real sound device and no game. -->
     <PropertyGroup>
-        <RootNamespace>Ciribob.DCS.SimpleRadio.Standalone.Client</RootNamespace>
         <Description>A complete SRS client without a user interface: connect, tune radios, talk and listen. Start here.</Description>
     </PropertyGroup>
     <ItemGroup>
@@ -14,7 +13,7 @@
         <ProjectReference Include="..\SRS.Client.Net\SRS.Client.Net.csproj" />
         <ProjectReference Include="..\SRS.Input\SRS.Input.csproj" />
         <ProjectReference Include="..\SRS.Protocol\SRS.Protocol.csproj" />
-        <ProjectReference Include="..\SRS.Radio\SRS.Radio.csproj" />
+        <ProjectReference Include="..\SRS.Radios\SRS.Radios.csproj" />
         <ProjectReference Include="..\SRS.Settings\SRS.Settings.csproj" />
     </ItemGroup>
     <ItemGroup>

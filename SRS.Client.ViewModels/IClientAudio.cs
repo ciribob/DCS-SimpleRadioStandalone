@@ -1,7 +1,7 @@
 ﻿using System.Collections.Generic;
-using Ciribob.DCS.SimpleRadio.Standalone.Client.Voice;
+using SRS.Client.Core.Voice;
 
-namespace Ciribob.DCS.SimpleRadio.Standalone.Client.ViewModels;
+namespace SRS.Client.ViewModels;
 
 /// <summary>The microphone, speakers and sounds of this computer.</summary>
 public interface IClientAudio

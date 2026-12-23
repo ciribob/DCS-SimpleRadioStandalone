@@ -7,11 +7,11 @@ using System.Windows.Forms;
 using Ciribob.DCS.SimpleRadio.Standalone.Client.Properties;
 using Ciribob.DCS.SimpleRadio.Standalone.Client.UI.ClientWindow.InputProfileWindow;
 using Ciribob.DCS.SimpleRadio.Standalone.Client.UI.ClientWindow.RadioOverlayWindow;
-using Ciribob.DCS.SimpleRadio.Standalone.Client.ViewModels;
-using Ciribob.DCS.SimpleRadio.Standalone.Common;
-using Ciribob.DCS.SimpleRadio.Standalone.Common.Helpers;
 using Microsoft.Win32;
 using NLog;
+using SRS.Protocol;
+using SRS.Client.ViewModels;
+using SRS.Updates;
 using Application = System.Windows.Application;
 using MessageBox = System.Windows.MessageBox;
 
@@ -148,10 +148,10 @@ public sealed class Dialogs : IClientDialogs
     {
         var answer = await TaskDialog.ShowDialogAsync(new TaskDialogPage
         {
-            Caption = Common.Properties.Resources.MsgBoxUpdateTitle,
-            Heading = $"{Common.Properties.Resources.MsgBoxUpdate1} {update.Branch} " +
-                      $"{Common.Properties.Resources.MsgBoxUpdate2} {update.Branch} {Common.Properties.Resources.MsgBoxUpdate3}",
-            Text = Common.Properties.Resources.MsgBoxUpdate4,
+            Caption = SRS.Texts.Properties.Resources.MsgBoxUpdateTitle,
+            Heading = $"{SRS.Texts.Properties.Resources.MsgBoxUpdate1} {update.Branch} " +
+                      $"{SRS.Texts.Properties.Resources.MsgBoxUpdate2} {update.Branch} {SRS.Texts.Properties.Resources.MsgBoxUpdate3}",
+            Text = SRS.Texts.Properties.Resources.MsgBoxUpdate4,
             Icon = TaskDialogIcon.Information,
             Buttons = [TaskDialogButton.Yes, TaskDialogButton.No, TaskDialogButton.Cancel]
         });
@@ -161,8 +161,8 @@ public sealed class Dialogs : IClientDialogs
 
     public Task ShowUpdateFailedAsync()
     {
-        return ShowAsync(Common.Properties.Resources.MsgBoxUpdateFailedTitle,
-            Common.Properties.Resources.MsgBoxUpdateFailed, null, TaskDialogIcon.Warning);
+        return ShowAsync(SRS.Texts.Properties.Resources.MsgBoxUpdateFailedTitle,
+            SRS.Texts.Properties.Resources.MsgBoxUpdateFailed, null, TaskDialogIcon.Warning);
     }
 
     private static Task ShowRestart(string text)

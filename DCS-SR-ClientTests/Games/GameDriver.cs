@@ -7,13 +7,15 @@ using System.Net.Sockets;
 using System.Text;
 using System.Threading;
 using System.Threading.Tasks;
-using Ciribob.DCS.SimpleRadio.Standalone.Client.Network.DCS;
-using Ciribob.DCS.SimpleRadio.Standalone.Client.Network.LotATC;
-using Ciribob.DCS.SimpleRadio.Standalone.Client.Network.VAICOM;
 using Ciribob.DCS.SimpleRadio.Standalone.Client.Singletons;
-using Ciribob.DCS.SimpleRadio.Standalone.Common.Models.Player;
-using Ciribob.DCS.SimpleRadio.Standalone.Common.Settings;
 using Microsoft.VisualStudio.TestTools.UnitTesting;
+using SRS.Adapters.DCS;
+using SRS.Adapters.DCS.LotATC;
+using SRS.Adapters.DCS.VAICOM;
+using SRS.Client.Core;
+using SRS.Protocol.Player;
+using SRS.Radios.State;
+using SRS.Settings;
 
 namespace Ciribob.DCS.SimpleRadio.Standalone.Client.Tests.Games;
 

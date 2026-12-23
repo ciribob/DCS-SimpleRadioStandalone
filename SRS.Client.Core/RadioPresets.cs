@@ -1,8 +1,8 @@
 ﻿using System.Collections.Generic;
-using Ciribob.DCS.SimpleRadio.Standalone.Client.Settings.RadioChannels;
-using Ciribob.DCS.SimpleRadio.Standalone.Common.Settings;
+using SRS.Radios.Presets;
+using SRS.Settings;
 
-namespace Ciribob.DCS.SimpleRadio.Standalone.Client;
+namespace SRS.Client.Core;
 
 /// <summary>The presets of one radio, for programs without windows.</summary>
 public sealed class RadioPresets : IRadioPresets

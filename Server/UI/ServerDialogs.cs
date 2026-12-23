@@ -2,10 +2,10 @@
 using System.Diagnostics;
 using System.Threading.Tasks;
 using System.Windows;
-using Ciribob.DCS.SimpleRadio.Standalone.Common.Helpers;
 using Ciribob.DCS.SimpleRadio.Standalone.Server.Properties;
-using Ciribob.DCS.SimpleRadio.Standalone.Server.ViewModels;
 using NLog;
+using SRS.Server.ViewModels;
+using SRS.Updates;
 
 namespace Ciribob.DCS.SimpleRadio.Standalone.Server.UI;
 

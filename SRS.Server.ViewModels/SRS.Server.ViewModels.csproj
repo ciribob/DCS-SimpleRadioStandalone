@@ -1,7 +1,6 @@
 <Project Sdk="Microsoft.NET.Sdk">
     <!-- What the windows of a server show and do, without the windows. Knows no user interface framework, so WPF and others can use the same. -->
     <PropertyGroup>
-        <RootNamespace>Ciribob.DCS.SimpleRadio.Standalone.Server.ViewModels</RootNamespace>
         <Description>View models for the windows of an SRS server, for any user interface framework with data binding.</Description>
     </PropertyGroup>
     <ItemGroup>

@@ -1,7 +1,7 @@
 ﻿using System.Collections.Generic;
 using System.Net;
 
-namespace Ciribob.DCS.SimpleRadio.Standalone.Common.Models;
+namespace SRS.Server.Core;
 
 public class OutgoingUDPPackets
 {

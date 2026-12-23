@@ -2,7 +2,7 @@
 using System.Collections.Generic;
 using NLog;
 
-namespace Ciribob.DCS.SimpleRadio.Standalone.Common.Settings.Files;
+namespace SRS.Settings.Files;
 
 /// <summary>Settings kept in a .cfg file. Several stores can share one file.</summary>
 public class FileSettingsStore<T> : ISettingsStore<T> where T : class

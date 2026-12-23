@@ -2,7 +2,7 @@
 using System.Numerics;
 using System.Runtime.InteropServices;
 
-namespace Ciribob.DCS.SimpleRadio.Standalone.Common.Audio.Utility;
+namespace SRS.Audio.Utility;
 
 /// <summary>What happens to a received voice before the radio effects.</summary>
 internal static class VoiceMath

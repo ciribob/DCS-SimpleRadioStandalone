@@ -1,4 +1,4 @@
-﻿namespace Ciribob.DCS.SimpleRadio.Standalone.Client.Network.VAICOM.Models;
+﻿namespace SRS.Adapters.DCS.VAICOM;
 
 public class VAICOMMessageWrapper
 {

@@ -1,12 +1,12 @@
 ﻿using System.IO;
 using System.Net;
 using System.Threading.Tasks;
-using Ciribob.DCS.SimpleRadio.Standalone.Common.Network.Server;
-using Ciribob.DCS.SimpleRadio.Standalone.Common.Settings;
 using Ciribob.DCS.SimpleRadio.Standalone.Common.Tests.Support;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Hosting;
 using Microsoft.VisualStudio.TestTools.UnitTesting;
+using SRS.Server.Core;
+using SRS.Settings;
 
 namespace Ciribob.DCS.SimpleRadio.Standalone.Common.Tests.Server;
 

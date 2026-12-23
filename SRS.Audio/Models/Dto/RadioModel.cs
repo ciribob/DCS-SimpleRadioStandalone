@@ -1,18 +1,18 @@
-﻿using Ciribob.DCS.SimpleRadio.Standalone.Common.Audio.Dsp;
-using Ciribob.DCS.SimpleRadio.Standalone.Common.Audio.Models.Dto;
-using Ciribob.DCS.SimpleRadio.Standalone.Common.Audio.Providers;
-using NAudio.Utils;
-using NAudio.Wave;
-using NAudio.Wave.SampleProviders;
-using NLog;
-using System;
+﻿using System;
 using System.Collections.Frozen;
 using System.Collections.Generic;
 using System.IO;
 using System.Text.Json;
 using System.Text.Json.Serialization;
+using NAudio.Utils;
+using NAudio.Wave;
+using NAudio.Wave.SampleProviders;
+using NLog;
+using SRS.Audio.Dsp;
+using SRS.Audio.Providers;
+using SRS.Protocol;
 
-namespace Ciribob.DCS.SimpleRadio.Standalone.Common.Audio.Models.Dto;
+namespace SRS.Audio.Models.Dto;
 
 [JsonConverter(typeof(JsonIFilterConverter))]
 

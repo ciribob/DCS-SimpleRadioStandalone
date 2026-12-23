@@ -1,6 +1,6 @@
 ﻿using System;
 
-namespace Ciribob.DCS.SimpleRadio.Standalone.Common.Settings.Input;
+namespace SRS.Settings.Input;
 
 public class InputDevice
 {

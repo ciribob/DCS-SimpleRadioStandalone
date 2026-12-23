@@ -1,8 +1,8 @@
 ﻿using System;
-using Ciribob.DCS.SimpleRadio.Standalone.Common.Settings.Input;
 using SharpDX.DirectInput;
+using SRS.Settings.Input;
 
-namespace Ciribob.DCS.SimpleRadio.Standalone.Common.Input;
+namespace SRS.Input.DirectInput;
 
 /// <summary>Profiles have the place of a key in the list of all keys, which is not its DirectInput code.</summary>
 public static class DirectInputKeys

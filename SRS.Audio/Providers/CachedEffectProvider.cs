@@ -1,8 +1,9 @@
-﻿using Ciribob.DCS.SimpleRadio.Standalone.Common.Audio.Models;
+﻿using System;
 using NAudio.Wave;
-using System;
+using SRS.Audio.Models;
+using SRS.Protocol;
 
-namespace Ciribob.DCS.SimpleRadio.Standalone.Common.Audio.Providers;
+namespace SRS.Audio.Providers;
 
 internal class CachedEffectProvider : ISampleProvider
 {

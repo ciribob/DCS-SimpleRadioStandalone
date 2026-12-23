@@ -2,7 +2,7 @@
 using System.Threading;
 using System.Threading.Tasks;
 
-namespace Ciribob.DCS.SimpleRadio.Standalone.Client.ViewModels;
+namespace SRS.Client.ViewModels;
 
 /// <summary>Runs things on the thread it was made on. Without a user interface, on the thread that asks.</summary>
 internal sealed class UIThread

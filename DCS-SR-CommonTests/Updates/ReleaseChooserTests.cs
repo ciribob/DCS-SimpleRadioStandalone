@@ -1,6 +1,6 @@
 ﻿using System;
-using Ciribob.DCS.SimpleRadio.Standalone.Common.Helpers;
 using Microsoft.VisualStudio.TestTools.UnitTesting;
+using SRS.Updates;
 
 namespace Ciribob.DCS.SimpleRadio.Standalone.Common.Tests.Updates;
 

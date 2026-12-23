@@ -1,9 +1,9 @@
 ﻿using System.Collections.Generic;
 using System.Threading;
 using System.Threading.Tasks;
-using Ciribob.DCS.SimpleRadio.Standalone.Common.Settings.Input;
+using SRS.Settings.Input;
 
-namespace Ciribob.DCS.SimpleRadio.Standalone.Client.ViewModels;
+namespace SRS.Client.ViewModels;
 
 /// <summary>Something that can get a key. The words are up to the user interface.</summary>
 public sealed record KeyAction(InputBinding Binding, string Name, string ModifierName)

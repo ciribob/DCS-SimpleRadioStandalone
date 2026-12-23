@@ -1,6 +1,6 @@
-﻿using Ciribob.DCS.SimpleRadio.Standalone.Common.Models;
+﻿using SRS.Protocol;
 
-namespace Ciribob.DCS.SimpleRadio.Standalone.Client.State;
+namespace SRS.Radios.State;
 
 public class RadioReceivingPriority
 {

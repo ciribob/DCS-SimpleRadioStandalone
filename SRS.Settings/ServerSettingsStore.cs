@@ -3,12 +3,12 @@ using System.Collections.Generic;
 using System.IO;
 using System.Linq;
 using System.Text.Json;
-using Ciribob.DCS.SimpleRadio.Standalone.Common.Models;
-using Ciribob.DCS.SimpleRadio.Standalone.Common.Models.Player;
-using Ciribob.DCS.SimpleRadio.Standalone.Common.Settings.Files;
 using NLog;
+using SRS.Protocol;
+using SRS.Protocol.Player;
+using SRS.Settings.Files;
 
-namespace Ciribob.DCS.SimpleRadio.Standalone.Common.Settings;
+namespace SRS.Settings;
 
 /// <summary>A server's settings, kept in its server.cfg.</summary>
 public sealed class ServerSettingsStore : FileSettingsStore<ServerSettings>, IDisposable

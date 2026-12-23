@@ -3,7 +3,7 @@ using NLog.Config;
 using NLog.Targets;
 using NLog.Targets.Wrappers;
 
-namespace Ciribob.DCS.SimpleRadio.Standalone.Common.Network.Server.TransmissionLogging;
+namespace SRS.Server.Core.TransmissionLogging;
 
 public static class LoggingHelper
 {
@@ -27,7 +27,7 @@ public static class LoggingHelper
 
 
         var transmissionRule = new LoggingRule(
-            "Ciribob.DCS.SimpleRadio.Standalone.Common.Network.Server.TransmissionLogging.TransmissionLoggingQueue",
+            typeof(TransmissionLoggingQueue).FullName,
             LogLevel.Info,
             transmissionWrapper
         );

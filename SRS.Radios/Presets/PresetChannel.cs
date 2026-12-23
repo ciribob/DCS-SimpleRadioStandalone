@@ -1,4 +1,4 @@
-﻿namespace Ciribob.DCS.SimpleRadio.Standalone.Client.Settings.RadioChannels;
+﻿namespace SRS.Radios.Presets;
 
 public class PresetChannel
 {

@@ -1,5 +1,4 @@
-﻿using NLog;
-using System;
+﻿using System;
 using System.ComponentModel;
 using System.Diagnostics;
 using System.IO;
@@ -7,8 +6,10 @@ using System.Linq;
 using System.Security.Principal;
 using System.Threading;
 using System.Threading.Tasks;
+using NLog;
+using SRS.Protocol;
 
-namespace Ciribob.DCS.SimpleRadio.Standalone.Common.Helpers;
+namespace SRS.Updates;
 
 public class UpdaterChecker
 {

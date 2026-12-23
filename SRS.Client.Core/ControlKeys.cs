@@ -1,9 +1,9 @@
 ﻿using System;
 using System.Collections.Generic;
 using System.Linq;
-using Ciribob.DCS.SimpleRadio.Standalone.Common.Settings.Input;
+using SRS.Settings.Input;
 
-namespace Ciribob.DCS.SimpleRadio.Standalone.Client;
+namespace SRS.Client.Core;
 
 /// <summary>What keys do to the radios, apart from push-to-talk. Each does it once when it is pressed.</summary>
 public sealed class ControlKeys(ClientSession session)

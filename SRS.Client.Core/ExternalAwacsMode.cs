@@ -1,12 +1,13 @@
 ﻿using System;
 using System.Threading;
 using System.Threading.Tasks;
-using Ciribob.DCS.SimpleRadio.Standalone.Client.State;
-using Ciribob.DCS.SimpleRadio.Standalone.Common;
-using Ciribob.DCS.SimpleRadio.Standalone.Common.Models.Player;
 using NLog;
+using SRS.Protocol;
+using SRS.Protocol.Player;
+using SRS.Radios;
+using SRS.Radios.State;
 
-namespace Ciribob.DCS.SimpleRadio.Standalone.Client;
+namespace SRS.Client.Core;
 
 /// <summary>Radios for a player without a game. The server allows it for the password of a side.</summary>
 public sealed class ExternalAwacsMode

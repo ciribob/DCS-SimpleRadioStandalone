@@ -1,4 +1,5 @@
-﻿using System;
+﻿using SRS.Updates;
+using System;
 using System.Collections.Generic;
 using System.ComponentModel;
 using System.Diagnostics;
@@ -14,7 +15,7 @@ using System.Windows.Threading;
 using Octokit;
 using MessageBox = System.Windows.MessageBox;
 using Path = System.IO.Path;
-using Ciribob.DCS.SimpleRadio.Standalone.Common.Helpers; // Add this for GitHubUpdater
+using SRS.Updates; // Add this for GitHubUpdater
 
 namespace AutoUpdater;
 

@@ -1,7 +1,7 @@
 ﻿using System;
 using System.Windows;
-using Ciribob.DCS.SimpleRadio.Standalone.Common.Settings;
 using MahApps.Metro.Controls;
+using SRS.Settings;
 
 namespace Ciribob.DCS.SimpleRadio.Standalone.Client.UI.ClientWindow.InputProfileWindow;
 

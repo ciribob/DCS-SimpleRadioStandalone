@@ -1,7 +1,6 @@
 <Project Sdk="Microsoft.NET.Sdk">
     <!-- The whole server: client sync, voice routing, HTTP API and exports. Programs around it only start, stop and show it. -->
     <PropertyGroup>
-        <RootNamespace>Ciribob.DCS.SimpleRadio.Standalone.Common.Network.Server</RootNamespace>
         <Description>A complete SRS server without a user interface.</Description>
     </PropertyGroup>
     <ItemGroup>

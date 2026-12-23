@@ -1,13 +1,13 @@
 ﻿using System;
 using System.Collections.Generic;
 using System.Threading.Tasks;
-using Ciribob.DCS.SimpleRadio.Standalone.Client.State;
-using Ciribob.DCS.SimpleRadio.Standalone.Client.Settings.RadioChannels;
-using Ciribob.DCS.SimpleRadio.Standalone.Common;
-using Ciribob.DCS.SimpleRadio.Standalone.Common.Models.Player;
-using Ciribob.DCS.SimpleRadio.Standalone.Common.Settings;
+using SRS.Protocol;
+using SRS.Protocol.Player;
+using SRS.Radios.Presets;
+using SRS.Radios.State;
+using SRS.Settings;
 
-namespace Ciribob.DCS.SimpleRadio.Standalone.Client;
+namespace SRS.Radios;
 
 /// <summary>
 ///     Brings a player's radios in line with what the game (or External AWACS mode) reports, keeping what the user

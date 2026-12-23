@@ -1,9 +1,10 @@
 ﻿using System.Text.Json;
 using System.Threading.Tasks;
 using NLog;
-using Command = Ciribob.DCS.SimpleRadio.Standalone.Client.UDPInterfaceCommand.UDPCommandType;
+using SRS.Radios;
+using Command = SRS.Client.Core.UDPInterfaceCommand.UDPCommandType;
 
-namespace Ciribob.DCS.SimpleRadio.Standalone.Client;
+namespace SRS.Client.Core;
 
 /// <summary>Lets other programs, such as button boxes, work the radios.</summary>
 public sealed class UDPCommandListener : IGameAdapter

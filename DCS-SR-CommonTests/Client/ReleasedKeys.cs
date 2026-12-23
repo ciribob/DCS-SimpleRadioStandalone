@@ -1,6 +1,6 @@
 ﻿using System;
 using System.Collections.Generic;
-using Ciribob.DCS.SimpleRadio.Standalone.Common.Settings.Input;
+using SRS.Settings.Input;
 
 namespace Ciribob.DCS.SimpleRadio.Standalone.Common.Tests.Client;
 

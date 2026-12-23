@@ -1,18 +1,18 @@
 ﻿using System;
 using System.Runtime;
 using System.Windows;
-using Ciribob.DCS.SimpleRadio.Standalone.Common;
-using Ciribob.DCS.SimpleRadio.Standalone.Common.Helpers;
-using Ciribob.DCS.SimpleRadio.Standalone.Common.Network.Server;
-using Ciribob.DCS.SimpleRadio.Standalone.Common.Network.Server.TransmissionLogging;
-using Ciribob.DCS.SimpleRadio.Standalone.Common.Settings;
 using Ciribob.DCS.SimpleRadio.Standalone.Server.UI;
-using Ciribob.DCS.SimpleRadio.Standalone.Server.ViewModels;
 using NLog;
 using NLog.Config;
 using NLog.Targets;
 using NLog.Targets.Wrappers;
 using Sentry;
+using SRS.Protocol;
+using SRS.Server.Core;
+using SRS.Server.Core.TransmissionLogging;
+using SRS.Server.ViewModels;
+using SRS.Settings;
+using SRS.Updates;
 
 namespace Ciribob.DCS.SimpleRadio.Standalone.Server;
 

@@ -1,9 +1,9 @@
 ﻿using System;
 using System.IO;
 using System.Threading;
-using Ciribob.DCS.SimpleRadio.Standalone.Common.Settings.Files;
+using SRS.Settings.Files;
 
-namespace Ciribob.DCS.SimpleRadio.Standalone.Common.Settings;
+namespace SRS.Settings;
 
 /// <summary>The client's settings in global.cfg, and its profiles in the files next to it.</summary>
 public sealed class ClientSettingsStore : FileSettingsStore<ClientSettings>, IDisposable

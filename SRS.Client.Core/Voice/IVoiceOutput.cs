@@ -1,7 +1,7 @@
-﻿using Ciribob.DCS.SimpleRadio.Standalone.Common.Audio.Models;
-using Ciribob.DCS.SimpleRadio.Standalone.Common.Models.Player;
+﻿using SRS.Audio.Models;
+using SRS.Protocol.Player;
 
-namespace Ciribob.DCS.SimpleRadio.Standalone.Client.Voice;
+namespace SRS.Client.Core.Voice;
 
 /// <summary>Where voice and the tones of the player's own transmissions go. Normally the <see cref="VoiceMixer" />.</summary>
 public interface IVoiceOutput

@@ -3,12 +3,12 @@ using System.Buffers;
 using System.Collections.Generic;
 using System.IO;
 using System.Runtime.InteropServices;
-using Ciribob.DCS.SimpleRadio.Standalone.Common.Audio.NAudioLame;
-using Ciribob.DCS.SimpleRadio.Standalone.Common.Settings;
 using NAudio.Wave;
 using NLog;
+using SRS.Audio.NAudioLame;
+using SRS.Settings;
 
-namespace Ciribob.DCS.SimpleRadio.Standalone.Common.Audio.Recording;
+namespace SRS.Audio.Recording;
 
 internal class AudioRecordingLameWriter : AudioRecordingWriterBase
 {

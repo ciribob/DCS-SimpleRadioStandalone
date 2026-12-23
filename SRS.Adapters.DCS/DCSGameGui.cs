@@ -1,9 +1,10 @@
 ﻿using System.Text.Json;
 using System.Threading.Tasks;
-using Ciribob.DCS.SimpleRadio.Standalone.Client.State;
-using Ciribob.DCS.SimpleRadio.Standalone.Common;
+using SRS.Client.Core;
+using SRS.Protocol;
+using SRS.Radios.State;
 
-namespace Ciribob.DCS.SimpleRadio.Standalone.Client.Network.DCS;
+namespace SRS.Adapters.DCS;
 
 /// <summary>Takes the player's name, side and seat from the multiplayer script, also when they have no aircraft.</summary>
 public sealed class DCSGameGui : IGameAdapter

@@ -1,10 +1,11 @@
 ﻿using System;
-using Ciribob.DCS.SimpleRadio.Standalone.Common.Audio.Utility.Speex;
-using Ciribob.DCS.SimpleRadio.Standalone.Common.Helpers;
-using Ciribob.DCS.SimpleRadio.Standalone.Common.Settings;
 using NLog;
+using SRS.Audio.Utility;
+using SRS.Audio.Utility.Speex;
+using SRS.Protocol;
+using SRS.Settings;
 
-namespace Ciribob.DCS.SimpleRadio.Standalone.Common.Audio.Providers;
+namespace SRS.Audio.Providers;
 
 /// <summary>
 ///     Noise suppression and automatic volume for a received voice, with the player's settings. It delays the sound by

@@ -1,7 +1,7 @@
-﻿using Ciribob.DCS.SimpleRadio.Standalone.Common.Audio.Codecs;
-using NAudio.Wave;
+﻿using NAudio.Wave;
+using SRS.Audio.Codecs;
 
-namespace Ciribob.DCS.SimpleRadio.Standalone.Common.Audio.Providers;
+namespace SRS.Audio.Providers;
 
 internal class CVSDProvider : ISampleProvider
 {

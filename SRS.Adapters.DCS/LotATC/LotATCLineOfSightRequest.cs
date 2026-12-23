@@ -1,4 +1,4 @@
-﻿namespace Ciribob.DCS.SimpleRadio.Standalone.Client.Network.LotATC.Models;
+﻿namespace SRS.Adapters.DCS.LotATC;
 
 public struct LotATCLineOfSightRequest
 {

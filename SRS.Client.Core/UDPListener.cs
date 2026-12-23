@@ -6,7 +6,7 @@ using System.Threading;
 using System.Threading.Tasks;
 using NLog;
 
-namespace Ciribob.DCS.SimpleRadio.Standalone.Client;
+namespace SRS.Client.Core;
 
 /// <summary>
 ///     Receives the text messages other programs send to a port. Waits for the port if it is taken, and carries on after

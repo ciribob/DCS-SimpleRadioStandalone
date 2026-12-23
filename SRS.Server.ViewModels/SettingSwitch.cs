@@ -1,9 +1,9 @@
 ﻿using System;
-using Ciribob.DCS.SimpleRadio.Standalone.Common.Settings;
 using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
+using SRS.Settings;
 
-namespace Ciribob.DCS.SimpleRadio.Standalone.Server.ViewModels;
+namespace SRS.Server.ViewModels;
 
 /// <summary>A setting that is on or off. Changes count right away.</summary>
 public sealed partial class SettingSwitch(

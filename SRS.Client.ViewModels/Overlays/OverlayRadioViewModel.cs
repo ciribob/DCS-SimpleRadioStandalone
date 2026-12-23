@@ -1,9 +1,10 @@
-﻿using Ciribob.DCS.SimpleRadio.Standalone.Client.State;
-using Ciribob.DCS.SimpleRadio.Standalone.Common.Helpers;
-using Ciribob.DCS.SimpleRadio.Standalone.Common.Models.Player;
-using CommunityToolkit.Mvvm.ComponentModel;
+﻿using CommunityToolkit.Mvvm.ComponentModel;
+using SRS.Client.Core;
+using SRS.Protocol.Player;
+using SRS.Radios;
+using SRS.Radios.State;
 
-namespace Ciribob.DCS.SimpleRadio.Standalone.Client.ViewModels;
+namespace SRS.Client.ViewModels.Overlays;
 
 /// <summary>A radio of the small overlay, with everything about it on one line.</summary>
 public sealed partial class OverlayRadioViewModel : RadioViewModel

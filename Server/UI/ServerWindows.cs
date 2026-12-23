@@ -2,10 +2,10 @@
 using System.Windows;
 using System.Windows.Media.Imaging;
 using System.Windows.Threading;
-using Ciribob.DCS.SimpleRadio.Standalone.Common;
 using Ciribob.DCS.SimpleRadio.Standalone.Server.UI.ClientAdmin;
 using Ciribob.DCS.SimpleRadio.Standalone.Server.UI.MainWindow;
-using Ciribob.DCS.SimpleRadio.Standalone.Server.ViewModels;
+using SRS.Protocol;
+using SRS.Server.ViewModels;
 
 namespace Ciribob.DCS.SimpleRadio.Standalone.Server.UI;
 

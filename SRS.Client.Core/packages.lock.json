@@ -55,7 +55,7 @@
       "srs.protocol": {
         "type": "Project"
       },
-      "srs.radio": {
+      "srs.radios": {
         "type": "Project",
         "dependencies": {
           "NLog": "[6.2.1, )",

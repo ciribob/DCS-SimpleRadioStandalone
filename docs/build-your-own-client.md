@@ -33,11 +33,11 @@ using System;
 using System.IO;
 using System.Net;
 using System.Threading.Tasks;
-using Ciribob.DCS.SimpleRadio.Standalone.Client;
-using Ciribob.DCS.SimpleRadio.Standalone.Client.Voice;
-using Ciribob.DCS.SimpleRadio.Standalone.Common.Audio.Devices;
-using Ciribob.DCS.SimpleRadio.Standalone.Common.Settings;
-using Ciribob.DCS.SimpleRadio.Standalone.Common.Settings.Input;
+using SRS.Audio.Devices.Wasapi;
+using SRS.Client.Core;
+using SRS.Client.Core.Voice;
+using SRS.Settings;
+using SRS.Settings.Input;
 
 // settings are files in a folder, the same as those of the SRS client
 var folder = Path.Combine(AppContext.BaseDirectory, "settings") + Path.DirectorySeparatorChar;
@@ -91,10 +91,10 @@ using System.Collections.Generic;
 using System.Net;
 using System.Threading;
 using System.Threading.Tasks;
-using Ciribob.DCS.SimpleRadio.Standalone.Common.Audio.Opus;
-using Ciribob.DCS.SimpleRadio.Standalone.Common.Models;
-using Ciribob.DCS.SimpleRadio.Standalone.Common.Models.Player;
-using Ciribob.DCS.SimpleRadio.Standalone.Common.Network.Client;
+using SRS.Audio.Opus;
+using SRS.Client.Net;
+using SRS.Protocol;
+using SRS.Protocol.Player;
 
 var radios = new PlayerRadioInfoBase();
 radios.radios[1].freq = 251e6;

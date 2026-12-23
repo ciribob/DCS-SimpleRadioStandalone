@@ -3,7 +3,7 @@ using System.Collections.Generic;
 using System.Globalization;
 using System.Linq;
 
-namespace Ciribob.DCS.SimpleRadio.Standalone.Common.Settings.Files;
+namespace SRS.Settings.Files;
 
 /// <summary>
 ///     Which section and key of a .cfg file each property of a settings record is stored under, and how. Written out

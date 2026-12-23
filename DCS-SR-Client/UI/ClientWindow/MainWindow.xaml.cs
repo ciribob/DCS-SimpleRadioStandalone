@@ -1,6 +1,4 @@
 ﻿using System;
-using Ciribob.DCS.SimpleRadio.Standalone.Common;
-using Ciribob.DCS.SimpleRadio.Standalone.Common.Helpers;
 using System.ComponentModel;
 using System.Diagnostics;
 using System.Linq;
@@ -10,14 +8,15 @@ using System.Windows;
 using System.Windows.Documents;
 using System.Windows.Threading;
 using Ciribob.DCS.SimpleRadio.Standalone.Client.Audio.Managers;
-using Ciribob.DCS.SimpleRadio.Standalone.Client.Network.DCS;
-using Ciribob.DCS.SimpleRadio.Standalone.Client.Settings.Favourites;
 using Ciribob.DCS.SimpleRadio.Standalone.Client.Singletons;
 using Ciribob.DCS.SimpleRadio.Standalone.Client.Utils;
-using Ciribob.DCS.SimpleRadio.Standalone.Client.ViewModels;
-using Ciribob.DCS.SimpleRadio.Standalone.Common.Settings;
 using MahApps.Metro.Controls;
 using NLog;
+using SRS.Adapters.DCS;
+using SRS.Client.ViewModels;
+using SRS.Protocol;
+using SRS.Settings;
+using SRS.Updates;
 
 namespace Ciribob.DCS.SimpleRadio.Standalone.Client.UI.ClientWindow;
 

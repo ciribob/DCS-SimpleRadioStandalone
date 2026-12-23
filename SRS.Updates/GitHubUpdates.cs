@@ -1,6 +1,6 @@
 ﻿using System.Threading.Tasks;
 
-namespace Ciribob.DCS.SimpleRadio.Standalone.Common.Helpers;
+namespace SRS.Updates;
 
 /// <summary>Finds releases on GitHub and installs them with SRS-AutoUpdater.exe.</summary>
 public sealed class GitHubUpdates : IUpdates

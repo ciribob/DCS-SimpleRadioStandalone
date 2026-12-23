@@ -4,7 +4,7 @@ using NAudio.CoreAudioApi;
 using NAudio.Wave;
 using NLog;
 
-namespace Ciribob.DCS.SimpleRadio.Standalone.Common.Audio.Devices;
+namespace SRS.Audio.Devices.Wasapi;
 
 [SupportedOSPlatform("windows")]
 internal sealed class WasapiOutput : IAudioStream

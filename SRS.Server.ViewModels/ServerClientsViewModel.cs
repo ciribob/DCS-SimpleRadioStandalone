@@ -2,12 +2,12 @@
 using System.Collections.ObjectModel;
 using System.Linq;
 using System.Threading.Tasks;
-using Ciribob.DCS.SimpleRadio.Standalone.Common.Models.Player;
-using Ciribob.DCS.SimpleRadio.Standalone.Common.Network.Server;
 using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
+using SRS.Protocol.Player;
+using SRS.Server.Core;
 
-namespace Ciribob.DCS.SimpleRadio.Standalone.Server.ViewModels;
+namespace SRS.Server.ViewModels;
 
 /// <summary>Everyone on the server. Refresh it about five times a second while it can be seen.</summary>
 public sealed class ServerClientsViewModel(SRSServer server, IServerDialogs dialogs)

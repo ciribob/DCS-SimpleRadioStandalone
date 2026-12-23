@@ -1,11 +1,11 @@
 ﻿using System;
 using System.Runtime.InteropServices;
 using System.Threading;
+using NAudio.Wave;
 using NAudio.CoreAudioApi;
 using NAudio.Wave.SampleProviders;
 
-// ReSharper disable once CheckNamespace
-namespace NAudio.Wave;
+namespace SRS.Audio.Devices.Wasapi;
 
 /// <summary>
 ///     Support for playback using Wasapi

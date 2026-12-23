@@ -1,7 +1,8 @@
 ﻿using System;
-using Ciribob.DCS.SimpleRadio.Standalone.Common.Models.Player;
+using SRS.Protocol.Player;
+using SRS.Radios.State;
 
-namespace Ciribob.DCS.SimpleRadio.Standalone.Client;
+namespace SRS.Radios;
 
 /// <summary>What the user can do to the transponder, if the aircraft leaves it to SRS.</summary>
 public sealed class TransponderControls

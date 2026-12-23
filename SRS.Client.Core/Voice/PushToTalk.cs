@@ -1,9 +1,9 @@
 ﻿using System;
 using System.Collections.Generic;
-using Ciribob.DCS.SimpleRadio.Standalone.Common;
-using Ciribob.DCS.SimpleRadio.Standalone.Common.Settings.Input;
+using SRS.Protocol;
+using SRS.Settings.Input;
 
-namespace Ciribob.DCS.SimpleRadio.Standalone.Client.Voice;
+namespace SRS.Client.Core.Voice;
 
 /// <summary>
 ///     Turns the keys that are down into push-to-talk: radio switches that also transmit, and the delays at the start and

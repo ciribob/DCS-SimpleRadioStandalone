@@ -1,4 +1,4 @@
-﻿namespace Ciribob.DCS.SimpleRadio.Standalone.Client.ViewModels;
+﻿namespace SRS.Client.ViewModels.Overlays;
 
 /// <summary>What the light of a radio says. The colours are up to the view.</summary>
 public enum RadioLight

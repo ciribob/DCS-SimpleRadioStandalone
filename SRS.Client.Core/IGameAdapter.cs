@@ -1,6 +1,6 @@
 ﻿using System;
 
-namespace Ciribob.DCS.SimpleRadio.Standalone.Client;
+namespace SRS.Client.Core;
 
 /// <summary>
 ///     Links a client to a game or another program. It is given the <see cref="ClientSession" /> and reports to it:

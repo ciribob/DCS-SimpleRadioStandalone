@@ -3,11 +3,11 @@ using System.Collections.Generic;
 using System.Linq;
 using System.Net;
 using System.Threading.Tasks;
-using Ciribob.DCS.SimpleRadio.Standalone.Common.Models;
-using Ciribob.DCS.SimpleRadio.Standalone.Common.Models.Player;
 using NLog;
+using SRS.Protocol;
+using SRS.Protocol.Player;
 
-namespace Ciribob.DCS.SimpleRadio.Standalone.Common.Network.Client;
+namespace SRS.Client.Net;
 
 /// <summary>
 ///     Speaks on a server for people who are on another voice system. Each of them shows up as a client of their own, but

@@ -1,7 +1,8 @@
-﻿using NAudio.Wave;
-using System;
+﻿using System;
+using NAudio.Wave;
+using SRS.Protocol;
 
-namespace Ciribob.DCS.SimpleRadio.Standalone.Common.Audio.Providers;
+namespace SRS.Audio.Providers;
 
 internal class DeferredSourceProvider : ISampleProvider
 {

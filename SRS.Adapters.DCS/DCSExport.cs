@@ -4,13 +4,13 @@ using System.Net.Sockets;
 using System.Text;
 using System.Text.Json;
 using System.Threading.Tasks;
-using Ciribob.DCS.SimpleRadio.Standalone.Client.Network.DCS.Models;
-using Ciribob.DCS.SimpleRadio.Standalone.Client.State;
-using Ciribob.DCS.SimpleRadio.Standalone.Common;
-using Ciribob.DCS.SimpleRadio.Standalone.Common.Models.Player;
 using NLog;
+using SRS.Client.Core;
+using SRS.Protocol;
+using SRS.Protocol.Player;
+using SRS.Radios.State;
 
-namespace Ciribob.DCS.SimpleRadio.Standalone.Client.Network.DCS;
+namespace SRS.Adapters.DCS;
 
 /// <summary>
 ///     Takes the aircraft's radios from the DCS export script, and reports their state back to the overlay in DCS and to

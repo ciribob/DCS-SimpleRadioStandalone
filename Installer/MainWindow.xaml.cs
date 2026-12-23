@@ -17,8 +17,8 @@ using NLog.Config;
 using NLog.Targets;
 using NLog.Targets.Wrappers;
 using Application = System.Windows.Application;
-using MessageBox = System.Windows.MessageBox;
 using File = System.IO.File;
+using MessageBox = System.Windows.MessageBox;
 
 namespace Installer
 {

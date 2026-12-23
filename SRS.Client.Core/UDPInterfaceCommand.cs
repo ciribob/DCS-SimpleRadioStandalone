@@ -1,4 +1,4 @@
-﻿namespace Ciribob.DCS.SimpleRadio.Standalone.Client;
+﻿namespace SRS.Client.Core;
 
 public class UDPInterfaceCommand
 {

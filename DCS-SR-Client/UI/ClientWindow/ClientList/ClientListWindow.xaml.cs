@@ -2,8 +2,8 @@
 using System.ComponentModel;
 using System.Windows.Threading;
 using Ciribob.DCS.SimpleRadio.Standalone.Client.Singletons;
-using Ciribob.DCS.SimpleRadio.Standalone.Client.ViewModels;
 using MahApps.Metro.Controls;
+using SRS.Client.ViewModels;
 
 namespace Ciribob.DCS.SimpleRadio.Standalone.Client.UI.ClientWindow.ClientList;
 

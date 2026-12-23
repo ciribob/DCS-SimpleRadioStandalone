@@ -1,7 +1,7 @@
 ﻿using System;
 using System.Runtime.InteropServices;
 
-namespace Ciribob.DCS.SimpleRadio.Standalone.Common.Audio.Opus;
+namespace SRS.Audio.Opus;
 
 /// <summary>
 ///     Wraps the Opus API.

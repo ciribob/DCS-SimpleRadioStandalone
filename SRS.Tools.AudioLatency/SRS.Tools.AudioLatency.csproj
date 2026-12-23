@@ -2,7 +2,6 @@
     <!-- Measures where the delay between one player's mouth and another's ear comes from. Not part of a release. -->
     <PropertyGroup>
         <OutputType>Exe</OutputType>
-        <RootNamespace>Ciribob.DCS.SimpleRadio.Standalone.Tools</RootNamespace>
         <PlatformTarget>x64</PlatformTarget>
         <IsPackable>false</IsPackable>
     </PropertyGroup>

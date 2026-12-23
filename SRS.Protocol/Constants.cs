@@ -1,4 +1,4 @@
-namespace Ciribob.DCS.SimpleRadio.Standalone.Common;
+namespace SRS.Protocol;
 
 public class Constants
 {

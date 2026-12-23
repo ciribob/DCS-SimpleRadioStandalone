@@ -1,7 +1,7 @@
 ﻿using System.Windows;
 using System.Windows.Controls;
 using System.Windows.Input;
-using Ciribob.DCS.SimpleRadio.Standalone.Client.ViewModels;
+using SRS.Client.ViewModels.Overlays;
 
 namespace Ciribob.DCS.SimpleRadio.Standalone.Client.UI.ClientWindow.RadioOverlayWindow;
 

@@ -2,7 +2,7 @@
 using System.Collections.Generic;
 using System.Linq;
 
-namespace Ciribob.DCS.SimpleRadio.Standalone.Common.Audio.NAudioLame;
+namespace SRS.Audio.NAudioLame;
 
 /// <summary>ID3 tag content</summary>
 public class ID3TagData

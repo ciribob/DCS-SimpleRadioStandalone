@@ -1,7 +1,7 @@
 ﻿using System;
 using System.Collections.Generic;
 
-namespace Ciribob.DCS.SimpleRadio.Standalone.Common.Input;
+namespace SRS.Input;
 
 /// <summary>A keyboard, mouse, joystick or anything else with buttons.</summary>
 public interface IInputDevice : IDisposable

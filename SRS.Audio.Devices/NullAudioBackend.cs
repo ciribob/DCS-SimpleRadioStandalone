@@ -5,7 +5,7 @@ using System.Threading;
 using NAudio.Wave;
 using NLog;
 
-namespace Ciribob.DCS.SimpleRadio.Standalone.Common.Audio.Devices;
+namespace SRS.Audio.Devices;
 
 /// <summary>
 ///     No devices at all, for tests and computers without sound. The default microphone records silence and the default

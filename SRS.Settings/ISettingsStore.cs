@@ -1,6 +1,6 @@
 ﻿using System;
 
-namespace Ciribob.DCS.SimpleRadio.Standalone.Common.Settings;
+namespace SRS.Settings;
 
 /// <summary>Settings of one kind, held as an immutable record.</summary>
 public interface ISettingsStore<T> where T : class

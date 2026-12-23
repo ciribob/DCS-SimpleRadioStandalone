@@ -2,7 +2,7 @@
 using System.Threading.Tasks;
 using NLog;
 
-namespace Ciribob.DCS.SimpleRadio.Standalone.Common.Helpers;
+namespace SRS.Updates;
 
 /// <param name="Branch">"stable" or "beta".</param>
 /// <param name="Page">The address where users can download it themselves.</param>

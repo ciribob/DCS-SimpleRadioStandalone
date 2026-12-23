@@ -1,9 +1,9 @@
 ﻿using System;
 using System.Collections.Generic;
 using System.Collections.Immutable;
-using Ciribob.DCS.SimpleRadio.Standalone.Common.Settings.Files;
+using SRS.Settings.Files;
 
-namespace Ciribob.DCS.SimpleRadio.Standalone.Common.Settings;
+namespace SRS.Settings;
 
 public enum ServerPresetConfiguration
 {

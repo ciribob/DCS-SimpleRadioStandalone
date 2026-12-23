@@ -1,9 +1,9 @@
 ﻿using System.Collections.Concurrent;
 using System.Collections.Generic;
 using System.ComponentModel;
-using Ciribob.DCS.SimpleRadio.Standalone.Common.Models.Player;
+using SRS.Protocol.Player;
 
-namespace Ciribob.DCS.SimpleRadio.Standalone.Common.Network.Client;
+namespace SRS.Client.Net;
 
 /// <summary>The clients on the server this client is connected to, by their GUID.</summary>
 public sealed class ConnectedClients : INotifyPropertyChanged

@@ -1,4 +1,4 @@
-﻿namespace Ciribob.DCS.SimpleRadio.Standalone.Common.Settings.Input;
+﻿namespace SRS.Settings.Input;
 
 /// <summary>Everything a key or button can be bound to. The names are section names in the profile files.</summary>
 public enum InputBinding

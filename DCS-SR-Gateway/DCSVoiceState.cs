@@ -1,7 +1,7 @@
 ﻿using System;
 using System.Collections.Generic;
 using System.Text.Json;
-using Ciribob.DCS.SimpleRadio.Standalone.Common.Models;
+using SRS.Protocol;
 
 namespace Ciribob.DCS.SimpleRadio.Standalone.Gateway;
 

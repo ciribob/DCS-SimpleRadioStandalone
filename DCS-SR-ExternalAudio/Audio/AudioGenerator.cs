@@ -6,22 +6,19 @@ using System.Runtime.InteropServices;
 using System.Speech.AudioFormat;
 using System.Speech.Synthesis;
 using System.Threading.Tasks;
-using Ciribob.DCS.SimpleRadio.Standalone.Common.Audio.Opus;
 using Ciribob.DCS.SimpleRadio.Standalone.ExternalAudioClient.Client;
 using Google.Apis.Auth.OAuth2;
 using Google.Apis.Services;
+using Google.Cloud.TextToSpeech.V1;
+using Grpc.Core;
+using Microsoft.CognitiveServices.Speech;
+using Microsoft.CognitiveServices.Speech.Audio;
 using NAudio.Vorbis;
 using NAudio.Wave;
 using NAudio.Wave.SampleProviders;
 using NLog;
 using NVorbis;
-
-using Google.Cloud.TextToSpeech.V1;
-using Grpc.Core;
-
-using Microsoft.CognitiveServices.Speech;
-using Microsoft.CognitiveServices.Speech.Audio;
-using Ciribob.DCS.SimpleRadio.Standalone.Common.Network;
+using SRS.Audio.Opus;
 
 
 namespace Ciribob.DCS.SimpleRadio.Standalone.ExternalAudioClient.Audio;

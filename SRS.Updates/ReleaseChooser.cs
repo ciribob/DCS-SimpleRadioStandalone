@@ -2,7 +2,7 @@
 using System.Collections.Generic;
 using NLog;
 
-namespace Ciribob.DCS.SimpleRadio.Standalone.Common.Helpers;
+namespace SRS.Updates;
 
 /// <summary>A release as published, tagged with its version.</summary>
 public readonly record struct PublishedRelease(string Tag, bool Prerelease, string Url);

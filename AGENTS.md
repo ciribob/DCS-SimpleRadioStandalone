@@ -48,7 +48,7 @@ reference run `dotnet restore --force-evaluate` and commit the updated lock file
 | --- | --- |
 | `SRS.Protocol/` | Messages, voice packets, player and radio models, constants (`net10.0`) |
 | `SRS.Settings/` | Client, profile and server settings, and their files |
-| `SRS.Radio/` | Radio state and logic |
+| `SRS.Radios/` | Radio state and logic |
 | `SRS.Audio/`, `SRS.Audio.Devices*/` | Decoding, effects, mixing, recording; sound devices per platform |
 | `SRS.Client.Net/`, `SRS.Client.Core/` | Connections, and a complete client without windows |
 | `SRS.Adapters.*/` | Links to games. DCS has LotATC and VAICOM with it |
@@ -91,7 +91,8 @@ noticeable change since 2.4.1.0 in `changes-since-2.4.1.0.md`, both in the same 
 
 ## Conventions
 
-- Namespaces follow `Ciribob.DCS.SimpleRadio.Standalone.<Area>`; use file-scoped namespaces.
+- Libraries: the namespace is the library and the folder, such as `SRS.Client.Core.Voice` (`DependencyTests` checks this).
+  Programs and tests: `Ciribob.DCS.SimpleRadio.Standalone.<Area>`. Use file-scoped namespaces.
 - Keep CRLF for `.cs`, `.xaml`, `.xml`, `.lua`, and `.sln` (see `.gitattributes`).
 - Do not edit generated files or build output: `*.Designer.cs`, `bin/`, `obj/`, `TestResults/`,
   `install-build/`, `*_wpftmp.csproj`.

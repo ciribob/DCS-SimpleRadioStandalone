@@ -1,8 +1,8 @@
-﻿using NAudio.Wave;
-using System;
+﻿using System;
 using System.Numerics;
+using NAudio.Wave;
 
-namespace Ciribob.DCS.SimpleRadio.Standalone.Common.Audio.Providers;
+namespace SRS.Audio.Providers;
 
 //From https://raw.githubusercontent.com/naudio/NAudio/master/NAudio/Wave/SampleProviders/VolumeSampleProvider.cs
 public class VolumeSampleProviderWithPeak : ISampleProvider

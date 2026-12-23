@@ -1,7 +1,7 @@
 ﻿using System;
 using System.Text;
 
-namespace Ciribob.DCS.SimpleRadio.Standalone.Common.Models;
+namespace SRS.Protocol;
 
 /**
  * UDP PACKET LAYOUT

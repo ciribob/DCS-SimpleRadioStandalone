@@ -1,6 +1,6 @@
-﻿using Ciribob.DCS.SimpleRadio.Standalone.Common.Models.Player;
+﻿using SRS.Protocol.Player;
 
-namespace Ciribob.DCS.SimpleRadio.Standalone.Common.Audio.Models;
+namespace SRS.Audio.Models;
 
 //TODO profile if its better as class or struct
 public struct DeJitteredTransmission

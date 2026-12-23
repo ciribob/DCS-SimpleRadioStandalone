@@ -1,13 +1,13 @@
-﻿using Ciribob.DCS.SimpleRadio.Standalone.Common.Audio.Dsp;
-using NAudio.Wave;
-using System;
+﻿using System;
 using System.Buffers;
 using System.Collections.Generic;
 using System.Linq;
 using System.Text;
 using System.Threading.Tasks;
+using NAudio.Wave;
+using SRS.Audio.Dsp;
 
-namespace Ciribob.DCS.SimpleRadio.Standalone.Common.Audio.Providers;
+namespace SRS.Audio.Providers;
 
 internal class SidechainCompressorProvider : ISampleProvider
 {

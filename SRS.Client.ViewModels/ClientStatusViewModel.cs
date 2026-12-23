@@ -1,6 +1,7 @@
 ﻿using CommunityToolkit.Mvvm.ComponentModel;
+using SRS.Client.Core;
 
-namespace Ciribob.DCS.SimpleRadio.Standalone.Client.ViewModels;
+namespace SRS.Client.ViewModels;
 
 /// <summary>Which programs the client is linked to. They only stop sending, so refresh it all the time.</summary>
 public sealed partial class ClientStatusViewModel : ObservableObject

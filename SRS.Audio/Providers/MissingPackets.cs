@@ -1,6 +1,6 @@
 ﻿using System;
 
-namespace Ciribob.DCS.SimpleRadio.Standalone.Common.Audio.Providers;
+namespace SRS.Audio.Providers;
 
 /// <summary>
 ///     Leaves the place of a missing packet empty, so that what follows still comes at its time. The sound before it fades

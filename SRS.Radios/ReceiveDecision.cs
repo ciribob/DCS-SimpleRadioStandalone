@@ -1,10 +1,9 @@
 ﻿using System.Collections.Generic;
-using Ciribob.DCS.SimpleRadio.Standalone.Client.State;
-using Ciribob.DCS.SimpleRadio.Standalone.Common.Helpers;
-using Ciribob.DCS.SimpleRadio.Standalone.Common.Models;
-using Ciribob.DCS.SimpleRadio.Standalone.Common.Models.Player;
+using SRS.Protocol;
+using SRS.Protocol.Player;
+using SRS.Radios.State;
 
-namespace Ciribob.DCS.SimpleRadio.Standalone.Client.Audio.Managers;
+namespace SRS.Radios;
 
 /// <summary>The server settings the receive decision depends on.</summary>
 public readonly record struct ReceiveSettings(

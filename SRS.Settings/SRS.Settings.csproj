@@ -1,7 +1,6 @@
 <Project Sdk="Microsoft.NET.Sdk">
     <!-- The settings of the client, its profiles and the server, and the files they are kept in. -->
     <PropertyGroup>
-        <RootNamespace>Ciribob.DCS.SimpleRadio.Standalone.Common.Settings</RootNamespace>
         <Description>The settings of an SRS client, its profiles and a server, and the files they are kept in.</Description>
     </PropertyGroup>
     <ItemGroup>

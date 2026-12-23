@@ -1,12 +1,12 @@
 ﻿using System.Collections.Concurrent;
 using System.Threading;
-using Ciribob.DCS.SimpleRadio.Standalone.Common.Models.Player;
-using Ciribob.DCS.SimpleRadio.Standalone.Common.Settings;
 using NLog;
 using NLog.Targets;
 using NLog.Targets.Wrappers;
+using SRS.Protocol.Player;
+using SRS.Settings;
 
-namespace Ciribob.DCS.SimpleRadio.Standalone.Common.Network.Server.TransmissionLogging;
+namespace SRS.Server.Core.TransmissionLogging;
 
 internal class TransmissionLoggingQueue
 {

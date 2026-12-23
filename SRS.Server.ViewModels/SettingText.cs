@@ -1,8 +1,8 @@
 ﻿using System;
-using Ciribob.DCS.SimpleRadio.Standalone.Common.Settings;
 using CommunityToolkit.Mvvm.ComponentModel;
+using SRS.Settings;
 
-namespace Ciribob.DCS.SimpleRadio.Standalone.Server.ViewModels;
+namespace SRS.Server.ViewModels;
 
 /// <summary>A setting to type. It counts half a second after the last key, so clients don't get every letter.</summary>
 public sealed class SettingText : ObservableObject

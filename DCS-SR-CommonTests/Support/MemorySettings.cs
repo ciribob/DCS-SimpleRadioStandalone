@@ -1,5 +1,5 @@
 ﻿using System;
-using Ciribob.DCS.SimpleRadio.Standalone.Common.Settings;
+using SRS.Settings;
 
 namespace Ciribob.DCS.SimpleRadio.Standalone.Common.Tests.Support;
 

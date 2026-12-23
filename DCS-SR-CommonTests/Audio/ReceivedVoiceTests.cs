@@ -3,17 +3,17 @@ using System.Collections.Generic;
 using System.IO;
 using System.Linq;
 using System.Threading;
-using Ciribob.DCS.SimpleRadio.Standalone.Common.Audio;
-using Ciribob.DCS.SimpleRadio.Standalone.Common.Audio.Models;
-using Ciribob.DCS.SimpleRadio.Standalone.Common.Audio.Opus;
-using Ciribob.DCS.SimpleRadio.Standalone.Common.Audio.Opus.Core;
-using Ciribob.DCS.SimpleRadio.Standalone.Common.Audio.Providers;
-using Ciribob.DCS.SimpleRadio.Standalone.Common.Audio.Recording;
-using Ciribob.DCS.SimpleRadio.Standalone.Common.Models.Player;
-using Ciribob.DCS.SimpleRadio.Standalone.Common.Settings;
 using Ciribob.DCS.SimpleRadio.Standalone.Common.Tests.Support;
 using Microsoft.VisualStudio.TestTools.UnitTesting;
 using NAudio.Wave;
+using SRS.Audio.Models;
+using SRS.Audio.Opus;
+using SRS.Audio.Opus.Core;
+using SRS.Audio.Providers;
+using SRS.Audio.Recording;
+using SRS.Protocol;
+using SRS.Protocol.Player;
+using SRS.Settings;
 
 namespace Ciribob.DCS.SimpleRadio.Standalone.Common.Tests.Audio;
 

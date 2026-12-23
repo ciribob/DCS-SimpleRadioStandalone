@@ -1,9 +1,9 @@
 ﻿using System;
 using System.Net;
-using Ciribob.DCS.SimpleRadio.Standalone.Common.Audio.Recording;
-using Ciribob.DCS.SimpleRadio.Standalone.Common.Network.Client;
+using SRS.Audio.Recording;
+using SRS.Client.Net;
 
-namespace Ciribob.DCS.SimpleRadio.Standalone.Client.Voice;
+namespace SRS.Client.Core.Voice;
 
 /// <summary>
 ///     The voice of a client on a server. A program feeds sound from a microphone into <see cref="Microphone" />, plays

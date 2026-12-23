@@ -1,7 +1,7 @@
-﻿using Ciribob.DCS.SimpleRadio.Standalone.Common.Audio.Models;
-using NAudio.Wave;
+﻿using NAudio.Wave;
+using SRS.Audio.Models;
 
-namespace Ciribob.DCS.SimpleRadio.Standalone.Common.Audio.Providers;
+namespace SRS.Audio.Providers;
 
 public class RadioFilter : ISampleProvider
 {

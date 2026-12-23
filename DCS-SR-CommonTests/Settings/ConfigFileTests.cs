@@ -2,9 +2,9 @@
 using System.Collections.Generic;
 using System.Linq;
 using System.Text;
-using Ciribob.DCS.SimpleRadio.Standalone.Common.Settings.Files;
 using Microsoft.VisualStudio.TestTools.UnitTesting;
 using SharpConfig;
+using SRS.Settings.Files;
 
 namespace Ciribob.DCS.SimpleRadio.Standalone.Common.Tests.Settings;
 

@@ -1,5 +1,5 @@
 ﻿using Ciribob.DCS.SimpleRadio.Standalone.Client.Properties;
-using Ciribob.DCS.SimpleRadio.Standalone.Client.ViewModels;
+using SRS.Client.ViewModels.Overlays;
 
 namespace Ciribob.DCS.SimpleRadio.Standalone.Client.UI;
 

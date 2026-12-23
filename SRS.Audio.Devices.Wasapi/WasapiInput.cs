@@ -1,11 +1,11 @@
 ﻿using System;
 using System.Runtime.Versioning;
-using Ciribob.DCS.SimpleRadio.Standalone.Common.Audio.Utility;
 using NAudio.CoreAudioApi;
 using NAudio.Wave;
 using NLog;
+using SRS.Audio.Utility;
 
-namespace Ciribob.DCS.SimpleRadio.Standalone.Common.Audio.Devices;
+namespace SRS.Audio.Devices.Wasapi;
 
 [SupportedOSPlatform("windows")]
 internal sealed class WasapiInput : IAudioStream

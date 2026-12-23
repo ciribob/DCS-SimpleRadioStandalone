@@ -1,9 +1,4 @@
-﻿using Ciribob.DCS.SimpleRadio.Standalone.Common.Models;
-using Ciribob.DCS.SimpleRadio.Standalone.Common.Models.Player;
-using Ciribob.DCS.SimpleRadio.Standalone.Common.Network.Server.TransmissionLogging;
-using Ciribob.DCS.SimpleRadio.Standalone.Common.Settings;
-using NLog;
-using System;
+﻿using System;
 using System.Collections.Concurrent;
 using System.Collections.Generic;
 using System.Globalization;
@@ -14,8 +9,13 @@ using System.Text;
 using System.Text.RegularExpressions;
 using System.Threading;
 using System.Threading.Tasks;
+using NLog;
+using SRS.Protocol;
+using SRS.Protocol.Player;
+using SRS.Server.Core.TransmissionLogging;
+using SRS.Settings;
 
-namespace Ciribob.DCS.SimpleRadio.Standalone.Common.Network.Server;
+namespace SRS.Server.Core;
 
 internal class UDPVoiceRouter
 {

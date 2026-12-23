@@ -4,8 +4,9 @@ using System.Threading;
 using System.Threading.Tasks;
 using NLog;
 using Octokit;
+using SRS.Protocol;
 
-namespace Ciribob.DCS.SimpleRadio.Standalone.Common.Helpers;
+namespace SRS.Updates;
 
 public static class GitHubUpdater
 {

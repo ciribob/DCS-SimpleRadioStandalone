@@ -3,7 +3,7 @@ using System.Runtime.InteropServices;
 using NAudio.Wave;
 using NAudio.Wave.SampleProviders;
 
-namespace Ciribob.DCS.SimpleRadio.Standalone.Common.Audio.Devices;
+namespace SRS.Audio.Devices.Wasapi;
 
 /// <summary>Turns what a microphone records into another format, as it comes in. Use it on one thread, because of COM.</summary>
 internal sealed class EventDrivenResampler : IDisposable

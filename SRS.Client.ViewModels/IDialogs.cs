@@ -1,6 +1,6 @@
 ﻿using System.Threading.Tasks;
 
-namespace Ciribob.DCS.SimpleRadio.Standalone.Client.ViewModels;
+namespace SRS.Client.ViewModels;
 
 /// <summary>What view models need from the desktop. Each user interface has its own.</summary>
 public interface IDialogs

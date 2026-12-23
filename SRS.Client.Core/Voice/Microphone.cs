@@ -1,13 +1,13 @@
 ﻿using System;
-using Ciribob.DCS.SimpleRadio.Standalone.Common;
-using Ciribob.DCS.SimpleRadio.Standalone.Common.Audio.Models;
-using Ciribob.DCS.SimpleRadio.Standalone.Common.Audio.Opus;
-using Ciribob.DCS.SimpleRadio.Standalone.Common.Audio.Providers;
-using Ciribob.DCS.SimpleRadio.Standalone.Common.Audio.Recording;
-using Ciribob.DCS.SimpleRadio.Standalone.Common.Audio.Utility;
 using NLog;
+using SRS.Audio.Models;
+using SRS.Audio.Opus;
+using SRS.Audio.Providers;
+using SRS.Audio.Recording;
+using SRS.Audio.Utility;
+using SRS.Protocol;
 
-namespace Ciribob.DCS.SimpleRadio.Standalone.Client.Voice;
+namespace SRS.Client.Core.Voice;
 
 /// <summary>
 ///     Turns sound from a microphone into frames of 40 ms: voice detection, noise suppression, encoding. Where the sound

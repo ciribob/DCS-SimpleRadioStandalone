@@ -1,8 +1,8 @@
 ﻿using System;
-using Ciribob.DCS.SimpleRadio.Standalone.Common.Audio.LameWrapper;
 using NAudio.Wave;
+using SRS.Audio.LameWrapper;
 
-namespace Ciribob.DCS.SimpleRadio.Standalone.Common.Audio.NAudioLame;
+namespace SRS.Audio.NAudioLame;
 
 /// <summary>
 ///     Holds configuration for the LAME engine, applied when the encoder instance is initialised.

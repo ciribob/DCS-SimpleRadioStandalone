@@ -1,8 +1,8 @@
 ﻿using System;
 using System.Collections.Generic;
-using Ciribob.DCS.SimpleRadio.Standalone.Common.Settings.Files;
+using SRS.Settings.Files;
 
-namespace Ciribob.DCS.SimpleRadio.Standalone.Common.Settings;
+namespace SRS.Settings;
 
 /// <summary>The client's settings, with their defaults, apart from those that belong to a profile (ProfileSettings).</summary>
 public sealed record ClientSettings

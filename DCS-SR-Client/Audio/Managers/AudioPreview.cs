@@ -1,15 +1,15 @@
 ﻿using System;
 using System.Runtime.InteropServices;
-using Ciribob.DCS.SimpleRadio.Standalone.Client.ViewModels;
-using Ciribob.DCS.SimpleRadio.Standalone.Common;
-using Ciribob.DCS.SimpleRadio.Standalone.Common.Audio.Devices;
-using Ciribob.DCS.SimpleRadio.Standalone.Common.Audio.Opus.Core;
-using Ciribob.DCS.SimpleRadio.Standalone.Common.Audio.Providers;
-using Ciribob.DCS.SimpleRadio.Standalone.Common.Audio.Utility;
-using Ciribob.DCS.SimpleRadio.Standalone.Common.Settings;
 using NAudio.Wave;
 using NLog;
-using Application = Ciribob.DCS.SimpleRadio.Standalone.Common.Audio.Opus.Application;
+using SRS.Audio.Devices;
+using SRS.Audio.Opus.Core;
+using SRS.Audio.Providers;
+using SRS.Audio.Utility;
+using SRS.Client.ViewModels;
+using SRS.Protocol;
+using SRS.Settings;
+using Application = SRS.Audio.Opus.Application;
 
 namespace Ciribob.DCS.SimpleRadio.Standalone.Client.Audio.Managers;
 

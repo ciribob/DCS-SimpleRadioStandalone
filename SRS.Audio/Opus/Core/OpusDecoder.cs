@@ -1,6 +1,6 @@
 ﻿using System;
 
-namespace Ciribob.DCS.SimpleRadio.Standalone.Common.Audio.Opus.Core;
+namespace SRS.Audio.Opus.Core;
 
 /// <summary>
 ///     Opus audio decoder.

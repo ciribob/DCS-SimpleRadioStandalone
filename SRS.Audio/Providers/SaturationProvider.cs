@@ -1,10 +1,10 @@
-﻿using NAudio.Utils;
-using NAudio.Wave;
-using System;
+﻿using System;
 using System.Numerics;
 using System.Runtime.Intrinsics;
+using NAudio.Utils;
+using NAudio.Wave;
 
-namespace Ciribob.DCS.SimpleRadio.Standalone.Common.Audio.Providers;
+namespace SRS.Audio.Providers;
 
 internal class SaturationProvider : ISampleProvider
 {

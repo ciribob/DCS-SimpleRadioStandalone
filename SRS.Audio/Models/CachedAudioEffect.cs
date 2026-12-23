@@ -1,11 +1,12 @@
 ﻿using System;
 using System.IO;
-using Ciribob.DCS.SimpleRadio.Standalone.Common.Audio.Providers;
-using Ciribob.DCS.SimpleRadio.Standalone.Common.Audio.Utility;
 using NAudio.Wave;
 using NLog;
+using SRS.Audio.Providers;
+using SRS.Audio.Utility;
+using SRS.Protocol;
 
-namespace Ciribob.DCS.SimpleRadio.Standalone.Common.Audio.Models;
+namespace SRS.Audio.Models;
 
 public class CachedAudioEffect
 {

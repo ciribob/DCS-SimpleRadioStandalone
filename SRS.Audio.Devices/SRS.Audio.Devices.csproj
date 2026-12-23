@@ -1,7 +1,6 @@
 <Project Sdk="Microsoft.NET.Sdk">
     <!-- What SRS needs from microphones and speakers, whatever system they belong to. Knows no real device. -->
     <PropertyGroup>
-        <RootNamespace>Ciribob.DCS.SimpleRadio.Standalone.Common.Audio.Devices</RootNamespace>
         <Description>What SRS needs from microphones and speakers, whatever system they belong to.</Description>
     </PropertyGroup>
     <ItemGroup>

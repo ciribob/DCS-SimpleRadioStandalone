@@ -1,13 +1,12 @@
 ﻿using System;
-using Ciribob.DCS.SimpleRadio.Standalone.Common;
 using System.IO;
 using System.Runtime.InteropServices;
 using System.Text;
-using Ciribob.DCS.SimpleRadio.Standalone.Common.Helpers;
 using NLog;
 using NLog.Config;
 using NLog.Targets;
 using NLog.Targets.Wrappers;
+using SRS.Protocol;
 
 namespace Ciribob.DCS.SimpleRadio.Standalone.Gateway;
 

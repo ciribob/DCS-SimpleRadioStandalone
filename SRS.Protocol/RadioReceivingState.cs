@@ -1,6 +1,6 @@
 ﻿using System;
 
-namespace Ciribob.DCS.SimpleRadio.Standalone.Common.Models;
+namespace SRS.Protocol;
 
 public class RadioReceivingState
 {

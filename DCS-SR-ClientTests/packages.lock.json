@@ -319,7 +319,7 @@
           "SRS.Client.Net": "[1.0.0, )",
           "SRS.Client.ViewModels": "[1.0.0, )",
           "SRS.Input.DirectInput": "[1.0.0, )",
-          "SRS.Radio": "[1.0.0, )",
+          "SRS.Radios": "[1.0.0, )",
           "SRS.Texts": "[1.0.0, )",
           "SRS.Updates": "[1.0.0, )",
           "Sentry": "[6.12.0, )",
@@ -351,7 +351,7 @@
           "SRS.Client.Core": "[1.0.0, )",
           "SRS.Client.Net": "[1.0.0, )",
           "SRS.Protocol": "[1.0.0, )",
-          "SRS.Radio": "[1.0.0, )",
+          "SRS.Radios": "[1.0.0, )",
           "SRS.Settings": "[1.0.0, )"
         }
       },
@@ -392,7 +392,7 @@
           "SRS.Client.Net": "[1.0.0, )",
           "SRS.Input": "[1.0.0, )",
           "SRS.Protocol": "[1.0.0, )",
-          "SRS.Radio": "[1.0.0, )",
+          "SRS.Radios": "[1.0.0, )",
           "SRS.Settings": "[1.0.0, )"
         }
       },
@@ -412,7 +412,7 @@
           "SRS.Client.Core": "[1.0.0, )",
           "SRS.Client.Net": "[1.0.0, )",
           "SRS.Protocol": "[1.0.0, )",
-          "SRS.Radio": "[1.0.0, )",
+          "SRS.Radios": "[1.0.0, )",
           "SRS.Settings": "[1.0.0, )",
           "SRS.Updates": "[1.0.0, )"
         }
@@ -438,7 +438,7 @@
       "srs.protocol": {
         "type": "Project"
       },
-      "srs.radio": {
+      "srs.radios": {
         "type": "Project",
         "dependencies": {
           "NLog": "[6.2.1, )",

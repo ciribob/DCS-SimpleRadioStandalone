@@ -1,9 +1,10 @@
 ﻿using System;
 using System.Collections.Generic;
 using System.Runtime.InteropServices;
-using Ciribob.DCS.SimpleRadio.Standalone.Common.Audio.Opus.Core;
+using SRS.Audio.Opus.Core;
+using SRS.Protocol;
 
-namespace Ciribob.DCS.SimpleRadio.Standalone.Common.Audio.Opus;
+namespace SRS.Audio.Opus;
 
 /// <summary>Encodes a voice the way SRS sends it: 16 kHz mono in frames of 40 ms. Not thread-safe.</summary>
 public sealed class VoiceEncoder : IDisposable

@@ -2,13 +2,14 @@
 using System.Linq;
 using System.Threading.Tasks;
 using Ciribob.DCS.SimpleRadio.Standalone.Client.Audio.Utility;
-using Ciribob.DCS.SimpleRadio.Standalone.Client.Network.DCS;
-using Ciribob.DCS.SimpleRadio.Standalone.Client.Network.LotATC;
-using Ciribob.DCS.SimpleRadio.Standalone.Client.Network.VAICOM;
-using Ciribob.DCS.SimpleRadio.Standalone.Client.Settings.RadioChannels;
 using Ciribob.DCS.SimpleRadio.Standalone.Client.UI;
-using Ciribob.DCS.SimpleRadio.Standalone.Client.ViewModels;
-using Ciribob.DCS.SimpleRadio.Standalone.Common.Settings;
+using SRS.Adapters.DCS;
+using SRS.Adapters.DCS.LotATC;
+using SRS.Adapters.DCS.VAICOM;
+using SRS.Client.Core;
+using SRS.Client.ViewModels;
+using SRS.Radios.Presets;
+using SRS.Settings;
 
 namespace Ciribob.DCS.SimpleRadio.Standalone.Client.Singletons;
 

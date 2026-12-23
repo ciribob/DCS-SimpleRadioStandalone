@@ -1,4 +1,4 @@
-﻿namespace Ciribob.DCS.SimpleRadio.Standalone.Client.ViewModels;
+﻿namespace SRS.Client.ViewModels.Overlays;
 
 /// <summary>What the overlays say. Each user interface passes in its own translation.</summary>
 public sealed record OverlayWords

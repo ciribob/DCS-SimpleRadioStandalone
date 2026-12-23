@@ -1,6 +1,6 @@
 ﻿using System;
 
-namespace Ciribob.DCS.SimpleRadio.Standalone.Common.Audio.Dsp;
+namespace SRS.Audio.Dsp;
 
 // https://dsp.stackexchange.com/a/93451
 internal class FirstOrderFilter : IFilter

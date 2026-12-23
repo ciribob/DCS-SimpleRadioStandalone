@@ -5,9 +5,10 @@ using System.Net;
 using System.Net.Sockets;
 using System.Text.Json;
 using System.Threading;
-using Ciribob.DCS.SimpleRadio.Standalone.Client.State;
-using Ciribob.DCS.SimpleRadio.Standalone.Common.Models.Player;
 using Microsoft.VisualStudio.TestTools.UnitTesting;
+using SRS.Protocol;
+using SRS.Protocol.Player;
+using SRS.Radios.State;
 
 namespace Ciribob.DCS.SimpleRadio.Standalone.Client.Tests.Games;
 
@@ -264,7 +265,7 @@ public class GameTrafficTests
         radios.simultaneousTransmissionControl =
             PlayerRadioInfo.SimultaneousTransmissionControl.ENABLED_INTERNAL_SRS_CONTROLS;
         radios.unitId = PlayerRadioInfo.UnitIdOffset;
-        radios.LastUpdate = Common.MonotonicClock.Ticks;
+        radios.LastUpdate = MonotonicClock.Ticks;
         radios.iff = new Transponder { control = Transponder.IFFControlMode.OVERLAY };
         for (var i = 0; i < 3; i++)
         {

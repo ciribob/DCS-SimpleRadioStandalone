@@ -1,14 +1,14 @@
-﻿using Ciribob.DCS.SimpleRadio.Standalone.Common.Models;
-using Ciribob.DCS.SimpleRadio.Standalone.Common.Models.Player;
-using Ciribob.DCS.SimpleRadio.Standalone.Common.Settings;
-using NLog;
-using System;
+﻿using System;
 using System.Collections.Concurrent;
 using System.Net;
 using System.Text;
 using System.Threading.Tasks;
+using NLog;
+using SRS.Protocol;
+using SRS.Protocol.Player;
+using SRS.Settings;
 
-namespace Ciribob.DCS.SimpleRadio.Standalone.Common.Network.Server;
+namespace SRS.Server.Core;
 
 internal class HttpServer
 {

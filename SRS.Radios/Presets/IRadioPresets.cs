@@ -1,6 +1,6 @@
 ﻿using System.Collections.Generic;
 
-namespace Ciribob.DCS.SimpleRadio.Standalone.Client.Settings.RadioChannels;
+namespace SRS.Radios.Presets;
 
 /// <summary>The preset channels of one radio, as the user sees them.</summary>
 public interface IRadioPresets

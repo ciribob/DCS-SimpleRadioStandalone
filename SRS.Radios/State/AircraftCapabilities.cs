@@ -1,4 +1,4 @@
-﻿namespace Ciribob.DCS.SimpleRadio.Standalone.Client.State;
+﻿namespace SRS.Radios.State;
 
 public struct AircraftCapabilities
 {

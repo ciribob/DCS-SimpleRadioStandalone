@@ -1,7 +1,7 @@
-﻿using Ciribob.DCS.SimpleRadio.Standalone.Common.Models.Player;
-using Ciribob.DCS.SimpleRadio.Standalone.Common.Settings;
+﻿using SRS.Protocol.Player;
+using SRS.Settings;
 
-namespace Ciribob.DCS.SimpleRadio.Standalone.Common.Audio;
+namespace SRS.Audio;
 
 /// <summary>What the audio of one client needs to know about that client and its server.</summary>
 /// <remarks>Read from audio threads, for every buffer.</remarks>

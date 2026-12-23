@@ -1,4 +1,4 @@
-﻿namespace Ciribob.DCS.SimpleRadio.Standalone.Client.ViewModels;
+﻿namespace SRS.Client.ViewModels;
 
 /// <summary>A microphone or speakers to choose from.</summary>
 /// <param name="Id">Null for no choice: the default device, or none for the own voice.</param>

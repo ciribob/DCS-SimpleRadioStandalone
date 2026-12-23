@@ -1,6 +1,6 @@
 ﻿using System;
 
-namespace Ciribob.DCS.SimpleRadio.Standalone.Client.Voice;
+namespace SRS.Client.Core.Voice;
 
 /// <summary>Tells speech from other sounds, for voice activation (VOX).</summary>
 public interface IVoiceDetector

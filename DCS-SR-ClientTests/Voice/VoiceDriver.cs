@@ -6,21 +6,21 @@ using System.Net;
 using System.Net.Sockets;
 using System.Text;
 using System.Threading;
-using Ciribob.DCS.SimpleRadio.Standalone.Client.State;
 using Ciribob.DCS.SimpleRadio.Standalone.Client.Audio.Managers;
 using Ciribob.DCS.SimpleRadio.Standalone.Client.Audio.Utility;
 using Ciribob.DCS.SimpleRadio.Standalone.Client.Singletons;
-using Ciribob.DCS.SimpleRadio.Standalone.Client.Voice;
-using Ciribob.DCS.SimpleRadio.Standalone.Common.Audio.Devices;
-using Ciribob.DCS.SimpleRadio.Standalone.Common.Audio.Recording;
-using Ciribob.DCS.SimpleRadio.Standalone.Common;
-using Ciribob.DCS.SimpleRadio.Standalone.Common.Audio.Models;
-using Ciribob.DCS.SimpleRadio.Standalone.Common.Models;
-using Ciribob.DCS.SimpleRadio.Standalone.Common.Models.Player;
-using Ciribob.DCS.SimpleRadio.Standalone.Common.Network.Client;
-using Ciribob.DCS.SimpleRadio.Standalone.Common.Settings;
-using Ciribob.DCS.SimpleRadio.Standalone.Common.Settings.Input;
 using NAudio.Wave;
+using SRS.Audio.Devices.Wasapi;
+using SRS.Audio.Models;
+using SRS.Audio.Recording;
+using SRS.Client.Core;
+using SRS.Client.Core.Voice;
+using SRS.Client.Net;
+using SRS.Protocol;
+using SRS.Protocol.Player;
+using SRS.Radios.State;
+using SRS.Settings;
+using SRS.Settings.Input;
 
 namespace Ciribob.DCS.SimpleRadio.Standalone.Client.Tests.Voice;
 
@@ -37,7 +37,7 @@ internal sealed class VoiceDriver : IDisposable
     private VoiceMixer _mixer;
     private readonly FakeServer _server = new();
     private readonly ClientSession _session = CurrentClient.Session;
-    private readonly Client.Network.Models.RadioSendingState _oldSending;
+    private readonly RadioSendingState _oldSending;
     private readonly RadioReceivingState[] _oldReceiving;
     private readonly UDPVoiceHandler _udp;
 
@@ -49,7 +49,7 @@ internal sealed class VoiceDriver : IDisposable
         Profile(_ => new ProfileSettings());
         _session.Player.Radios.Reset();
         _session.Player.Side.Reset();
-        _session.Player.Sending = new Client.Network.Models.RadioSendingState();
+        _session.Player.Sending = new RadioSendingState();
         for (var i = 0; i < Receiving.Length; i++) Receiving[i] = new RadioReceivingState();
         _session.InhibitTransmit(false);
         _session.Clients.Clear();
@@ -68,7 +68,7 @@ internal sealed class VoiceDriver : IDisposable
     public string Guid => _session.Guid;
     public PlayerRadioInfo Radios => _session.Player.Radios;
     public RadioReceivingState[] Receiving => _session.Player.Receiving;
-    public Client.Network.Models.RadioSendingState Sending => _session.Player.Sending;
+    public RadioSendingState Sending => _session.Player.Sending;
 
     /// <summary>What went to the mixer, and the tones for the player's own transmissions.</summary>
     public ConcurrentQueue<ClientAudio> Played { get; } = new();

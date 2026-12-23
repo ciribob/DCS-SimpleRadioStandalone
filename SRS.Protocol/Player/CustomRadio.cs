@@ -1,4 +1,4 @@
-﻿namespace Ciribob.DCS.SimpleRadio.Standalone.Common.Models.Player;
+﻿namespace SRS.Protocol.Player;
 
 
 using System;

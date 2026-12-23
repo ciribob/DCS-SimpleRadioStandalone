@@ -1,11 +1,10 @@
 ﻿using System;
 using System.Collections.Generic;
 using System.Text.Json.Serialization;
-using Ciribob.DCS.SimpleRadio.Standalone.Common;
-using Ciribob.DCS.SimpleRadio.Standalone.Common.Models;
-using Ciribob.DCS.SimpleRadio.Standalone.Common.Models.Player;
+using SRS.Protocol;
+using SRS.Protocol.Player;
 
-namespace Ciribob.DCS.SimpleRadio.Standalone.Client.State;
+namespace SRS.Radios.State;
 
 public class PlayerRadioInfo
 {
@@ -151,7 +150,7 @@ public class PlayerRadioInfo
 
     public bool IsCurrent()
     {
-        return LastUpdate > Common.MonotonicClock.Ticks - 100000000;
+        return LastUpdate > MonotonicClock.Ticks - 100000000;
     }
 
     //comparing doubles is risky - check that we're close enough to hear (within 500 Hz)
@@ -242,7 +241,7 @@ public class PlayerRadioInfo
             bestUsableState = new RadioReceivingState
             {
                 IsSecondary = secondary,
-                LastReceivedAt = Common.MonotonicClock.Ticks,
+                LastReceivedAt = MonotonicClock.Ticks,
                 ReceivedOn = index
             };
         }
@@ -293,7 +292,7 @@ public class PlayerRadioInfo
                     bestMatchingRadioState = new RadioReceivingState
                     {
                         IsSecondary = false,
-                        LastReceivedAt = Common.MonotonicClock.Ticks,
+                        LastReceivedAt = MonotonicClock.Ticks,
                         ReceivedOn = i
                     };
                     bestMatchingDecryptable = isDecryptable;
@@ -317,7 +316,7 @@ public class PlayerRadioInfo
                     bestMatchingRadioState = new RadioReceivingState
                     {
                         IsSecondary = true,
-                        LastReceivedAt = Common.MonotonicClock.Ticks,
+                        LastReceivedAt = MonotonicClock.Ticks,
                         ReceivedOn = i
                     };
                     bestMatchingDecryptable = isDecryptable;

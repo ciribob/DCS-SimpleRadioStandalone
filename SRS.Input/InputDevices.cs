@@ -3,10 +3,10 @@ using System.Collections.Generic;
 using System.Linq;
 using System.Threading;
 using System.Threading.Tasks;
-using Ciribob.DCS.SimpleRadio.Standalone.Common.Settings.Input;
 using NLog;
+using SRS.Settings.Input;
 
-namespace Ciribob.DCS.SimpleRadio.Standalone.Common.Input;
+namespace SRS.Input;
 
 /// <summary>All devices that are in use. Can be read from several threads.</summary>
 public sealed class InputDevices : IDisposable

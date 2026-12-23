@@ -8,9 +8,9 @@ using System.Runtime.InteropServices;
 using System.Speech.Synthesis;
 using System.Threading;
 using System.Threading.Tasks;
-using Ciribob.DCS.SimpleRadio.Standalone.Common.Models.Player;
 using CommandLine;
 using NLog;
+using SRS.Protocol.Player;
 
 
 namespace Ciribob.DCS.SimpleRadio.Standalone.ExternalAudioClient.Client;

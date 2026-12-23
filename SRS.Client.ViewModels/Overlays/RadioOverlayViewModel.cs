@@ -1,10 +1,11 @@
 ﻿using System.Collections.Generic;
 using System.Linq;
-using Ciribob.DCS.SimpleRadio.Standalone.Client.State;
-using Ciribob.DCS.SimpleRadio.Standalone.Common.Models.Player;
 using CommunityToolkit.Mvvm.ComponentModel;
+using SRS.Client.Core;
+using SRS.Protocol.Player;
+using SRS.Radios.State;
 
-namespace Ciribob.DCS.SimpleRadio.Standalone.Client.ViewModels;
+namespace SRS.Client.ViewModels.Overlays;
 
 /// <summary>The small overlay: the radios of an aircraft, its intercom and its transponder.</summary>
 public sealed partial class RadioOverlayViewModel : ObservableObject

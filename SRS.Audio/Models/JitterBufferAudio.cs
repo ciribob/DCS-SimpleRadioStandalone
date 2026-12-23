@@ -1,8 +1,8 @@
-﻿using Ciribob.DCS.SimpleRadio.Standalone.Common.Models.Player;
-using System;
+﻿using System;
 using System.Buffers;
+using SRS.Protocol.Player;
 
-namespace Ciribob.DCS.SimpleRadio.Standalone.Common.Audio.Models;
+namespace SRS.Audio.Models;
 
 public class JitterBufferAudio
 {

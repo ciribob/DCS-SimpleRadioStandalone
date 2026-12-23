@@ -1,6 +1,6 @@
 ﻿using System.Text;
-using Ciribob.DCS.SimpleRadio.Standalone.Common.Models;
 using Microsoft.VisualStudio.TestTools.UnitTesting;
+using SRS.Protocol;
 
 namespace Ciribob.DCS.SimpleRadio.Standalone.Common.Tests.Network;
 

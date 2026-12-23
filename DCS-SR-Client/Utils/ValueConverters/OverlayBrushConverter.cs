@@ -3,7 +3,7 @@ using System.Globalization;
 using System.Linq;
 using System.Windows.Data;
 using System.Windows.Media;
-using Ciribob.DCS.SimpleRadio.Standalone.Client.ViewModels;
+using SRS.Client.ViewModels.Overlays;
 
 namespace Ciribob.DCS.SimpleRadio.Standalone.Client.Utils.ValueConverters;
 

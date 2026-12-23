@@ -1,9 +1,9 @@
 ﻿using System;
 using System.Linq;
 using System.Threading;
-using Ciribob.DCS.SimpleRadio.Standalone.Common.Audio.Devices;
 using Ciribob.DCS.SimpleRadio.Standalone.Common.Tests.Support;
 using Microsoft.VisualStudio.TestTools.UnitTesting;
+using SRS.Audio.Devices;
 
 namespace Ciribob.DCS.SimpleRadio.Standalone.Common.Tests.Audio.Devices;
 

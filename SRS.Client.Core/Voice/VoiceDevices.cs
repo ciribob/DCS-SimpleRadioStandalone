@@ -1,10 +1,10 @@
 ﻿using System;
 using System.Runtime.InteropServices;
-using Ciribob.DCS.SimpleRadio.Standalone.Common;
-using Ciribob.DCS.SimpleRadio.Standalone.Common.Audio.Devices;
 using NAudio.Wave;
+using SRS.Audio.Devices;
+using SRS.Protocol;
 
-namespace Ciribob.DCS.SimpleRadio.Standalone.Client.Voice;
+namespace SRS.Client.Core.Voice;
 
 /// <summary>
 ///     Connects a <see cref="VoiceClient" /> to a microphone and speakers. Every device is optional. Start them one by one,

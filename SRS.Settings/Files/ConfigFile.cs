@@ -5,7 +5,7 @@ using System.IO;
 using System.Linq;
 using System.Text;
 
-namespace Ciribob.DCS.SimpleRadio.Standalone.Common.Settings.Files;
+namespace SRS.Settings.Files;
 
 /// <summary>
 ///     Reads and writes SRS's .cfg files (sections, key=value, # or ; comments).

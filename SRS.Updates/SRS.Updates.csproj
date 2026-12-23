@@ -1,7 +1,6 @@
 <Project Sdk="Microsoft.NET.Sdk">
     <!-- Asks GitHub whether there is a newer SRS, and starts the Windows auto updater if there is one to start. -->
     <PropertyGroup>
-        <RootNamespace>Ciribob.DCS.SimpleRadio.Standalone.Common.Helpers</RootNamespace>
         <Description>Asks GitHub whether there is a newer SRS.</Description>
     </PropertyGroup>
     <ItemGroup>

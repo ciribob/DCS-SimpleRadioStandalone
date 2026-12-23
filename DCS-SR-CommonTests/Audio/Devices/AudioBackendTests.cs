@@ -2,10 +2,11 @@
 using System.Collections.Generic;
 using System.Linq;
 using System.Threading;
-using Ciribob.DCS.SimpleRadio.Standalone.Common.Audio.Devices;
 using Ciribob.DCS.SimpleRadio.Standalone.Common.Tests.Support;
 using Microsoft.VisualStudio.TestTools.UnitTesting;
 using NAudio.Wave;
+using SRS.Audio.Devices;
+using SRS.Audio.Devices.Wasapi;
 
 namespace Ciribob.DCS.SimpleRadio.Standalone.Common.Tests.Audio.Devices;
 

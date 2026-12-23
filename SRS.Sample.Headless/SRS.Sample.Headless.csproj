@@ -2,7 +2,6 @@
     <!-- Shows how to build a program on SRS.Client.Core. Not part of a release. -->
     <PropertyGroup>
         <OutputType>Exe</OutputType>
-        <RootNamespace>Ciribob.DCS.SimpleRadio.Standalone.Sample</RootNamespace>
         <PlatformTarget>x64</PlatformTarget>
         <!-- its own, not that of SRS -->
         <AssemblyVersion>0.1.0.0</AssemblyVersion>

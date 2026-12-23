@@ -4,7 +4,7 @@ using System.Diagnostics;
 using System.Linq;
 using NAudio.Wave;
 
-namespace Ciribob.DCS.SimpleRadio.Standalone.Tools;
+namespace SRS.Tools.AudioLatency;
 
 /// <summary>A quiet tone with a short loud mark in it about twice a second, and when each mark was handed over.</summary>
 internal sealed class MarkedTone(int sampleRate) : ISampleProvider

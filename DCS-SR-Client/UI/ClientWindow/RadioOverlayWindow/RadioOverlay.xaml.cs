@@ -5,8 +5,8 @@ using System.Windows;
 using System.Windows.Input;
 using System.Windows.Interop;
 using Ciribob.DCS.SimpleRadio.Standalone.Client.Singletons;
-using Ciribob.DCS.SimpleRadio.Standalone.Client.ViewModels;
-using Ciribob.DCS.SimpleRadio.Standalone.Common.Settings;
+using SRS.Client.ViewModels.Overlays;
+using SRS.Protocol;
 
 namespace Ciribob.DCS.SimpleRadio.Standalone.Client.UI.ClientWindow.RadioOverlayWindow;
 
@@ -89,8 +89,8 @@ public partial class RadioOverlayWindow : OverlayWindow
                 //either DCS is in focus OR Overlay window is not in focus
                 if (foreGround == localByName[0].MainWindowHandle || overlayWindow != foreGround ||
                     IsMouseOver)
-                    _lastFocus = Common.MonotonicClock.Ticks;
-                else if (Common.MonotonicClock.Ticks > _lastFocus + 20000000 && overlayWindow == foreGround)
+                    _lastFocus = MonotonicClock.Ticks;
+                else if (MonotonicClock.Ticks > _lastFocus + 20000000 && overlayWindow == foreGround)
                     WindowHelper.BringProcessToFront(localByName[0]);
             }
         }
@@ -128,6 +128,6 @@ public partial class RadioOverlayWindow : OverlayWindow
     private void RadioOverlayWindow_OnLocationChanged(object sender, EventArgs e)
     {
         //reset last focus so we dont switch back to dcs while dragging
-        _lastFocus = Common.MonotonicClock.Ticks;
+        _lastFocus = MonotonicClock.Ticks;
     }
 }

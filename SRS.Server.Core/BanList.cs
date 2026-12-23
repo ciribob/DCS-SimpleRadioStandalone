@@ -4,7 +4,7 @@ using System.IO;
 using System.Net;
 using NLog;
 
-namespace Ciribob.DCS.SimpleRadio.Standalone.Common.Network.Server;
+namespace SRS.Server.Core;
 
 /// <summary>The banned addresses, one per line in banned.txt.</summary>
 internal sealed class BanList

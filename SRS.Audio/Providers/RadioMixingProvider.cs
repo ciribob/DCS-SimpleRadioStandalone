@@ -1,18 +1,19 @@
-﻿using Ciribob.DCS.SimpleRadio.Standalone.Common.Audio.Models;
-using Ciribob.DCS.SimpleRadio.Standalone.Common.Audio.Recording;
-using Ciribob.DCS.SimpleRadio.Standalone.Common.Audio.Utility;
-using Ciribob.DCS.SimpleRadio.Standalone.Common.Models.Player;
-using Ciribob.DCS.SimpleRadio.Standalone.Common.Settings;
+﻿using System;
+using System.Buffers;
+using System.Collections.Generic;
+using System.Collections.Specialized;
 using NAudio.SoundFont;
 using NAudio.Utils;
 using NAudio.Wave;
 using NLog;
-using System;
-using System.Buffers;
-using System.Collections.Generic;
-using System.Collections.Specialized;
+using SRS.Audio.Models;
+using SRS.Audio.Recording;
+using SRS.Audio.Utility;
+using SRS.Protocol;
+using SRS.Protocol.Player;
+using SRS.Settings;
 
-namespace Ciribob.DCS.SimpleRadio.Standalone.Common.Audio.Providers;
+namespace SRS.Audio.Providers;
 
 public class RadioMixingProvider : ISampleProvider
 {

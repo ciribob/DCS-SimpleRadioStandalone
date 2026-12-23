@@ -2,7 +2,7 @@
 using System.Collections.Generic;
 using NAudio.Wave;
 
-namespace Ciribob.DCS.SimpleRadio.Standalone.Common.Audio.Devices;
+namespace SRS.Audio.Devices;
 
 /// <param name="Id">Identifies the device on this computer, also after a restart. Settings keep it.</param>
 /// <param name="Name">What the player knows it as.</param>

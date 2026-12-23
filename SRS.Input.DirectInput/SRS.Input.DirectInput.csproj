@@ -1,7 +1,6 @@
 <Project Sdk="Microsoft.NET.Sdk">
     <!-- Keyboard, mouse, joysticks and Xbox controllers on Windows. -->
     <PropertyGroup>
-        <RootNamespace>Ciribob.DCS.SimpleRadio.Standalone.Common.Input</RootNamespace>
         <Description>Keyboard, mouse, joysticks and Xbox controllers on Windows for SRS.</Description>
     </PropertyGroup>
     <ItemGroup>

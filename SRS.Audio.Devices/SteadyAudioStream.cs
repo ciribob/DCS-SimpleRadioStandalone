@@ -2,7 +2,7 @@
 using System.Threading;
 using NLog;
 
-namespace Ciribob.DCS.SimpleRadio.Standalone.Common.Audio.Devices;
+namespace SRS.Audio.Devices;
 
 /// <summary>
 ///     A microphone or speakers that keep working when a device is unplugged. The default device of the system takes over,

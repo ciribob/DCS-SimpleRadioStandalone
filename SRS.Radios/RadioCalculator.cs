@@ -1,8 +1,8 @@
 ﻿using System;
 using System.Globalization;
-using Ciribob.DCS.SimpleRadio.Standalone.Common.Models.Player;
+using SRS.Protocol.Player;
 
-namespace Ciribob.DCS.SimpleRadio.Standalone.Common.Helpers;
+namespace SRS.Radios;
 
 public class RadioCalculator
 {

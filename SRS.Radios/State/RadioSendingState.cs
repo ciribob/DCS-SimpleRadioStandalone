@@ -1,6 +1,6 @@
 ﻿using System.Text.Json.Serialization;
 
-namespace Ciribob.DCS.SimpleRadio.Standalone.Client.Network.Models;
+namespace SRS.Radios.State;
 
 public class RadioSendingState
 {

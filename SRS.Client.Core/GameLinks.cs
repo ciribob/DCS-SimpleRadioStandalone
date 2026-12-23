@@ -4,7 +4,7 @@ using System.Threading;
 using System.Threading.Tasks;
 using NLog;
 
-namespace Ciribob.DCS.SimpleRadio.Standalone.Client;
+namespace SRS.Client.Core;
 
 /// <summary>Everything that supplies a client while it is on a server. Made for each connection.</summary>
 public sealed class GameLinks : IDisposable

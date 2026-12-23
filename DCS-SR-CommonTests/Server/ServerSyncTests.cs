@@ -1,11 +1,11 @@
 ﻿using System;
 using System.Linq;
 using System.Text;
-using Ciribob.DCS.SimpleRadio.Standalone.Common.Models;
-using Ciribob.DCS.SimpleRadio.Standalone.Common.Models.Player;
 using Ciribob.DCS.SimpleRadio.Standalone.Common.Tests.Support;
 using Microsoft.VisualStudio.TestTools.UnitTesting;
-using static Ciribob.DCS.SimpleRadio.Standalone.Common.Models.NetworkMessage;
+using SRS.Protocol;
+using SRS.Protocol.Player;
+using static SRS.Protocol.NetworkMessage;
 
 namespace Ciribob.DCS.SimpleRadio.Standalone.Common.Tests.Server;
 

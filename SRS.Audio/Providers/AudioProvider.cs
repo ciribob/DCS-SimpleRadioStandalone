@@ -1,9 +1,10 @@
 ﻿using System;
-using Ciribob.DCS.SimpleRadio.Standalone.Common.Audio.Models;
-using Ciribob.DCS.SimpleRadio.Standalone.Common.Audio.Opus.Core;
 using NLog;
+using SRS.Audio.Models;
+using SRS.Audio.Opus.Core;
+using SRS.Protocol;
 
-namespace Ciribob.DCS.SimpleRadio.Standalone.Common.Audio.Providers;
+namespace SRS.Audio.Providers;
 
 public abstract class AudioProvider
 {

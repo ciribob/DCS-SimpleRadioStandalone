@@ -1,7 +1,6 @@
 <Project Sdk="Microsoft.NET.Sdk">
     <!-- Links a client to DCS and the programs used with it: LotATC and VAICOM. -->
     <PropertyGroup>
-        <RootNamespace>Ciribob.DCS.SimpleRadio.Standalone.Client.Network.DCS</RootNamespace>
         <Description>Links an SRS client to DCS World, LotATC and VAICOM.</Description>
     </PropertyGroup>
     <ItemGroup>
@@ -11,7 +10,7 @@
         <ProjectReference Include="..\SRS.Client.Core\SRS.Client.Core.csproj" />
         <ProjectReference Include="..\SRS.Client.Net\SRS.Client.Net.csproj" />
         <ProjectReference Include="..\SRS.Protocol\SRS.Protocol.csproj" />
-        <ProjectReference Include="..\SRS.Radio\SRS.Radio.csproj" />
+        <ProjectReference Include="..\SRS.Radios\SRS.Radios.csproj" />
         <ProjectReference Include="..\SRS.Settings\SRS.Settings.csproj" />
     </ItemGroup>
 </Project>

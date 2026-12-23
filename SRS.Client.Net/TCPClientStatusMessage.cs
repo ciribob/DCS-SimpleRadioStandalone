@@ -1,6 +1,6 @@
 ﻿using System.Net;
 
-namespace Ciribob.DCS.SimpleRadio.Standalone.Common.Models.EventMessages;
+namespace SRS.Client.Net;
 
 public class TCPClientStatusMessage
 {

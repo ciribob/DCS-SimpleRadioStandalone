@@ -1,16 +1,15 @@
 ﻿using System;
-using System.Collections.Generic;
-using Ciribob.DCS.SimpleRadio.Standalone.Common.Audio.Models;
-using Ciribob.DCS.SimpleRadio.Standalone.Common.Models.Player;
-using Ciribob.DCS.SimpleRadio.Standalone.Common.Settings;
-using NAudio.Wave;
 using System.Buffers;
+using System.Collections.Generic;
 using System.Numerics;
 using System.Runtime.InteropServices;
-using Ciribob.DCS.SimpleRadio.Standalone.Common.Audio.Utility;
-using Ciribob.DCS.SimpleRadio.Standalone.Common.Helpers;
+using NAudio.Wave;
+using SRS.Audio.Models;
+using SRS.Audio.Utility;
+using SRS.Protocol;
+using SRS.Protocol.Player;
 
-namespace Ciribob.DCS.SimpleRadio.Standalone.Common.Audio.Providers;
+namespace SRS.Audio.Providers;
 
 public class ClientAudioProvider : AudioProvider
 {

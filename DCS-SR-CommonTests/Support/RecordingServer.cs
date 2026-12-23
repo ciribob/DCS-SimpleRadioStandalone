@@ -7,8 +7,8 @@ using System.Net;
 using System.Net.Sockets;
 using System.Text;
 using System.Threading.Tasks;
-using Ciribob.DCS.SimpleRadio.Standalone.Common.Models;
-using Ciribob.DCS.SimpleRadio.Standalone.Common.Models.Player;
+using SRS.Protocol;
+using SRS.Protocol.Player;
 
 namespace Ciribob.DCS.SimpleRadio.Standalone.Common.Tests.Support;
 

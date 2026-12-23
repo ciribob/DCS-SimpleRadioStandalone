@@ -1,4 +1,4 @@
-﻿namespace Ciribob.DCS.SimpleRadio.Standalone.Client.ViewModels;
+﻿namespace SRS.Client.ViewModels;
 
 /// <summary>The windows that the main window opens, and closes when they are open.</summary>
 public interface IClientWindows

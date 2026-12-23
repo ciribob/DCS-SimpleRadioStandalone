@@ -1,6 +1,7 @@
 ﻿using System.Collections.Generic;
+using SRS.Client.Core;
 
-namespace Ciribob.DCS.SimpleRadio.Standalone.Client.Network.DCS;
+namespace SRS.Adapters.DCS;
 
 /// <summary>Everything SRS exchanges with DCS while it is on a server.</summary>
 public sealed class DCSAdapter : IGameAdapter

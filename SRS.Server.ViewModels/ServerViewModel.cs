@@ -1,12 +1,12 @@
 ﻿using System;
 using System.Threading.Tasks;
-using Ciribob.DCS.SimpleRadio.Standalone.Common.Helpers;
-using Ciribob.DCS.SimpleRadio.Standalone.Common.Network.Server;
-using Ciribob.DCS.SimpleRadio.Standalone.Common.Settings;
 using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
+using SRS.Server.Core;
+using SRS.Settings;
+using SRS.Updates;
 
-namespace Ciribob.DCS.SimpleRadio.Standalone.Server.ViewModels;
+namespace SRS.Server.ViewModels;
 
 /// <summary>The main window of a server. Refresh it several times a second: what is typed is saved by that too.</summary>
 public sealed partial class ServerViewModel : ObservableObject

@@ -1,9 +1,9 @@
 ﻿using System;
 using System.Collections.Generic;
 using System.Linq;
-using Ciribob.DCS.SimpleRadio.Standalone.Common.Settings.Input;
+using SRS.Settings.Input;
 
-namespace Ciribob.DCS.SimpleRadio.Standalone.Common.Input;
+namespace SRS.Input;
 
 /// <summary>What was down on all devices at one moment.</summary>
 public sealed class InputState(IReadOnlyDictionary<Guid, IReadOnlyList<Press>> presses)

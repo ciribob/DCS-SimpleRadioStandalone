@@ -1,7 +1,6 @@
 <Project Sdk="Microsoft.NET.Sdk">
     <!-- A player's radios: their state, what the controls do to it, what a game changes, and what they can hear. -->
     <PropertyGroup>
-        <RootNamespace>Ciribob.DCS.SimpleRadio.Standalone.Client</RootNamespace>
         <Description>The radios of an SRS player: their state, what the controls do to it, and what they can hear.</Description>
     </PropertyGroup>
     <ItemGroup>

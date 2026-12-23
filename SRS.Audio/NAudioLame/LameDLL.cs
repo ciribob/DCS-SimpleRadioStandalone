@@ -1,6 +1,6 @@
-﻿using Ciribob.DCS.SimpleRadio.Standalone.Common.Audio.LameWrapper;
+﻿using SRS.Audio.LameWrapper;
 
-namespace Ciribob.DCS.SimpleRadio.Standalone.Common.Audio.NAudioLame;
+namespace SRS.Audio.NAudioLame;
 
 public static class LameDLL
 {

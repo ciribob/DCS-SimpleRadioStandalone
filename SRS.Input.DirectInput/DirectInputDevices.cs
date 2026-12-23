@@ -3,7 +3,7 @@ using System.Collections.Generic;
 using SharpDX.DirectInput;
 using SharpDX.XInput;
 
-namespace Ciribob.DCS.SimpleRadio.Standalone.Common.Input;
+namespace SRS.Input.DirectInput;
 
 internal abstract class DirectInputDevice(Device device) : IInputDevice
 {

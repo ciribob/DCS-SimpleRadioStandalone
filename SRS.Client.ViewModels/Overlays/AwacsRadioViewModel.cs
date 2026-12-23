@@ -1,12 +1,13 @@
 ﻿using System.Globalization;
 using System.Linq;
-using Ciribob.DCS.SimpleRadio.Standalone.Client.State;
-using Ciribob.DCS.SimpleRadio.Standalone.Common.Helpers;
-using Ciribob.DCS.SimpleRadio.Standalone.Common.Models.Player;
 using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
+using SRS.Client.Core;
+using SRS.Protocol.Player;
+using SRS.Radios;
+using SRS.Radios.State;
 
-namespace Ciribob.DCS.SimpleRadio.Standalone.Client.ViewModels;
+namespace SRS.Client.ViewModels.Overlays;
 
 /// <summary>A radio of the AWACS overlay. Its frequency can be typed in, and it can be another aircraft's intercom.</summary>
 public sealed partial class AwacsRadioViewModel : RadioViewModel

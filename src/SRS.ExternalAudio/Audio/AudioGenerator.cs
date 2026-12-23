@@ -249,65 +249,6 @@ public class AudioGenerator
         return new byte[0];
     }
 
-    private IWaveProvider GetMP3WaveProvider()
-    {
-        Logger.Info($"Reading MP3 @ {opts.File}");
-
-        var mp3Reader = new Mp3FileReader(opts.File);
-        int bytes = (int)mp3Reader.Length;
-        byte[] buffer = new byte[bytes];
-
-        Logger.Info($"Read MP3 @ {mp3Reader.WaveFormat.SampleRate}");
-
-        if (mp3Reader.WaveFormat.SampleRate < INPUT_SAMPLE_RATE)
-        {
-            Logger.Error($"MP3 Sample rate must be at least 16000 but is {mp3Reader.WaveFormat.SampleRate} - Quitting. Use Audacity or another tool to resample as 16000 or Higher");
-            Environment.Exit(1);
-        }
-
-        int read = mp3Reader.Read(buffer, 0, (int)bytes);
-        var readDuration = TimeSpan.FromSeconds(read / (double)mp3Reader.WaveFormat.AverageBytesPerSecond);
-        BufferedWaveProvider bufferedWaveProvider = new BufferedWaveProvider(mp3Reader.WaveFormat, 2 * readDuration)
-        {
-            ReadFully = false, DiscardOnBufferOverflow = true
-        };
-
-        bufferedWaveProvider.AddSamples(buffer, 0, read);
-        VolumeSampleProvider volumeSample =
-            new VolumeSampleProvider(bufferedWaveProvider.ToSampleProvider()) {Volume = opts.Volume};
-
-        mp3Reader.Close();
-        mp3Reader.Dispose();
-
-        Logger.Info($"Convert to Mono 16bit PCM");
-
-        //after this we've got 16 bit PCM Mono  - just need to sort sample rate
-        return volumeSample.ToMono().ToWaveProvider16(); 
-    }
-
-    private byte[] GetMP3Bytes()
-    {
-        List<byte> resampledBytesList = new List<byte>();
-        var waveProvider = GetMP3WaveProvider();
-
-        Logger.Info($"Convert to Mono 16bit PCM 16000KHz from {waveProvider.WaveFormat}");
-        //loop thorough in up to 1 second chunks
-        var resample = new EventDrivenResampler(waveProvider.WaveFormat, new WaveFormat(INPUT_SAMPLE_RATE, 1));
-
-        byte[] buffer = new byte[waveProvider.WaveFormat.AverageBytesPerSecond * 2];
-
-        int read = 0;
-        while ((read = waveProvider.Read(buffer, 0, waveProvider.WaveFormat.AverageBytesPerSecond)) > 0)
-        {
-            //resample as we go
-            resampledBytesList.AddRange(resample.ResampleBytes(buffer, read));
-        }
-
-        Logger.Info($"Converted to Mono 16bit PCM 16000KHz from {waveProvider.WaveFormat}");
-
-        return resampledBytesList.ToArray();
-    }
-
     public List<byte[]> GetOpusBytes()
     {
         List<byte[]> opusBytes = new List<byte[]>();
@@ -317,12 +258,12 @@ public class AudioGenerator
         if (opts.File != null && opts.File.ToLowerInvariant().EndsWith(".mp3"))
         {
             Logger.Info($"Reading MP3 it looks like a file");
-            resampledBytes = GetMP3Bytes();
+            resampledBytes = ReadFile(new Mp3FileReader(opts.File), "MP3");
         }
         else if (opts.File != null && opts.File.ToLowerInvariant().EndsWith(".ogg"))
         {
             Logger.Info($"Reading OGG it looks like a file");
-            resampledBytes = GetOggBytes();
+            resampledBytes = ReadFile(new VorbisWaveReader(opts.File), "Ogg");
         }
         else
         {
@@ -361,63 +302,33 @@ public class AudioGenerator
         return opusBytes;
     }
 
-    private byte[] GetOggBytes()
+    /// <summary>The whole file as 16 kHz mono, at the chosen volume.</summary>
+    private byte[] ReadFile(WaveStream reader, string kind)
     {
-        List<byte> resampledBytesList = new List<byte>();
-        var waveProvider = GetOggWaveProvider();
-
-        Logger.Info($"Convert to Mono 16bit PCM 16000KHz from {waveProvider.WaveFormat}");
-        //loop thorough in up to 1 second chunks
-        var resample = new EventDrivenResampler(waveProvider.WaveFormat, new WaveFormat(INPUT_SAMPLE_RATE, 1));
-
-        byte[] buffer = new byte[waveProvider.WaveFormat.AverageBytesPerSecond * 2];
-
-        int read = 0;
-        while ((read = waveProvider.Read(buffer, 0, waveProvider.WaveFormat.AverageBytesPerSecond)) > 0)
+        using (reader)
         {
-            //resample as we go
-            resampledBytesList.AddRange(resample.ResampleBytes(buffer, read));
+            Logger.Info($"Reading {kind} @ {opts.File} - {reader.WaveFormat}");
+            if (reader.WaveFormat.SampleRate < INPUT_SAMPLE_RATE)
+            {
+                Logger.Error($"{kind} Sample rate must be at least 16000 but is {reader.WaveFormat.SampleRate} - Quitting. Use Audacity or another tool to resample as 16000 or Higher");
+                Environment.Exit(1);
+            }
+
+            // in one go: the Ogg decoder gives slightly different sound when it is read in pieces
+            var file = new byte[reader.Length];
+            var length = reader.Read(file, 0, file.Length);
+            var all = new RawSourceWaveStream(file, 0, length, reader.WaveFormat);
+            var mono = new VolumeSampleProvider(all.ToSampleProvider()) { Volume = opts.Volume }.ToMono().ToWaveProvider16();
+            using var resampler = new Resampler(mono.WaveFormat, new WaveFormat(INPUT_SAMPLE_RATE, 1));
+
+            var resampled = new List<byte>();
+            var second = new byte[mono.WaveFormat.AverageBytesPerSecond];
+            int read;
+            while ((read = mono.Read(second, 0, second.Length)) > 0)
+                resampled.AddRange(resampler.Resample(second, read));
+
+            Logger.Info($"Converted to Mono 16bit PCM 16000KHz from {mono.WaveFormat}");
+            return resampled.ToArray();
         }
-
-        Logger.Info($"Converted to Mono 16bit PCM 16000KHz from {waveProvider.WaveFormat}");
-
-        return resampledBytesList.ToArray();
-    }
-
-    private IWaveProvider GetOggWaveProvider()
-    {
-        Logger.Info($"Reading Ogg @ {opts.File}");
-
-        var oggReader = new VorbisWaveReader(opts.File);
-        int bytes = (int)oggReader.Length;
-        byte[] buffer = new byte[bytes];
-
-        Logger.Info($"Read Ogg - Sample Rate {oggReader.WaveFormat.SampleRate}");
-
-        if (oggReader.WaveFormat.SampleRate < INPUT_SAMPLE_RATE)
-        {
-            Logger.Error($"Ogg Sample rate must be at least 16000 but is {oggReader.WaveFormat.SampleRate} - Quitting. Use Audacity or another tool to resample as 16000 or Higher");
-            Environment.Exit(1);
-        }
-
-        int read = oggReader.Read(buffer, 0, (int)bytes);
-        var readDuration = TimeSpan.FromSeconds(read / (double)oggReader.WaveFormat.AverageBytesPerSecond);
-        BufferedWaveProvider bufferedWaveProvider = new BufferedWaveProvider(oggReader.WaveFormat, 2 * readDuration)
-        {
-            ReadFully = false,
-            DiscardOnBufferOverflow = true
-        };
-
-        bufferedWaveProvider.AddSamples(buffer, 0, read);
-        VolumeSampleProvider volumeSample =
-            new VolumeSampleProvider(bufferedWaveProvider.ToSampleProvider()) { Volume = opts.Volume };
-
-        oggReader.Close();
-        oggReader.Dispose();
-
-        Logger.Info($"Convert to Mono 16bit PCM");
-
-        //after this we've got 16 bit PCM Mono  - just need to sort sample rate
-        return volumeSample.ToMono().ToWaveProvider16();
     }
 }

@@ -8,7 +8,6 @@ using SRS.Client.Net;
 using SRS.ExternalAudio.Audio;
 using SRS.Protocol;
 using SRS.Protocol.Player;
-using Timer = Cabhishek.Timers.Timer;
 
 namespace SRS.ExternalAudio.Client;
 
@@ -136,7 +135,7 @@ public class ExternalAudioClient
         var count = 0;
 
         // the timers of .NET are too uneven for this
-        using var timer = new Timer(() =>
+        using var timer = new MultimediaTimer(() =>
         {
             if (!client.IsConnected)
             {

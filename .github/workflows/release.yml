@@ -25,9 +25,26 @@ jobs:
       with:
         name: DCS-SimpleRadioStandalone-${{ github.ref_name }}-unsigned
         path: install-build
-  # Temporary: signs with our Certum certificate until SignPath approves its release policy (signing.yml).
-  # The "signing" environment holds the login, and each run waits there for approval.
+  # Disabled until SignPath approves our release policy. Until then sign-certum signs releases.
+  # To switch: remove "if: false", delete sign-certum, and point scan and release back at sign.
   sign:
+    if: false
+    permissions:
+      actions: read
+      contents: read
+    needs: publish
+    name: Sign (Release)
+    uses: $/.github/workflows/signing.yml
+    with:
+      policy: release
+      artifact-id: ${{ fromJSON(needs.publish.outputs.srs-install-zip) }}
+      artifact-slug: ${{ needs.publish.outputs.artifact-slug }}
+    secrets:
+      organization-id: ${{ secrets.SIGNPATH_ORGANIZATION_ID }}
+      api-token: ${{ secrets.SIGNPATH_API_TOKEN }}
+  # Temporary: signs with our Certum certificate until SignPath is approved.
+  # The "signing" environment holds the login, and each run waits there for approval.
+  sign-certum:
     needs: publish
     name: Sign (Certum)
     runs-on: windows-2025
@@ -68,16 +85,16 @@ jobs:
         path: DCS-SimpleRadioStandalone-${{ github.ref_name }}.zip
         archive: false
   scan:
-    needs: sign
+    needs: sign-certum
     name: virustotal-scan
     uses: $/.github/workflows/virustotal-scan.yml
     with:
-      srs-zip-id: ${{ fromJSON(needs.sign.outputs.install-zip-id) }}
+      srs-zip-id: ${{ fromJSON(needs.sign-certum.outputs.install-zip-id) }}
     secrets:
       vtcli-apikey: ${{ secrets.VIRUSTOTAL_API_KEY }}
   release:
     name: Create Release
-    needs: sign
+    needs: sign-certum
     runs-on: ubuntu-latest
     permissions:
         contents: write
@@ -87,7 +104,7 @@ jobs:
         sparse-checkout: release-notes.template.md
     - uses: actions/download-artifact@v8
       with:
-        artifact-ids: ${{ needs.sign.outputs.install-zip-id }}
+        artifact-ids: ${{ needs.sign-certum.outputs.install-zip-id }}
         skip-decompress: true
     - name: Extract AutoUpdater, Linux Server.
       run: |

@@ -28,7 +28,7 @@ public sealed class DCSExport : IGameAdapter
     public DCSExport(ClientSession session)
     {
         _session = session;
-        _listener = new UDPListener("the DCS export script", () => session.Settings.Current.DCSIncomingPort,
+        _listener = new UDPListener("the DCS export script", () => DCSSettings.In(session.Settings).Current.DCSIncomingPort,
             ReceiveAsync);
     }
 
@@ -83,8 +83,9 @@ public sealed class DCSExport : IGameAdapter
             }, Json) + "\n");
 
             var settings = _session.Settings.Current;
-            await _sender.SendAsync(bytes, new IPEndPoint(IPAddress.Loopback, settings.DCSOutgoingInfoPort)); // DCS
-            await _sender.SendAsync(bytes, new IPEndPoint(IPAddress.Loopback, settings.DCSOutgoingOtherPort)); // panels
+            var ports = DCSSettings.In(_session.Settings).Current;
+            await _sender.SendAsync(bytes, new IPEndPoint(IPAddress.Loopback, ports.DCSOutgoingInfoPort)); // DCS
+            await _sender.SendAsync(bytes, new IPEndPoint(IPAddress.Loopback, ports.DCSOutgoingOtherPort)); // panels
             _session.PassToPrograms(bytes);
         }
         catch (Exception) when (_stopped)

@@ -3,6 +3,8 @@ using System.ComponentModel;
 using System.Windows;
 using System.Windows.Input;
 using System.Windows.Threading;
+using Ciribob.DCS.SimpleRadio.Standalone.Client.Singletons;
+using SRS.Client.ViewModels;
 using SRS.Settings;
 
 namespace Ciribob.DCS.SimpleRadio.Standalone.Client.UI.ClientWindow;
@@ -27,7 +29,7 @@ public class OverlayWindow : Window
         _updateTimer.Tick += (_, _) => Refresh();
     }
 
-    protected static ClientSettingsStore Settings => ClientSettingsStore.Instance;
+    protected static ISettingsStore<AppSettings> Settings => CurrentSettings.App;
 
     /// <summary>Width divided by height.</summary>
     protected double AspectRatio { get; set; }

@@ -27,7 +27,7 @@ public sealed class DCSLineOfSight : IGameAdapter
     {
         _session = session;
         _listener = new UDPListener("the DCS line of sight script",
-            () => session.Settings.Current.DCSLineOfSightIncomingPort, ReceiveAsync);
+            () => DCSSettings.In(session.Settings).Current.DCSLineOfSightIncomingPort, ReceiveAsync);
     }
 
     public void Start()
@@ -53,7 +53,7 @@ public sealed class DCSLineOfSight : IGameAdapter
     private async Task AskAsync()
     {
         using var socket = new UdpClient();
-        var dcs = new IPEndPoint(IPAddress.Loopback, _session.Settings.Current.DCSLineOfSightOutgoingPort);
+        var dcs = new IPEndPoint(IPAddress.Loopback, DCSSettings.In(_session.Settings).Current.DCSLineOfSightOutgoingPort);
 
         while (!_stop.IsCancellationRequested)
         {

@@ -35,7 +35,7 @@ public partial class MainWindow : MetroWindow
     //
 
     private readonly DCSAutoConnect _autoConnect;
-    private readonly ClientSettingsStore _globalSettings = ClientSettingsStore.Instance;
+    private readonly ISettingsStore<AppSettings> _settings = CurrentSettings.App;
     private readonly Logger Logger = LogManager.GetCurrentClassLogger();
     private readonly MainViewModel _main;
     private readonly DispatcherTimer _timer = new() { Interval = TimeSpan.FromMilliseconds(100) };
@@ -54,12 +54,12 @@ public partial class MainWindow : MetroWindow
         Sounds.Init();
 
         WindowStartupLocation = WindowStartupLocation.Manual;
-        Left = _globalSettings.Current.ClientX;
-        Top = _globalSettings.Current.ClientY;
+        Left = _settings.Current.ClientX;
+        Top = _settings.Current.ClientY;
 
         Title = Title + " - " + SRSVersion.Current;
 
-        if (_globalSettings.Current.StartMinimised)
+        if (_settings.Current.StartMinimised)
         {
             Hide();
             WindowState = WindowState.Minimized;
@@ -82,7 +82,7 @@ public partial class MainWindow : MetroWindow
         _timer.Start();
 
         _autoConnect =
-            new DCSAutoConnect(() => _globalSettings.Current.DCSAutoConnectPort, _main.Connection.OfferAsync);
+            new DCSAutoConnect(() => DCSSettings.In(CurrentSettings.Store).Current.DCSAutoConnectPort, _main.Connection.OfferAsync);
         _autoConnect.Start();
 
         _ = _main.CheckForUpdateAsync();
@@ -126,18 +126,18 @@ public partial class MainWindow : MetroWindow
 
     private void CheckWindowVisibility()
     {
-        if (_globalSettings.Current.DisableWindowVisibilityCheck)
+        if (_settings.Current.DisableWindowVisibilityCheck)
         {
             Logger.Info("Window visibility check is disabled, skipping");
             return;
         }
 
-        var mainWindowX = (int)_globalSettings.Current.ClientX;
-        var mainWindowY = (int)_globalSettings.Current.ClientY;
-        var radioWindowX = (int)_globalSettings.Current.RadioX;
-        var radioWindowY = (int)_globalSettings.Current.RadioY;
-        var awacsWindowX = (int)_globalSettings.Current.AwacsX;
-        var awacsWindowY = (int)_globalSettings.Current.AwacsY;
+        var mainWindowX = (int)_settings.Current.ClientX;
+        var mainWindowY = (int)_settings.Current.ClientY;
+        var radioWindowX = (int)_settings.Current.RadioX;
+        var radioWindowY = (int)_settings.Current.RadioY;
+        var awacsWindowX = (int)_settings.Current.AwacsX;
+        var awacsWindowY = (int)_settings.Current.AwacsY;
 
         Logger.Info($"Checking window visibility for main client window {{X={mainWindowX},Y={mainWindowY}}}");
         Logger.Info($"Checking window visibility for radio overlay {{X={radioWindowX},Y={radioWindowY}}}");
@@ -179,7 +179,7 @@ public partial class MainWindow : MetroWindow
             Logger.Warn(
                 $"Main client window outside visible area of monitors, resetting position ({mainWindowX},{mainWindowY}) to defaults");
 
-            _globalSettings.Update(s => s with { ClientX = defaultMainX, ClientY = defaultMainY });
+            _settings.Update(s => s with { ClientX = defaultMainX, ClientY = defaultMainY });
 
             Left = defaultMainX;
             Top = defaultMainY;
@@ -198,7 +198,7 @@ public partial class MainWindow : MetroWindow
 
             _windows.ResetRadioOverlay();
 
-            _globalSettings.Update(s => s with { RadioX = defaultOverlayX, RadioY = defaultOverlayY });
+            _settings.Update(s => s with { RadioX = defaultOverlayX, RadioY = defaultOverlayY });
         }
 
         if (!awacsWindowVisible)
@@ -212,7 +212,7 @@ public partial class MainWindow : MetroWindow
             Logger.Warn(
                 $"AWACS overlay window outside visible area of monitors, resetting position ({awacsWindowX},{awacsWindowY}) to defaults");
 
-            _globalSettings.Update(s => s with { AwacsX = defaultOverlayX, AwacsY = defaultOverlayY });
+            _settings.Update(s => s with { AwacsX = defaultOverlayX, AwacsY = defaultOverlayY });
         }
     }
 
@@ -223,7 +223,7 @@ public partial class MainWindow : MetroWindow
         _main.Close();
         _windows.CloseAll();
 
-        _globalSettings.Update(s => s with { ClientX = Left, ClientY = Top });
+        _settings.Update(s => s with { ClientX = Left, ClientY = Top });
 
         //save window position
         base.OnClosing(e);
@@ -232,7 +232,7 @@ public partial class MainWindow : MetroWindow
     protected override void OnStateChanged(EventArgs e)
     {
         if (WindowState == WindowState.Minimized &&
-            _globalSettings.Current.MinimiseToTray) Hide();
+            _settings.Current.MinimiseToTray) Hide();
 
         base.OnStateChanged(e);
     }

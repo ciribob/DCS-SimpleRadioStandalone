@@ -14,8 +14,8 @@ using NLog;
 namespace SRS.Client.Core;
 
 /// <summary>
-///     Lets web pages work the radios: what they send goes to the UDP ports for commands and LotATC, and they get what
-///     flight panels and LotATC get. Only on this computer, and only for the origins in the settings. Off without any.
+///     Lets web pages work the radios: what they send goes to the UDP port for commands or that of another program, and
+///     they get what flight panels and other programs get. Only on this computer, and only for the origins in the settings. Off without any.
 /// </summary>
 public sealed class WebSocketCommandListener : IGameAdapter
 {
@@ -23,13 +23,16 @@ public sealed class WebSocketCommandListener : IGameAdapter
     private static readonly Logger Logger = LogManager.GetCurrentClassLogger();
     private static readonly TimeSpan SendTimeout = TimeSpan.FromMilliseconds(500);
     private readonly ConcurrentDictionary<WebSocket, Channel<byte[]>> _clients = new();
+    private readonly Func<ClientSession, JsonObject, int?> _portFor;
     private readonly ClientSession _session;
     private readonly CancellationTokenSource _stop = new();
     private HttpListener _listener;
 
-    public WebSocketCommandListener(ClientSession session)
+    /// <param name="portFor">The port of another program that a message is for, or null if it is a command.</param>
+    public WebSocketCommandListener(ClientSession session, Func<ClientSession, JsonObject, int?> portFor = null)
     {
         _session = session;
+        _portFor = portFor;
     }
 
     public void Start()
@@ -152,11 +155,9 @@ public sealed class WebSocketCommandListener : IGameAdapter
             try
             {
                 var bytes = message.ToArray();
-                var settings = _session.Settings.Current;
-                var isLotATC = JsonNode.Parse(bytes) is JsonObject json &&
-                               (json.ContainsKey("controller") || json.ContainsKey("los"));
-                await udp.SendAsync(bytes, new IPEndPoint(IPAddress.Loopback,
-                    isLotATC ? settings.LotATCIncomingPort : settings.CommandListenerPort), _stop.Token);
+                var port = (JsonNode.Parse(bytes) is JsonObject json ? _portFor?.Invoke(_session, json) : null)
+                           ?? _session.Settings.Current.CommandListenerPort;
+                await udp.SendAsync(bytes, new IPEndPoint(IPAddress.Loopback, port), _stop.Token);
             }
             catch (Exception ex) when (!_stop.IsCancellationRequested)
             {

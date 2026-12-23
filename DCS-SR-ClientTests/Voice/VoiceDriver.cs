@@ -45,7 +45,7 @@ internal sealed class VoiceDriver : IDisposable
     {
         _oldSending = Sending;
         _oldReceiving = (RadioReceivingState[])Receiving.Clone();
-        ClientSettingsStore.Instance.Update(_ => new ClientSettings());
+        CurrentSettings.Store.Update(_ => new ClientSettings());
         Profile(_ => new ProfileSettings());
         _session.Player.Radios.Reset();
         _session.Player.Side.Reset();
@@ -95,9 +95,9 @@ internal sealed class VoiceDriver : IDisposable
     }
 
     public void Profile(Func<ProfileSettings, ProfileSettings> change) =>
-        ClientSettingsStore.Instance.Profiles.Update(change);
+        CurrentSettings.Store.Profiles.Update(change);
 
-    public void Settings(Func<ClientSettings, ClientSettings> change) => ClientSettingsStore.Instance.Update(change);
+    public void Settings(Func<ClientSettings, ClientSettings> change) => CurrentSettings.Store.Update(change);
     public void Server(Dictionary<string, string> settings) => _session.Server.Decode(settings);
     public void OtherClient(RemoteClient client) => _session.Clients[client.ClientGuid] = client;
     public void Position(LatLngPosition position) => _session.Player.Side.LngLngPosition = position;

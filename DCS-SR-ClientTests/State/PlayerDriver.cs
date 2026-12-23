@@ -24,10 +24,10 @@ internal sealed class PlayerDriver : IDisposable
 
     public PlayerDriver(string presetsFolder, int dcsPort)
     {
-        ClientSettingsStore.Instance.Update(_ => new ClientSettings
+        CurrentSettings.Store.Update(_ => new ClientSettings { LastPresetsFolder = presetsFolder });
+        DCSSettings.In(CurrentSettings.Store).Update(_ => new DCSSettings
         {
-            LastPresetsFolder = presetsFolder, DCSIncomingPort = 0, DCSOutgoingInfoPort = dcsPort,
-            DCSOutgoingOtherPort = dcsPort
+            DCSIncomingPort = 0, DCSOutgoingInfoPort = dcsPort, DCSOutgoingOtherPort = dcsPort
         });
         Profile(_ => new ProfileSettings());
         Server(new Dictionary<string, string>
@@ -75,7 +75,7 @@ internal sealed class PlayerDriver : IDisposable
 
     public void Profile(Func<ProfileSettings, ProfileSettings> change)
     {
-        ClientSettingsStore.Instance.Profiles.Update(change);
+        CurrentSettings.Store.Profiles.Update(change);
     }
 
     public void Server(Dictionary<string, string> settings)

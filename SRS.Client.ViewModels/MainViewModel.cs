@@ -92,7 +92,7 @@ public sealed partial class MainViewModel : ObservableObject
     /// <summary>Offers a new release, if there is one. Don't wait for it: it can take several seconds.</summary>
     public async Task CheckForUpdateAsync()
     {
-        if (await UpdateOffer.MakeAsync(_updates, _session.Settings.Current.CheckForBetaUpdates, _dialogs) is { } page)
+        if (await UpdateOffer.MakeAsync(_updates, AppSettings.In(_session.Settings).Current.CheckForBetaUpdates, _dialogs) is { } page)
             _dialogs.Open(page);
     }
 

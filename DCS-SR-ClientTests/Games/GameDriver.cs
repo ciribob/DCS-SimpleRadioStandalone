@@ -36,14 +36,17 @@ internal sealed class GameDriver : IDisposable
         var ports = FreePorts(6);
         var from = new ClientSettings
         {
-            LastSeenName = "Me", DCSIncomingPort = ports[0], DCSIncomingGameGuiPort = ports[1],
-            DCSLineOfSightIncomingPort = ports[2], LotATCIncomingPort = ports[3], VaicomIncomingPort = ports[4],
-            CommandListenerPort = ports[5], DCSOutgoingInfoPort = Port(Info), DCSOutgoingOtherPort = Port(Other),
-            DCSLineOfSightOutgoingPort = Port(DCSLineOfSight), LotATCOutgoingPort = Port(LotATCLineOfSight),
-            AllowRecording = true, DisEntityId = 7
+            LastSeenName = "Me", CommandListenerPort = ports[5], AllowRecording = true, DisEntityId = 7
         };
-        ClientSettingsStore.Instance.Update(_ => settings == null ? from : settings(from));
-        ClientSettingsStore.Instance.Profiles.Update(_ => new ProfileSettings());
+        CurrentSettings.Store.Update(_ => settings == null ? from : settings(from));
+        DCSSettings.In(CurrentSettings.Store).Update(_ => new DCSSettings
+        {
+            DCSIncomingPort = ports[0], DCSIncomingGameGuiPort = ports[1], DCSLineOfSightIncomingPort = ports[2],
+            LotATCIncomingPort = ports[3], VaicomIncomingPort = ports[4], DCSOutgoingInfoPort = Port(Info),
+            DCSOutgoingOtherPort = Port(Other), DCSLineOfSightOutgoingPort = Port(DCSLineOfSight),
+            LotATCOutgoingPort = Port(LotATCLineOfSight), LotATCHeightOffset = 50
+        });
+        CurrentSettings.Store.Profiles.Update(_ => new ProfileSettings());
         CurrentClient.Session.Server.Decode(new Dictionary<string, string>
         {
             ["LOS_ENABLED"] = "false", ["DISTANCE_ENABLED"] = "false", ["EXTERNAL_AWACS_MODE"] = "true",
@@ -60,11 +63,12 @@ internal sealed class GameDriver : IDisposable
         _state.PlayerChanged += OnPlayerChangedAsync;
 
         _games = new GameLinks(_state, new DCSAdapter(_state), new LotATCAdapter(_state), new VAICOMAdapter(_state),
-            new UDPCommandListener(_state), new WebSocketCommandListener(_state));
+            new UDPCommandListener(_state), new WebSocketCommandListener(_state, LotATCAdapter.PortFor));
         _games.Start();
     }
 
-    private static ClientSettings Settings => ClientSettingsStore.Instance.Current;
+    private static ClientSettings Settings => CurrentSettings.Store.Current;
+    private static DCSSettings Ports => DCSSettings.In(CurrentSettings.Store).Current;
 
     // what the programs receive
     public UdpClient Info { get; } = new(new IPEndPoint(IPAddress.Loopback, 0));
@@ -84,8 +88,8 @@ internal sealed class GameDriver : IDisposable
 
     public static int[] IncomingPorts =>
     [
-        Settings.DCSIncomingPort, Settings.DCSIncomingGameGuiPort, Settings.DCSLineOfSightIncomingPort,
-        Settings.LotATCIncomingPort, Settings.VaicomIncomingPort, Settings.CommandListenerPort
+        Ports.DCSIncomingPort, Ports.DCSIncomingGameGuiPort, Ports.DCSLineOfSightIncomingPort,
+        Ports.LotATCIncomingPort, Ports.VaicomIncomingPort, Settings.CommandListenerPort
     ];
 
     private Task OnPlayerChangedAsync(SRClientBase client, bool full)
@@ -119,11 +123,11 @@ internal sealed class GameDriver : IDisposable
     }
 
     // the programs
-    public void Export(string json, Func<bool> until) => Send(Settings.DCSIncomingPort, json, until);
-    public void GameGui(string json, Func<bool> until) => Send(Settings.DCSIncomingGameGuiPort, json, until);
-    public void LineOfSight(string json, Func<bool> until) => Send(Settings.DCSLineOfSightIncomingPort, json, until);
-    public void LotATC(string json, Func<bool> until) => Send(Settings.LotATCIncomingPort, json, until);
-    public void Vaicom(string json, Func<bool> until) => Send(Settings.VaicomIncomingPort, json, until);
+    public void Export(string json, Func<bool> until) => Send(Ports.DCSIncomingPort, json, until);
+    public void GameGui(string json, Func<bool> until) => Send(Ports.DCSIncomingGameGuiPort, json, until);
+    public void LineOfSight(string json, Func<bool> until) => Send(Ports.DCSLineOfSightIncomingPort, json, until);
+    public void LotATC(string json, Func<bool> until) => Send(Ports.LotATCIncomingPort, json, until);
+    public void Vaicom(string json, Func<bool> until) => Send(Ports.VaicomIncomingPort, json, until);
     public void Command(string json, Func<bool> until) => Send(Settings.CommandListenerPort, json, until);
 
     public static string Receive(UdpClient socket)

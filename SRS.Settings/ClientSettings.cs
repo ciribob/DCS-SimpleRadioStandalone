@@ -4,11 +4,11 @@ using SRS.Settings.Files;
 
 namespace SRS.Settings;
 
-/// <summary>The client's settings, with their defaults, apart from those that belong to a profile (ProfileSettings).</summary>
+/// <summary>The client's settings, with their defaults, apart from those that belong to a profile
+/// (ProfileSettings) or to one user interface or game (ClientSettingsStore.Part).</summary>
 public sealed record ClientSettings
 {
     private const string Client = "Client Settings";
-    private const string Position = "Position Settings";
     private const string Network = "Network Settings";
 
     /// <summary>The names in global.cfg.</summary>
@@ -29,19 +29,9 @@ public sealed record ClientSettings
     public int DisEntityId { get; init; } = -1;
 
     // --- the application
-    public bool MinimiseToTray { get; init; }
-    public bool StartMinimised { get; init; }
-    public bool RefocusDCS { get; init; }
     public bool ExpandControls { get; init; }
-    public bool RadioOverlayTaskbarHide { get; init; }
-    public bool DarkMode { get; init; }
-    public bool CheckForBetaUpdates { get; init; }
-    public bool RequireAdmin { get; init; }
 
-    /// <summary>Can only be turned on in the file.</summary>
-    public bool AllowMultipleInstances { get; init; }
 
-    public bool DisableWindowVisibilityCheck { get; init; }
     public bool AllowXInputController { get; init; }
     public string LastPresetsFolder { get; init; } = "";
 
@@ -77,35 +67,15 @@ public sealed record ClientSettings
     public bool DisallowedAudioTone { get; init; }
 
     // --- other programs
-    public bool VaicomTxInhibit { get; init; }
-    public double LotATCHeightOffset { get; init; } = 50;
-    public int DCSIncomingPort { get; init; } = 9084;
-    public int DCSIncomingGameGuiPort { get; init; } = 5068;
-    public int DCSAutoConnectPort { get; init; } = 5069;
-    public int DCSOutgoingInfoPort { get; init; } = 7080;
-    public int DCSOutgoingOtherPort { get; init; } = 7082;
-    public int DCSLineOfSightIncomingPort { get; init; } = 9085;
-    public int DCSLineOfSightOutgoingPort { get; init; } = 9086;
+    /// <summary>Other programs, such as VAICOM, may hold back our transmissions.</summary>
+    public bool AllowTransmitInhibit { get; init; }
     public int CommandListenerPort { get; init; } = 9040;
     public int CommandListenerWebSocketPort { get; init; } = 9041;
 
     /// <summary>Web pages that may work the radios, separated by commas, such as "https://example.com". None: off.</summary>
     public string CommandListenerWebSocketOrigins { get; init; } = "";
 
-    public int LotATCIncomingPort { get; init; } = 10710;
-    public int LotATCOutgoingPort { get; init; } = 10711;
-    public int VaicomIncomingPort { get; init; } = 33501;
 
-    // --- windows
-    public double ClientX { get; init; } = 200;
-    public double ClientY { get; init; } = 200;
-    public double AwacsX { get; init; } = 300;
-    public double AwacsY { get; init; } = 300;
-    public double RadioX { get; init; } = 300;
-    public double RadioY { get; init; } = 300;
-    public double RadioWidth { get; init; } = 122;
-    public double RadioHeight { get; init; } = 270;
-    public double RadioOpacity { get; init; } = 1;
 
     private static SettingsMap<ClientSettings> CreateMap()
     {
@@ -123,19 +93,7 @@ public sealed record ClientSettings
         m.Int(Client, "IdleTimeOut", s => s.IdleTimeoutSeconds, (s, v) => s with { IdleTimeoutSeconds = v });
         m.Int(Client, "DISEntityID", s => s.DisEntityId, (s, v) => s with { DisEntityId = v });
 
-        m.Bool(Client, "MinimiseToTray", s => s.MinimiseToTray, (s, v) => s with { MinimiseToTray = v });
-        m.Bool(Client, "StartMinimised", s => s.StartMinimised, (s, v) => s with { StartMinimised = v });
-        m.Bool(Client, "RefocusDCS", s => s.RefocusDCS, (s, v) => s with { RefocusDCS = v });
         m.Bool(Client, "ExpandControls", s => s.ExpandControls, (s, v) => s with { ExpandControls = v });
-        m.Bool(Client, "RadioOverlayTaskbarHide", s => s.RadioOverlayTaskbarHide,
-            (s, v) => s with { RadioOverlayTaskbarHide = v });
-        m.Bool(Client, "DarkMode", s => s.DarkMode, (s, v) => s with { DarkMode = v });
-        m.Bool(Client, "CheckForBetaUpdates", s => s.CheckForBetaUpdates, (s, v) => s with { CheckForBetaUpdates = v });
-        m.Bool(Client, "RequireAdmin", s => s.RequireAdmin, (s, v) => s with { RequireAdmin = v });
-        m.Bool(Client, "AllowMultipleInstances", s => s.AllowMultipleInstances,
-            (s, v) => s with { AllowMultipleInstances = v });
-        m.Bool(Client, "DisableWindowVisibilityCheck", s => s.DisableWindowVisibilityCheck,
-            (s, v) => s with { DisableWindowVisibilityCheck = v });
         m.Bool(Client, "AllowXInputController", s => s.AllowXInputController,
             (s, v) => s with { AllowXInputController = v });
         m.Text(Client, "LastPresetsFolder", s => s.LastPresetsFolder, (s, v) => s with { LastPresetsFolder = v });
@@ -173,34 +131,11 @@ public sealed record ClientSettings
         m.Text(Client, "RecordingQuality", s => s.RecordingQuality, (s, v) => s with { RecordingQuality = v });
         m.Text(Client, "RecordingFormat", s => s.RecordingFormat, (s, v) => s with { RecordingFormat = v });
         m.Bool(Client, "DisallowedAudioTone", s => s.DisallowedAudioTone, (s, v) => s with { DisallowedAudioTone = v });
-        m.Bool(Client, "VAICOMTXInhibitEnabled", s => s.VaicomTxInhibit, (s, v) => s with { VaicomTxInhibit = v });
-        m.Double(Client, "LotATCHeightOffset", s => s.LotATCHeightOffset, (s, v) => s with { LotATCHeightOffset = v });
+        m.Bool(Client, "VAICOMTXInhibitEnabled", s => s.AllowTransmitInhibit, (s, v) => s with { AllowTransmitInhibit = v });
 
-        Port("DCSIncomingUDP", s => s.DCSIncomingPort, (s, v) => s with { DCSIncomingPort = v });
-        Port("DCSIncomingGameGUIUDP", s => s.DCSIncomingGameGuiPort, (s, v) => s with { DCSIncomingGameGuiPort = v });
-        Port("DCSAutoConnectUDP", s => s.DCSAutoConnectPort, (s, v) => s with { DCSAutoConnectPort = v });
-        Port("OutgoingDCSUDPInfo", s => s.DCSOutgoingInfoPort, (s, v) => s with { DCSOutgoingInfoPort = v });
-        Port("OutgoingDCSUDPOther", s => s.DCSOutgoingOtherPort, (s, v) => s with { DCSOutgoingOtherPort = v });
-        Port("DCSLOSIncomingUDP", s => s.DCSLineOfSightIncomingPort,
-            (s, v) => s with { DCSLineOfSightIncomingPort = v });
-        Port("DCSLOSOutgoingUDP", s => s.DCSLineOfSightOutgoingPort,
-            (s, v) => s with { DCSLineOfSightOutgoingPort = v });
         Port("CommandListenerUDP", s => s.CommandListenerPort, (s, v) => s with { CommandListenerPort = v });
         Port("CommandListenerWebSocket", s => s.CommandListenerWebSocketPort,
             (s, v) => s with { CommandListenerWebSocketPort = v });
-        Port("LotATCIncomingUDP", s => s.LotATCIncomingPort, (s, v) => s with { LotATCIncomingPort = v });
-        Port("LotATCOutgoingUDP", s => s.LotATCOutgoingPort, (s, v) => s with { LotATCOutgoingPort = v });
-        Port("VAICOMIncomingUDP", s => s.VaicomIncomingPort, (s, v) => s with { VaicomIncomingPort = v });
-
-        m.Double(Position, "ClientX", s => s.ClientX, (s, v) => s with { ClientX = v });
-        m.Double(Position, "ClientY", s => s.ClientY, (s, v) => s with { ClientY = v });
-        m.Double(Position, "AwacsX", s => s.AwacsX, (s, v) => s with { AwacsX = v });
-        m.Double(Position, "AwacsY", s => s.AwacsY, (s, v) => s with { AwacsY = v });
-        m.Double(Position, "RadioX", s => s.RadioX, (s, v) => s with { RadioX = v });
-        m.Double(Position, "RadioY", s => s.RadioY, (s, v) => s with { RadioY = v });
-        m.Double(Position, "RadioWidth", s => s.RadioWidth, (s, v) => s with { RadioWidth = v });
-        m.Double(Position, "RadioHeight", s => s.RadioHeight, (s, v) => s with { RadioHeight = v });
-        m.Double(Position, "RadioOpacity", s => s.RadioOpacity, (s, v) => s with { RadioOpacity = v });
         return m;
 
         void Port(string key, Func<ClientSettings, int> get, Func<ClientSettings, int, ClientSettings> set)

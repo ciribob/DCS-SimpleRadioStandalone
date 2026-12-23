@@ -4,6 +4,8 @@ using System.IO;
 using System.Linq;
 using Ciribob.DCS.SimpleRadio.Standalone.Common.Tests.Support;
 using Microsoft.VisualStudio.TestTools.UnitTesting;
+using SRS.Adapters.DCS;
+using SRS.Client.ViewModels;
 using SRS.Settings;
 using SRS.Settings.Files;
 using SRS.Settings.Input;
@@ -38,6 +40,9 @@ public class ClientSettingsStoreTests
         // saves the changes made so far, as closing the client does
         foreach (var store in _stores) store.Dispose();
         _stores.Add(new ClientSettingsStore(_dir));
+        AppSettings.In(_stores[^1]);
+        DCSSettings.In(_stores[^1]); // like the client with its windows and games
+        _stores[^1].Flush();
         return _stores[^1];
     }
 
@@ -60,7 +65,11 @@ public class ClientSettingsStoreTests
     [TestMethod]
     public void GlobalDefaults()
     {
-        Golden.AssertText("client_global_defaults.txt", Defaults(ClientSettings.Map, new ClientSettings()));
+        Golden.AssertText("client_global_defaults.txt", string.Join("\n", new[]
+            {
+                Defaults(ClientSettings.Map, new ClientSettings()), Defaults(AppSettings.Map, new AppSettings()),
+                Defaults(DCSSettings.Map, new DCSSettings())
+            }.SelectMany(lines => lines.Split('\n')).Order(StringComparer.Ordinal)));
     }
 
     [TestMethod]
@@ -89,7 +98,7 @@ public class ClientSettingsStoreTests
         var store = NewStore();
 
         Assert.AreEqual("-=JTF=- Viper", store.Current.LastSeenName);
-        Assert.AreEqual(120, store.Current.ClientX);
+        Assert.AreEqual(120, AppSettings.In(store).Current.ClientX);
         CollectionAssert.AreEqual(new[] { "default", "Hornet" }, store.Profiles.Names.ToArray());
         Assert.IsTrue(store.Profiles.Current.RadioEncryptionEffects);
 
@@ -115,7 +124,7 @@ public class ClientSettingsStoreTests
         var store = NewStore();
 
         // the lines that can be read still count
-        Assert.IsTrue(store.Current.DarkMode);
+        Assert.IsTrue(AppSettings.In(store).Current.DarkMode);
         StringAssert.Contains(Read("global.cfg.bak"), "what is this");
         Assert.IsTrue(store.Profiles.Exists("Hornet"));
         Assert.AreEqual(corrupt, Read("Hornet.cfg.bak"));
@@ -308,7 +317,8 @@ public class ClientSettingsStoreTests
     {
         Write("global.cfg",
             "[Client Settings]\nVOXMode=loud\nDarkMode=true\n[Network Settings]\nDCSIncomingUDP=99999\n");
-        var settings = NewStore().Current;
-        Assert.AreEqual((3, true, 9084), (settings.VoxMode, settings.DarkMode, settings.DCSIncomingPort));
+        var store = NewStore();
+        Assert.AreEqual((3, true, 9084),
+            (store.Current.VoxMode, AppSettings.In(store).Current.DarkMode, DCSSettings.In(store).Current.DCSIncomingPort));
     }
 }

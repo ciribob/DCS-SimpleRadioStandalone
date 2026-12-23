@@ -51,10 +51,10 @@ public class SettingsViewModelTests
                      .Select(name => typeof(SettingsViewModel).GetProperty(name)).Where(p => p.CanWrite))
         foreach (var value in ValuesFor(property))
         {
-            var (settings, profile) = (_settings.Current, _settings.Profiles.Current);
+            var (settings, app, profile) = (_settings.Current, AppSettings.In(_settings).Current, _settings.Profiles.Current);
             property.SetValue(_page, value);
             log.AppendLine(FormattableString.Invariant(
-                $"{property.Name} = {value}: {Changes(settings, _settings.Current)}{Changes(profile, _settings.Profiles.Current)} -> {property.GetValue(_page)}"));
+                $"{property.Name} = {value}: {Changes(settings, _settings.Current)}{Changes(app, AppSettings.In(_settings).Current)}{Changes(profile, _settings.Profiles.Current)} -> {property.GetValue(_page)}"));
         }
 
         string[] profiles =
@@ -160,12 +160,12 @@ public class SettingsViewModelTests
     public void SomeSettingsAskOrTellFirst()
     {
         _page.RequireAdminToggle = true;
-        Assert.IsFalse(_settings.Current.RequireAdmin);
+        Assert.IsFalse(AppSettings.In(_settings).Current.RequireAdmin);
         _desktop.Answer = true;
         _page.RequireAdminToggle = true;
-        Assert.IsTrue(_settings.Current.RequireAdmin);
+        Assert.IsTrue(AppSettings.In(_settings).Current.RequireAdmin);
         _page.RequireAdminToggle = false;
-        Assert.IsFalse(_settings.Current.RequireAdmin);
+        Assert.IsFalse(AppSettings.In(_settings).Current.RequireAdmin);
 
         _page.ExpandInputDevices = true;
         _page.AllowXInputController = true;

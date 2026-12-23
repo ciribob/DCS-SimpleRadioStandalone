@@ -311,7 +311,7 @@ public class MainViewModelTests
         Assert.AreEqual("beta False", Log, "There is none");
 
         _desktop.Log.Clear();
-        _settings.Update(s => s with { CheckForBetaUpdates = true });
+        AppSettings.In(_settings).Update(s => s with { CheckForBetaUpdates = true });
         _desktop.Update = new Update("beta", "page");
         _desktop.UpdateAnswer = answer;
         _desktop.Installing = () => installs == "throws" ? throw new InvalidOperationException() : installs == "yes";

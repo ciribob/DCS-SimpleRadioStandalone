@@ -1,5 +1,6 @@
 ﻿using System;
 using System.Runtime.InteropServices;
+using Ciribob.DCS.SimpleRadio.Standalone.Client.Singletons;
 using NAudio.Wave;
 using NLog;
 using SRS.Audio.Devices;
@@ -73,7 +74,7 @@ internal class AudioPreview
 
         try
         {
-            _speex = new SpeexProcessor(ClientSettingsStore.Instance, Constants.MIC_SAMPLE_RATE);
+            _speex = new SpeexProcessor(CurrentSettings.Store, Constants.MIC_SAMPLE_RATE);
             _encoder = OpusEncoder.Create(Constants.MIC_SAMPLE_RATE, 1, Application.Voip);
             _encoder.ForwardErrorCorrection = false;
             _decoder = OpusDecoder.Create(Constants.OUTPUT_SAMPLE_RATE, 1);

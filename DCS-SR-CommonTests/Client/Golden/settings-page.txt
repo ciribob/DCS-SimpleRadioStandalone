@@ -146,8 +146,8 @@ SingleFileMixdown = True:  SingleFileMixdown=True -> True
 SingleFileMixdown = False:  SingleFileMixdown=False -> False
 StartMinimised = True:  StartMinimised=True -> True
 StartMinimised = False:  StartMinimised=False -> False
-VAICOMTXInhibitEnabled = True:  VaicomTxInhibit=True -> True
-VAICOMTXInhibitEnabled = False:  VaicomTxInhibit=False -> False
+VAICOMTXInhibitEnabled = True:  AllowTransmitInhibit=True -> True
+VAICOMTXInhibitEnabled = False:  AllowTransmitInhibit=False -> False
 VOXEnabled = True:  Vox=True -> True
 VOXEnabled = False:  Vox=False -> False
 VOXMinimimumTXTime = 1:  VoxMinimumTime=1 -> 1

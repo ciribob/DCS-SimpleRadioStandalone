@@ -16,7 +16,7 @@ public sealed class DCSGameGui : IGameAdapter
     public DCSGameGui(ClientSession session)
     {
         _session = session;
-        _listener = new UDPListener("the DCS multiplayer script", () => session.Settings.Current.DCSIncomingGameGuiPort,
+        _listener = new UDPListener("the DCS multiplayer script", () => DCSSettings.In(session.Settings).Current.DCSIncomingGameGuiPort,
             ReceiveAsync);
     }
 

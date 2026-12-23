@@ -61,7 +61,7 @@ public class ViewTests
                     Content = new FavouriteServersView
                     {
                         DataContext = new FavouriteServersViewModel(new CsvFavouriteServerStore(folder.FullName),
-                            ClientSettingsStore.Instance, new Dialogs())
+                            CurrentSettings.Store, new Dialogs())
                     }
                 });
                 Show(new Window { Content = new PresetChannelsView { DataContext = Presets() } });
@@ -77,12 +77,12 @@ public class ViewTests
                 Show(new Window
                 {
                     Content = new SettingsPage
-                        { DataContext = new SettingsViewModel(ClientSettingsStore.Instance, desktop, desktop) }
+                        { DataContext = new SettingsViewModel(CurrentSettings.Store, desktop, desktop) }
                 });
                 Show(new Window
                 {
                     Content = new InputSettings
-                        { DataContext = new KeysViewModel(ClientSettingsStore.Instance, new FakeKeys(), desktop) }
+                        { DataContext = new KeysViewModel(CurrentSettings.Store, new FakeKeys(), desktop) }
                 });
                 Assert.AreEqual("", string.Join(", ", desktop.Log), "Showing the pages changes nothing");
             });
@@ -121,7 +121,7 @@ public class ViewTests
         {
             File.WriteAllLines(Path.Combine(folder.FullName, "arc210.txt"),
                 ["Tower|251.0", "Ground|252.0", "Guard|243.0"]);
-            ClientSettingsStore.Instance.Update(s => s with { LastPresetsFolder = folder.FullName });
+            CurrentSettings.Store.Update(s => s with { LastPresetsFolder = folder.FullName });
             Session.Player.Radios.radios[1] = new Radio { name = "ARC-210", modulation = Modulation.AM };
 
             RunOnUIThread(() =>
@@ -164,7 +164,7 @@ public class ViewTests
     [TestMethod]
     public void AKeyOpensTheOverlayAndResettingClosesIt() // was known bug #109 and #116
     {
-        ClientSettingsStore.Instance.Update(s => s with { RadioX = -5000, RadioWidth = 400, RadioHeight = 800 });
+        CurrentSettings.App.Update(s => s with { RadioX = -5000, RadioWidth = 400, RadioHeight = 800 });
         WPFThread.Run(() =>
         {
             var windows = new ClientWindows(null);
@@ -176,7 +176,7 @@ public class ViewTests
             Assert.IsFalse(overlay.IsVisible);
             windows.CloseAll();
         });
-        var settings = ClientSettingsStore.Instance.Current;
+        var settings = CurrentSettings.App.Current;
         Assert.AreEqual((300, 300, 122, 270),
             (settings.RadioX, settings.RadioY, settings.RadioWidth, settings.RadioHeight));
     }

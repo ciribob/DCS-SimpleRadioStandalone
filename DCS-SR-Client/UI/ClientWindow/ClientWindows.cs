@@ -1,6 +1,7 @@
 ﻿using System;
 using System.Windows;
 using System.Windows.Threading;
+using Ciribob.DCS.SimpleRadio.Standalone.Client.Singletons;
 using Ciribob.DCS.SimpleRadio.Standalone.Client.UI.ClientWindow.AwacsRadioOverlayWindow;
 using Ciribob.DCS.SimpleRadio.Standalone.Client.UI.ClientWindow.ClientList;
 using Ciribob.DCS.SimpleRadio.Standalone.Client.Utils;
@@ -57,7 +58,7 @@ public sealed class ClientWindows : IClientWindows
     public void ResetRadioOverlay()
     {
         Close(ref _radioOverlay);
-        ClientSettingsStore.Instance.Update(s => s with
+        CurrentSettings.App.Update(s => s with
         {
             RadioX = 300, RadioY = 300, RadioWidth = 122, RadioHeight = 270, RadioOpacity = 1.0
         });
@@ -119,7 +120,7 @@ public sealed class ClientWindows : IClientWindows
 
     private static void ShowOverlay(Window window)
     {
-        window.ShowInTaskbar = !ClientSettingsStore.Instance.Current.RadioOverlayTaskbarHide;
+        window.ShowInTaskbar = !CurrentSettings.App.Current.RadioOverlayTaskbarHide;
         window.Show();
     }
 

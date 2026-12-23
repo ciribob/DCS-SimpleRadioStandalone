@@ -150,7 +150,7 @@ public class GameTrafficTests
     [TestMethod]
     public void LotATCPlacesAControllerWithoutAnAircraft()
     {
-        using var game = new GameDriver(settings => settings with { LotATCHeightOffset = 50 });
+        using var game = new GameDriver();
         game.LotATC(Controller(45, 39, 34, "DCS Airspace"), () => game.Player.IsLotATCConnected);
         Thread.Sleep(50);
 
@@ -202,14 +202,14 @@ public class GameTrafficTests
     [TestMethod]
     public void VaicomStopsTransmissionsIfAllowed()
     {
-        using (var game = new GameDriver(settings => settings with { VaicomTxInhibit = true }))
+        using (var game = new GameDriver(settings => settings with { AllowTransmitInhibit = true }))
         {
             Assert.IsFalse(game.TransmitInhibited);
             game.Vaicom("""{"InhibitTX":true,"MessageType":1}""", () => game.TransmitInhibited);
             game.Vaicom("""{"inhibittx":false,"messagetype":1}""", () => !game.TransmitInhibited);
         }
 
-        using (var game = new GameDriver(settings => settings with { VaicomTxInhibit = false }))
+        using (var game = new GameDriver(settings => settings with { AllowTransmitInhibit = false }))
         {
             var start = DateTime.UtcNow;
             game.Vaicom("""{"InhibitTX":true,"MessageType":1}""",

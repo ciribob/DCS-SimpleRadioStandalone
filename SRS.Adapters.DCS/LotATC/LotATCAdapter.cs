@@ -4,6 +4,7 @@ using System.Net;
 using System.Net.Sockets;
 using System.Text;
 using System.Text.Json;
+using System.Text.Json.Nodes;
 using System.Threading;
 using System.Threading.Tasks;
 using NLog;
@@ -28,8 +29,16 @@ public sealed class LotATCAdapter : IGameAdapter
     public LotATCAdapter(ClientSession session)
     {
         _session = session;
-        _heightOffset = session.Settings.Current.LotATCHeightOffset;
-        _listener = new UDPListener("LotATC", () => session.Settings.Current.LotATCIncomingPort, ReceiveAsync);
+        _heightOffset = DCSSettings.In(session.Settings).Current.LotATCHeightOffset;
+        _listener = new UDPListener("LotATC", () => DCSSettings.In(session.Settings).Current.LotATCIncomingPort, ReceiveAsync);
+    }
+
+    /// <summary>The port for a message that came in some other way, such as from a web page. Null if it isn't for us.</summary>
+    public static int? PortFor(ClientSession session, JsonObject message)
+    {
+        return message.ContainsKey("controller") || message.ContainsKey("los")
+            ? DCSSettings.In(session.Settings).Current.LotATCIncomingPort
+            : null;
     }
 
     public void Start()
@@ -77,7 +86,7 @@ public sealed class LotATCAdapter : IGameAdapter
     private async Task AskAsync()
     {
         using var socket = new UdpClient();
-        var lotATC = new IPEndPoint(IPAddress.Loopback, _session.Settings.Current.LotATCOutgoingPort);
+        var lotATC = new IPEndPoint(IPAddress.Loopback, DCSSettings.In(_session.Settings).Current.LotATCOutgoingPort);
 
         while (!_stop.IsCancellationRequested)
         {

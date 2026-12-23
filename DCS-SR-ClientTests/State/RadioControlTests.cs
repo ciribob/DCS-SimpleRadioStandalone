@@ -57,7 +57,7 @@ public class RadioControlTests
     public void TheRadiosWorkWithoutReadablePresets(string problem) // was known bug #134
     {
         var folder = problem == "no folder" ? Path.Combine(_presets, "gone") : _presets;
-        ClientSettingsStore.Instance.Update(s => s with { LastPresetsFolder = folder });
+        CurrentSettings.Store.Update(s => s with { LastPresetsFolder = folder });
         using var locked = File.Open(Path.Combine(_presets, "UHF.txt"), FileMode.Open, FileAccess.Read, FileShare.None);
 
         _player.Receive(Aircraft());
@@ -66,7 +66,7 @@ public class RadioControlTests
         Assert.AreEqual(Modulation.AM, _player.Radios.radios[2].modulation, "the radios after it, too");
         Assert.IsEmpty(CurrentClient.Presets[0].Channels);
         if (problem == "no folder")
-            Assert.IsNull(new FilePresetChannelsStore(ClientSettingsStore.Instance).CreatePresetFile("VHF"));
+            Assert.IsNull(new FilePresetChannelsStore(CurrentSettings.Store).CreatePresetFile("VHF"));
     }
 
     [TestMethod]

@@ -15,6 +15,7 @@ namespace SRS.Client.ViewModels;
 public sealed partial class SettingsViewModel : ObservableObject
 {
     private static readonly ProfileSettings DefaultProfile = new();
+    private readonly ISettingsStore<AppSettings> _app;
     private readonly ISettingsDialogs _dialogs;
     private readonly ClientSettingsStore _settings;
     private readonly UIThread _thread = new();
@@ -25,6 +26,7 @@ public sealed partial class SettingsViewModel : ObservableObject
     public SettingsViewModel(ClientSettingsStore settings, ISettingsDialogs dialogs, IClientWindows windows)
     {
         _settings = settings;
+        _app = AppSettings.In(settings);
         _dialogs = dialogs;
         _windows = windows;
         _availableProfiles = settings.Profiles.Names;
@@ -39,6 +41,7 @@ public sealed partial class SettingsViewModel : ObservableObject
 
     private static CachedAudioEffectProvider Effects => CachedAudioEffectProvider.Instance;
     private ClientSettings Settings => _settings.Current;
+    private AppSettings App => _app.Current;
     private ProfileSettings Profile => _settings.Profiles.Current;
 
     public string SelectedProfile
@@ -81,14 +84,14 @@ public sealed partial class SettingsViewModel : ObservableObject
 
     public bool RadioOverlayTaskbarItem
     {
-        get => Settings.RadioOverlayTaskbarHide;
-        set => Set(s => s with { RadioOverlayTaskbarHide = value });
+        get => App.RadioOverlayTaskbarHide;
+        set => SetApp(s => s with { RadioOverlayTaskbarHide = value });
     }
 
     public bool RefocusDCS
     {
-        get => Settings.RefocusDCS;
-        set => Set(s => s with { RefocusDCS = value });
+        get => App.RefocusDCS;
+        set => SetApp(s => s with { RefocusDCS = value });
     }
 
     public bool ShowTransmitterName
@@ -111,10 +114,10 @@ public sealed partial class SettingsViewModel : ObservableObject
 
     public bool DarkModeEnabled
     {
-        get => Settings.DarkMode;
+        get => App.DarkMode;
         set
         {
-            Set(s => s with { DarkMode = value });
+            SetApp(s => s with { DarkMode = value });
             _windows.UseDarkTheme(value);
         }
     }
@@ -205,21 +208,21 @@ public sealed partial class SettingsViewModel : ObservableObject
 
     public bool CheckForBetaUpdates
     {
-        get => Settings.CheckForBetaUpdates;
-        set => Set(s => s with { CheckForBetaUpdates = value });
+        get => App.CheckForBetaUpdates;
+        set => SetApp(s => s with { CheckForBetaUpdates = value });
     }
 
     /// <summary>Asks first before it is turned on.</summary>
     public bool RequireAdminToggle
     {
-        get => Settings.RequireAdmin;
+        get => App.RequireAdmin;
         set => _ = SetRequireAdminAsync(value);
     }
 
     public bool VAICOMTXInhibitEnabled
     {
-        get => Settings.VaicomTxInhibit;
-        set => Set(s => s with { VaicomTxInhibit = value });
+        get => Settings.AllowTransmitInhibit;
+        set => Set(s => s with { AllowTransmitInhibit = value });
     }
 
     public bool AllowXInputController
@@ -234,14 +237,14 @@ public sealed partial class SettingsViewModel : ObservableObject
 
     public bool MinimiseToTray
     {
-        get => Settings.MinimiseToTray;
-        set => Set(s => s with { MinimiseToTray = value });
+        get => App.MinimiseToTray;
+        set => SetApp(s => s with { MinimiseToTray = value });
     }
 
     public bool StartMinimised
     {
-        get => Settings.StartMinimised;
-        set => Set(s => s with { StartMinimised = value });
+        get => App.StartMinimised;
+        set => SetApp(s => s with { StartMinimised = value });
     }
 
     public bool MicDenoise
@@ -624,7 +627,13 @@ public sealed partial class SettingsViewModel : ObservableObject
     private async Task SetRequireAdminAsync(bool value)
     {
         if (value) value = await _dialogs.AskToRequireAdminAsync();
-        Set(s => s with { RequireAdmin = value }, nameof(RequireAdminToggle));
+        SetApp(s => s with { RequireAdmin = value }, nameof(RequireAdminToggle));
+    }
+
+    private void SetApp(Func<AppSettings, AppSettings> change, [CallerMemberName] string property = null)
+    {
+        _app.Update(change);
+        OnPropertyChanged(property);
     }
 
     private void Set(Func<ClientSettings, ClientSettings> change, [CallerMemberName] string property = null)

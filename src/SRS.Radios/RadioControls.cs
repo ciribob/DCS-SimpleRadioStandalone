@@ -25,38 +25,16 @@ public sealed class RadioControls
 
     public void ToggleGuard(int radioId)
     {
-        var radio = GetRadio(radioId);
-
-        if (radio != null && radioId > 0)
-            if ((radio.freqMode == Radio.FreqMode.OVERLAY
-                 || radio.guardFreqMode == Radio.FreqMode.OVERLAY)
-                && radio.modulation != Modulation.MIDS)
-            {
-                if (radio.secFreq > 0)
-                    radio.secFreq = 0; // 0 indicates we want it overridden + disabled
-                else
-                    radio.secFreq = 1; //indicates we want it back
-
-                _player.SendSoon();
-            }
+        if (GetRadio(radioId) is { } radio) SetGuard(radioId, radio.secFreq <= 0);
     }
 
     public void SetGuard(int radioId, bool enabled)
     {
-        var radio = GetRadio(radioId);
+        if (radioId <= 0 || GetRadio(radioId) is not { } radio || radio.modulation == Modulation.MIDS ||
+            (radio.freqMode != Radio.FreqMode.OVERLAY && radio.guardFreqMode != Radio.FreqMode.OVERLAY)) return;
 
-        if (radio != null && radioId > 0)
-            if ((radio.freqMode == Radio.FreqMode.OVERLAY
-                 || radio.guardFreqMode == Radio.FreqMode.OVERLAY)
-                && radio.modulation != Modulation.MIDS)
-            {
-                if (!enabled)
-                    radio.secFreq = 0; // 0 indicates we want it overridden + disabled
-                else
-                    radio.secFreq = 1; //indicates we want it back
-
-                _player.SendSoon();
-            }
+        radio.secFreq = enabled ? 1 : 0; // anything but 0 stands for the frequency the radio's guard receiver has
+        _player.SendSoon();
     }
 
     public bool UpdateRadioFrequency(double requestedValue, int radioId, bool delta = true, bool inMHz = true)
@@ -141,380 +119,184 @@ public sealed class RadioControls
         return inLimit;
     }
 
-
+    /// <summary>Only for radios that are switched from the overlay or with keys.</summary>
     public bool SelectRadio(int radioId)
     {
-        var radio = GetRadio(radioId);
+        if (GetRadio(radioId) is not { } radio || radio.modulation == Modulation.DISABLED || !HasHotas) return false;
 
-        if (radio != null)
-            if (radio.modulation != Modulation.DISABLED
-                && _player.Radios.control ==
-                PlayerRadios.RadioSwitchControls.HOTAS)
-            {
-                _player.Radios.selected = (short)radioId;
-                return true;
-            }
-
-        return false;
+        _player.Radios.selected = (short)radioId;
+        return true;
     }
 
+    /// <summary>Null if there is no such radio, or nothing has updated the radios for a while.</summary>
     public Radio GetRadio(int radio)
     {
         var radios = _player.Radios;
-
-        if (radios.IsCurrent() &&
-            radio < radios.radios.Length && radio >= 0)
-            return radios.radios[radio];
-
-        return null;
-    }
-
-    public void ToggleEncryption(int radioId)
-    {
-        var radio = GetRadio(radioId);
-
-        if (radio != null && radioId > 0)
-            if (radio.modulation != Modulation.DISABLED &&
-                radio.modulation != Modulation.MIDS) // disabled or MIDS
-                //update stuff
-                if (radio.encMode == Radio.EncryptionMode.ENCRYPTION_JUST_OVERLAY)
-                {
-                    if (radio.enc)
-                        radio.enc = false;
-                    else
-                        radio.enc = true;
-
-                    _player.SendSoon();
-                }
-    }
-
-    public void SetEncryptionKey(int radioId, int encKey)
-    {
-        var currentRadio = GetRadio(radioId);
-
-        if (currentRadio != null &&
-            currentRadio.modulation != Modulation.DISABLED
-            && currentRadio.modulation != Modulation.MIDS) // disabled & mids
-            if (currentRadio.modulation != Modulation.DISABLED) // disabled
-                //update stuff
-                if (currentRadio.encMode ==
-                    Radio.EncryptionMode.ENCRYPTION_COCKPIT_TOGGLE_OVERLAY_CODE ||
-                    currentRadio.encMode == Radio.EncryptionMode.ENCRYPTION_JUST_OVERLAY)
-                {
-                    if (encKey > 252)
-                        encKey = 252;
-                    else if (encKey < 1)
-                        encKey = 1;
-
-                    currentRadio.encKey = (byte)encKey;
-                    _player.SendSoon();
-                }
+        return radios.IsCurrent() && radio >= 0 && radio < radios.radios.Length ? radios.radios[radio] : null;
     }
 
     public void SelectNextRadio()
     {
         var radios = _player.Radios;
+        if (!radios.IsCurrent() || !HasHotas) return;
 
-        if (radios.IsCurrent() &&
-            radios.control == PlayerRadios.RadioSwitchControls.HOTAS)
+        var count = radios.radios.Length;
+        int current = radios.selected;
+        if (current < 0 || current >= count)
         {
-            if (radios.selected < 0
-                || radios.selected > radios.radios.Length
-                || radios.selected + 1 > radios.radios.Length)
-            {
-                SelectRadio(1);
-            }
-            else
-            {
-                int currentRadio = radios.selected;
-
-                //find next radio
-                for (var i = currentRadio + 1; i < radios.radios.Length; i++)
-                    if (SelectRadio(i))
-                        return;
-
-                //search up to current radio
-                for (var i = 1; i < currentRadio; i++)
-                    if (SelectRadio(i))
-                        return;
-            }
+            SelectRadio(1);
+            return;
         }
+
+        // the ones after it, then from the first
+        for (var i = current + 1; i < count; i++)
+            if (SelectRadio(i))
+                return;
+        for (var i = 1; i < current; i++)
+            if (SelectRadio(i))
+                return;
     }
 
     public void SelectPreviousRadio()
     {
         var radios = _player.Radios;
+        if (!radios.IsCurrent() || !HasHotas) return;
 
-        if (radios.IsCurrent() &&
-            radios.control == PlayerRadios.RadioSwitchControls.HOTAS)
+        var count = radios.radios.Length;
+        int current = radios.selected;
+        if (current < 0 || current > count)
         {
-            if (radios.selected < 0
-                || radios.selected > radios.radios.Length)
-            {
-                radios.selected = 1;
-            }
-            else
-            {
-                int currentRadio = radios.selected;
-
-                //find previous radio
-                for (var i = currentRadio - 1; i > 0; i--)
-                    if (SelectRadio(i))
-                        return;
-
-                //search down to current radio
-                for (var i = radios.radios.Length; i > currentRadio; i--)
-                    if (SelectRadio(i))
-                        return;
-            }
+            radios.selected = 1;
+            return;
         }
+
+        // the ones before it, then from the last
+        for (var i = current - 1; i > 0; i--)
+            if (SelectRadio(i))
+                return;
+        for (var i = count - 1; i > current; i--)
+            if (SelectRadio(i))
+                return;
+    }
+
+    public void ToggleEncryption(int radioId)
+    {
+        if (radioId <= 0 || GetRadio(radioId) is not { encMode: Radio.EncryptionMode.ENCRYPTION_JUST_OVERLAY } radio ||
+            radio.modulation is Modulation.DISABLED or Modulation.MIDS) return;
+
+        radio.enc = !radio.enc;
+        _player.SendSoon();
+    }
+
+    public void SetEncryptionKey(int radioId, int key)
+    {
+        if (GetRadio(radioId) is not { } radio || radio.modulation is Modulation.DISABLED or Modulation.MIDS ||
+            radio.encMode is not (Radio.EncryptionMode.ENCRYPTION_COCKPIT_TOGGLE_OVERLAY_CODE
+                or Radio.EncryptionMode.ENCRYPTION_JUST_OVERLAY)) return;
+
+        radio.encKey = (byte)Math.Clamp(key, 1, 252);
+        _player.SendSoon();
     }
 
     public void IncreaseEncryptionKey(int radioId)
     {
-        var currentRadio = GetRadio(radioId);
-
-        if (currentRadio != null) SetEncryptionKey(radioId, currentRadio.encKey + 1);
+        if (GetRadio(radioId) is { } radio) SetEncryptionKey(radioId, radio.encKey + 1);
     }
 
     public void DecreaseEncryptionKey(int radioId)
     {
-        var currentRadio = GetRadio(radioId);
-
-        if (currentRadio != null) SetEncryptionKey(radioId, currentRadio.encKey - 1);
+        if (GetRadio(radioId) is { } radio) SetEncryptionKey(radioId, radio.encKey - 1);
     }
 
-    public void SelectRadioChannel(PresetChannel selectedPresetChannel, int radioId)
+    public void SelectRadioChannel(PresetChannel channel, int radioId)
     {
-        var radio = GetRadio(radioId);
+        if (radioId <= 0 || GetRadio(radioId) is not { freqMode: Radio.FreqMode.OVERLAY } radio ||
+            radio.modulation is Modulation.DISABLED or Modulation.INTERCOM) return;
 
-        if (radio != null && radioId > 0)
-            if (radio.modulation != Modulation.DISABLED
-                && radio.modulation != Modulation.INTERCOM
-                && radio.freqMode == Radio.FreqMode.OVERLAY)
-            {
-                radio.freq = (double)selectedPresetChannel.Value;
-                radio.channel = selectedPresetChannel.Channel;
-
-                _player.SendSoon();
-            }
+        radio.freq = (double)channel.Value;
+        radio.channel = channel.Channel;
+        _player.SendSoon();
     }
 
+    /// <summary>After the last comes the first, which is also where it starts when no channel is selected.</summary>
     public void RadioChannelUp(int radioId)
     {
-        var currentRadio = GetRadio(radioId);
-
-        if (currentRadio != null && radioId > 0)
-            if (currentRadio.modulation != Modulation.DISABLED
-                && _player.Radios.control ==
-                PlayerRadios.RadioSwitchControls.HOTAS)
-            {
-                var fixedChannels = _presets;
-
-                //now get model
-                if (fixedChannels[radioId - 1] != null)
-                {
-                    var radioChannels = fixedChannels[radioId - 1];
-
-                    if (radioChannels.Channels.Count > 0)
-                    {
-                        var next = currentRadio.channel + 1;
-
-                        if (radioChannels.Channels.Count < next || currentRadio.channel < 1)
-                        {
-                            //set to first radio
-                            SelectRadioChannel(radioChannels.Channels[0], radioId);
-                            radioChannels.SelectedPresetChannel = radioChannels.Channels[0];
-                        }
-                        else
-                        {
-                            var preset = radioChannels.Channels[next - 1];
-
-                            SelectRadioChannel(preset, radioId);
-                            radioChannels.SelectedPresetChannel = preset;
-                        }
-                    }
-                }
-            }
+        StepChannel(radioId, (channel, count) => channel < 1 || channel >= count ? 1 : channel + 1);
     }
 
+    /// <summary>Before the first comes the last, which is also where it starts when no channel is selected.</summary>
     public void RadioChannelDown(int radioId)
     {
-        var currentRadio = GetRadio(radioId);
-
-        if (currentRadio != null && radioId > 0)
-            if (currentRadio.modulation != Modulation.DISABLED
-                && _player.Radios.control ==
-                PlayerRadios.RadioSwitchControls.HOTAS)
-            {
-                var fixedChannels = _presets;
-
-                //now get model
-                if (fixedChannels[radioId - 1] != null)
-                {
-                    var radioChannels = fixedChannels[radioId - 1];
-
-                    if (radioChannels.Channels.Count > 0)
-                    {
-                        var previous = currentRadio.channel - 1;
-
-                        if (previous < 1 || previous > radioChannels.Channels.Count)
-                        {
-                            //set to last radio
-                            SelectRadioChannel(radioChannels.Channels[^1], radioId);
-                            radioChannels.SelectedPresetChannel = radioChannels.Channels[^1];
-                        }
-                        else
-                        {
-                            var preset = radioChannels.Channels[previous - 1];
-                            //set to previous radio
-                            SelectRadioChannel(preset, radioId);
-                            radioChannels.SelectedPresetChannel = preset;
-                        }
-                    }
-                }
-            }
+        StepChannel(radioId, (channel, count) => channel <= 1 || channel > count + 1 ? count : channel - 1);
     }
 
+    private void StepChannel(int radioId, Func<int, int, int> next)
+    {
+        if (radioId <= 0 || GetRadio(radioId) is not { } radio || radio.modulation == Modulation.DISABLED || !HasHotas)
+            return;
+
+        if (_presets[radioId - 1] is not { Channels: { Count: > 0 } channels } presets) return;
+
+        var channel = channels[next(radio.channel, channels.Count) - 1];
+        SelectRadioChannel(channel, radioId);
+        presets.SelectedPresetChannel = channel;
+    }
+
+    /// <param name="volume">From 0 to 1.</param>
     public void SetRadioVolume(float volume, int radioId)
     {
-        if (volume > 1.0)
-            volume = 1.0f;
-        else if (volume < 0) volume = 0;
+        if (GetRadio(radioId) is { volMode: Radio.VolumeMode.OVERLAY } radio && radio.modulation != Modulation.DISABLED)
+            radio.volume = Math.Clamp(volume, 0f, 1f);
+    }
 
-        var currentRadio = GetRadio(radioId);
+    public void RadioVolumeUp(int radioId)
+    {
+        if (GetRadio(radioId) is { } radio) SetRadioVolume(radio.volume + 0.1f, radioId);
+    }
 
-        if (currentRadio != null
-            && currentRadio.modulation != Modulation.DISABLED
-            && currentRadio.volMode == Radio.VolumeMode.OVERLAY)
-            currentRadio.volume = volume;
+    public void RadioVolumeDown(int radioId)
+    {
+        if (GetRadio(radioId) is { } radio) SetRadioVolume(radio.volume - 0.1f, radioId);
     }
 
     public void ToggleRetransmit(int radioId)
     {
-        var radio = GetRadio(radioId);
-
-        if (radio != null && radioId > 0)
-            if (radio.rtMode == Radio.RetransmitMode.OVERLAY)
-            {
-                radio.retransmit = !radio.retransmit;
-
-                _player.SendSoon();
-            }
+        if (GetRadio(radioId) is { } radio) SetRetransmit(radioId, !radio.retransmit);
     }
 
     public void SetRetransmit(int radioId, bool enabled)
     {
-        var radio = GetRadio(radioId);
+        if (radioId <= 0 || GetRadio(radioId) is not { rtMode: Radio.RetransmitMode.OVERLAY } radio) return;
 
-        if (radio != null && radioId > 0)
-            if (radio.rtMode == Radio.RetransmitMode.OVERLAY)
-            {
-                radio.retransmit = enabled;
-
-                _player.SendSoon();
-            }
+        radio.retransmit = enabled;
+        _player.SendSoon();
     }
 
     public void ToggleGlobalSimultaneousTransmission()
     {
-        var radios = _player.Radios;
-        if (radios != null)
-        {
-            SetGlobalSimultaneousTransmission(!radios.simultaneousTransmission);
-        }
+        SetGlobalSimultaneousTransmission(!_player.Radios.simultaneousTransmission);
     }
 
     public void SetGlobalSimultaneousTransmission(bool enabled)
     {
         var radios = _player.Radios;
-        if (radios != null)
-        {
-            radios.simultaneousTransmission = enabled;
+        radios.simultaneousTransmission = enabled;
+        if (enabled) return;
 
-            if (!radios.simultaneousTransmission)
-            {
-                foreach (var radioBase in radios.radios)
-                {
-                    var radio = radioBase;
-                    radio.simul = false;
-                }
-            }
-        }
+        foreach (var radio in radios.radios) radio.simul = false;
     }
 
     public void ToggleSimultaneous(int radioId)
     {
-        var radios = _player.Radios;
-        if (radios != null)
-        {
-            if (radios.simultaneousTransmission)
-            {
-                var radio = GetRadio(radioId);
-
-                if (radio != null && radioId > 0)
-                {
-                    radio.simul = !radio.simul;
-
-                    _player.SendSoon();
-                }
-            }
-        }
+        if (GetRadio(radioId) is { } radio) SetSimultaneous(radioId, !radio.simul);
     }
 
     public void SetSimultaneous(int radioId, bool enabled)
     {
-        var radios = _player.Radios;
-        if (radios != null)
-        {
-            if (radios.simultaneousTransmission)
-            {
-                var radio = GetRadio(radioId);
+        if (radioId <= 0 || !_player.Radios.simultaneousTransmission || GetRadio(radioId) is not { } radio) return;
 
-                if (radio != null && radioId > 0)
-                {
-                    radio.simul = enabled;
-
-                    _player.SendSoon();
-                }
-            }
-        }
-    }
-
-    public void RadioVolumeUp(short radioId)
-    {
-        var currentRadio = GetRadio(radioId);
-
-        if (currentRadio != null
-            && currentRadio.modulation != Modulation.DISABLED
-            && currentRadio.volMode == Radio.VolumeMode.OVERLAY)
-        {
-            var volume = currentRadio.volume;
-
-            volume += 0.1f;
-
-            if (volume > 1.0) volume = 1.0f;
-
-            currentRadio.volume = volume;
-        }
-    }
-
-    public void RadioVolumeDown(short radioId)
-    {
-        var currentRadio = GetRadio(radioId);
-
-        if (currentRadio != null
-            && currentRadio.modulation != Modulation.DISABLED
-            && currentRadio.volMode == Radio.VolumeMode.OVERLAY)
-        {
-            var volume = currentRadio.volume;
-
-            volume -= 0.1f;
-
-            if (volume < 0) volume = 0f;
-
-            currentRadio.volume = volume;
-        }
+        radio.simul = enabled;
+        _player.SendSoon();
     }
 
     public void SetIntercom(int chan)
@@ -529,4 +311,7 @@ public sealed class RadioControls
             _player.SendSoon();
         }
     }
+
+    /// <summary>The radio is selected here, and not with a switch in the cockpit.</summary>
+    private bool HasHotas => _player.Radios.control == PlayerRadios.RadioSwitchControls.HOTAS;
 }

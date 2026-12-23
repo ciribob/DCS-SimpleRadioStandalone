@@ -18,7 +18,7 @@ using NAudio.Wave;
 using NAudio.Wave.SampleProviders;
 using NLog;
 using NVorbis;
-using SRS.Audio.Opus;
+using SRS.Audio.Codecs;
 
 
 namespace Ciribob.DCS.SimpleRadio.Standalone.ExternalAudioClient.Audio;

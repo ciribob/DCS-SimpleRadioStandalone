@@ -3,7 +3,7 @@ using System.Collections.Generic;
 using System.Linq;
 using System.Threading;
 using Microsoft.VisualStudio.TestTools.UnitTesting;
-using SRS.Audio.Models;
+using SRS.Audio.Receiving;
 using SRS.Protocol;
 using SRS.Protocol.Player;
 using SRS.Radios.State;

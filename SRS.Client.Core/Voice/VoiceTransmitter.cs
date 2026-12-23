@@ -1,8 +1,8 @@
 ﻿using System;
 using System.Collections.Generic;
 using NLog;
-using SRS.Audio.Models;
-using SRS.Audio.Utility;
+using SRS.Audio;
+using SRS.Audio.Receiving;
 using SRS.Client.Net;
 using SRS.Protocol;
 using SRS.Protocol.Player;

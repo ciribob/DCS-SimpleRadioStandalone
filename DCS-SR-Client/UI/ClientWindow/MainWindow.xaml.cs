@@ -25,15 +25,6 @@ namespace Ciribob.DCS.SimpleRadio.Standalone.Client.UI.ClientWindow;
 /// </summary>
 public partial class MainWindow : MetroWindow
 {
-    //
-    // private void InitToolTips()
-    // {
-    //     ExternalAWACSModePassword.ToolTip = ToolTips.ExternalAWACSModePassword;
-    //     ExternalAWACSModeName.ToolTip = ToolTips.ExternalAWACSModeName;
-    //     ConnectExternalAWACSMode.ToolTip = ToolTips.ExternalAWACSMode;
-    // }
-    //
-
     private readonly DCSAutoConnect _autoConnect;
     private readonly ISettingsStore<AppSettings> _settings = CurrentSettings.App;
     private readonly Logger Logger = LogManager.GetCurrentClassLogger();

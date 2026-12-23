@@ -4,8 +4,7 @@ using System.Runtime.CompilerServices;
 using System.Threading.Tasks;
 using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
-using SRS.Audio.Models;
-using SRS.Audio.Providers;
+using SRS.Audio.Effects;
 using SRS.Audio.Recording;
 using SRS.Settings;
 

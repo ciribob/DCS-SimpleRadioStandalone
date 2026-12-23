@@ -5,7 +5,7 @@ using System.IO;
 using System.Runtime.InteropServices;
 using NAudio.Wave;
 using NLog;
-using SRS.Audio.NAudioLame;
+using SRS.Audio.ThirdParty.NAudioLame;
 using SRS.Settings;
 
 namespace SRS.Audio.Recording;

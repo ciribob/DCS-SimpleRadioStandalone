@@ -3,8 +3,8 @@ using System.Collections.Generic;
 using System.Linq;
 using Microsoft.VisualStudio.TestTools.UnitTesting;
 using NAudio.Wave;
-using SRS.Audio.Models;
-using SRS.Audio.Providers;
+using SRS.Audio.Receiving;
+using SRS.Audio.ThirdParty.Speex;
 
 namespace Ciribob.DCS.SimpleRadio.Standalone.Common.Tests.Audio;
 

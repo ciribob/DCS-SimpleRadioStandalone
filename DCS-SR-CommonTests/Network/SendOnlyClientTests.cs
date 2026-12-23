@@ -6,7 +6,7 @@ using System.Threading;
 using System.Threading.Tasks;
 using Ciribob.DCS.SimpleRadio.Standalone.Common.Tests.Support;
 using Microsoft.VisualStudio.TestTools.UnitTesting;
-using SRS.Audio.Opus;
+using SRS.Audio.Codecs;
 using SRS.Client.Net;
 using SRS.Protocol;
 using SRS.Protocol.Player;

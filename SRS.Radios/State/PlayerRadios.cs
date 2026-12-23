@@ -75,7 +75,6 @@ public class PlayerRadios
         ambient = new Ambient
         {
             vol = 1.0f,
-            //  pitch = 1.0f,
             abType = ""
         };
         ptt = false;
@@ -99,10 +98,6 @@ public class PlayerRadios
             var compareRadio = compare as PlayerRadios;
 
             if (control != compareRadio.control) return false;
-            //if (side != compareRadio.side)
-            //{
-            //    return false;
-            //}
             if (!name.Equals(compareRadio.name)) return false;
             if (!unit.Equals(compareRadio.unit)) return false;
 

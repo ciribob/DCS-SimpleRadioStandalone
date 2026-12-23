@@ -19,8 +19,8 @@ using Ciribob.DCS.SimpleRadio.Standalone.Client.UI.ClientWindow.AWACSRadioOverla
 using Ciribob.DCS.SimpleRadio.Standalone.Client.UI.ClientWindow.RadioOverlayWindow;
 using Ciribob.DCS.SimpleRadio.Standalone.Common.Tests.Support;
 using Microsoft.VisualStudio.TestTools.UnitTesting;
-using SRS.Client.Net;
 using SRS.Client.Core;
+using SRS.Client.Net;
 using SRS.Protocol;
 using SRS.Protocol.Player;
 using SRS.Radios.State;

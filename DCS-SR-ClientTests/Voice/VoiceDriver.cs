@@ -11,7 +11,7 @@ using Ciribob.DCS.SimpleRadio.Standalone.Client.Audio.Utility;
 using Ciribob.DCS.SimpleRadio.Standalone.Client.Singletons;
 using NAudio.Wave;
 using SRS.Audio.Devices.Wasapi;
-using SRS.Audio.Models;
+using SRS.Audio.Receiving;
 using SRS.Audio.Recording;
 using SRS.Client.Core;
 using SRS.Client.Core.Voice;

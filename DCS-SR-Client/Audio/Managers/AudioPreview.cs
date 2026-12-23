@@ -3,14 +3,17 @@ using System.Runtime.InteropServices;
 using Ciribob.DCS.SimpleRadio.Standalone.Client.Singletons;
 using NAudio.Wave;
 using NLog;
+using SRS.Audio;
 using SRS.Audio.Devices;
-using SRS.Audio.Opus.Core;
-using SRS.Audio.Providers;
-using SRS.Audio.Utility;
+using SRS.Audio.Dsp;
+using SRS.Audio.Effects;
+using SRS.Audio.Mixing;
+using SRS.Audio.ThirdParty.Opus;
+using SRS.Audio.ThirdParty.Opus.Core;
 using SRS.Client.ViewModels;
 using SRS.Protocol;
 using SRS.Settings;
-using Application = SRS.Audio.Opus.Application;
+using Application = SRS.Audio.ThirdParty.Opus.Application;
 
 namespace Ciribob.DCS.SimpleRadio.Standalone.Client.Audio.Managers;
 

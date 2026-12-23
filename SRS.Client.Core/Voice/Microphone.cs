@@ -1,10 +1,10 @@
 ﻿using System;
 using NLog;
-using SRS.Audio.Models;
-using SRS.Audio.Opus;
-using SRS.Audio.Providers;
+using SRS.Audio;
+using SRS.Audio.Codecs;
+using SRS.Audio.Dsp;
+using SRS.Audio.Receiving;
 using SRS.Audio.Recording;
-using SRS.Audio.Utility;
 using SRS.Protocol;
 
 namespace SRS.Client.Core.Voice;

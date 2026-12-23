@@ -1,7 +1,7 @@
 ﻿using System;
 using System.Collections.Generic;
 using System.Linq;
-using SRS.Audio.Models;
+using SRS.Audio.Receiving;
 using SRS.Protocol;
 
 namespace SRS.Audio.Recording;

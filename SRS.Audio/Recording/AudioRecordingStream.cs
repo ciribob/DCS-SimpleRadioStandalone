@@ -1,4 +1,5 @@
-﻿namespace SRS.Audio.Recording;
+﻿using SRS.Audio.Recording;
+namespace SRS.Audio.Recording;
 
 // abstract base class for a "stream" of audio information. the stream may return samples
 // from the audio engine or construct samples from other streams (ie, mix).

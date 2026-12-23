@@ -4,7 +4,7 @@ using System.Threading.Tasks;
 using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
 using NLog;
-using SRS.Audio.Utility;
+using SRS.Audio;
 using SRS.Client.Core.Voice;
 using SRS.Settings;
 

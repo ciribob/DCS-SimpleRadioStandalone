@@ -2,7 +2,8 @@
 using System.Linq;
 using System.Numerics;
 using Microsoft.VisualStudio.TestTools.UnitTesting;
-using SRS.Audio.Utility;
+using SRS.Audio.Dsp;
+using SRS.Audio.Receiving;
 
 namespace Ciribob.DCS.SimpleRadio.Standalone.Common.Tests.Audio;
 

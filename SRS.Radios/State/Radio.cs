@@ -104,18 +104,6 @@ public class Radio
         if (retransmit != compare.retransmit) return false;
         if (!RadioData.FreqCloseEnough(secFreq, compare.secFreq)) return false;
         if (IntercomUnitId != compare.IntercomUnitId) return false;
-        //if (volume != compare.volume)
-        //{
-        //    return false;
-        //}
-        //if (freqMin != compare.freqMin)
-        //{
-        //    return false;
-        //}
-        //if (freqMax != compare.freqMax)
-        //{
-        //    return false;
-        //}
 
 
         return true;

@@ -1,5 +1,5 @@
 ﻿using System.Collections.Generic;
-using SRS.Audio.Models;
+using SRS.Audio.Receiving;
 
 namespace SRS.Audio.Recording;
 

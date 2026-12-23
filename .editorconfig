@@ -35,5 +35,5 @@ dotnet_naming_style.underscore_camel.required_prefix = _
 dotnet_naming_style.underscore_camel.capitalization = camel_case
 
 # not ours, or generated
-[{**/*.Designer.cs,SRS.Audio/{LameWrapper,NAudioLame,Opus}/**,SRS.Server.Core/NetCoreServer/**,DCS-SRS-Mobile/**}]
+[{**/*.Designer.cs,SRS.Audio/ThirdParty/**,SRS.Server.Core/NetCoreServer/**,DCS-SRS-Mobile/**}]
 generated_code = true

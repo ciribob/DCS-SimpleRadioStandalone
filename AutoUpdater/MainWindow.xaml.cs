@@ -1,5 +1,4 @@
-﻿using SRS.Updates;
-using System;
+﻿using System;
 using System.Collections.Generic;
 using System.ComponentModel;
 using System.Diagnostics;
@@ -13,6 +12,7 @@ using System.Threading.Tasks;
 using System.Windows;
 using System.Windows.Threading;
 using Octokit;
+using SRS.Updates;
 using MessageBox = System.Windows.MessageBox;
 using Path = System.IO.Path;
 using SRS.Updates; // Add this for GitHubUpdater

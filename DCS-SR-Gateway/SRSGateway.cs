@@ -11,7 +11,7 @@ using System.Threading;
 using System.Threading.Channels;
 using System.Threading.Tasks;
 using NLog;
-using SRS.Audio.Opus;
+using SRS.Audio.Codecs;
 using SRS.Client.Net;
 using SRS.Protocol;
 using SRS.Protocol.Player;

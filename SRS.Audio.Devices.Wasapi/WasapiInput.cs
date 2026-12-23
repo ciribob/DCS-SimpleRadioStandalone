@@ -3,7 +3,6 @@ using System.Runtime.Versioning;
 using NAudio.CoreAudioApi;
 using NAudio.Wave;
 using NLog;
-using SRS.Audio.Utility;
 
 namespace SRS.Audio.Devices.Wasapi;
 

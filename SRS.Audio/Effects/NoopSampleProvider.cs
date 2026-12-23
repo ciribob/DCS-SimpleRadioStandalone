@@ -1,0 +1,18 @@
+﻿using System;
+using System.Collections.Generic;
+using System.Linq;
+using System.Text;
+using System.Threading.Tasks;
+using NAudio.Wave;
+
+namespace SRS.Audio.Effects;
+
+internal class NoopSampleProvider : ISampleProvider
+{
+    public WaveFormat WaveFormat {  get; set; }
+
+    public int Read(float[] buffer, int offset, int count)
+    {
+        return count;
+    }
+}

@@ -20,8 +20,8 @@ using Ciribob.DCS.SimpleRadio.Standalone.Client.UI.ClientWindow.RadioOverlayWind
 using Ciribob.DCS.SimpleRadio.Standalone.Client.UI.ClientWindow.ServerSettingsWindow;
 using Ciribob.DCS.SimpleRadio.Standalone.Common.Tests.Support;
 using Microsoft.VisualStudio.TestTools.UnitTesting;
-using SRS.Client.Net;
 using SRS.Client.Core;
+using SRS.Client.Net;
 using SRS.Client.ViewModels;
 using SRS.Client.ViewModels.Overlays;
 using SRS.Protocol;

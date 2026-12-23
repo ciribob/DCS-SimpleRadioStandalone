@@ -24,8 +24,9 @@ if type(cockpit) ~= 'table' then
     }
 end
 
--- The export and the aircraft modules, including other mods' SRS\autoload.lua, use Export.lua's functions as globals.
--- They get those in an environment of their own, so that other hooks don't see them.
+-- The aircraft modules, including other mods' SRS\autoload.lua, use Export.lua's functions as globals.
+-- DCS gives each hook file its own environment, but scripts it loads with dofile or loadfile run in the shared one.
+-- So the export gets an environment here, to keep those globals away from other hooks.
 local function createEnvironment()
     local env = setmetatable({}, { __index = function(_, key) return _G[key] or Export[key] end })
 

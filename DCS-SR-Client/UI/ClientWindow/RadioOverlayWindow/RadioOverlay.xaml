@@ -6,9 +6,9 @@
         Name="RadioOverlayWin"
         Title="DCS-SimpleRadio"
         Width="170"
-        Height="355"
+        Height="375"
         MinWidth="170"
-        MinHeight="355"
+        MinHeight="375"
         AllowsTransparency="True"
         Background="#444"
         LocationChanged="RadioOverlayWindow_OnLocationChanged"
@@ -101,6 +101,41 @@
         <radioOverlayWindow1:TransponderPanel x:Name="TransponderPanel" />
 
         <Separator Width="170" Margin="0 2" />
+
+        <Grid Width="166" Margin="2,2,2,0">
+            <Grid.ColumnDefinitions>
+                <ColumnDefinition Width="*" />
+                <ColumnDefinition Width="Auto" />
+            </Grid.ColumnDefinitions>
+            <Button x:Name="AllowRecordingButton"
+                    Grid.Column="0"
+                    HorizontalAlignment="Left"
+                    Padding="4,1"
+                    Click="Button_ToggleAllowRecording"
+                    ToolTip="{x:Static p:Resources.ToolTipAllowRecordingToggle}"
+                    Style="{StaticResource DarkStyle-Button}">
+                <Button.Content>
+                    <TextBlock x:Name="AllowRecordingIndicator"
+                               HorizontalAlignment="Center"
+                               VerticalAlignment="Center"
+                               FontWeight="Bold"
+                               FontSize="9"
+                               Padding="0"
+                               Text="Allow Rec: OFF" />
+                </Button.Content>
+            </Button>
+            <TextBlock x:Name="ActiveRecordingIndicator"
+                       Grid.Column="1"
+                       HorizontalAlignment="Right"
+                       VerticalAlignment="Center"
+                       Margin="4,0,2,0"
+                       FontWeight="Bold"
+                       FontSize="9"
+                       Foreground="Red"
+                       Visibility="Collapsed"
+                       ToolTip="Recording Transmissions Active"
+                       Text="● REC" />
+        </Grid>
 
         <Slider x:Name="WindowOpacitySlider"
                 Width="130"

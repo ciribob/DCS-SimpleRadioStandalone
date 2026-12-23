@@ -93,6 +93,7 @@ public class DCSGameGuiHandler
                                 Seat = _clientStateSingleton.PlayerCoaltionLocationMetadata.seat,
                                 Name = _clientStateSingleton.LastSeenName,
                                 AllowRecord = _globalSettings.GetClientSettingBool(GlobalSettingsKeys.AllowRecording),
+                                AllowIntercomRecord = _globalSettings.GetClientSettingBool(GlobalSettingsKeys.AllowIntercomRecording),
                                 DISEntityId = _globalSettings.GetClientSettingInt(GlobalSettingsKeys.DISEntityID)
                             }
                         });

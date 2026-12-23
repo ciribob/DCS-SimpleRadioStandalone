@@ -6,6 +6,7 @@ using System.Threading;
 using Ciribob.DCS.SimpleRadio.Standalone.Common.Audio.Models;
 using Ciribob.DCS.SimpleRadio.Standalone.Common.Audio.Providers;
 using Ciribob.DCS.SimpleRadio.Standalone.Common.Audio.Utility;
+using Ciribob.DCS.SimpleRadio.Standalone.Common.Models.Player;
 using Ciribob.DCS.SimpleRadio.Standalone.Common.Network.Singletons;
 using Ciribob.DCS.SimpleRadio.Standalone.Common.Settings;
 using NAudio.Wave;
@@ -284,7 +285,11 @@ public class AudioRecordingManager
     public void AppendPlayerAudio(float[] transmission, int length, int radioId)
     {
         //only record if we need too
-        if (!_stop && GlobalSettingsStore.Instance.GetClientSettingBool(GlobalSettingsKeys.RecordAudio))
+        var allowRecord = GlobalSettingsStore.Instance.GetClientSettingBool(GlobalSettingsKeys.AllowRecording);
+        var allowIntercomRecord = GlobalSettingsStore.Instance.GetClientSettingBool(GlobalSettingsKeys.AllowIntercomRecording);
+        if (!_stop
+            && GlobalSettingsStore.Instance.GetClientSettingBool(GlobalSettingsKeys.RecordAudio)
+            && IsPlayerRecordingAllowed(radioId, allowRecord, allowIntercomRecord))
             _playerRawQueues[radioId]?.Write(transmission, 0, length);
     }
 
@@ -292,6 +297,9 @@ public class AudioRecordingManager
     {
         if (_stop || GlobalSettingsStore.Instance.GetClientSettingBool(GlobalSettingsKeys.RecordAudio) == false)
             return;
+
+        var localAllowRecord = GlobalSettingsStore.Instance.GetClientSettingBool(GlobalSettingsKeys.AllowRecording);
+        var localAllowIntercomRecord = GlobalSettingsStore.Instance.GetClientSettingBool(GlobalSettingsKeys.AllowIntercomRecording);
         
         // Audio is preprocessed, all we need to do is run the filtering and mixdown.
         var floatPool = ArrayPool<float>.Shared;
@@ -319,8 +327,7 @@ public class AudioRecordingManager
                     mixLength = segmentSpan.Length;
                 }
 
-                if (client.AllowRecord
-                    || segment.OriginalClientGuid == _clientGuid) // Assume that client intends to record their outgoing transmissions
+                if (IsClientRecordingAllowed(client, radioId, segment.Modulation, segment.OriginalClientGuid, _clientGuid, localAllowRecord, localAllowIntercomRecord))
                 {
                     AudioManipulationHelper.MixArraysClipped(mixBuffer.AsSpan(0, segmentSpan.Length), segmentSpan);
                 }
@@ -337,5 +344,30 @@ public class AudioRecordingManager
             _clientRawQueues[radioId].Write(mixBuffer, 0, mixLength);
             floatPool.Return(mixBuffer);
         }
+    }
+
+    public static bool IsPlayerRecordingAllowed(int radioId, bool allowRecord, bool allowIntercomRecord)
+    {
+        return allowRecord && (radioId != 0 || allowIntercomRecord);
+    }
+
+    public static bool IsClientRecordingAllowed(
+        SRClientBase client,
+        int radioId,
+        Modulation modulation,
+        string originalClientGuid,
+        string localClientGuid,
+        bool localAllowRecord = true,
+        bool localAllowIntercomRecord = true)
+    {
+        var isIntercom = modulation == Modulation.INTERCOM || radioId == 0;
+
+        if (originalClientGuid == localClientGuid)
+            return localAllowRecord && (!isIntercom || localAllowIntercomRecord);
+
+        if (client == null || !client.AllowRecord)
+            return false;
+
+        return !isIntercom || client.AllowIntercomRecord;
     }
 }

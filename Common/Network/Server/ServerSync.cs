@@ -250,6 +250,7 @@ public class ServerSync : TcpServer, IHandle<ServerSettingsChangedMessage>
                 client.LatLngPosition = message.Client.LatLngPosition;
                 client.Seat = message.Client.Seat;
                 client.AllowRecord = message.Client.AllowRecord;
+                client.AllowIntercomRecord = message.Client.AllowIntercomRecord;
 
                 //send update to everyone
                 //Remove Client Radio Info
@@ -264,6 +265,7 @@ public class ServerSync : TcpServer, IHandle<ServerSettingsChangedMessage>
                         LatLngPosition = client.LatLngPosition,
                         Seat = client.Seat,
                         AllowRecord = client.AllowRecord,
+                        AllowIntercomRecord = client.AllowIntercomRecord,
                         Gateway = client.Gateway,
                         DISEntityId = client.DISEntityId,
                         //remove radios
@@ -291,7 +293,8 @@ public class ServerSync : TcpServer, IHandle<ServerSettingsChangedMessage>
                     Seat = client.Seat,
                     DISEntityId = client.DISEntityId,
                     Gateway = client.Gateway,
-                    AllowRecord = client.AllowRecord
+                    AllowRecord = client.AllowRecord,
+                    AllowIntercomRecord = client.AllowIntercomRecord
                 }
             };
             Multicast(replyMessage.Encode());
@@ -386,6 +389,7 @@ public class ServerSync : TcpServer, IHandle<ServerSettingsChangedMessage>
                     client.LatLngPosition = message.Client.LatLngPosition;
                     client.Seat = message.Client.Seat;
                     client.AllowRecord = message.Client.AllowRecord;
+                    client.AllowIntercomRecord = message.Client.AllowIntercomRecord;
                     client.DISEntityId = message.Client.DISEntityId;
 
                     //send update to everyone
@@ -401,6 +405,7 @@ public class ServerSync : TcpServer, IHandle<ServerSettingsChangedMessage>
                             LatLngPosition = client.LatLngPosition,
                             Seat = client.Seat,
                             AllowRecord = client.AllowRecord,
+                            AllowIntercomRecord = client.AllowIntercomRecord,
                             Gateway = client.Gateway,
                             DISEntityId = client.DISEntityId,
                             //remove radios
@@ -504,7 +509,8 @@ public class ServerSync : TcpServer, IHandle<ServerSettingsChangedMessage>
                 Seat = client.Seat,
                 DISEntityId = client.DISEntityId,
                 Gateway = client.Gateway,
-                AllowRecord = client.AllowRecord
+                AllowRecord = client.AllowRecord,
+                AllowIntercomRecord = client.AllowIntercomRecord
             }
         };
         Multicast(replyMessage.Encode());
@@ -541,7 +547,8 @@ public class ServerSync : TcpServer, IHandle<ServerSettingsChangedMessage>
                 DISEntityId = message.Client.DISEntityId,
                 Gateway = message.Client.Gateway,
                 LatLngPosition = message.Client.LatLngPosition,
-                AllowRecord = message.Client.AllowRecord
+                AllowRecord = message.Client.AllowRecord,
+                AllowIntercomRecord = message.Client.AllowIntercomRecord
             }
         };
 
@@ -593,6 +600,7 @@ public class ServerSync : TcpServer, IHandle<ServerSettingsChangedMessage>
                 LatLngPosition = client.LatLngPosition,
                 Seat = client.Seat,
                 AllowRecord = client.AllowRecord,
+                AllowIntercomRecord = client.AllowIntercomRecord,
                 Gateway = client.Gateway,
                 DISEntityId = client.DISEntityId,
             }
@@ -623,6 +631,7 @@ public class ServerSync : TcpServer, IHandle<ServerSettingsChangedMessage>
                     LatLngPosition = client.LatLngPosition,
                     Seat = client.Seat,
                     AllowRecord = client.AllowRecord,
+                    AllowIntercomRecord = client.AllowIntercomRecord,
                     Gateway = client.Gateway,
                     DISEntityId = client.DISEntityId,
                 }

@@ -15,7 +15,7 @@ using SRS.Client.Core.Voice;
 using SRS.Client.Net;
 using SRS.Client.WPF.Audio.Managers;
 using SRS.Client.WPF.Audio.Utility;
-using SRS.Client.WPF.Singletons;
+using SRS.Client.WPF;
 using SRS.Protocol;
 using SRS.Protocol.Player;
 using SRS.Radios.State;
@@ -36,7 +36,7 @@ internal sealed class VoiceDriver : IDisposable
     private Microphone _microphone;
     private VoiceMixer _mixer;
     private readonly FakeServer _server = new();
-    private readonly ClientSession _session = CurrentClient.Session;
+    private readonly ClientSession _session = TestClient.Session;
     private readonly RadioSendingState _oldSending;
     private readonly RadioReceivingState[] _oldReceiving;
     private readonly VoiceConnection _udp;
@@ -45,7 +45,7 @@ internal sealed class VoiceDriver : IDisposable
     {
         _oldSending = Sending;
         _oldReceiving = (RadioReceivingState[])Receiving.Clone();
-        CurrentSettings.Store.Update(_ => new ClientSettings());
+        TestClient.Settings.Update(_ => new ClientSettings());
         Profile(_ => new ProfileSettings());
         _session.Player.Radios.Reset();
         _session.Player.Side.Reset();
@@ -95,9 +95,9 @@ internal sealed class VoiceDriver : IDisposable
     }
 
     public void Profile(Func<ProfileSettings, ProfileSettings> change) =>
-        CurrentSettings.Store.Profiles.Update(change);
+        TestClient.Settings.Profiles.Update(change);
 
-    public void Settings(Func<ClientSettings, ClientSettings> change) => CurrentSettings.Store.Update(change);
+    public void Settings(Func<ClientSettings, ClientSettings> change) => TestClient.Settings.Update(change);
     public void Server(Dictionary<string, string> settings) => _session.Server.Decode(settings);
     public void OtherClient(RemoteClient client) => _session.Clients[client.ClientGuid] = client;
     public void Position(LatLngPosition position) => _session.Player.Side.LngLngPosition = position;

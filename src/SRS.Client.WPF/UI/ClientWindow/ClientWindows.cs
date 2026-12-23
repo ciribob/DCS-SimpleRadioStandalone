@@ -1,8 +1,8 @@
 ﻿using System;
 using System.Windows;
 using System.Windows.Threading;
+using SRS.Client.Core;
 using SRS.Client.ViewModels;
-using SRS.Client.WPF.Singletons;
 using SRS.Client.WPF.UI.ClientWindow.AWACSRadioOverlayWindow;
 using SRS.Client.WPF.UI.ClientWindow.ClientList;
 using SRS.Client.WPF.Utils;
@@ -25,40 +25,44 @@ public sealed class ClientWindows : IClientWindows
     private Window _radioOverlay;
     private long _radioOverlayKey;
     private Window _serverSettings;
+    private readonly ClientSession _session;
+    private readonly ISettingsStore<AppSettings> _settings;
 
-    public ClientWindows(Window owner)
+    public ClientWindows(Window owner, ClientSession session)
     {
+        _session = session;
+        _settings = AppSettings.In(session.Settings);
         _owner = owner;
     }
 
     public void ToggleRadioOverlay()
     {
         if (_radioOverlay is null or { IsVisible: false }) Close(ref _awacsOverlay); // one overlay at a time
-        if (Toggle(ref _radioOverlay, () => new RadioOverlayWindow.RadioOverlayWindow())) ShowOverlay(_radioOverlay);
+        if (Toggle(ref _radioOverlay, () => new RadioOverlayWindow.RadioOverlayWindow(_session))) ShowOverlay(_radioOverlay);
     }
 
     public void ToggleAWACSOverlay()
     {
         if (_awacsOverlay is null or { IsVisible: false }) Close(ref _radioOverlay);
-        if (Toggle(ref _awacsOverlay, () => new AwaRadioOverlayWindow())) ShowOverlay(_awacsOverlay);
+        if (Toggle(ref _awacsOverlay, () => new AwaRadioOverlayWindow(_session))) ShowOverlay(_awacsOverlay);
     }
 
     public void ToggleServerSettings()
     {
-        if (Toggle(ref _serverSettings, () => new ServerSettingsWindow.ServerSettingsWindow()))
+        if (Toggle(ref _serverSettings, () => new ServerSettingsWindow.ServerSettingsWindow(_session)))
             ShowOwned(_serverSettings);
     }
 
     public void ToggleClientList()
     {
-        if (Toggle(ref _clientList, () => new ClientListWindow())) ShowOwned(_clientList);
+        if (Toggle(ref _clientList, () => new ClientListWindow(_session))) ShowOwned(_clientList);
     }
 
     /// <summary>Closing the overlay would save where it is now.</summary>
     public void ResetRadioOverlay()
     {
         Close(ref _radioOverlay);
-        CurrentSettings.App.Update(s => s with
+        _settings.Update(s => s with
         {
             RadioX = 300, RadioY = 300, RadioWidth = 122, RadioHeight = 270, RadioOpacity = 1.0
         });
@@ -118,9 +122,9 @@ public sealed class ClientWindows : IClientWindows
         window = null;
     }
 
-    private static void ShowOverlay(Window window)
+    private void ShowOverlay(Window window)
     {
-        window.ShowInTaskbar = !CurrentSettings.App.Current.RadioOverlayTaskbarHide;
+        window.ShowInTaskbar = !_settings.Current.RadioOverlayTaskbarHide;
         window.Show();
     }
 

@@ -10,9 +10,9 @@ using System.Windows.Threading;
 using MahApps.Metro.Controls;
 using NLog;
 using SRS.Adapters.DCS;
+using SRS.Client.Core;
 using SRS.Client.ViewModels;
 using SRS.Client.WPF.Audio.Managers;
-using SRS.Client.WPF.Singletons;
 using SRS.Client.WPF.Utils;
 using SRS.Protocol;
 using SRS.Settings;
@@ -26,14 +26,16 @@ namespace SRS.Client.WPF.UI.ClientWindow;
 public partial class MainWindow : MetroWindow
 {
     private readonly DCSAutoConnect _autoConnect;
-    private readonly ISettingsStore<AppSettings> _settings = CurrentSettings.App;
+    private readonly ISettingsStore<AppSettings> _settings;
     private readonly Logger Logger = LogManager.GetCurrentClassLogger();
     private readonly MainViewModel _main;
     private readonly DispatcherTimer _timer = new() { Interval = TimeSpan.FromMilliseconds(100) };
     private readonly ClientWindows _windows;
 
-    public MainWindow()
+    public MainWindow(ISRSClient client)
     {
+        var session = client.Session;
+        _settings = AppSettings.In(session.Settings);
         GCSettings.LatencyMode = GCLatencyMode.SustainedLowLatency;
 
         InitializeComponent();
@@ -62,10 +64,10 @@ public partial class MainWindow : MetroWindow
             Logger.Info("Started DCS SRS Client " + SRSVersion.Current);
         }
 
-        _windows = new ClientWindows(this);
-        var input = new WindowsInput(this, CurrentClient.Session);
+        _windows = new ClientWindows(this, session);
+        var input = new WindowsInput(this, session);
         input.Pressed += _windows.Press;
-        _main = new MainViewModel(CurrentClient.Client, new WindowsAudio(input), new Dialogs(), _windows,
+        _main = new MainViewModel(client, new WindowsAudio(input, session.Settings), new Dialogs(), _windows,
             new CsvFavouriteServerStore(Environment.CurrentDirectory), input, new GitHubUpdates());
         DataContext = _main;
 
@@ -73,7 +75,7 @@ public partial class MainWindow : MetroWindow
         _timer.Start();
 
         _autoConnect =
-            new DCSAutoConnect(() => DCSSettings.In(CurrentSettings.Store).Current.DCSAutoConnectPort, _main.Connection.OfferAsync);
+            new DCSAutoConnect(() => DCSSettings.In(session.Settings).Current.DCSAutoConnectPort, _main.Connection.OfferAsync);
         _autoConnect.Start();
 
         _ = _main.CheckForUpdateAsync();

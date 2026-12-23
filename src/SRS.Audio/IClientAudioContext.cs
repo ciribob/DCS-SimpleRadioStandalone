@@ -15,6 +15,8 @@ public interface IClientAudioContext
     /// <summary>The rules of the server, or the defaults when not connected.</summary>
     ServerSettings Server { get; }
 
+    RadioSounds Sounds { get; }
+
     /// <summary>Finds another client on the server.</summary>
     bool TryGetClient(string guid, out ClientData client);
 }

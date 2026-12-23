@@ -1,45 +1,51 @@
-﻿using System;
+using System;
+using System.Collections.Concurrent;
 using System.Collections.Generic;
 using System.IO;
-using System.Linq;
 using SRS.Settings;
 
 namespace SRS.Audio.Effects;
 
-public class CachedAudioEffectProvider
+/// <summary>The sounds in the folder AudioEffects: the starts and ends of transmissions, tones, and cockpits.</summary>
+public sealed class AudioEffectLibrary
 {
-    public delegate Stream CachedEffectsLoaderDelegate(string fileName);
+    public delegate Stream EffectLoader(string fileName);
 
-    private static CachedAudioEffectProvider _instance;
+    private static readonly string Folder = Path.Combine(AppContext.BaseDirectory, "AudioEffects");
 
-    private readonly string sourceFolder;
+    private readonly ConcurrentDictionary<string, CachedAudioEffect> _ambient = new();
+    private readonly EffectLoader _loader;
 
-    private CachedAudioEffectProvider()
+    /// <param name="loader">For platforms where the sounds aren't files.</param>
+    public AudioEffectLibrary(EffectLoader loader = null)
     {
-        sourceFolder = Path.Combine(AppContext.BaseDirectory, "AudioEffects") + Path.DirectorySeparatorChar;
-        LoadEffects();
+        _loader = loader;
+
+        RadioTransmissionStart = LoadAll(CachedAudioEffect.AudioEffectTypes.RADIO_TRANS_START);
+        RadioTransmissionEnd = LoadAll(CachedAudioEffect.AudioEffectTypes.RADIO_TRANS_END);
+        IntercomTransmissionStart = LoadAll(CachedAudioEffect.AudioEffectTypes.INTERCOM_TRANS_START);
+        IntercomTransmissionEnd = LoadAll(CachedAudioEffect.AudioEffectTypes.INTERCOM_TRANS_END);
+
+        KY58EncryptionTransmitTone = Load(CachedAudioEffect.AudioEffectTypes.KY_58_TX);
+        KY58EncryptionEndTone = Load(CachedAudioEffect.AudioEffectTypes.KY_58_RX);
+        NATOTone = Load(CachedAudioEffect.AudioEffectTypes.NATO_TONE);
+        MIDSTransmitTone = Load(CachedAudioEffect.AudioEffectTypes.MIDS_TX);
+        MIDSEndTone = Load(CachedAudioEffect.AudioEffectTypes.MIDS_TX_END);
+        HAVEQUICKTone = Load(CachedAudioEffect.AudioEffectTypes.HAVEQUICK_TONE);
     }
 
-    //Used on Android or other platforms to change the loader system
-    public static CachedEffectsLoaderDelegate CachedEffectsLoader { get; set; }
+    // what the player can choose from. Never empty
+    public IReadOnlyList<CachedAudioEffect> RadioTransmissionStart { get; }
+    public IReadOnlyList<CachedAudioEffect> RadioTransmissionEnd { get; }
+    public IReadOnlyList<CachedAudioEffect> IntercomTransmissionStart { get; }
+    public IReadOnlyList<CachedAudioEffect> IntercomTransmissionEnd { get; }
 
-    private Dictionary<string, CachedAudioEffect> _ambientAudioEffects { get; } = new();
-
-    public List<CachedAudioEffect> RadioTransmissionStart { get; set; }
-    public List<CachedAudioEffect> RadioTransmissionEnd { get; set; }
-
-    public List<CachedAudioEffect> IntercomTransmissionStart { get; set; }
-    public List<CachedAudioEffect> IntercomTransmissionEnd { get; set; }
-
-    public static CachedAudioEffectProvider Instance
-    {
-        get
-        {
-            if (_instance == null) _instance = new CachedAudioEffectProvider();
-            //stops cyclic init
-            return _instance;
-        }
-    }
+    public CachedAudioEffect KY58EncryptionTransmitTone { get; }
+    public CachedAudioEffect KY58EncryptionEndTone { get; }
+    public CachedAudioEffect NATOTone { get; }
+    public CachedAudioEffect MIDSTransmitTone { get; }
+    public CachedAudioEffect MIDSEndTone { get; }
+    public CachedAudioEffect HAVEQUICKTone { get; }
 
     /// <summary>The sound the profile uses here.</summary>
     public CachedAudioEffect RadioStart(ProfileSettings profile)
@@ -65,162 +71,43 @@ public class CachedAudioEffectProvider
         return Find(IntercomTransmissionEnd, profile.IntercomEndSound);
     }
 
-    // the first one if it isn't there any more
-    private static CachedAudioEffect Find(List<CachedAudioEffect> effects, string fileName)
-    {
-        return effects.Find(effect => effect.FileName.Equals(fileName, StringComparison.OrdinalIgnoreCase)) ?? effects[0];
-    }
-
-    public CachedAudioEffect KY58EncryptionTransmitTone { get; set; }
-    public CachedAudioEffect KY58EncryptionEndTone { get; set; }
-    public CachedAudioEffect NATOTone { get; set; }
-    public CachedAudioEffect MIDSTransmitTone { get; set; }
-    public CachedAudioEffect MIDSEndTone { get; set; }
-
-    public CachedAudioEffect HAVEQUICKTone { get; set; }
-
-    public void LoadEffects()
-    {
-        //init lists
-        RadioTransmissionStart = new List<CachedAudioEffect>();
-        RadioTransmissionEnd = new List<CachedAudioEffect>();
-
-        IntercomTransmissionStart = new List<CachedAudioEffect>();
-        IntercomTransmissionEnd = new List<CachedAudioEffect>();
-
-        LoadRadioStartAndEndEffects();
-        LoadIntercomStartAndEndEffects();
-
-        KY58EncryptionTransmitTone =
-            new CachedAudioEffect(CachedAudioEffect.AudioEffectTypes.KY_58_TX, CachedEffectsLoader);
-        KY58EncryptionEndTone = new CachedAudioEffect(CachedAudioEffect.AudioEffectTypes.KY_58_RX, CachedEffectsLoader);
-
-        NATOTone = new CachedAudioEffect(CachedAudioEffect.AudioEffectTypes.NATO_TONE, CachedEffectsLoader);
-
-        MIDSTransmitTone = new CachedAudioEffect(CachedAudioEffect.AudioEffectTypes.MIDS_TX, CachedEffectsLoader);
-        MIDSEndTone = new CachedAudioEffect(CachedAudioEffect.AudioEffectTypes.MIDS_TX_END, CachedEffectsLoader);
-
-        HAVEQUICKTone = new CachedAudioEffect(CachedAudioEffect.AudioEffectTypes.HAVEQUICK_TONE, CachedEffectsLoader);
-    }
-
-    private void LoadRadioStartAndEndEffects()
-    {
-        if (Directory.Exists(sourceFolder))
-        {
-            var audioEffectsList = Directory.EnumerateFiles(sourceFolder);
-
-            //might need to split the path - we'll see
-            foreach (var effectPath in audioEffectsList)
-            {
-                var effect = effectPath.Split(Path.DirectorySeparatorChar).Last();
-
-                if (effect.ToLowerInvariant().StartsWith(CachedAudioEffect.AudioEffectTypes.RADIO_TRANS_START
-                        .ToString().ToLowerInvariant()))
-                {
-                    var audioEffect = new CachedAudioEffect(CachedAudioEffect.AudioEffectTypes.RADIO_TRANS_START,
-                        effect, effectPath, CachedEffectsLoader);
-
-                    if (audioEffect.AudioEffectFloat != null) RadioTransmissionStart.Add(audioEffect);
-                }
-                else if (effect.ToLowerInvariant().StartsWith(CachedAudioEffect.AudioEffectTypes.RADIO_TRANS_END
-                             .ToString().ToLowerInvariant()))
-                {
-                    var audioEffect = new CachedAudioEffect(CachedAudioEffect.AudioEffectTypes.RADIO_TRANS_END,
-                        effect, effectPath, CachedEffectsLoader);
-
-                    if (audioEffect.AudioEffectFloat != null) RadioTransmissionEnd.Add(audioEffect);
-                }
-            }
-
-            //IF the audio folder is missing - to avoid a crash, init with a blank one
-            if (RadioTransmissionStart.Count == 0)
-                RadioTransmissionStart.Add(
-                    new CachedAudioEffect(CachedAudioEffect.AudioEffectTypes.RADIO_TRANS_START, CachedEffectsLoader));
-
-            if (RadioTransmissionEnd.Count == 0)
-                RadioTransmissionEnd.Add(new CachedAudioEffect(CachedAudioEffect.AudioEffectTypes.RADIO_TRANS_END,
-                    CachedEffectsLoader));
-        }
-        else
-        {
-            //IF the audio folder is missing - to avoid a crash, init with a blank one
-            if (RadioTransmissionStart.Count == 0)
-                RadioTransmissionStart.Add(
-                    new CachedAudioEffect(CachedAudioEffect.AudioEffectTypes.RADIO_TRANS_START, CachedEffectsLoader));
-
-            if (RadioTransmissionEnd.Count == 0)
-                RadioTransmissionEnd.Add(new CachedAudioEffect(CachedAudioEffect.AudioEffectTypes.RADIO_TRANS_END,
-                    CachedEffectsLoader));
-        }
-    }
-
-    private void LoadIntercomStartAndEndEffects()
-    {
-        if (Directory.Exists(sourceFolder))
-        {
-            var audioEffectsList = Directory.EnumerateFiles(sourceFolder);
-
-            //might need to split the path - we'll see
-            foreach (var effectPath in audioEffectsList)
-            {
-                var effect = effectPath.Split(Path.DirectorySeparatorChar).Last();
-
-                if (effect.ToLowerInvariant().StartsWith(CachedAudioEffect.AudioEffectTypes.INTERCOM_TRANS_START
-                        .ToString().ToLowerInvariant()))
-                {
-                    var audioEffect = new CachedAudioEffect(CachedAudioEffect.AudioEffectTypes.INTERCOM_TRANS_START,
-                        effect, effectPath, CachedEffectsLoader);
-
-                    if (audioEffect.AudioEffectFloat != null) IntercomTransmissionStart.Add(audioEffect);
-                }
-                else if (effect.ToLowerInvariant().StartsWith(CachedAudioEffect.AudioEffectTypes.INTERCOM_TRANS_END
-                             .ToString().ToLowerInvariant()))
-                {
-                    var audioEffect = new CachedAudioEffect(CachedAudioEffect.AudioEffectTypes.INTERCOM_TRANS_END,
-                        effect, effectPath, CachedEffectsLoader);
-
-                    if (audioEffect.AudioEffectFloat != null) IntercomTransmissionEnd.Add(audioEffect);
-                }
-            }
-
-            //IF the audio folder is missing - to avoid a crash, init with a blank one
-            if (IntercomTransmissionStart.Count == 0)
-                IntercomTransmissionStart.Add(
-                    new CachedAudioEffect(CachedAudioEffect.AudioEffectTypes.INTERCOM_TRANS_START,
-                        CachedEffectsLoader));
-
-            if (IntercomTransmissionEnd.Count == 0)
-                IntercomTransmissionEnd.Add(
-                    new CachedAudioEffect(CachedAudioEffect.AudioEffectTypes.INTERCOM_TRANS_END, CachedEffectsLoader));
-        }
-        else
-        {
-            //IF the audio folder is missing - to avoid a crash, init with a blank one
-            if (IntercomTransmissionStart.Count == 0)
-                IntercomTransmissionStart.Add(
-                    new CachedAudioEffect(CachedAudioEffect.AudioEffectTypes.INTERCOM_TRANS_START,
-                        CachedEffectsLoader));
-
-            if (IntercomTransmissionEnd.Count == 0)
-                IntercomTransmissionEnd.Add(
-                    new CachedAudioEffect(CachedAudioEffect.AudioEffectTypes.INTERCOM_TRANS_END, CachedEffectsLoader));
-        }
-    }
-
-    //TODO unload ever?
+    /// <summary>The background of a cockpit. Loaded when it is first heard, and kept.</summary>
     public CachedAudioEffect GetAmbientEffect(string name)
     {
-        name = name.ToLowerInvariant();
-        if (_ambientAudioEffects.TryGetValue(name, out var effect)) return effect;
+        return _ambient.GetOrAdd(name.ToLowerInvariant(), key => new CachedAudioEffect(
+            CachedAudioEffect.AudioEffectTypes.AMBIENT_COCKPIT, key + ".wav", Path.Combine(Folder, "Ambient", key + ".wav"),
+            _loader));
+    }
 
-        effect = new CachedAudioEffect(CachedAudioEffect.AudioEffectTypes.AMBIENT_COCKPIT,
-            name + ".wav",
-            AppDomain.CurrentDomain.BaseDirectory +
-            $"{Path.DirectorySeparatorChar}AudioEffects{Path.DirectorySeparatorChar}Ambient{Path.DirectorySeparatorChar}" +
-            name + ".wav", CachedEffectsLoader);
+    // the first one if it isn't there any more
+    private static CachedAudioEffect Find(IReadOnlyList<CachedAudioEffect> effects, string fileName)
+    {
+        foreach (var effect in effects)
+            if (effect.FileName.Equals(fileName, StringComparison.OrdinalIgnoreCase))
+                return effect;
+        return effects[0];
+    }
 
-        _ambientAudioEffects[name] = effect;
+    private CachedAudioEffect Load(CachedAudioEffect.AudioEffectTypes type)
+    {
+        return new CachedAudioEffect(type, _loader);
+    }
 
-        return effect;
+    /// <summary>Every file whose name starts with the type. Without any, one that is silent.</summary>
+    private List<CachedAudioEffect> LoadAll(CachedAudioEffect.AudioEffectTypes type)
+    {
+        var effects = new List<CachedAudioEffect>();
+        if (Directory.Exists(Folder))
+            foreach (var path in Directory.EnumerateFiles(Folder))
+            {
+                var name = Path.GetFileName(path);
+                if (!name.StartsWith(type.ToString(), StringComparison.OrdinalIgnoreCase)) continue;
+
+                var effect = new CachedAudioEffect(type, name, path, _loader);
+                if (effect.AudioEffectFloat != null) effects.Add(effect);
+            }
+
+        if (effects.Count == 0) effects.Add(Load(type));
+        return effects;
     }
 }

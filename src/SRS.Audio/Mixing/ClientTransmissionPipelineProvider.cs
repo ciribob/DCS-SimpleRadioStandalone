@@ -61,7 +61,7 @@ internal class ClientTransmissionPipelineProvider
             {
                 if (!TxRadioModels.TryGetValue("intercom", out var intercomModel))
                 {
-                    intercomModel = RadioModelFactory.Instance.LoadTxOrDefaultIntercom("intercom");
+                    intercomModel = _context.Sounds.Models.LoadTxOrDefaultIntercom("intercom");
                     TxRadioModels.Add("intercom", intercomModel);
                 }
                 wetProvider = BuildRadioPipeline(wetProvider, intercomModel, transmission);
@@ -188,7 +188,7 @@ internal class ClientTransmissionPipelineProvider
             TxRadioModel hfNoise = null;
             if(!TxRadioModels.TryGetValue("hfnoise", out hfNoise))
             {
-                hfNoise = RadioModelFactory.Instance.LoadTxRadio("hfnoise");
+                hfNoise = _context.Sounds.Models.LoadTxRadio("hfnoise");
                 TxRadioModels.Add("hfnoise", hfNoise);
             }
 
@@ -291,7 +291,7 @@ internal class ClientTransmissionPipelineProvider
 
         if (!TxRadioModels.TryGetValue(candidateModel, out var radioModel))
         {
-            radioModel = RadioModelFactory.Instance.LoadTxOrDefaultRadio(candidateModel);
+            radioModel = _context.Sounds.Models.LoadTxOrDefaultRadio(candidateModel);
             TxRadioModels.Add(candidateModel, radioModel);
         }
 
@@ -322,7 +322,7 @@ internal class ClientTransmissionPipelineProvider
     {
         var loadedTones = new Dictionary<CachedAudioEffect.AudioEffectTypes, VolumeCachedEffectProvider>();
         
-        var effectProvider = CachedAudioEffectProvider.Instance;
+        var effectProvider = _context.Sounds.Effects;
         loadedTones.Add(CachedAudioEffect.AudioEffectTypes.NATO_TONE, new VolumeCachedEffectProvider(new CachedEffectProvider(effectProvider.NATOTone)));
         loadedTones.Add(CachedAudioEffect.AudioEffectTypes.HAVEQUICK_TONE, new VolumeCachedEffectProvider(new CachedEffectProvider(effectProvider.HAVEQUICKTone)));
 

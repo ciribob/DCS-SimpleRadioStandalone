@@ -7,12 +7,12 @@ public sealed class GitHubUpdates : IUpdates
 {
     public async Task<Update> FindAsync(bool betaAllowed)
     {
-        var found = await Task.Run(() => UpdaterChecker.Instance.CheckForUpdateAsync(betaAllowed));
+        var found = await Task.Run(() => UpdaterChecker.CheckForUpdateAsync(betaAllowed));
         return found.UpdateAvailable ? new Update(found.Branch, found.Url) : null;
     }
 
     public bool Install(Update update)
     {
-        return UpdaterChecker.Instance.LaunchUpdater(update.Branch == "beta");
+        return UpdaterChecker.LaunchUpdater(update.Branch == "beta");
     }
 }

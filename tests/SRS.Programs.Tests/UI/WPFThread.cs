@@ -3,7 +3,7 @@ using System.Threading;
 using System.Threading.Tasks;
 using System.Windows;
 using System.Windows.Threading;
-using SRS.Client.WPF.Singletons;
+using SRS.Client.WPF;
 
 namespace SRS.Programs.Tests.UI;
 
@@ -48,7 +48,7 @@ internal static class WPFThread
                 var application = new Application { ShutdownMode = ShutdownMode.OnExplicitShutdown };
                 application.Resources.MergedDictionaries.Add(new ResourceDictionary
                 {
-                    Source = new Uri("pack://application:,,,/" + typeof(CurrentClient).Assembly.GetName().Name +
+                    Source = new Uri("pack://application:,,,/" + typeof(ClientFactory).Assembly.GetName().Name +
                                      ";component/Themes/Styles.xaml")
                 });
                 started.SetResult(application.Dispatcher);

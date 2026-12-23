@@ -2,6 +2,7 @@
 using System.Collections.Generic;
 using System.Linq;
 using System.Threading.Tasks;
+using SRS.Audio;
 using SRS.Client.Net;
 using SRS.Protocol;
 using SRS.Protocol.Player;
@@ -30,9 +31,12 @@ public sealed class ClientSession
     /// <param name="presets">
     ///     The presets of a radio (1 is the first), for programs that show them. Without it they are only used by the controls.
     /// </param>
-    public ClientSession(ClientSettingsStore settings, Func<ClientSession, int, IRadioPresets> presets = null)
+    /// <param name="sounds">To share them with another session.</param>
+    public ClientSession(ClientSettingsStore settings, Func<ClientSession, int, IRadioPresets> presets = null,
+        RadioSounds sounds = null)
     {
         Settings = settings;
+        Sounds = sounds ?? new RadioSounds();
         Player = new PlayerState(() => Server.Current) { ExternalAWACSSelected = false };
 
         var all = new IRadioPresets[Constants.MAX_RADIOS];
@@ -50,6 +54,7 @@ public sealed class ClientSession
     public string Guid { get; } = ShortGuid.NewGuid();
 
     public ClientSettingsStore Settings { get; }
+    public RadioSounds Sounds { get; }
     public SyncedServerSettings Server { get; } = new();
 
     /// <summary>Everyone else on the server.</summary>

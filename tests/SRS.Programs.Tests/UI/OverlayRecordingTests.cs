@@ -15,7 +15,7 @@ using System.Windows.Threading;
 using Microsoft.VisualStudio.TestTools.UnitTesting;
 using SRS.Client.Core;
 using SRS.Client.Net;
-using SRS.Client.WPF.Singletons;
+using SRS.Client.WPF;
 using SRS.Client.WPF.UI.ClientWindow;
 using SRS.Client.WPF.UI.ClientWindow.AWACSRadioOverlayWindow;
 using SRS.Client.WPF.UI.ClientWindow.RadioOverlayWindow;
@@ -53,7 +53,7 @@ public class OverlayRecordingTests
         ["EXTERNAL_AWACS_MODE"] = "true", ["COALITION_AUDIO_SECURITY"] = "false"
     };
 
-    private static ClientSession Session => CurrentClient.Session;
+    private static ClientSession Session => TestClient.Session;
 
     [TestMethod]
     [DataRow("radio", 1)]
@@ -75,7 +75,7 @@ public class OverlayRecordingTests
             player.OtherClient(Other("c", 30e6, Modulation.FM));
             WPFThread.Run(() =>
             {
-                Window window = overlay == "radio" ? new RadioOverlayWindow() : new AwaRadioOverlayWindow();
+                Window window = overlay == "radio" ? new RadioOverlayWindow(Session) : new AwaRadioOverlayWindow(Session);
                 ((DispatcherTimer)typeof(OverlayWindow).GetField("_updateTimer", Private)!.GetValue(window)!).Stop();
                 window.ShowInTaskbar = false;
                 window.ShowActivated = false;

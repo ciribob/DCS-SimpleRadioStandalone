@@ -4,14 +4,13 @@ using System.Windows;
 using System.Windows.Input;
 using System.Windows.Threading;
 using SRS.Client.ViewModels;
-using SRS.Client.WPF.Singletons;
 using SRS.Settings;
 
 namespace SRS.Client.WPF.UI.ClientWindow;
 
 /// <summary>
 ///     What the two radio overlays have in common: they float, keep their shape, and scale what is in them.
-///     Not abstract, because XAML can't name such a window.
+///     XAML needs its public constructor, to give such a window a name.
 /// </summary>
 public class OverlayWindow : Window
 {
@@ -29,7 +28,8 @@ public class OverlayWindow : Window
         _updateTimer.Tick += (_, _) => Refresh();
     }
 
-    protected static ISettingsStore<AppSettings> Settings => CurrentSettings.App;
+    /// <summary>To be set in the constructor.</summary>
+    protected ISettingsStore<AppSettings> Settings { get; init; }
 
     /// <summary>Width divided by height.</summary>
     protected double AspectRatio { get; set; }

@@ -1,7 +1,8 @@
 ﻿using System;
 using System.ComponentModel;
 using SRS.Client.ViewModels.Overlays;
-using SRS.Client.WPF.Singletons;
+using SRS.Client.Core;
+using SRS.Client.ViewModels;
 
 namespace SRS.Client.WPF.UI.ClientWindow.AWACSRadioOverlayWindow;
 
@@ -10,10 +11,12 @@ namespace SRS.Client.WPF.UI.ClientWindow.AWACSRadioOverlayWindow;
 /// </summary>
 public partial class AwaRadioOverlayWindow : OverlayWindow
 {
-    private readonly AWACSOverlayViewModel _radios = new(CurrentClient.Session, TranslatedOverlayWords.Get());
+    private readonly AWACSOverlayViewModel _radios;
 
-    public AwaRadioOverlayWindow()
+    public AwaRadioOverlayWindow(ClientSession session)
     {
+        Settings = AppSettings.In(session.Settings);
+        _radios = new AWACSOverlayViewModel(session, TranslatedOverlayWords.Get());
         DataContext = _radios;
         InitializeComponent();
 

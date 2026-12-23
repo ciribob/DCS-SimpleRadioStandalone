@@ -78,7 +78,7 @@ public class WebSocketTests
         using var page = await ConnectAsync(Page);
         SpinWait.SpinUntil(() => false, 200);
 
-        var session = Client.WPF.Singletons.CurrentClient.Session;
+        var session = TestClient.Session;
         var started = Environment.TickCount64;
         for (var i = 0; i < 100; i++) session.PassToPrograms(new byte[1_000_000]);
         Assert.IsLessThan(400, Environment.TickCount64 - started);

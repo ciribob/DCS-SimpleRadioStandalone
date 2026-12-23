@@ -13,7 +13,7 @@ using SRS.Adapters.DCS.LotATC;
 using SRS.Adapters.DCS.VAICOM;
 using SRS.Client.Core;
 using SRS.Client.Net;
-using SRS.Client.WPF.Singletons;
+using SRS.Client.WPF;
 using SRS.Protocol.Player;
 using SRS.Radios.State;
 using SRS.Settings;
@@ -28,7 +28,7 @@ internal sealed class GameDriver : IDisposable
 {
     private readonly ConcurrentQueue<(ClientData, bool)> _sent = new();
     private readonly UdpClient _socket = new(new IPEndPoint(IPAddress.Loopback, 0));
-    private readonly ClientSession _state = CurrentClient.Session;
+    private readonly ClientSession _state = TestClient.Session;
     private readonly GameLinks _games;
 
     public GameDriver(Func<ClientSettings, ClientSettings> settings = null)
@@ -38,21 +38,21 @@ internal sealed class GameDriver : IDisposable
         {
             LastSeenName = "Me", CommandListenerPort = ports[5], AllowRecording = true, DisEntityId = 7
         };
-        CurrentSettings.Store.Update(_ => settings == null ? from : settings(from));
-        DCSSettings.In(CurrentSettings.Store).Update(_ => new DCSSettings
+        TestClient.Settings.Update(_ => settings == null ? from : settings(from));
+        DCSSettings.In(TestClient.Settings).Update(_ => new DCSSettings
         {
             DCSIncomingPort = ports[0], DCSIncomingGameGuiPort = ports[1], DCSLineOfSightIncomingPort = ports[2],
             LotATCIncomingPort = ports[3], VAICOMIncomingPort = ports[4], DCSOutgoingInfoPort = Port(Info),
             DCSOutgoingOtherPort = Port(Other), DCSLineOfSightOutgoingPort = Port(DCSLineOfSight),
             LotATCOutgoingPort = Port(LotATCLineOfSight), LotATCHeightOffset = 50
         });
-        CurrentSettings.Store.Profiles.Update(_ => new ProfileSettings());
-        CurrentClient.Session.Server.Decode(new Dictionary<string, string>
+        TestClient.Settings.Profiles.Update(_ => new ProfileSettings());
+        TestClient.Session.Server.Decode(new Dictionary<string, string>
         {
             ["LOS_ENABLED"] = "false", ["DISTANCE_ENABLED"] = "false", ["EXTERNAL_AWACS_MODE"] = "true",
             ["COALITION_AUDIO_SECURITY"] = "false", ["SHOW_TUNED_COUNT"] = "true"
         });
-        CurrentClient.Session.Clients.Clear();
+        TestClient.Session.Clients.Clear();
         Player.Radios.Reset();
         Player.Side.Reset();
         Player.LastSent = 0;
@@ -67,8 +67,8 @@ internal sealed class GameDriver : IDisposable
         _games.Start();
     }
 
-    private static ClientSettings Settings => CurrentSettings.Store.Current;
-    private static DCSSettings Ports => DCSSettings.In(CurrentSettings.Store).Current;
+    private static ClientSettings Settings => TestClient.Settings.Current;
+    private static DCSSettings Ports => DCSSettings.In(TestClient.Settings).Current;
 
     // what the programs receive
     public UdpClient Info { get; } = new(new IPEndPoint(IPAddress.Loopback, 0));
@@ -113,12 +113,12 @@ internal sealed class GameDriver : IDisposable
 
     public static void Server(string key, string value)
     {
-        CurrentClient.Session.Server.Decode(new Dictionary<string, string> { [key] = value });
+        TestClient.Session.Server.Decode(new Dictionary<string, string> { [key] = value });
     }
 
     public static RemoteClient OtherClient(string guid, LatLngPosition position)
     {
-        return CurrentClient.Session.Clients[guid] = new RemoteClient
+        return TestClient.Session.Clients[guid] = new RemoteClient
             { ClientGuid = guid, Name = guid, LatLngPosition = position };
     }
 

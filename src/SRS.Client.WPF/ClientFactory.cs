@@ -1,5 +1,3 @@
-﻿using System.Collections.Generic;
-using System.Linq;
 using System.Threading.Tasks;
 using SRS.Adapters.DCS;
 using SRS.Adapters.DCS.LotATC;
@@ -11,37 +9,27 @@ using SRS.Client.WPF.UI;
 using SRS.Radios.Presets;
 using SRS.Settings;
 
-namespace SRS.Client.WPF.Singletons;
+namespace SRS.Client.WPF;
 
-/// <summary>This program is one client. Everything about it is in the session; this links it to the windows.</summary>
-public static class CurrentClient
+/// <summary>Puts together the client that this program is: which games it knows, and how it finds presets and speech.</summary>
+public static class ClientFactory
 {
-    static CurrentClient()
+    public static ISRSClient Create(ClientSettingsStore settings)
     {
-        Session = new ClientSession(CurrentSettings.Store, (session, radio) => new PresetChannelsViewModel(
-            session, radio, new FilePresetChannelsStore(session.Settings), new Dialogs()));
-        Client = new SRSClient(Session, session => new DCSAdapter(session), session => new LotATCAdapter(session),
-            session => new VAICOMAdapter(session), session => new UDPCommandListener(session),
-            session => new WebSocketCommandListener(session, LotATCAdapter.PortFor))
+        var session = new ClientSession(settings, (session, radio) => new PresetChannelsViewModel(
+            session, radio, new FilePresetChannelsStore(settings), new Dialogs()));
+
+        session.NewAircraft += message =>
+        {
+            if (settings.Current.AutoSelectProfile)
+                settings.Profiles.Select(settings.Profiles.NameFor(message.unit, message.seat));
+            return Task.CompletedTask;
+        };
+
+        return new SRSClient(session, s => new DCSAdapter(s), s => new LotATCAdapter(s), s => new VAICOMAdapter(s),
+            s => new UDPCommandListener(s), s => new WebSocketCommandListener(s, LotATCAdapter.PortFor))
         {
             VoiceDetector = () => new WebRtcVoiceDetector()
         };
-        Presets = Session.Presets.Cast<PresetChannelsViewModel>().ToList();
-
-        Session.NewAircraft += message =>
-        {
-            var profiles = Session.Settings.Profiles;
-            if (Session.Settings.Current.AutoSelectProfile)
-                profiles.Select(profiles.NameFor(message.unit, message.seat));
-            return Task.CompletedTask;
-        };
     }
-
-    public static ClientSession Session { get; }
-
-    /// <summary>Connects the session to servers.</summary>
-    public static ISRSClient Client { get; }
-
-    /// <summary>The presets of each radio, starting with radio 1.</summary>
-    public static IReadOnlyList<PresetChannelsViewModel> Presets { get; }
 }

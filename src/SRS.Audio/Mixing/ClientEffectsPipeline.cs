@@ -24,22 +24,6 @@ public class ClientEffectsPipeline
     private readonly IClientAudioContext _context;
     private static readonly Logger Logger = LogManager.GetCurrentClassLogger();
 
-    private string ModelsFolder
-    {
-        get
-        {
-            return Path.Combine(Directory.GetCurrentDirectory(), "RadioModels");
-        }
-    }
-
-    private string ModelsCustomFolder
-    {
-        get
-        {
-            return Path.Combine(Directory.GetCurrentDirectory(), "RadioModelsCustom");
-        }
-    }
-
     public ClientEffectsPipeline(IClientAudioContext context)
     {
         _context = context;
@@ -95,7 +79,7 @@ public class ClientEffectsPipeline
         var desiredName = settings.PerRadioModelEffects && modelName != null ? modelName : string.Empty;
         if (!RxRadioModels.TryGetValue(desiredName, out var radioModel))
         {
-            radioModel = RadioModelFactory.Instance.LoadRxOrDefaultIntercom(desiredName);
+            radioModel = _context.Sounds.Models.LoadRxOrDefaultIntercom(desiredName);
             RxRadioModels.Add(desiredName, radioModel);
         }
 

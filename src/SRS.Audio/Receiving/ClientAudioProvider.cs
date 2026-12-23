@@ -21,7 +21,7 @@ public class ClientAudioProvider : AudioProvider
     //progress per radio
     private readonly Dictionary<string, int>[] ambientEffectProgress;
 
-    private readonly CachedAudioEffectProvider audioEffectProvider = CachedAudioEffectProvider.Instance;
+    private readonly AudioEffectLibrary audioEffectProvider;
     private readonly ClientTransmissionPipelineProvider pipeline;
 
     private readonly IClientAudioContext _context;
@@ -32,6 +32,7 @@ public class ClientAudioProvider : AudioProvider
     public ClientAudioProvider(IClientAudioContext context, bool own = false)
     {
         _context = context;
+        audioEffectProvider = context.Sounds.Effects;
         pipeline = new ClientTransmissionPipelineProvider(context);
 
         var radios = Constants.MAX_RADIOS;

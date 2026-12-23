@@ -5,7 +5,8 @@ using System.Windows;
 using System.Windows.Input;
 using System.Windows.Interop;
 using SRS.Client.ViewModels.Overlays;
-using SRS.Client.WPF.Singletons;
+using SRS.Client.Core;
+using SRS.Client.ViewModels;
 using SRS.Protocol;
 
 namespace SRS.Client.WPF.UI.ClientWindow.RadioOverlayWindow;
@@ -19,14 +20,19 @@ public partial class RadioOverlayWindow : OverlayWindow
 
     private readonly double _radioHeight;
 
-    private readonly RadioOverlayViewModel _radios = new(CurrentClient.Session, TranslatedOverlayWords.Get());
+    private readonly RadioOverlayViewModel _radios;
+
+    private readonly ClientSession _session;
 
     private long _lastFocus;
 
     private RadioCapabilities _radioCapabilitiesWindow;
 
-    public RadioOverlayWindow()
+    public RadioOverlayWindow(ClientSession session)
     {
+        Settings = AppSettings.In(session.Settings);
+        _session = session;
+        _radios = new RadioOverlayViewModel(session, TranslatedOverlayWords.Get());
         DataContext = _radios;
         InitializeComponent();
 
@@ -113,7 +119,7 @@ public partial class RadioOverlayWindow : OverlayWindow
         {
             _radioCapabilitiesWindow?.Close();
 
-            _radioCapabilitiesWindow = new RadioCapabilities();
+            _radioCapabilitiesWindow = new RadioCapabilities(_session);
             _radioCapabilitiesWindow.WindowStartupLocation = WindowStartupLocation.CenterOwner;
             _radioCapabilitiesWindow.Owner = this;
             _radioCapabilitiesWindow.ShowDialog();

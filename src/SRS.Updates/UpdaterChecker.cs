@@ -11,18 +11,13 @@ using SRS.Protocol;
 
 namespace SRS.Updates;
 
-public class UpdaterChecker
+public static class UpdaterChecker
 {
     private static readonly Logger _logger = LogManager.GetCurrentClassLogger();
 
     private static readonly TimeSpan MaximumWait = TimeSpan.FromMinutes(1);
 
-    public static UpdaterChecker Instance { get; } = new();
-
-    // Constructor passes version to base for GitHubClient initialization
-    private UpdaterChecker() { }
-
-    public async Task<UpdateResult> CheckForUpdateAsync(bool checkForBetaUpdates)
+    public static async Task<UpdateResult> CheckForUpdateAsync(bool checkForBetaUpdates)
     {
         var currentVersion = Version.Parse(SRSVersion.Current);
 #if DEBUG
@@ -50,7 +45,7 @@ public class UpdaterChecker
 #endif
     }
 
-    private bool IsDCSRunning()
+    private static bool IsDCSRunning()
     {
         foreach (var clsProcess in Process.GetProcesses())
             if (clsProcess.ProcessName.ToLower().Trim().Equals("dcs"))
@@ -59,7 +54,7 @@ public class UpdaterChecker
         return false;
     }
 
-    public bool LaunchUpdater(bool beta)
+    public static bool LaunchUpdater(bool beta)
     {
         if (!OperatingSystem.IsWindows())
             return false;

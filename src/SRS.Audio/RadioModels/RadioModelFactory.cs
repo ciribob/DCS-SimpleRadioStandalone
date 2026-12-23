@@ -69,9 +69,7 @@ internal class RadioModelFactory
         }
     }
 
-    public static RadioModelFactory Instance = new();
-
-    private RadioModelFactory()
+    public RadioModelFactory()
     {
         LoadTemplates();
     }

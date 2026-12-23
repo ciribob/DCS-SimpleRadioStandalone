@@ -13,7 +13,7 @@ using SRS.Input;
 using SRS.Input.DirectInput;
 using SRS.Settings.Input;
 
-namespace SRS.Client.WPF.Singletons;
+namespace SRS.Client.WPF;
 
 /// <summary>
 ///     The keyboard, mouse and joysticks of this program, and what their keys do. The devices are only opened when they

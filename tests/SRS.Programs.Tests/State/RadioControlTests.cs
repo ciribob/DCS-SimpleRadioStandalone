@@ -5,7 +5,7 @@ using System.Linq;
 using System.Text.Json;
 using System.Threading;
 using Microsoft.VisualStudio.TestTools.UnitTesting;
-using SRS.Client.WPF.Singletons;
+using SRS.Client.WPF;
 using SRS.Protocol.Player;
 using SRS.Radios.Presets;
 using SRS.Radios.State;
@@ -57,16 +57,16 @@ public class RadioControlTests
     public void TheRadiosWorkWithoutReadablePresets(string problem) // was known bug #134
     {
         var folder = problem == "no folder" ? Path.Combine(_presets, "gone") : _presets;
-        CurrentSettings.Store.Update(s => s with { LastPresetsFolder = folder });
+        TestClient.Settings.Update(s => s with { LastPresetsFolder = folder });
         using var locked = File.Open(Path.Combine(_presets, "UHF.txt"), FileMode.Open, FileAccess.Read, FileShare.None);
 
         _player.Receive(Aircraft());
         Assert.IsTrue(_player.Radios.IsCurrent());
         Assert.AreEqual(260000000, _player.Radios.radios[1].freq);
         Assert.AreEqual(Modulation.AM, _player.Radios.radios[2].modulation, "the radios after it, too");
-        Assert.IsEmpty(CurrentClient.Presets[0].Channels);
+        Assert.IsEmpty(TestClient.Presets[0].Channels);
         if (problem == "no folder")
-            Assert.IsNull(new FilePresetChannelsStore(CurrentSettings.Store).CreatePresetFile("VHF"));
+            Assert.IsNull(new FilePresetChannelsStore(TestClient.Settings).CreatePresetFile("VHF"));
     }
 
     [TestMethod]

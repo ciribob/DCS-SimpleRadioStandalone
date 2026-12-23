@@ -20,7 +20,7 @@ public class RadioMixingProvider : ISampleProvider
     private static readonly Logger logger = LogManager.GetCurrentClassLogger();
     private readonly AudioRecordingManager _audioRecordingManager;
 
-    private readonly CachedAudioEffectProvider _cachedAudioEffectsProvider;
+    private readonly AudioEffectLibrary _cachedAudioEffectsProvider;
     private readonly CircularFloatBuffer effectsBuffer;
 
 
@@ -52,8 +52,7 @@ public class RadioMixingProvider : ISampleProvider
 
         //5 seconds worth of buffer
         effectsBuffer = new CircularFloatBuffer(WaveFormat.SampleRate * 5);
-        _cachedAudioEffectsProvider = CachedAudioEffectProvider.Instance;
-        ;
+        _cachedAudioEffectsProvider = context.Sounds.Effects;
 
         //   waveWriter = new NAudio.Wave.WaveFileWriter($@"C:\\temp\\output{Guid.NewGuid()}.wav", new WaveFormat(AudioManager.OUTPUT_SAMPLE_RATE, 2));
     }

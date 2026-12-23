@@ -10,6 +10,7 @@ public sealed class SessionAudioContext(ClientSession session) : IClientAudioCon
     public ISettingsStore<ClientSettings> Settings => session.Settings;
     public ISettingsStore<ProfileSettings> Profile => session.Settings.Profiles;
     public ServerSettings Server => session.Server.Current;
+    public RadioSounds Sounds => session.Sounds;
 
     public bool TryGetClient(string guid, out ClientData client)
     {

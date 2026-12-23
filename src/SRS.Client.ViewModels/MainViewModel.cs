@@ -36,7 +36,7 @@ public sealed partial class MainViewModel : ObservableObject
         ExternalAWACS = new ExternalAWACSViewModel(client);
         Status = new ClientStatusViewModel(_session);
         Favourites = new FavouriteServersViewModel(favourites, _session.Settings, dialogs);
-        Settings = new SettingsViewModel(_session.Settings, dialogs, windows);
+        Settings = new SettingsViewModel(_session.Settings, _session.Sounds, dialogs, windows);
         Keys = new KeysViewModel(_session.Settings, keys, dialogs);
         Refresh();
     }

@@ -7,7 +7,7 @@ using SRS.Audio.Devices;
 using SRS.Client.Core.Voice;
 using SRS.Client.ViewModels;
 using SRS.Client.WPF.Properties;
-using SRS.Client.WPF.Singletons;
+using SRS.Settings;
 using SRS.Client.WPF.UI;
 
 namespace SRS.Client.WPF.Audio.Managers;
@@ -17,6 +17,7 @@ public sealed class WindowsAudio : IClientAudio
 {
     private static readonly Logger Logger = LogManager.GetCurrentClassLogger();
     private readonly WindowsInput _input;
+    private readonly ClientSettingsStore _settings;
     private readonly object _lock = new();
 
     private VoiceDevices _devices;
@@ -24,8 +25,9 @@ public sealed class WindowsAudio : IClientAudio
     private float _speakerBoost = 1.0f;
     private VoiceClient _voice;
 
-    public WindowsAudio(WindowsInput input)
+    public WindowsAudio(WindowsInput input, ClientSettingsStore settings)
     {
+        _settings = settings;
         _input = input;
 
         var microphones = AudioDevices.Backend.Inputs();
@@ -102,7 +104,7 @@ public sealed class WindowsAudio : IClientAudio
     {
         try
         {
-            _preview = new AudioPreview { SpeakerBoost = _speakerBoost };
+            _preview = new AudioPreview(_settings) { SpeakerBoost = _speakerBoost };
             _preview.StartPreview(chosen);
         }
         catch (Exception ex)

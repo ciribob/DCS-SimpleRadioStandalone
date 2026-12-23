@@ -4,7 +4,7 @@ using System.Windows;
 using System.Windows.Threading;
 using MahApps.Metro.Controls;
 using SRS.Client.ViewModels.Overlays;
-using SRS.Client.WPF.Singletons;
+using SRS.Client.Core;
 
 namespace SRS.Client.WPF.UI.ClientWindow.RadioOverlayWindow;
 
@@ -12,9 +12,9 @@ public partial class RadioCapabilities : MetroWindow
 {
     private readonly DispatcherTimer _updateTimer = new() { Interval = TimeSpan.FromSeconds(1) };
 
-    public RadioCapabilities()
+    public RadioCapabilities(ClientSession session)
     {
-        var capabilities = new RadioCapabilitiesViewModel(CurrentClient.Session, TranslatedOverlayWords.Get());
+        var capabilities = new RadioCapabilitiesViewModel(session, TranslatedOverlayWords.Get());
         DataContext = capabilities;
         InitializeComponent();
 

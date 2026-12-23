@@ -8,11 +8,12 @@ using System.Threading.Tasks;
 using System.Windows;
 using System.Windows.Controls;
 using Microsoft.VisualStudio.TestTools.UnitTesting;
+using SRS.Audio;
 using SRS.Client.Core;
 using SRS.Client.Net;
 using SRS.Client.ViewModels;
 using SRS.Client.ViewModels.Overlays;
-using SRS.Client.WPF.Singletons;
+using SRS.Client.WPF;
 using SRS.Client.WPF.UI;
 using SRS.Client.WPF.UI.ClientWindow;
 using SRS.Client.WPF.UI.ClientWindow.AWACSRadioOverlayWindow;
@@ -39,7 +40,7 @@ namespace SRS.Programs.Tests.UI;
 [DoNotParallelize]
 public class ViewTests
 {
-    private static ClientSession Session => CurrentClient.Session;
+    private static ClientSession Session => TestClient.Session;
 
     [TestMethod]
     public void EveryBindingFindsItsProperty()
@@ -61,28 +62,28 @@ public class ViewTests
                     Content = new FavouriteServersView
                     {
                         DataContext = new FavouriteServersViewModel(new CsvFavouriteServerStore(folder.FullName),
-                            CurrentSettings.Store, new Dialogs())
+                            TestClient.Settings, new Dialogs())
                     }
                 });
                 Show(new Window { Content = new PresetChannelsView { DataContext = Presets() } });
                 Show(new Window
                     { Content = new InstructorModeView { DataContext = new InstructorModeViewModel(Session, 1) } });
                 Session.Player.Radios.LastUpdate = MonotonicClock.Ticks;
-                Show(new RadioOverlayWindow());
-                Show(new AwaRadioOverlayWindow());
-                Show(new RadioCapabilities());
-                Show(new ClientListWindow());
-                Show(new ServerSettingsWindow());
+                Show(new RadioOverlayWindow(Session));
+                Show(new AwaRadioOverlayWindow(Session));
+                Show(new RadioCapabilities(Session));
+                Show(new ClientListWindow(Session));
+                Show(new ServerSettingsWindow(Session));
                 var desktop = new FakeDesktop();
                 Show(new Window
                 {
                     Content = new SettingsPage
-                        { DataContext = new SettingsViewModel(CurrentSettings.Store, desktop, desktop) }
+                        { DataContext = new SettingsViewModel(TestClient.Settings, new RadioSounds(), desktop, desktop) }
                 });
                 Show(new Window
                 {
                     Content = new InputSettings
-                        { DataContext = new KeysViewModel(CurrentSettings.Store, new FakeKeys(), desktop) }
+                        { DataContext = new KeysViewModel(TestClient.Settings, new FakeKeys(), desktop) }
                 });
                 Assert.AreEqual("", string.Join(", ", desktop.Log), "Showing the pages changes nothing");
             });
@@ -121,7 +122,7 @@ public class ViewTests
         {
             File.WriteAllLines(Path.Combine(folder.FullName, "arc210.txt"),
                 ["Tower|251.0", "Ground|252.0", "Guard|243.0"]);
-            CurrentSettings.Store.Update(s => s with { LastPresetsFolder = folder.FullName });
+            TestClient.Settings.Update(s => s with { LastPresetsFolder = folder.FullName });
             Session.Player.Radios.radios[1] = new Radio { name = "ARC-210", modulation = Modulation.AM };
 
             RunOnUIThread(() =>
@@ -164,10 +165,10 @@ public class ViewTests
     [TestMethod]
     public void AKeyOpensTheOverlayAndResettingClosesIt() // was known bug #109 and #116
     {
-        CurrentSettings.App.Update(s => s with { RadioX = -5000, RadioWidth = 400, RadioHeight = 800 });
+        TestClient.App.Update(s => s with { RadioX = -5000, RadioWidth = 400, RadioHeight = 800 });
         WPFThread.Run(() =>
         {
-            var windows = new ClientWindows(null);
+            var windows = new ClientWindows(null, TestClient.Session);
             Task.Run(() => windows.Press(InputBinding.OverlayToggle)).Wait();
             Pump();
             var overlay = Application.Current.Windows.OfType<RadioOverlayWindow>().Single();
@@ -176,7 +177,7 @@ public class ViewTests
             Assert.IsFalse(overlay.IsVisible);
             windows.CloseAll();
         });
-        var settings = CurrentSettings.App.Current;
+        var settings = TestClient.App.Current;
         Assert.AreEqual((300, 300, 122, 270),
             (settings.RadioX, settings.RadioY, settings.RadioWidth, settings.RadioHeight));
     }
@@ -228,7 +229,7 @@ public class ViewTests
             WPFThread.Run(() =>
             {
                 var desktop = new FakeDesktop { Answer = true };
-                var page = new SettingsViewModel(settings, desktop, desktop);
+                var page = new SettingsViewModel(settings, new RadioSounds(), desktop, desktop);
                 var view = new SettingsPage { DataContext = page };
                 var window = new Window { Content = view };
                 Show(window, false);

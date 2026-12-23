@@ -7,6 +7,7 @@ using System.Reflection;
 using System.Text;
 using System.Threading.Tasks;
 using Microsoft.VisualStudio.TestTools.UnitTesting;
+using SRS.Audio;
 using SRS.Client.ViewModels;
 using SRS.Settings;
 using SRS.Settings.Input;
@@ -31,7 +32,7 @@ public class SettingsViewModelTests
     {
         _folder = Directory.CreateTempSubdirectory("srs-settings-page-");
         _settings = new ClientSettingsStore(_folder.FullName + Path.DirectorySeparatorChar);
-        _page = new SettingsViewModel(_settings, _desktop, _desktop);
+        _page = new SettingsViewModel(_settings, new RadioSounds(), _desktop, _desktop);
     }
 
     [TestCleanup]

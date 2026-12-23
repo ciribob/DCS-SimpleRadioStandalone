@@ -15,7 +15,8 @@ using NLog.Config;
 using NLog.Targets;
 using NLog.Targets.Wrappers;
 using Sentry;
-using SRS.Client.WPF.Singletons;
+using SRS.Client.ViewModels;
+using SRS.Client.WPF.UI.ClientWindow;
 using SRS.Client.WPF.Utils;
 using SRS.Settings;
 using Application = System.Windows.Application;
@@ -28,7 +29,9 @@ namespace SRS.Client.WPF;
 public partial class App : Application
 {
     private static Logger Logger = LogManager.GetCurrentClassLogger();
+    private readonly ISettingsStore<AppSettings> _appSettings;
     private NotifyIcon _notifyIcon;
+    private readonly ClientSettingsStore _settings;
     private bool loggingReady;
     private Mutex SingleInstanceMutex { get; set; }
 
@@ -90,6 +93,10 @@ public partial class App : Application
 
         ListArgs();
 
+        // after the log is ready: they report lines they can't use
+        _settings = new ClientSettingsStore(SettingsFolder());
+        _appSettings = AppSettings.In(_settings);
+
 #if !DEBUG
             if (IsClientRunning())
             {
@@ -107,7 +114,7 @@ public partial class App : Application
                     }
                 }
 
-                if (CurrentSettings.App.Current.AllowMultipleInstances || allowMultiple)
+                if (_appSettings.Current.AllowMultipleInstances || allowMultiple)
                 {
                     Logger.Warn("Another SRS instance is already running, allowing multiple instances due to config setting");
                 }
@@ -135,6 +142,16 @@ public partial class App : Application
         InitNotificationIcon();
     }
 
+    /// <summary>"-cfg=folder" keeps the settings elsewhere than in the current directory.</summary>
+    private static string SettingsFolder()
+    {
+        var folder = "";
+        foreach (var arg in Environment.GetCommandLineArgs())
+            if (arg.Trim().StartsWith("-cfg="))
+                folder = arg.Trim().Replace("-cfg=", "").Trim();
+        return folder;
+    }
+
     private void ListArgs()
     {
         Logger.Info("Arguments:");
@@ -148,14 +165,14 @@ public partial class App : Application
         var hasAdministrativeRight = principal.IsInRole(WindowsBuiltInRole.Administrator);
         
         Logger.Info($"User running as admin: {hasAdministrativeRight}");
-        if (!CurrentSettings.App.Current.RequireAdmin)
+        if (!_appSettings.Current.RequireAdmin)
         {
             Logger.Info("Admin rights not required");
             return;
         }
 
         if (!hasAdministrativeRight &&
-            CurrentSettings.App.Current.RequireAdmin)
+            _appSettings.Current.RequireAdmin)
         {
             Logger.Info($"Attempting to elevate to admin");
 
@@ -315,8 +332,11 @@ public partial class App : Application
     }
     protected override void OnStartup(StartupEventArgs e)
     {
-        ThemeHelper.ApplyTheme(CurrentSettings.App.Current.DarkMode);
+        ThemeHelper.ApplyTheme(_appSettings.Current.DarkMode);
         base.OnStartup(e);
+
+        var window = new MainWindow(ClientFactory.Create(_settings));
+        if (!_appSettings.Current.StartMinimised) window.Show();
     }
 
     protected override void OnExit(ExitEventArgs e)

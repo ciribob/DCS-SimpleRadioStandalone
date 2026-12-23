@@ -10,7 +10,7 @@ using SRS.Audio.Mixing;
 using SRS.Audio.ThirdParty.Opus;
 using SRS.Audio.ThirdParty.Opus.Core;
 using SRS.Client.ViewModels;
-using SRS.Client.WPF.Singletons;
+using SRS.Settings;
 using SRS.Protocol;
 using SRS.Settings;
 using Application = SRS.Audio.ThirdParty.Opus.Application;
@@ -18,7 +18,7 @@ using Application = SRS.Audio.ThirdParty.Opus.Application;
 namespace SRS.Client.WPF.Audio.Managers;
 
 /// <summary>Lets the player hear their own microphone, as others would.</summary>
-internal class AudioPreview
+internal class AudioPreview(ClientSettingsStore settings)
 {
     private static readonly Logger Logger = LogManager.GetCurrentClassLogger();
     private readonly short[] _frame = new short[Constants.MIC_SEGMENT_FRAMES];
@@ -77,7 +77,7 @@ internal class AudioPreview
 
         try
         {
-            _speex = new SpeexProcessor(CurrentSettings.Store, Constants.MIC_SAMPLE_RATE);
+            _speex = new SpeexProcessor(settings, Constants.MIC_SAMPLE_RATE);
             _encoder = OpusEncoder.Create(Constants.MIC_SAMPLE_RATE, 1, Application.Voip);
             _encoder.ForwardErrorCorrection = false;
             _decoder = OpusDecoder.Create(Constants.OUTPUT_SAMPLE_RATE, 1);

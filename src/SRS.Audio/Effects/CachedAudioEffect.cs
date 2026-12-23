@@ -26,10 +26,10 @@ public class CachedAudioEffect
     private static readonly Logger Logger = LogManager.GetCurrentClassLogger();
 
     private static readonly WaveFormat RequiredFormat = new(Constants.OUTPUT_SAMPLE_RATE, 16, 1);
-    private readonly CachedAudioEffectProvider.CachedEffectsLoaderDelegate _loaderDelegate;
+    private readonly AudioEffectLibrary.EffectLoader _loaderDelegate;
 
     public CachedAudioEffect(AudioEffectTypes audioEffect,
-        CachedAudioEffectProvider.CachedEffectsLoaderDelegate cachedEffectsLoaderDelegate) : this(audioEffect,
+        AudioEffectLibrary.EffectLoader cachedEffectsLoaderDelegate) : this(audioEffect,
         audioEffect + ".wav",
         AppDomain.CurrentDomain.BaseDirectory +
         $"{Path.DirectorySeparatorChar}AudioEffects{Path.DirectorySeparatorChar}" + audioEffect + ".wav",
@@ -40,7 +40,7 @@ public class CachedAudioEffect
     public double RMS { get; }
 
     public CachedAudioEffect(AudioEffectTypes audioEffect, string fileName, string path,
-        CachedAudioEffectProvider.CachedEffectsLoaderDelegate cachedEffectsLoaderDelegate)
+        AudioEffectLibrary.EffectLoader cachedEffectsLoaderDelegate)
     {
         _loaderDelegate = cachedEffectsLoaderDelegate;
         FileName = fileName;

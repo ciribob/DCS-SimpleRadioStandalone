@@ -32,7 +32,7 @@ internal static class Program
             ? ServerSettingsStore.DefaultFileName
             : options.ConfigFile.Trim());
 
-        _ = UpdaterChecker.Instance.CheckForUpdateAsync(settings.Current.CheckForBetaUpdates).ContinueWith(task =>
+        _ = UpdaterChecker.CheckForUpdateAsync(settings.Current.CheckForBetaUpdates).ContinueWith(task =>
         {
             if (task.Result.UpdateAvailable)
                 Console.WriteLine($"Update Available! Version {task.Result.Version}-{task.Result.Branch} @ {task.Result.Url}");

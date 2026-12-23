@@ -164,7 +164,7 @@ SRS is used well beyond DCS, mostly in EAM mode (Arma, Star Citizen, and ATC and
        // ...
    }
    ```
-   Planned models: `ServerSettings`, `ClientSettings` (today's global), `ProfileSettings` (per profile: volumes and radio options), and `InputBindings`, kept separate because each platform will implement input differently.
+   Planned models: `ServerSettings`, `ClientSettings` (the global ones of every client; `AppSettings` for the windows and `DCSSettings` for the game links are in the same file, but belong to their own libraries), `ProfileSettings` (per profile: volumes and radio options), and `InputBindings`, kept separate because each platform will implement input differently.
 2. **Callers see only typed members: no keys, sections, strings or library types.**
    - **Reading:** `settings.Current.CoalitionAudioSecurity` reads a plain field from an immutable snapshot. No lock, no cache, no I/O, so it's safe on the audio and network hot paths.
    - **Writing:** everything goes through one method, `settings.Update(s => s with { CoalitionAudioSecurity = true })`, so validation, saving and change notification can't be bypassed. Each update is atomic: readers see either the old snapshot or the new one, never half of each.

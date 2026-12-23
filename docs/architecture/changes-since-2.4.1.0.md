@@ -186,3 +186,5 @@ GitHub rate limits, F-104G) aren't listed: they need their own check.
 | A program that joins without radios can't be heard: each of its updates fails | It gets empty radios until it sends some | 144 | Fix | Compared with the 2.4.1.0 server | |
 | Another program that joins without a position can't change its name, side or position | It can | 147 | Fix | Automated | |
 | When a gateway gives somebody a new DIS entity id, others keep the old one until the next radio update | They get the new one at once | 148 | Fix | Automated: the server's messages are otherwise the same as before | |
+| After a failed ping, each voice packet can go out one packet late, and losing the network while connecting can close the client | Neither can happen: pings, sending and receiving no longer wait for each other. A failed ping is tried again after a second | 67, 149 | Fix | While connected and talking, turn the network off for a few seconds, then listen for the end of each transmission | |
+| The order of the settings in a new `global.cfg` | Game and window settings come after the others. Names and values are the same | | Internal | Automated: `ClientSettingsStoreTests` | |

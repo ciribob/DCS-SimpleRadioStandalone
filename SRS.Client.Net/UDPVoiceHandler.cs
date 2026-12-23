@@ -4,25 +4,30 @@ using System.Net;
 using System.Net.Sockets;
 using System.Text;
 using System.Threading;
+using System.Threading.Channels;
 using System.Threading.Tasks;
 using NLog;
 using SRS.Protocol;
 
 namespace SRS.Client.Net;
 
+/// <summary>The voice connection to a server. It pings the server, and starts again if that stops answering.</summary>
 public class UDPVoiceHandler
 {
-    private static readonly TimeSpan
-        UDP_VOIP_TIMEOUT = TimeSpan.FromSeconds(42); // seconds for timeout before redoing VoIP
+    private static readonly TimeSpan PingInterval = TimeSpan.FromSeconds(15);
+
+    /// <summary>Without anything from the server for this long, the connection is made anew.</summary>
+    private static readonly TimeSpan Timeout = TimeSpan.FromSeconds(42);
 
     private static readonly Logger Logger = LogManager.GetCurrentClassLogger();
 
-    private readonly ConcurrentBag<byte[]> _outgoing = new ConcurrentBag<byte[]>();
+    private readonly Channel<byte[]> _outgoing =
+        Channel.CreateUnbounded<byte[]>(new UnboundedChannelOptions { SingleReader = true });
+
     private readonly byte[] _guidAsciiBytes;
     private CancellationTokenSource _stopRequest;
     private readonly IPEndPoint _serverEndpoint;
     private bool _started;
-    private SemaphoreSlim _outgoingSemaphore = new SemaphoreSlim(0);
 
     public UDPVoiceHandler(string guid, IPEndPoint endPoint)
     {
@@ -33,11 +38,11 @@ public class UDPVoiceHandler
 
     public BlockingCollection<byte[]> EncodedAudio { get; } = new();
 
-    /// <summary>Gets voice packets instead of <see cref="EncodedAudio" />, which grows until someone reads it. Called on the voice thread.</summary>
+    /// <summary>Gets voice packets instead of <see cref="EncodedAudio" />, which grows until someone reads it. Called for one packet at a time.</summary>
     public Action<byte[]> VoiceReceived { get; init; }
 
 
-    /// <summary>Voice starts or stops getting through to the server. Raised on the voice thread.</summary>
+    /// <summary>Voice starts or stops getting through to the server.</summary>
     public event Action<bool> ReadyChanged;
 
     public bool Ready
@@ -58,148 +63,146 @@ public class UDPVoiceHandler
         {
             // here, so that a stop right after this is not lost
             _stopRequest = new CancellationTokenSource();
-            new Thread(StartUDP).Start();
+            var stop = _stopRequest.Token;
+            _ = Task.Run(() => RunAsync(stop));
         }
     }
 
-    private UdpClient SetupListener()
+    private async Task RunAsync(CancellationToken stop)
     {
-        Ready = false;
-        var listener = new UdpClient();
-        listener.Connect(_serverEndpoint);
-
-        if (OperatingSystem.IsWindows())
-        {
+        while (!stop.IsCancellationRequested)
             try
             {
-                listener.AllowNatTraversal(true);
+                using var socket = Open();
+                using var attempt = CancellationTokenSource.CreateLinkedTokenSource(stop);
+                attempt.CancelAfter(Timeout);
+                var answered = new TaskCompletionSource(TaskCreationOptions.RunContinuationsAsynchronously);
+                await Task.WhenAll(PingAsync(socket, attempt.Token), ReceiveAsync(socket, answered, attempt),
+                    SendAsync(socket, answered.Task, attempt.Token));
+
+                Ready = false;
+                if (!stop.IsCancellationRequested) Logger.Error("VoIP Timeout - Recreating VoIP Connection");
             }
             catch (Exception ex)
             {
-                Logger.Warn(ex, $"Unable to set NAT traversal for UDP voice socket");
+                Ready = false;
+                Logger.Warn(ex, "Unable to open the voice connection");
+                await Task.Delay(1000, stop).ConfigureAwait(ConfigureAwaitOptions.SuppressThrowing);
             }
+
+        while (_outgoing.Reader.TryRead(out _))
+        {
         }
 
-        return listener;
+        _stopRequest.Dispose();
+        Interlocked.Exchange(ref _started, false);
+        Logger.Info("Voice connection stopped");
     }
 
-    private void CloseListener(UdpClient listener)
+    private UdpClient Open()
     {
-        Ready = false;
+        var socket = new UdpClient();
         try
         {
-            listener.Close();
+            socket.Connect(_serverEndpoint);
         }
-        catch (Exception e)
+        catch
         {
-            Logger.Warn(e, "Failed to close listener");
+            socket.Dispose();
+            throw;
+        }
+
+        if (OperatingSystem.IsWindows())
+            try
+            {
+                socket.AllowNatTraversal(true);
+            }
+            catch (Exception ex)
+            {
+                Logger.Warn(ex, "Unable to set NAT traversal for UDP voice socket");
+            }
+
+        return socket;
+    }
+
+    private async Task PingAsync(UdpClient socket, CancellationToken stop)
+    {
+        Logger.Info("Pinging Server - Starting");
+        while (!stop.IsCancellationRequested)
+        {
+            var next = PingInterval;
+            try
+            {
+                await socket.SendAsync(_guidAsciiBytes, stop);
+            }
+            catch (Exception ex) when (!stop.IsCancellationRequested)
+            {
+                Logger.Warn(ex, "Unable to ping the server");
+                next = TimeSpan.FromSeconds(1);
+            }
+            catch (Exception)
+            {
+                return;
+            }
+
+            await Task.Delay(next, stop).ConfigureAwait(ConfigureAwaitOptions.SuppressThrowing);
         }
     }
 
-    private async void StartUDP()
+    private async Task ReceiveAsync(UdpClient socket, TaskCompletionSource answered, CancellationTokenSource attempt)
     {
-        using (_stopRequest)
-        {
-            var token = _stopRequest.Token;
-            var listener = SetupListener();
-
-            // Send a first ping to check connectivity.
-            Logger.Info($"Pinging Server - Starting");
-            var pingInterval = TimeSpan.FromSeconds(15);
-
-            // Initial states to avoid null checks and also avoid throwing before we enter the loop.
-            var receiveTask = Task.FromException<UdpReceiveResult>(new Exception());
-            var pingTask = Task.CompletedTask;
-            var timeoutTask = Task.Delay(UDP_VOIP_TIMEOUT, token);
-            var outgoingAvailableTask = _outgoingSemaphore.WaitAsync(token);
-            while (!token.IsCancellationRequested)
+        var stop = attempt.Token;
+        var errors = 0;
+        while (!stop.IsCancellationRequested)
+            try
             {
-                token.ThrowIfCancellationRequested();
-                try
+                var bytes = (await socket.ReceiveAsync(stop)).Buffer;
+                errors = 0;
+                attempt.CancelAfter(Timeout);
+                if (bytes.Length == UDPVoicePacket.GuidLength)
                 {
-                    if (pingTask.IsCompletedSuccessfully)
-                    {
-                        // Send ping every 15s.
-                        await listener.SendAsync(_guidAsciiBytes, token);
-                        pingTask = Task.Delay(pingInterval, token);
-                    }
-
-                    if (receiveTask.IsCompleted)
-                    {
-                        if (receiveTask.IsCompletedSuccessfully)
-                        {
-                            var bytes = receiveTask.Result.Buffer;
-                            if (bytes?.Length == 22)
-                            {
-                                if (!Ready)
-                                {
-                                    Logger.Info($"Received initial Ping Back from Server");
-                                }
-
-                                Ready = true;
-                            }
-                            else if (Ready && bytes?.Length > 22)
-                            {
-                                if (VoiceReceived != null) VoiceReceived(bytes);
-                                else EncodedAudio.Add(bytes);
-                            }
-
-                            // Consider this a valid heartbeat. Reset the clock!
-                            timeoutTask = Task.Delay(UDP_VOIP_TIMEOUT, token);
-                        }
-
-                        receiveTask = listener.ReceiveAsync(token).AsTask();
-                    }
-
-
-                    // Process send queue if in ready state.
-                    if (Ready && outgoingAvailableTask.IsCompletedSuccessfully)
-                    {
-                        // Drain the queue.
-                        if (_outgoing.TryTake(out var outgoing))
-                        {
-                            await listener.SendAsync(outgoing, token);
-                        }
-
-                        outgoingAvailableTask = _outgoingSemaphore.WaitAsync(token);
-                    }
-
-                    // Reset the socket on a timeout.
-                    if (timeoutTask.IsCompletedSuccessfully)
-                    {
-                        Logger.Error("VoIP Timeout - Recreating VoIP Connection");
-
-
-                        CloseListener(listener);
-                        listener = SetupListener();
-                        pingTask = Task.CompletedTask;
-                        timeoutTask = Task.Delay(UDP_VOIP_TIMEOUT, token);
-                        receiveTask = listener.ReceiveAsync(token).AsTask();
-                    }
-
-                    await Task.WhenAny([timeoutTask, pingTask, receiveTask, outgoingAvailableTask]);
+                    if (!Ready) Logger.Info("Received initial Ping Back from Server");
+                    Ready = true;
+                    answered.TrySetResult();
                 }
-                catch (Exception ex)
+                else if (Ready && bytes.Length > UDPVoicePacket.GuidLength)
                 {
-                    Logger.Warn(ex, "Voice handler exception");
-                    // Reset everything but the timeout.
-                    receiveTask = Task.FromException<UdpReceiveResult>(new Exception());
-                    pingTask = Task.CompletedTask;
-                    outgoingAvailableTask = _outgoingSemaphore.WaitAsync(_stopRequest.Token);
+                    if (VoiceReceived != null) VoiceReceived(bytes);
+                    else EncodedAudio.Add(bytes);
                 }
             }
+            catch (Exception ex) when (!stop.IsCancellationRequested)
+            {
+                // Windows reports here that something we sent didn't arrive
+                Logger.Debug(ex, "Error receiving voice");
+                if (++errors > 1)
+                    await Task.Delay(100, stop).ConfigureAwait(ConfigureAwaitOptions.SuppressThrowing);
+            }
+            catch (Exception)
+            {
+                return;
+            }
+    }
 
-            receiveTask = null;
-            outgoingAvailableTask = null;
-            pingTask = null;
-            timeoutTask = null;
-
-            CloseListener(listener);
-            _outgoing.Clear();
-
-            Interlocked.Exchange(ref _started, false);
-
-            Logger.Info("UDP Voice Handler Thread Stop");
+    /// <summary>Packets wait here until the server has answered.</summary>
+    private async Task SendAsync(UdpClient socket, Task answered, CancellationToken stop)
+    {
+        try
+        {
+            await answered.WaitAsync(stop);
+            await foreach (var packet in _outgoing.Reader.ReadAllAsync(stop))
+                try
+                {
+                    await socket.SendAsync(packet, stop);
+                }
+                catch (Exception ex) when (!stop.IsCancellationRequested)
+                {
+                    Logger.Warn(ex, "Unable to send a voice packet");
+                }
+        }
+        catch (OperationCanceledException)
+        {
+            // stopped, or the server stopped answering
         }
     }
 
@@ -222,10 +225,7 @@ public class UDPVoiceHandler
                 udpVoicePacket.GuidBytes ??= _guidAsciiBytes;
                 udpVoicePacket.OriginalClientGuidBytes ??= _guidAsciiBytes;
 
-                _outgoing.Add(udpVoicePacket.EncodePacket());
-                _outgoingSemaphore.Release(1);
-
-                return true;
+                return _outgoing.Writer.TryWrite(udpVoicePacket.EncodePacket());
             }
             catch (Exception e)
             {

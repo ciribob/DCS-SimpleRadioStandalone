@@ -3,7 +3,6 @@ using System.IO;
 using System.Linq;
 using System.Net;
 using System.Net.Sockets;
-using System.Runtime.CompilerServices;
 using System.Text;
 using System.Text.Json;
 using System.Threading;
@@ -15,6 +14,7 @@ using SRS.Protocol.Player;
 namespace SRS.Client.Net;
 
 /// <summary>One client's connection to a server. Every event is awaited before the next message is read.</summary>
+/// <summary>One connection to a server, from connecting until it ends. It can't be used again.</summary>
 public class TCPClientHandler
 {
     private static readonly Logger Logger = LogManager.GetCurrentClassLogger();
@@ -27,9 +27,9 @@ public class TCPClientHandler
     private volatile bool _joined;
     private long _lastSent = -1;
     private SRClientBase _playerUnitState;
-    private IPEndPoint _serverEndpoint;
-    private TcpClient _tcpClient;
-    private CancellationTokenSource _cts;
+    private readonly CancellationTokenSource _stop = new();
+    private NetworkStream _stream;
+    private int _started;
 
     /// <param name="clients">Kept up to date with the other clients.</param>
     /// <param name="serverSettings">Kept up to date with the server's settings.</param>
@@ -129,93 +129,61 @@ public class TCPClientHandler
         }
     }
 
-    [MethodImpl(MethodImplOptions.Synchronized)]
+    /// <summary>Returns at once. StatusChanged tells whether it worked, and when it ended.</summary>
     public void TryConnect(IPEndPoint endpoint)
     {
-        _serverEndpoint = endpoint;
+        if (Interlocked.Exchange(ref _started, 1) != 0)
+            throw new InvalidOperationException("A connection can only be used once");
 
-        //make absolutely sure we only connect once
-        try
-        {
-            _tcpClient?.Close();
-        }
-        catch (Exception)
-        {
-        }
-
-        Logger.Info($"TryConnect @ {_serverEndpoint}");
-        // here, so that a disconnect right after this isn't lost
-        var cts = _cts = new CancellationTokenSource();
-        var tcpThread = new Thread(() => Connect(cts));
-        tcpThread.Start();
+        Logger.Info($"TryConnect @ {endpoint}");
+        _ = Task.Run(() => RunAsync(endpoint));
     }
 
-    private async void Connect(CancellationTokenSource cts)
+    private async Task RunAsync(IPEndPoint server)
     {
-        _lastSent = MonotonicClock.Ticks;
-        using (cts)
+        try
         {
-            var token = cts.Token;
-            using (_tcpClient = new TcpClient())
+            using var client = new TcpClient { SendTimeout = 90000, NoDelay = true };
+            // no server there, or its port isn't open
+            using (var attempt = CancellationTokenSource.CreateLinkedTokenSource(_stop.Token))
             {
-                try
-                {
-                    _tcpClient.SendTimeout = 90000;
-                    _tcpClient.NoDelay = true;
-                    using (var connectioncts = new CancellationTokenSource(TimeSpan.FromSeconds(10)))
-                    {
-                        using (var linkedcts =
-                               CancellationTokenSource.CreateLinkedTokenSource([token, connectioncts.Token]))
-                        {
-                            // Wait for 10 seconds before aborting connection attempt - no SRS server running/port opened in that case
-                            // Also abort if the user decides to cancel.
-                            await _tcpClient.ConnectAsync(_serverEndpoint.Address, _serverEndpoint.Port,
-                                linkedcts.Token);
-                        }
-                    }
-
-
-                    if (_tcpClient.Connected)
-                    {
-                        _tcpClient.NoDelay = true;
-
-                        _tcpClient.Client.SetSocketOption(SocketOptionLevel.Socket, SocketOptionName.KeepAlive, true);
-
-                        using (var idleTimeout = new PeriodicTimer(TimeSpan.FromSeconds(30)))
-                        {
-                            _ = Task.Run(async Task () =>
-                            {
-                                Logger.Info("Idle timeout check - Starting.");
-                                while (await idleTimeout.WaitForNextTickAsync(token))
-                                {
-                                    await CheckIfIdleTimeOutAsync();
-                                }
-
-                                Logger.Info("Idle timeout check - Stopping.");
-                            }, token);
-
-                            await ClientSyncLoopAsync();
-                            // On Disposing the periodic timer, it will cancel the associated task.
-                        }
-                    }
-                    else
-                    {
-                        Logger.Error($"Failed to connect to server @ {_serverEndpoint}");
-                        await RaiseStatusAsync(new TCPClientStatusMessage(false,
-                            TCPClientStatusMessage.ErrorCode.TIMEOUT));
-                    }
-                }
-                catch (Exception ex)
-                {
-                    Logger.Error(ex, "Could not connect to server");
-                    await RequestDisconnectAsync();
-                }
-
-                Disconnect();
+                attempt.CancelAfter(TimeSpan.FromSeconds(10));
+                await client.ConnectAsync(server, attempt.Token);
             }
 
-            Interlocked.CompareExchange(ref _cts, null, cts);
+            client.Client.SetSocketOption(SocketOptionLevel.Socket, SocketOptionName.KeepAlive, true);
+            _stream = client.GetStream();
+            _lastSent = MonotonicClock.Ticks;
+
+            using var idleCheck = new PeriodicTimer(TimeSpan.FromSeconds(30));
+            _ = LeaveWhenIdleAsync(idleCheck);
+            await ClientSyncLoopAsync(server);
         }
+        catch (OperationCanceledException) when (_stop.IsCancellationRequested)
+        {
+            Logger.Info("Stopped connecting");
+        }
+        catch (Exception ex)
+        {
+            Logger.Error(ex, "Could not connect to server");
+        }
+
+        _joined = false;
+        Logger.Info("Disconnected.");
+        try
+        {
+            await RaiseStatusAsync(new TCPClientStatusMessage(false));
+        }
+        catch (Exception ex)
+        {
+            Logger.Error(ex, "Error after disconnecting");
+        }
+    }
+
+    /// <summary>Ends when the timer is disposed.</summary>
+    private async Task LeaveWhenIdleAsync(PeriodicTimer timer)
+    {
+        while (await timer.WaitForNextTickAsync()) await CheckIfIdleTimeOutAsync();
     }
 
     private async Task SendRadiosAsync(SRClientBase client)
@@ -249,20 +217,16 @@ public class TCPClientHandler
         await SendToServerAsync(new NetworkMessage { Client = client, MsgType = NetworkMessage.MessageType.UPDATE });
     }
 
-    private async Task ClientSyncLoopAsync()
+    private async Task ClientSyncLoopAsync(IPEndPoint server)
     {
         //clear the clients list
         _clients.Clear();
         var decodeErrors = 0; //if the JSON is unreadable - new version likely
 
-        using (var reader = new StreamReader(_tcpClient.GetStream(), Encoding.UTF8))
+        using (var reader = new StreamReader(_stream, Encoding.UTF8))
         {
             try
             {
-                //TODO switch to proxy for everything
-                //TODO remove _clientstate and just pass in the initial state
-                //then use broadcasts / events for the rest
-
                 //start the loop off by sending a SYNC Request
                 await SendToServerAsync(new NetworkMessage
                 {
@@ -271,10 +235,10 @@ public class TCPClientHandler
                 });
                 _joined = true;
 
-                await RaiseStatusAsync(new TCPClientStatusMessage(true, _serverEndpoint));
+                await RaiseStatusAsync(new TCPClientStatusMessage(true, server));
 
                 string line;
-                while ((line = await reader.ReadLineAsync(_cts.Token)) != null)
+                while ((line = await reader.ReadLineAsync(_stop.Token)) != null)
                     try
                     {
                         var serverMessage = NetworkMessage.Decode(line);
@@ -405,8 +369,6 @@ public class TCPClientHandler
                             break;
                         }
                     }
-
-                // do something with line
             }
             catch (OperationCanceledException)
             {
@@ -457,8 +419,7 @@ public class TCPClientHandler
                 Logger.Debug("Sending Radio Update To Server: " + json);
 
             var bytes = Encoding.UTF8.GetBytes(json);
-            await _tcpClient.GetStream().WriteAsync(bytes);
-            //Need to flush?
+            await _stream.WriteAsync(bytes);
         }
         catch (Exception ex)
         {
@@ -476,39 +437,9 @@ public class TCPClientHandler
         });
     }
 
-    public async Task RequestDisconnectAsync()
+    /// <summary>Ends the connection, or stops connecting. StatusChanged tells when that is done.</summary>
+    public Task RequestDisconnectAsync()
     {
-        try
-        {
-            if (_cts is { } cts) await cts.CancelAsync();
-        }
-        catch (ObjectDisposedException)
-        {
-            // it has just ended by itself
-        }
-    }
-
-    private void Disconnect()
-    {
-        Logger.Info("Disconnecting from server...");
-        _joined = false;
-
-        _lastSent = MonotonicClock.Ticks;
-
-        try
-        {
-            if (_tcpClient != null)
-            {
-                _tcpClient?.Close(); // this'll stop the socket blocking
-                _tcpClient = null;
-                _ = RaiseStatusAsync(new TCPClientStatusMessage(false));
-            }
-        }
-        catch (Exception ex)
-        {
-            Logger.Warn(ex, "Error closing tcp client");
-        }
-
-        Logger.Info("Disconnected.");
+        return _stop.CancelAsync();
     }
 }

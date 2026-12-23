@@ -15,9 +15,8 @@ full checklist: tick a row there once it is checked. Numbers such as #44 are bug
 
 ## Setup
 
-The test build is in `install-build-2`. It isn't in git. It was made on 23 December 2026 from commit `06be4cb5`, with
-`publish.ps1 -NoSign -NoRedist`, so it has everything up to and including the fixes of the third review. It lacks what was
-decided in part A: the silent microphone (#76), auto connect (#136), External AWACS (#65) and FM callers (#158).
+The test build is in `install-build-2`. It isn't in git. It was made on 23 December 2026 from commit `32ce110d`, with
+`publish.ps1 -NoSign -NoRedist`, so it has the fixes of the third review and what was decided in part A.
 
 `install-build` has an older build, from `4aac2f48`. It lacks the two structure rounds and those fixes, such as recordings (#164)
 and reconnecting in flight (#166), so don't use it for this test. `publish.ps1` **deletes `install-build`** when it runs.
@@ -83,6 +82,7 @@ controlled by the overlay.
 | | Do | Expect | # | OK |
 |---|---|---|---|---|
 | C1 | Join a server with auto connect on | SRS connects by itself, and the DCS icon turns green | | |
+| C1a | Settings: turn "Auto Connect Prompt" on, join a DCS server and answer. Then turn "Auto Connect" off and join again | SRS asks before connecting, then does nothing. Turn both back afterwards | 136 | |
 | C2 | Hornet or Huey: turn the frequency, volume, selected radio and power in the cockpit | The overlay follows, as in 2.4.1.0 | | |
 | C3 | Test voice on 251 AM, with a radio on 251 | You hear it. Muted or on another frequency you don't | | |
 | C4 | Turn on guard on an AM radio. Play `-f 243 -m AM`, then `-f 243 -m FM` | Only AM is heard | 10 | |

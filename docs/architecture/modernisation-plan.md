@@ -1,6 +1,6 @@
 # SRS modernisation and split plan
 
-Status: draft for discussion, December 2026. Phase 1 (characterisation tests) and the settings redesign (section 3.2) are on `modernisation/phase1-tests`, along with the start of phase 2. `changes-since-2.4.1.0.md` lists what behaves differently from the release. Bugs found on the way are in `known-bugs.md`.
+Status, 23 December 2026: phases 1 to 6 are done for Windows, and so are the WPF clean-up and the structure rounds. Next is the live test, then Avalonia. Sound and keys on Linux are still to do. Everything is on `modernisation/phase1-tests`, and [overview.md](overview.md) shows what it looks like now. `changes-since-2.4.1.0.md` lists what behaves differently from the release. Bugs found on the way are in `known-bugs.md`.
 
 ## 1. Goals
 
@@ -427,6 +427,21 @@ The voice itself, from the microphone of one client through a local server to th
 - **Done:** favourites, preset channels, instructor mode, client list, server settings and the status of the game links. The main window too: `MainViewModel` with `ConnectionViewModel`, `AudioViewModel` and `ExternalAwacsViewModel`. What they need is `IClientDialogs`, `IClientAudio` and `IClientWindows`, so the words, sounds and windows stay with each user interface. `ViewTests` opens the real views and fails when a binding finds nothing. Both radio overlays as well: `RadioOverlayViewModel`, `AwacsOverlayViewModel` and one view model per radio, intercom and transponder. `OverlayWords` has their texts, and `OverlayRecordingTests` compares the real windows with a recording of the old ones. The settings page and the keys: `SettingsViewModel` and `KeysViewModel`, which need `ISettingsDialogs` and `IKeys`. The sound devices, presets folder and update check are in `AudioViewModel` and `MainViewModel`, with `IUpdates` for the releases. The client has no message bus any more, and no Caliburn, `DelegateCommand` or Fody.
 - **The server window** has its own library, `SRS.Server.ViewModels`, on top of `SRS.Server.Core`. `ServerWindowTests` compares every row with a recording of the old window. Both programs offer updates through `UpdateOffer` in `SRS.Updates`.
 - **Left:** nothing. Caliburn and Fody are gone from every program. The main window of the client only places itself, opens links and handles `-host=`.
+
+### Structure and names (done, before Avalonia)
+
+What was moved in the phases above still had the shape and many of the names of 2.4.1.0. Two rounds put that right. Nothing that is sent or saved changed, and `WireNamesTests` compares every JSON name with those of 2.4.1.0.
+
+1. **Names and folders** (up to `c710583f`): every JSON name is written on its property, classes are called what they are, acronyms are in capitals, and the projects are in `src/`, `tests/` and `tools/`. "Where things went" above has the old names.
+2. **Structure:**
+   - `46a4f286`: DCS has its own messages. `DCSRadios` is what the scripts send and `DCSState` what DCS and flight panels are told; `PlayerRadios` is only SRS's state. A game with another format needs its own adapter and no change to the core.
+   - `85ab829b`: one way of stepping through channels and radios in `RadioControls`.
+   - `346c1435`: the last globals are gone. `App` makes one client with `ClientFactory` and hands it to the windows.
+   - `2e758a55`: External Audio reads every kind of file in one place.
+   - `42ad947c`: the libraries up to `SRS.Client.Net` check for null, and the build enforces that and the names of private fields. **Left:** `SRS.Audio`, `SRS.Client.Core`, the adapters, view models, servers and windows; one library at a time, from the bottom up.
+3. **Third review against 2.4.1.0** (`06be4cb5`): known bugs #164 to #168, all fixed. The worst came from an earlier fix on this branch: a recording that couldn't be completed ended SRS.
+
+**Left alone on purpose:** the number of libraries, the layout of voice packets, message numbers, the chain of audio effects, third-party code, and `retransmit`, which never reaches the server (#163).
 
 ### Phase 7: Avalonia (a separate plan)
 

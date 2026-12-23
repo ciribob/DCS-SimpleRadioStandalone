@@ -92,7 +92,7 @@ Libraries and programs are in `src/`, their tests in `tests/`, everything else t
 - Radio models/presets are JSON under `src/SRS.Client.WPF/RadioModels/` and `src/SRS.Client.WPF/Presets/`,
   selected by the `model` name in Lua. See `src/SRS.Client.WPF/RadioModels/HOWTO.md`.
 
-The design and its reasons are in `docs/architecture/modernisation-plan.md`. Log bugs in `known-bugs.md` and every
+A diagram and a tour are in `docs/architecture/overview.md`, the design and its reasons in `modernisation-plan.md` beside it. Log bugs in `known-bugs.md` and every
 noticeable change since 2.4.1.0 in `changes-since-2.4.1.0.md`, both in the same folder.
 
 ## Conventions

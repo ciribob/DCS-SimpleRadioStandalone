@@ -18,7 +18,9 @@ full checklist: tick a row there once it is checked. Numbers such as #44 are bug
 The test build is in `install-build`, made by `publish.ps1 -NoSign -NoRedist`. It isn't in git. Running `publish.ps1` again
 **deletes the folder**, with the settings and logs of the test.
 
-It was made on 23 December 2026 from commit `4aac2f48`, so it has everything up to and including the second review and the clean-up.
+It was made on 23 December 2026 from commit `4aac2f48`, so it has everything up to and including the second review and the clean-up. It lacks
+the two structure rounds and the fixes of the third review (`06be4cb5`), so test recordings (#164) and reconnecting in flight
+(#166) with a newer build.
 
 1. Close the installed SRS client **and** server. Both versions use the same ports. Both also show 2.4.1.0, so check which one
    is running by its folder.

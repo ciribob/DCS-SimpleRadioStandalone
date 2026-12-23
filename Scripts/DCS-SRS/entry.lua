@@ -15,6 +15,10 @@ declare_plugin("DCS-SRS", {
 	Options = {
 		{ name = "DCS-SRS", nameId = "DCS-SRS", dir = "Options", allow_in_simulation = true; },
 	},
+	-- Adds a "DCS-SRS" page to Options > Controls. DCS-SRS-ControlsGameGUI.lua acts on its bindings.
+	InputProfiles = {
+		["DCS-SRS"] = current_mod_path .. '/Input/',
+	},
 })
 
 plugin_done()

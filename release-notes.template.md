@@ -16,11 +16,11 @@ Extract ALL the files from the "DCS-SimpleRadioStandalone.zip" (link below) zip 
 
 ## DCS / VR Compatible Overlay
 
-The overlay has 4 states, hidden, small, small+volume & full that you can see by pressing **Left Control + Left Shift + Escape by default.**
+The overlay has 5 states, full, small, small+volume, transmit/receive only & hidden, that you can cycle through by pressing **Control + Shift + Escape by default.**
 
 The Full state has a title bar that you can click and drag the window around with. The window position will be saved for when DCS is next opened.
 
-To configure the overlay hotkey, run DCS and go to the SRS Section inside the DCS Settings
+To change the overlay keys, or bind them to a joystick, go to **Options > Controls** in DCS and pick the **DCS-SRS** page. Besides cycling, it has bindings to show / hide the overlay and to jump straight to each state. The old hotkey setting in `Config\SRSConfig.lua` is no longer used.
 
 ## Troubleshooting / Support
 

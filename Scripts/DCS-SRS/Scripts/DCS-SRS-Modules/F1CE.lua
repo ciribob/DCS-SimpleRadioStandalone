@@ -1,4 +1,4 @@
-function exportRadioF1CE(_data, SR)
+local function exportRadioF1CE(_data, SR)
 
     _data.capabilities = { dcsPtt = false, dcsIFF = true, dcsRadioSwitch = false, intercomHotMic = false, desc = "" }
 
@@ -29,7 +29,7 @@ function exportRadioF1CE(_data, SR)
     _data.iff = {status=0,mode1=0,mode2=-1,mode3=0,mode4=false,control=0,expansion=false}
 
 
-    local _iffDevice = GetDevice(7)
+    local _iffDevice = Export.GetDevice(7)
 
     if _iffDevice:hasPower() then
         _data.iff.status = 1 -- NORMAL

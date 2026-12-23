@@ -1,5 +1,5 @@
 local _oh58RetranPersist = nil -- For persistence of retrans variable
-function exportRadioOH58D(_data, SR)
+local function exportRadioOH58D(_data, SR)
     _data.capabilities = { dcsPtt = true, dcsIFF = false, dcsRadioSwitch = true, intercomHotMic = true, desc = "VOX control for intercom volume" }
 
 
@@ -38,7 +38,7 @@ function exportRadioOH58D(_data, SR)
     _data.radios[5].encMode = 2
     _data.radios[5].model = SR.RadioModels.AN_ARC201D
 
-    local _seat = SR.lastKnownSeat --get_param_handle("SEAT"):get()
+    local _seat = SR.lastKnownSeat
     local _hotMic = 0
     local _selector = 0
     local _cyclicICSPtt = false
@@ -52,7 +52,7 @@ function exportRadioOH58D(_data, SR)
 
     local _getActiveRadio = function () -- Probably a better way to do this, but it works...
         for i = 1, 5 do
-            if tonumber(get_param_handle(_activeRadioParamPrefix .. i):get()) == 1 then
+            if tonumber(SR.getParam(_activeRadioParamPrefix .. i)) == 1 then
                 if i >= 5 then
                     return i - 1
                 else
@@ -140,7 +140,7 @@ function exportRadioOH58D(_data, SR)
                 end
             end
 
-            _data.radios[_radioTranslate].enc = tonumber(get_param_handle('Cipher_vis' .. i):get()) == 1
+            _data.radios[_radioTranslate].enc = tonumber(SR.getParam('Cipher_vis' .. i)) == 1
             _data.radios[_radioTranslate].encKey = _channelToEncKey()
 
             if _radioChannel ~= 'M' and _radioChannel ~= 'C' then
@@ -150,8 +150,8 @@ function exportRadioOH58D(_data, SR)
     -- ENCRYPTION END
 
     -- FM RETRAN START
-    if _mpdLeft ~= nil then
-        if _mpdRight["R4_TEXT"] then
+    if _mpdLeft ~= nil or _mpdRight ~= nil then
+        if _mpdRight and _mpdRight["R4_TEXT"] then
             if _mpdRight["R4_TEXT"] == 'FM' and _mpdRight["R4_BORDERCONTAINER"] then
                 _oh58RetranPersist = true
             elseif _mpdRight["R4_TEXT"] == 'FM' and _mpdRight["R4_BORDERCONTAINER"] == nil then
@@ -159,7 +159,7 @@ function exportRadioOH58D(_data, SR)
             end
         end
 
-        if _mpdLeft["R4_TEXT"] then
+        if _mpdLeft and _mpdLeft["R4_TEXT"] then
             if _mpdLeft["R4_TEXT"] == 'FM' and _mpdLeft["R4_BORDERCONTAINER"] then
                 _oh58RetranPersist = true
             elseif _mpdLeft["R4_TEXT"] == 'FM' and _mpdLeft["R4_BORDERCONTAINER"] == nil then

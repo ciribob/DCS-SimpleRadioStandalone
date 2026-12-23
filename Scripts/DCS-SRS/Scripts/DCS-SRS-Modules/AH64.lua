@@ -1,5 +1,5 @@
 local _ah64Mode1Persist = -1 -- Need this persistence for only MODE1 because it's pulled from the XPNDR page; default it to off
-function exportRadioAH64D(_data, SR)
+local function exportRadioAH64D(_data, SR)
     _data.capabilities = { dcsPtt = true, dcsIFF = true, dcsRadioSwitch = true, intercomHotMic = true, desc = "Recommended: Always Allow SRS Hotkeys - OFF. Bind Intercom Select & PTT, Radio PTT and DCS RTS up down" }
     _data.control = 1
 
@@ -18,11 +18,11 @@ function exportRadioAH64D(_data, SR)
         -- New aircraft; SENS volume is at 0
             pcall(function()
                  -- source https://github.com/DCSFlightpanels/dcs-bios/blob/master/Scripts/DCS-BIOS/lib/AH-64D.lua
-                GetDevice(63):performClickableAction(3011, 1) -- Pilot Master
-                GetDevice(63):performClickableAction(3012, 1) -- Pilot SENS
+                Export.GetDevice(63):performClickableAction(3011, 1) -- Pilot Master
+                Export.GetDevice(63):performClickableAction(3012, 1) -- Pilot SENS
 
-                GetDevice(62):performClickableAction(3011, 1) -- CoPilot Master
-                GetDevice(62):performClickableAction(3012, 1) -- CoPilot SENS
+                Export.GetDevice(62):performClickableAction(3011, 1) -- CoPilot Master
+                Export.GetDevice(62):performClickableAction(3012, 1) -- CoPilot SENS
             end)
     end
 
@@ -66,7 +66,7 @@ function exportRadioAH64D(_data, SR)
     _data.radios[6].encMode = 2 -- As of DCS ver 2.9.4.53627 the HF preset functionality is bugged, but I'll leave this here in hopes ED fixes the bug
     _data.radios[6].model = SR.RadioModels.AN_ARC220
 
-    local _seat = get_param_handle("SEAT"):get() -- PLT/CPG ?
+    local _seat = SR.lastKnownSeat -- PLT/CPG ?
     local _eufdDevice = nil
     local _mpdLeft = nil
     local _mpdRight = nil
@@ -78,7 +78,7 @@ function exportRadioAH64D(_data, SR)
         _mpdLeft = SR.getListIndicatorValue(7)
         _mpdRight = SR.getListIndicatorValue(9)
         _iffIdentBtn = SR.getButtonPosition(347) -- PLT comm panel ident button
-        _iffEmergency = GetDevice(0):get_argument_value(404) -- PLT Emergency Panel XPNDR Indicator
+        _iffEmergency = Export.GetDevice(0):get_argument_value(404) -- PLT Emergency Panel XPNDR Indicator
 
         local _masterVolume = SR.getRadioVolume(0, 344, { 0.0, 1.0 }, false) 
         
@@ -129,7 +129,7 @@ function exportRadioAH64D(_data, SR)
         _mpdLeft = SR.getListIndicatorValue(11)
         _mpdRight = SR.getListIndicatorValue(13)
         _iffIdentBtn = SR.getButtonPosition(388) -- CPG comm panel ident button
-        _iffEmergency = GetDevice(0):get_argument_value(428) -- CPG Emergency Panel XPNDR Indicator
+        _iffEmergency = Export.GetDevice(0):get_argument_value(428) -- CPG Emergency Panel XPNDR Indicator
 
         local _masterVolume = SR.getRadioVolume(0, 385, { 0.0, 1.0 }, false) 
 
@@ -233,13 +233,14 @@ function exportRadioAH64D(_data, SR)
         _data.radios[6].encKey =  tonumber(string.match(_eufdDevice["Cipher_HF"] or "C1", "^C(%d+)"))
     end
 
-    if (_mpdLeft or _mpdRight) then
-        if _mpdLeft["Mode_S_Codes_Window_text_1"] then -- We're on the XPNDR page on the LEFT MPD
-            _ah64Mode1Persist = _mpdLeft["PB24_9"] == "}1" and -1 or tonumber(string.format("%02d", _mpdLeft["PB7_23"]))
-        end
-
-        if _mpdRight["Mode_S_Codes_Window_text_1"] then -- We're on the XPNDR page on the RIGHT MPD
-            _ah64Mode1Persist = _mpdRight["PB24_9"] == "}1" and -1 or tonumber(string.format("%02d", _mpdRight["PB7_23"]))
+    -- Either MPD can be blank: pairs skips it
+    for _, _mpd in pairs({ _mpdLeft, _mpdRight }) do
+        if _mpd["Mode_S_Codes_Window_text_1"] then -- We're on the XPNDR page on this MPD
+            if _mpd["PB24_9"] == "}1" then
+                _ah64Mode1Persist = -1
+            else
+                _ah64Mode1Persist = tonumber(_mpd["PB7_23"]) or _ah64Mode1Persist
+            end
         end
     end
 

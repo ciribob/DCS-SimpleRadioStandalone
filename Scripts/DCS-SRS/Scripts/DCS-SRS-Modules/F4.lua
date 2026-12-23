@@ -1,5 +1,5 @@
 --for F-4
-function exportRadioF4(_data, SR)
+local function exportRadioF4(_data, SR)
 
     _data.capabilities = { dcsPtt = true, dcsIFF = true, dcsRadioSwitch = true, intercomHotMic = true, desc = "Expansion Radio requires Always allow SRS Hotkeys on. 2nd radio is receive only" }
 
@@ -7,9 +7,9 @@ function exportRadioF4(_data, SR)
     local arc164_devid = 3
     local iff_devid = 4
 
-    local ICS_device = GetDevice(ics_devid)
-    local ARC164_device = GetDevice(arc164_devid)
-    local IFF_device = GetDevice(iff_devid)
+    local ICS_device = Export.GetDevice(ics_devid)
+    local ARC164_device = Export.GetDevice(arc164_devid)
+    local IFF_device = Export.GetDevice(iff_devid)
 
     local intercom_hot_mic = ICS_device:intercom_transmit()
     local ARC164_ptt = ARC164_device:is_ptt_pressed()

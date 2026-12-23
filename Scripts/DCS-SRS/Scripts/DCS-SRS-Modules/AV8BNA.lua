@@ -8,7 +8,7 @@ _av8.radio2.guard = 0
 _av8.radio2.encKey = -1
 _av8.radio2.enc = false
 
-function exportRadioAV8BNA(_data, SR)
+local function exportRadioAV8BNA(_data, SR)
     
     _data.capabilities = { dcsPtt = false, dcsIFF = false, dcsRadioSwitch = false, intercomHotMic = false, desc = "" }
 
@@ -77,7 +77,7 @@ function exportRadioAV8BNA(_data, SR)
             -- check if LEFT UFC is currently displaying the encryption for this radio
  
 
-            if _ufcScratch and _ufcScratch and _ufcScratch.ufc_right_position then
+            if _ufcScratch and _ufc and _ufcScratch.ufc_right_position then
                 local _ufcFreq = tonumber(_ufcScratch.ufc_right_position)
 
                 if _ufcFreq and _ufcFreq * 1000000 == SR.round(freq,1000) then
@@ -85,7 +85,7 @@ function exportRadioAV8BNA(_data, SR)
 
                         -- validate number
                         -- ODU_Option_5_Text
-                        if string.find(_ufc.ODU_Option_5_Text, "CD",1,true) then
+                        if string.find(_ufc.ODU_Option_5_Text or "", "CD",1,true) then
 
                           local cduStr = string.gsub(_ufc.ODU_Option_5_Text, "CD ", ""):gsub("^%s*(.-)%s*$", "%1")
 

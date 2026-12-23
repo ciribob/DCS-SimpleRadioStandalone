@@ -1,5 +1,5 @@
 local _jf17 = nil
-function exportRadioJF17(_data, SR)
+local function exportRadioJF17(_data, SR)
 
     _data.capabilities = { dcsPtt = false, dcsIFF = true, dcsRadioSwitch = false, intercomHotMic = false, desc = "" }
 
@@ -30,7 +30,7 @@ function exportRadioJF17(_data, SR)
     local ufcp = {}
 
     for line=3,6 do
-        ufcp[#ufcp + 1] = SR.getListIndicatorValue(line)["txt_win" .. (line - 2)] or ""
+        ufcp[#ufcp + 1] = (SR.getListIndicatorValue(line) or {})["txt_win" .. (line - 2)] or ""
     end
 
     -- Check the last line to see if we're editing a radio (and which one!)
@@ -102,7 +102,7 @@ function exportRadioJF17(_data, SR)
         -- check datalink status.
         local comm2 = _jf17.radios[3]
         if comm2.modulation == 6 then
-            local datalink = GetDevice(27)
+            local datalink = Export.GetDevice(27)
             if datalink:is_dl_grp_valid() then
                 local stncode = datalink:get_dl_stn_code()
 
@@ -147,7 +147,7 @@ function exportRadioJF17(_data, SR)
 
     _data.iff = {status=0,mode1=0,mode2=-1,mode3=0,mode4=false,control=0,expansion=false}
 
-    local _iff = GetDevice(15)
+    local _iff = Export.GetDevice(15)
 
     if _iff:is_m1_trs_on() or _iff:is_m2_trs_on() or _iff:is_m3_trs_on() or _iff:is_m6_trs_on() then
         _data.iff.status = 1

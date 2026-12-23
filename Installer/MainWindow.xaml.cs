@@ -29,9 +29,6 @@ namespace Installer
     {
         private const string REG_PATH = "HKEY_CURRENT_USER\\SOFTWARE\\DCS-SR-Standalone";
 
-        private const string EXPORT_SRS_LUA =
-            "pcall(function() local dcsSr=require('lfs');dofile(dcsSr.writedir()..[[Mods\\Services\\DCS-SRS\\Scripts\\DCS-SimpleRadioStandalone.lua]]); end,nil)";
-
         private static readonly Logger Logger = LogManager.GetCurrentClassLogger();
         private readonly string _currentDirectory;
         private ProgressBarDialog _progressBarDialog = null;
@@ -1012,57 +1009,7 @@ namespace Installer
 
             Task.Delay(TimeSpan.FromMilliseconds(100)).Wait();
 
-            _progressBarDialog.UpdateProgress(false, $"Updating / Creating Export.lua @ {path}");
-            Logger.Info($"Handling Export.lua");
-            //does it contain an export.lua?
-            if (File.Exists(path + "\\Scripts\\Export.lua"))
-            {
-                var contents = File.ReadAllText(path + "\\Scripts\\Export.lua");
-
-                contents.Split('\n');
-
-                if (contents.Contains("SimpleRadioStandalone.lua"))
-                {
-                    Logger.Info($"Updating existing Export.lua with existing SRS install");
-                    var lines = contents.Split('\n');
-
-                    StringBuilder sb = new StringBuilder();
-
-                    foreach (var line in lines)
-                    {
-                        if (line.Contains("SimpleRadioStandalone.lua"))
-                        {
-                            sb.Append("\n");
-                            sb.Append(EXPORT_SRS_LUA);
-                            sb.Append("\n");
-                        }
-                        else if (line.Trim().Length > 0)
-                        {
-                            sb.Append(line);
-                            sb.Append("\n");
-                        }
-                    }
-
-                    File.WriteAllText(path + "\\Scripts\\Export.lua", sb.ToString(), new UTF8Encoding(false, true));
-                }
-                else
-                {
-                    Logger.Info($"Appending to existing Export.lua");
-                    var writer = File.AppendText(path + "\\Scripts\\Export.lua");
-
-                    writer.WriteLine("\n" + EXPORT_SRS_LUA + "\n");
-                    writer.Close();
-                }
-            }
-            else
-            {
-                Logger.Info($"Creating new Export.lua");
-                var writer = File.CreateText(path + "\\Scripts\\Export.lua");
-
-                writer.WriteLine("\n" + EXPORT_SRS_LUA + "\n");
-                writer.Close();
-            }
-
+            //Export.lua isn't used any more: ClearVersionPostModsServicesDCS removes the line older versions added
 
             //Now sort out Scripts//Hooks folder contents
             Logger.Info($"Creating / installing Hooks & Mods / Services");

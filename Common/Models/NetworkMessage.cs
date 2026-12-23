@@ -26,15 +26,26 @@ public class NetworkMessage
         GATEWAY_CLIENT_DISCONNECT
     }
 
+    // Source-generated metadata, so that native (NativeAOT) builds can read and write messages too: reflection-based JSON
+    // doesn't work there. Reflection stays as the fallback.
+    private static readonly IJsonTypeInfoResolver NetworkResolver =
+        JsonTypeInfoResolver.Combine(NetworkMessageJsonContext.Default, new DefaultJsonTypeInfoResolver());
+
     private static readonly JsonSerializerOptions JsonSerializerSettings = new()
     {
-        TypeInfoResolver = new DefaultJsonTypeInfoResolver()
-        {
-            Modifiers = { JsonNetworkPropertiesResolver.StripNetworkIgnored } // strip out things not required for the TCP sync
-        },
+        // strip out things not required for the TCP sync
+        TypeInfoResolver = NetworkResolver.WithAddedModifier(JsonNetworkPropertiesResolver.StripNetworkIgnored),
         DefaultIgnoreCondition = JsonIgnoreCondition.WhenWritingNull,
         IncludeFields = true,
     };
+
+    private static readonly JsonSerializerOptions DecodeOptions = new()
+    {
+        TypeInfoResolver = NetworkResolver,
+        IncludeFields = true,
+    };
+
+    public static NetworkMessage Decode(string json) => JsonSerializer.Deserialize<NetworkMessage>(json, DecodeOptions);
 
     public SRClientBase Client { get; set; }
 
@@ -53,4 +64,10 @@ public class NetworkMessage
         Version = UpdaterChecker.VERSION;
         return JsonSerializer.Serialize(this, JsonSerializerSettings) + "\n";
     }
+}
+
+[JsonSourceGenerationOptions(IncludeFields = true)]
+[JsonSerializable(typeof(NetworkMessage))]
+internal partial class NetworkMessageJsonContext : JsonSerializerContext
+{
 }

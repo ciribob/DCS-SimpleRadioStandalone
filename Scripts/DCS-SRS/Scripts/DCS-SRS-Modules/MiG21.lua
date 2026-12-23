@@ -1,4 +1,4 @@
-function exportRadioMIG21(_data, SR)
+local function exportRadioMIG21(_data, SR)
 
     _data.capabilities = { dcsPtt = true, dcsIFF = false, dcsRadioSwitch = false, intercomHotMic = false, desc = "Only one radio by default" }
 

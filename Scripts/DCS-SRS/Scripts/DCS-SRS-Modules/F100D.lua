@@ -1,4 +1,4 @@
-function exportRadioF100D(_data, SR)
+local function exportRadioF100D(_data, SR)
 
     _data.capabilities = { dcsPtt = true, dcsIFF = true, dcsRadioSwitch = false, intercomHotMic = false, desc = "" }
 

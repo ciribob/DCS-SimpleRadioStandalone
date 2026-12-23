@@ -1,4 +1,4 @@
-function exportRadioF104G(_data, SR)
+local function exportRadioF104G(_data, SR)
 
     _data.capabilities = { dcsPtt = false, dcsIFF = false, dcsRadioSwitch = false, intercomHotMic = false, desc = "" }
 

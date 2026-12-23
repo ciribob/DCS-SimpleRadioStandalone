@@ -5,7 +5,7 @@
     -->
     <PropertyGroup>
         <AllowUnsafeBlocks>true</AllowUnsafeBlocks>
-        <Description>The sound of SRS: Opus, radio effects, mixing and recording. Includes the native libraries for Windows, and on Linux those for Opus and MP3, and the effect sounds.</Description>
+        <Description>The sound of SRS: Opus, radio effects, mixing and recording. Includes the effect sounds and the native libraries for Windows and Linux (x64). For Linux on ARM and for Mac, Opus is still missing.</Description>
     </PropertyGroup>
     <ItemGroup>
         <InternalsVisibleTo Include="DCS-SR-CommonTests" />
@@ -24,6 +24,10 @@
     <ItemGroup>
         <None Include="..\SharedAudio\*.dll" Pack="true" PackagePath="runtimes/win-x64/native/" Visible="false" />
         <None Include="..\SharedAudio\*.so" Pack="true" PackagePath="runtimes/linux-x64/native/" Visible="false" />
+        <None Include="..\SharedAudio\linux-arm64\*.so" Pack="true" PackagePath="runtimes/linux-arm64/native/" Visible="false" />
+        <None Include="..\SharedAudio\osx-arm64\*.dylib" Pack="true" PackagePath="runtimes/osx-arm64/native/" Visible="false" />
+        <None Include="..\SharedAudio\osx-x64\*.dylib" Pack="true" PackagePath="runtimes/osx-x64/native/" Visible="false" />
+        <None Include="..\SharedAudio\speexdsp-license.txt" Pack="true" PackagePath="licenses/" Visible="false" />
         <None Include="..\DCS-SR-Client\AudioEffects\*.wav" Exclude="..\DCS-SR-Client\AudioEffects\beep-*.wav" Pack="true" PackagePath="AudioEffects/" Visible="false" />
         <None Update="SRS.Audio.targets" Pack="true" PackagePath="buildTransitive/;build/" />
     </ItemGroup>

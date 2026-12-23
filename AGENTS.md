@@ -57,7 +57,7 @@ reference run `dotnet restore --force-evaluate` and commit the updated lock file
 | `SRS.Client.ViewModels/`, `SRS.Server.ViewModels/` | What the windows show and do, without WPF |
 | `SRS.Updates/` | Check for new releases |
 | `SRS.Texts/` | Translated texts that the client and server windows share |
-| `SharedAudio/` | The native libraries of `SRS.Audio`: Opus, SpeexDSP and LAME. No code |
+| `SharedAudio/` | The native libraries of `SRS.Audio`: Opus, SpeexDSP and LAME. No code. What each platform has is in its `README.md` |
 | `DCS-SR-Client/` | WPF client and radio overlay (`SR-ClientRadio.exe`) |
 | `Server/` | WPF server GUI (`SRS-Server.exe`) |
 | `ServerCommandLine/` | Headless server; publishes win-x64 and linux-x64 |

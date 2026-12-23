@@ -150,8 +150,10 @@ await client.Ended;
 | | Windows x64 | Linux x64 |
 |---|---|---|
 | Connection, radios, mixing | Yes | Should work, not tested yet |
-| Noise suppression | Yes | Not included: voices are left as they are |
+| Noise suppression | Yes | Included, not tested yet |
 | Microphone and speakers | Yes | Not yet |
 | Keys and joysticks | Yes | Not yet |
+
+On Mac and on Linux with an ARM processor there is no voice yet: only the noise suppression library is included, not Opus.
 
 The sounds of aircraft cockpits (`AudioEffects\Ambient`) are not in the packages because of their size. Without them you hear everything else. To have them, copy the folder from an SRS installation to your program.

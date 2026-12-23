@@ -185,21 +185,13 @@ public partial class MainWindow : Window
         }
 
         var release = FindRightRelease(releases);
-        if (release == null)
-        {
-            Status.Content = "No suitable release found.";
-            return null;
-        }
+        if (release == null) throw new InvalidOperationException("No suitable release found");
 
         var releaseAsset = release.Assets.FirstOrDefault(asset =>
             asset.Name.ToLower().StartsWith("dcs-simpleradiostandalone") &&
             asset.Name.ToLower().Contains(".zip"));
 
-        if (releaseAsset == null)
-        {
-            Status.Content = "No downloadable asset found for the release.";
-            return null;
-        }
+        if (releaseAsset == null) throw new InvalidOperationException("The release has no download yet");
 
         changelogURL = release.HtmlUrl;
         Status.Content = $"Downloading SRS Version {release.TagName}...";
@@ -297,7 +289,7 @@ public partial class MainWindow : Window
             }
             else
             {
-                Status.Content = $"GitHub rate limit hit. Waiting {remaining.Seconds} seconds before retry... (You can cancel the update)";
+                Status.Content = $"GitHub is busy. Trying again in {remaining:h\\:mm\\:ss}";
             }
         };
         _rateLimitTimer.Start();

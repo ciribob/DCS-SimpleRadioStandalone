@@ -64,9 +64,7 @@ public class RadioCalculator
 
     public static double CalculateDistanceHaversine(LatLngPosition myLatLng, LatLngPosition clientLatLng)
     {
-        if (myLatLng.lat == clientLatLng.lat || myLatLng.lng == clientLatLng.lng)
-            //the above will cause a divide by 0 error so this is protection against that....
-            //should be *almost* impossible...
+        if (myLatLng.lat == clientLatLng.lat && myLatLng.lng == clientLatLng.lng)
             return Math.Abs(myLatLng.alt - clientLatLng.alt);
 
         const double R = 6371e3; // meters

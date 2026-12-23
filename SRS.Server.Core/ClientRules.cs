@@ -35,6 +35,8 @@ internal sealed class ClientRules(
         if (message.Client != null && message.MsgType is MessageType.UPDATE or MessageType.RADIO_UPDATE
                 or MessageType.GATEWAY_CLIENT_FULL_UPDATE or MessageType.GATEWAY_CLIENT_METADATA_UPDATE)
             message.Client.LatLngPosition ??= new LatLngPosition();
+        // every voice packet looks at them
+        if (message.Client?.RadioInfo is { radios: null } info) info.radios = new PlayerRadioInfoBase().radios;
 
         var forGatewayClient = message.MsgType is MessageType.GATEWAY_CLIENT_FULL_UPDATE
             or MessageType.GATEWAY_CLIENT_METADATA_UPDATE or MessageType.GATEWAY_CLIENT_DISCONNECT;
@@ -196,7 +198,11 @@ internal sealed class ClientRules(
 
         Logger.Info($"{client.ClientGuid} reconnected - closing its old session");
         old.Disconnect();
-        return TryJoin(connection, client);
+        if (!TryJoin(connection, client)) return false;
+
+        // its first ping may have come before this message. The next one is 15 seconds away
+        if (clients.TryGetValue(client.ClientGuid, out var joined)) joined.VoipPort ??= existing.VoipPort;
+        return true;
     }
 
     // ---- what a client says about itself ----

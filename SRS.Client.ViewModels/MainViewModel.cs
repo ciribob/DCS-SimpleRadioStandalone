@@ -12,6 +12,7 @@ namespace SRS.Client.ViewModels;
 public sealed partial class MainViewModel : ObservableObject
 {
     private readonly IClientDialogs _dialogs;
+    private readonly ISRSClient _client;
     private readonly ClientSession _session;
     private readonly IUpdates _updates;
     private readonly IClientWindows _windows;
@@ -25,6 +26,7 @@ public sealed partial class MainViewModel : ObservableObject
     public MainViewModel(ISRSClient client, IClientAudio audio, IClientDialogs dialogs, IClientWindows windows,
         CsvFavouriteServerStore favourites, IKeys keys, IUpdates updates)
     {
+        _client = client;
         _session = client.Session;
         _dialogs = dialogs;
         _windows = windows;
@@ -99,8 +101,10 @@ public sealed partial class MainViewModel : ObservableObject
     /// <summary>The program ends.</summary>
     public void Close()
     {
+        var voice = _client.Voice;
         Connection.Leave();
         Audio.StopPreview();
+        voice?.StopRecording();
     }
 
     [RelayCommand]

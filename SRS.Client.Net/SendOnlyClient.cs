@@ -75,7 +75,8 @@ public sealed class SendOnlyClient
     public bool Send(VoiceSender sender, byte[] opus, double[] frequencies, byte[] modulations, byte[] encryptions,
         uint unitId)
     {
-        return sender.Send(_udp, opus, frequencies, modulations, encryptions, unitId);
+        // or it would all be sent late, once the server answers
+        return VoiceReady && sender.Send(_udp, opus, frequencies, modulations, encryptions, unitId);
     }
 
     /// <summary>Adds a client this one speaks for, or changes it. Only for a gateway.</summary>

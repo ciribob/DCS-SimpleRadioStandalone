@@ -43,6 +43,7 @@ public class NetworkMessage
     {
         TypeInfoResolver = NetworkMessageJsonContext.Default,
         IncludeFields = true,
+        Converters = { new FiniteDouble(), new FiniteFloat() }
     };
 
     private static readonly JsonTypeInfo<NetworkMessage> EncodeInfo =

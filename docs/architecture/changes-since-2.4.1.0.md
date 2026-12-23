@@ -40,7 +40,7 @@ GitHub rate limits, F-104G) aren't listed: they need their own check.
 |---|---|---|---|---|---|
 | Audio settings apply after 3 to 5 s | At once | 15 | Fix | Change an effect while someone talks | |
 | Incoming MIDS calls start and end with normal radio tones, unless the player last transmitted on MIDS | No start tone and the MIDS end tone, as before August 2025 | 44 | Review | Receive a MIDS call without having transmitted | |
-| Guard hears any modulation, even while its radio is blocked | Only the modulation of its radio, and nothing while blocked. A HAVEQUICK radio no longer hears AM on 243 | 10 | Agreed | FM on 243 to an AM radio with guard | |
+| Guard hears any modulation, even while its radio is blocked | Only the modulation of its radio, and nothing while blocked. A HAVEQUICK radio no longer hears AM on 243. The server applies this too, so 2.4.1.0 clients notice it on a new server | 10 | Agreed | FM on 243 to an AM radio with guard | |
 | Realistic TX: a selected HAVEQUICK radio stops receiving while transmitting; MIDS only if selected | HAVEQUICK keeps receiving, MIDS always stops | 29 | Agreed | Transmit on each with realistic TX on, also with simultaneous transmission | |
 | Realistic TX: with no radio selected in the cockpit, holding PTT silences every incoming call | Calls are heard | 66 | Fix | A-10C with the radio panel off, realistic TX on, hold PTT while someone talks | |
 | Someone who talks right after joining may not be heard until the client knows them | They are heard, on servers without line of sight and distance limits | 69 | Fix | Hard to time by hand: covered by a test | |
@@ -52,7 +52,7 @@ GitHub rate limits, F-104G) aren't listed: they need their own check.
 | Noise suppression needed about 3 seconds to remove a constant hum or tone | About 2 seconds. Voices sound the same: at most 0.4 dB off the original instead of 0.8 | 82 | Review | Talk with a fan or engine noise in the background, also for long without a pause | |
 | On uneven connections, words lost 40 ms now and then | Nothing is left out. The voice can stay a little later until the transmission ends | 86 | Fix | Listen to somebody with a bad connection | |
 | A lost packet moved the words around it together. Often it also played the end and start tones in the middle of a sentence | 40 ms of silence, faded in and out, and no tones | 85, 87, 126 | Fix | Listen to somebody on bad Wi-Fi, who was already talking before you joined | |
-| The end tone came as soon as the voice stopped | 80 ms later, because it could have been a lost packet. With interference on, a weaker FM voice is also heard 80 ms later | 87 | Review | Listen to the end of several transmissions | |
+| The end tone came as soon as the voice stopped | 80 ms later, because it could have been a lost packet. With interference on, an FM voice that was suppressed is also heard 80 ms later | 87 | Review | Listen to the end of several transmissions | |
 | "Transponder Power" did nothing when pressed | It turns the transponder on and off | 88 | Fix | Assign it, connect, press it in an aircraft with IFF controlled by the overlay | |
 | Two control keys held together repeated all the time. A held overlay key made the overlay flicker | Each acts once when it is pressed. Two pressed at the same moment both act | 89 | Fix | Hold two frequency keys, then the overlay key | |
 | Letting go of a hat, mouse or Xbox button could assign it. A hat could end up bound to its centre | Only pressing assigns. **A binding to the centre of a hat no longer does anything**, and has to be assigned again | 90 | Fix | Hold a hat, click "Set", let go: nothing. Press it: assigned | |
@@ -97,7 +97,7 @@ GitHub rate limits, F-104G) aren't listed: they need their own check.
 | The presets folder label is empty for a whole drive | It shows the drive | 123 | Fix | Choose `D:\` | |
 | Server window: every click on "Client Admin" opens another list | It brings the open list to the front | 124 | Fix | Click it twice | |
 | Server window: what is typed just before closing is lost | It is saved | 125 | Fix | Type an EAM password, close at once, start again | |
-| The client list jumps back to the top every 3 seconds | Only when somebody joins or leaves | | Fix | Scroll down in a long list | |
+| The client list jumps back to the top every 3 seconds | Only when somebody joins, leaves, or moves in the list after a new name or side | | Fix | Scroll down in a long list | |
 | Radios stay encrypted when the server forbids it, and can't be switched off | Encryption ends and the key is cleared | 59 | Fix | Turn off encryption on the server while it is on | |
 | The TX end effect switch changes the RX end effect | It changes the TX one | 40 | Fix | Toggle it, look at the profile file | |
 | The settings window keeps some values of the previous profile | Shows all of the new one's | 41 | Fix | Switch between two different profiles | |
@@ -154,7 +154,6 @@ GitHub rate limits, F-104G) aren't listed: they need their own check.
 | A number that can't be read, such as `SERVER_PORT=54O2`, crashes the server | The default is used, and the log says so | 130 | Fix | Try it, and read `serverlog.txt` | |
 | With a `SERVER_IP` that isn't on the computer, the server runs without voice | It says why it can't start. The command line exits with code 1 | 63 | Fix | Set it to an address of another computer | |
 | The question before a kick is titled "Ban Confirmation" | "Kick Confirmation" | | Fix | Kick somebody in the server window | |
-| Settings that SRS doesn't know in `[General Settings]` are sent to clients | Only the known ones are. SRS clients ignored the others | | Fix | Tests | |
 
 ## Security
 
@@ -188,3 +187,11 @@ GitHub rate limits, F-104G) aren't listed: they need their own check.
 | When a gateway gives somebody a new DIS entity id, others keep the old one until the next radio update | They get the new one at once | 148 | Fix | Automated: the server's messages are otherwise the same as before | |
 | After a failed ping, each voice packet can go out one packet late, and losing the network while connecting can close the client | Neither can happen: pings, sending and receiving no longer wait for each other. A failed ping is tried again after a second | 67, 149 | Fix | While connected and talking, turn the network off for a few seconds, then listen for the end of each transmission | |
 | The order of the settings in a new `global.cfg` | Game and window settings come after the others. Names and values are the same | | Internal | Automated: `ClientSettingsStoreTests` | |
+| One faulty or hostile program can stop all voice, or keep others from joining | Its message is corrected or ignored | 151 | Fix | Automated | |
+| A gateway's client with fewer than 11 radios is refused | It is accepted | 141 | Fix | Only for other gateway programs | |
+| Names of classes in `clientlog.txt` and `serverlog.txt` start with `Ciribob.DCS.SimpleRadio.Standalone` | Those of the libraries start with `SRS.`. An own `NLog.config` with rules by name needs changing | | Internal | Read a log | |
+| If an update fails to start, the message has Yes, No and Cancel, which all do the same | Only OK, and in the client a warning sign | | Internal | Rename `SRS-AutoUpdater.exe`, accept an update | |
+| The message about a sound output error has a "Close" button | "OK" | | Internal | Choose an output that is in use | |
+| Settings and presets of the last server stay if a 2.4.1.0 server doesn't send its own | Every connection starts afresh | 142 | Fix | Leave a server with presets, join a 2.4.1.0 server without | |
+| Two stations exactly north, south, east or west of each other count as no distance apart | The real distance counts | 157 | Fix | Only with typed positions, such as External Audio's | |
+| An overlay hotkey changed in `SRSConfig.lua` is used | It isn't: the key is set in the DCS controls (Ctrl+Shift+Esc until then). From the overlay keybinds branch | | Review | Mention it in the release notes | |

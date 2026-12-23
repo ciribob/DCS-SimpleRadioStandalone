@@ -72,6 +72,36 @@ public class SRSClientTests
 
     [TestMethod]
     [Timeout(30000)]
+    [DataRow("mp3")]
+    [DataRow("opus")]
+    public async Task ARecordingIsCompleteWhenTheProgramEnds(string format) // was known bug #155
+    {
+        await using var anna = Client("Anna", 251e6);
+        anna.Session.Settings.Update(s => s with { RecordAudio = true, RecordingFormat = format });
+        var before = Recordings(format);
+        await anna.ConnectAsync(TestServer.Endpoint);
+        TestServer.WaitFor(() => anna.Voice.Ready, "voice");
+        Talk(anna);
+        Thread.Sleep(700);
+        Talk(anna);
+
+        // a window that closes can't wait until the connection has ended
+        anna.Voice.StopRecording();
+        var recorded = Recordings(format).Except(before).ToList();
+        Assert.IsNotEmpty(recorded);
+        foreach (var file in recorded)
+        {
+            using (var stream = new FileStream(file, FileMode.Open, FileAccess.Read, FileShare.None))
+            {
+                Assert.IsGreaterThan(200, stream.Length, "Nothing in it, or still being written");
+            }
+
+            File.Delete(file);
+        }
+    }
+
+    [TestMethod]
+    [Timeout(30000)]
     public async Task ItCanLeaveAndComeBack()
     {
         await using var anna = Client("Anna", 251e6);
@@ -243,6 +273,11 @@ public class SRSClientTests
         store.Update(s => s with { LastSeenName = name });
         _cleanup.Add(store);
         return store;
+    }
+
+    private static string[] Recordings(string format)
+    {
+        return Directory.Exists("Recordings") ? Directory.GetFiles("Recordings", "*." + format) : [];
     }
 
     private SRSClient Client(string name, params double[] frequencies)

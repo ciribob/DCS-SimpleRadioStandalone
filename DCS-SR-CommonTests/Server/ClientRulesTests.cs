@@ -4,6 +4,7 @@ using System.Collections.Generic;
 using System.IO;
 using System.Linq;
 using System.Net;
+using System.Text.Json;
 using Ciribob.DCS.SimpleRadio.Standalone.Common.Tests.Support;
 using Microsoft.VisualStudio.TestTools.UnitTesting;
 using SRS.Protocol;
@@ -150,6 +151,36 @@ public class ClientRulesTests : IClientConnections
         _rules.HandleDisconnect(again);
         Handle(stranger, MessageType.UPDATE, client);
         Assert.AreEqual(stranger.Id, _clients[client.ClientGuid].Session, "Its turn once the GUID is free");
+    }
+
+    [TestMethod]
+    public void AReconnectedClientIsHeardAtOnce() // was known bug #150
+    {
+        var (_, client) = Join("Anna");
+        // the voice of the new connection can get here before its first message
+        var voice = new IPEndPoint(IPAddress.Parse("10.0.0.1"), 4711);
+        _clients[client.ClientGuid].VoipPort = voice;
+
+        Handle(Connect(), MessageType.SYNC, client);
+        Assert.AreEqual(voice, _clients[client.ClientGuid].VoipPort);
+    }
+
+    [TestMethod]
+    public void ABadMessageDoesNotHarmOthers() // was known bug #151
+    {
+        var (connection, client) = Join("Anna");
+        var json = new NetworkMessage { MsgType = MessageType.RADIO_UPDATE, Client = client }.Encode();
+
+        // no radios at all: every voice packet looks at them
+        var start = json.IndexOf("\"radios\":[", StringComparison.Ordinal);
+        var without = json[..start] + "\"radios\":null" + json[(json.IndexOf(']', start) + 1)..];
+        _rules.Handle(connection, NetworkMessage.Decode(without));
+        Assert.IsNotNull(_clients[client.ClientGuid].RadioInfo.radios);
+
+        // a number that can't be sent on: nobody could join any more
+        var endless = json.Replace("\"freq\":1,", "\"freq\":1e999,");
+        Assert.AreNotEqual(json, endless);
+        Assert.ThrowsExactly<JsonException>(() => NetworkMessage.Decode(endless));
     }
 
     private string Announced()

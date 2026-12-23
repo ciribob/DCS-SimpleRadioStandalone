@@ -44,6 +44,15 @@ public class SyncedServerSettings
         return new List<ServerPresetChannel>();
     }
 
+    /// <summary>For the next server, which may not send everything the last one did.</summary>
+    internal void Reset()
+    {
+        _current = new ServerSettings();
+        GlobalFrequencies = new List<double>();
+        ServerPresetChannels = new Dictionary<string, List<ServerPresetChannel>>();
+        CustomEAMRadios = new List<CustomRadio>();
+    }
+
     public void Decode(Dictionary<string, string> encoded)
     {
         _current = ServerSettings.Map.Apply(_current, encoded, ServerSettings.SentToClients);

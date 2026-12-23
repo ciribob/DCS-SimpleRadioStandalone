@@ -1,4 +1,8 @@
-﻿using System.Collections.Generic;
+﻿using SRS.Settings;
+using SRS.Client.Net;
+using System.Net.Sockets;
+using System.Net;
+using System.Collections.Generic;
 using System.Linq;
 using System.Threading.Tasks;
 using Ciribob.DCS.SimpleRadio.Standalone.Common.Tests.Support;
@@ -108,6 +112,29 @@ public class ClientConnectionTests
         Assert.IsTrue(_client.ClosedByClient());
         _client.WaitForEvent("disconnected");
         Assert.HasCount(0, _client.Clients);
+    }
+
+    [TestMethod]
+    public void NothingIsKeptFromTheLastServer() // was known bug #142
+    {
+        var settings = new SyncedServerSettings();
+        settings.Decode(new Dictionary<string, string>
+        {
+            ["IRL_RADIO_TX"] = "true", ["GLOBAL_LOBBY_FREQUENCIES"] = "248.22",
+            ["SERVER_PRESETS"] = """{"arc210":[{"Name":"Tower","Frequency":251.0}]}"""
+        });
+        Assert.HasCount(1, settings.GetPresetChannels("arc210"));
+        Assert.HasCount(1, settings.GlobalFrequencies);
+
+        using var listener = new TcpListener(IPAddress.Loopback, 0);
+        listener.Start();
+        var next = new TCPClientHandler(Player("me", "Me"), new ConnectedClients(), settings);
+        next.TryConnect((IPEndPoint)listener.LocalEndpoint);
+        using var server = listener.AcceptTcpClient();
+        TestServer.WaitFor(() => settings.GlobalFrequencies.Count == 0, "a fresh start");
+        Assert.HasCount(0, settings.GetPresetChannels("arc210"));
+        Assert.IsFalse(settings.Current.RealisticRadioTx);
+        next.RequestDisconnectAsync().Wait();
     }
 
     [TestMethod]

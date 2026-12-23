@@ -19,6 +19,8 @@ The test build is in `install-build`, made by `publish.ps1 -NoSign -NoRedist`. I
 **deletes the folder**, with the settings and logs of the test.
 
 It was made on 23 December 2026 from commit `39037118`, with the fixes from the review and without the catch-up after a hiccup.
+It is **older than the branch**: the shared preset reader, the split of the player model, the new connection code and the fixes
+#142 to #157 aren't in it. Make a new one before relying on it for those.
 
 1. Close the installed SRS client **and** server. Both versions use the same ports. Both also show 2.4.1.0, so check which one
    is running by its folder.
@@ -73,6 +75,7 @@ Open questions, where nothing has changed yet:
 |---|---|---|
 | 76 | When the chosen **microphone** is unplugged, the default one, such as a webcam, transmits meanwhile. Keep that, or stay silent? | Stay silent: nobody expects another microphone to be live |
 | 121 | With profiles `F-1` and `F-16`, an F-16 can get `F-1`. Choose the longest match? | Yes |
+| 158 | With RX interference and the distance limit, the farther of two FM callers is heard instead of the nearer one. Turn that round? | Yes: the comment in the code says the strongest should win |
 | 65 | "Disconnect" in External AWACS mode doesn't tell the server. Should it? | Yes |
 | 136 | "Auto Connect" and "Auto Connect Prompt" do nothing. Make them work, or remove them? | Make them work: whoever switched them off expects that |
 | 63 | Should `SERVER_IP` limit TCP as well as voice? | Not in this release: it could cut off servers that players reach at another address |
@@ -145,3 +148,6 @@ They can use this build or 2.4.1.0. Do D1 with both if you can, because both hav
 
 **Not in this plan:** the DCS voice gateway, dark mode, JF-17 data link, `lua-srs.dll`, the radio export from GameGUI and the new key bindings in DCS. They came
 from other branches and need their own check. The rows of the checklist marked "Tests" need nothing by hand.
+
+**Recording (#155), alone, 2 min.** Turn on recording in the settings, connect, talk on a radio, and close the window while
+connected. The file in `Recordings` must play to the end, and `SR-ClientRadio.exe` must be gone from the Task Manager.

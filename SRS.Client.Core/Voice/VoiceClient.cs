@@ -49,6 +49,12 @@ public sealed class VoiceClient : IDisposable
         _recording.Stop();
     }
 
+    /// <summary>Completes the files of a recording. For a program that ends, and can't wait for the connection.</summary>
+    public void StopRecording()
+    {
+        _recording.Stop();
+    }
+
     /// <summary>Voice starts or stops getting through to the server. Raised on the voice thread.</summary>
     public event Action<bool> ReadyChanged
     {

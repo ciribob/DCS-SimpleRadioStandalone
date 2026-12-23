@@ -221,6 +221,7 @@ public class TCPClientHandler
     {
         //clear the clients list
         _clients.Clear();
+        _serverSettings.Reset();
         var decodeErrors = 0; //if the JSON is unreadable - new version likely
 
         using (var reader = new StreamReader(_stream, Encoding.UTF8))

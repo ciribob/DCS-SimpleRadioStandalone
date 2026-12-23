@@ -37,9 +37,8 @@ public class AudioRecordingManager
 
     private AudioRecordingWriterBase _audioRecordingWriter;
     private string _clientGuid; //player guid
-    private bool _processThreadDone;
-
-    private bool _stop;
+    private volatile bool _stop;
+    private Thread _thread;
 
     public AudioRecordingManager(IClientAudioContext context)
     {
@@ -64,8 +63,6 @@ public class AudioRecordingManager
 
         var clientBuffer = new float[MaxSamples];
         var playerBuffer = new float[MaxSamples];
-
-        _processThreadDone = false;
 
         timer.Start();
 
@@ -165,8 +162,6 @@ public class AudioRecordingManager
         timer.Stop();
 
         _logger.Info("Stop recording thread");
-
-        _processThreadDone = true;
     }
 
     private AudioRecordingWriterBase CreateWriter(IReadOnlyList<AudioRecordingStream> streams, int sampleRate, int maxSamples)
@@ -188,7 +183,6 @@ public class AudioRecordingManager
         _clientGuid = clientGuid;
         if (!_context.Settings.Current.RecordAudio)
         {
-            _processThreadDone = true;
             _logger.Info("Transmission recording disabled");
             return;
         }
@@ -223,9 +217,7 @@ public class AudioRecordingManager
         }
 
         // setup the recording writer to emit a single file that contains a mix of all radios
-        // or multiple files that contains per radio traffic. stop any existing writer first.
-
-        _audioRecordingWriter?.Stop();
+        // or multiple files that contains per radio traffic..
 
         if (_context.Settings.Current.SingleFileMixdown)
         {
@@ -247,21 +239,31 @@ public class AudioRecordingManager
         }
 
         _stop = false;
-        _processThreadDone = false;
-
-        new Thread(ProcessQueues).Start();
+        _thread = new Thread(Run);
+        _thread.Start();
     }
 
+    /// <summary>Not a background thread: the program doesn't end before the files are complete.</summary>
+    private void Run()
+    {
+        try
+        {
+            ProcessQueues();
+        }
+        catch (Exception ex)
+        {
+            _logger.Error(ex, "Recording failed");
+        }
+
+        _audioRecordingWriter.Stop();
+        _logger.Info("Transmission recording stopped.");
+    }
+
+    /// <summary>Ends the recording, and waits a moment for the files.</summary>
     public void Stop()
     {
-        if (!_stop)
-        {
-            _stop = true;
-            for (var i = 0; !_processThreadDone && i < 10; i++) Thread.Sleep(200);
-            _audioRecordingWriter?.Stop();
-            _audioRecordingWriter = null;
-            _logger.Info("Transmission recording stopped.");
-        }
+        _stop = true;
+        _thread?.Join(2000);
     }
 
     public void AppendPlayerAudio(float[] transmission, int length, int radioId)

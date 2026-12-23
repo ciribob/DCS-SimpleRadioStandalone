@@ -196,8 +196,6 @@ public partial class MainWindow : MetroWindow
             Logger.Warn(
                 $"Radio overlay window outside visible area of monitors, resetting position ({radioWindowX},{radioWindowY}) to defaults");
 
-            _windows.ResetRadioOverlay();
-
             _settings.Update(s => s with { RadioX = defaultOverlayX, RadioY = defaultOverlayY });
         }
 

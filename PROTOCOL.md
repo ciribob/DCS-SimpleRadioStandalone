@@ -632,7 +632,8 @@ Recipient selection considers every connected client other than the sender:
 - Otherwise, if the client has `Gateway = true`, send the datagram.
 - Otherwise, if `COALITION_AUDIO_SECURITY` is enabled and the coalitions differ, skip the client.
 - Otherwise, send the datagram if any transmitted frequency can be heard by one of the client's
-  radios (Section 5.3) and is decryptable:
+  radios (Section 5.3), whether or not it can be decrypted. The receiving client decides what to play:
+  noise, unless
   - the receiving radio's effective key equals the transmitted key, where an unencrypted radio
     has effective key `0`; or
   - the datagram is unencrypted (`0`) and `STRICT_RADIO_ENCRYPTION` is disabled.

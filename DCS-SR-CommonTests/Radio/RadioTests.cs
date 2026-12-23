@@ -35,6 +35,18 @@ public class RadioTests
     }
 
     [TestMethod]
+    public void DueNorthOrEastIsNotNextDoor() // was known bug #157
+    {
+        var here = new LatLngPosition { lat = 42, lng = 41, alt = 100 };
+        double To(double lat, double lng) => RadioCalculator.CalculateDistanceHaversine(here,
+            new LatLngPosition { lat = lat, lng = lng, alt = 100 });
+
+        Assert.AreEqual(111_195, To(43, 41), 100);
+        Assert.AreEqual(82_600, To(42, 42), 100);
+        Assert.AreEqual(0, To(42, 41));
+    }
+
+    [TestMethod]
     [DataRow(ServerPresetConfiguration.USE_CLIENT_ONLY, true, "1: Tower")]
     [DataRow(ServerPresetConfiguration.USE_SERVER_ONLY_IF_SET, true, "1: Tanker")]
     [DataRow(ServerPresetConfiguration.USE_SERVER_ONLY_IF_SET, false, "1: Tower")]

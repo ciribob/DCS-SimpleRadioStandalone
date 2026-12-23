@@ -18,8 +18,7 @@ full checklist: tick a row there once it is checked. Numbers such as #44 are bug
 The test build is in `install-build`, made by `publish.ps1 -NoSign -NoRedist`. It isn't in git. Running `publish.ps1` again
 **deletes the folder**, with the settings and logs of the test.
 
-**This build is older than the review of 22 December.** Without the fix for #126, lost packets are hardly ever filled, so don't judge bad
-connections with it (part D). A new build has it.
+It was made on 23 December 2026 from commit `39037118`, with the fixes from the review and without the catch-up after a hiccup.
 
 1. Close the installed SRS client **and** server. Both versions use the same ports. Both also show 2.4.1.0, so check which one
    is running by its folder.
@@ -27,10 +26,11 @@ connections with it (part D). A new build has it.
 3. Start `install-build\Client\SR-ClientRadio.exe` from its own folder. It has a copy of the settings and the default profile of
    the installed client, whose own files are not touched.
 4. The DCS scripts already installed work with this build, because what DCS and SRS send each other hasn't changed. They don't
-   test the new radio export, which runs from GameGUI instead of `Export.lua` (pull request 1046). For that, make a new build with
-   `publish.ps1` and install its scripts and `lua-srs.dll` with its `Installer.exe`. This replaces the installed SRS scripts.
+   test the new radio export, which runs from GameGUI instead of `Export.lua` (pull request 1046). For that, run this build's
+   `Installer.exe`, best after everything else. It replaces the installed SRS **programs** as well as the scripts and
+   `lua-srs.dll` in DCS, and takes the old SRS line out of `Export.lua`.
 
-To go back: close both and start the installed ones.
+To go back: close both and start the installed ones. After using the new installer, install 2.4.1.0 again.
 
 **A voice to listen to**, instead of a second person. In PowerShell, in `install-build\ExternalAudio`:
 

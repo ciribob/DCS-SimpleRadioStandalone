@@ -11,6 +11,7 @@ using Microsoft.VisualStudio.TestTools.UnitTesting;
 using SRS.Client.Net;
 using SRS.Protocol;
 using SRS.Protocol.Player;
+using SRS.Server.Core;
 
 namespace Ciribob.DCS.SimpleRadio.Standalone.Common.Tests.Server;
 
@@ -70,7 +71,7 @@ public class ServerRoutingTests
         return (guid, udp);
     }
 
-    private static System.Collections.Concurrent.ConcurrentDictionary<string, SRClientBase> ServerClients() => TestServer.Clients;
+    private static System.Collections.Concurrent.ConcurrentDictionary<string, ServerClient> ServerClients() => TestServer.Clients;
     private static void WaitFor(Func<bool> condition, string what, int ms = 10000) => TestServer.WaitFor(condition, what, ms);
 
     private static void Drain(UDPVoiceHandler udp)

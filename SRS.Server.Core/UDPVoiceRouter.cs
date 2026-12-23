@@ -25,7 +25,7 @@ internal class UDPVoiceRouter
         _emptyBlockedRadios =
             new(); // Used in radio reachability check below, server does not track blocked radios, so forward all
 
-    private readonly ConcurrentDictionary<string, SRClientBase> _clientsList;
+    private readonly ConcurrentDictionary<string, ServerClient> _clientsList;
 
     // Client GUIDs and IPs already logged for sending voice from the wrong address
     private readonly ConcurrentDictionary<(string guid, IPAddress address), byte> _reportedMismatches = new();
@@ -46,7 +46,7 @@ internal class UDPVoiceRouter
 
     private TransmissionLoggingQueue _transmissionLoggingQueue;
 
-    public UDPVoiceRouter(ConcurrentDictionary<string, SRClientBase> clientsList,
+    public UDPVoiceRouter(ConcurrentDictionary<string, ServerClient> clientsList,
         ISettingsStore<ServerSettings> serverSettings)
     {
         _clientsList = clientsList;
@@ -221,7 +221,7 @@ internal class UDPVoiceRouter
         _earlyPings[(guid, from.Address)] = (from, now);
     }
 
-    private IPEndPoint UseEarlyPing(SRClientBase client)
+    private IPEndPoint UseEarlyPing(ServerClient client)
     {
         if (_earlyPings.IsEmpty || client.SessionAddress == null
                                 || !_earlyPings.TryRemove((client.ClientGuid, client.SessionAddress), out var ping)
@@ -236,7 +236,7 @@ internal class UDPVoiceRouter
     ///     GUIDs are public, so a GUID alone doesn't prove who sent a packet: it must also come from the same IP as
     ///     the client's TCP connection. Gateways send voice for all their clients from their own IP.
     /// </summary>
-    private bool IsFromClient(SRClientBase client, IPEndPoint from)
+    private bool IsFromClient(ServerClient client, IPEndPoint from)
     {
         if (from.Address.Equals(client.SessionAddress)) return true;
 

@@ -93,6 +93,11 @@ public partial class RadioBase
         return diff < 500;
     }
 
+    public Tuning GetTuning()
+    {
+        return new Tuning(freq, secFreq, modulation, enc ? encKey : (byte)0, IntercomUnitId);
+    }
+
     public RadioBase DeepClone()
     {
         return new RadioBase

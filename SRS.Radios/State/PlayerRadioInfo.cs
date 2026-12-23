@@ -153,14 +153,6 @@ public class PlayerRadioInfo
         return LastUpdate > MonotonicClock.Ticks - 100000000;
     }
 
-    //comparing doubles is risky - check that we're close enough to hear (within 500 Hz)
-    public static bool FreqCloseEnough(double freq1, double freq2)
-    {
-        var diff = Math.Abs(freq1 - freq2);
-
-        return diff < 500;
-    }
-
     public PlayerRadioInfo DeepClone()
     {
         var clone = (PlayerRadioInfo)MemberwiseClone();
@@ -205,7 +197,10 @@ public class PlayerRadioInfo
     }
 
 
-    //TODO merge this so we dont have two versions of CanHearTransmission!
+    /// <summary>
+    ///     The radio that plays it: preferably the selected one, then an audible one, then the lowest numbered. If none
+    ///     can, the last one that receives only noise. Null without either.
+    /// </summary>
     public Radio CanHearTransmission(double frequency,
         Modulation modulation,
         byte encryptionKey,
@@ -215,124 +210,26 @@ public class PlayerRadioInfo
         out RadioReceivingState receivingState,
         out bool decryptable)
     {
-        //    if (!IsCurrent())
-        //     {
-        //         receivingState = null;
-        //        decryptable = false;
-        //       return null;
-        //   }
-
-        Radio bestMatchingRadio = null;
-        RadioReceivingState bestMatchingRadioState = null;
-        var bestMatchingDecryptable = false;
-
-        // Of the radios that can play this, prefer the selected one, then an audible one, then the lowest numbered
-        Radio bestUsableRadio = null;
-        RadioReceivingState bestUsableState = null;
-        var bestUsableScore = -1;
-
-        void Usable(int index, bool secondary)
-        {
-            var score = (index == selected ? 2 : 0) + (radios[index].volume > 0 ? 1 : 0);
-            if (score <= bestUsableScore) return;
-
-            bestUsableScore = score;
-            bestUsableRadio = radios[index];
-            bestUsableState = new RadioReceivingState
-            {
-                IsSecondary = secondary,
-                LastReceivedAt = MonotonicClock.Ticks,
-                ReceivedOn = index
-            };
-        }
+        var signal = new Signal(frequency, modulation, encryptionKey, sendingUnitId);
+        var on = -1;
+        var bestScore = -1;
+        Reception best = default;
 
         for (var i = 0; i < radios.Length; i++)
         {
-            var receivingRadio = radios[i];
+            if (radios[i] == null || Reception.Of(signal, radios[i].GetTuning(), unitId, blockedRadios.Contains(i),
+                    strictEncryption) is not { } reception) continue;
 
-            if (receivingRadio != null)
-            {
-                if (modulation == Modulation.DISABLED
-                    || receivingRadio.modulation == Modulation.DISABLED)
-                    continue;
+            var score = reception.Usable ? (i == selected ? 2 : 0) + (radios[i].volume > 0 ? 1 : 0) : -1;
+            if (score < bestScore || (score == bestScore && reception.Usable)) continue;
 
-                //handle INTERCOM Modulation is 2
-                if (receivingRadio.modulation == Modulation.INTERCOM &&
-                    modulation == Modulation.INTERCOM)
-                {
-                    if ((unitId > 0 && sendingUnitId > 0
-                                    && unitId == sendingUnitId)
-                        || (sendingUnitId > 0 && receivingRadio.IntercomUnitId == sendingUnitId))
-                    {
-                        Usable(i, false);
-                    }
-
-                    // decryptable = false;
-                    // receivingState = null;
-                    // return null;
-                    continue;
-                }
-
-
-                //within 500 Hz
-                if (RadioBase.FreqCloseEnough(receivingRadio.freq, frequency)
-                    && receivingRadio.modulation == modulation
-                    && receivingRadio.freq > 10000)
-                {
-                    var isDecryptable = (receivingRadio.enc ? receivingRadio.encKey : 0) == encryptionKey ||
-                                        (!strictEncryption && encryptionKey == 0);
-
-                    if (isDecryptable && !blockedRadios.Contains(i))
-                    {
-                        Usable(i, false);
-                        continue;
-                    }
-
-                    bestMatchingRadio = receivingRadio;
-                    bestMatchingRadioState = new RadioReceivingState
-                    {
-                        IsSecondary = false,
-                        LastReceivedAt = MonotonicClock.Ticks,
-                        ReceivedOn = i
-                    };
-                    bestMatchingDecryptable = isDecryptable;
-                }
-
-                //within 500 Hz
-                if (RadioBase.FreqCloseEnough(receivingRadio.secFreq, frequency)
-                    && receivingRadio.modulation == modulation
-                    && receivingRadio.secFreq > 10000)
-                {
-                    var isDecryptable = (receivingRadio.enc ? receivingRadio.encKey : 0) == encryptionKey ||
-                                        (!strictEncryption && encryptionKey == 0);
-
-                    if (isDecryptable && !blockedRadios.Contains(i))
-                    {
-                        Usable(i, true);
-                        continue;
-                    }
-
-                    bestMatchingRadio = receivingRadio;
-                    bestMatchingRadioState = new RadioReceivingState
-                    {
-                        IsSecondary = true,
-                        LastReceivedAt = MonotonicClock.Ticks,
-                        ReceivedOn = i
-                    };
-                    bestMatchingDecryptable = isDecryptable;
-                }
-            }
+            on = i;
+            best = reception;
+            bestScore = score;
         }
 
-        if (bestUsableRadio != null)
-        {
-            decryptable = true;
-            receivingState = bestUsableState;
-            return bestUsableRadio;
-        }
-
-        decryptable = bestMatchingDecryptable;
-        receivingState = bestMatchingRadioState;
-        return bestMatchingRadio;
+        decryptable = best.Decryptable;
+        receivingState = on < 0 ? null : RadioReceivingState.Now(on, best.OnGuard);
+        return on < 0 ? null : radios[on];
     }
 }

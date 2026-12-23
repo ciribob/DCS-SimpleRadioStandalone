@@ -13,6 +13,10 @@ public readonly record struct ReceiveSettings(
     bool DistanceEnabled,
     bool IrlRadioTx);
 
+/// <summary>Where a voice comes from.</summary>
+/// <param name="LineOfSightLoss">0 is a full line of sight, 1 none.</param>
+public sealed record Transmitter(LatLngPosition Position, float LineOfSightLoss);
+
 /// <summary>
 ///     Which of our radios hear an incoming voice packet, in playback priority order. Kept separate from
 ///     VoiceReceiver so it can be tested without sockets, audio or singletons.
@@ -24,9 +28,9 @@ public static class ReceiveDecision
     ///     Decides which radios receive <paramref name="packet" />. As before, encryption is cleared in the packet
     ///     for any global frequency.
     /// </summary>
-    /// <param name="transmitter">The sending client as we know it, or null if we don't.</param>
+    /// <param name="transmitter">Null if we don't know the sending client.</param>
     public static List<RadioReceivingPriority> Decide(UDPVoicePacket packet, PlayerRadioInfo myRadios,
-        LatLngPosition myPosition, SRClientBase transmitter, List<int> blockedRadios, ReceiveSettings settings)
+        LatLngPosition myPosition, Transmitter transmitter, List<int> blockedRadios, ReceiveSettings settings)
     {
         var frequencyCount = packet.Frequencies.Length;
         var priorities = new List<RadioReceivingPriority>(frequencyCount);
@@ -146,7 +150,7 @@ public static class ReceiveDecision
     }
 
     public static bool HasLineOfSight(double frequency, Modulation modulation, LatLngPosition myPosition,
-        SRClientBase transmitter,
+        Transmitter transmitter,
         ReceiveSettings settings, out float losLoss)
     {
         losLoss = 0; //0 is NO LOSS
@@ -159,7 +163,7 @@ public static class ReceiveDecision
 
         if (transmitter != null)
         {
-            var clientLatLng = transmitter.LatLngPosition;
+            var clientLatLng = transmitter.Position;
             if (myPosition == null || clientLatLng == null || !myPosition.IsValid() || !clientLatLng.IsValid())
                 return true;
 
@@ -171,7 +175,7 @@ public static class ReceiveDecision
         return false;
     }
 
-    public static bool InRange(double frequency, LatLngPosition myPosition, SRClientBase transmitter,
+    public static bool InRange(double frequency, LatLngPosition myPosition, Transmitter transmitter,
         ReceiveSettings settings, out double signalStrength)
     {
         signalStrength = 0;
@@ -179,7 +183,7 @@ public static class ReceiveDecision
 
         if (transmitter != null)
         {
-            var clientLatLng = transmitter.LatLngPosition;
+            var clientLatLng = transmitter.Position;
             //No DCS Position - do we have LotATC Position?
             if (myPosition == null || clientLatLng == null || !myPosition.IsValid() || !clientLatLng.IsValid())
                 return true;

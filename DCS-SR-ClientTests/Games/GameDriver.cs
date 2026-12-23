@@ -9,6 +9,7 @@ using System.Threading;
 using System.Threading.Tasks;
 using Ciribob.DCS.SimpleRadio.Standalone.Client.Singletons;
 using Microsoft.VisualStudio.TestTools.UnitTesting;
+using SRS.Client.Net;
 using SRS.Adapters.DCS;
 using SRS.Adapters.DCS.LotATC;
 using SRS.Adapters.DCS.VAICOM;
@@ -111,9 +112,9 @@ internal sealed class GameDriver : IDisposable
         CurrentClient.Session.Server.Decode(new Dictionary<string, string> { [key] = value });
     }
 
-    public static SRClientBase OtherClient(string guid, LatLngPosition position)
+    public static RemoteClient OtherClient(string guid, LatLngPosition position)
     {
-        return CurrentClient.Session.Clients[guid] = new SRClientBase
+        return CurrentClient.Session.Clients[guid] = new RemoteClient
             { ClientGuid = guid, Name = guid, LatLngPosition = position };
     }
 

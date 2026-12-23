@@ -4,6 +4,7 @@ using System.IO;
 using System.Threading.Tasks;
 using Ciribob.DCS.SimpleRadio.Standalone.Client.Singletons;
 using Ciribob.DCS.SimpleRadio.Standalone.Client.Utils;
+using SRS.Client.Net;
 using SRS.Adapters.DCS;
 using SRS.Client.Core;
 using SRS.Protocol.Player;
@@ -87,7 +88,7 @@ internal sealed class PlayerDriver : IDisposable
         _state.UpdateRadiosAsync(message).GetAwaiter().GetResult();
     }
 
-    public void OtherClient(SRClientBase client)
+    public void OtherClient(RemoteClient client)
     {
         CurrentClient.Session.Clients[client.ClientGuid] = client;
     }

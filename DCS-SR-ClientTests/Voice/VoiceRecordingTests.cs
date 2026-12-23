@@ -6,6 +6,7 @@ using System.Text;
 using System.Threading;
 using Ciribob.DCS.SimpleRadio.Standalone.Common.Tests.Support;
 using Microsoft.VisualStudio.TestTools.UnitTesting;
+using SRS.Client.Net;
 using SRS.Audio.Models;
 using SRS.Protocol;
 using SRS.Protocol.Player;
@@ -179,7 +180,7 @@ public class VoiceRecordingTests
 
         _voice.Position(RandomPosition(random));
         foreach (var name in Others)
-            _voice.OtherClient(new SRClientBase
+            _voice.OtherClient(new RemoteClient
             {
                 ClientGuid = Guid(name), Name = name, Muted = random.Next(8) == 0,
                 LatLngPosition = RandomPosition(random),
@@ -188,7 +189,7 @@ public class VoiceRecordingTests
                     ? null
                     : new PlayerRadioInfoBase { ambient = new Ambient { abType = name, vol = 0.5f } }
             });
-        _voice.OtherClient(new SRClientBase
+        _voice.OtherClient(new RemoteClient
             { ClientGuid = Guid("Marker"), Name = "Marker", LatLngPosition = new LatLngPosition() });
 
         string On() => random.Next(2) == 0 ? "true" : "false";

@@ -13,6 +13,8 @@ public sealed class SessionAudioContext(ClientSession session) : IClientAudioCon
 
     public bool TryGetClient(string guid, out SRClientBase client)
     {
-        return session.Clients.TryGetValue(guid, out client);
+        var known = session.Clients.TryGetValue(guid, out var remote);
+        client = remote;
+        return known;
     }
 }

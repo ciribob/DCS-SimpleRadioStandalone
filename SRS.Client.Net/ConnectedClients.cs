@@ -1,16 +1,15 @@
 ﻿using System.Collections.Concurrent;
 using System.Collections.Generic;
 using System.ComponentModel;
-using SRS.Protocol.Player;
 
 namespace SRS.Client.Net;
 
 /// <summary>The clients on the server this client is connected to, by their GUID.</summary>
 public sealed class ConnectedClients : INotifyPropertyChanged
 {
-    public ConcurrentDictionary<string, SRClientBase> Clients { get; } = new();
+    public ConcurrentDictionary<string, RemoteClient> Clients { get; } = new();
 
-    public SRClientBase this[string key]
+    public RemoteClient this[string key]
     {
         get => Clients[key];
         set
@@ -20,7 +19,7 @@ public sealed class ConnectedClients : INotifyPropertyChanged
         }
     }
 
-    public ICollection<SRClientBase> Values => Clients.Values;
+    public ICollection<RemoteClient> Values => Clients.Values;
     public int Total => Clients.Count;
 
     public event PropertyChangedEventHandler PropertyChanged;
@@ -30,7 +29,7 @@ public sealed class ConnectedClients : INotifyPropertyChanged
         PropertyChanged?.Invoke(this, new PropertyChangedEventArgs(nameof(Total)));
     }
 
-    public bool TryRemove(string key, out SRClientBase value)
+    public bool TryRemove(string key, out RemoteClient value)
     {
         var result = Clients.TryRemove(key, out value);
         if (result) NotifyAll();
@@ -43,7 +42,7 @@ public sealed class ConnectedClients : INotifyPropertyChanged
         NotifyAll();
     }
 
-    public bool TryGetValue(string key, out SRClientBase value)
+    public bool TryGetValue(string key, out RemoteClient value)
     {
         return Clients.TryGetValue(key, out value);
     }

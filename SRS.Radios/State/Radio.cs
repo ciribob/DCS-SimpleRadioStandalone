@@ -98,12 +98,12 @@ public class Radio
 
         if (!name.Equals(compare.name)) return false;
         if (!model.Equals(compare.model)) return false;
-        if (!PlayerRadioInfo.FreqCloseEnough(freq, compare.freq)) return false;
+        if (!RadioBase.FreqCloseEnough(freq, compare.freq)) return false;
         if (modulation != compare.modulation) return false;
         if (enc != compare.enc) return false;
         if (encKey != compare.encKey) return false;
         if (retransmit != compare.retransmit) return false;
-        if (!PlayerRadioInfo.FreqCloseEnough(secFreq, compare.secFreq)) return false;
+        if (!RadioBase.FreqCloseEnough(secFreq, compare.secFreq)) return false;
         if (IntercomUnitId != compare.IntercomUnitId) return false;
         //if (volume != compare.volume)
         //{
@@ -124,6 +124,11 @@ public class Radio
 
     public override int GetHashCode() =>
         HashCode.Combine(name, freq, modulation, enc, encKey, retransmit, secFreq, IntercomUnitId);
+
+    public Tuning GetTuning()
+    {
+        return new Tuning(freq, secFreq, modulation, enc ? encKey : (byte)0, IntercomUnitId);
+    }
 
     public Radio DeepClone()
     {

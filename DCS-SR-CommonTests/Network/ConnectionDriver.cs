@@ -44,7 +44,7 @@ internal sealed class ConnectionDriver : IDisposable
     /// <summary>What the client reported, in order.</summary>
     public ConcurrentQueue<string> Events { get; } = new();
 
-    public ICollection<SRClientBase> Clients => _clients.Values;
+    public ICollection<RemoteClient> Clients => _clients.Values;
     public ServerSettings Settings => _settings.Current;
     public string ServerVersion => _settings.ServerVersion;
 

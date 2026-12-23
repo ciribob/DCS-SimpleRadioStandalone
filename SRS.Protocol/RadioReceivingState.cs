@@ -15,4 +15,10 @@ public class RadioReceivingState
     public string SentBy { get; set; }
 
     public bool IsReceiving => TimeSpan.FromTicks(MonotonicClock.Ticks - LastReceivedAt).TotalMilliseconds < 350;
+
+    public static RadioReceivingState Now(int radio, bool onGuard)
+    {
+        return new RadioReceivingState
+            { ReceivedOn = radio, IsSecondary = onGuard, LastReceivedAt = MonotonicClock.Ticks };
+    }
 }

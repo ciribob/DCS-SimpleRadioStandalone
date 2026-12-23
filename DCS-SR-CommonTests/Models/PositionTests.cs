@@ -1,4 +1,5 @@
 using Microsoft.VisualStudio.TestTools.UnitTesting;
+using SRS.Client.Net;
 using SRS.Protocol;
 using SRS.Protocol.Player;
 
@@ -17,7 +18,7 @@ public class PositionTests
         var position = new LatLngPosition { lat = lat, lng = lng };
         Assert.AreEqual(valid, position.IsValid());
 
-        var client = new SRClientBase { LatLngPosition = position, LineOfSightLoss = 0.8f };
+        var client = new RemoteClient { LatLngPosition = position, LineOfSightLoss = 0.8f };
         Assert.AreEqual(valid ? 0.8f : 0f, client.LineOfSightLoss);
     }
 

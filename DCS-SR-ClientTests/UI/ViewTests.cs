@@ -20,6 +20,7 @@ using Ciribob.DCS.SimpleRadio.Standalone.Client.UI.ClientWindow.RadioOverlayWind
 using Ciribob.DCS.SimpleRadio.Standalone.Client.UI.ClientWindow.ServerSettingsWindow;
 using Ciribob.DCS.SimpleRadio.Standalone.Common.Tests.Support;
 using Microsoft.VisualStudio.TestTools.UnitTesting;
+using SRS.Client.Net;
 using SRS.Client.Core;
 using SRS.Client.ViewModels;
 using SRS.Client.ViewModels.Overlays;
@@ -52,7 +53,7 @@ public class ViewTests
         try
         {
             File.WriteAllLines(Path.Combine(folder.FullName, "FavouriteServers.csv"), ["One,1.1.1.1,True,"]);
-            Session.Clients["view"] = new SRClientBase { ClientGuid = "view", Name = "Anna", Coalition = 2 };
+            Session.Clients["view"] = new RemoteClient { ClientGuid = "view", Name = "Anna", Coalition = 2 };
             RunOnUIThread(() =>
             {
                 Show(new Window

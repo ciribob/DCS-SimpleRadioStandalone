@@ -19,6 +19,7 @@ using Ciribob.DCS.SimpleRadio.Standalone.Client.UI.ClientWindow.AwacsRadioOverla
 using Ciribob.DCS.SimpleRadio.Standalone.Client.UI.ClientWindow.RadioOverlayWindow;
 using Ciribob.DCS.SimpleRadio.Standalone.Common.Tests.Support;
 using Microsoft.VisualStudio.TestTools.UnitTesting;
+using SRS.Client.Net;
 using SRS.Client.Core;
 using SRS.Protocol;
 using SRS.Protocol.Player;
@@ -333,9 +334,9 @@ public class OverlayRecordingTests
         return values[random.Next(values.Length)];
     }
 
-    private static SRClientBase Other(string guid, double frequency, Modulation modulation)
+    private static RemoteClient Other(string guid, double frequency, Modulation modulation)
     {
-        var client = new SRClientBase
+        var client = new RemoteClient
             { ClientGuid = guid, Name = guid, Coalition = 2, RadioInfo = new PlayerRadioInfoBase() };
         client.RadioInfo.radios[1].freq = frequency;
         client.RadioInfo.radios[1].modulation = modulation;

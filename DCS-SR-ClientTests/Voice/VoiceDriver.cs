@@ -53,7 +53,7 @@ internal sealed class VoiceDriver : IDisposable
         for (var i = 0; i < Receiving.Length; i++) Receiving[i] = new RadioReceivingState();
         _session.InhibitTransmit(false);
         _session.Clients.Clear();
-        _session.Clients[Guid] = new SRClientBase { ClientGuid = Guid, Name = "Me" };
+        _session.Clients[Guid] = new RemoteClient { ClientGuid = Guid, Name = "Me" };
 
         _udp = new UDPVoiceHandler(Guid, _server.Endpoint);
         _udp.Connect();
@@ -99,7 +99,7 @@ internal sealed class VoiceDriver : IDisposable
 
     public void Settings(Func<ClientSettings, ClientSettings> change) => ClientSettingsStore.Instance.Update(change);
     public void Server(Dictionary<string, string> settings) => _session.Server.Decode(settings);
-    public void OtherClient(SRClientBase client) => _session.Clients[client.ClientGuid] = client;
+    public void OtherClient(RemoteClient client) => _session.Clients[client.ClientGuid] = client;
     public void Position(LatLngPosition position) => _session.Player.Side.LngLngPosition = position;
     public void Inhibit(bool on) => _session.InhibitTransmit(on);
 

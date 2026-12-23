@@ -22,9 +22,9 @@ internal class TransmissionLoggingQueue
         _stop = false;
     }
 
-    private ConcurrentDictionary<SRClientBase, TransmissionLog> _currentTransmissionLog { get; } = new();
+    private ConcurrentDictionary<ServerClient, TransmissionLog> _currentTransmissionLog { get; } = new();
 
-    public void LogTransmission(SRClientBase client)
+    public void LogTransmission(ServerClient client)
     {
         if (!_stop)
             try
@@ -39,7 +39,7 @@ internal class TransmissionLoggingQueue
             }
     }
 
-    private TransmissionLog UpdateTransmission(SRClientBase client, TransmissionLog log)
+    private TransmissionLog UpdateTransmission(ServerClient client, TransmissionLog log)
     {
         log.TransmissionEnd = client.LastTransmissionReceived;
         return log;

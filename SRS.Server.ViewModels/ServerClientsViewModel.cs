@@ -4,7 +4,6 @@ using System.Linq;
 using System.Threading.Tasks;
 using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
-using SRS.Protocol.Player;
 using SRS.Server.Core;
 
 namespace SRS.Server.ViewModels;
@@ -45,7 +44,7 @@ public sealed partial class ServerClientViewModel : ObservableObject
     /// <summary>"---" while they don't transmit.</summary>
     [ObservableProperty] private string _transmitting;
 
-    internal ServerClientViewModel(SRClientBase client, SRSServer server, IServerDialogs dialogs)
+    internal ServerClientViewModel(ServerClient client, SRSServer server, IServerDialogs dialogs)
     {
         Client = client;
         _server = server;
@@ -53,7 +52,7 @@ public sealed partial class ServerClientViewModel : ObservableObject
         Refresh();
     }
 
-    internal SRClientBase Client { get; }
+    internal ServerClient Client { get; }
 
     internal void Refresh()
     {

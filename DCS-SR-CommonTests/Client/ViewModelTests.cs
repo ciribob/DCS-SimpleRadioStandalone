@@ -5,6 +5,7 @@ using System.IO;
 using System.Linq;
 using System.Threading.Tasks;
 using Microsoft.VisualStudio.TestTools.UnitTesting;
+using SRS.Client.Net;
 using SRS.Client.Core;
 using SRS.Client.ViewModels;
 using SRS.Protocol;
@@ -263,7 +264,7 @@ public class ViewModelTests
 
     private void Add(string guid, string name, int side, uint unit, string aircraft)
     {
-        _session.Clients[guid] = new SRClientBase
+        _session.Clients[guid] = new RemoteClient
         {
             ClientGuid = guid, Name = name, Coalition = side,
             RadioInfo = new PlayerRadioInfoBase { unitId = unit, unit = aircraft }

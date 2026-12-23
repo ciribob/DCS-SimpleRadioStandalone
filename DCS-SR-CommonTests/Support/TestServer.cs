@@ -30,8 +30,8 @@ public static class TestServer
 
     public static ServerSettingsStore Settings { get; private set; }
 
-    public static ConcurrentDictionary<string, SRClientBase> Clients =>
-        (ConcurrentDictionary<string, SRClientBase>)typeof(SRSServer)
+    public static ConcurrentDictionary<string, ServerClient> Clients =>
+        (ConcurrentDictionary<string, ServerClient>)typeof(SRSServer)
             .GetField("_clients", BindingFlags.NonPublic | BindingFlags.Instance)!
             .GetValue(_server);
 
@@ -110,6 +110,7 @@ public sealed class RawSrsConnection : IDisposable
 {
     private readonly TcpClient _tcp;
     private readonly List<NetworkMessage> _received = new();
+    private readonly List<string> _lines = new();
     private readonly Thread _reader;
     private readonly NetworkStream _stream;
 
@@ -139,6 +140,8 @@ public sealed class RawSrsConnection : IDisposable
         {
             string line;
             while ((line = reader.ReadLine()) != null)
+            {
+                lock (_lines) _lines.Add(line);
                 try
                 {
                     var msg = NetworkMessage.Decode(line);
@@ -151,6 +154,7 @@ public sealed class RawSrsConnection : IDisposable
                 {
                     // ignore lines we can't parse
                 }
+            }
         }
         catch (IOException)
         {
@@ -160,6 +164,12 @@ public sealed class RawSrsConnection : IDisposable
         }
 
         Closed = true;
+    }
+
+    /// <summary>Everything received so far, as it came.</summary>
+    public string[] Lines()
+    {
+        lock (_lines) return _lines.ToArray();
     }
 
     /// <summary>Sends the message as-is, Version included or not (unlike NetworkMessage.Encode).</summary>

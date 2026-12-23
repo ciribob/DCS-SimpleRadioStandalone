@@ -15,7 +15,7 @@ public sealed class SRSServer : IDisposable
 {
     private static readonly Logger Logger = LogManager.GetCurrentClassLogger();
     private readonly BanList _bans;
-    private readonly ConcurrentDictionary<string, SRClientBase> _clients = new();
+    private readonly ConcurrentDictionary<string, ServerClient> _clients = new();
     private readonly string _directory;
     private readonly ServerEvents _events = new();
     private readonly object _lock = new();
@@ -36,7 +36,7 @@ public sealed class SRSServer : IDisposable
 
     public bool IsRunning => _serverSync != null;
 
-    public ICollection<SRClientBase> Clients => _clients.Values;
+    public ICollection<ServerClient> Clients => _clients.Values;
 
     public void Dispose()
     {
@@ -110,11 +110,11 @@ public sealed class SRSServer : IDisposable
         _events.RaiseChanged();
     }
 
-    public void Kick(SRClientBase client)
+    public void Kick(ServerClient client)
     {
         try
         {
-            _serverSync?.FindSession(client.ClientSession)?.Disconnect();
+            _serverSync?.FindSession(client.Session)?.Disconnect();
         }
         catch (Exception e)
         {
@@ -123,11 +123,11 @@ public sealed class SRSServer : IDisposable
     }
 
     /// <summary>Kicks the client and refuses its address from now on.</summary>
-    public void Ban(SRClientBase client)
+    public void Ban(ServerClient client)
     {
         try
         {
-            if (_serverSync?.FindSession(client.ClientSession)?.Socket.RemoteEndPoint is not IPEndPoint address) return;
+            if (_serverSync?.FindSession(client.Session)?.Socket.RemoteEndPoint is not IPEndPoint address) return;
 
             _bans.Add(address.Address);
         }

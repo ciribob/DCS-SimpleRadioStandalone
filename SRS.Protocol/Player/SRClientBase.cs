@@ -1,48 +1,40 @@
-﻿using System;
-using System.Net;
 using System.Text.Json.Serialization;
 
 namespace SRS.Protocol.Player;
 
-public class SRClientBase : PropertyChangedBaseClass
+/// <summary>
+///     A client as it is sent over the network. What a server or client keeps track of besides this belongs in a class
+///     of its own.
+/// </summary>
+public class SRClientBase
 {
-    private int _coalition;
-    [JsonIgnore] private float _lineOfSightLoss; // 0.0 is NO Loss therefore Full line of sight
-
     private string _name = "";
 
-    //TODO move all these references out to a different class!
-    //These should not be here / the model doubled up on
+    [JsonConstructor]
+    public SRClientBase()
+    {
+    }
 
-    // Used by server client list to display last frequency client transmitted on
-    [JsonIgnore] private string _transmittingFrequency;
+    /// <summary>Takes over everything; the radios and the position are shared with the other one.</summary>
+    protected SRClientBase(SRClientBase other)
+    {
+        ClientGuid = other.ClientGuid;
+        RadioInfo = other.RadioInfo;
+        Gateway = other.Gateway;
+        GatewayClient = other.GatewayClient;
+        CopyMetadataFrom(other);
+    }
 
     public string ClientGuid { get; set; }
 
     public string Name
     {
         get => _name;
-        set
-        {
-            if (value == null || value == "") value = "---";
-
-            if (_name != value)
-            {
-                _name = value;
-                NotifyPropertyChanged();
-            }
-        }
+        set => _name = string.IsNullOrEmpty(value) ? "---" : value;
     }
 
-    public int Coalition
-    {
-        get => _coalition;
-        set
-        {
-            _coalition = value;
-            NotifyPropertyChanged();
-        }
-    }
+    /// <summary>0 for spectators, 1 for red, 2 for blue.</summary>
+    public int Coalition { get; set; }
 
     public bool AllowRecord { get; set; }
 
@@ -52,104 +44,55 @@ public class SRClientBase : PropertyChangedBaseClass
 
     public LatLngPosition LatLngPosition { get; set; }
 
-    [JsonIgnore] public string AllowRecordingStatus => AllowRecord ? "R" : "-";
-
-    [JsonIgnore] public bool Muted { get; set; }
-
-    [JsonIgnore] public IPEndPoint VoipPort { get; set; }
-
-
-    [JsonIgnore]
-    public float LineOfSightLoss
-    {
-        get
-        {
-            if (_lineOfSightLoss == 0) return 0;
-            if (LatLngPosition is { lat: 0, lng: 0 }) return 0;
-            return _lineOfSightLoss;
-        }
-        set => _lineOfSightLoss = value;
-    }
-
-    [JsonIgnore]
-    public string TransmittingFrequency
-    {
-        get => _transmittingFrequency;
-        set
-        {
-            if (_transmittingFrequency != value)
-            {
-                _transmittingFrequency = value;
-                NotifyPropertyChanged();
-            }
-        }
-    }
-
-    // Used by server client list to remove last frequency client transmitted on after threshold
-    [JsonIgnore] public DateTime LastTransmissionReceived { get; set; }
-
-    [JsonIgnore] public Guid ClientSession { get; set; }
-
-    /// <summary>
-    ///     Server only: the IP of the TCP connection this client belongs to (for a gateway's clients, the gateway's).
-    ///     Voice is only accepted from here.
-    /// </summary>
-    [JsonIgnore] public IPAddress SessionAddress { get; set; }
-
-    public bool Gateway { get; set; } = false;
+    /// <summary>A program that speaks for others over its connection.</summary>
+    public bool Gateway { get; set; }
 
     public int DISEntityId { get; set; } = -1;
+
+    /// <summary>Somebody a gateway speaks for.</summary>
     public bool GatewayClient { get; set; }
 
     public override string ToString()
     {
-        string side;
+        var side = Coalition switch
+        {
+            1 => "Red",
+            2 => "Blue",
+            _ => "Spectator"
+        };
+        return Name == "" ? "Unknown" : $"{Name} - {side} {LatLngPosition}";
+    }
 
-        if (Coalition == 1)
-            side = "Red";
-        else if (Coalition == 2)
-            side = "Blue";
-        else
-            side = "Spectator";
-        return Name == ""
-            ? "Unknown"
-            : Name + " - " + side + " LOS Loss " + _lineOfSightLoss + " Pos" + LatLngPosition;
+    /// <summary>All but the radios and what never changes.</summary>
+    public void CopyMetadataFrom(SRClientBase other)
+    {
+        Name = other.Name;
+        Coalition = other.Coalition;
+        LatLngPosition = other.LatLngPosition;
+        Seat = other.Seat;
+        AllowRecord = other.AllowRecord;
+        DISEntityId = other.DISEntityId;
     }
 
     public bool MetaDataEquals(SRClientBase other, bool usePosition)
     {
-        if (ReferenceEquals(null, other)) return false;
-        if (ReferenceEquals(this, other)) return true;
-        if (other.GetType() != GetType()) return false;
+        if (other == null) return false;
 
-        if (usePosition && !LatLngPosition.Equals(other.LatLngPosition)) return false;
-
-        return Coalition == other.Coalition
-               && Seat == other.Seat
+        return ClientGuid == other.ClientGuid
                && Name == other.Name
-               && DISEntityId == other.DISEntityId
-               //RadioInfo is ignored!
+               && Coalition == other.Coalition
+               && Seat == other.Seat
                && AllowRecord == other.AllowRecord
-               && ClientGuid == other.ClientGuid;
+               && DISEntityId == other.DISEntityId
+               && (!usePosition || Equals(LatLngPosition, other.LatLngPosition));
     }
 
     public SRClientBase DeepClone()
     {
-        var copy = new SRClientBase
+        return new SRClientBase(this)
         {
             RadioInfo = RadioInfo?.DeepClone(),
-            LatLngPosition = LatLngPosition?.DeepClone(),
-            Name = Name,
-            AllowRecord = AllowRecord,
-            Seat = Seat,
-            ClientGuid = ClientGuid,
-            Coalition = Coalition,
-            GatewayClient = GatewayClient,
-            DISEntityId = DISEntityId,
-            Gateway = Gateway,
-            
+            LatLngPosition = LatLngPosition?.DeepClone()
         };
-
-        return copy;
     }
 }

@@ -77,7 +77,8 @@ public sealed class VoiceReceiver(
         var globalFrequencies = session.Server.GlobalFrequencies;
         session.Clients.TryGetValue(packet.Guid, out var transmitter);
 
-        var receiving = ReceiveDecision.Decide(packet, radios, session.Player.Side.LngLngPosition, transmitter,
+        var receiving = ReceiveDecision.Decide(packet, radios, session.Player.Side.LngLngPosition,
+            transmitter == null ? null : new Transmitter(transmitter.LatLngPosition, transmitter.LineOfSightLoss),
             ReceiveDecision.BlockedRadios(radios, ptt.Radio, server.RealisticRadioTx),
             new ReceiveSettings(globalFrequencies, server.StrictRadioEncryption, server.LineOfSightEnabled,
                 server.DistanceLimitEnabled, server.RealisticRadioTx));
@@ -147,14 +148,14 @@ public sealed class VoiceReceiver(
             && on.ReceivingRadio.retransmit
             && !on.ReceivingState.IsSecondary
             && !globalFrequencies.Any(frequency =>
-                PlayerRadioInfo.FreqCloseEnough(on.ReceivingRadio.freq, frequency))
+                RadioBase.FreqCloseEnough(on.ReceivingRadio.freq, frequency))
         ).ToList();
         if (receivedOn.Count == 0) return;
 
         // not on the frequencies it came from, or it would go round in circles
         var sendOn = session.Player.Radios.radios.Where(radio =>
             radio.retransmit
-            && !receivedOn.Any(on => PlayerRadioInfo.FreqCloseEnough(radio.freq, on.Frequency))
+            && !receivedOn.Any(on => RadioBase.FreqCloseEnough(radio.freq, on.Frequency))
         ).ToList();
         if (sendOn.Count == 0) return;
 

@@ -2,6 +2,7 @@
 using System.Collections.Concurrent;
 using System.Collections.Generic;
 using System.IO;
+using System.Linq;
 using System.Net;
 using System.Net.Sockets;
 using System.Text;
@@ -19,12 +20,12 @@ internal sealed class ClientListExporter
 {
     private const string DefaultFile = "clients-list.json";
     private static readonly Logger Logger = LogManager.GetCurrentClassLogger();
-    private readonly ConcurrentDictionary<string, SRClientBase> _clients;
+    private readonly ConcurrentDictionary<string, ServerClient> _clients;
     private readonly string _directory;
     private readonly ISettingsStore<ServerSettings> _settings;
 
     /// <param name="directory">Where relative paths start.</param>
-    public ClientListExporter(ConcurrentDictionary<string, SRClientBase> clients,
+    public ClientListExporter(ConcurrentDictionary<string, ServerClient> clients,
         ISettingsStore<ServerSettings> settings, string directory)
     {
         _clients = clients;
@@ -75,7 +76,7 @@ internal sealed class ClientListExporter
             if (_settings.Current.ClientExportEnabled)
                 try
                 {
-                    var data = new ClientListExport { Clients = _clients.Values, ServerVersion = SRSVersion.Current };
+                    var data = new ClientListExport { Clients = _clients.Values.ToList<SRClientBase>(), ServerVersion = SRSVersion.Current };
                     await File.WriteAllTextAsync(path, data.Encode(), new UTF8Encoding(false, true));
                 }
                 catch (Exception ex)

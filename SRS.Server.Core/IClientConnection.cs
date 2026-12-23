@@ -1,0 +1,43 @@
+using System;
+using System.Collections.Concurrent;
+using System.Net;
+using SRS.Protocol.Player;
+
+namespace SRS.Server.Core;
+
+/// <summary>One connection to the server, as <see cref="ClientRules" /> see it.</summary>
+internal interface IClientConnection
+{
+    Guid Id { get; }
+    IPAddress Address { get; }
+    ConnectionState State { get; }
+    void Send(string message);
+    void Disconnect();
+}
+
+/// <summary>All connections to the server.</summary>
+internal interface IClientConnections
+{
+    /// <summary>Null if it has gone.</summary>
+    IClientConnection Find(Guid id);
+
+    void SendToAll(string message, Guid? except = null);
+}
+
+/// <summary>What the server remembers about one connection.</summary>
+internal sealed class ConnectionState
+{
+    /// <summary>The client it joined as. It can't speak for any other, except for those in <see cref="GatewayClients" />.</summary>
+    public string ClientGuid { get; set; }
+
+    /// <summary>Set when it tried to join with a GUID that another connection still holds.</summary>
+    public SRClientBase PendingClient { get; set; }
+
+    /// <summary>The clients that this connection created as a gateway. Only it may update or remove them.</summary>
+    public ConcurrentDictionary<string, bool> GatewayClients { get; } = new();
+
+    /// <summary>When everyone was last told about this client, with or without its radios.</summary>
+    public long MetadataSentAt { get; set; }
+
+    public long RadiosSentAt { get; set; }
+}

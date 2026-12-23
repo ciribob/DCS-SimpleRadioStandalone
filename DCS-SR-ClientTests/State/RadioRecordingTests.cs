@@ -9,6 +9,7 @@ using System.Text;
 using System.Text.Json;
 using Ciribob.DCS.SimpleRadio.Standalone.Common.Tests.Support;
 using Microsoft.VisualStudio.TestTools.UnitTesting;
+using SRS.Client.Net;
 using SRS.Protocol.Player;
 using SRS.Radios.State;
 
@@ -337,7 +338,7 @@ public class RadioRecordingTests
         }
     }
 
-    private static SRClientBase OtherClient(Random random)
+    private static RemoteClient OtherClient(Random random)
     {
         var radios = Enumerable.Range(0, 11).Select(_ => new RadioBase()).ToArray();
         radios[1] = new RadioBase
@@ -345,7 +346,7 @@ public class RadioRecordingTests
         radios[2] = new RadioBase
             { freq = 124800000 + random.Next(4) * 100000, modulation = (Modulation)random.Next(2) };
         radios[3] = new RadioBase { freq = 1030100000, modulation = Modulation.MIDS };
-        return new SRClientBase
+        return new RemoteClient
         {
             ClientGuid = "client" + random.Next(6), Coalition = random.Next(3),
             RadioInfo = new PlayerRadioInfoBase { radios = radios, unitId = 77 }

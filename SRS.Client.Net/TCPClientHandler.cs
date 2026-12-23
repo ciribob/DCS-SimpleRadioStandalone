@@ -1,5 +1,6 @@
 ﻿using System;
 using System.IO;
+using System.Linq;
 using System.Net;
 using System.Net.Sockets;
 using System.Runtime.CompilerServices;
@@ -291,31 +292,16 @@ public class TCPClientHandler
                                 if (serverMessage.ServerSettings != null)
                                     _serverSettings.Decode(serverMessage.ServerSettings);
 
-                                SRClientBase srClient;
-                                if (_clients.TryGetValue(serverMessage.Client.ClientGuid, out srClient))
+                                if (_clients.TryGetValue(serverMessage.Client.ClientGuid, out var srClient))
                                 {
+                                    srClient.CopyMetadataFrom(serverMessage.Client);
                                     if (serverMessage.MsgType == NetworkMessage.MessageType.RADIO_UPDATE)
-                                        HandleFullUpdate(serverMessage, srClient);
-                                    else if (serverMessage.MsgType == NetworkMessage.MessageType.UPDATE)
-                                        HandlePartialUpdate(serverMessage, srClient);
+                                        srClient.RadioInfo = serverMessage.Client.RadioInfo ?? srClient.RadioInfo;
                                 }
                                 else
                                 {
-                                    var connectedClient = serverMessage.Client;
-
-                                    //init with LOS true so you can hear them incase of bad DCS install where
-                                    //LOS isnt working
-                                    connectedClient.LineOfSightLoss = 0.0f;
-                                    //0.0 is NO LOSS therefore full Line of sight
-
-                                    _clients[serverMessage.Client.ClientGuid] = connectedClient;
-
-                                    srClient = connectedClient;
-
-                                    // Logger.Debug("Received New Client: " + NetworkMessage.MessageType.UPDATE +
-                                    //             " From: " +
-                                    //             serverMessage.Client.Name + " Coalition: " +
-                                    //             serverMessage.Client.Coalition);
+                                    srClient = new RemoteClient(serverMessage.Client);
+                                    _clients[srClient.ClientGuid] = srClient;
                                 }
 
                                 await RaiseClientAsync(srClient, true);
@@ -350,12 +336,8 @@ public class TCPClientHandler
                                 }
 
                                 if (serverMessage.Clients != null)
-                                    foreach (var client in serverMessage.Clients)
+                                    foreach (var client in serverMessage.Clients.Select(c => new RemoteClient(c)))
                                     {
-                                        //init with LOS true so you can hear them incase of bad DCS install where
-                                        //LOS isnt working
-                                        client.LineOfSightLoss = 0.0f;
-                                        //0.0 is NO LOSS therefore full Line of sight
                                         _clients[client.ClientGuid] = client;
 
                                         await RaiseClientAsync(client, true);
@@ -377,10 +359,7 @@ public class TCPClientHandler
                                 break;
                             case NetworkMessage.MessageType.CLIENT_DISCONNECT:
 
-                                SRClientBase outClient;
-                                _clients.TryRemove(serverMessage.Client.ClientGuid, out outClient);
-
-                                if (outClient != null)
+                                if (_clients.TryRemove(serverMessage.Client.ClientGuid, out var outClient))
                                     await RaiseClientAsync(outClient, false);
 
                                 break;
@@ -441,27 +420,6 @@ public class TCPClientHandler
 
         //clear the clients list
         _clients.Clear();
-    }
-
-    private void HandlePartialUpdate(NetworkMessage networkMessage, SRClientBase client)
-    {
-        var updatedSrClient = networkMessage.Client;
-
-        client.AllowRecord = updatedSrClient.AllowRecord;
-        client.ClientGuid = updatedSrClient.ClientGuid;
-        client.Coalition = updatedSrClient.Coalition;
-        client.LatLngPosition = updatedSrClient.LatLngPosition;
-        client.Name = updatedSrClient.Name;
-        client.Seat = updatedSrClient.Seat;
-        client.DISEntityId = updatedSrClient.DISEntityId;
-    }
-
-    private void HandleFullUpdate(NetworkMessage networkMessage, SRClientBase client)
-    {
-        HandlePartialUpdate(networkMessage, client);
-
-        if (networkMessage.Client.RadioInfo != null)
-            client.RadioInfo = networkMessage.Client.RadioInfo;
     }
 
     private void ShowVersionMistmatchWarning(string serverVersion)

@@ -1,17 +1,16 @@
 ﻿using System;
 using System.Buffers;
-using System.Collections.Concurrent;
 using System.Net;
 using System.Net.Sockets;
 using System.Text;
 using NLog;
 using SRS.Protocol;
-using SRS.Protocol.Player;
 using SRS.Server.Core.NetCoreServer;
 
 namespace SRS.Server.Core;
 
-internal class SRSClientSession : TcpSession
+/// <summary>One TCP connection: turns what arrives into messages.</summary>
+internal sealed class SRSClientSession : TcpSession, IClientConnection
 {
     private static readonly Logger Logger = LogManager.GetCurrentClassLogger();
     private readonly BanList _bannedIps;
@@ -24,14 +23,7 @@ internal class SRSClientSession : TcpSession
     private readonly ArrayBufferWriter<byte> _partialLine = new();
 
     private string _ip;
-    private long _lastFullRadioSent;
     private int _port;
-
-    // Gateway clients this session created. Only this session may update or remove them.
-    public ConcurrentDictionary<string, string> GatewayClients { get; set; } = new();
-
-    // Set when the session tried to join with a GUID another session still holds
-    public SRClientBase PendingClient { get; set; }
 
     public SRSClientSession(ServerSync server,
         BanList bannedIps, ServerEvents events) : base(server)
@@ -40,28 +32,24 @@ internal class SRSClientSession : TcpSession
         _bannedIps = bannedIps;
     }
 
-    public long LastMetaDataSent { get; set; }
+    public ConnectionState State { get; } = new();
+    public IPAddress Address => (Socket.RemoteEndPoint as IPEndPoint)?.Address;
 
-    public long LastFullRadioSent
+    void IClientConnection.Send(string message)
     {
-        get => _lastFullRadioSent;
-        set
-        {
-            _lastFullRadioSent = value;
-            //metadata is always sent with a full update
-            LastMetaDataSent = value;
-        }
+        Send(message);
     }
 
-    public long LastMessageReceived { get; set; }
-
-    public string SRSGuid { get; set; }
+    void IClientConnection.Disconnect()
+    {
+        Disconnect();
+    }
 
     protected override void OnConnected()
     {
         var clientIp = (IPEndPoint)Socket.RemoteEndPoint;
 
-        _events.RaiseConnection(new ConnectionEvent(true, clientIp.ToString(), SRSGuid));
+        _events.RaiseConnection(new ConnectionEvent(true, clientIp.ToString(), State.ClientGuid));
 
         _ip = clientIp.Address.ToString();
         _port = clientIp.Port;
@@ -98,7 +86,7 @@ internal class SRSClientSession : TcpSession
 
     protected override void OnDisconnected()
     {
-        _events.RaiseConnection(new ConnectionEvent(false, $"{_ip}:{_port}", SRSGuid));
+        _events.RaiseConnection(new ConnectionEvent(false, $"{_ip}:{_port}", State.ClientGuid));
 
         ((ServerSync)Server).HandleDisconnect(this);
     }
@@ -109,8 +97,6 @@ internal class SRSClientSession : TcpSession
     /// </summary>
     protected override void OnReceived(byte[] buffer, long offset, long size)
     {
-        LastMessageReceived = MonotonicClock.Ticks;
-
         ReadOnlySpan<byte> received = buffer.AsSpan((int)offset, (int)size);
         int newLine;
         while ((newLine = received.IndexOf((byte)'\n')) >= 0)
@@ -168,21 +154,5 @@ internal class SRSClientSession : TcpSession
     protected override void OnError(SocketError error)
     {
         Logger.Error($"Caught Socket Error: {error}");
-    }
-
-    /**
-     * Send a full radio update every 120 seconds if one hasnt been sent
-     * This will be triggered by a metadata UPDATE message
-     */
-    public bool ShouldSendFullRadioUpdate()
-    {
-        var lastSent = new TimeSpan(MonotonicClock.Ticks - LastFullRadioSent);
-        return lastSent.TotalSeconds > Constants.CLIENT_UPDATE_INTERVAL_LIMIT - 5;
-    }
-
-    public bool ShouldSendMetadataUpdate()
-    {
-        var lastSent = new TimeSpan(MonotonicClock.Ticks - LastMetaDataSent);
-        return lastSent.TotalSeconds > Constants.CLIENT_UPDATE_INTERVAL_LIMIT - 5;
     }
 }

@@ -184,3 +184,5 @@ GitHub rate limits, F-104G) aren't listed: they need their own check.
 | External Audio ends with exit code 0 when there is no server | Exit code 1. Scripts that check it will notice | 97 | Fix | Run it without a server | |
 | The last moment of External Audio can be cut off | It leaves half a second later, so that others hear the end. The program takes that much longer | 99 | Fix | Play a file that ends abruptly | |
 | A program that joins without radios can't be heard: each of its updates fails | It gets empty radios until it sends some | 144 | Fix | Compared with the 2.4.1.0 server | |
+| Another program that joins without a position can't change its name, side or position | It can | 147 | Fix | Automated | |
+| When a gateway gives somebody a new DIS entity id, others keep the old one until the next radio update | They get the new one at once | 148 | Fix | Automated: the server's messages are otherwise the same as before | |

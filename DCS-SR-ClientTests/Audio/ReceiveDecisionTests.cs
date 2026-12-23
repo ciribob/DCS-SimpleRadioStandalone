@@ -49,9 +49,9 @@ public class ReceiveDecisionTests
         };
     }
 
-    private static SRClientBase Transmitter(LatLngPosition at, float losLoss = 0)
+    private static Transmitter Transmitter(LatLngPosition at, float losLoss = 0)
     {
-        return new SRClientBase { LatLngPosition = at, LineOfSightLoss = losLoss };
+        return new Transmitter(at, losLoss);
     }
 
     private static List<int> NoneBlocked => new();

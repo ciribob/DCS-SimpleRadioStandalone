@@ -1,5 +1,6 @@
 ﻿using System;
 using System.Collections.Concurrent;
+using System.Linq;
 using System.Net;
 using System.Text;
 using System.Threading.Tasks;
@@ -13,7 +14,7 @@ namespace SRS.Server.Core;
 internal class HttpServer
 {
     private static readonly Logger Logger = LogManager.GetCurrentClassLogger();
-    private readonly ConcurrentDictionary<string, SRClientBase> _connectedClients;
+    private readonly ConcurrentDictionary<string, ServerClient> _connectedClients;
     private readonly bool _enabled;
     private readonly int _port;
     private readonly SRSServer _server;
@@ -29,7 +30,7 @@ internal class HttpServer
     private static readonly string CLIENTS_LIST = "/clients";
     private static readonly string API_HEADER = "X-API-KEY";
 
-    public HttpServer(ConcurrentDictionary<string, SRClientBase> connectedClients, SRSServer server,
+    public HttpServer(ConcurrentDictionary<string, ServerClient> connectedClients, SRSServer server,
         ServerSettings settings)
     {
         _connectedClients = connectedClients;
@@ -146,7 +147,7 @@ internal class HttpServer
             context.Request.Url.AbsolutePath == CLIENTS_LIST)
         {
             var data = new ClientListExport
-                { Clients = _connectedClients.Values, ServerVersion = SRSVersion.Current };
+                { Clients = _connectedClients.Values.ToList<SRClientBase>(), ServerVersion = SRSVersion.Current };
             var json = data.Encode();
 
             var output = context.Response.OutputStream;

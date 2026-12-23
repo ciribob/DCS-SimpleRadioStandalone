@@ -3,7 +3,7 @@ using System.Linq;
 using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
 using SRS.Client.Core;
-using SRS.Protocol.Player;
+using SRS.Client.Net;
 
 namespace SRS.Client.ViewModels;
 
@@ -48,7 +48,7 @@ public sealed partial class ClientListItem : ObservableObject
     /// <summary>R for those who allow others to record them.</summary>
     [ObservableProperty] private string _recording;
 
-    internal ClientListItem(ClientSession session, SRClientBase client)
+    internal ClientListItem(ClientSession session, RemoteClient client)
     {
         _session = session;
         Guid = client.ClientGuid;
@@ -57,11 +57,11 @@ public sealed partial class ClientListItem : ObservableObject
 
     public string Guid { get; }
 
-    internal void Update(SRClientBase client)
+    internal void Update(RemoteClient client)
     {
         Name = client.Name;
         Coalition = client.Coalition;
-        Recording = client.AllowRecordingStatus;
+        Recording = client.AllowRecord ? "R" : "-";
         IsMuted = client.Muted;
     }
 

@@ -35,9 +35,6 @@ jobs:
     permissions:
       actions: read
       contents: read
-    env:
-      # Which certificate on the Certum account to use. Change it when the certificate is renewed.
-      CERTUM_CERT_SERIAL: 61A478F4FCDC0E7D871385A680CC8F78
     outputs:
       install-zip-id: ${{ steps.upload.outputs.artifact-id }}
     steps:
@@ -45,27 +42,23 @@ jobs:
       with:
         artifact-ids: ${{ needs.publish.outputs.srs-install-zip }}
         path: install-build
-    # Pinned to a reviewed commit (v0.1.13), because it handles our Certum login.
-    - name: Build ssign
-      run: cargo install ssign --locked --git https://github.com/Le-Syl21/ssign --rev 8c0fd11946d970771abbdbba8f8485fc49a8346d
+    - name: Find files to sign
+      id: files
+      run: |
+        $files = Get-ChildItem install-build -Recurse -File -Include *.exe, lua-srs.dll -Exclude VC_redist*
+        "paths=$($files.FullName -join ',')" >> $env:GITHUB_OUTPUT
+    # Signs with SimplySign Desktop and signtool, then checks every signature.
+    # Pinned to a reviewed commit (v1.0.1), because it handles our Certum login.
     - name: Sign
-      env:
-        CERTUM_EMAIL: ${{ secrets.CERTUM_EMAIL }}
-        CERTUM_OTP: ${{ secrets.CERTUM_OTP }}
-      run: |
-        $files = Get-ChildItem install-build -Recurse -File -Include *.exe, lua-srs.dll -Exclude VC_redist*
-        ssign --verbose $files.FullName
-    - name: Verify signatures
-      run: |
-        $files = Get-ChildItem install-build -Recurse -File -Include *.exe, lua-srs.dll -Exclude VC_redist*
-        if (-not $files) { throw "No files to verify" }
-        foreach ($file in $files) {
-            $signature = Get-AuthenticodeSignature $file.FullName
-            Write-Host "$($file.Name): $($signature.Status), $($signature.SignerCertificate.Subject)"
-            if ($signature.Status -ne 'Valid') { throw "$($file.Name): $($signature.StatusMessage)" }
-            if ($signature.SignerCertificate.SerialNumber -ne $env:CERTUM_CERT_SERIAL) { throw "$($file.Name): signed with the wrong certificate" }
-            if (-not $signature.TimeStamperCertificate) { throw "$($file.Name): no timestamp" }
-        }
+      uses: learn-more/certum-signing@598201647c9fb78c2336071955e3beda6a0b98c5
+      with:
+        path: ${{ steps.files.outputs.paths }}
+        username: ${{ secrets.CERTUM_EMAIL }}
+        otp-uri: ${{ secrets.CERTUM_OTP }}
+        # The certificate's thumbprint. Change it when the certificate is renewed.
+        certificate-sha1: BF9011175E53F422DBC1F3DB86B8081985B119CE
+        # By default it only warns, and leaves the files unsigned, if a secret is missing.
+        require-signed: true
     - name: Zip
       run: Compress-Archive -Path install-build/* -DestinationPath DCS-SimpleRadioStandalone-${{ github.ref_name }}.zip
     - name: Upload (signed)

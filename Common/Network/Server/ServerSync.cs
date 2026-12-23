@@ -31,6 +31,9 @@ public class ServerSync : TcpServer, IHandle<ServerSettingsChangedMessage>
 
     private readonly ServerSettingsStore _serverSettings;
 
+    /// <summary>One warning a minute for all the clients cut off for sending too long a message.</summary>
+    internal LogThrottle OversizedMessageWarnings { get; } = new(60_000);
+
     public ServerSync(ConcurrentDictionary<string, SRClientBase> connectedClients, HashSet<IPAddress> _bannedIps,
         IEventAggregator eventAggregator) : base(IPAddress.Any,
         ServerSettingsStore.Instance.GetServerPort())
@@ -306,7 +309,7 @@ public class ServerSync : TcpServer, IHandle<ServerSettingsChangedMessage>
         var srClient = message.Client;
         if (!_clients.ContainsKey(srClient.ClientGuid))
         {
-            var clientIp = (IPEndPoint)state.Socket.RemoteEndPoint;
+            var clientIp = state.RemoteEndPoint;
             if (message.Version == null)
             {
                 Logger.Warn("Disconnecting Unversioned Client -  " + clientIp.Address + " " +

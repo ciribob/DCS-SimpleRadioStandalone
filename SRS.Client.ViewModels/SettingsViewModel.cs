@@ -133,8 +133,8 @@ public sealed partial class SettingsViewModel : ObservableObject
 
     public bool ServerEAMRadioPresetEnabled
     {
-        get => Profile.AllowServerEamRadioPreset;
-        set => SetProfile(s => s with { AllowServerEamRadioPreset = value });
+        get => Profile.AllowServerEAMRadioPreset;
+        set => SetProfile(s => s with { AllowServerEAMRadioPreset = value });
     }
 
     public bool InstructorModeEnabled
@@ -145,26 +145,26 @@ public sealed partial class SettingsViewModel : ObservableObject
 
     public bool VOXEnabled
     {
-        get => Settings.Vox;
-        set => Set(s => s with { Vox = value });
+        get => Settings.VOX;
+        set => Set(s => s with { VOX = value });
     }
 
     public int VOXMinimimumTXTime
     {
-        get => Settings.VoxMinimumTime;
-        set => Set(s => s with { VoxMinimumTime = value });
+        get => Settings.VOXMinimumTime;
+        set => Set(s => s with { VOXMinimumTime = value });
     }
 
     public int VOXMode
     {
-        get => Settings.VoxMode;
-        set => Set(s => s with { VoxMode = value });
+        get => Settings.VOXMode;
+        set => Set(s => s with { VOXMode = value });
     }
 
     public double VOXMinimumRMS
     {
-        get => Settings.VoxMinimumDb;
-        set => Set(s => s with { VoxMinimumDb = value });
+        get => Settings.VOXMinimumDb;
+        set => Set(s => s with { VOXMinimumDb = value });
     }
 
     public bool AllowTransmissionsRecording
@@ -255,20 +255,20 @@ public sealed partial class SettingsViewModel : ObservableObject
 
     public bool IncomingAudioAGC
     {
-        get => Settings.IncomingAudioAgc;
-        set => Set(s => s with { IncomingAudioAgc = value });
+        get => Settings.IncomingAudioAGC;
+        set => Set(s => s with { IncomingAudioAGC = value });
     }
 
     public int IncomingAudioAGCMaxDB
     {
-        get => Settings.IncomingAudioAgcLevelMax;
-        set => Set(s => s with { IncomingAudioAgcLevelMax = value });
+        get => Settings.IncomingAudioAGCLevelMax;
+        set => Set(s => s with { IncomingAudioAGCLevelMax = value });
     }
 
     public int IncomingAudioAGCTarget
     {
-        get => Settings.IncomingAudioAgcTarget;
-        set => Set(s => s with { IncomingAudioAgcTarget = value });
+        get => Settings.IncomingAudioAGCTarget;
+        set => Set(s => s with { IncomingAudioAGCTarget = value });
     }
 
     public bool IncomingAudioDenoise
@@ -285,8 +285,8 @@ public sealed partial class SettingsViewModel : ObservableObject
 
     public bool RadioSwitchIsPTT
     {
-        get => Profile.RadioSwitchIsPtt;
-        set => SetProfile(s => s with { RadioSwitchIsPtt = value });
+        get => Profile.RadioSwitchIsPTT;
+        set => SetProfile(s => s with { RadioSwitchIsPTT = value });
     }
 
     public bool AutoSelectChannel
@@ -297,14 +297,14 @@ public sealed partial class SettingsViewModel : ObservableObject
 
     public float PTTReleaseDelay
     {
-        get => Profile.PttReleaseDelay;
-        set => SetProfile(s => s with { PttReleaseDelay = value });
+        get => Profile.PTTReleaseDelay;
+        set => SetProfile(s => s with { PTTReleaseDelay = value });
     }
 
     public float PTTStartDelay
     {
-        get => Profile.PttStartDelay;
-        set => SetProfile(s => s with { PttStartDelay = value });
+        get => Profile.PTTStartDelay;
+        set => SetProfile(s => s with { PTTStartDelay = value });
     }
 
     public bool RadioRxStart
@@ -345,8 +345,8 @@ public sealed partial class SettingsViewModel : ObservableObject
 
     public bool AllowDCSPTT
     {
-        get => Profile.AllowDCSPtt;
-        set => SetProfile(s => s with { AllowDCSPtt = value });
+        get => Profile.AllowDCSPTT;
+        set => SetProfile(s => s with { AllowDCSPTT = value });
     }
 
     public bool AllowRotaryIncrement

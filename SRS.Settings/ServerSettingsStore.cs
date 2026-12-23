@@ -14,7 +14,7 @@ namespace SRS.Settings;
 public sealed class ServerSettingsStore : FileSettingsStore<ServerSettings>, IDisposable
 {
     public const string DefaultFileName = "server.cfg";
-    private const string AwacsRadiosFile = "awacs-radios-custom.json";
+    private const string AWACSRadiosFile = "awacs-radios-custom.json";
     private const string ServerSection = "Server Settings";
 
     private static readonly Logger Logger = LogManager.GetCurrentClassLogger();
@@ -42,7 +42,7 @@ public sealed class ServerSettingsStore : FileSettingsStore<ServerSettings>, IDi
         _channels = new Lazy<string>(() =>
             JsonSerializer.Serialize(ReadPresets(Path.Combine(folder, "Presets")), PresetJson));
         _awacsRadios = new Lazy<string>(() =>
-            JsonSerializer.Serialize(ReadAwacsRadios(Path.Combine(folder, "Presets", AwacsRadiosFile)), PresetJson));
+            JsonSerializer.Serialize(ReadAWACSRadios(Path.Combine(folder, "Presets", AWACSRadiosFile)), PresetJson));
 
         File.Flush();
     }
@@ -79,7 +79,7 @@ public sealed class ServerSettingsStore : FileSettingsStore<ServerSettings>, IDi
         var current = Current;
         var settings = ServerSettings.Map.ToDictionary(current, ServerSettings.SentToClients);
         settings["SERVER_PRESETS"] = current.PresetsEnabled ? _channels.Value : "{}";
-        settings["SERVER_EAM_RADIO_PRESET"] = current.ExternalAwacsRadioPresetEnabled ? _awacsRadios.Value : "[]";
+        settings["SERVER_EAM_RADIO_PRESET"] = current.ExternalAWACSRadioPresetEnabled ? _awacsRadios.Value : "[]";
         return settings;
     }
 
@@ -106,17 +106,17 @@ public sealed class ServerSettingsStore : FileSettingsStore<ServerSettings>, IDi
         return presets;
     }
 
-    private static List<CustomRadio> ReadAwacsRadios(string path)
+    private static List<AWACSRadioPreset> ReadAWACSRadios(string path)
     {
         try
         {
             if (!System.IO.File.Exists(path))
             {
                 Logger.Error($"Custom Radios file not found at {path}");
-                return new List<CustomRadio>();
+                return new List<AWACSRadioPreset>();
             }
 
-            var radios = JsonSerializer.Deserialize<List<CustomRadio>>(System.IO.File.ReadAllText(path), PresetJson);
+            var radios = JsonSerializer.Deserialize<List<AWACSRadioPreset>>(System.IO.File.ReadAllText(path), PresetJson);
             if (radios?.Count == Constants.MAX_RADIOS) return radios;
 
             Logger.Error(
@@ -127,6 +127,6 @@ public sealed class ServerSettingsStore : FileSettingsStore<ServerSettings>, IDi
             Logger.Error($"Unable to parse custom radio file. Error: {ex.Message}");
         }
 
-        return new List<CustomRadio>();
+        return new List<AWACSRadioPreset>();
     }
 }

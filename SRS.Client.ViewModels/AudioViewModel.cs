@@ -100,8 +100,8 @@ public sealed partial class AudioViewModel : ObservableObject
         }
     }
 
-    public string SpeakerBoostText => VolumeConversionHelper.ConvertLinearDiffToDB(Scale);
-    private float Scale => VolumeConversionHelper.ConvertVolumeSliderToScale((float)SpeakerBoost);
+    public string SpeakerBoostText => Decibels.ConvertLinearDiffToDB(Scale);
+    private float Scale => Decibels.ConvertVolumeSliderToScale((float)SpeakerBoost);
     private ChosenDevices Chosen => new(Microphone?.Id, Speaker?.Id, OwnVoiceOutput?.Id);
 
     /// <summary>A device that isn't there now keeps its place in the settings, for when it is back.</summary>

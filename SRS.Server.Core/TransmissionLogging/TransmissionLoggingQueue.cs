@@ -70,7 +70,7 @@ internal class TransmissionLoggingQueue
                 {
                     var config = LogManager.Configuration;
 
-                    config = LoggingHelper.GenerateTransmissionLoggingConfig(config,
+                    config = TransmissionLogFile.GenerateTransmissionLoggingConfig(config,
                         _serverSettings.Current.TransmissionLogRetention);
 
                     LogManager.Configuration = config;

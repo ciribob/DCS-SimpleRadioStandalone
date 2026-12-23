@@ -72,7 +72,7 @@ public class ServerVoiceAddressTests
         return packet == null ? null : UDPVoicePacket.DecodeVoicePacket(packet)?.Guid;
     }
 
-    private static UdpClient ConnectVoice(SRClientBase client)
+    private static UdpClient ConnectVoice(ClientData client)
     {
         var udp = Udp(Home);
         Ping(udp, client.ClientGuid);
@@ -83,8 +83,8 @@ public class ServerVoiceAddressTests
     [TestMethod]
     public void AnotherAddressCannotRedirectAPlayersVoice()
     {
-        using var victimConn = new RawSrsConnection();
-        using var talkerConn = new RawSrsConnection();
+        using var victimConn = new RawSRSConnection();
+        using var talkerConn = new RawSRSConnection();
         var victim = victimConn.Join("Victim");
         var talker = talkerConn.Join("Talker");
         using var victimVoice = ConnectVoice(victim);
@@ -104,8 +104,8 @@ public class ServerVoiceAddressTests
     [TestMethod]
     public void AnotherAddressCannotTransmitAsAPlayer()
     {
-        using var victimConn = new RawSrsConnection();
-        using var listenerConn = new RawSrsConnection();
+        using var victimConn = new RawSRSConnection();
+        using var listenerConn = new RawSRSConnection();
         var victim = victimConn.Join("Victim");
         using var listener = ConnectVoice(listenerConn.Join("Listener"));
 
@@ -121,7 +121,7 @@ public class ServerVoiceAddressTests
     [TestMethod]
     public void APingThatArrivesBeforeTheTcpSyncStillCounts() // was known bug #16
     {
-        var listener = RawSrsConnection.NewClient("EarlyBird");
+        var listener = RawSRSConnection.NewClient("EarlyBird");
         using var early = Udp(Home);
         using var attacker = Udp(Elsewhere);
         Ping(early, listener.ClientGuid);
@@ -129,12 +129,12 @@ public class ServerVoiceAddressTests
         Assert.AreEqual(22, Receive(early, 3000)?.Length, "ping reply");
         Assert.AreEqual(22, Receive(attacker, 3000)?.Length, "ping reply");
 
-        using var listenerConn = new RawSrsConnection();
+        using var listenerConn = new RawSRSConnection();
         listenerConn.Send(new NetworkMessage
             { MsgType = NetworkMessage.MessageType.SYNC, Client = listener, Version = "2.4.1.0" });
         listenerConn.WaitFor(m => m.MsgType == NetworkMessage.MessageType.SYNC, "SYNC reply");
 
-        using var speakerConn = new RawSrsConnection();
+        using var speakerConn = new RawSRSConnection();
         var speaker = speakerConn.Join("Speaker");
         using var voice = ConnectVoice(speaker);
         Speak(voice, speaker.ClientGuid);
@@ -146,8 +146,8 @@ public class ServerVoiceAddressTests
     [TestMethod]
     public void TheCheckCanBeTurnedOffInServerCfg()
     {
-        using var conn = new RawSrsConnection();
-        using var listenerConn = new RawSrsConnection();
+        using var conn = new RawSRSConnection();
+        using var listenerConn = new RawSRSConnection();
         var client = conn.Join("SplitTunnel");
         using var listener = ConnectVoice(listenerConn.Join("Listener"));
         using var voice = Udp(Elsewhere);
@@ -169,18 +169,18 @@ public class ServerVoiceAddressTests
     [TestMethod]
     public void AGatewaySpeaksForItsClientsFromItsOwnAddressOnly()
     {
-        using var listenerConn = new RawSrsConnection();
+        using var listenerConn = new RawSRSConnection();
         using var listener = ConnectVoice(listenerConn.Join("Listener"));
 
         // as the DIS and DCS gateways do: one TCP connection and one UDP socket for every client they create
-        using var gatewayConn = new RawSrsConnection();
-        var gateway = RawSrsConnection.NewClient("Gateway");
+        using var gatewayConn = new RawSRSConnection();
+        var gateway = RawSRSConnection.NewClient("Gateway");
         gateway.Gateway = true;
         gatewayConn.Send(new NetworkMessage { MsgType = MessageType.SYNC, Client = gateway, Version = "2.4.1.0" });
         using var gatewayVoice = Udp(Home);
         foreach (var name in new[] { "Dummy 1", "Dummy 2" })
         {
-            var dummy = RawSrsConnection.NewClient(name);
+            var dummy = RawSRSConnection.NewClient(name);
             dummy.GatewayClient = true;
             gatewayConn.Send(new NetworkMessage
                 { MsgType = MessageType.GATEWAY_CLIENT_FULL_UPDATE, Client = dummy, Version = "2.4.1.0" });

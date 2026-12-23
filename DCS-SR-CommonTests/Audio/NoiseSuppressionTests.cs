@@ -41,7 +41,7 @@ public class NoiseSuppressionTests
         var processed = sound.ToArray();
         for (var at = 0; at < processed.Length; at += Constants.OUTPUT_SEGMENT_FRAMES)
             speex.Process(processed.AsSpan(at, Constants.OUTPUT_SEGMENT_FRAMES),
-                new ClientSettings { IncomingAudioDenoise = denoise, IncomingAudioAgc = agc });
+                new ClientSettings { IncomingAudioDenoise = denoise, IncomingAudioAGC = agc });
         Assert.AreEqual(milliseconds, Delay(sound, processed, 48000), 0.5);
     }
 

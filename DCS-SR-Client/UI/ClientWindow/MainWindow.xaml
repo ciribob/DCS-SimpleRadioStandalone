@@ -24,7 +24,7 @@
             <converters:BooleanInverterConverter x:Key="Not" />
             <converters:BooleanTextConverter x:Key="ConnectText" True="{x:Static p:Resources.StartStopDisconnect}" False="{x:Static p:Resources.StartStop}" />
             <converters:BooleanTextConverter x:Key="PreviewText" True="{x:Static p:Resources.PreviewAudioStop}" False="{x:Static p:Resources.PreviewAudio}" />
-            <converters:BooleanTextConverter x:Key="ExternalAwacsText" True="{x:Static p:Resources.DisconnectExternalAWACSMode}" False="{x:Static p:Resources.ConnectExternalAWACSMode}" />
+            <converters:BooleanTextConverter x:Key="ExternalAWACSText" True="{x:Static p:Resources.DisconnectExternalAWACSMode}" False="{x:Static p:Resources.ConnectExternalAWACSMode}" />
         </TabControl.Resources>
         <TabItem Header="{x:Static p:Resources.GeneralTab}">
             <ScrollViewer HorizontalScrollBarVisibility="Hidden" VerticalScrollBarVisibility="auto">
@@ -197,7 +197,7 @@
                                     Width="135"
                                     Margin="0,15,20,0"
                                     HorizontalAlignment="Center"
-                                    Command="{Binding ToggleAwacsOverlayCommand}"
+                                    Command="{Binding ToggleAWACSOverlayCommand}"
                                     Content="{x:Static p:Resources.ShowAwacsOverlay}" />
                             <Button x:Name="ShowClientList"
                                     Width="135"
@@ -217,7 +217,7 @@
                             </StackPanel>
                          
                             <StackPanel Margin="0" Orientation="Horizontal" HorizontalAlignment="Right"
-                                        IsEnabled="{Binding Path=ExternalAwacs.IsConnected, Converter={StaticResource Not}}">
+                                        IsEnabled="{Binding Path=ExternalAWACS.IsConnected, Converter={StaticResource Not}}">
                                 <Button x:Name="PresetsFolderBrowseButton"
                                         Content="{x:Static p:Resources.PresetsFolderBrowseButton}"
                                         Command="{Binding ChoosePresetsFolderCommand}" />
@@ -237,7 +237,7 @@
                                     <StackPanel Margin="0"
                                                 HorizontalAlignment="Center"
                                                 Orientation="Horizontal"
-                                                IsEnabled="{Binding Path=ExternalAwacs.IsConnected, Converter={StaticResource Not}}">
+                                                IsEnabled="{Binding Path=ExternalAWACS.IsConnected, Converter={StaticResource Not}}">
 
                                         <StackPanel Margin="0"
                                                     HorizontalAlignment="Center"
@@ -251,7 +251,7 @@
                                                      Width="200"
                                                      Height="23"
                                                      Margin="0,0,10,0"
-                                                     Text="{Binding ExternalAwacs.Password}"
+                                                     Text="{Binding ExternalAWACS.Password}"
                                                      HorizontalAlignment="Center" />
                                         </StackPanel>
                                         <StackPanel Margin="0"
@@ -268,7 +268,7 @@
                                                      Margin="0,0,0,0"
                                                      MaxLines="1"
                                                      TextWrapping="Wrap"
-                                                     Text="{Binding ExternalAwacs.Name, Mode=TwoWay}"
+                                                     Text="{Binding ExternalAWACS.Name, Mode=TwoWay}"
                                                      HorizontalAlignment="Center" />
                                         </StackPanel>
 
@@ -281,9 +281,9 @@
                                                 Width="220"
                                                 Margin="0,10,0,0"
                                                 HorizontalAlignment="Center"
-                                                Command="{Binding ExternalAwacs.ToggleCommand}"
-                                                Content="{Binding ExternalAwacs.IsConnected, Converter={StaticResource ExternalAwacsText}}"
-                                                IsEnabled="{Binding ExternalAwacs.IsAvailable}"
+                                                Command="{Binding ExternalAWACS.ToggleCommand}"
+                                                Content="{Binding ExternalAWACS.IsConnected, Converter={StaticResource ExternalAWACSText}}"
+                                                IsEnabled="{Binding ExternalAWACS.IsAvailable}"
                                                 />
                                        
                                     </StackPanel>

@@ -274,7 +274,7 @@ public class KeysTests
         var radios = session.Player.Radios;
         for (var i = 1; i <= 2; i++) radios.radios[i] = OwnRadios.Tunable(251e6);
         radios.selected = 1;
-        radios.control = PlayerRadioInfo.RadioSwitchControls.HOTAS;
+        radios.control = PlayerRadios.RadioSwitchControls.HOTAS;
         radios.LastUpdate = MonotonicClock.Ticks;
         return session;
     }

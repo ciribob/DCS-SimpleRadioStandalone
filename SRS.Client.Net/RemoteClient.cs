@@ -3,7 +3,7 @@ using SRS.Protocol.Player;
 namespace SRS.Client.Net;
 
 /// <summary>Somebody on the server we are on, with what only this program knows about them.</summary>
-public sealed class RemoteClient : SRClientBase
+public sealed class RemoteClient : ClientData
 {
     private float _lineOfSightLoss;
 
@@ -11,7 +11,7 @@ public sealed class RemoteClient : SRClientBase
     {
     }
 
-    public RemoteClient(SRClientBase client) : base(client)
+    public RemoteClient(ClientData client) : base(client)
     {
     }
 

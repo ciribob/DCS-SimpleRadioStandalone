@@ -27,11 +27,11 @@ public class ServerSyncTests
     [TestMethod]
     public void JoiningReturnsClientListAndSettingsAndAnnouncesTheNewClient()
     {
-        using var watcher = new RawSrsConnection();
+        using var watcher = new RawSRSConnection();
         var watcherClient = watcher.Join("Watcher");
 
-        using var joiner = new RawSrsConnection();
-        var client = RawSrsConnection.NewClient("Joiner");
+        using var joiner = new RawSRSConnection();
+        var client = RawSRSConnection.NewClient("Joiner");
         joiner.Send(new NetworkMessage { MsgType = MessageType.SYNC, Client = client, Version = "2.4.1.0" });
 
         var reply = joiner.WaitFor(m => m.MsgType == MessageType.SYNC, "SYNC reply");
@@ -50,8 +50,8 @@ public class ServerSyncTests
     [TestMethod]
     public void UnversionedClientIsDisconnected()
     {
-        using var c = new RawSrsConnection();
-        var client = RawSrsConnection.NewClient("NoVersion");
+        using var c = new RawSRSConnection();
+        var client = RawSRSConnection.NewClient("NoVersion");
         c.Send(new NetworkMessage { MsgType = MessageType.SYNC, Client = client, Version = null });
 
         TestServer.WaitFor(() => c.Closed, "the server to close the connection");
@@ -61,8 +61,8 @@ public class ServerSyncTests
     [TestMethod]
     public void OldClientGetsVersionMismatchAndIsDisconnected()
     {
-        using var c = new RawSrsConnection();
-        var client = RawSrsConnection.NewClient("OldVersion");
+        using var c = new RawSRSConnection();
+        var client = RawSRSConnection.NewClient("OldVersion");
         c.Send(new NetworkMessage { MsgType = MessageType.SYNC, Client = client, Version = "1.8.0.0" });
 
         c.WaitFor(m => m.MsgType == MessageType.VERSION_MISMATCH, "VERSION_MISMATCH");
@@ -73,29 +73,29 @@ public class ServerSyncTests
     [TestMethod]
     public void RejectedClientIsNotAnnounced() // was known bug #20
     {
-        using var watcher = new RawSrsConnection();
+        using var watcher = new RawSRSConnection();
         watcher.Join("Watcher2");
 
-        using var c = new RawSrsConnection();
-        var client = RawSrsConnection.NewClient("Rejected");
+        using var c = new RawSRSConnection();
+        var client = RawSRSConnection.NewClient("Rejected");
         c.Send(new NetworkMessage { MsgType = MessageType.SYNC, Client = client, Version = "1.8.0.0" });
 
         TestServer.WaitFor(() => c.Closed, "the server to close the connection");
         Assert.IsFalse(watcher.Saw(m => m.Client?.ClientGuid == client.ClientGuid, 500));
     }
     [TestMethod]
-    public void ExternalAwacsPasswordsSetCoalition()
+    public void ExternalAWACSPasswordsSetCoalition()
     {
         TestServer.Settings.Update(s => s with
         {
-            ExternalAwacsMode = true, ExternalAwacsBluePassword = "blue-pw", ExternalAwacsRedPassword = "red-pw"
+            ExternalAWACSMode = true, ExternalAWACSBluePassword = "blue-pw", ExternalAWACSRedPassword = "red-pw"
         });
         try
         {
             foreach (var (pw, expected) in new[] { ("blue-pw", 2), ("red-pw", 1), ("wrong", 0), ("", 0) })
             {
-                using var c = new RawSrsConnection();
-                var client = c.Join("Eam " + pw, 0);
+                using var c = new RawSRSConnection();
+                var client = c.Join("EAM " + pw, 0);
                 c.Send(new NetworkMessage
                 {
                     MsgType = MessageType.EXTERNAL_AWACS_MODE_PASSWORD, Client = client,
@@ -108,14 +108,14 @@ public class ServerSyncTests
         }
         finally
         {
-            TestServer.Settings.Update(s => s with { ExternalAwacsMode = false });
+            TestServer.Settings.Update(s => s with { ExternalAWACSMode = false });
         }
     }
 
     [TestMethod]
     public void ChangedSettingsAreSentToConnectedClients() // frequencies weren't in 2.4.1.0, was known bug #39
     {
-        using var c = new RawSrsConnection();
+        using var c = new RawSRSConnection();
         c.Join("Settings listener");
         var before = TestServer.Settings.Current;
         TestServer.Settings.Update(s => s with { GlobalLobbyFrequencies = "130.5" });
@@ -132,7 +132,7 @@ public class ServerSyncTests
 
     // ---- a session can only act for itself (was known bugs #21 and #22) ----
 
-    private static NetworkMessage Msg(MessageType type, SRClientBase client)
+    private static NetworkMessage Msg(MessageType type, ClientData client)
     {
         return new NetworkMessage
         {
@@ -140,14 +140,14 @@ public class ServerSyncTests
         };
     }
 
-    private static SRClientBase Forged(SRClientBase victim)
+    private static ClientData Forged(ClientData victim)
     {
-        var forged = RawSrsConnection.NewClient("Hijacked", 1);
+        var forged = RawSRSConnection.NewClient("Hijacked", 1);
         forged.ClientGuid = victim.ClientGuid;
         return forged;
     }
 
-    private static void AssertUntouched(SRClientBase victim, string by)
+    private static void AssertUntouched(ClientData victim, string by)
     {
         Assert.IsTrue(TestServer.Clients.TryGetValue(victim.ClientGuid, out var now), $"removed by {by}");
         Assert.AreEqual(victim.Name, now.Name, $"renamed by {by}");
@@ -155,7 +155,7 @@ public class ServerSyncTests
     }
 
     /// <summary>The server handles a connection's messages in order, so once this returns, earlier ones are done.</summary>
-    private static void Flush(RawSrsConnection connection, SRClientBase self)
+    private static void Flush(RawSRSConnection connection, ClientData self)
     {
         self.Name = "Flush " + Guid.NewGuid().ToString("N")[..8];
         connection.Send(Msg(MessageType.UPDATE, self));
@@ -173,10 +173,10 @@ public class ServerSyncTests
     [DataRow(MessageType.GATEWAY_CLIENT_DISCONNECT)]
     public void AJoinedClientCannotTouchAnotherClient(MessageType type)
     {
-        using var victimConn = new RawSrsConnection();
+        using var victimConn = new RawSRSConnection();
         var victim = victimConn.Join("Victim");
 
-        using (var attacker = new RawSrsConnection())
+        using (var attacker = new RawSRSConnection())
         {
             var self = attacker.Join("Attacker", 1);
             attacker.Send(Msg(type, Forged(victim)));
@@ -198,11 +198,11 @@ public class ServerSyncTests
     [DataRow(MessageType.GATEWAY_CLIENT_DISCONNECT)]
     public void AConnectionThatNeverJoinedCannotUseGatewayMessages(MessageType type)
     {
-        using var victimConn = new RawSrsConnection();
+        using var victimConn = new RawSRSConnection();
         var victim = victimConn.Join("Victim");
-        var dummy = RawSrsConnection.NewClient("Dummy");
+        var dummy = RawSRSConnection.NewClient("Dummy");
 
-        using var attacker = new RawSrsConnection();
+        using var attacker = new RawSRSConnection();
         attacker.Send(Msg(type, Forged(victim)));
         attacker.Send(Msg(type, dummy));
         attacker.Join("LateJoin");
@@ -214,12 +214,12 @@ public class ServerSyncTests
     [TestMethod]
     public void AGatewayManagesItsOwnClientsButNotAnotherGateways()
     {
-        using var other = new RawSrsConnection();
+        using var other = new RawSRSConnection();
         var otherSelf = other.Join("Gateway B");
-        var dummy = RawSrsConnection.NewClient("Dummy");
-        var second = RawSrsConnection.NewClient("Second");
+        var dummy = RawSRSConnection.NewClient("Dummy");
+        var second = RawSRSConnection.NewClient("Second");
 
-        using (var gateway = new RawSrsConnection())
+        using (var gateway = new RawSRSConnection())
         {
             var self = gateway.Join("Gateway A");
             gateway.Send(Msg(MessageType.GATEWAY_CLIENT_FULL_UPDATE, dummy));
@@ -250,11 +250,11 @@ public class ServerSyncTests
     [TestMethod]
     public void GatewayFullUpdateChangesAnExistingClient() // was known bug #31
     {
-        using var watcher = new RawSrsConnection();
+        using var watcher = new RawSRSConnection();
         watcher.Join("Watcher4");
-        using var gateway = new RawSrsConnection();
+        using var gateway = new RawSRSConnection();
         var self = gateway.Join("Gateway");
-        var dummy = RawSrsConnection.NewClient("Dummy");
+        var dummy = RawSRSConnection.NewClient("Dummy");
         gateway.Send(Msg(MessageType.GATEWAY_CLIENT_FULL_UPDATE, dummy));
 
         dummy.RadioInfo.radios[1].freq = 260e6; // the player retunes, changes side, seat and name
@@ -280,15 +280,15 @@ public class ServerSyncTests
     [TestMethod]
     public void AGatewayReconnectingBeforeItsOldSessionDiesTakesOverAtOnce()
     {
-        using var old = new RawSrsConnection();
+        using var old = new RawSRSConnection();
         var gateway = old.Join("Gateway");
-        var oldDummy = RawSrsConnection.NewClient("OldDummy");
+        var oldDummy = RawSRSConnection.NewClient("OldDummy");
         old.Send(Msg(MessageType.GATEWAY_CLIENT_FULL_UPDATE, oldDummy));
         TestServer.WaitFor(() => TestServer.Clients.ContainsKey(oldDummy.ClientGuid), "old dummy");
 
         // like the DIS gateway: same GUID, new dummies, each registered once
-        using var again = new RawSrsConnection();
-        var dummy = RawSrsConnection.NewClient("NewDummy");
+        using var again = new RawSRSConnection();
+        var dummy = RawSRSConnection.NewClient("NewDummy");
         again.Send(Msg(MessageType.SYNC, gateway));
         again.Send(Msg(MessageType.GATEWAY_CLIENT_FULL_UPDATE, dummy));
 
@@ -301,10 +301,10 @@ public class ServerSyncTests
     [TestMethod]
     public void AClientReconnectingFromAnotherIpTakesOverOnceItsOldSessionHasGone()
     {
-        var old = new RawSrsConnection();
+        var old = new RawSRSConnection();
         var client = old.Join("Reconnector");
 
-        using var again = new RawSrsConnection("127.0.0.2");
+        using var again = new RawSRSConnection("127.0.0.2");
         again.Send(Msg(MessageType.SYNC, client));
         var reply = again.WaitFor(m => m.MsgType == MessageType.SYNC, "SYNC reply while the old session lives");
         Assert.IsNotNull(reply.ServerSettings);
@@ -314,7 +314,7 @@ public class ServerSyncTests
         TestServer.WaitFor(() => !TestServer.Clients.ContainsKey(client.ClientGuid), "old session to go");
 
         // the client's next periodic update carries no radios
-        again.Send(Msg(MessageType.UPDATE, new SRClientBase
+        again.Send(Msg(MessageType.UPDATE, new ClientData
         {
             ClientGuid = client.ClientGuid, Name = client.Name, Coalition = client.Coalition, RadioInfo = null,
             LatLngPosition = new LatLngPosition(),
@@ -326,10 +326,10 @@ public class ServerSyncTests
     [TestMethod]
     public void AnOldVersionCannotQueueForATakenGuid()
     {
-        using var victimConn = new RawSrsConnection();
+        using var victimConn = new RawSRSConnection();
         var victim = victimConn.Join("Victim");
 
-        using var c = new RawSrsConnection();
+        using var c = new RawSRSConnection();
         c.Send(new NetworkMessage { MsgType = MessageType.SYNC, Client = Forged(victim), Version = "1.8.0.0" });
         c.WaitFor(m => m.MsgType == MessageType.VERSION_MISMATCH, "VERSION_MISMATCH");
         AssertUntouched(victim, "an old version");
@@ -338,8 +338,8 @@ public class ServerSyncTests
     [TestMethod]
     public void MultiByteCharacterSplitAcrossTcpReadsArrivesIntact() // was known bug #23
     {
-        using var c = new RawSrsConnection();
-        var client = RawSrsConnection.NewClient("Pilöt 飞行员");
+        using var c = new RawSRSConnection();
+        var client = RawSRSConnection.NewClient("Pilöt 飞行员");
         var json = System.Text.Json.JsonSerializer.Serialize(
             new NetworkMessage { MsgType = MessageType.SYNC, Client = client, Version = "2.4.1.0" },
             new System.Text.Json.JsonSerializerOptions
@@ -360,7 +360,7 @@ public class ServerSyncTests
     [TestMethod]
     public void MessagesSplitAndJoinedAnywhereAllArrive()
     {
-        using var c = new RawSrsConnection();
+        using var c = new RawSRSConnection();
         var client = c.Join("Fragmented");
         var bytes = Encoding.UTF8.GetBytes(string.Concat(Enumerable.Range(1, 5).Select(i =>
         {
@@ -382,7 +382,7 @@ public class ServerSyncTests
     [TestMethod]
     public void AConnectionThatNeverEndsItsMessageIsDropped() // was known bug #24
     {
-        using var c = new RawSrsConnection();
+        using var c = new RawSRSConnection();
         var chunk = new byte[64 * 1024];
         Array.Fill(chunk, (byte)'x');
         try
@@ -400,8 +400,8 @@ public class ServerSyncTests
     [TestMethod]
     public void NothingSentAfterARejectedMessageCounts()
     {
-        using var c = new RawSrsConnection();
-        var client = RawSrsConnection.NewClient("Ghost");
+        using var c = new RawSRSConnection();
+        var client = RawSRSConnection.NewClient("Ghost");
         var options = new System.Text.Json.JsonSerializerOptions { IncludeFields = true };
         // both in one read: the first gets the connection closed, the second would have joined a dead session
         c.SendRaw(System.Text.Json.JsonSerializer.Serialize(new NetworkMessage
@@ -417,7 +417,7 @@ public class ServerSyncTests
     [TestMethod]
     public void GarbageLinesAreIgnoredAndTheConnectionKeepsWorking()
     {
-        using var c = new RawSrsConnection();
+        using var c = new RawSRSConnection();
         c.SendRaw("this is not json\n{\"MsgType\":\n\n{}\n");
         var client = c.Join("AfterGarbage");
         Assert.IsTrue(TestServer.Clients.ContainsKey(client.ClientGuid));
@@ -426,10 +426,10 @@ public class ServerSyncTests
     [TestMethod]
     public void DisconnectingRemovesTheClientAndTellsEveryone()
     {
-        using var watcher = new RawSrsConnection();
+        using var watcher = new RawSRSConnection();
         watcher.Join("Watcher3");
 
-        var leaver = new RawSrsConnection();
+        var leaver = new RawSRSConnection();
         var client = leaver.Join("Leaver");
         leaver.Dispose();
 

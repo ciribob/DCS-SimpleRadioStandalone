@@ -11,7 +11,7 @@ public sealed class SessionAudioContext(ClientSession session) : IClientAudioCon
     public ISettingsStore<ProfileSettings> Profile => session.Settings.Profiles;
     public ServerSettings Server => session.Server.Current;
 
-    public bool TryGetClient(string guid, out SRClientBase client)
+    public bool TryGetClient(string guid, out ClientData client)
     {
         var known = session.Clients.TryGetValue(guid, out var remote);
         client = remote;

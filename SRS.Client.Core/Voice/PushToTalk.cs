@@ -39,7 +39,7 @@ public sealed class PushToTalk(ClientSession session)
                 if (id >= radios.radios.Length) continue;
 
                 var valid = session.Controls.SelectRadio(id);
-                if (profile.RadioSwitchIsPtt || (valid && profile.RadioSwitchIsPttOnlyWhenValid)) Press();
+                if (profile.RadioSwitchIsPTT || (valid && profile.RadioSwitchIsPTTOnlyWhenValid)) Press();
             }
             else if (binding == InputBinding.Ptt)
             {
@@ -53,7 +53,7 @@ public sealed class PushToTalk(ClientSession session)
         if (!radio) _firstPress = -1;
         else if (_firstPress == -1) _firstPress = MonotonicClock.Ticks;
 
-        if (radio && MillisecondsSince(_firstPress) < profile.PttStartDelay)
+        if (radio && MillisecondsSince(_firstPress) < profile.PTTStartDelay)
         {
             _radio = false;
             _lastPress = -1;
@@ -62,8 +62,8 @@ public sealed class PushToTalk(ClientSession session)
 
         // hold it for a while after the release, unless the player switched to another radio
         if (!radio
-            && profile.PttReleaseDelay > 0
-            && MillisecondsSince(_lastPress) <= profile.PttReleaseDelay
+            && profile.PTTReleaseDelay > 0
+            && MillisecondsSince(_lastPress) <= profile.PTTReleaseDelay
             && selectedBefore == radios.selected)
             radio = true;
 

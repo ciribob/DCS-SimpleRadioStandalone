@@ -145,7 +145,7 @@
                        Grid.Column="1"
                        HorizontalContentAlignment="Center"
                        VerticalContentAlignment="Center"
-                       Content="{Binding Settings.ExternalAwacsMode, Converter={StaticResource OnOff}}" />
+                       Content="{Binding Settings.ExternalAWACSMode, Converter={StaticResource OnOff}}" />
 
                 <Label Grid.Row="8"
                        Grid.Column="0"
@@ -216,7 +216,7 @@
                        Grid.Column="1"
                        HorizontalContentAlignment="Center"
                        VerticalContentAlignment="Center"
-                       Content="{Binding Settings.ExternalAwacsRadioPresetEnabled, Converter={StaticResource EnabledDisabled}}" />
+                       Content="{Binding Settings.ExternalAWACSRadioPresetEnabled, Converter={StaticResource EnabledDisabled}}" />
 
                 <Label Grid.Row="14"
                        Grid.Column="0"

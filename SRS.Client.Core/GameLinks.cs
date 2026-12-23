@@ -23,7 +23,7 @@ public sealed class GameLinks : IDisposable
     public void Dispose()
     {
         _timer.Dispose();
-        _session.ExternalAwacs.Stop();
+        _session.ExternalAWACS.Stop();
         foreach (var adapter in _adapters) adapter.Dispose();
     }
 

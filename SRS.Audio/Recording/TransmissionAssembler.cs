@@ -16,11 +16,11 @@ internal class TransmissionAssembler
 
     private short[] SplitRemainder(short[] sample)
     {
-        var splitArrays = AudioManipulationHelper.SplitSampleByTime(48000 * 2, sample);
+        var splitArrays = SampleMath.SplitSampleByTime(48000 * 2, sample);
         var fullLengthRemainder = new short[48000 * 2];
         splitArrays.Item2.CopyTo(fullLengthRemainder, 0);
         _sampleRemainders =
-            AudioManipulationHelper.MixSamplesClipped(_sampleRemainders, fullLengthRemainder, 48000 * 2);
+            SampleMath.MixSamplesClipped(_sampleRemainders, fullLengthRemainder, 48000 * 2);
 
         return splitArrays.Item1;
     }
@@ -54,7 +54,7 @@ internal class TransmissionAssembler
                 clientPCM.CopyTo(trimmedClientPCM, 0);
             }
 
-            finalShortArray = AudioManipulationHelper.MixSamplesClipped(finalShortArray, trimmedClientPCM, 48000 * 2);
+            finalShortArray = SampleMath.MixSamplesClipped(finalShortArray, trimmedClientPCM, 48000 * 2);
         }
 
 

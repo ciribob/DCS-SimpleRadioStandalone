@@ -59,10 +59,10 @@ public class GameTrafficTests
     }
 
     [TestMethod]
-    public void TheDCSExportIsIgnoredInExternalAwacsMode()
+    public void TheDCSExportIsIgnoredInExternalAWACSMode()
     {
         using var game = new GameDriver();
-        game.Player.ExternalAwacsSelected = true;
+        game.Player.ExternalAWACSSelected = true;
         game.Export(Hornet, () => game.Player.IsGameExportConnected);
 
         Thread.Sleep(100);
@@ -200,19 +200,19 @@ public class GameTrafficTests
     }
 
     [TestMethod]
-    public void VaicomStopsTransmissionsIfAllowed()
+    public void VAICOMStopsTransmissionsIfAllowed()
     {
         using (var game = new GameDriver(settings => settings with { AllowTransmitInhibit = true }))
         {
             Assert.IsFalse(game.TransmitInhibited);
-            game.Vaicom("""{"InhibitTX":true,"MessageType":1}""", () => game.TransmitInhibited);
-            game.Vaicom("""{"inhibittx":false,"messagetype":1}""", () => !game.TransmitInhibited);
+            game.VAICOM("""{"InhibitTX":true,"MessageType":1}""", () => game.TransmitInhibited);
+            game.VAICOM("""{"inhibittx":false,"messagetype":1}""", () => !game.TransmitInhibited);
         }
 
         using (var game = new GameDriver(settings => settings with { AllowTransmitInhibit = false }))
         {
             var start = DateTime.UtcNow;
-            game.Vaicom("""{"InhibitTX":true,"MessageType":1}""",
+            game.VAICOM("""{"InhibitTX":true,"MessageType":1}""",
                 () => DateTime.UtcNow - start > TimeSpan.FromMilliseconds(500));
             Assert.IsFalse(game.TransmitInhibited);
         }
@@ -259,12 +259,12 @@ public class GameTrafficTests
         foreach (var port in GameDriver.IncomingPorts) new UdpClient(port).Dispose();
     }
 
-    private static void Aircraft(PlayerRadioInfo radios)
+    private static void Aircraft(PlayerRadios radios)
     {
-        radios.control = PlayerRadioInfo.RadioSwitchControls.HOTAS;
+        radios.control = PlayerRadios.RadioSwitchControls.HOTAS;
         radios.simultaneousTransmissionControl =
-            PlayerRadioInfo.SimultaneousTransmissionControl.ENABLED_INTERNAL_SRS_CONTROLS;
-        radios.unitId = PlayerRadioInfo.UnitIdOffset;
+            PlayerRadios.SimultaneousTransmissionControl.ENABLED_INTERNAL_SRS_CONTROLS;
+        radios.unitId = PlayerRadios.UnitIdOffset;
         radios.LastUpdate = MonotonicClock.Ticks;
         radios.iff = new Transponder { control = Transponder.IFFControlMode.OVERLAY };
         for (var i = 0; i < 3; i++)

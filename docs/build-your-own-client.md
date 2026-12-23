@@ -80,7 +80,7 @@ Good to know:
 - **Who is talking:** `client.Session.Player.Receiving[radio]` says whether something is received and from whom. There is no event for it: read it on a timer, 20 times a second is plenty.
 - **Threads:** events come on background threads. A user interface has to switch to its own.
 - **Without sound devices:** feed 16 kHz mono sound to `client.Voice.Microphone.Add`, and read 48 kHz stereo from `client.Voice.Mixer.Output`. [SRS.Sample.Headless](https://github.com/ciribob/DCS-SimpleRadioStandalone/tree/master/SRS.Sample.Headless) does that.
-- **Without a game:** `OwnRadios` as above, or the External AWACS mode of the server with `StartExternalAwacsAsync`.
+- **Without a game:** `OwnRadios` as above, or the External AWACS mode of the server with `StartExternalAWACSAsync`.
 - **Your own game:** implement `IGameAdapter` and call `session.UpdateRadiosAsync` about once a second. After 10 seconds without it, the radios count as gone.
 
 ## Only send
@@ -96,10 +96,10 @@ using SRS.Client.Net;
 using SRS.Protocol;
 using SRS.Protocol.Player;
 
-var radios = new PlayerRadioInfoBase();
+var radios = new PlayerRadioData();
 radios.radios[1].freq = 251e6;
 radios.radios[1].modulation = Modulation.AM;
-var self = new SRClientBase
+var self = new ClientData
 {
     ClientGuid = ShortGuid.NewGuid(), Name = "Announcer", Coalition = 2, RadioInfo = radios,
     LatLngPosition = new LatLngPosition()

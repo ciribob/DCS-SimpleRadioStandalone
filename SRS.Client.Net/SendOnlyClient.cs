@@ -14,25 +14,25 @@ public sealed class SendOnlyClient
     private readonly TaskCompletionSource<bool> _connected = new(TaskCreationOptions.RunContinuationsAsynchronously);
     private readonly TaskCompletionSource _ended = new(TaskCreationOptions.RunContinuationsAsynchronously);
     private readonly object _lock = new();
-    private readonly TCPClientHandler _tcp;
-    private readonly UDPVoiceHandler _udp;
+    private readonly ServerConnection _tcp;
+    private readonly VoiceConnection _udp;
     private bool _leaving;
 
     /// <param name="self">What others see. With its Gateway flag, it can speak for others too.</param>
     /// <param name="voiceReceived">
     ///     Gets the voice packets of others, on the voice thread. Without it they are thrown away.
     /// </param>
-    public SendOnlyClient(SRClientBase self, IPEndPoint server, Action<byte[]> voiceReceived = null)
+    public SendOnlyClient(ClientData self, IPEndPoint server, Action<byte[]> voiceReceived = null)
     {
         Server = server;
-        _tcp = new TCPClientHandler(self, Clients, new SyncedServerSettings());
+        _tcp = new ServerConnection(self, Clients, new SyncedServerSettings());
         _tcp.StatusChanged += OnStatusChangedAsync;
         _tcp.ClientChanged += (client, there) =>
         {
             ClientChanged?.Invoke(client, there);
             return Task.CompletedTask;
         };
-        _udp = new UDPVoiceHandler(self.ClientGuid, server) { VoiceReceived = voiceReceived ?? (_ => { }) };
+        _udp = new VoiceConnection(self.ClientGuid, server) { VoiceReceived = voiceReceived ?? (_ => { }) };
     }
 
     public IPEndPoint Server { get; }
@@ -52,7 +52,7 @@ public sealed class SendOnlyClient
     public bool VoiceReady => _udp.Ready;
 
     /// <summary>Someone joined or changed (true), or left (false). Raised on the thread of the connection.</summary>
-    public event Action<SRClientBase, bool> ClientChanged;
+    public event Action<ClientData, bool> ClientChanged;
 
     /// <summary>Returns at once.</summary>
     public void Connect()
@@ -80,17 +80,17 @@ public sealed class SendOnlyClient
     }
 
     /// <summary>Adds a client this one speaks for, or changes it. Only for a gateway.</summary>
-    internal void Register(SRClientBase client)
+    internal void Register(ClientData client)
     {
         _ = _tcp.UpdateGatewayClientAsync(client, true);
     }
 
-    internal void Unregister(SRClientBase client)
+    internal void Unregister(ClientData client)
     {
         _ = _tcp.RemoveGatewayClientAsync(client);
     }
 
-    private Task OnStatusChangedAsync(TCPClientStatusMessage status)
+    private Task OnStatusChangedAsync(ConnectionStatus status)
     {
         lock (_lock)
         {

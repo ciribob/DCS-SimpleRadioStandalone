@@ -66,7 +66,7 @@ public class ClientRulesTests : IClientConnections
         Assert.AreEqual("RADIO_UPDATE UPDATE", Announced());
         Assert.IsNull(_toAll[^1].Message.Client.RadioInfo);
 
-        client.RadioInfo = new PlayerRadioInfoBase { unit = "UH-1H" };
+        client.RadioInfo = new PlayerRadioData { unit = "UH-1H" };
         Handle(connection, MessageType.RADIO_UPDATE, client);
         Assert.AreEqual("RADIO_UPDATE UPDATE RADIO_UPDATE", Announced());
         Assert.AreEqual("UH-1H", _clients[client.ClientGuid].RadioInfo.unit);
@@ -90,7 +90,7 @@ public class ClientRulesTests : IClientConnections
     [TestMethod]
     public void AClientThatNeverSentAPositionCanStillUpdate() // was known bug #147
     {
-        var client = RawSrsConnection.NewClient("Anna");
+        var client = RawSRSConnection.NewClient("Anna");
         client.LatLngPosition = null;
         var connection = Connect();
         Handle(connection, MessageType.SYNC, client);
@@ -105,7 +105,7 @@ public class ClientRulesTests : IClientConnections
     public void AGatewayClientKeepsItsNewEntity() // was known bug #148
     {
         var (gateway, _) = Join("Gate");
-        var person = RawSrsConnection.NewClient("Ben");
+        var person = RawSRSConnection.NewClient("Ben");
         Handle(gateway, MessageType.GATEWAY_CLIENT_FULL_UPDATE, person);
         person.DISEntityId = 7;
 
@@ -121,8 +121,8 @@ public class ClientRulesTests : IClientConnections
     {
         var (_, watcher) = Join("Watcher");
         var (gateway, self) = Join("Gate");
-        Handle(gateway, MessageType.GATEWAY_CLIENT_FULL_UPDATE, RawSrsConnection.NewClient("Ben"));
-        Handle(gateway, MessageType.GATEWAY_CLIENT_FULL_UPDATE, RawSrsConnection.NewClient("Carl"));
+        Handle(gateway, MessageType.GATEWAY_CLIENT_FULL_UPDATE, RawSRSConnection.NewClient("Ben"));
+        Handle(gateway, MessageType.GATEWAY_CLIENT_FULL_UPDATE, RawSRSConnection.NewClient("Carl"));
 
         _toAll.Clear();
         _rules.HandleDisconnect(gateway);
@@ -188,10 +188,10 @@ public class ClientRulesTests : IClientConnections
         return string.Join(' ', _toAll.Select(sent => sent.Message.MsgType));
     }
 
-    private (Connection, SRClientBase) Join(string name)
+    private (Connection, ClientData) Join(string name)
     {
         var connection = Connect();
-        var client = RawSrsConnection.NewClient(name);
+        var client = RawSRSConnection.NewClient(name);
         Handle(connection, MessageType.SYNC, client);
         return (connection, client);
     }
@@ -203,7 +203,7 @@ public class ClientRulesTests : IClientConnections
         return connection;
     }
 
-    private void Handle(Connection connection, MessageType type, SRClientBase client)
+    private void Handle(Connection connection, MessageType type, ClientData client)
     {
         // as it would arrive: a message of its own
         _rules.Handle(connection, NetworkMessage.Decode(new NetworkMessage { MsgType = type, Client = client }.Encode()));

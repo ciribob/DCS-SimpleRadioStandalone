@@ -5,7 +5,7 @@ using SRS.Protocol.Player;
 namespace SRS.Server.Core;
 
 /// <summary>A client on this server, with what only the server knows. That is never sent to anyone.</summary>
-public sealed class ServerClient(SRClientBase client, Guid session, IPAddress sessionAddress) : SRClientBase(client)
+public sealed class ServerClient(ClientData client, Guid session, IPAddress sessionAddress) : ClientData(client)
 {
     /// <summary>The connection it joined with. Empty for those a gateway speaks for.</summary>
     public Guid Session { get; } = session;

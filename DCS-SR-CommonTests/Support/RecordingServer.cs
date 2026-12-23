@@ -35,7 +35,7 @@ public sealed class RecordingServer : IDisposable
     public IPEndPoint Endpoint { get; private set; }
 
     /// <summary>Everyone the server says is there.</summary>
-    public List<SRClientBase> Others { get; } = [];
+    public List<ClientData> Others { get; } = [];
 
     public IReadOnlyList<NetworkMessage> Messages
     {

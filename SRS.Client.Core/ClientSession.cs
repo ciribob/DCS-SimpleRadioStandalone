@@ -33,7 +33,7 @@ public sealed class ClientSession
     public ClientSession(ClientSettingsStore settings, Func<ClientSession, int, IRadioPresets> presets = null)
     {
         Settings = settings;
-        Player = new PlayerState(() => Server.Current) { ExternalAwacsSelected = false };
+        Player = new PlayerState(() => Server.Current) { ExternalAWACSSelected = false };
 
         var all = new IRadioPresets[Constants.MAX_RADIOS];
         Presets = all;
@@ -43,7 +43,7 @@ public sealed class ClientSession
 
         _updater = new RadioUpdater(Player, Controls, all, settings.Profiles, () => Server.Current)
             { NewAircraft = message => RaiseAsync(NewAircraft, handler => handler(message)) };
-        ExternalAwacs = new ExternalAwacsMode(this);
+        ExternalAWACS = new ExternalAWACSMode(this);
     }
 
     /// <summary>What identifies this client on a server.</summary>
@@ -59,7 +59,7 @@ public sealed class ClientSession
     public RadioControls Controls { get; }
     public TransponderControls Transponder { get; }
     public IReadOnlyList<IRadioPresets> Presets { get; }
-    public ExternalAwacsMode ExternalAwacs { get; }
+    public ExternalAWACSMode ExternalAWACS { get; }
 
     public string Name
     {
@@ -77,19 +77,19 @@ public sealed class ClientSession
     ///     The player has a different aircraft or seat. Raised before its radios are set up, so that a profile selected here
     ///     already applies to them.
     /// </summary>
-    public event Func<PlayerRadioInfo, Task> NewAircraft;
+    public event Func<PlayerRadios, Task> NewAircraft;
 
     /// <summary>A game or External AWACS mode has updated the radios, whether or not anything changed.</summary>
     public event Func<Task> RadiosUpdated;
 
     /// <summary>Something the server should know. The second argument says whether it includes the radios.</summary>
-    public event Func<SRClientBase, bool, Task> PlayerChanged;
+    public event Func<ClientData, bool, Task> PlayerChanged;
 
     /// <summary>What flight panels and LotATC are sent, for others who want it too. Handlers must not wait.</summary>
     public event Action<byte[]> SentToPrograms;
 
     /// <summary>Takes over what a game reports, and tells the server if anything changed.</summary>
-    public async Task UpdateRadiosAsync(PlayerRadioInfo message)
+    public async Task UpdateRadiosAsync(PlayerRadios message)
     {
         var changed = await _updater.UpdateAsync(message);
         await RaiseAsync(RadiosUpdated, handler => handler());
@@ -148,7 +148,7 @@ public sealed class ClientSession
     private Task SendAsync(bool radios)
     {
         // a copy: the connection keeps it, and the player goes on changing
-        var client = new SRClientBase
+        var client = new ClientData
         {
             RadioInfo = radios ? Player.Radios.ConvertToRadioBase() : null,
             ClientGuid = Guid,

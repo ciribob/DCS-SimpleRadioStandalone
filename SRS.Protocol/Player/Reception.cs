@@ -46,6 +46,6 @@ public readonly record struct Reception(bool OnGuard, bool Decryptable, bool Usa
 
     private static bool IsTunedTo(double radio, double frequency)
     {
-        return radio > LowestFrequency && RadioBase.FreqCloseEnough(radio, frequency);
+        return radio > LowestFrequency && RadioData.FreqCloseEnough(radio, frequency);
     }
 }

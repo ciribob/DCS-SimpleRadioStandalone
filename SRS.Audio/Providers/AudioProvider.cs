@@ -29,7 +29,7 @@ public abstract class AudioProvider
         //400 ms since last update
         var now = MonotonicClock.Ticks;
 
-        return TimeSpan.FromTicks(now - LastUpdate) > JitterBufferProviderInterface.JITTER_MS;
+        return TimeSpan.FromTicks(now - LastUpdate) > VoiceJitterBuffer.JITTER_MS;
     }
 
     public abstract int AddClientAudioSamples(ClientAudio audio);

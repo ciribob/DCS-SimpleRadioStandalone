@@ -324,7 +324,7 @@ public class MainViewModelTests
     {
         _main.SelectedFavourite = new ServerAddress("One", "1.1.1.1", "secret", false);
         Assert.AreEqual("1.1.1.1", Connection.ServerAddress);
-        Assert.AreEqual("secret", _main.ExternalAwacs.Password);
+        Assert.AreEqual("secret", _main.ExternalAWACS.Password);
         _main.SelectedFavourite = null; // it was removed
         Assert.AreEqual("1.1.1.1", Connection.ServerAddress);
     }
@@ -369,39 +369,39 @@ public class MainViewModelTests
     [TestMethod]
     [TestCategory("Integration")]
     [Timeout(30000)]
-    public async Task ExternalAwacsModeOnARealServer()
+    public async Task ExternalAWACSModeOnARealServer()
     {
         TestServer.EnsureStarted();
-        TestServer.Settings.Update(s => s with { ExternalAwacsMode = true, ExternalAwacsBluePassword = "secret" });
+        TestServer.Settings.Update(s => s with { ExternalAWACSMode = true, ExternalAWACSBluePassword = "secret" });
         await using var client = new SRSClient(new ClientSession(_settings));
         var main = New(client);
         try
         {
             main.Refresh();
-            Assert.IsFalse(main.ExternalAwacs.IsAvailable);
+            Assert.IsFalse(main.ExternalAWACS.IsAvailable);
             main.Connection.ServerAddress = TestServer.Endpoint.ToString();
             await main.Connection.ConnectAsync();
-            TestServer.WaitFor(() => Refreshed().ExternalAwacs.IsAvailable, "the server's settings");
+            TestServer.WaitFor(() => Refreshed().ExternalAWACS.IsAvailable, "the server's settings");
             TestServer.WaitFor(() => main.Connection.IsVoiceConnected, "voice");
             Assert.Contains("audio", _desktop.Log.ToList());
             Assert.AreEqual(client.Session.Clients.Total, main.PlayerCount);
 
-            main.ExternalAwacs.Name = "Overlord";
-            main.ExternalAwacs.Password = "secret";
-            main.ExternalAwacs.ToggleCommand.Execute(null);
-            TestServer.WaitFor(() => Refreshed().ExternalAwacs.IsConnected && main.Unit == "EAM", "the radios");
+            main.ExternalAWACS.Name = "Overlord";
+            main.ExternalAWACS.Password = "secret";
+            main.ExternalAWACS.ToggleCommand.Execute(null);
+            TestServer.WaitFor(() => Refreshed().ExternalAWACS.IsConnected && main.Unit == "EAM", "the radios");
             TestServer.WaitFor(() => TestServer.Clients.Values.Any(c => c.Name == "Overlord"), "the name");
 
-            main.ExternalAwacs.ToggleCommand.Execute(null);
-            TestServer.WaitFor(() => !Refreshed().ExternalAwacs.IsConnected, "the end of it");
+            main.ExternalAWACS.ToggleCommand.Execute(null);
+            TestServer.WaitFor(() => !Refreshed().ExternalAWACS.IsConnected, "the end of it");
 
             main.Connection.Leave();
-            TestServer.WaitFor(() => !client.IsConnected && !Refreshed().ExternalAwacs.IsAvailable, "the end");
+            TestServer.WaitFor(() => !client.IsConnected && !Refreshed().ExternalAWACS.IsAvailable, "the end");
             Assert.IsFalse(main.Connection.IsVoiceConnected || main.Connection.HasFailed);
         }
         finally
         {
-            TestServer.Settings.Update(s => s with { ExternalAwacsMode = false, ExternalAwacsBluePassword = "" });
+            TestServer.Settings.Update(s => s with { ExternalAWACSMode = false, ExternalAWACSBluePassword = "" });
         }
 
         MainViewModel Refreshed()
@@ -438,19 +438,19 @@ public class MainViewModelTests
         public event Func<IPEndPoint, Task> Connected;
         public event Func<SRSDisconnect, Task> Disconnected;
 
-        public event Func<SRClientBase, bool, Task> ClientChanged
+        public event Func<ClientData, bool, Task> ClientChanged
         {
             add { }
             remove { }
         }
 
-        public event Func<int, Task> ExternalAwacsGranted
+        public event Func<int, Task> ExternalAWACSGranted
         {
             add { }
             remove { }
         }
 
-        public event Func<Task> ExternalAwacsEnded
+        public event Func<Task> ExternalAWACSEnded
         {
             add { }
             remove { }
@@ -468,7 +468,7 @@ public class MainViewModelTests
             return Leaving?.Task ?? Task.CompletedTask;
         }
 
-        public Task<bool> StartExternalAwacsAsync(string password, string name = null)
+        public Task<bool> StartExternalAWACSAsync(string password, string name = null)
         {
             return Task.FromResult(false);
         }

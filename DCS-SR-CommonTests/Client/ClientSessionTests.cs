@@ -114,28 +114,28 @@ public class ClientSessionTests
     }
 
     [TestMethod]
-    public void ExternalAwacsModeNeedsNoGame()
+    public void ExternalAWACSModeNeedsNoGame()
     {
         var session = Session("Overlord");
         var radios = string.Join(",", Enumerable.Repeat("""{"name":"UHF","freq":251000000,"modulation":0}""", 11));
         File.WriteAllText(Path.Combine(_folder, "awacs-radios.json"), $"[{radios}]");
         session.Settings.Update(s => s with { LastPresetsFolder = _folder });
         session.Player.IsConnected = true;
-        var sent = new List<SRClientBase>();
+        var sent = new List<ClientData>();
         session.PlayerChanged += (client, _) =>
         {
             lock (sent) sent.Add(client);
             return Task.CompletedTask;
         };
 
-        session.ExternalAwacs.Start(2);
+        session.ExternalAWACS.Start(2);
         TestServer.WaitFor(
             () => session.Player.Radios.radios.Skip(1).Any(radio => radio.modulation != Modulation.DISABLED),
             "the radios");
-        Assert.IsTrue(session.Player.ExternalAwacsSelected);
+        Assert.IsTrue(session.Player.ExternalAWACSSelected);
         Assert.AreEqual("EAM", session.Player.Radios.unit);
 
-        session.ExternalAwacs.Stop();
+        session.ExternalAWACS.Stop();
         TestServer.WaitFor(() => session.Player.Radios.radios.All(radio => radio.modulation == Modulation.DISABLED),
             "the radios to be cleared");
         lock (sent)
@@ -220,10 +220,10 @@ public class ClientSessionTests
         return new ClientSession(store) { Name = name };
     }
 
-    private (ClientSession, TCPClientHandler) Connect(string name)
+    private (ClientSession, ServerConnection) Connect(string name)
     {
         var session = Session(name);
-        var tcp = new TCPClientHandler(new SRClientBase
+        var tcp = new ServerConnection(new ClientData
         {
             ClientGuid = session.Guid, Name = name, Coalition = 2,
             RadioInfo = session.Player.Radios.ConvertToRadioBase(),
@@ -240,14 +240,14 @@ public class ClientSessionTests
         return (session, tcp);
     }
 
-    private static RadioBase RadioOf(ClientSession at, ClientSession of)
+    private static RadioData RadioOf(ClientSession at, ClientSession of)
     {
         return at.Clients.TryGetValue(of.Guid, out var client) ? client.RadioInfo?.radios[1] : null;
     }
 
-    private static PlayerRadioInfo Aircraft(string name, double frequency)
+    private static PlayerRadios Aircraft(string name, double frequency)
     {
-        var message = new PlayerRadioInfo
+        var message = new PlayerRadios
             { name = name, unit = "A-10C", unitId = 1, inAircraft = true, selected = 1 };
         for (var i = 0; i < message.radios.Length; i++) message.radios[i] = new Radio();
         message.radios[1] = new Radio

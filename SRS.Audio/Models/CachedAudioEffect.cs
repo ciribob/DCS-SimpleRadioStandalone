@@ -72,12 +72,12 @@ public class CachedAudioEffect
                                 $"Read Effect {audioEffect} from Stream Successfully - Format {reader.WaveFormat}");
 
                             //convert to short  - 16 - then to float 32
-                            var tmpShort = ConversionHelpers.ByteArrayToShortArray(tmpBytes);
+                            var tmpShort = PCM16.ByteArrayToShortArray(tmpBytes);
 
                             //now to float
-                            AudioEffectFloat = ConversionHelpers.ShortPCM16ArrayToFloat32Array(tmpShort);
+                            AudioEffectFloat = PCM16.ShortPCM16ArrayToFloat32Array(tmpShort);
 
-                            RMS = VolumeConversionHelper.CalculateRMS(AudioEffectFloat, 0, AudioEffectFloat.Length);
+                            RMS = Decibels.CalculateRMS(AudioEffectFloat, 0, AudioEffectFloat.Length);
 
                             Loaded = true;
                         }
@@ -105,12 +105,12 @@ public class CachedAudioEffect
                                 $"Read Effect {audioEffect} from {file} Successfully - Format {reader.WaveFormat}");
 
                             //convert to short  - 16 - then to float 32
-                            var tmpShort = ConversionHelpers.ByteArrayToShortArray(tmpBytes);
+                            var tmpShort = PCM16.ByteArrayToShortArray(tmpBytes);
 
                             //now to float
-                            AudioEffectFloat = ConversionHelpers.ShortPCM16ArrayToFloat32Array(tmpShort);
+                            AudioEffectFloat = PCM16.ShortPCM16ArrayToFloat32Array(tmpShort);
                             
-                            RMS = VolumeConversionHelper.CalculateRMS(AudioEffectFloat, 0, AudioEffectFloat.Length);
+                            RMS = Decibels.CalculateRMS(AudioEffectFloat, 0, AudioEffectFloat.Length);
 
                             Loaded = true;
                         }

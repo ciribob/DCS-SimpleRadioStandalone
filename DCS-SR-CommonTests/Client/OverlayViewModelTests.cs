@@ -24,7 +24,7 @@ public class OverlayViewModelTests
     private ClientSession _session;
     private ClientSettingsStore _settings;
 
-    private PlayerRadioInfo Radios => _session.Player.Radios;
+    private PlayerRadios Radios => _session.Player.Radios;
 
     [TestInitialize]
     public void Init()
@@ -57,7 +57,7 @@ public class OverlayViewModelTests
     [DataRow("", 251e6)]
     public void AFrequencyCanBeTyped(string typed, double expected)
     {
-        var radio = Awacs(1);
+        var radio = AWACS(1);
         Assert.IsTrue(radio.BeginEdit());
         radio.Frequency = typed;
         radio.Refresh();
@@ -72,7 +72,7 @@ public class OverlayViewModelTests
     [TestMethod]
     public void ClickingInTheFrequencyKeepsTheChannel() // was known bug #112
     {
-        var radio = Awacs(1);
+        var radio = AWACS(1);
         radio.BeginEdit();
         Radios.radios[1].freq = 252e6; // another program tunes it meanwhile
         radio.EndEdit();
@@ -84,7 +84,7 @@ public class OverlayViewModelTests
     public void AReceiveOnlyFrequencyIsLeftAloneWhileTyping() // was known bug #113
     {
         Radios.radios[1].rxOnly = true;
-        var radio = Awacs(1);
+        var radio = AWACS(1);
         Assert.AreEqual("251.000 RX", radio.Frequency);
         radio.BeginEdit();
         radio.Frequency = "30";
@@ -98,7 +98,7 @@ public class OverlayViewModelTests
         Radios.radios[1].modulation = Modulation.MIDS;
         Radios.radios[1].freq = 1;
         Radios.radios[1].freqMax = 2e9;
-        var radio = Awacs(1);
+        var radio = AWACS(1);
         Assert.AreEqual(("", "OFF"), (radio.Frequency, radio.Details));
         radio.BeginEdit();
         radio.Frequency = "5";
@@ -113,7 +113,7 @@ public class OverlayViewModelTests
     public void TheDetailsOfASatelliteRadioDoNotGrow() // was known bug #113
     {
         Radios.radios[1].modulation = Modulation.SATCOM;
-        var radio = Awacs(1);
+        var radio = AWACS(1);
         for (var i = 0; i < 3; i++) radio.Refresh();
         Assert.AreEqual(" C4", radio.Details);
     }
@@ -123,7 +123,7 @@ public class OverlayViewModelTests
     {
         Radios.simultaneousTransmission = true;
         Radios.radios[3].simul = true;
-        var awacs = new AwacsOverlayViewModel(_session, Words);
+        var awacs = new AWACSOverlayViewModel(_session, Words);
         Send(1);
         AssertLights(RadioLight.Active, RadioLight.Idle, RadioLight.ActiveSimultaneous);
         Radios.selected = 2;
@@ -162,7 +162,7 @@ public class OverlayViewModelTests
     {
         Radios.radios[2] = new Radio
             { modulation = Modulation.INTERCOM, volMode = Radio.VolumeMode.OVERLAY, volume = 0.5f };
-        var radio = Awacs(2);
+        var radio = AWACS(2);
         Assert.IsTrue(radio.CanChangeVolume);
         Assert.IsFalse(radio.CanTune);
         Assert.AreEqual(50, radio.Volume);
@@ -186,12 +186,12 @@ public class OverlayViewModelTests
     public void OnlySomeoneWithoutAnAircraftChoosesAnIntercom()
     {
         Radios.radios[0].modulation = Modulation.INTERCOM;
-        Radios.unitId = PlayerRadioInfo.UnitIdOffset + 1;
+        Radios.unitId = PlayerRadios.UnitIdOffset + 1;
         _session.Player.IntercomOffset = 1;
         var intercom = new IntercomViewModel(_session, Words, true);
         Assert.IsTrue(intercom.CanChangeNumber);
         intercom.Number = 5;
-        Assert.AreEqual(PlayerRadioInfo.UnitIdOffset + 5, Radios.unitId);
+        Assert.AreEqual(PlayerRadios.UnitIdOffset + 5, Radios.unitId);
 
         Radios.unitId = 16777474;
         intercom.Refresh();
@@ -252,7 +252,7 @@ public class OverlayViewModelTests
     {
         Radios.capabilities = new AircraftCapabilities
             { desc = "Huey", dcsPtt = true, dcsRadioSwitch = true, intercomHotMic = true };
-        _settings.Profiles.Update(p => p with { AllowDCSPtt = false, AlwaysAllowHotasControls = false });
+        _settings.Profiles.Update(p => p with { AllowDCSPTT = false, AlwaysAllowHotasControls = false });
         var capabilities = new RadioCapabilitiesViewModel(_session, Words);
         Assert.AreEqual("Huey", capabilities.Description);
         Assert.AreEqual("Available in Cockpit - Disabled in SRS", capabilities.PushToTalk);
@@ -265,9 +265,9 @@ public class OverlayViewModelTests
         Assert.AreEqual(("", "Unknown"), (capabilities.Description, capabilities.HotMic));
     }
 
-    private AwacsRadioViewModel Awacs(int radio)
+    private AWACSRadioViewModel AWACS(int radio)
     {
-        return new AwacsRadioViewModel(_session, radio, Words);
+        return new AWACSRadioViewModel(_session, radio, Words);
     }
 
     private void Send(int radio)

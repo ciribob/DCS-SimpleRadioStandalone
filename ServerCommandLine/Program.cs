@@ -124,12 +124,12 @@ public class Options
             RealisticRadioTx = RealRadioTX ?? s.RealisticRadioTx,
             RealisticRadioRxInterference = RealRadioRX ?? s.RealisticRadioRxInterference,
             RadioExpansion = RadioExpansion ?? s.RadioExpansion,
-            ExternalAwacsMode = EnableEAM ?? s.ExternalAwacsMode,
+            ExternalAWACSMode = EnableEAM ?? s.ExternalAWACSMode,
             // spaces around a password count
-            ExternalAwacsRedPassword =
-                string.IsNullOrWhiteSpace(EAMRedPassword) ? s.ExternalAwacsRedPassword : EAMRedPassword,
-            ExternalAwacsBluePassword =
-                string.IsNullOrWhiteSpace(EAMBluePassword) ? s.ExternalAwacsBluePassword : EAMBluePassword,
+            ExternalAWACSRedPassword =
+                string.IsNullOrWhiteSpace(EAMRedPassword) ? s.ExternalAWACSRedPassword : EAMRedPassword,
+            ExternalAWACSBluePassword =
+                string.IsNullOrWhiteSpace(EAMBluePassword) ? s.ExternalAWACSBluePassword : EAMBluePassword,
             CheckForBetaUpdates = CheckBETAUpdates ?? s.CheckForBetaUpdates,
             RadioEncryptionAllowed = AllowRadioEncryption ?? s.RadioEncryptionAllowed,
             StrictRadioEncryption = StrictRadioEncryption ?? s.StrictRadioEncryption,
@@ -143,7 +143,7 @@ public class Options
             TransmissionLogEnabled = TransmissionLogEnabled ?? s.TransmissionLogEnabled,
             RadioEffectOverride = RadioEffectOverride ?? s.RadioEffectOverride,
             PresetsEnabled = ServerPresetChannelsEnabled ?? s.PresetsEnabled,
-            ExternalAwacsRadioPresetEnabled = ServerEAMRadioPresetEnabled ?? s.ExternalAwacsRadioPresetEnabled,
+            ExternalAWACSRadioPresetEnabled = ServerEAMRadioPresetEnabled ?? s.ExternalAWACSRadioPresetEnabled,
             InstructorModeAllowed = AllowInstructorMode ?? s.InstructorModeAllowed,
             HttpServerEnabled = HttpServerEnabled ?? s.HttpServerEnabled,
             HttpServerPort = HttpServerPort ?? s.HttpServerPort,

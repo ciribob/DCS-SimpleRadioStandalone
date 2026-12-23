@@ -319,6 +319,6 @@ public class ClientSettingsStoreTests
             "[Client Settings]\nVOXMode=loud\nDarkMode=true\n[Network Settings]\nDCSIncomingUDP=99999\n");
         var store = NewStore();
         Assert.AreEqual((3, true, 9084),
-            (store.Current.VoxMode, AppSettings.In(store).Current.DarkMode, DCSSettings.In(store).Current.DCSIncomingPort));
+            (store.Current.VOXMode, AppSettings.In(store).Current.DarkMode, DCSSettings.In(store).Current.DCSIncomingPort));
     }
 }

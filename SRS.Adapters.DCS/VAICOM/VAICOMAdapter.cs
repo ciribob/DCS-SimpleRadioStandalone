@@ -18,7 +18,7 @@ public sealed class VAICOMAdapter : IGameAdapter
     public VAICOMAdapter(ClientSession session)
     {
         _session = session;
-        _listener = new UDPListener("VAICOM", () => DCSSettings.In(session.Settings).Current.VaicomIncomingPort, ReceiveAsync);
+        _listener = new UDPListener("VAICOM", () => DCSSettings.In(session.Settings).Current.VAICOMIncomingPort, ReceiveAsync);
     }
 
     public void Start()

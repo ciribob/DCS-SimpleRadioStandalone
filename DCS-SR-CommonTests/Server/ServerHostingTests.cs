@@ -30,7 +30,7 @@ public class ServerHostingTests
 
         await host.StartAsync(default);
         Assert.IsTrue(server.IsRunning);
-        using var viper = new RawSrsConnection(to: new IPEndPoint(IPAddress.Loopback, port));
+        using var viper = new RawSRSConnection(to: new IPEndPoint(IPAddress.Loopback, port));
         viper.Join("Viper");
         Assert.AreEqual(1, server.Clients.Count);
 

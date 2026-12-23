@@ -106,7 +106,7 @@ public static class TestServer
 ///     A bare TCP connection speaking SRS's newline-delimited JSON, with no client code behind it.
 ///     Lets tests send exactly what any third-party or hostile client could.
 /// </summary>
-public sealed class RawSrsConnection : IDisposable
+public sealed class RawSRSConnection : IDisposable
 {
     private readonly TcpClient _tcp;
     private readonly List<NetworkMessage> _received = new();
@@ -116,7 +116,7 @@ public sealed class RawSrsConnection : IDisposable
 
     /// <param name="from">Local address to connect from; 127.0.0.2 looks like another machine to the server.</param>
     /// <param name="to">The server; the shared one if not given.</param>
-    public RawSrsConnection(string from = "127.0.0.1", IPEndPoint to = null)
+    public RawSRSConnection(string from = "127.0.0.1", IPEndPoint to = null)
     {
         if (to == null) TestServer.EnsureStarted();
         _tcp = new TcpClient(new IPEndPoint(IPAddress.Parse(from), 0));
@@ -221,11 +221,11 @@ public sealed class RawSrsConnection : IDisposable
         return false;
     }
 
-    public static SRClientBase NewClient(string name, int coalition = 2)
+    public static ClientData NewClient(string name, int coalition = 2)
     {
-        var radios = new PlayerRadioInfoBase { unitId = 0 };
-        radios.radios[1] = new RadioBase { freq = 251e6, modulation = Modulation.AM };
-        return new SRClientBase
+        var radios = new PlayerRadioData { unitId = 0 };
+        radios.radios[1] = new RadioData { freq = 251e6, modulation = Modulation.AM };
+        return new ClientData
         {
             ClientGuid = ShortGuid.NewGuid(), Name = name, Coalition = coalition, RadioInfo = radios,
             LatLngPosition = new LatLngPosition(),
@@ -233,7 +233,7 @@ public sealed class RawSrsConnection : IDisposable
     }
 
     /// <summary>Joins the way the real client does: a SYNC carrying our client and a version.</summary>
-    public SRClientBase Join(string name, int coalition = 2, string version = "2.4.1.0")
+    public ClientData Join(string name, int coalition = 2, string version = "2.4.1.0")
     {
         var client = NewClient(name, coalition);
         Send(new NetworkMessage { MsgType = NetworkMessage.MessageType.SYNC, Client = client, Version = version });

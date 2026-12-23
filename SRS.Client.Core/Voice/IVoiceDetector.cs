@@ -6,6 +6,6 @@ namespace SRS.Client.Core.Voice;
 public interface IVoiceDetector
 {
     /// <param name="samples">20 ms at 16 kHz.</param>
-    /// <param name="mode">How strict to be, from 0 to 3 (<see cref="Common.Settings.ClientSettings.VoxMode" />).</param>
+    /// <param name="mode">How strict to be, from 0 to 3 (<see cref="Common.Settings.ClientSettings.VOXMode" />).</param>
     bool HasSpeech(ReadOnlySpan<short> samples, int mode);
 }

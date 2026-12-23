@@ -26,7 +26,7 @@ namespace Ciribob.DCS.SimpleRadio.Standalone.Client.Tests.Games;
 /// </summary>
 internal sealed class GameDriver : IDisposable
 {
-    private readonly ConcurrentQueue<(SRClientBase, bool)> _sent = new();
+    private readonly ConcurrentQueue<(ClientData, bool)> _sent = new();
     private readonly UdpClient _socket = new(new IPEndPoint(IPAddress.Loopback, 0));
     private readonly ClientSession _state = CurrentClient.Session;
     private readonly GameLinks _games;
@@ -42,7 +42,7 @@ internal sealed class GameDriver : IDisposable
         DCSSettings.In(CurrentSettings.Store).Update(_ => new DCSSettings
         {
             DCSIncomingPort = ports[0], DCSIncomingGameGuiPort = ports[1], DCSLineOfSightIncomingPort = ports[2],
-            LotATCIncomingPort = ports[3], VaicomIncomingPort = ports[4], DCSOutgoingInfoPort = Port(Info),
+            LotATCIncomingPort = ports[3], VAICOMIncomingPort = ports[4], DCSOutgoingInfoPort = Port(Info),
             DCSOutgoingOtherPort = Port(Other), DCSLineOfSightOutgoingPort = Port(DCSLineOfSight),
             LotATCOutgoingPort = Port(LotATCLineOfSight), LotATCHeightOffset = 50
         });
@@ -56,7 +56,7 @@ internal sealed class GameDriver : IDisposable
         Player.Radios.Reset();
         Player.Side.Reset();
         Player.LastSent = 0;
-        Player.ExternalAwacsSelected = false;
+        Player.ExternalAWACSSelected = false;
         Player.GameGuiLastReceived = Player.GameExportLastReceived = Player.LotATCLastReceived = -1;
         _state.Player.IsConnected = true;
         _state.InhibitTransmit(false);
@@ -84,15 +84,15 @@ internal sealed class GameDriver : IDisposable
     public bool TransmitInhibited => _state.TransmitInhibited;
 
     /// <summary>What was sent to the server: the player, and whether it includes the radios.</summary>
-    public List<(SRClientBase Client, bool Full)> Sent => _sent.ToList();
+    public List<(ClientData Client, bool Full)> Sent => _sent.ToList();
 
     public static int[] IncomingPorts =>
     [
         Ports.DCSIncomingPort, Ports.DCSIncomingGameGuiPort, Ports.DCSLineOfSightIncomingPort,
-        Ports.LotATCIncomingPort, Ports.VaicomIncomingPort, Settings.CommandListenerPort
+        Ports.LotATCIncomingPort, Ports.VAICOMIncomingPort, Settings.CommandListenerPort
     ];
 
-    private Task OnPlayerChangedAsync(SRClientBase client, bool full)
+    private Task OnPlayerChangedAsync(ClientData client, bool full)
     {
         _sent.Enqueue((client, full));
         return Task.CompletedTask;
@@ -127,7 +127,7 @@ internal sealed class GameDriver : IDisposable
     public void GameGui(string json, Func<bool> until) => Send(Ports.DCSIncomingGameGuiPort, json, until);
     public void LineOfSight(string json, Func<bool> until) => Send(Ports.DCSLineOfSightIncomingPort, json, until);
     public void LotATC(string json, Func<bool> until) => Send(Ports.LotATCIncomingPort, json, until);
-    public void Vaicom(string json, Func<bool> until) => Send(Ports.VaicomIncomingPort, json, until);
+    public void VAICOM(string json, Func<bool> until) => Send(Ports.VAICOMIncomingPort, json, until);
     public void Command(string json, Func<bool> until) => Send(Settings.CommandListenerPort, json, until);
 
     public static string Receive(UdpClient socket)

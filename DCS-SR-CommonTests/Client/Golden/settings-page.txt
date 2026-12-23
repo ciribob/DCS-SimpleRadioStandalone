@@ -1,5 +1,5 @@
-AllowDCSPTT = False:  AllowDCSPtt=False -> False
-AllowDCSPTT = True:  AllowDCSPtt=True -> True
+AllowDCSPTT = False:  AllowDCSPTT=False -> False
+AllowDCSPTT = True:  AllowDCSPTT=True -> True
 AllowRotaryIncrement = True:  RotaryStyleIncrement=True -> True
 AllowRotaryIncrement = False:  RotaryStyleIncrement=False -> False
 AllowTransmissionsRecording = True:  AllowRecording=True -> True
@@ -43,12 +43,12 @@ HQEffectToggle = True:  HaveQuickTone=True -> True
 HQEffectVolume = 25:  HaveQuickToneVolume=0.075 -> 25
 HQEffectVolume = 150:  HaveQuickToneVolume=0.45000002 -> 150
 HQEffectVolume = -5:  HaveQuickToneVolume=-0.015000001 -> -5
-IncomingAudioAGC = False:  IncomingAudioAgc=False -> False
-IncomingAudioAGC = True:  IncomingAudioAgc=True -> True
-IncomingAudioAGCMaxDB = 1:  IncomingAudioAgcLevelMax=1 -> 1
-IncomingAudioAGCMaxDB = 7:  IncomingAudioAgcLevelMax=7 -> 7
-IncomingAudioAGCTarget = 1:  IncomingAudioAgcTarget=1 -> 1
-IncomingAudioAGCTarget = 7:  IncomingAudioAgcTarget=7 -> 7
+IncomingAudioAGC = False:  IncomingAudioAGC=False -> False
+IncomingAudioAGC = True:  IncomingAudioAGC=True -> True
+IncomingAudioAGCMaxDB = 1:  IncomingAudioAGCLevelMax=1 -> 1
+IncomingAudioAGCMaxDB = 7:  IncomingAudioAGCLevelMax=7 -> 7
+IncomingAudioAGCTarget = 1:  IncomingAudioAGCTarget=1 -> 1
+IncomingAudioAGCTarget = 7:  IncomingAudioAGCTarget=7 -> 7
 IncomingAudioDenoise = False:  IncomingAudioDenoise=False -> False
 IncomingAudioDenoise = True:  IncomingAudioDenoise=True -> True
 InstructorModeEnabled = True:  InstructorMode=True -> True
@@ -67,12 +67,12 @@ NATORadioToneVolume = 150:  NatoToneVolume=1.8000001 -> 150
 NoiseGainDB = 25:  NoiseGainDb=25 -> 25
 NoiseGainDB = 150:  NoiseGainDb=150 -> 150
 NoiseGainDB = -5:  NoiseGainDb=-5 -> -5
-PTTReleaseDelay = 25:  PttReleaseDelay=25 -> 25
-PTTReleaseDelay = 150:  PttReleaseDelay=150 -> 150
-PTTReleaseDelay = -5:  PttReleaseDelay=-5 -> -5
-PTTStartDelay = 25:  PttStartDelay=25 -> 25
-PTTStartDelay = 150:  PttStartDelay=150 -> 150
-PTTStartDelay = -5:  PttStartDelay=-5 -> -5
+PTTReleaseDelay = 25:  PTTReleaseDelay=25 -> 25
+PTTReleaseDelay = 150:  PTTReleaseDelay=150 -> 150
+PTTReleaseDelay = -5:  PTTReleaseDelay=-5 -> -5
+PTTStartDelay = 25:  PTTStartDelay=25 -> 25
+PTTStartDelay = 150:  PTTStartDelay=150 -> 150
+PTTStartDelay = -5:  PTTStartDelay=-5 -> -5
 PerRadioModelEffects = False:  PerRadioModelEffects=False -> False
 PerRadioModelEffects = True:  PerRadioModelEffects=True -> True
 PlayConnectionSounds = False:  PlayConnectionSounds=False -> False
@@ -122,8 +122,8 @@ RadioSoundEffectsClipping = False:  RadioEffectsClipping=False -> False
 RadioSoundEffectsRatio = 25:  RadioEffectsRatio=0.25 EffectsRatio=0.25 -> 25
 RadioSoundEffectsRatio = 150:  RadioEffectsRatio=1 EffectsRatio=1 -> 100
 RadioSoundEffectsRatio = -5:  RadioEffectsRatio=0 EffectsRatio=0 -> 0
-RadioSwitchIsPTT = True:  RadioSwitchIsPtt=True -> True
-RadioSwitchIsPTT = False:  RadioSwitchIsPtt=False -> False
+RadioSwitchIsPTT = True:  RadioSwitchIsPTT=True -> True
+RadioSwitchIsPTT = False:  RadioSwitchIsPTT=False -> False
 RadioTxEnd = False:  RadioTxEndEffect=False -> False
 RadioTxEnd = True:  RadioTxEndEffect=True -> True
 RadioTxStart = False:  RadioTxStartEffect=False -> False
@@ -138,8 +138,8 @@ SelectedRecordingFormat = opus:  RecordingFormat=opus -> opus
 SelectedServerPresetConfiguration = USE_SERVER_ONLY_IF_SET:  ServerPresets=USE_SERVER_ONLY_IF_SET -> USE_SERVER_ONLY_IF_SET
 SelectedServerPresetConfiguration = USE_CLIENT_ONLY:  ServerPresets=USE_CLIENT_ONLY -> USE_CLIENT_ONLY
 SelectedServerPresetConfiguration = USE_CLIENT_AND_SERVER_IF_SET:  ServerPresets=USE_CLIENT_AND_SERVER_IF_SET -> USE_CLIENT_AND_SERVER_IF_SET
-ServerEAMRadioPresetEnabled = False:  AllowServerEamRadioPreset=False -> False
-ServerEAMRadioPresetEnabled = True:  AllowServerEamRadioPreset=True -> True
+ServerEAMRadioPresetEnabled = False:  AllowServerEAMRadioPreset=False -> False
+ServerEAMRadioPresetEnabled = True:  AllowServerEAMRadioPreset=True -> True
 ShowTransmitterName = False:  ShowTransmitterName=False -> False
 ShowTransmitterName = True:  ShowTransmitterName=True -> True
 SingleFileMixdown = True:  SingleFileMixdown=True -> True
@@ -148,14 +148,14 @@ StartMinimised = True:  StartMinimised=True -> True
 StartMinimised = False:  StartMinimised=False -> False
 VAICOMTXInhibitEnabled = True:  AllowTransmitInhibit=True -> True
 VAICOMTXInhibitEnabled = False:  AllowTransmitInhibit=False -> False
-VOXEnabled = True:  Vox=True -> True
-VOXEnabled = False:  Vox=False -> False
-VOXMinimimumTXTime = 1:  VoxMinimumTime=1 -> 1
-VOXMinimimumTXTime = 7:  VoxMinimumTime=7 -> 7
-VOXMinimumRMS = 25:  VoxMinimumDb=25 -> 25
-VOXMinimumRMS = 150:  VoxMinimumDb=150 -> 150
-VOXMode = 1:  VoxMode=1 -> 1
-VOXMode = 7:  VoxMode=7 -> 7
+VOXEnabled = True:  VOX=True -> True
+VOXEnabled = False:  VOX=False -> False
+VOXMinimimumTXTime = 1:  VOXMinimumTime=1 -> 1
+VOXMinimimumTXTime = 7:  VOXMinimumTime=7 -> 7
+VOXMinimumRMS = 25:  VOXMinimumDb=25 -> 25
+VOXMinimumRMS = 150:  VOXMinimumDb=150 -> 150
+VOXMode = 1:  VOXMode=1 -> 1
+VOXMode = 7:  VOXMode=7 -> 7
 F-16C_50 seat 0: F-16C
 F-16C_50 seat 1: F-16C
 F-16C_50 seat 2: F-16C

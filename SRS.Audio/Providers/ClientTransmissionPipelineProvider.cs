@@ -261,7 +261,7 @@ internal class ClientTransmissionPipelineProvider
     private TxRadioModel GetRadioModel(DeJitteredTransmission transmission)
     {
 
-        SRClientBase sender = null;
+        ClientData sender = null;
         var guid = transmission.Guid;
         if (guid == null)
         {
@@ -276,7 +276,7 @@ internal class ClientTransmissionPipelineProvider
                 // Try to find which radio the transmission is coming from.
                 // "best match".
                 // #FIXME this doesn't discriminate if multiple radios are set to the same frequency
-                var candidate = Array.Find(sender.RadioInfo.radios, radio => radio.modulation == transmission.Modulation && RadioBase.FreqCloseEnough(transmission.Frequency, radio.freq));
+                var candidate = Array.Find(sender.RadioInfo.radios, radio => radio.modulation == transmission.Modulation && RadioData.FreqCloseEnough(transmission.Frequency, radio.freq));
 
                 if (candidate != null)
                 {

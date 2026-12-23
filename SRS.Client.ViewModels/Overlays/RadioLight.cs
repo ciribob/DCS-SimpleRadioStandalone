@@ -18,7 +18,7 @@ public enum RadioLight
     ActiveSimultaneous
 }
 
-public enum Reception
+public enum ReceiveLight
 {
     None,
     Main,

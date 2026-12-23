@@ -20,10 +20,10 @@ namespace Ciribob.DCS.SimpleRadio.Standalone.Common.Tests.Server;
 [TestClass]
 public class ServerRecordingTests
 {
-    private static readonly string EmptyRadio = JsonSerializer.Serialize(new RadioBase(), Fields);
+    private static readonly string EmptyRadio = JsonSerializer.Serialize(new RadioData(), Fields);
     private static JsonSerializerOptions Fields => new() { IncludeFields = true };
 
-    private readonly Dictionary<string, RawSrsConnection> _connections = new();
+    private readonly Dictionary<string, RawSRSConnection> _connections = new();
     private readonly Dictionary<string, int> _read = new();
     private readonly StringBuilder _log = new();
     private readonly Random _random = new(2410);
@@ -34,9 +34,9 @@ public class ServerRecordingTests
     {
         using var server = new OwnServer(s => s with
         {
-            ExternalAwacsMode = true, ExternalAwacsBluePassword = "blue", ExternalAwacsRedPassword = "red"
+            ExternalAWACSMode = true, ExternalAWACSBluePassword = "blue", ExternalAWACSRedPassword = "red"
         });
-        var clients = new Dictionary<string, SRClientBase>();
+        var clients = new Dictionary<string, ClientData>();
         try
         {
             foreach (var name in new[] { "Watcher", "Anna", "Ben", "Gate" })
@@ -95,14 +95,14 @@ public class ServerRecordingTests
         Golden.AssertText(golden, _log.ToString());
     }
 
-    private static SRClientBase Client(string name, int coalition)
+    private static ClientData Client(string name, int coalition)
     {
-        var client = RawSrsConnection.NewClient(name, coalition);
+        var client = RawSRSConnection.NewClient(name, coalition);
         client.ClientGuid = name.PadRight(22, '0');
         return client;
     }
 
-    private void Change(SRClientBase client)
+    private void Change(ClientData client)
     {
         for (var changes = _random.Next(4); changes > 0; changes--)
             switch (_random.Next(9))
@@ -114,7 +114,7 @@ public class ServerRecordingTests
                 case 4: client.DISEntityId = _random.Next(-1, 5); break;
                 case 5: client.LatLngPosition = new LatLngPosition { lat = _random.Next(90), lng = 1.5, alt = 100 }; break;
                 case 6:
-                    client.RadioInfo.radios[_random.Next(1, 4)] = new RadioBase
+                    client.RadioInfo.radios[_random.Next(1, 4)] = new RadioData
                     {
                         freq = 250e6 + _random.Next(9) * 1e6, secFreq = 243e6, modulation = Modulation.AM,
                         enc = _random.Next(2) == 0, encKey = 3, retransmit = _random.Next(2) == 0, Model = "arc210"
@@ -125,7 +125,7 @@ public class ServerRecordingTests
             }
     }
 
-    private void Send(string from, MessageType type, SRClientBase client, string password = null)
+    private void Send(string from, MessageType type, ClientData client, string password = null)
     {
         _log.Append($"> {from} {type} {client.ClientGuid.TrimEnd('0')}\n");
         _connections[from].Send(new NetworkMessage
@@ -137,7 +137,7 @@ public class ServerRecordingTests
     }
 
     /// <summary>A settings message goes to everyone, so once it is there so is everything sent before it.</summary>
-    private void Settle(string from, SRClientBase client)
+    private void Settle(string from, ClientData client)
     {
         _connections[from].Send(new NetworkMessage { MsgType = MessageType.SERVER_SETTINGS, Client = client, Version = "2.4.1.0" });
 

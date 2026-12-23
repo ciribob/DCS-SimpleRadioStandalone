@@ -33,7 +33,7 @@ public class RadioControlTests
     [TestCleanup]
     public void Cleanup()
     {
-        _player.DisconnectEam();
+        _player.DisconnectEAM();
         Thread.Sleep(300); // its last update
         _player.Dispose();
         Directory.Delete(_presets, true);
@@ -73,12 +73,12 @@ public class RadioControlTests
     [DataRow(9, -1)]
     [DataRow(0, -1)]
     [DataRow(2, 2)]
-    public void AnAwacsRadioFileWithAnyChannelWorks(int channel, int expected) // was known bug #56
+    public void AnAWACSRadioFileWithAnyChannelWorks(int channel, int expected) // was known bug #56
     {
         _player.Profile(p => p with { AutoSelectPresetChannel = false });
-        WriteAwacsRadios("UHF", channel);
+        WriteAWACSRadios("UHF", channel);
 
-        _player.ConnectEam(2);
+        _player.ConnectEAM(2);
         WaitFor(() => _player.Radios.radios[2].name == "UHF 2", "the second radio");
         Assert.AreEqual(expected, _player.Radios.radios[1].channel);
 
@@ -91,17 +91,17 @@ public class RadioControlTests
     [TestMethod]
     [DataRow(true)]
     [DataRow(false)]
-    public void ReconnectingReadsTheAwacsRadioFileAgain(bool allowServerPreset) // was known bug #57
+    public void ReconnectingReadsTheAWACSRadioFileAgain(bool allowServerPreset) // was known bug #57
     {
-        _player.Profile(p => p with { AllowServerEamRadioPreset = allowServerPreset });
-        WriteAwacsRadios("UHF", -1);
-        _player.ConnectEam(2);
+        _player.Profile(p => p with { AllowServerEAMRadioPreset = allowServerPreset });
+        WriteAWACSRadios("UHF", -1);
+        _player.ConnectEAM(2);
         WaitFor(() => _player.Radios.radios[1].name == "UHF 1", "the first radio");
-        _player.DisconnectEam();
+        _player.DisconnectEAM();
         WaitFor(() => _player.Radios.radios[1].modulation == Modulation.DISABLED, "the radios to go");
 
-        WriteAwacsRadios("VHF", -1);
-        _player.ConnectEam(2);
+        WriteAWACSRadios("VHF", -1);
+        _player.ConnectEAM(2);
         WaitFor(() => _player.Radios.radios[1].modulation == Modulation.AM, "the first radio");
         Assert.AreEqual("VHF 1", _player.Radios.radios[1].name);
     }
@@ -109,11 +109,11 @@ public class RadioControlTests
     [TestMethod]
     public void ReconnectingAtOnceLeavesOneSide() // was known bug #60
     {
-        WriteAwacsRadios("UHF", -1);
-        _player.ConnectEam(1);
+        WriteAWACSRadios("UHF", -1);
+        _player.ConnectEAM(1);
         WaitFor(() => _player.Radios.radios[1].name == "UHF 1", "the first radio");
-        _player.DisconnectEam();
-        _player.ConnectEam(2);
+        _player.DisconnectEAM();
+        _player.ConnectEAM(2);
 
         Thread.Sleep(500);
         _player.Sent.Clear();
@@ -129,18 +129,18 @@ public class RadioControlTests
     [TestMethod]
     public void DisconnectingAtOnceGivesTheRadiosBackToDCS() // was known bug #60
     {
-        WriteAwacsRadios("UHF", -1);
+        WriteAWACSRadios("UHF", -1);
         for (var i = 0; i < 20; i++)
         {
-            _player.ConnectEam(1);
-            _player.DisconnectEam();
+            _player.ConnectEAM(1);
+            _player.DisconnectEAM();
         }
 
         Thread.Sleep(500);
-        Assert.IsFalse(_player.ExternalAwacsSelected);
+        Assert.IsFalse(_player.ExternalAWACSSelected);
     }
 
-    private void WriteAwacsRadios(string name, int channel)
+    private void WriteAWACSRadios(string name, int channel)
     {
         var radios = Aircraft().radios;
         for (var i = 1; i < 3; i++)
@@ -152,9 +152,9 @@ public class RadioControlTests
         File.WriteAllText(Path.Combine(_presets, CustomFile), JsonSerializer.Serialize(radios, Json));
     }
 
-    private static PlayerRadioInfo Aircraft()
+    private static PlayerRadios Aircraft()
     {
-        return new PlayerRadioInfo
+        return new PlayerRadios
         {
             name = "Pilot", unit = "UH-1H", unitId = 7, inAircraft = true,
             radios = Enumerable.Range(0, 11).Select(i => i is 1 or 2

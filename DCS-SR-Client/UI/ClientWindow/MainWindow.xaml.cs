@@ -136,8 +136,8 @@ public partial class MainWindow : MetroWindow
         var mainWindowY = (int)_settings.Current.ClientY;
         var radioWindowX = (int)_settings.Current.RadioX;
         var radioWindowY = (int)_settings.Current.RadioY;
-        var awacsWindowX = (int)_settings.Current.AwacsX;
-        var awacsWindowY = (int)_settings.Current.AwacsY;
+        var awacsWindowX = (int)_settings.Current.AWACSX;
+        var awacsWindowY = (int)_settings.Current.AWACSY;
 
         Logger.Info($"Checking window visibility for main client window {{X={mainWindowX},Y={mainWindowY}}}");
         Logger.Info($"Checking window visibility for radio overlay {{X={radioWindowX},Y={radioWindowY}}}");
@@ -210,7 +210,7 @@ public partial class MainWindow : MetroWindow
             Logger.Warn(
                 $"AWACS overlay window outside visible area of monitors, resetting position ({awacsWindowX},{awacsWindowY}) to defaults");
 
-            _settings.Update(s => s with { AwacsX = defaultOverlayX, AwacsY = defaultOverlayY });
+            _settings.Update(s => s with { AWACSX = defaultOverlayX, AWACSY = defaultOverlayY });
         }
     }
 

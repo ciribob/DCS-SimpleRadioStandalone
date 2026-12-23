@@ -23,19 +23,19 @@ namespace Ciribob.DCS.SimpleRadio.Standalone.Common.Tests.Network;
 internal sealed class ConnectionDriver : IDisposable
 {
     private readonly TcpListener _listener = new(IPAddress.Loopback, 0);
-    private readonly TCPClientHandler _tcp;
+    private readonly ServerConnection _tcp;
     private readonly ConnectedClients _clients = new();
     private readonly SyncedServerSettings _settings = new();
     private TcpClient _server;
     private StreamReader _reader;
 
-    public ConnectionDriver(SRClientBase self)
+    public ConnectionDriver(ClientData self)
     {
-        _tcp = new TCPClientHandler(self, _clients, _settings);
+        _tcp = new ServerConnection(self, _clients, _settings);
         _tcp.StatusChanged += m => Add(m.Connected ? "connected" : "disconnected");
         _tcp.ClientChanged += (client, connected) => Add($"{(connected ? "client" : "gone")} {client.Name}");
-        _tcp.ExternalAwacsGranted += side => Add($"awacs {side}");
-        _tcp.ExternalAwacsEnded += () => Add("awacs off");
+        _tcp.ExternalAWACSGranted += side => Add($"awacs {side}");
+        _tcp.ExternalAWACSEnded += () => Add("awacs off");
         _tcp.IncompatibleServer += version => Add($"wrong version {version}");
         _settings.Updated += () => Add("settings");
         _listener.Start();
@@ -107,24 +107,24 @@ internal sealed class ConnectionDriver : IDisposable
         TestServer.WaitFor(() => Events.Contains(expected), $"'{expected}' (got: {string.Join(", ", Events)})");
     }
 
-    public Task Update(SRClientBase client, bool full)
+    public Task Update(ClientData client, bool full)
     {
         return _tcp.UpdateAsync(client, full);
     }
 
-    public Task UpdateGateway(SRClientBase client, bool full)
+    public Task UpdateGateway(ClientData client, bool full)
     {
         return _tcp.UpdateGatewayClientAsync(client, full);
     }
 
-    public Task RemoveGateway(SRClientBase client)
+    public Task RemoveGateway(ClientData client)
     {
         return _tcp.RemoveGatewayClientAsync(client);
     }
 
-    public Task RequestExternalAwacs(string name, string password)
+    public Task RequestExternalAWACS(string name, string password)
     {
-        return _tcp.RequestExternalAwacsAsync(name, password);
+        return _tcp.RequestExternalAWACSAsync(name, password);
     }
 
     public Task Disconnect()

@@ -33,7 +33,7 @@ public sealed partial class MainViewModel : ObservableObject
         _updates = updates;
         Audio = new AudioViewModel(audio, _session.Settings, dialogs);
         Connection = new ConnectionViewModel(client, Audio, dialogs);
-        ExternalAwacs = new ExternalAwacsViewModel(client);
+        ExternalAWACS = new ExternalAWACSViewModel(client);
         Status = new ClientStatusViewModel(_session);
         Favourites = new FavouriteServersViewModel(favourites, _session.Settings, dialogs);
         Settings = new SettingsViewModel(_session.Settings, dialogs, windows);
@@ -43,7 +43,7 @@ public sealed partial class MainViewModel : ObservableObject
 
     public AudioViewModel Audio { get; }
     public ConnectionViewModel Connection { get; }
-    public ExternalAwacsViewModel ExternalAwacs { get; }
+    public ExternalAWACSViewModel ExternalAWACS { get; }
     public FavouriteServersViewModel Favourites { get; }
     public KeysViewModel Keys { get; }
     public SettingsViewModel Settings { get; }
@@ -58,7 +58,7 @@ public sealed partial class MainViewModel : ObservableObject
             if (!SetProperty(ref field, value) || value == null) return;
 
             Connection.ServerAddress = value.Address;
-            ExternalAwacs.Password = value.EAMCoalitionPassword;
+            ExternalAWACS.Password = value.EAMCoalitionPassword;
         }
     }
 
@@ -83,7 +83,7 @@ public sealed partial class MainViewModel : ObservableObject
     public void Refresh()
     {
         Audio.Refresh();
-        ExternalAwacs.Refresh();
+        ExternalAWACS.Refresh();
         Status.Refresh();
         PlayerCount = _session.Clients.Total;
         Position = _session.Player.Side.LngLngPosition.ToString();
@@ -147,9 +147,9 @@ public sealed partial class MainViewModel : ObservableObject
     }
 
     [RelayCommand]
-    private void ToggleAwacsOverlay()
+    private void ToggleAWACSOverlay()
     {
-        _windows.ToggleAwacsOverlay();
+        _windows.ToggleAWACSOverlay();
     }
 
     [RelayCommand]

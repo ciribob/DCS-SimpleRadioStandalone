@@ -18,12 +18,12 @@ namespace Ciribob.DCS.SimpleRadio.Standalone.Common.Tests.Network;
 [TestClass]
 public class VoiceConnectionTests
 {
-    private readonly UDPVoiceHandler _voice;
+    private readonly VoiceConnection _voice;
     private UdpClient _server = new(new IPEndPoint(IPAddress.Loopback, 0)) { Client = { ReceiveTimeout = 5000 } };
 
     public VoiceConnectionTests()
     {
-        _voice = new UDPVoiceHandler(ShortGuid.NewGuid(), (IPEndPoint)_server.Client.LocalEndPoint);
+        _voice = new VoiceConnection(ShortGuid.NewGuid(), (IPEndPoint)_server.Client.LocalEndPoint);
     }
 
     [TestCleanup]

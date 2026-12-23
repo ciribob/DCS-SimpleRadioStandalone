@@ -49,7 +49,7 @@ public sealed class DCSExport : IGameAdapter
 
     private async Task ReceiveAsync(string json)
     {
-        var message = JsonSerializer.Deserialize<PlayerRadioInfo>(json.Trim(), Json);
+        var message = JsonSerializer.Deserialize<PlayerRadios>(json.Trim(), Json);
         Logger.Debug($"Received from DCS: {json}");
 
         if (!string.IsNullOrWhiteSpace(message.name) && message.name != "Unknown" && message.name != _session.Name)
@@ -58,7 +58,7 @@ public sealed class DCSExport : IGameAdapter
         _session.Player.GameExportLastReceived = MonotonicClock.Ticks;
 
         // External AWACS mode has its own radios
-        if (!_session.Player.ExternalAwacsSelected) await _session.UpdateRadiosAsync(message);
+        if (!_session.Player.ExternalAWACSSelected) await _session.UpdateRadiosAsync(message);
     }
 
     private async Task ReportAsync()

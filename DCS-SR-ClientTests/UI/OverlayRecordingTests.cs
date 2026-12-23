@@ -15,7 +15,7 @@ using System.Windows.Threading;
 using Ciribob.DCS.SimpleRadio.Standalone.Client.Singletons;
 using Ciribob.DCS.SimpleRadio.Standalone.Client.Tests.State;
 using Ciribob.DCS.SimpleRadio.Standalone.Client.UI.ClientWindow;
-using Ciribob.DCS.SimpleRadio.Standalone.Client.UI.ClientWindow.AwacsRadioOverlayWindow;
+using Ciribob.DCS.SimpleRadio.Standalone.Client.UI.ClientWindow.AWACSRadioOverlayWindow;
 using Ciribob.DCS.SimpleRadio.Standalone.Client.UI.ClientWindow.RadioOverlayWindow;
 using Ciribob.DCS.SimpleRadio.Standalone.Common.Tests.Support;
 using Microsoft.VisualStudio.TestTools.UnitTesting;
@@ -66,7 +66,7 @@ public class OverlayRecordingTests
         try
         {
             using var player = new PlayerDriver(folder.FullName, 9);
-            player.Radios.control = PlayerRadioInfo.RadioSwitchControls.HOTAS; // other tests leave these behind
+            player.Radios.control = PlayerRadios.RadioSwitchControls.HOTAS; // other tests leave these behind
             Session.Player.Receiving.AsSpan().Clear();
             Session.Player.Sending = new RadioSendingState();
             player.Server(_server);
@@ -177,10 +177,10 @@ public class OverlayRecordingTests
                 return $"receiving {Session.Player.Receiving[id].LastReceivedAt} on {id}";
             case 15:
                 radios.simultaneousTransmissionControl =
-                    (PlayerRadioInfo.SimultaneousTransmissionControl)random.Next(2);
+                    (PlayerRadios.SimultaneousTransmissionControl)random.Next(2);
                 return $"simultaneous {radios.simultaneousTransmissionControl}";
             case 16:
-                radios.control = (PlayerRadioInfo.RadioSwitchControls)random.Next(2);
+                radios.control = (PlayerRadios.RadioSwitchControls)random.Next(2);
                 return $"control {radios.control}";
             case 17:
                 radios.iff = new Transponder
@@ -192,16 +192,16 @@ public class OverlayRecordingTests
                 return $"iff {radios.iff.control} {radios.iff.status}";
             case 18:
                 Session.Player.IsConnected = random.Next(4) != 0;
-                Session.Player.ExternalAwacsSelected = random.Next(3) != 0;
+                Session.Player.ExternalAWACSSelected = random.Next(3) != 0;
                 player.Profile(p => p with { InstructorMode = random.Next(3) != 0 });
-                return $"connected {Session.Player.IsConnected} awacs {Session.Player.ExternalAwacsConnected}";
+                return $"connected {Session.Player.IsConnected} awacs {Session.Player.ExternalAWACSConnected}";
             case 19:
                 _server["RETRANSMISSION_NODE_LIMIT"] = One(random, "0", "3", "3");
                 _server["SHOW_TUNED_COUNT"] = One(random, "false", "true", "true");
                 player.Server(_server);
                 return $"retransmission {_server["RETRANSMISSION_NODE_LIMIT"]}, tuned {_server["SHOW_TUNED_COUNT"]}";
             case 20:
-                radios.unitId = One(random, 5u, 6u, PlayerRadioInfo.UnitIdOffset + 1);
+                radios.unitId = One(random, 5u, 6u, PlayerRadios.UnitIdOffset + 1);
                 Session.Player.IntercomOffset = 1;
                 return $"unit {radios.unitId}";
             default:
@@ -337,7 +337,7 @@ public class OverlayRecordingTests
     private static RemoteClient Other(string guid, double frequency, Modulation modulation)
     {
         var client = new RemoteClient
-            { ClientGuid = guid, Name = guid, Coalition = 2, RadioInfo = new PlayerRadioInfoBase() };
+            { ClientGuid = guid, Name = guid, Coalition = 2, RadioInfo = new PlayerRadioData() };
         client.RadioInfo.radios[1].freq = frequency;
         client.RadioInfo.radios[1].modulation = modulation;
         return client;

@@ -34,7 +34,7 @@ public sealed class VoiceMixer : IVoiceOutput
         }
 
         _volume = new VolumeSampleProviderWithPeak(_mix,
-            peak => Level = (float)VolumeConversionHelper.ConvertFloatToDB(peak));
+            peak => Level = (float)Decibels.ConvertFloatToDB(peak));
     }
 
     /// <summary>The sound for the speakers, 48 kHz stereo. It never ends: without voice it is silence.</summary>

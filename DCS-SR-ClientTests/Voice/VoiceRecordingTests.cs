@@ -157,18 +157,18 @@ public class VoiceRecordingTests
         radios.inAircraft = random.Next(2) == 0;
         radios.unitId = (uint)random.Next(1, 4);
         radios.control = random.Next(3) == 0
-            ? PlayerRadioInfo.RadioSwitchControls.IN_COCKPIT
-            : PlayerRadioInfo.RadioSwitchControls.HOTAS;
+            ? PlayerRadios.RadioSwitchControls.IN_COCKPIT
+            : PlayerRadios.RadioSwitchControls.HOTAS;
 
         _voice.Profile(p => p with
         {
-            RadioSwitchIsPtt = random.Next(3) == 0, RadioSwitchIsPttOnlyWhenValid = random.Next(3) == 0,
+            RadioSwitchIsPTT = random.Next(3) == 0, RadioSwitchIsPTTOnlyWhenValid = random.Next(3) == 0,
             // either no time or more than the test takes
-            PttStartDelay = random.Next(12) == 0 ? 600000 : 0, PttReleaseDelay = random.Next(6) == 0 ? 600000 : 0
+            PTTStartDelay = random.Next(12) == 0 ? 600000 : 0, PTTReleaseDelay = random.Next(6) == 0 ? 600000 : 0
         });
         _voice.Settings(s => s with
         {
-            VoxMinimumTime = random.Next(2) == 0 ? 600000 : 0, ShowTransmitterName = random.Next(4) > 0
+            VOXMinimumTime = random.Next(2) == 0 ? 600000 : 0, ShowTransmitterName = random.Next(4) > 0
         });
         _voice.Server(new Dictionary<string, string>
         {
@@ -187,7 +187,7 @@ public class VoiceRecordingTests
                 LineOfSightLoss = random.Next(5) / 4f,
                 RadioInfo = random.Next(5) == 0
                     ? null
-                    : new PlayerRadioInfoBase { ambient = new Ambient { abType = name, vol = 0.5f } }
+                    : new PlayerRadioData { ambient = new Ambient { abType = name, vol = 0.5f } }
             });
         _voice.OtherClient(new RemoteClient
             { ClientGuid = Guid("Marker"), Name = "Marker", LatLngPosition = new LatLngPosition() });

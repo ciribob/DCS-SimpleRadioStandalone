@@ -81,10 +81,10 @@ public class ExternalAudioClient
         }
     }
 
-    private SRClientBase Self()
+    private ClientData Self()
     {
         // the server only needs one of the frequencies: each packet says where it is sent
-        var radios = new PlayerRadioInfoBase
+        var radios = new PlayerRadioData
         {
             unitId = _options.UnitId,
             ambient = new Ambient
@@ -95,7 +95,7 @@ public class ExternalAudioClient
         radios.radios[1].freq = _frequencies[0];
         radios.radios[1].modulation = (Modulation)_modulations[0];
 
-        return new SRClientBase
+        return new ClientData
         {
             ClientGuid = ShortGuid.NewGuid(),
             Name = _options.Name,

@@ -50,7 +50,7 @@ public class VoiceAudioTests
     }
 
     [TestMethod]
-    public void NothingIsSentWithoutPtt()
+    public void NothingIsSentWithoutPTT()
     {
         _voice.Capture(Microphone(1000, true));
 
@@ -60,10 +60,10 @@ public class VoiceAudioTests
     }
 
     [TestMethod]
-    public void AHotIntercomMicrophoneOnlySendsSpeechWithVox()
+    public void AHotIntercomMicrophoneOnlySendsSpeechWithVOX()
     {
         _voice.Radios.intercomHotMic = true;
-        _voice.Settings(s => s with { Vox = true, VoxMinimumTime = 0 });
+        _voice.Settings(s => s with { VOX = true, VOXMinimumTime = 0 });
 
         _voice.Capture(Microphone(1000, false));
         Thread.Sleep(200);
@@ -75,10 +75,10 @@ public class VoiceAudioTests
     }
 
     [TestMethod]
-    public void QuietSpeechIsBelowTheVoxLevel()
+    public void QuietSpeechIsBelowTheVOXLevel()
     {
         _voice.Radios.intercomHotMic = true;
-        _voice.Settings(s => s with { Vox = true, VoxMinimumTime = 0, VoxMinimumDb = 0 });
+        _voice.Settings(s => s with { VOX = true, VOXMinimumTime = 0, VOXMinimumDb = 0 });
 
         _voice.Capture(Microphone(1000, true));
 

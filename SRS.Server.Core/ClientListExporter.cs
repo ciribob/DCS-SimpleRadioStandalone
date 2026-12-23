@@ -76,7 +76,7 @@ internal sealed class ClientListExporter
             if (_settings.Current.ClientExportEnabled)
                 try
                 {
-                    var data = new ClientListExport { Clients = _clients.Values.ToList<SRClientBase>(), ServerVersion = SRSVersion.Current };
+                    var data = new ClientListExport { Clients = _clients.Values.ToList<ClientData>(), ServerVersion = SRSVersion.Current };
                     await File.WriteAllTextAsync(path, data.Encode(), new UTF8Encoding(false, true));
                 }
                 catch (Exception ex)
@@ -113,18 +113,18 @@ internal sealed class ClientListExporter
             _settings.Current.LotATCExportPort);
 
         var data = new ClientListExport
-            { ServerVersion = SRSVersion.Current, Clients = new List<SRClientBase>() };
+            { ServerVersion = SRSVersion.Current, Clients = new List<ClientData>() };
 
-        var firstSeatDict = new Dictionary<uint, SRClientBase>();
-        var secondSeatDict = new Dictionary<uint, SRClientBase>();
+        var firstSeatDict = new Dictionary<uint, ClientData>();
+        var secondSeatDict = new Dictionary<uint, ClientData>();
 
         foreach (var srClient in _clients.Values)
             if (srClient.RadioInfo?.iff != null)
             {
-                var newClient = new SRClientBase
+                var newClient = new ClientData
                 {
                     ClientGuid = srClient.ClientGuid,
-                    RadioInfo = new PlayerRadioInfoBase
+                    RadioInfo = new PlayerRadioData
                     {
                         radios = null,
                         unitId = srClient.RadioInfo.unitId,
@@ -156,7 +156,7 @@ internal sealed class ClientListExporter
         //now look for other seats and handle the logic
         foreach (var secondSeatPair in secondSeatDict)
         {
-            SRClientBase firstSeat = null;
+            ClientData firstSeat = null;
 
             firstSeatDict.TryGetValue(secondSeatPair.Key, out firstSeat);
             //copy second seat 

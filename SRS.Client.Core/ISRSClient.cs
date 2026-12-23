@@ -13,7 +13,7 @@ namespace SRS.Client.Core;
 /// </summary>
 /// <remarks>
 ///     Every handler is awaited before anything else from the server is handled. A handler must not wait for
-///     <see cref="DisconnectAsync" /> or for <see cref="StartExternalAwacsAsync" />: they wait for the handler.
+///     <see cref="DisconnectAsync" /> or for <see cref="StartExternalAWACSAsync" />: they wait for the handler.
 /// </remarks>
 public interface ISRSClient : IAsyncDisposable, IDisposable
 {
@@ -35,13 +35,13 @@ public interface ISRSClient : IAsyncDisposable, IDisposable
     event Func<SRSDisconnect, Task> Disconnected;
 
     /// <summary>Someone joined or changed (true), or left (false).</summary>
-    event Func<SRClientBase, bool, Task> ClientChanged;
+    event Func<ClientData, bool, Task> ClientChanged;
 
     /// <summary>The server has accepted the External AWACS password of this side. The radios follow after this.</summary>
-    event Func<int, Task> ExternalAwacsGranted;
+    event Func<int, Task> ExternalAWACSGranted;
 
     /// <summary>The password was wrong, or the server no longer allows External AWACS mode.</summary>
-    event Func<Task> ExternalAwacsEnded;
+    event Func<Task> ExternalAWACSEnded;
 
     /// <summary>Connects, and waits until the server has let the client in and sent its settings and clients.</summary>
     /// <exception cref="SRSConnectionException">It didn't work. The exception says why.</exception>
@@ -52,10 +52,10 @@ public interface ISRSClient : IAsyncDisposable, IDisposable
     Task DisconnectAsync();
 
     /// <summary>
-    ///     Asks for the radios of an External AWACS, for a player without a game. <see cref="ClientSession.ExternalAwacs" />
+    ///     Asks for the radios of an External AWACS, for a player without a game. <see cref="ClientSession.ExternalAWACS" />
     ///     ends it again.
     /// </summary>
     /// <param name="name">What to be called. Null keeps the name of the session.</param>
     /// <returns>Whether the server accepted the password.</returns>
-    Task<bool> StartExternalAwacsAsync(string password, string name = null);
+    Task<bool> StartExternalAWACSAsync(string password, string name = null);
 }

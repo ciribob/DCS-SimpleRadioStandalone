@@ -307,12 +307,12 @@ public class AudioRecordingManager
                 if (client.AllowRecord
                     || segment.OriginalClientGuid == _clientGuid) // Assume that client intends to record their outgoing transmissions
                 {
-                    AudioManipulationHelper.MixArraysClipped(mixBuffer.AsSpan(0, segmentSpan.Length), segmentSpan);
+                    SampleMath.MixArraysClipped(mixBuffer.AsSpan(0, segmentSpan.Length), segmentSpan);
                 }
                 else if (disallowedTone)
                 {
-                    var audioTone = AudioManipulationHelper.SineWaveOut(segmentSpan.Length, SampleRate, 0.25);
-                    AudioManipulationHelper.MixArraysClipped(mixBuffer.AsSpan(0, segmentSpan.Length), audioTone.AsSpan(0, audioTone.Length));
+                    var audioTone = SampleMath.SineWaveOut(segmentSpan.Length, SampleRate, 0.25);
+                    SampleMath.MixArraysClipped(mixBuffer.AsSpan(0, segmentSpan.Length), audioTone.AsSpan(0, audioTone.Length));
                 }
             }
         }

@@ -182,7 +182,7 @@ public static class Program
         var settings = new ClientSettingsStore(path);
         settings.Update(s => s with
         {
-            Denoise = false, IncomingAudioAgc = false, IncomingAudioDenoise = false
+            Denoise = false, IncomingAudioAGC = false, IncomingAudioDenoise = false
         });
         settings.Profiles.Update(s => s with
         {

@@ -112,9 +112,9 @@ public class ServerViewModelTests
         Assert.AreEqual("251", server.Settings.Current.TestFrequencies);
         Assert.AreEqual(1, changes);
 
-        main.Settings.ExternalAwacsBluePassword.Text = "secret";
+        main.Settings.ExternalAWACSBluePassword.Text = "secret";
         main.Close();
-        Assert.AreEqual("secret", server.Settings.Current.ExternalAwacsBluePassword);
+        Assert.AreEqual("secret", server.Settings.Current.ExternalAWACSBluePassword);
         Assert.IsFalse(server.Server.IsRunning);
     }
 

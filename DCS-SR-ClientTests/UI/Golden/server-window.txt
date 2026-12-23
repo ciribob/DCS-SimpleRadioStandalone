@@ -20,10 +20,10 @@ Strict Radio Encryption: OFF -> ON, StrictRadioEncryption False -> True
 Strict Radio Encryption: ON -> OFF, StrictRadioEncryption True -> False
 Check for beta updates: OFF -> ON, CheckForBetaUpdates False -> True
 Check for beta updates: ON -> OFF, CheckForBetaUpdates True -> False
-External AWACS Mode (EAM): OFF -> ON, ExternalAwacsMode False -> True
-External AWACS Mode (EAM): ON -> OFF, ExternalAwacsMode True -> False
-EAM blue coal. password: '', enabled False, ExternalAwacsBluePassword  -> 1.5, x, then '1.5, x'
-EAM red coal. password: '', enabled False, ExternalAwacsRedPassword  -> 1.5, x, then '1.5, x'
+External AWACS Mode (EAM): OFF -> ON, ExternalAWACSMode False -> True
+External AWACS Mode (EAM): ON -> OFF, ExternalAWACSMode True -> False
+EAM blue coal. password: '', enabled False, ExternalAWACSBluePassword  -> 1.5, x, then '1.5, x'
+EAM red coal. password: '', enabled False, ExternalAWACSRedPassword  -> 1.5, x, then '1.5, x'
 Test Frequencies AM (MHz): '247.2,120.3', enabled True, TestFrequencies 247.2,120.3 -> 1.5, x, then '1.5, x'
 Show Tuned/Client Count: ON -> OFF, ShowTunedCount True -> False
 Show Tuned/Client Count: OFF -> ON, ShowTunedCount False -> True
@@ -40,7 +40,7 @@ Transmission Archive Time: 2 of 0 to 7, TransmissionLogRetention 2 -> 3
 Retransmit Hop/Node Count: 0 of 0 to 5, RetransmissionNodeLimit 0 -> 3
 Server Channel Presets: OFF -> ON, PresetsEnabled False -> True
 Server Channel Presets: ON -> OFF, PresetsEnabled True -> False
-Server Custom EAM Radio Preset: OFF -> ON, ExternalAwacsRadioPresetEnabled False -> True
-Server Custom EAM Radio Preset: ON -> OFF, ExternalAwacsRadioPresetEnabled True -> False
+Server Custom EAM Radio Preset: OFF -> ON, ExternalAWACSRadioPresetEnabled False -> True
+Server Custom EAM Radio Preset: ON -> OFF, ExternalAWACSRadioPresetEnabled True -> False
 Allow Instructor Mode: OFF -> ON, InstructorModeAllowed False -> True
 Allow Instructor Mode: ON -> OFF, InstructorModeAllowed True -> False

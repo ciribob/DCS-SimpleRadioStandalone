@@ -9,8 +9,8 @@ using Ciribob.DCS.SimpleRadio.Standalone.Client.UI.ClientWindow.InputProfileWind
 using Ciribob.DCS.SimpleRadio.Standalone.Client.UI.ClientWindow.RadioOverlayWindow;
 using Microsoft.Win32;
 using NLog;
-using SRS.Protocol;
 using SRS.Client.ViewModels;
+using SRS.Protocol;
 using SRS.Updates;
 using Application = System.Windows.Application;
 using MessageBox = System.Windows.MessageBox;

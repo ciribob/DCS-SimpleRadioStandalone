@@ -2,7 +2,7 @@
 using System.Windows;
 using System.Windows.Threading;
 using Ciribob.DCS.SimpleRadio.Standalone.Client.Singletons;
-using Ciribob.DCS.SimpleRadio.Standalone.Client.UI.ClientWindow.AwacsRadioOverlayWindow;
+using Ciribob.DCS.SimpleRadio.Standalone.Client.UI.ClientWindow.AWACSRadioOverlayWindow;
 using Ciribob.DCS.SimpleRadio.Standalone.Client.UI.ClientWindow.ClientList;
 using Ciribob.DCS.SimpleRadio.Standalone.Client.Utils;
 using SRS.Client.ViewModels;
@@ -37,7 +37,7 @@ public sealed class ClientWindows : IClientWindows
         if (Toggle(ref _radioOverlay, () => new RadioOverlayWindow.RadioOverlayWindow())) ShowOverlay(_radioOverlay);
     }
 
-    public void ToggleAwacsOverlay()
+    public void ToggleAWACSOverlay()
     {
         if (_awacsOverlay is null or { IsVisible: false }) Close(ref _radioOverlay);
         if (Toggle(ref _awacsOverlay, () => new AwaRadioOverlayWindow())) ShowOverlay(_awacsOverlay);
@@ -80,7 +80,7 @@ public sealed class ClientWindows : IClientWindows
         else if (key == InputBinding.AwacsOverlayToggle)
             _dispatcher.BeginInvoke(() =>
             {
-                if (IsNewPress(ref _awacsOverlayKey)) ToggleAwacsOverlay();
+                if (IsNewPress(ref _awacsOverlayKey)) ToggleAWACSOverlay();
             });
     }
 

@@ -22,7 +22,7 @@ public class FakeDesktop : ISettingsDialogs, IClientWindows
         Add("radio overlay");
     }
 
-    public void ToggleAwacsOverlay()
+    public void ToggleAWACSOverlay()
     {
         Add("awacs overlay");
     }

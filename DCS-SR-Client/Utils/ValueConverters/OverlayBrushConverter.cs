@@ -22,8 +22,8 @@ public sealed class OverlayBrushConverter : IValueConverter
             RadioLight.Simultaneous => "DarkBlue",
             RadioLight.Active => "#96FF6D",
             RadioLight.ActiveSimultaneous => "#4F86FF",
-            Reception.None => "#00FF00",
-            Reception.Main => "White",
+            ReceiveLight.None => "#00FF00",
+            ReceiveLight.Main => "White",
             bool yes when parameter is string colours => yes ? colours.Split(',').First() : colours.Split(',').Last(),
             _ => "Red" // no radio, or guard
         };

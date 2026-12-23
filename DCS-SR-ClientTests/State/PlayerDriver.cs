@@ -43,7 +43,7 @@ internal sealed class PlayerDriver : IDisposable
         _state.Player.LastSent = 0;
         _state.Player.IntercomOffset = 0;
         _state.Player.IsConnected = true;
-        _state.Player.ExternalAwacsSelected = false;
+        _state.Player.ExternalAWACSSelected = false;
         CurrentClient.Session.Clients.Clear();
         foreach (var channels in CurrentClient.Presets)
         {
@@ -54,10 +54,10 @@ internal sealed class PlayerDriver : IDisposable
         _dcs.Start();
     }
 
-    public PlayerRadioInfo Radios => _state.Player.Radios;
+    public PlayerRadios Radios => _state.Player.Radios;
 
     /// <summary>What was sent to the server since the last look.</summary>
-    public List<SRClientBase> Sent { get; } = new();
+    public List<ClientData> Sent { get; } = new();
 
     public bool MustSend => _state.Player.LastSent == 0;
 
@@ -67,7 +67,7 @@ internal sealed class PlayerDriver : IDisposable
         _dcs.Dispose();
     }
 
-    private Task OnPlayerChangedAsync(SRClientBase client, bool full)
+    private Task OnPlayerChangedAsync(ClientData client, bool full)
     {
         Sent.Add(client);
         return Task.CompletedTask;
@@ -83,7 +83,7 @@ internal sealed class PlayerDriver : IDisposable
         CurrentClient.Session.Server.Decode(settings);
     }
 
-    public void Receive(PlayerRadioInfo message)
+    public void Receive(PlayerRadios message)
     {
         _state.UpdateRadiosAsync(message).GetAwaiter().GetResult();
     }
@@ -99,7 +99,7 @@ internal sealed class PlayerDriver : IDisposable
     }
 
     public int CurrentSide => _state.Player.Side.side;
-    public bool ExternalAwacsSelected => _state.Player.ExternalAwacsSelected;
+    public bool ExternalAWACSSelected => _state.Player.ExternalAWACSSelected;
 
     public void Side(int side)
     {
@@ -112,21 +112,21 @@ internal sealed class PlayerDriver : IDisposable
             { IsSending = sending, SendingOn = radio };
     }
 
-    public void ExternalAwacs(bool on)
+    public void ExternalAWACS(bool on)
     {
         _state.Player.GameExportLastReceived = 0;
-        _state.Player.ExternalAwacsSelected = on;
+        _state.Player.ExternalAWACSSelected = on;
     }
 
-    public void ConnectEam(int side)
+    public void ConnectEAM(int side)
     {
         _state.Player.GameExportLastReceived = 0;
-        _state.ExternalAwacs.Start(side);
+        _state.ExternalAWACS.Start(side);
     }
 
-    public void DisconnectEam()
+    public void DisconnectEAM()
     {
-        _state.ExternalAwacs.Stop();
+        _state.ExternalAWACS.Stop();
     }
 
     public string Channels(int radio)

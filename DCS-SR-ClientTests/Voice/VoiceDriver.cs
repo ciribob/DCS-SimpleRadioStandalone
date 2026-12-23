@@ -39,7 +39,7 @@ internal sealed class VoiceDriver : IDisposable
     private readonly ClientSession _session = CurrentClient.Session;
     private readonly RadioSendingState _oldSending;
     private readonly RadioReceivingState[] _oldReceiving;
-    private readonly UDPVoiceHandler _udp;
+    private readonly VoiceConnection _udp;
 
     public VoiceDriver()
     {
@@ -55,7 +55,7 @@ internal sealed class VoiceDriver : IDisposable
         _session.Clients.Clear();
         _session.Clients[Guid] = new RemoteClient { ClientGuid = Guid, Name = "Me" };
 
-        _udp = new UDPVoiceHandler(Guid, _server.Endpoint);
+        _udp = new VoiceConnection(Guid, _server.Endpoint);
         _udp.Connect();
         var output = new Output(this);
         _ptt = new PushToTalk(_session);
@@ -66,7 +66,7 @@ internal sealed class VoiceDriver : IDisposable
     }
 
     public string Guid => _session.Guid;
-    public PlayerRadioInfo Radios => _session.Player.Radios;
+    public PlayerRadios Radios => _session.Player.Radios;
     public RadioReceivingState[] Receiving => _session.Player.Receiving;
     public RadioSendingState Sending => _session.Player.Sending;
 

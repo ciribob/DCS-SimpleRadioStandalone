@@ -4,7 +4,7 @@
 public interface IClientWindows
 {
     void ToggleRadioOverlay();
-    void ToggleAwacsOverlay();
+    void ToggleAWACSOverlay();
     void ToggleServerSettings();
     void ToggleClientList();
 

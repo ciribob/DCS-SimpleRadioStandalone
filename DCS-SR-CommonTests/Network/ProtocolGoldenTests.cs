@@ -22,9 +22,9 @@ public class ProtocolGoldenTests
         return Regex.Replace(message.Encode(), "\"Version\":\"[^\"]*\"", "\"Version\":\"TEST\"");
     }
 
-    private static SRClientBase Client()
+    private static ClientData Client()
     {
-        var radio = new PlayerRadioInfoBase { unit = "UH-1H", unitId = 16777474 };
+        var radio = new PlayerRadioData { unit = "UH-1H", unitId = 16777474 };
         radio.ambient.abType = "uh1";
         radio.ambient.vol = 0.25f;
         radio.iff.control = Transponder.IFFControlMode.OVERLAY;
@@ -32,14 +32,14 @@ public class ProtocolGoldenTests
         radio.iff.mode3 = 4321;
         radio.iff.mode4 = true;
         radio.iff.mic = 2;
-        radio.radios[0] = new RadioBase
+        radio.radios[0] = new RadioData
             { freq = 100, modulation = Modulation.INTERCOM, Name = "INTERCOM", IntercomUnitId = 7 };
-        radio.radios[1] = new RadioBase
+        radio.radios[1] = new RadioData
             { freq = 251e6, modulation = Modulation.AM, enc = true, encKey = 7, Name = "AN/ARC-51BX", secFreq = 243e6 };
-        radio.radios[2] = new RadioBase
+        radio.radios[2] = new RadioData
             { freq = 30.025e6, modulation = Modulation.FM, retransmit = true, Name = "AN/ARC-131" };
 
-        return new SRClientBase
+        return new ClientData
         {
             ClientGuid = "ufYS_WlLVkmFPjqCgxz6GA",
             Name = "Pilot",
@@ -118,7 +118,7 @@ public class ProtocolGoldenTests
         Golden.AssertText("sync.json", Wire(new NetworkMessage
         {
             MsgType = NetworkMessage.MessageType.SYNC,
-            Clients = new List<SRClientBase> { Client(), second },
+            Clients = new List<ClientData> { Client(), second },
             ServerSettings = new Dictionary<string, string>
                 { ["COALITION_AUDIO_SECURITY"] = "true", ["LOS_ENABLED"] = "false" },
         }));
@@ -157,7 +157,7 @@ public class ProtocolGoldenTests
     }
 
     [TestMethod]
-    public void ExternalAwacsPasswordWire()
+    public void ExternalAWACSPasswordWire()
     {
         Golden.AssertText("eam_password.json", Wire(new NetworkMessage
         {
@@ -168,7 +168,7 @@ public class ProtocolGoldenTests
     }
 
     [TestMethod]
-    public void ExternalAwacsDisconnectWire()
+    public void ExternalAWACSDisconnectWire()
     {
         Golden.AssertText("eam_disconnect.json", Wire(new NetworkMessage
             { MsgType = NetworkMessage.MessageType.EXTERNAL_AWACS_MODE_DISCONNECT, Client = Client() }));

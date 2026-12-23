@@ -16,18 +16,18 @@ public sealed class TransponderControls
 
     public Transponder GetTransponder(bool onlyIfOverlayControls = false)
     {
-        var dcsPlayerRadioInfo = _player.Radios;
+        var radios = _player.Radios;
 
-        if (dcsPlayerRadioInfo.IsCurrent() && dcsPlayerRadioInfo.iff != null &&
-            dcsPlayerRadioInfo.iff.control != Transponder.IFFControlMode.DISABLED)
+        if (radios.IsCurrent() && radios.iff != null &&
+            radios.iff.control != Transponder.IFFControlMode.DISABLED)
         {
             if (onlyIfOverlayControls)
             {
-                if (dcsPlayerRadioInfo.iff.control == Transponder.IFFControlMode.OVERLAY) return dcsPlayerRadioInfo.iff;
+                if (radios.iff.control == Transponder.IFFControlMode.OVERLAY) return radios.iff;
             }
             else
             {
-                return dcsPlayerRadioInfo.iff;
+                return radios.iff;
             }
         }
 

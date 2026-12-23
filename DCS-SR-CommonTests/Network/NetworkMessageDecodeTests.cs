@@ -15,15 +15,15 @@ namespace Ciribob.DCS.SimpleRadio.Standalone.Common.Tests.Network;
 [TestClass]
 public class NetworkMessageDecodeTests
 {
-    // the decode TCPClientHandler and SRSClientSession used before NetworkMessage.Decode
+    // the decode ServerConnection and SRSClientSession used before NetworkMessage.Decode
     private static readonly JsonSerializerOptions ReflectionDecode = new() { IncludeFields = true };
 
     // a neutral way to compare two decoded messages: write every field back out the same way
     private static readonly JsonSerializerOptions Dump = new() { IncludeFields = true };
 
-    private static SRClientBase FullClient(string guid, string name, int coalition, uint unitId)
+    private static ClientData FullClient(string guid, string name, int coalition, uint unitId)
     {
-        var radio = new PlayerRadioInfoBase { unit = "UH-1H", unitId = unitId };
+        var radio = new PlayerRadioData { unit = "UH-1H", unitId = unitId };
         radio.ambient.abType = "uh1";
         radio.ambient.vol = 0.3f;
         radio.iff.control = Transponder.IFFControlMode.COCKPIT;
@@ -31,14 +31,14 @@ public class NetworkMessageDecodeTests
         radio.iff.mode3 = 4321;
         radio.iff.mode4 = true;
         radio.iff.mic = 2;
-        radio.radios[0] = new RadioBase
+        radio.radios[0] = new RadioData
             { freq = 100, modulation = Modulation.INTERCOM, Name = "INTERCOM", IntercomUnitId = 7 };
-        radio.radios[1] = new RadioBase
+        radio.radios[1] = new RadioData
             { freq = 251e6, modulation = Modulation.AM, enc = true, encKey = 7, Name = "AN/ARC-51BX", secFreq = 243e6 };
-        radio.radios[2] = new RadioBase
+        radio.radios[2] = new RadioData
             { freq = 30.025e6, modulation = Modulation.FM, retransmit = true, Name = "AN/ARC-131" };
 
-        return new SRClientBase
+        return new ClientData
         {
             ClientGuid = guid,
             Name = name,
@@ -67,17 +67,16 @@ public class NetworkMessageDecodeTests
         var export = new ClientListExport
         {
             ServerVersion = "2.4.1.0",
-            Clients = new List<SRClientBase>
+            Clients = new List<ClientData>
             {
                 FullClient("ufYS_WlLVkmFPjqCgxz6GA", "Pilot \"é\"", 2, 16777474),
-                new() { ClientGuid = "ekQoBgYx4U-XJIOL3g0CCA", RadioInfo = new PlayerRadioInfoBase { radios = null, iff = null } },
+                new() { ClientGuid = "ekQoBgYx4U-XJIOL3g0CCA", RadioInfo = new PlayerRadioData { radios = null, iff = null } },
                 new()
             }
         };
         var asInTheRelease = new JsonSerializerOptions
         {
-            TypeInfoResolver = new DefaultJsonTypeInfoResolver
-                { Modifiers = { JsonNetworkPropertiesResolver.StripNetworkIgnored } },
+            TypeInfoResolver = new DefaultJsonTypeInfoResolver(),
             IncludeFields = true
         };
 
@@ -112,7 +111,7 @@ public class NetworkMessageDecodeTests
         var wire = new NetworkMessage
         {
             MsgType = NetworkMessage.MessageType.SYNC,
-            Clients = new List<SRClientBase>
+            Clients = new List<ClientData>
             {
                 FullClient("ufYS_WlLVkmFPjqCgxz6GA", "Pilot", 2, 16777474),
                 FullClient("ekQoBgYx4U-XJIOL3g0CCA", "[DCS] Wingman", 1, 16777475),

@@ -95,7 +95,7 @@ public partial class App : Application
     {
         // only at launch if it's enabled. Otherwise it is added when somebody turns it on
         if (_ownLog && settings.TransmissionLogEnabled)
-            LogManager.Configuration = LoggingHelper.GenerateTransmissionLoggingConfig(LogManager.Configuration,
+            LogManager.Configuration = TransmissionLogFile.GenerateTransmissionLoggingConfig(LogManager.Configuration,
                 settings.TransmissionLogRetention);
     }
 }

@@ -24,7 +24,7 @@ namespace Ciribob.DCS.SimpleRadio.Standalone.Common.Tests.Server;
 [TestCategory("Integration")]
 public class ServerRoutingTests
 {
-    private static readonly List<(TCPClientHandler tcp, UDPVoiceHandler udp)> Clients = new();
+    private static readonly List<(ServerConnection tcp, VoiceConnection udp)> Clients = new();
     private static IPEndPoint _endpoint;
 
     [ClassInitialize]
@@ -44,26 +44,26 @@ public class ServerRoutingTests
         }
     }
 
-    private static (string guid, UDPVoiceHandler udp) Join(string name, int coalition, double freq,
+    private static (string guid, VoiceConnection udp) Join(string name, int coalition, double freq,
         Modulation mod, uint unitId)
     {
         var guid = ShortGuid.NewGuid();
-        var radio = new PlayerRadioInfoBase { unitId = unitId, unit = "Test" };
-        radio.radios[1] = new RadioBase { freq = freq, modulation = mod };
-        var self = new SRClientBase
+        var radio = new PlayerRadioData { unitId = unitId, unit = "Test" };
+        radio.radios[1] = new RadioData { freq = freq, modulation = mod };
+        var self = new ClientData
         {
             ClientGuid = guid, Name = name, Coalition = coalition, RadioInfo = radio,
             LatLngPosition = new LatLngPosition(),
         };
 
-        var tcp = new TCPClientHandler(self, new ConnectedClients(), new SyncedServerSettings());
+        var tcp = new ServerConnection(self, new ConnectedClients(), new SyncedServerSettings());
         tcp.TryConnect(_endpoint);
         // start UDP only once the server knows the client from the TCP sync: pinging earlier loses the
         // voice endpoint until the next ping, 15 s later (known-bugs.md #16)
         WaitFor(() => ServerClients().TryGetValue(guid, out var s) && s.RadioInfo?.radios[1]?.freq == freq,
             $"the server to see {name}");
 
-        var udp = new UDPVoiceHandler(guid, _endpoint);
+        var udp = new VoiceConnection(guid, _endpoint);
         udp.Connect();
         Clients.Add((tcp, udp));
 
@@ -74,14 +74,14 @@ public class ServerRoutingTests
     private static System.Collections.Concurrent.ConcurrentDictionary<string, ServerClient> ServerClients() => TestServer.Clients;
     private static void WaitFor(Func<bool> condition, string what, int ms = 10000) => TestServer.WaitFor(condition, what, ms);
 
-    private static void Drain(UDPVoiceHandler udp)
+    private static void Drain(VoiceConnection udp)
     {
         while (udp.EncodedAudio.TryTake(out _))
         {
         }
     }
 
-    private static int VoicePacketsFrom(UDPVoiceHandler udp, string senderGuid, int waitMs)
+    private static int VoicePacketsFrom(VoiceConnection udp, string senderGuid, int waitMs)
     {
         var count = 0;
         var sw = Stopwatch.StartNew();
@@ -95,7 +95,7 @@ public class ServerRoutingTests
         return count;
     }
 
-    private static void Transmit(string guid, UDPVoiceHandler udp, double freq, Modulation mod, uint unitId,
+    private static void Transmit(string guid, VoiceConnection udp, double freq, Modulation mod, uint unitId,
         int packets)
     {
         for (var i = 0; i < packets; i++)
@@ -119,21 +119,21 @@ public class ServerRoutingTests
     [TestMethod]
     public void VoiceIsForwardedOnlyToClientsTunedToTheFrequency()
     {
-        var (sender, senderUdp) = Join("Sender", 2, 251e6, Modulation.AM, 101);
-        var (_, tunedUdp) = Join("Tuned", 2, 251e6, Modulation.AM, 102);
-        var (_, otherFreqUdp) = Join("OtherFreq", 2, 30e6, Modulation.FM, 103);
-        var (_, otherSideUdp) = Join("Red", 1, 251e6, Modulation.AM, 104);
-        Drain(senderUdp);
-        Drain(tunedUdp);
-        Drain(otherFreqUdp);
-        Drain(otherSideUdp);
+        var (sender, senderUDP) = Join("Sender", 2, 251e6, Modulation.AM, 101);
+        var (_, tunedUDP) = Join("Tuned", 2, 251e6, Modulation.AM, 102);
+        var (_, otherFreqUDP) = Join("OtherFreq", 2, 30e6, Modulation.FM, 103);
+        var (_, otherSideUDP) = Join("Red", 1, 251e6, Modulation.AM, 104);
+        Drain(senderUDP);
+        Drain(tunedUDP);
+        Drain(otherFreqUDP);
+        Drain(otherSideUDP);
 
-        Transmit(sender, senderUdp, 251e6, Modulation.AM, 101, 10);
+        Transmit(sender, senderUDP, 251e6, Modulation.AM, 101, 10);
 
-        Assert.AreEqual(10, VoicePacketsFrom(tunedUdp, sender, 1500), "tuned client");
-        Assert.AreEqual(0, VoicePacketsFrom(otherFreqUdp, sender, 300), "client on another frequency");
-        Assert.AreEqual(0, VoicePacketsFrom(senderUdp, sender, 300), "the sender itself");
+        Assert.AreEqual(10, VoicePacketsFrom(tunedUDP, sender, 1500), "tuned client");
+        Assert.AreEqual(0, VoicePacketsFrom(otherFreqUDP, sender, 300), "client on another frequency");
+        Assert.AreEqual(0, VoicePacketsFrom(senderUDP, sender, 300), "the sender itself");
         // with COALITION_AUDIO_SECURITY off, the other coalition hears it too
-        Assert.AreEqual(10, VoicePacketsFrom(otherSideUdp, sender, 300), "other coalition, security off");
+        Assert.AreEqual(10, VoicePacketsFrom(otherSideUDP, sender, 300), "other coalition, security off");
     }
 }

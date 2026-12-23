@@ -129,7 +129,7 @@ public class LatePacketsTests
     private static Played Play(float[] sound, Func<int, double> late, int read, Func<int, bool> lost = null,
         int numbers = 1, int first = 1, int pause = 0)
     {
-        var buffer = new JitterBufferProviderInterface(new WaveFormat(48000, 1));
+        var buffer = new VoiceJitterBuffer(new WaveFormat(48000, 1));
         var arrivals = Enumerable.Range(0, Packets).Where(packet => lost?.Invoke(packet) != true)
             .Select(packet => (At: 40 * packet + 1 + late(packet), Packet: packet))
             .OrderBy(arrival => arrival.At).ToList();

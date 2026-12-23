@@ -44,7 +44,7 @@ public sealed class DCSLineOfSight : IGameAdapter
 
     private Task ReceiveAsync(string json)
     {
-        foreach (var result in JsonSerializer.Deserialize<DCSLosCheckResult[]>(json, Json))
+        foreach (var result in JsonSerializer.Deserialize<DCSLOSCheckResult[]>(json, Json))
             if (_session.Clients.TryGetValue(result.id, out var client))
                 client.LineOfSightLoss = result.los;
         return Task.CompletedTask;
@@ -78,14 +78,14 @@ public sealed class DCSLineOfSight : IGameAdapter
         }
     }
 
-    private DCSLosCheckRequest[] Requests()
+    private DCSLOSCheckRequest[] Requests()
     {
         if (!_session.Server.Current.LineOfSightEnabled ||
             _session.Player.Side.LngLngPosition?.IsValid() != true) return [];
 
         return _session.Clients.Values
             .Where(client => client.ClientGuid != _session.Guid && client.LatLngPosition?.IsValid() == true)
-            .Select(client => new DCSLosCheckRequest
+            .Select(client => new DCSLOSCheckRequest
             {
                 id = client.ClientGuid, lat = client.LatLngPosition.lat, lng = client.LatLngPosition.lng,
                 alt = client.LatLngPosition.alt

@@ -12,7 +12,7 @@ namespace SRS.Client.Core.Voice;
 /// </summary>
 public sealed class VoiceClient : IDisposable
 {
-    private readonly UDPVoiceHandler _connection;
+    private readonly VoiceConnection _connection;
     private readonly VoiceReceiver _receiver;
     private readonly AudioRecordingManager _recording;
     private readonly ClientSession _session;
@@ -24,7 +24,7 @@ public sealed class VoiceClient : IDisposable
         _session = session;
         var context = new SessionAudioContext(session);
         _recording = new AudioRecordingManager(context);
-        _connection = new UDPVoiceHandler(session.Guid, server);
+        _connection = new VoiceConnection(session.Guid, server);
         PushToTalk = new PushToTalk(session);
         Mixer = new VoiceMixer(context, _recording);
         _transmitter = new VoiceTransmitter(session, PushToTalk, _connection, Mixer);

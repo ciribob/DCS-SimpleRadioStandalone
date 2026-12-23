@@ -21,7 +21,7 @@ namespace SRS.Client.Core.Voice;
 public sealed class VoiceReceiver(
     ClientSession session,
     PushToTalk ptt,
-    UDPVoiceHandler connection,
+    VoiceConnection connection,
     IVoiceOutput output)
 {
     private static readonly Logger Logger = LogManager.GetCurrentClassLogger();
@@ -110,7 +110,7 @@ public sealed class VoiceReceiver(
         Retransmit(packet, receiving, server.RetransmissionNodeLimit, globalFrequencies);
     }
 
-    private static ClientAudio Describe(UDPVoicePacket packet, RadioReceivingPriority on, SRClientBase transmitter)
+    private static ClientAudio Describe(UDPVoicePacket packet, RadioReceivingPriority on, ClientData transmitter)
     {
         return new ClientAudio
         {
@@ -122,7 +122,7 @@ public sealed class VoiceReceiver(
             ReceiveTime = MonotonicClock.Ticks,
             Frequency = on.Frequency,
             Modulation = on.Modulation,
-            Volume = VolumeConversionHelper.ConvertRadioVolumeSlider(on.ReceivingRadio.volume),
+            Volume = Decibels.ConvertRadioVolumeSlider(on.ReceivingRadio.volume),
             ReceivedRadio = on.ReceivingState.ReceivedOn,
             Encryption = on.Encryption,
             Decryptable = on.Decryptable,
@@ -148,14 +148,14 @@ public sealed class VoiceReceiver(
             && on.ReceivingRadio.retransmit
             && !on.ReceivingState.IsSecondary
             && !globalFrequencies.Any(frequency =>
-                RadioBase.FreqCloseEnough(on.ReceivingRadio.freq, frequency))
+                RadioData.FreqCloseEnough(on.ReceivingRadio.freq, frequency))
         ).ToList();
         if (receivedOn.Count == 0) return;
 
         // not on the frequencies it came from, or it would go round in circles
         var sendOn = session.Player.Radios.radios.Where(radio =>
             radio.retransmit
-            && !receivedOn.Any(on => RadioBase.FreqCloseEnough(radio.freq, on.Frequency))
+            && !receivedOn.Any(on => RadioData.FreqCloseEnough(radio.freq, on.Frequency))
         ).ToList();
         if (sendOn.Count == 0) return;
 

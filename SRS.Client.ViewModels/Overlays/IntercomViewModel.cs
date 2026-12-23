@@ -10,7 +10,7 @@ namespace SRS.Client.ViewModels.Overlays;
 public sealed partial class IntercomViewModel : ObservableObject
 {
     private const int RadioId = 0;
-    private readonly bool _isAwacs;
+    private readonly bool _isAWACS;
     private readonly ClientSession _session;
     private readonly OverlayWords _words;
 
@@ -21,12 +21,12 @@ public sealed partial class IntercomViewModel : ObservableObject
     private int? _number = 1;
     private double _volume;
 
-    /// <param name="isAwacs">In the AWACS overlay someone without an aircraft can choose between intercoms.</param>
-    public IntercomViewModel(ClientSession session, OverlayWords words, bool isAwacs)
+    /// <param name="isAWACS">In the AWACS overlay someone without an aircraft can choose between intercoms.</param>
+    public IntercomViewModel(ClientSession session, OverlayWords words, bool isAWACS)
     {
         _session = session;
         _words = words;
-        _isAwacs = isAwacs;
+        _isAWACS = isAWACS;
         _label = words.Intercom;
         Refresh();
     }
@@ -55,7 +55,7 @@ public sealed partial class IntercomViewModel : ObservableObject
     {
         var player = _session.Player;
         var radios = player.Radios;
-        if (!radios.IsCurrent() || (_isAwacs && !player.IsConnected))
+        if (!radios.IsCurrent() || (_isAWACS && !player.IsConnected))
         {
             Light = RadioLight.Off;
             CanChangeVolume = CanChangeNumber = false;
@@ -69,9 +69,9 @@ public sealed partial class IntercomViewModel : ObservableObject
         CanChangeVolume = exists && radio.volMode == Radio.VolumeMode.OVERLAY;
         SetProperty(ref _volume, radio.volume * 100.0, nameof(Volume));
 
-        if (!_isAwacs) return;
+        if (!_isAWACS) return;
 
-        CanChangeNumber = exists && radios.unitId >= PlayerRadioInfo.UnitIdOffset;
+        CanChangeNumber = exists && radios.unitId >= PlayerRadios.UnitIdOffset;
         if (!CanChangeNumber) player.IntercomOffset = 1; // for the next time without an aircraft
         SetProperty(ref _number, player.IntercomOffset, nameof(Number));
     }

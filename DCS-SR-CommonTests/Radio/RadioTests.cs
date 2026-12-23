@@ -80,28 +80,28 @@ public class RadioTests
     }
 
     [TestMethod]
-    public void AwacsRadiosComeFromTheServerThenTheUserThenSRS()
+    public void AWACSRadiosComeFromTheServerThenTheUserThenSRS()
     {
-        var server = Enumerable.Range(0, 11).Select(i => new CustomRadio { name = "server" + i }).ToList();
+        var server = Enumerable.Range(0, 11).Select(i => new AWACSRadioPreset { name = "server" + i }).ToList();
         server[1].modulation = Modulation.MIDS;
-        Write(ExternalAwacsRadios.DefaultFile, "srs");
+        Write(ExternalAWACSRadios.DefaultFile, "srs");
         Assert.AreEqual("srs", Name(null));
-        Write(ExternalAwacsRadios.CustomFile, "user");
+        Write(ExternalAWACSRadios.CustomFile, "user");
         Assert.AreEqual("user", Name(null));
         Assert.AreEqual("user", Name(server.Take(3).ToList()));
         Assert.AreEqual("server1", Name(server));
-        Assert.AreEqual(1030100000, ExternalAwacsRadios.Load(_dir, server)[1].freq); // MIDS is always the same
+        Assert.AreEqual(1030100000, ExternalAWACSRadios.Load(_dir, server)[1].freq); // MIDS is always the same
 
-        File.WriteAllText(Path.Combine(_dir, ExternalAwacsRadios.CustomFile), "[ {\"name\": ");
+        File.WriteAllText(Path.Combine(_dir, ExternalAWACSRadios.CustomFile), "[ {\"name\": ");
         Assert.AreEqual("srs", Name(null));
-        File.WriteAllText(Path.Combine(_dir, ExternalAwacsRadios.DefaultFile), "null");
-        Assert.HasCount(11, ExternalAwacsRadios.Load(_dir, null));
+        File.WriteAllText(Path.Combine(_dir, ExternalAWACSRadios.DefaultFile), "null");
+        Assert.HasCount(11, ExternalAWACSRadios.Load(_dir, null));
         Assert.AreEqual("No Radio", Name(null));
 
         void Write(string file, string name) =>
             File.WriteAllText(Path.Combine(_dir, file), $"[{{}}, {{\"name\": \"{name}\"}},]");
 
-        string Name(List<CustomRadio> custom) => ExternalAwacsRadios.Load(_dir, custom)[1].name;
+        string Name(List<AWACSRadioPreset> custom) => ExternalAWACSRadios.Load(_dir, custom)[1].name;
     }
 
     [TestMethod]
@@ -124,9 +124,9 @@ public class RadioTests
         Assert.IsFalse(player.Radios.radios[1].enc);
     }
 
-    private static PlayerRadioInfo Aircraft()
+    private static PlayerRadios Aircraft()
     {
-        var aircraft = new PlayerRadioInfo { name = "Pilot", unit = "MiG-29A", unitId = 7 };
+        var aircraft = new PlayerRadios { name = "Pilot", unit = "MiG-29A", unitId = 7 };
         aircraft.radios[1] = new Radio
         {
             name = "R-862", modulation = Modulation.AM, freq = 251e6, freqMin = 225e6, freqMax = 400e6,

@@ -36,7 +36,7 @@ internal sealed class ClientRules(
                 or MessageType.GATEWAY_CLIENT_FULL_UPDATE or MessageType.GATEWAY_CLIENT_METADATA_UPDATE)
             message.Client.LatLngPosition ??= new LatLngPosition();
         // every voice packet looks at them
-        if (message.Client?.RadioInfo is { radios: null } info) info.radios = new PlayerRadioInfoBase().radios;
+        if (message.Client?.RadioInfo is { radios: null } info) info.radios = new PlayerRadioData().radios;
 
         var forGatewayClient = message.MsgType is MessageType.GATEWAY_CLIENT_FULL_UPDATE
             or MessageType.GATEWAY_CLIENT_METADATA_UPDATE or MessageType.GATEWAY_CLIENT_DISCONNECT;
@@ -64,10 +64,10 @@ internal sealed class ClientRules(
                 SendSettings();
                 break;
             case MessageType.EXTERNAL_AWACS_MODE_PASSWORD:
-                StartExternalAwacs(connection, message.Client, message.ExternalAWACSModePassword);
+                StartExternalAWACS(connection, message.Client, message.ExternalAWACSModePassword);
                 break;
             case MessageType.EXTERNAL_AWACS_MODE_DISCONNECT:
-                EndExternalAwacs(connection, message.Client);
+                EndExternalAWACS(connection, message.Client);
                 break;
             case MessageType.GATEWAY_CLIENT_FULL_UPDATE:
             case MessageType.GATEWAY_CLIENT_METADATA_UPDATE:
@@ -133,7 +133,7 @@ internal sealed class ClientRules(
         if (!HasSupportedVersion(connection, message.Version)) return false;
 
         // metadata updates carry no radios, so use the ones from the SYNC if we were waiting to join
-        client.RadioInfo ??= state.PendingClient?.RadioInfo ?? new PlayerRadioInfoBase();
+        client.RadioInfo ??= state.PendingClient?.RadioInfo ?? new PlayerRadioData();
         if (TryJoin(connection, client) || TryReplaceOldConnection(connection, client)) return true;
 
         // Someone at another address has this GUID: this is an impostor, or a client whose IP changed. Answer a SYNC so a
@@ -174,7 +174,7 @@ internal sealed class ClientRules(
         return false;
     }
 
-    private bool TryJoin(IClientConnection connection, SRClientBase client)
+    private bool TryJoin(IClientConnection connection, ClientData client)
     {
         if (!clients.TryAdd(client.ClientGuid, new ServerClient(client, connection.Id, connection.Address)))
             return false;
@@ -190,7 +190,7 @@ internal sealed class ClientRules(
     ///     every launch), so it takes over. This has to happen now: the DIS gateway registers each of its clients only
     ///     once, right after connecting.
     /// </summary>
-    private bool TryReplaceOldConnection(IClientConnection connection, SRClientBase client)
+    private bool TryReplaceOldConnection(IClientConnection connection, ClientData client)
     {
         if (!clients.TryGetValue(client.ClientGuid, out var existing)
             || !Equals(existing.SessionAddress, connection.Address)
@@ -207,7 +207,7 @@ internal sealed class ClientRules(
 
     // ---- what a client says about itself ----
 
-    private void UpdateMetadata(IClientConnection connection, SRClientBase update)
+    private void UpdateMetadata(IClientConnection connection, ClientData update)
     {
         if (!clients.TryGetValue(connection.State.ClientGuid, out var client)) return;
 
@@ -224,13 +224,13 @@ internal sealed class ClientRules(
         if (!changed && IsDue(connection.State.RadiosSentAt)) AnnounceRadios(connection, client);
     }
 
-    private void UpdateRadios(IClientConnection connection, SRClientBase update)
+    private void UpdateRadios(IClientConnection connection, ClientData update)
     {
         if (!clients.TryGetValue(connection.State.ClientGuid, out var client)) return;
 
         var changed = !client.MetaDataEquals(update, true) || !client.RadioInfo.Equals(update.RadioInfo);
         client.CopyMetadataFrom(update);
-        client.RadioInfo = update.RadioInfo ?? new PlayerRadioInfoBase();
+        client.RadioInfo = update.RadioInfo ?? new PlayerRadioData();
 
         if (changed || IsDue(connection.State.RadiosSentAt)) AnnounceRadios(connection, client);
     }
@@ -249,7 +249,7 @@ internal sealed class ClientRules(
 
     // ---- external AWACS mode ----
 
-    private void StartExternalAwacs(IClientConnection connection, SRClientBase client, string password)
+    private void StartExternalAWACS(IClientConnection connection, ClientData client, string password)
     {
         var coalition = CoalitionFor(password);
         if (clients.TryGetValue(client.ClientGuid, out var known))
@@ -261,7 +261,7 @@ internal sealed class ClientRules(
 
         connection.Send(new NetworkMessage
         {
-            MsgType = MessageType.EXTERNAL_AWACS_MODE_PASSWORD, Client = new SRClientBase { Coalition = coalition }
+            MsgType = MessageType.EXTERNAL_AWACS_MODE_PASSWORD, Client = new ClientData { Coalition = coalition }
         }.Encode());
 
         client.Coalition = coalition;
@@ -272,12 +272,12 @@ internal sealed class ClientRules(
     private int CoalitionFor(string password)
     {
         var current = settings.Current;
-        if (!current.ExternalAwacsMode || string.IsNullOrWhiteSpace(password)) return 0;
-        if (current.ExternalAwacsBluePassword == password) return 2;
-        return current.ExternalAwacsRedPassword == password ? 1 : 0;
+        if (!current.ExternalAWACSMode || string.IsNullOrWhiteSpace(password)) return 0;
+        if (current.ExternalAWACSBluePassword == password) return 2;
+        return current.ExternalAWACSRedPassword == password ? 1 : 0;
     }
 
-    private void EndExternalAwacs(IClientConnection connection, SRClientBase client)
+    private void EndExternalAWACS(IClientConnection connection, ClientData client)
     {
         if (!clients.TryGetValue(client.ClientGuid, out var known)) return;
 
@@ -285,12 +285,12 @@ internal sealed class ClientRules(
         known.Name = "";
         events.RaiseChanged();
 
-        Announce(MessageType.RADIO_UPDATE, client, new PlayerRadioInfoBase(), connection.Id);
+        Announce(MessageType.RADIO_UPDATE, client, new PlayerRadioData(), connection.Id);
     }
 
     // ---- those a gateway speaks for ----
 
-    private void UpdateGatewayClient(IClientConnection connection, SRClientBase update, bool full)
+    private void UpdateGatewayClient(IClientConnection connection, ClientData update, bool full)
     {
         var guid = update.ClientGuid;
         if (!clients.TryGetValue(guid, out var client))
@@ -316,7 +316,7 @@ internal sealed class ClientRules(
         events.RaiseChanged();
     }
 
-    private void RemoveGatewayClient(IClientConnection connection, SRClientBase client)
+    private void RemoveGatewayClient(IClientConnection connection, ClientData client)
     {
         var guid = client.ClientGuid;
         if (!connection.State.GatewayClients.TryRemove(guid, out _))
@@ -340,19 +340,19 @@ internal sealed class ClientRules(
         connection.Send(new NetworkMessage
         {
             MsgType = MessageType.SYNC,
-            Clients = clients.Values.ToList<SRClientBase>(),
+            Clients = clients.Values.ToList<ClientData>(),
             ServerSettings = settings.ToClientSettings()
         }.Encode());
     }
 
-    private void Announce(MessageType type, SRClientBase client, PlayerRadioInfoBase radios, Guid? except = null)
+    private void Announce(MessageType type, ClientData client, PlayerRadioData radios, Guid? except = null)
     {
-        var copy = new SRClientBase { ClientGuid = client.ClientGuid, Gateway = client.Gateway, RadioInfo = radios };
+        var copy = new ClientData { ClientGuid = client.ClientGuid, Gateway = client.Gateway, RadioInfo = radios };
         copy.CopyMetadataFrom(client);
         SendToAll(new NetworkMessage { MsgType = type, Client = copy }, except);
     }
 
-    private void SayGoodbye(SRClientBase client, Guid? except = null)
+    private void SayGoodbye(ClientData client, Guid? except = null)
     {
         SendToAll(new NetworkMessage { MsgType = MessageType.CLIENT_DISCONNECT, Client = client }, except);
     }

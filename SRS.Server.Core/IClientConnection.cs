@@ -31,7 +31,7 @@ internal sealed class ConnectionState
     public string ClientGuid { get; set; }
 
     /// <summary>Set when it tried to join with a GUID that another connection still holds.</summary>
-    public SRClientBase PendingClient { get; set; }
+    public ClientData PendingClient { get; set; }
 
     /// <summary>The clients that this connection created as a gateway. Only it may update or remove them.</summary>
     public ConcurrentDictionary<string, bool> GatewayClients { get; } = new();

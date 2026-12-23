@@ -50,10 +50,10 @@ internal class AudioRecordingStreamMixer : AudioRecordingStream
                 //
                 // TODO: this is a bit fragile and dependent on specific implementation...
                 //
-                AudioManipulationHelper.MixArraysNoClipping(bufferSpan, samplesSpan);
+                SampleMath.MixArraysNoClipping(bufferSpan, samplesSpan);
             }
 
-            AudioManipulationHelper.ClipArray(samplesSpan);
+            SampleMath.ClipArray(samplesSpan);
         }
 
         return count;

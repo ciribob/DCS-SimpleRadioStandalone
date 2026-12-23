@@ -29,7 +29,7 @@ public static class ReceiveDecision
     ///     for any global frequency.
     /// </summary>
     /// <param name="transmitter">Null if we don't know the sending client.</param>
-    public static List<RadioReceivingPriority> Decide(UDPVoicePacket packet, PlayerRadioInfo myRadios,
+    public static List<RadioReceivingPriority> Decide(UDPVoicePacket packet, PlayerRadios myRadios,
         LatLngPosition myPosition, Transmitter transmitter, List<int> blockedRadios, ReceiveSettings settings)
     {
         var frequencyCount = packet.Frequencies.Length;
@@ -93,7 +93,7 @@ public static class ReceiveDecision
     }
 
     /// <summary>Our radios that can't receive because we're transmitting on them (IRL_RADIO_TX).</summary>
-    public static List<int> BlockedRadios(PlayerRadioInfo myRadios, bool pttPressed, bool irlRadioTx)
+    public static List<int> BlockedRadios(PlayerRadios myRadios, bool pttPressed, bool irlRadioTx)
     {
         var transmitting = new List<int>();
         if (!irlRadioTx) return transmitting;

@@ -5,8 +5,8 @@ using System.IO;
 using System.Linq;
 using System.Threading.Tasks;
 using Microsoft.VisualStudio.TestTools.UnitTesting;
-using SRS.Client.Net;
 using SRS.Client.Core;
+using SRS.Client.Net;
 using SRS.Client.ViewModels;
 using SRS.Protocol;
 using SRS.Protocol.Player;
@@ -37,7 +37,7 @@ public class ViewModelTests
     [TestCleanup]
     public void Cleanup()
     {
-        _session.ExternalAwacs.Stop();
+        _session.ExternalAWACS.Stop();
         _settings.Dispose();
         _folder.Delete(true);
     }
@@ -149,7 +149,7 @@ public class ViewModelTests
         Add("b", "Ben", 2, 100, "FA-18C");
         Add("c", "Nobody", 2, 0, "");
         Add(_session.Guid, "Me", 2, 7, "EAM");
-        _session.ExternalAwacs.Start(2);
+        _session.ExternalAWACS.Start(2);
         await WaitAsync(() => Radio1.freq > 0);
         var before = Radio1.freq;
 
@@ -175,18 +175,18 @@ public class ViewModelTests
     }
 
     [TestMethod]
-    public async Task InstructorModeEndsWithExternalAwacsMode() // was known bug #101
+    public async Task InstructorModeEndsWithExternalAWACSMode() // was known bug #101
     {
         AllowInstructorMode(true);
         Add("a", "Anna", 2, 100, "FA-18C");
-        _session.ExternalAwacs.Start(2);
+        _session.ExternalAWACS.Start(2);
         await WaitAsync(() => Radio1.freq > 0);
         var instructor = new InstructorModeViewModel(_session, 1);
         instructor.Selected = instructor.Aircraft[1];
         instructor.ApplyCommand.Execute(null);
         await WaitAsync(() => Radio1.modulation == Modulation.INTERCOM);
 
-        _session.ExternalAwacs.Stop();
+        _session.ExternalAWACS.Stop();
         await WaitAsync(() => Radio1.modulation == Modulation.DISABLED);
         instructor.Stop();
         Assert.AreEqual(Modulation.DISABLED, Radio1.modulation, "The old radio came back without External AWACS mode");
@@ -267,7 +267,7 @@ public class ViewModelTests
         _session.Clients[guid] = new RemoteClient
         {
             ClientGuid = guid, Name = name, Coalition = side,
-            RadioInfo = new PlayerRadioInfoBase { unitId = unit, unit = aircraft }
+            RadioInfo = new PlayerRadioData { unitId = unit, unit = aircraft }
         };
     }
 

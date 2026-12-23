@@ -19,7 +19,7 @@ public sealed class VoiceSender(string guid)
     /// <summary>Sends 40 ms of voice on one or more frequencies. The three lists belong together.</summary>
     /// <param name="opus">The packet keeps it.</param>
     /// <param name="encryptions">The key for each frequency, or 0.</param>
-    public bool Send(UDPVoiceHandler connection, byte[] opus, double[] frequencies, byte[] modulations,
+    public bool Send(VoiceConnection connection, byte[] opus, double[] frequencies, byte[] modulations,
         byte[] encryptions, uint unitId)
     {
         return connection.Send(new UDPVoicePacket

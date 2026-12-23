@@ -13,7 +13,7 @@ public sealed record ServerSettings
 {
     private const string General = "General Settings";
     private const string Server = "Server Settings";
-    private const string ExternalAwacs = "External AWACS Mode Settings";
+    private const string ExternalAWACS = "External AWACS Mode Settings";
 
     /// <summary>
     ///     Sent to every client, with defaults filled in. Never add passwords, the API key or anything else that
@@ -58,11 +58,11 @@ public sealed record ServerSettings
     public bool ShowTransmitterName { get; init; }
     public bool InstructorModeAllowed { get; init; }
     public bool PresetsEnabled { get; init; }
-    public bool ExternalAwacsRadioPresetEnabled { get; init; }
+    public bool ExternalAWACSRadioPresetEnabled { get; init; }
 
-    public bool ExternalAwacsMode { get; init; }
-    public string ExternalAwacsBluePassword { get; init; } = "";
-    public string ExternalAwacsRedPassword { get; init; } = "";
+    public bool ExternalAWACSMode { get; init; }
+    public string ExternalAWACSBluePassword { get; init; } = "";
+    public string ExternalAWACSRedPassword { get; init; } = "";
 
     // --- exports and logs
     public bool ClientExportEnabled { get; init; }
@@ -123,8 +123,8 @@ public sealed record ServerSettings
         m.Bool(General, "SHOW_TRANSMITTER_NAME", s => s.ShowTransmitterName, (s, v) => s with { ShowTransmitterName = v });
         m.Bool(General, "ALLOW_INSTRUCTOR_MODE", s => s.InstructorModeAllowed, (s, v) => s with { InstructorModeAllowed = v });
         m.Bool(General, "SERVER_PRESETS_ENABLED", s => s.PresetsEnabled, (s, v) => s with { PresetsEnabled = v });
-        m.Bool(General, "SERVER_EAM_RADIO_PRESET_ENABLED", s => s.ExternalAwacsRadioPresetEnabled, (s, v) => s with { ExternalAwacsRadioPresetEnabled = v });
-        m.Bool(General, "EXTERNAL_AWACS_MODE", s => s.ExternalAwacsMode, (s, v) => s with { ExternalAwacsMode = v });
+        m.Bool(General, "SERVER_EAM_RADIO_PRESET_ENABLED", s => s.ExternalAWACSRadioPresetEnabled, (s, v) => s with { ExternalAWACSRadioPresetEnabled = v });
+        m.Bool(General, "EXTERNAL_AWACS_MODE", s => s.ExternalAWACSMode, (s, v) => s with { ExternalAWACSMode = v });
         m.Bool(General, "CLIENT_EXPORT_ENABLED", s => s.ClientExportEnabled, (s, v) => s with { ClientExportEnabled = v });
         m.Bool(General, "LOTATC_EXPORT_ENABLED", s => s.LotATCExportEnabled, (s, v) => s with { LotATCExportEnabled = v });
         m.Text(General, "LOTATC_EXPORT_IP", s => s.LotATCExportAddress, (s, v) => s with { LotATCExportAddress = v });
@@ -143,8 +143,8 @@ public sealed record ServerSettings
         m.Int(Server, "HTTP_SERVER_PORT", s => s.HttpServerPort, (s, v) => s with { HttpServerPort = v }, 1, 65535);
         m.Text(Server, "HTTP_SERVER_API_KEY", s => s.HttpServerApiKey, (s, v) => s with { HttpServerApiKey = v });
 
-        m.Text(ExternalAwacs, "EXTERNAL_AWACS_MODE_BLUE_PASSWORD", s => s.ExternalAwacsBluePassword, (s, v) => s with { ExternalAwacsBluePassword = v });
-        m.Text(ExternalAwacs, "EXTERNAL_AWACS_MODE_RED_PASSWORD", s => s.ExternalAwacsRedPassword, (s, v) => s with { ExternalAwacsRedPassword = v });
+        m.Text(ExternalAWACS, "EXTERNAL_AWACS_MODE_BLUE_PASSWORD", s => s.ExternalAWACSBluePassword, (s, v) => s with { ExternalAWACSBluePassword = v });
+        m.Text(ExternalAWACS, "EXTERNAL_AWACS_MODE_RED_PASSWORD", s => s.ExternalAWACSRedPassword, (s, v) => s with { ExternalAWACSRedPassword = v });
         return m;
     }
 }

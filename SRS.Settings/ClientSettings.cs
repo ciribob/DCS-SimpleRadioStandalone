@@ -47,16 +47,16 @@ public sealed record ClientSettings
     public double SpeakerBoost { get; init; } = 0.514;
     public bool Denoise { get; init; } = true;
     public int DenoiseAttenuation { get; init; } = -30;
-    public bool IncomingAudioAgc { get; init; } = true;
-    public int IncomingAudioAgcTarget { get; init; } = 14000;
-    public int IncomingAudioAgcDecrement { get; init; } = -60;
-    public int IncomingAudioAgcLevelMax { get; init; } = 40;
+    public bool IncomingAudioAGC { get; init; } = true;
+    public int IncomingAudioAGCTarget { get; init; } = 14000;
+    public int IncomingAudioAGCDecrement { get; init; } = -60;
+    public int IncomingAudioAGCLevelMax { get; init; } = 40;
     public bool IncomingAudioDenoise { get; init; } = true;
     public int IncomingAudioDenoiseAttenuation { get; init; } = -30;
-    public bool Vox { get; init; }
-    public int VoxMode { get; init; } = 3;
-    public int VoxMinimumTime { get; init; } = 300;
-    public double VoxMinimumDb { get; init; } = -59.0;
+    public bool VOX { get; init; }
+    public int VOXMode { get; init; } = 3;
+    public int VOXMinimumTime { get; init; } = 300;
+    public double VOXMinimumDb { get; init; } = -59.0;
 
     // --- recording
     public bool AllowRecording { get; init; }
@@ -109,21 +109,21 @@ public sealed record ClientSettings
         m.Double(Client, "SpeakerBoost", s => s.SpeakerBoost, (s, v) => s with { SpeakerBoost = v });
         m.Bool(Client, "Denoise", s => s.Denoise, (s, v) => s with { Denoise = v });
         m.Int(Client, "DenoiseAttenuation", s => s.DenoiseAttenuation, (s, v) => s with { DenoiseAttenuation = v });
-        m.Bool(Client, "IncomingAudioAGC", s => s.IncomingAudioAgc, (s, v) => s with { IncomingAudioAgc = v });
-        m.Int(Client, "IncomingAudioAGCTarget", s => s.IncomingAudioAgcTarget,
-            (s, v) => s with { IncomingAudioAgcTarget = v });
-        m.Int(Client, "IncomingAudioAGCDecrement", s => s.IncomingAudioAgcDecrement,
-            (s, v) => s with { IncomingAudioAgcDecrement = v });
-        m.Int(Client, "IncomingAudioAGCLevelMax", s => s.IncomingAudioAgcLevelMax,
-            (s, v) => s with { IncomingAudioAgcLevelMax = v });
+        m.Bool(Client, "IncomingAudioAGC", s => s.IncomingAudioAGC, (s, v) => s with { IncomingAudioAGC = v });
+        m.Int(Client, "IncomingAudioAGCTarget", s => s.IncomingAudioAGCTarget,
+            (s, v) => s with { IncomingAudioAGCTarget = v });
+        m.Int(Client, "IncomingAudioAGCDecrement", s => s.IncomingAudioAGCDecrement,
+            (s, v) => s with { IncomingAudioAGCDecrement = v });
+        m.Int(Client, "IncomingAudioAGCLevelMax", s => s.IncomingAudioAGCLevelMax,
+            (s, v) => s with { IncomingAudioAGCLevelMax = v });
         m.Bool(Client, "IncomingAudioDenoise", s => s.IncomingAudioDenoise,
             (s, v) => s with { IncomingAudioDenoise = v });
         m.Int(Client, "IncomingAudioDenoiseAttenuation", s => s.IncomingAudioDenoiseAttenuation,
             (s, v) => s with { IncomingAudioDenoiseAttenuation = v });
-        m.Bool(Client, "VOX", s => s.Vox, (s, v) => s with { Vox = v });
-        m.Int(Client, "VOXMode", s => s.VoxMode, (s, v) => s with { VoxMode = v });
-        m.Int(Client, "VOXMinimumTime", s => s.VoxMinimumTime, (s, v) => s with { VoxMinimumTime = v });
-        m.Double(Client, "VOXMinimumDB", s => s.VoxMinimumDb, (s, v) => s with { VoxMinimumDb = v });
+        m.Bool(Client, "VOX", s => s.VOX, (s, v) => s with { VOX = v });
+        m.Int(Client, "VOXMode", s => s.VOXMode, (s, v) => s with { VOXMode = v });
+        m.Int(Client, "VOXMinimumTime", s => s.VOXMinimumTime, (s, v) => s with { VOXMinimumTime = v });
+        m.Double(Client, "VOXMinimumDB", s => s.VOXMinimumDb, (s, v) => s with { VOXMinimumDb = v });
 
         m.Bool(Client, "AllowRecording", s => s.AllowRecording, (s, v) => s with { AllowRecording = v });
         m.Bool(Client, "RecordAudio", s => s.RecordAudio, (s, v) => s with { RecordAudio = v });

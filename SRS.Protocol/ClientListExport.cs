@@ -12,11 +12,11 @@ public struct ClientListExport
     private static readonly JsonTypeInfo<ClientListExport> Info =
         (JsonTypeInfo<ClientListExport>)new JsonSerializerOptions
         {
-            TypeInfoResolver = NetworkMessage.WithoutLocalProperties,
+            TypeInfoResolver = NetworkMessageJsonContext.Default,
             IncludeFields = true
         }.GetTypeInfo(typeof(ClientListExport));
 
-    [JsonPropertyName("Clients")] public ICollection<SRClientBase> Clients { get; set; }
+    [JsonPropertyName("Clients")] public ICollection<ClientData> Clients { get; set; }
 
     [JsonPropertyName("ServerVersion")] public string ServerVersion { get; set; }
 

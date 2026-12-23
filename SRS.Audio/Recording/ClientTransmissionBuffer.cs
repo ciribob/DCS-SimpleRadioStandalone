@@ -27,7 +27,7 @@ internal class ClientTransmissionBuffer
         }
         else
         {
-            // TODO: Duplicate of logic in JitterBufferProviderInterface
+            // TODO: Duplicate of logic in VoiceJitterBuffer
             var currentLinkedList = _clientAudioSamples[_clientAudioSamples.Count - 1];
             for (var it = currentLinkedList.First; it != null;)
             {

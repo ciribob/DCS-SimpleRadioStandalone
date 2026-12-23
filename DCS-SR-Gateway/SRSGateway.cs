@@ -353,9 +353,9 @@ public sealed class SRSGateway
         }
     }
 
-    private SRClientBase BuildDummy(DCSPeer peer)
+    private ClientData BuildDummy(DCSPeer peer)
     {
-        var radioInfo = new PlayerRadioInfoBase
+        var radioInfo = new PlayerRadioData
             { unitId = peer.ObjectId, unit = peer.AircraftType.Length > 0 ? peer.AircraftType : "DCS" };
         if (_aircraft.TryGetValue(peer.ObjectId, out var aircraft))
         {
@@ -369,7 +369,7 @@ public sealed class SRSGateway
             }
         }
 
-        return new SRClientBase
+        return new ClientData
         {
             ClientGuid = peer.SRSGuid,
             Name = _config.DummyNamePrefix + peer.Name,
@@ -568,7 +568,7 @@ public sealed class SRSGateway
     }
 
     // debug (SRS_GATEWAY_DUMP=1): every client connect/update/disconnect the server tells us about
-    private static void DumpClient(SRClientBase client, bool connected)
+    private static void DumpClient(ClientData client, bool connected)
     {
         Logger.Info(
             $"CLIENT {(connected ? "update" : "DISCONNECT")} {client.Name} guid={client.ClientGuid} gw={client.GatewayClient}");

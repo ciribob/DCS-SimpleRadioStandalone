@@ -20,7 +20,7 @@ public sealed class PlayerState
         _server = server;
     }
 
-    public PlayerRadioInfo Radios { get; } = new();
+    public PlayerRadios Radios { get; } = new();
     public PlayerSideInfo Side { get; } = new();
     public RadioSendingState Sending { get; set; } = new();
     public RadioReceivingState[] Receiving { get; } = new RadioReceivingState[Constants.MAX_RADIOS];
@@ -41,11 +41,11 @@ public sealed class PlayerState
     public bool IsGameConnected => IsGameGuiConnected && IsGameExportConnected;
 
     /// <summary>The player wants External AWACS mode.</summary>
-    public bool ExternalAwacsSelected { get; set; }
+    public bool ExternalAWACSSelected { get; set; }
 
     /// <summary>The player is in External AWACS mode.</summary>
-    public bool ExternalAwacsConnected =>
-        IsConnected && _server().ExternalAwacsMode && ExternalAwacsSelected && !IsGameExportConnected;
+    public bool ExternalAWACSConnected =>
+        IsConnected && _server().ExternalAWACSMode && ExternalAWACSSelected && !IsGameExportConnected;
 
     /// <summary>When the radios were last sent to the server; 0 to have them sent with the next update.</summary>
     public long LastSent { get; set; }
@@ -72,7 +72,7 @@ public sealed class PlayerState
     }
 
     /// <summary>How many of the other clients would hear this player on a frequency.</summary>
-    public int CountListeners(double frequency, Modulation modulation, IEnumerable<SRClientBase> others,
+    public int CountListeners(double frequency, Modulation modulation, IEnumerable<ClientData> others,
         IReadOnlyCollection<double> globalFrequencies)
     {
         var server = _server();

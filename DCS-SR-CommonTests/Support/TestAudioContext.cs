@@ -12,12 +12,12 @@ public sealed class TestAudioContext : IClientAudioContext
         Profile = new MemorySettings<ProfileSettings>(profile ?? new ProfileSettings());
     }
 
-    public Dictionary<string, SRClientBase> Clients { get; } = new();
+    public Dictionary<string, ClientData> Clients { get; } = new();
     public ISettingsStore<ClientSettings> Settings { get; } = new MemorySettings<ClientSettings>(new ClientSettings());
     public ISettingsStore<ProfileSettings> Profile { get; }
     public ServerSettings Server { get; set; } = new();
 
-    public bool TryGetClient(string guid, out SRClientBase client)
+    public bool TryGetClient(string guid, out ClientData client)
     {
         return Clients.TryGetValue(guid, out client);
     }

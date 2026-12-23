@@ -7,25 +7,25 @@ namespace Ciribob.DCS.SimpleRadio.Standalone.Common.Tests.Radios;
 
 /// <summary>
 ///     Characterisation tests for the receive decision the server uses to route voice
-///     (<see cref="PlayerRadioInfoBase.CanHearTransmission" />). The WPF client has a copy of the same logic
-///     (PlayerRadioInfo) and Mobile a diverged one; see known-bugs.md.
+///     (<see cref="PlayerRadioData.CanHearTransmission" />). The WPF client has a copy of the same logic
+///     (PlayerRadios) and Mobile a diverged one; see known-bugs.md.
 /// </summary>
 [TestClass]
 public class CanHearTransmissionTests
 {
     private const uint MyUnit = 1000;
 
-    private static PlayerRadioInfoBase Receiver()
+    private static PlayerRadioData Receiver()
     {
-        var info = new PlayerRadioInfoBase { unitId = MyUnit };
-        info.radios[0] = new RadioBase { freq = 100, modulation = Modulation.INTERCOM };
-        info.radios[1] = new RadioBase { freq = 251e6, modulation = Modulation.AM, secFreq = 243e6 };
-        info.radios[2] = new RadioBase { freq = 30e6, modulation = Modulation.FM };
-        info.radios[3] = new RadioBase { freq = 264e6, modulation = Modulation.AM, enc = true, encKey = 7 };
+        var info = new PlayerRadioData { unitId = MyUnit };
+        info.radios[0] = new RadioData { freq = 100, modulation = Modulation.INTERCOM };
+        info.radios[1] = new RadioData { freq = 251e6, modulation = Modulation.AM, secFreq = 243e6 };
+        info.radios[2] = new RadioData { freq = 30e6, modulation = Modulation.FM };
+        info.radios[3] = new RadioData { freq = 264e6, modulation = Modulation.AM, enc = true, encKey = 7 };
         return info;
     }
 
-    private static (RadioBase radio, RadioReceivingState state, bool decryptable) Hear(PlayerRadioInfoBase rx,
+    private static (RadioData radio, RadioReceivingState state, bool decryptable) Hear(PlayerRadioData rx,
         double freq, Modulation mod, byte key = 0, bool strict = false, uint sender = 2000,
         List<int> blocked = null)
     {
@@ -83,7 +83,7 @@ public class CanHearTransmissionTests
     {
         // radios left at their default (freq 1) must not hear a transmission "on 1 Hz"
         var rx = Receiver();
-        rx.radios[4] = new RadioBase { freq = 10000, modulation = Modulation.AM };
+        rx.radios[4] = new RadioData { freq = 10000, modulation = Modulation.AM };
         Assert.IsNull(Hear(rx, 10000, Modulation.AM).radio);
     }
 
@@ -114,7 +114,7 @@ public class CanHearTransmissionTests
         Assert.AreEqual(1, Hear(rx, 243e6, Modulation.AM, blocked: blocked).state.ReceivedOn);
 
         // another radio on guard that isn't blocked wins
-        rx.radios[4] = new RadioBase { freq = 260e6, modulation = Modulation.AM, secFreq = 243e6 };
+        rx.radios[4] = new RadioData { freq = 260e6, modulation = Modulation.AM, secFreq = 243e6 };
         Assert.AreEqual(4, Hear(rx, 243e6, Modulation.AM, blocked: blocked).state.ReceivedOn);
     }
     // ---- encryption ----
@@ -151,7 +151,7 @@ public class CanHearTransmissionTests
     public void ADecryptableRadioWinsOverAnEarlierUndecryptableOne()
     {
         var rx = Receiver();
-        rx.radios[4] = new RadioBase { freq = 264e6, modulation = Modulation.AM }; // same freq, no crypto
+        rx.radios[4] = new RadioData { freq = 264e6, modulation = Modulation.AM }; // same freq, no crypto
 
         // radio 3 has key 7 so can't decrypt a clear transmission under strict rules... but radio 4 can
         var (radio, state, decryptable) = Hear(rx, 264e6, Modulation.AM, 0, true);

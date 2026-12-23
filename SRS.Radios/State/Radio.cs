@@ -1,6 +1,5 @@
 ﻿using System;
 using System.Text.Json.Serialization;
-using SRS.Protocol.Json;
 using SRS.Protocol.Player;
 
 namespace SRS.Radios.State;
@@ -39,21 +38,21 @@ public class Radio
         OVERLAY = 1
     }
 
-    [JsonNetworkIgnoreSerialization] [JsonPropertyName("channel")] public int channel = -1;
+    [JsonPropertyName("channel")] public int channel = -1;
 
     [JsonPropertyName("enc")] public bool enc; // encryption enabled
     [JsonPropertyName("encKey")] public byte encKey;
 
 
-    [JsonNetworkIgnoreSerialization] [JsonPropertyName("encMode")] public EncryptionMode encMode = EncryptionMode.NO_ENCRYPTION;
+    [JsonPropertyName("encMode")] public EncryptionMode encMode = EncryptionMode.NO_ENCRYPTION;
 
     [JsonPropertyName("expansion")] public bool expansion;
 
     [JsonPropertyName("freq")] public double freq = 1;
 
-    [JsonNetworkIgnoreSerialization] [JsonPropertyName("freqMax")] public double freqMax = 1;
+    [JsonPropertyName("freqMax")] public double freqMax = 1;
 
-    [JsonNetworkIgnoreSerialization] [JsonPropertyName("freqMin")] public double freqMin = 1;
+    [JsonPropertyName("freqMin")] public double freqMin = 1;
 
     [JsonPropertyName("freqMode")] public FreqMode freqMode = FreqMode.COCKPIT;
 
@@ -61,29 +60,28 @@ public class Radio
 
     [JsonPropertyName("modulation")] public Modulation modulation = Modulation.DISABLED;
 
-    [JsonNetworkIgnoreSerialization] [JsonPropertyName("name")] public string name = "";
+    [JsonPropertyName("name")] public string name = "";
 
     // Radio model (arc210, link16, r812, etc).
-    [JsonNetworkIgnoreSerialization] [JsonPropertyName("model")] public string model = "";
+    [JsonPropertyName("model")] public string model = "";
 
     //should the radio restransmit?
     [JsonPropertyName("retransmit")] public bool retransmit;
 
-    [JsonNetworkIgnoreSerialization]
     //override for intercom - to allow tuning to another units intercom for instructor mode
     [JsonPropertyName("IntercomUnitId")] public uint IntercomUnitId { get; set; } = 0;
 
     [JsonPropertyName("rtMode")] public RetransmitMode rtMode = RetransmitMode.DISABLED;
 
-    [JsonNetworkIgnoreSerialization] [JsonPropertyName("rxOnly")] public bool rxOnly;
+    [JsonPropertyName("rxOnly")] public bool rxOnly;
 
     [JsonPropertyName("secFreq")] public double secFreq = 1;
 
-    [JsonNetworkIgnoreSerialization] [JsonPropertyName("simul")] public bool simul;
+    [JsonPropertyName("simul")] public bool simul;
 
     [JsonPropertyName("volMode")] public VolumeMode volMode = VolumeMode.COCKPIT;
 
-    [JsonNetworkIgnoreSerialization] [JsonPropertyName("volume")] public float volume = 1.0f;
+    [JsonPropertyName("volume")] public float volume = 1.0f;
 
     /**
      * Used to determine if we should send an update to the server or not
@@ -99,12 +97,12 @@ public class Radio
 
         if (!name.Equals(compare.name)) return false;
         if (!model.Equals(compare.model)) return false;
-        if (!RadioBase.FreqCloseEnough(freq, compare.freq)) return false;
+        if (!RadioData.FreqCloseEnough(freq, compare.freq)) return false;
         if (modulation != compare.modulation) return false;
         if (enc != compare.enc) return false;
         if (encKey != compare.encKey) return false;
         if (retransmit != compare.retransmit) return false;
-        if (!RadioBase.FreqCloseEnough(secFreq, compare.secFreq)) return false;
+        if (!RadioData.FreqCloseEnough(secFreq, compare.secFreq)) return false;
         if (IntercomUnitId != compare.IntercomUnitId) return false;
         //if (volume != compare.volume)
         //{

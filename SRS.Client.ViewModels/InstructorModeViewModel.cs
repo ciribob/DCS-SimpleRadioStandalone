@@ -61,7 +61,7 @@ public sealed partial class InstructorModeViewModel : ObservableObject
             {
                 _previous = radio.DeepClone();
                 _session.Server.Updated += OnServerSettings;
-                _session.ExternalAwacs.Stopped += Forget;
+                _session.ExternalAWACS.Stopped += Forget;
             }
 
             radio.IntercomUnitId = aircraft.UnitId;
@@ -79,7 +79,7 @@ public sealed partial class InstructorModeViewModel : ObservableObject
             radio.name = "INTERCOM";
             radio.encMode = Radio.EncryptionMode.NO_ENCRYPTION;
             radio.rxOnly = false;
-            _session.ExternalAwacs.ReplaceRadio(_radioId, radio);
+            _session.ExternalAWACS.ReplaceRadio(_radioId, radio);
         }
     }
 
@@ -92,7 +92,7 @@ public sealed partial class InstructorModeViewModel : ObservableObject
             if (_previous == null) return;
 
             _session.Player.Radios.radios[_radioId] = _previous.DeepClone();
-            _session.ExternalAwacs.ReplaceRadio(_radioId, _previous);
+            _session.ExternalAWACS.ReplaceRadio(_radioId, _previous);
             Forget();
         }
     }
@@ -109,7 +109,7 @@ public sealed partial class InstructorModeViewModel : ObservableObject
         {
             _previous = null;
             _session.Server.Updated -= OnServerSettings;
-            _session.ExternalAwacs.Stopped -= Forget;
+            _session.ExternalAWACS.Stopped -= Forget;
         }
     }
 }

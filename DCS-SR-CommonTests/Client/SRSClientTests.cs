@@ -40,7 +40,7 @@ public class SRSClientTests
     [TestCleanup]
     public void Cleanup()
     {
-        TestServer.Settings.Update(s => s with { ExternalAwacsMode = false, ExternalAwacsBluePassword = "" });
+        TestServer.Settings.Update(s => s with { ExternalAWACSMode = false, ExternalAWACSBluePassword = "" });
         _cleanup.ForEach(item => item.Dispose());
         if (Directory.Exists(_folder)) Directory.Delete(_folder, true);
     }
@@ -195,22 +195,22 @@ public class SRSClientTests
 
     [TestMethod]
     [Timeout(30000)]
-    public async Task ExternalAwacsNeedsTheRightPassword()
+    public async Task ExternalAWACSNeedsTheRightPassword()
     {
-        TestServer.Settings.Update(s => s with { ExternalAwacsMode = true, ExternalAwacsBluePassword = "secret" });
+        TestServer.Settings.Update(s => s with { ExternalAWACSMode = true, ExternalAWACSBluePassword = "secret" });
         await using var anna = Client("Anna", 251e6);
-        Assert.IsFalse(await anna.StartExternalAwacsAsync("secret"), "not connected");
+        Assert.IsFalse(await anna.StartExternalAWACSAsync("secret"), "not connected");
         await anna.ConnectAsync(TestServer.Endpoint);
         TestServer.WaitFor(() => anna.Session.Player.Radios.unit == "SRS", "her own radios");
 
-        Assert.IsFalse(await anna.StartExternalAwacsAsync("wrong"));
-        Assert.IsTrue(await anna.StartExternalAwacsAsync("secret"));
+        Assert.IsFalse(await anna.StartExternalAWACSAsync("wrong"));
+        Assert.IsTrue(await anna.StartExternalAWACSAsync("secret"));
         TestServer.WaitFor(() => anna.Session.Player.Radios.unit == "EAM", "the radios");
         Assert.AreEqual(2, anna.Session.Player.Side.side);
         Thread.Sleep(1200);
         Assert.AreEqual("EAM", anna.Session.Player.Radios.unit, "her own radios stay out of the way");
 
-        anna.Session.ExternalAwacs.Stop();
+        anna.Session.ExternalAWACS.Stop();
         TestServer.WaitFor(() => anna.Session.Player.Radios.unit == "SRS", "her own radios again");
     }
 

@@ -77,10 +77,10 @@ public class GatewayTests
     [TestMethod]
     public void ARealClientTakesTheSeat()
     {
-        _server.Others.Add(new SRClientBase
+        _server.Others.Add(new ClientData
         {
             ClientGuid = ShortGuid.NewGuid(), Name = "Viper", Seat = 0, Coalition = 2,
-            RadioInfo = new PlayerRadioInfoBase { unitId = Huey }, LatLngPosition = new LatLngPosition()
+            RadioInfo = new PlayerRadioData { unitId = Huey }, LatLngPosition = new LatLngPosition()
         });
         _gateway.Stop();
         _gateway = Connect(_server.Endpoint.Port);
@@ -176,7 +176,7 @@ public class GatewayTests
         return _server.Messages.Where(message => message.MsgType == type).ToList();
     }
 
-    private List<SRClientBase> Dummies()
+    private List<ClientData> Dummies()
     {
         return Received(NetworkMessage.MessageType.GATEWAY_CLIENT_FULL_UPDATE).Select(message => message.Client)
             .ToList();

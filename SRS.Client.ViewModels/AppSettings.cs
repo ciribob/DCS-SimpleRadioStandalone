@@ -28,8 +28,8 @@ public sealed record AppSettings
     // --- windows
     public double ClientX { get; init; } = 200;
     public double ClientY { get; init; } = 200;
-    public double AwacsX { get; init; } = 300;
-    public double AwacsY { get; init; } = 300;
+    public double AWACSX { get; init; } = 300;
+    public double AWACSY { get; init; } = 300;
     public double RadioX { get; init; } = 300;
     public double RadioY { get; init; } = 300;
     public double RadioWidth { get; init; } = 122;
@@ -60,8 +60,8 @@ public sealed record AppSettings
 
         m.Double(Position, "ClientX", s => s.ClientX, (s, v) => s with { ClientX = v });
         m.Double(Position, "ClientY", s => s.ClientY, (s, v) => s with { ClientY = v });
-        m.Double(Position, "AwacsX", s => s.AwacsX, (s, v) => s with { AwacsX = v });
-        m.Double(Position, "AwacsY", s => s.AwacsY, (s, v) => s with { AwacsY = v });
+        m.Double(Position, "AwacsX", s => s.AWACSX, (s, v) => s with { AWACSX = v });
+        m.Double(Position, "AwacsY", s => s.AWACSY, (s, v) => s with { AWACSY = v });
         m.Double(Position, "RadioX", s => s.RadioX, (s, v) => s with { RadioX = v });
         m.Double(Position, "RadioY", s => s.RadioY, (s, v) => s with { RadioY = v });
         m.Double(Position, "RadioWidth", s => s.RadioWidth, (s, v) => s with { RadioWidth = v });

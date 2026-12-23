@@ -14,7 +14,7 @@ namespace SRS.Client.Core.Voice;
 public sealed class VoiceTransmitter(
     ClientSession session,
     PushToTalk ptt,
-    UDPVoiceHandler connection,
+    VoiceConnection connection,
     IVoiceOutput output)
 {
     private static readonly Logger Logger = LogManager.GetCurrentClassLogger();
@@ -120,7 +120,7 @@ public sealed class VoiceTransmitter(
         if (sending.SendingOn < 0) return;
 
         var radio = session.Player.Radios.radios[sending.SendingOn];
-        output.TransmissionEnded(sending.SendingOn, VolumeConversionHelper.ConvertRadioVolumeSlider(radio.volume),
+        output.TransmissionEnded(sending.SendingOn, Decibels.ConvertRadioVolumeSlider(radio.volume),
             radio.modulation);
     }
 
@@ -131,12 +131,12 @@ public sealed class VoiceTransmitter(
         if (session.TransmitInhibited) return [];
 
         var player = session.Player.Radios;
-        var radioPtt = ptt.Radio || player.ptt;
+        var radioPTT = ptt.Radio || player.ptt;
         var intercom = player.radios[0];
 
         // An open intercom microphone, unless the player talks on a radio. The Gazelle has one, but doesn't say whether it
         // is transmitting, so that has to be worked out here.
-        var hotMic = player.intercomHotMic && player.selected != 0 && !radioPtt;
+        var hotMic = player.intercomHotMic && player.selected != 0 && !radioPTT;
         if ((hotMic || ptt.Intercom) && intercom.modulation == Modulation.INTERCOM)
         {
             sendingOn = 0;
@@ -144,13 +144,13 @@ public sealed class VoiceTransmitter(
 
             if (speech) _lastSpeech = MonotonicClock.Ticks;
             else if (new TimeSpan(MonotonicClock.Ticks - _lastSpeech).TotalMilliseconds >=
-                     session.Settings.Current.VoxMinimumTime) return [];
+                     session.Settings.Current.VOXMinimumTime) return [];
 
             return [intercom];
         }
 
         var transmitting = new List<Radio>();
-        if (!radioPtt) return transmitting;
+        if (!radioPTT) return transmitting;
 
         var selected = player.selected;
         if (selected >= 0 && selected < player.radios.Length && CanTransmit(player.radios[selected]))

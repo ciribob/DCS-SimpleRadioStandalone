@@ -67,9 +67,9 @@ public sealed class OwnServer : IDisposable
         _server.Start();
     }
 
-    public RawSrsConnection Connect(string from = "127.0.0.1")
+    public RawSRSConnection Connect(string from = "127.0.0.1")
     {
-        return new RawSrsConnection(from, Endpoint);
+        return new RawSRSConnection(from, Endpoint);
     }
 
     public (HttpStatusCode Status, string Body) Http(string method, string path, string key = ApiKey)

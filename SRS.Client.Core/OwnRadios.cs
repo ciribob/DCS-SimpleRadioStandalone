@@ -40,7 +40,7 @@ public sealed class OwnRadios : IGameAdapter
     /// <summary>What others see as the aircraft.</summary>
     public string Unit { get; init; } = "SRS";
 
-    public uint UnitId { get; init; } = PlayerRadioInfo.UnitIdOffset + 1;
+    public uint UnitId { get; init; } = PlayerRadios.UnitIdOffset + 1;
 
     public void Start()
     {
@@ -71,7 +71,7 @@ public sealed class OwnRadios : IGameAdapter
             try
             {
                 // the server's password for External AWACS mode goes before this
-                if (!_session.Player.ExternalAwacsSelected) await UpdateAsync();
+                if (!_session.Player.ExternalAWACSSelected) await UpdateAsync();
             }
             catch (Exception ex)
             {
@@ -85,7 +85,7 @@ public sealed class OwnRadios : IGameAdapter
     private Task UpdateAsync()
     {
         _session.Player.Side.side = Coalition;
-        return _session.UpdateRadiosAsync(new PlayerRadioInfo
+        return _session.UpdateRadiosAsync(new PlayerRadios
         {
             name = _session.Name,
             unit = Unit,
@@ -93,9 +93,9 @@ public sealed class OwnRadios : IGameAdapter
             radios = _radios,
             selected = 1,
             latLng = Position,
-            control = PlayerRadioInfo.RadioSwitchControls.HOTAS,
+            control = PlayerRadios.RadioSwitchControls.HOTAS,
             simultaneousTransmissionControl =
-                PlayerRadioInfo.SimultaneousTransmissionControl.ENABLED_INTERNAL_SRS_CONTROLS
+                PlayerRadios.SimultaneousTransmissionControl.ENABLED_INTERNAL_SRS_CONTROLS
         });
     }
 }

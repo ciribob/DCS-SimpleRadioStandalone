@@ -59,7 +59,7 @@ internal class AudioPreview
 
             //add final volume boost to all mixed audio
             _volume = new VolumeSampleProviderWithPeak(new RadioFilter(_sound.ToSampleProvider()),
-                peak => SpeakerMax = (float)VolumeConversionHelper.ConvertFloatToDB(peak)) { Volume = SpeakerBoost };
+                peak => SpeakerMax = (float)Decibels.ConvertFloatToDB(peak)) { Volume = SpeakerBoost };
 
             _speakers = AudioDevices.Backend.OpenOutput(devices.Speakers, _volume,
                 TimeSpan.FromMilliseconds(80));
@@ -118,7 +118,7 @@ internal class AudioPreview
     private void PlayFrame()
     {
         _speex.Process(new ArraySegment<short>(_frame));
-        MicMax = (float)VolumeConversionHelper.CalculateRMS(_frame);
+        MicMax = (float)Decibels.CalculateRMS(_frame);
 
         MemoryMarshal.AsBytes(_frame.AsSpan()).CopyTo(_pcm);
         var encoded = _encoder.Encode(_pcm, _pcm.Length, out var length);

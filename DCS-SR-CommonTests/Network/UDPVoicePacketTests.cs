@@ -24,12 +24,12 @@ public class UDPVoicePacketTests
             RetransmissionCount = (byte)4u
         };
 
-        var encodedUdpVoicePacket = udpVoicePacket.EncodePacket();
+        var encodedUDPVoicePacket = udpVoicePacket.EncodePacket();
 
         Assert.AreEqual(79, udpVoicePacket.PacketLength);
-        Assert.HasCount(79, encodedUdpVoicePacket);
+        Assert.HasCount(79, encodedUDPVoicePacket);
 
-        var expectedEncodedUdpVoicePacket = new byte[79]
+        var expectedEncodedUDPVoicePacket = new byte[79]
         {
             // Total packet length
             79, 0,
@@ -57,15 +57,15 @@ public class UDPVoicePacketTests
             117, 102, 89, 83, 95, 87, 108, 76, 86, 107, 109, 70, 80, 106, 113, 67, 103, 120, 122, 54, 71, 65
         };
 
-        for (var i = 0; i < expectedEncodedUdpVoicePacket.Length; i++)
-            Assert.AreEqual(expectedEncodedUdpVoicePacket[i], encodedUdpVoicePacket[i]);
-        CollectionAssert.AreEqual(expectedEncodedUdpVoicePacket, encodedUdpVoicePacket);
+        for (var i = 0; i < expectedEncodedUDPVoicePacket.Length; i++)
+            Assert.AreEqual(expectedEncodedUDPVoicePacket[i], encodedUDPVoicePacket[i]);
+        CollectionAssert.AreEqual(expectedEncodedUDPVoicePacket, encodedUDPVoicePacket);
     }
 
     [TestMethod]
     public void DecodeInitialVoicePacket()
     {
-        var encodedUdpVoicePacket = new byte[79]
+        var encodedUDPVoicePacket = new byte[79]
         {
             // Total packet length
             79, 0,
@@ -93,7 +93,7 @@ public class UDPVoicePacketTests
             117, 102, 89, 83, 95, 87, 108, 76, 86, 107, 109, 70, 80, 106, 113, 67, 103, 120, 122, 54, 71, 65
         };
 
-        var udpVoicePacket = UDPVoicePacket.DecodeVoicePacket(encodedUdpVoicePacket);
+        var udpVoicePacket = UDPVoicePacket.DecodeVoicePacket(encodedUDPVoicePacket);
 
         Assert.AreEqual("ufYS_WlLVkmFPjqCgxz6GA", udpVoicePacket.Guid);
         CollectionAssert.AreEqual(new byte[] { 0, 1, 2, 3, 4, 5 }, udpVoicePacket.AudioPart1Bytes);
@@ -125,12 +125,12 @@ public class UDPVoicePacketTests
             RetransmissionCount = (byte)254u
         };
 
-        var encodedUdpVoicePacket = udpVoicePacket.EncodePacket();
+        var encodedUDPVoicePacket = udpVoicePacket.EncodePacket();
 
         Assert.AreEqual(99, udpVoicePacket.PacketLength);
-        Assert.HasCount(99, encodedUdpVoicePacket);
+        Assert.HasCount(99, encodedUDPVoicePacket);
 
-        var expectedEncodedUdpVoicePacket = new byte[99]
+        var expectedEncodedUDPVoicePacket = new byte[99]
         {
             // Total packet length
             99, 0,
@@ -170,13 +170,13 @@ public class UDPVoicePacketTests
             117, 102, 89, 83, 95, 87, 108, 76, 86, 107, 109, 70, 80, 106, 113, 67, 103, 120, 122, 54, 71, 65
         };
 
-        CollectionAssert.AreEqual(expectedEncodedUdpVoicePacket, encodedUdpVoicePacket);
+        CollectionAssert.AreEqual(expectedEncodedUDPVoicePacket, encodedUDPVoicePacket);
     }
 
     [TestMethod]
     public void DecodeMultipleFrequencyVoicePacket()
     {
-        var encodedUdpVoicePacket = new byte[99]
+        var encodedUDPVoicePacket = new byte[99]
         {
             // Total packet length
             99, 0,
@@ -215,7 +215,7 @@ public class UDPVoicePacketTests
             117, 102, 89, 83, 95, 87, 108, 76, 86, 107, 109, 70, 80, 106, 113, 67, 103, 120, 122, 54, 71, 65
         };
 
-        var udpVoicePacket = UDPVoicePacket.DecodeVoicePacket(encodedUdpVoicePacket);
+        var udpVoicePacket = UDPVoicePacket.DecodeVoicePacket(encodedUDPVoicePacket);
 
         Assert.AreEqual("ufYS_WlLVkmFPjqCgxz6GA", udpVoicePacket.Guid);
         Assert.AreEqual("ufYS_WlLVkmFPjqCgxz6GA", udpVoicePacket.OriginalClientGuid);

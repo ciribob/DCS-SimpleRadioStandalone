@@ -31,23 +31,23 @@ public sealed class ServerSettingsViewModel : ObservableObject
         TransmitterName = Switch(s => s.ShowTransmitterName, (s, on) => s with { ShowTransmitterName = on });
         InstructorMode = Switch(s => s.InstructorModeAllowed, (s, on) => s with { InstructorModeAllowed = on });
         Presets = Switch(s => s.PresetsEnabled, (s, on) => s with { PresetsEnabled = on });
-        ExternalAwacsRadioPreset = Switch(s => s.ExternalAwacsRadioPresetEnabled,
-            (s, on) => s with { ExternalAwacsRadioPresetEnabled = on });
-        ExternalAwacsMode = Switch(s => s.ExternalAwacsMode, (s, on) => s with { ExternalAwacsMode = on });
+        ExternalAWACSRadioPreset = Switch(s => s.ExternalAWACSRadioPresetEnabled,
+            (s, on) => s with { ExternalAWACSRadioPresetEnabled = on });
+        ExternalAWACSMode = Switch(s => s.ExternalAWACSMode, (s, on) => s with { ExternalAWACSMode = on });
         ClientExport = Switch(s => s.ClientExportEnabled, (s, on) => s with { ClientExportEnabled = on });
         LotATCExport = Switch(s => s.LotATCExportEnabled, (s, on) => s with { LotATCExportEnabled = on });
         TransmissionLog = Switch(s => s.TransmissionLogEnabled, (s, on) => s with { TransmissionLogEnabled = on });
         BetaUpdates = Switch(s => s.CheckForBetaUpdates, (s, on) => s with { CheckForBetaUpdates = on });
 
-        ExternalAwacsBluePassword = new SettingText(settings, s => s.ExternalAwacsBluePassword,
-            (s, text) => s with { ExternalAwacsBluePassword = text });
-        ExternalAwacsRedPassword = new SettingText(settings, s => s.ExternalAwacsRedPassword,
-            (s, text) => s with { ExternalAwacsRedPassword = text });
+        ExternalAWACSBluePassword = new SettingText(settings, s => s.ExternalAWACSBluePassword,
+            (s, text) => s with { ExternalAWACSBluePassword = text });
+        ExternalAWACSRedPassword = new SettingText(settings, s => s.ExternalAWACSRedPassword,
+            (s, text) => s with { ExternalAWACSRedPassword = text });
         TestFrequencies =
             new SettingText(settings, s => s.TestFrequencies, (s, text) => s with { TestFrequencies = text });
         GlobalLobbyFrequencies = new SettingText(settings, s => s.GlobalLobbyFrequencies,
             (s, text) => s with { GlobalLobbyFrequencies = text });
-        _texts = [ExternalAwacsBluePassword, ExternalAwacsRedPassword, TestFrequencies, GlobalLobbyFrequencies];
+        _texts = [ExternalAWACSBluePassword, ExternalAWACSRedPassword, TestFrequencies, GlobalLobbyFrequencies];
     }
 
     public SettingSwitch CoalitionAudioSecurity { get; }
@@ -64,15 +64,15 @@ public sealed class ServerSettingsViewModel : ObservableObject
     public SettingSwitch TransmitterName { get; }
     public SettingSwitch InstructorMode { get; }
     public SettingSwitch Presets { get; }
-    public SettingSwitch ExternalAwacsRadioPreset { get; }
-    public SettingSwitch ExternalAwacsMode { get; }
+    public SettingSwitch ExternalAWACSRadioPreset { get; }
+    public SettingSwitch ExternalAWACSMode { get; }
     public SettingSwitch ClientExport { get; }
     public SettingSwitch LotATCExport { get; }
     public SettingSwitch TransmissionLog { get; }
     public SettingSwitch BetaUpdates { get; }
 
-    public SettingText ExternalAwacsBluePassword { get; }
-    public SettingText ExternalAwacsRedPassword { get; }
+    public SettingText ExternalAWACSBluePassword { get; }
+    public SettingText ExternalAWACSRedPassword { get; }
 
     /// <summary>In MHz, separated by commas.</summary>
     public SettingText TestFrequencies { get; }

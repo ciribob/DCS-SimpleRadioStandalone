@@ -1,14 +1,14 @@
-﻿using SRS.Settings;
-using SRS.Client.Net;
-using System.Net.Sockets;
-using System.Net;
-using System.Collections.Generic;
+﻿using System.Collections.Generic;
 using System.Linq;
+using System.Net;
+using System.Net.Sockets;
 using System.Threading.Tasks;
 using Ciribob.DCS.SimpleRadio.Standalone.Common.Tests.Support;
 using Microsoft.VisualStudio.TestTools.UnitTesting;
+using SRS.Client.Net;
 using SRS.Protocol;
 using SRS.Protocol.Player;
+using SRS.Settings;
 using static SRS.Protocol.NetworkMessage;
 
 namespace Ciribob.DCS.SimpleRadio.Standalone.Common.Tests.Network;
@@ -128,7 +128,7 @@ public class ClientConnectionTests
 
         using var listener = new TcpListener(IPAddress.Loopback, 0);
         listener.Start();
-        var next = new TCPClientHandler(Player("me", "Me"), new ConnectedClients(), settings);
+        var next = new ServerConnection(Player("me", "Me"), new ConnectedClients(), settings);
         next.TryConnect((IPEndPoint)listener.LocalEndpoint);
         using var server = listener.AcceptTcpClient();
         TestServer.WaitFor(() => settings.GlobalFrequencies.Count == 0, "a fresh start");
@@ -147,10 +147,10 @@ public class ClientConnectionTests
     }
 
     [TestMethod]
-    public async Task ExternalAwacsModeIsGrantedOrRefused()
+    public async Task ExternalAWACSModeIsGrantedOrRefused()
     {
         Join([]);
-        await _client.RequestExternalAwacs("Overlord", "secret");
+        await _client.RequestExternalAWACS("Overlord", "secret");
         var request = _client.Receive();
         Assert.AreEqual(MessageType.EXTERNAL_AWACS_MODE_PASSWORD, request.MsgType);
         Assert.AreEqual("Overlord", request.Client.Name);
@@ -166,7 +166,7 @@ public class ClientConnectionTests
     [TestMethod]
     [DataRow("false", true)]
     [DataRow("true", false)]
-    public void TurningExternalAwacsModeOffEndsIt(string allowed, bool ends)
+    public void TurningExternalAWACSModeOffEndsIt(string allowed, bool ends)
     {
         Join([]);
         _client.Send(new NetworkMessage
@@ -273,7 +273,7 @@ public class ClientConnectionTests
         _client.WaitForEvent("connected");
     }
 
-    private void Join(Dictionary<string, string> settings, params SRClientBase[] clients)
+    private void Join(Dictionary<string, string> settings, params ClientData[] clients)
     {
         Connect();
         _client.Send(new NetworkMessage
@@ -281,20 +281,20 @@ public class ClientConnectionTests
         _client.WaitForEvent("settings");
     }
 
-    private void Send(MessageType type, SRClientBase client, string expectedEvent)
+    private void Send(MessageType type, ClientData client, string expectedEvent)
     {
         _client.Send(new NetworkMessage { MsgType = type, Client = client });
         _client.WaitForEvent(expectedEvent);
     }
 
-    private static SRClientBase Player(string guid, string name, double frequency = 1)
+    private static ClientData Player(string guid, string name, double frequency = 1)
     {
-        var client = new SRClientBase
+        var client = new ClientData
         {
-            ClientGuid = guid, Name = name, Coalition = 1, RadioInfo = new PlayerRadioInfoBase(),
+            ClientGuid = guid, Name = name, Coalition = 1, RadioInfo = new PlayerRadioData(),
             LatLngPosition = new LatLngPosition { lat = 41.5, lng = 42, alt = 1000 }
         };
-        client.RadioInfo.radios[1] = new RadioBase { freq = frequency, modulation = Modulation.AM };
+        client.RadioInfo.radios[1] = new RadioData { freq = frequency, modulation = Modulation.AM };
         return client;
     }
 }

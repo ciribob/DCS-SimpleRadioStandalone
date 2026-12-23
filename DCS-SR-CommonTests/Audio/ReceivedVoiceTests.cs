@@ -84,7 +84,7 @@ public class ReceivedVoiceTests
         {
             RecordAudio = true, RecordingFormat = format, SingleFileMixdown = true
         });
-        client.Context.Clients[Sender] = new SRClientBase { ClientGuid = Sender, AllowRecord = true };
+        client.Context.Clients[Sender] = new ClientData { ClientGuid = Sender, AllowRecord = true };
 
         client.Recording.Start("me");
         client.Receive(25);
@@ -171,7 +171,7 @@ public class ReceivedVoiceTests
         public Listener(ProfileSettings profile, bool clean = false, bool own = false)
         {
             Context = new TestAudioContext(profile);
-            Context.Settings.Update(s => s with { IncomingAudioAgc = clean, IncomingAudioDenoise = clean });
+            Context.Settings.Update(s => s with { IncomingAudioAGC = clean, IncomingAudioDenoise = clean });
             Recording = new AudioRecordingManager(Context);
             _voice = new ClientAudioProvider(Context, own);
             _radio = new RadioMixingProvider(WaveFormat.CreateIeeeFloatWaveFormat(Constants.OUTPUT_SAMPLE_RATE, 2),

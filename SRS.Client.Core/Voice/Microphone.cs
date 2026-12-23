@@ -80,10 +80,10 @@ public sealed class Microphone : IDisposable
     private void SendFrame()
     {
         // before the noise suppression changes it
-        var speech = !_session.Settings.Current.Vox || _detector == null || HasSpeech();
+        var speech = !_session.Settings.Current.VOX || _detector == null || HasSpeech();
 
         _speex.Process(new ArraySegment<short>(_frame));
-        Level = (float)VolumeConversionHelper.CalculateRMS(_frame);
+        Level = (float)Decibels.CalculateRMS(_frame);
 
         var encoded = _encoder.Encode(_frame);
         if (encoded == null)
@@ -107,8 +107,8 @@ public sealed class Microphone : IDisposable
         // the detector ignores background hum well, but not loud or distant voices
         var settings = _session.Settings.Current;
         var half = _frame.Length / 2;
-        return (_detector.HasSpeech(_frame.AsSpan(0, half), settings.VoxMode) ||
-                _detector.HasSpeech(_frame.AsSpan(half), settings.VoxMode))
-               && VolumeConversionHelper.CalculateRMS(_frame) > settings.VoxMinimumDb;
+        return (_detector.HasSpeech(_frame.AsSpan(0, half), settings.VOXMode) ||
+                _detector.HasSpeech(_frame.AsSpan(half), settings.VOXMode))
+               && Decibels.CalculateRMS(_frame) > settings.VOXMinimumDb;
     }
 }

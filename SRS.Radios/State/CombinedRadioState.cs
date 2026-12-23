@@ -5,7 +5,7 @@ namespace SRS.Radios.State;
 
 public struct CombinedRadioState
 {
-    [JsonPropertyName("RadioInfo")] public PlayerRadioInfo RadioInfo;
+    [JsonPropertyName("RadioInfo")] public PlayerRadios RadioInfo;
 
     [JsonPropertyName("RadioSendingState")] public RadioSendingState RadioSendingState;
 

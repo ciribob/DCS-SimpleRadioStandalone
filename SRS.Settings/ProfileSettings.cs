@@ -22,15 +22,15 @@ public sealed record ProfileSettings
     public static readonly SettingsMap<ProfileSettings> Map = CreateMap();
 
     // --- controls
-    public bool AllowDCSPtt { get; init; } = true;
-    public bool RadioSwitchIsPtt { get; init; }
-    public bool RadioSwitchIsPttOnlyWhenValid { get; init; }
+    public bool AllowDCSPTT { get; init; } = true;
+    public bool RadioSwitchIsPTT { get; init; }
+    public bool RadioSwitchIsPTTOnlyWhenValid { get; init; }
 
     /// <summary>In milliseconds.</summary>
-    public float PttStartDelay { get; init; }
+    public float PTTStartDelay { get; init; }
 
     /// <summary>In milliseconds.</summary>
-    public float PttReleaseDelay { get; init; }
+    public float PTTReleaseDelay { get; init; }
 
     public bool AlwaysAllowHotasControls { get; init; }
     public bool AlwaysAllowTransponderOverlay { get; init; }
@@ -42,7 +42,7 @@ public sealed record ProfileSettings
     public ServerPresetConfiguration ServerPresets { get; init; } =
         ServerPresetConfiguration.USE_CLIENT_AND_SERVER_IF_SET;
 
-    public bool AllowServerEamRadioPreset { get; init; } = true;
+    public bool AllowServerEAMRadioPreset { get; init; } = true;
     public bool DisableExpansionRadios { get; init; }
 
     /// <summary>Allows tuning to intercoms, to listen only.</summary>
@@ -100,12 +100,12 @@ public sealed record ProfileSettings
     {
         var m = new SettingsMap<ProfileSettings>();
 
-        m.Bool(Section, "AllowDCSPTT", s => s.AllowDCSPtt, (s, v) => s with { AllowDCSPtt = v });
-        m.Bool(Section, "RadioSwitchIsPTT", s => s.RadioSwitchIsPtt, (s, v) => s with { RadioSwitchIsPtt = v });
-        m.Bool(Section, "RadioSwitchIsPTTOnlyWhenValid", s => s.RadioSwitchIsPttOnlyWhenValid,
-            (s, v) => s with { RadioSwitchIsPttOnlyWhenValid = v });
-        m.Float(Section, "PTTStartDelay", s => s.PttStartDelay, (s, v) => s with { PttStartDelay = v });
-        m.Float(Section, "PTTReleaseDelay", s => s.PttReleaseDelay, (s, v) => s with { PttReleaseDelay = v });
+        m.Bool(Section, "AllowDCSPTT", s => s.AllowDCSPTT, (s, v) => s with { AllowDCSPTT = v });
+        m.Bool(Section, "RadioSwitchIsPTT", s => s.RadioSwitchIsPTT, (s, v) => s with { RadioSwitchIsPTT = v });
+        m.Bool(Section, "RadioSwitchIsPTTOnlyWhenValid", s => s.RadioSwitchIsPTTOnlyWhenValid,
+            (s, v) => s with { RadioSwitchIsPTTOnlyWhenValid = v });
+        m.Float(Section, "PTTStartDelay", s => s.PTTStartDelay, (s, v) => s with { PTTStartDelay = v });
+        m.Float(Section, "PTTReleaseDelay", s => s.PTTReleaseDelay, (s, v) => s with { PTTReleaseDelay = v });
         m.Bool(Section, "AlwaysAllowHotasControls", s => s.AlwaysAllowHotasControls,
             (s, v) => s with { AlwaysAllowHotasControls = v });
         m.Bool(Section, "AlwaysAllowTransponderOverlay", s => s.AlwaysAllowTransponderOverlay,
@@ -116,8 +116,8 @@ public sealed record ProfileSettings
         m.Bool(Section, "AutoSelectPresetChannel", s => s.AutoSelectPresetChannel,
             (s, v) => s with { AutoSelectPresetChannel = v });
         m.Choice(Section, "ServerPresetSelection", s => s.ServerPresets, (s, v) => s with { ServerPresets = v });
-        m.Bool(Section, "AllowServerEAMRadioPreset", s => s.AllowServerEamRadioPreset,
-            (s, v) => s with { AllowServerEamRadioPreset = v });
+        m.Bool(Section, "AllowServerEAMRadioPreset", s => s.AllowServerEAMRadioPreset,
+            (s, v) => s with { AllowServerEAMRadioPreset = v });
         m.Bool(Section, "DisableExpansionRadios", s => s.DisableExpansionRadios,
             (s, v) => s with { DisableExpansionRadios = v });
         m.Bool(Section, "InstructorMode", s => s.InstructorMode, (s, v) => s with { InstructorMode = v });

@@ -292,8 +292,8 @@
                        HorizontalAlignment="Left"
                        VerticalAlignment="Center"/>
 
-                <Button Command="{Binding Settings.ExternalAwacsMode.ToggleCommand}"
-                        Content="{Binding Settings.ExternalAwacsMode.IsOn, Converter={StaticResource OnOff}}"
+                <Button Command="{Binding Settings.ExternalAWACSMode.ToggleCommand}"
+                        Content="{Binding Settings.ExternalAWACSMode.IsOn, Converter={StaticResource OnOff}}"
                         Grid.Row="12"
                         Grid.Column="2"
                         Width="75"
@@ -308,8 +308,8 @@
                        HorizontalAlignment="Left"
                        VerticalAlignment="Center"/>
 
-                <TextBox IsEnabled="{Binding Settings.ExternalAwacsMode.IsOn}"
-                         Text="{Binding Settings.ExternalAwacsBluePassword.Text, UpdateSourceTrigger=PropertyChanged}"
+                <TextBox IsEnabled="{Binding Settings.ExternalAWACSMode.IsOn}"
+                         Text="{Binding Settings.ExternalAWACSBluePassword.Text, UpdateSourceTrigger=PropertyChanged}"
                          Grid.Row="13"
                          Grid.Column="2"
                          Width="75"
@@ -324,8 +324,8 @@
                        HorizontalAlignment="Left"
                        VerticalAlignment="Center"/>
 
-                <TextBox IsEnabled="{Binding Settings.ExternalAwacsMode.IsOn}"
-                         Text="{Binding Settings.ExternalAwacsRedPassword.Text, UpdateSourceTrigger=PropertyChanged}"
+                <TextBox IsEnabled="{Binding Settings.ExternalAWACSMode.IsOn}"
+                         Text="{Binding Settings.ExternalAWACSRedPassword.Text, UpdateSourceTrigger=PropertyChanged}"
                          Grid.Row="14"
                          Grid.Column="2"
                          Width="75"
@@ -533,8 +533,8 @@
                        HorizontalAlignment="Left"
                        VerticalAlignment="Center"/>
                 
-                <Button Command="{Binding Settings.ExternalAwacsRadioPreset.ToggleCommand}"
-                        Content="{Binding Settings.ExternalAwacsRadioPreset.IsOn, Converter={StaticResource OnOff}}"
+                <Button Command="{Binding Settings.ExternalAWACSRadioPreset.ToggleCommand}"
+                        Content="{Binding Settings.ExternalAWACSRadioPreset.IsOn, Converter={StaticResource OnOff}}"
                         Grid.Row="25"
                         Grid.Column="2"
                         Width="75"

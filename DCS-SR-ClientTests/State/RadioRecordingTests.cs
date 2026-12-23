@@ -99,7 +99,7 @@ public class RadioRecordingTests
             JsonSerializer.Serialize(sent, new JsonSerializerOptions { WriteIndented = true }));
     }
 
-    private string Act(Random random, ref PlayerRadioInfo message, out string action)
+    private string Act(Random random, ref PlayerRadios message, out string action)
     {
         var radio = random.Next(-1, 12);
         var on = random.Next(2) == 0;
@@ -112,7 +112,7 @@ public class RadioRecordingTests
                 action =
                     $"DCS {message.unit}/{message.unitId}/{message.seat} control={message.control} iff={message.iff.control}";
                 _player.Receive(
-                    JsonSerializer.Deserialize<PlayerRadioInfo>(JsonSerializer.Serialize(message, Json), Json));
+                    JsonSerializer.Deserialize<PlayerRadios>(JsonSerializer.Serialize(message, Json), Json));
                 return "";
             case < 14:
                 double[] steps = [10, 1, 0.1, 0.01, 0.001, -10, -1, -0.1, -0.01, -0.001];
@@ -219,7 +219,7 @@ public class RadioRecordingTests
                 return "";
             case 40:
                 action = $"external awacs {on}";
-                _player.ExternalAwacs(on);
+                _player.ExternalAWACS(on);
                 return "";
             case 41:
                 action = "stale";
@@ -251,7 +251,7 @@ public class RadioRecordingTests
             case 1: _player.Profile(p => p with { AlwaysAllowTransponderOverlay = on }); break;
             case 2: _player.Profile(p => p with { RotaryStyleIncrement = on }); break;
             case 3: _player.Profile(p => p with { AutoSelectPresetChannel = on }); break;
-            case 4: _player.Profile(p => p with { AllowDCSPtt = on }); break;
+            case 4: _player.Profile(p => p with { AllowDCSPTT = on }); break;
             case 5: _player.Profile(p => p with { DisableExpansionRadios = on }); break;
             case 6:
                 _player.Server(new Dictionary<string, string> { ["RADIO_EXPANSION"] = on ? "true" : "false" }); break;
@@ -270,16 +270,16 @@ public class RadioRecordingTests
         return "";
     }
 
-    private static PlayerRadioInfo Message(Random random)
+    private static PlayerRadios Message(Random random)
     {
         string[] units = ["A-10C", "FA-18C_hornet", "UH-1H", "EAM"];
-        var message = new PlayerRadioInfo
+        var message = new PlayerRadios
         {
             name = "Pilot", unit = units[random.Next(units.Length)],
-            unitId = random.Next(5) == 0 ? PlayerRadioInfo.UnitIdOffset + 1 : (uint)random.Next(1, 4),
+            unitId = random.Next(5) == 0 ? PlayerRadios.UnitIdOffset + 1 : (uint)random.Next(1, 4),
             seat = random.Next(2), inAircraft = random.Next(4) != 0, selected = (short)random.Next(-1, 11),
-            control = (PlayerRadioInfo.RadioSwitchControls)random.Next(2),
-            simultaneousTransmissionControl = (PlayerRadioInfo.SimultaneousTransmissionControl)random.Next(2),
+            control = (PlayerRadios.RadioSwitchControls)random.Next(2),
+            simultaneousTransmissionControl = (PlayerRadios.SimultaneousTransmissionControl)random.Next(2),
             radios = Enumerable.Range(0, random.Next(4) == 0 ? 5 : 11).Select(i => Radio(random, i)).ToArray()
         };
         message.ambient.abType = "jet";
@@ -323,7 +323,7 @@ public class RadioRecordingTests
         };
     }
 
-    private static void Vary(Random random, PlayerRadioInfo message)
+    private static void Vary(Random random, PlayerRadios message)
     {
         var radio = message.radios[random.Next(message.radios.Length)];
         switch (random.Next(8))
@@ -340,16 +340,16 @@ public class RadioRecordingTests
 
     private static RemoteClient OtherClient(Random random)
     {
-        var radios = Enumerable.Range(0, 11).Select(_ => new RadioBase()).ToArray();
-        radios[1] = new RadioBase
+        var radios = Enumerable.Range(0, 11).Select(_ => new RadioData()).ToArray();
+        radios[1] = new RadioData
             { freq = 225000000 + random.Next(100) * 1000000, modulation = (Modulation)random.Next(2) };
-        radios[2] = new RadioBase
+        radios[2] = new RadioData
             { freq = 124800000 + random.Next(4) * 100000, modulation = (Modulation)random.Next(2) };
-        radios[3] = new RadioBase { freq = 1030100000, modulation = Modulation.MIDS };
+        radios[3] = new RadioData { freq = 1030100000, modulation = Modulation.MIDS };
         return new RemoteClient
         {
             ClientGuid = "client" + random.Next(6), Coalition = random.Next(3),
-            RadioInfo = new PlayerRadioInfoBase { radios = radios, unitId = 77 }
+            RadioInfo = new PlayerRadioData { radios = radios, unitId = 77 }
         };
     }
 
@@ -374,7 +374,7 @@ public class RadioRecordingTests
         return state;
     }
 
-    private static string Summary(SRClientBase client)
+    private static string Summary(ClientData client)
     {
         var radios = client.RadioInfo?.radios?.Select((r, i) => (r, i))
             .Where(x => x.r.modulation != Modulation.DISABLED)

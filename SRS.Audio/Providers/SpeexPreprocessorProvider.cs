@@ -37,7 +37,7 @@ internal sealed class SpeexPreprocessorProvider
         if (speex == null) return;
 
         Apply(settings);
-        if (!settings.IncomingAudioAgc && !settings.IncomingAudioDenoise) return;
+        if (!settings.IncomingAudioAGC && !settings.IncomingAudioDenoise) return;
 
         using var pooledShorts = new PooledArray<short>(FRAME_SIZE);
         var shortSegment = new ArraySegment<short>(pooledShorts.Array, 0, FRAME_SIZE);
@@ -61,14 +61,14 @@ internal sealed class SpeexPreprocessorProvider
 
         //From https://github.com/mumble-voip/mumble/blob/a189969521081565b8bda93d253670370778d471/src/mumble/Settings.cpp
         //and  https://github.com/mumble-voip/mumble/blob/3ffd9ad3ed18176774d8e1c64a96dffe0de69655/src/mumble/AudioInput.cpp#L605
-        if (settings.IncomingAudioAgc != speex.AutomaticGainControl)
-            speex.AutomaticGainControl = settings.IncomingAudioAgc;
-        if (settings.IncomingAudioAgcTarget != speex.AutomaticGainControlTarget)
-            speex.AutomaticGainControlTarget = settings.IncomingAudioAgcTarget;
-        if (settings.IncomingAudioAgcDecrement != speex.AutomaticGainControlDecrement)
-            speex.AutomaticGainControlDecrement = settings.IncomingAudioAgcDecrement;
-        if (settings.IncomingAudioAgcLevelMax != speex.AutomaticGainControlMaxGain)
-            speex.AutomaticGainControlMaxGain = settings.IncomingAudioAgcLevelMax;
+        if (settings.IncomingAudioAGC != speex.AutomaticGainControl)
+            speex.AutomaticGainControl = settings.IncomingAudioAGC;
+        if (settings.IncomingAudioAGCTarget != speex.AutomaticGainControlTarget)
+            speex.AutomaticGainControlTarget = settings.IncomingAudioAGCTarget;
+        if (settings.IncomingAudioAGCDecrement != speex.AutomaticGainControlDecrement)
+            speex.AutomaticGainControlDecrement = settings.IncomingAudioAGCDecrement;
+        if (settings.IncomingAudioAGCLevelMax != speex.AutomaticGainControlMaxGain)
+            speex.AutomaticGainControlMaxGain = settings.IncomingAudioAGCLevelMax;
 
         if (settings.IncomingAudioDenoise != speex.Denoise) speex.Denoise = settings.IncomingAudioDenoise;
         if (settings.IncomingAudioDenoiseAttenuation != speex.DenoiseAttenuation)

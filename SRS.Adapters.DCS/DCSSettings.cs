@@ -24,7 +24,7 @@ public sealed record DCSSettings
     public int LotATCIncomingPort { get; init; } = 10710;
     public int LotATCOutgoingPort { get; init; } = 10711;
     public double LotATCHeightOffset { get; init; } = 50;
-    public int VaicomIncomingPort { get; init; } = 33501;
+    public int VAICOMIncomingPort { get; init; } = 33501;
 
     public static ISettingsStore<DCSSettings> In(ClientSettingsStore store)
     {
@@ -46,7 +46,7 @@ public sealed record DCSSettings
             (s, v) => s with { DCSLineOfSightOutgoingPort = v });
         Port("LotATCIncomingUDP", s => s.LotATCIncomingPort, (s, v) => s with { LotATCIncomingPort = v });
         Port("LotATCOutgoingUDP", s => s.LotATCOutgoingPort, (s, v) => s with { LotATCOutgoingPort = v });
-        Port("VAICOMIncomingUDP", s => s.VaicomIncomingPort, (s, v) => s with { VaicomIncomingPort = v });
+        Port("VAICOMIncomingUDP", s => s.VAICOMIncomingPort, (s, v) => s with { VAICOMIncomingPort = v });
         m.Double(Client, "LotATCHeightOffset", s => s.LotATCHeightOffset, (s, v) => s with { LotATCHeightOffset = v });
         return m;
 

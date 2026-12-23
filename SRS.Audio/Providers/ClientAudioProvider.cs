@@ -33,12 +33,12 @@ public class ClientAudioProvider : AudioProvider
         pipeline = new ClientTransmissionPipelineProvider(context);
 
         var radios = Constants.MAX_RADIOS;
-        JitterBufferProviderInterface =
-                new JitterBufferProviderInterface[radios];
+        VoiceJitterBuffer =
+                new VoiceJitterBuffer[radios];
 
         for (var i = 0; i < radios; i++)
-            JitterBufferProviderInterface[i] =
-                new JitterBufferProviderInterface(new WaveFormat(Constants.OUTPUT_SAMPLE_RATE, 1)) { NeverLoses = own };
+            VoiceJitterBuffer[i] =
+                new VoiceJitterBuffer(new WaveFormat(Constants.OUTPUT_SAMPLE_RATE, 1)) { NeverLoses = own };
         //    waveWriter = new NAudio.Wave.WaveFileWriter($@"C:\\temp\\output{RandomFloat()}.wav", new WaveFormat(Constants.OUTPUT_SAMPLE_RATE, 1));
 
 
@@ -47,7 +47,7 @@ public class ClientAudioProvider : AudioProvider
         for (var i = 0; i < radios; i++) ambientEffectProgress[i] = new Dictionary<string, int>();
     }
 
-    private JitterBufferProviderInterface[] JitterBufferProviderInterface { get; }
+    private VoiceJitterBuffer[] VoiceJitterBuffer { get; }
 
     public override int AddClientAudioSamples(ClientAudio audio)
     {
@@ -112,7 +112,7 @@ public class ClientAudioProvider : AudioProvider
             Ambient = audio.Ambient.Copy(),
         };
 
-        JitterBufferProviderInterface[audio.ReceivedRadio].AddSamples(jitter);
+        VoiceJitterBuffer[audio.ReceivedRadio].AddSamples(jitter);
         return decodedLength;
     }
 
@@ -138,13 +138,13 @@ public class ClientAudioProvider : AudioProvider
 
         var effect = audioEffectProvider.GetAmbientEffect(abType);
         
-        var vol = (float) VolumeConversionHelper.DecibelsToLinear(VolumeConversionHelper.GetTargetdB( effect.RMS,ambient.vol));
+        var vol = (float) Decibels.DecibelsToLinear(Decibels.GetTargetdB( effect.RMS,ambient.vol));
         
         var ambientEffectProg = ambientEffectProgress[receiveRadio];
 
         if (effect.Loaded)
         {
-            var cockpitVolume = VolumeConversionHelper.ConvertRadioVolumeSlider(settings.AmbientCockpitNoiseVolume, true);
+            var cockpitVolume = Decibels.ConvertRadioVolumeSlider(settings.AmbientCockpitNoiseVolume, true);
             ambientEffectProg[abType] = VoiceMath.MixLoop(pcmAudio, effect.AudioEffectFloat, vol * cockpitVolume,
                 ambientEffectProg.GetValueOrDefault(abType, 0));
         }
@@ -179,7 +179,7 @@ public class ClientAudioProvider : AudioProvider
         if (desired == 0)
             return null;
 
-        var transmission = JitterBufferProviderInterface[radioId].Read(desired);
+        var transmission = VoiceJitterBuffer[radioId].Read(desired);
         if (transmission.PCMAudioLength == 0)
             return null;
 
@@ -200,7 +200,7 @@ public class ClientAudioProvider : AudioProvider
 
         pipeline.Process(transmission, segmentAudio);
 
-        JitterBufferProviderInterface[radioId].Dispose(ref transmission);
+        VoiceJitterBuffer[radioId].Dispose(ref transmission);
         return segment;
     }
 }

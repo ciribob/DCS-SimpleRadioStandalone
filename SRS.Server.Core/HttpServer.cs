@@ -147,7 +147,7 @@ internal class HttpServer
             context.Request.Url.AbsolutePath == CLIENTS_LIST)
         {
             var data = new ClientListExport
-                { Clients = _connectedClients.Values.ToList<SRClientBase>(), ServerVersion = SRSVersion.Current };
+                { Clients = _connectedClients.Values.ToList<ClientData>(), ServerVersion = SRSVersion.Current };
             var json = data.Encode();
 
             var output = context.Response.OutputStream;

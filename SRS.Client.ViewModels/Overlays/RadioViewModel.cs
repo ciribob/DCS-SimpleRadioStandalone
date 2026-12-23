@@ -32,7 +32,7 @@ public abstract partial class RadioViewModel : ObservableObject
     [ObservableProperty] private bool _isRetransmitting;
     [ObservableProperty] private string _label = "";
     [ObservableProperty] private RadioLight _light;
-    [ObservableProperty] private Reception _reception;
+    [ObservableProperty] private ReceiveLight _reception;
     private double _volume;
 
     protected RadioViewModel(ClientSession session, int radioId, OverlayWords words)
@@ -83,7 +83,7 @@ public abstract partial class RadioViewModel : ObservableObject
         else ShowNoRadio();
         var receiving = Session.Player.Receiving[RadioId];
         if (receiving is not { IsReceiving: true }) receiving = null;
-        Reception = receiving == null ? Reception.None : receiving.IsSecondary ? Reception.Guard : Reception.Main;
+        Reception = receiving == null ? ReceiveLight.None : receiving.IsSecondary ? ReceiveLight.Guard : ReceiveLight.Main;
         ShowSender(receiving?.SentBy ?? "");
     }
 

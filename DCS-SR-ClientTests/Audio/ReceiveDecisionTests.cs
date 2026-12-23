@@ -23,9 +23,9 @@ public class ReceiveDecisionTests
     private static readonly LatLngPosition Kutaisi = new() { lat = 42.18, lng = 42.48, alt = 1000 }; // ~95 km
     private static readonly LatLngPosition FarAway = new() { lat = 10, lng = 10, alt = 1000 }; // thousands of km
 
-    private static PlayerRadioInfo Radios(params (double freq, Modulation mod)[] radios)
+    private static PlayerRadios Radios(params (double freq, Modulation mod)[] radios)
     {
-        var info = new PlayerRadioInfo { unitId = 100, selected = 1 };
+        var info = new PlayerRadios { unitId = 100, selected = 1 };
         for (var i = 0; i < radios.Length; i++)
         {
             info.radios[i + 1].freq = radios[i].freq;

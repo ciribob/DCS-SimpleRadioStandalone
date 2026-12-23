@@ -115,14 +115,14 @@ internal class UDPVoiceRouter
         _transmissionLoggingQueue = null;
     }
 
-    private async Task DispatchOutgoingPacketsAsync(UdpClient listener, OutgoingUDPPackets outgoingUdpPacket)
+    private async Task DispatchOutgoingPacketsAsync(UdpClient listener, OutgoingUDPPackets outgoingUDPPacket)
     {
-        var recipients = new List<Task>(outgoingUdpPacket.OutgoingEndPoints.Count);
-        foreach (var outgoingEndPoint in outgoingUdpPacket.OutgoingEndPoints)
+        var recipients = new List<Task>(outgoingUDPPacket.OutgoingEndPoints.Count);
+        foreach (var outgoingEndPoint in outgoingUDPPacket.OutgoingEndPoints)
         {
             try
             {
-                recipients.Add(listener.SendAsync(outgoingUdpPacket.ReceivedPacket, outgoingEndPoint, _stopCancellationToken.Token).AsTask());
+                recipients.Add(listener.SendAsync(outgoingUDPPacket.ReceivedPacket, outgoingEndPoint, _stopCancellationToken.Token).AsTask());
             }
             catch (OperationCanceledException)
             {
@@ -352,7 +352,7 @@ internal class UDPVoiceRouter
                 
                 for (var i = 0; i < udpVoice.Frequencies.Length; i++)
                     foreach (var testFrequency in _globalFrequencies)
-                        if (RadioBase.FreqCloseEnough(testFrequency, udpVoice.Frequencies[i]))
+                        if (RadioData.FreqCloseEnough(testFrequency, udpVoice.Frequencies[i]))
                         {
                             //ignore everything as its global frequency
                             global = true;
@@ -394,7 +394,7 @@ internal class UDPVoiceRouter
 
                 foreach (var frequency in udpVoice.Frequencies)
                 foreach (var testFrequency in _testFrequencies)
-                    if (RadioBase.FreqCloseEnough(testFrequency, frequency))
+                    if (RadioData.FreqCloseEnough(testFrequency, frequency))
                     {
                         //send back to sending client as its a test frequency
                         outgoingList.Add(ip);

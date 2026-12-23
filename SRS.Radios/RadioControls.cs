@@ -149,7 +149,7 @@ public sealed class RadioControls
         if (radio != null)
             if (radio.modulation != Modulation.DISABLED
                 && _player.Radios.control ==
-                PlayerRadioInfo.RadioSwitchControls.HOTAS)
+                PlayerRadios.RadioSwitchControls.HOTAS)
             {
                 _player.Radios.selected = (short)radioId;
                 return true;
@@ -160,11 +160,11 @@ public sealed class RadioControls
 
     public Radio GetRadio(int radio)
     {
-        var dcsPlayerRadioInfo = _player.Radios;
+        var radios = _player.Radios;
 
-        if (dcsPlayerRadioInfo.IsCurrent() &&
-            radio < dcsPlayerRadioInfo.radios.Length && radio >= 0)
-            return dcsPlayerRadioInfo.radios[radio];
+        if (radios.IsCurrent() &&
+            radio < radios.radios.Length && radio >= 0)
+            return radios.radios[radio];
 
         return null;
     }
@@ -213,23 +213,23 @@ public sealed class RadioControls
 
     public void SelectNextRadio()
     {
-        var dcsPlayerRadioInfo = _player.Radios;
+        var radios = _player.Radios;
 
-        if (dcsPlayerRadioInfo.IsCurrent() &&
-            dcsPlayerRadioInfo.control == PlayerRadioInfo.RadioSwitchControls.HOTAS)
+        if (radios.IsCurrent() &&
+            radios.control == PlayerRadios.RadioSwitchControls.HOTAS)
         {
-            if (dcsPlayerRadioInfo.selected < 0
-                || dcsPlayerRadioInfo.selected > dcsPlayerRadioInfo.radios.Length
-                || dcsPlayerRadioInfo.selected + 1 > dcsPlayerRadioInfo.radios.Length)
+            if (radios.selected < 0
+                || radios.selected > radios.radios.Length
+                || radios.selected + 1 > radios.radios.Length)
             {
                 SelectRadio(1);
             }
             else
             {
-                int currentRadio = dcsPlayerRadioInfo.selected;
+                int currentRadio = radios.selected;
 
                 //find next radio
-                for (var i = currentRadio + 1; i < dcsPlayerRadioInfo.radios.Length; i++)
+                for (var i = currentRadio + 1; i < radios.radios.Length; i++)
                     if (SelectRadio(i))
                         return;
 
@@ -243,19 +243,19 @@ public sealed class RadioControls
 
     public void SelectPreviousRadio()
     {
-        var dcsPlayerRadioInfo = _player.Radios;
+        var radios = _player.Radios;
 
-        if (dcsPlayerRadioInfo.IsCurrent() &&
-            dcsPlayerRadioInfo.control == PlayerRadioInfo.RadioSwitchControls.HOTAS)
+        if (radios.IsCurrent() &&
+            radios.control == PlayerRadios.RadioSwitchControls.HOTAS)
         {
-            if (dcsPlayerRadioInfo.selected < 0
-                || dcsPlayerRadioInfo.selected > dcsPlayerRadioInfo.radios.Length)
+            if (radios.selected < 0
+                || radios.selected > radios.radios.Length)
             {
-                dcsPlayerRadioInfo.selected = 1;
+                radios.selected = 1;
             }
             else
             {
-                int currentRadio = dcsPlayerRadioInfo.selected;
+                int currentRadio = radios.selected;
 
                 //find previous radio
                 for (var i = currentRadio - 1; i > 0; i--)
@@ -263,7 +263,7 @@ public sealed class RadioControls
                         return;
 
                 //search down to current radio
-                for (var i = dcsPlayerRadioInfo.radios.Length; i > currentRadio; i--)
+                for (var i = radios.radios.Length; i > currentRadio; i--)
                     if (SelectRadio(i))
                         return;
             }
@@ -307,7 +307,7 @@ public sealed class RadioControls
         if (currentRadio != null && radioId > 0)
             if (currentRadio.modulation != Modulation.DISABLED
                 && _player.Radios.control ==
-                PlayerRadioInfo.RadioSwitchControls.HOTAS)
+                PlayerRadios.RadioSwitchControls.HOTAS)
             {
                 var fixedChannels = _presets;
 
@@ -345,7 +345,7 @@ public sealed class RadioControls
         if (currentRadio != null && radioId > 0)
             if (currentRadio.modulation != Modulation.DISABLED
                 && _player.Radios.control ==
-                PlayerRadioInfo.RadioSwitchControls.HOTAS)
+                PlayerRadios.RadioSwitchControls.HOTAS)
             {
                 var fixedChannels = _presets;
 
@@ -418,23 +418,23 @@ public sealed class RadioControls
 
     public void ToggleGlobalSimultaneousTransmission()
     {
-        var dcsPlayerRadioInfo = _player.Radios;
-        if (dcsPlayerRadioInfo != null)
+        var radios = _player.Radios;
+        if (radios != null)
         {
-            SetGlobalSimultaneousTransmission(!dcsPlayerRadioInfo.simultaneousTransmission);
+            SetGlobalSimultaneousTransmission(!radios.simultaneousTransmission);
         }
     }
 
     public void SetGlobalSimultaneousTransmission(bool enabled)
     {
-        var dcsPlayerRadioInfo = _player.Radios;
-        if (dcsPlayerRadioInfo != null)
+        var radios = _player.Radios;
+        if (radios != null)
         {
-            dcsPlayerRadioInfo.simultaneousTransmission = enabled;
+            radios.simultaneousTransmission = enabled;
 
-            if (!dcsPlayerRadioInfo.simultaneousTransmission)
+            if (!radios.simultaneousTransmission)
             {
-                foreach (var radioBase in dcsPlayerRadioInfo.radios)
+                foreach (var radioBase in radios.radios)
                 {
                     var radio = radioBase;
                     radio.simul = false;
@@ -445,10 +445,10 @@ public sealed class RadioControls
 
     public void ToggleSimultaneous(int radioId)
     {
-        var dcsPlayerRadioInfo = _player.Radios;
-        if (dcsPlayerRadioInfo != null)
+        var radios = _player.Radios;
+        if (radios != null)
         {
-            if (dcsPlayerRadioInfo.simultaneousTransmission)
+            if (radios.simultaneousTransmission)
             {
                 var radio = GetRadio(radioId);
 
@@ -464,10 +464,10 @@ public sealed class RadioControls
 
     public void SetSimultaneous(int radioId, bool enabled)
     {
-        var dcsPlayerRadioInfo = _player.Radios;
-        if (dcsPlayerRadioInfo != null)
+        var radios = _player.Radios;
+        if (radios != null)
         {
-            if (dcsPlayerRadioInfo.simultaneousTransmission)
+            if (radios.simultaneousTransmission)
             {
                 var radio = GetRadio(radioId);
 
@@ -519,13 +519,13 @@ public sealed class RadioControls
 
     public void SetIntercom(int chan)
     {
-        var dcsPlayerRadioInfo = _player.Radios;
+        var radios = _player.Radios;
 
-        if (dcsPlayerRadioInfo.IsCurrent() &&
-            dcsPlayerRadioInfo.unitId >= PlayerRadioInfo.UnitIdOffset)
+        if (radios.IsCurrent() &&
+            radios.unitId >= PlayerRadios.UnitIdOffset)
         {
             _player.IntercomOffset = chan;
-            dcsPlayerRadioInfo.unitId = (uint)(PlayerRadioInfo.UnitIdOffset + chan);
+            radios.unitId = (uint)(PlayerRadios.UnitIdOffset + chan);
             _player.SendSoon();
         }
     }

@@ -27,13 +27,9 @@ public class NetworkMessage
     }
 
     // generated at build time, because reflection doesn't work under NativeAOT (the DCS gateway and lua-srs)
-    internal static readonly IJsonTypeInfoResolver WithoutLocalProperties =
-        NetworkMessageJsonContext.Default.WithAddedModifier(JsonNetworkPropertiesResolver.StripNetworkIgnored);
-
     private static readonly JsonSerializerOptions JsonSerializerSettings = new()
     {
-        // strip out things not required for the TCP sync
-        TypeInfoResolver = WithoutLocalProperties,
+        TypeInfoResolver = NetworkMessageJsonContext.Default,
         DefaultIgnoreCondition = JsonIgnoreCondition.WhenWritingNull,
         IncludeFields = true,
     };
@@ -54,11 +50,11 @@ public class NetworkMessage
 
     public static NetworkMessage Decode(string json) => JsonSerializer.Deserialize(json, DecodeInfo);
 
-    [JsonPropertyName("Client")] public SRClientBase Client { get; set; }
+    [JsonPropertyName("Client")] public ClientData Client { get; set; }
 
     [JsonPropertyName("MsgType")] public MessageType MsgType { get; set; }
 
-    [JsonPropertyName("Clients")] public List<SRClientBase> Clients { get; set; }
+    [JsonPropertyName("Clients")] public List<ClientData> Clients { get; set; }
 
     [JsonPropertyName("ServerSettings")] public Dictionary<string, string> ServerSettings { get; set; }
 

@@ -37,10 +37,10 @@ public sealed class RadioUpdater
     ///     Called when the player has a different aircraft or seat, before its radios are set up, so that a profile
     ///     selected here already applies to them.
     /// </summary>
-    public Func<PlayerRadioInfo, Task> NewAircraft { get; init; } = _ => Task.CompletedTask;
+    public Func<PlayerRadios, Task> NewAircraft { get; init; } = _ => Task.CompletedTask;
 
     /// <returns>Whether anything changed that the server should know.</returns>
-    public async Task<bool> UpdateAsync(PlayerRadioInfo message)
+    public async Task<bool> UpdateAsync(PlayerRadios message)
     {
         var radios = _player.Radios;
         var before = radios.DeepClone();
@@ -52,7 +52,7 @@ public sealed class RadioUpdater
         radios.capabilities = message.capabilities;
         radios.ambient = message.ambient;
         radios.control = _profile.Current.AlwaysAllowHotasControls
-            ? PlayerRadioInfo.RadioSwitchControls.HOTAS
+            ? PlayerRadios.RadioSwitchControls.HOTAS
             : message.control;
         radios.simultaneousTransmissionControl = message.simultaneousTransmissionControl;
 
@@ -70,7 +70,7 @@ public sealed class RadioUpdater
             radios.iff = message.iff;
         }
 
-        if (newUnit || radios.control == PlayerRadioInfo.RadioSwitchControls.IN_COCKPIT)
+        if (newUnit || radios.control == PlayerRadios.RadioSwitchControls.IN_COCKPIT)
             radios.selected = message.selected;
 
         var simultaneous = false;
@@ -92,17 +92,17 @@ public sealed class RadioUpdater
         if (SimultaneousIsUpToGame(radios)) radios.simultaneousTransmission = simultaneous;
 
         // PTT last
-        radios.ptt = _profile.Current.AllowDCSPtt && message.ptt;
+        radios.ptt = _profile.Current.AllowDCSPTT && message.ptt;
 
         UpdateTransponder(radios, message.iff);
         radios.LastUpdate = MonotonicClock.Ticks;
         return !before.Equals(radios);
     }
 
-    private static bool SimultaneousIsUpToGame(PlayerRadioInfo radios)
+    private static bool SimultaneousIsUpToGame(PlayerRadios radios)
     {
         return radios.simultaneousTransmissionControl ==
-               PlayerRadioInfo.SimultaneousTransmissionControl.EXTERNAL_DCS_CONTROL;
+               PlayerRadios.SimultaneousTransmissionControl.EXTERNAL_DCS_CONTROL;
     }
 
     private static void Disable(Radio radio)
@@ -219,7 +219,7 @@ public sealed class RadioUpdater
         {
             _controls.RadioChannelUp(radioId);
         }
-        else if (_player.ExternalAwacsConnected && channel > 0 && channel <= presets.Channels.Count)
+        else if (_player.ExternalAWACSConnected && channel > 0 && channel <= presets.Channels.Count)
         {
             // the channel from the External AWACS radio file
             presets.SelectedPresetChannel = presets.Channels[channel - 1];
@@ -227,7 +227,7 @@ public sealed class RadioUpdater
         }
     }
 
-    private void UpdateTransponder(PlayerRadioInfo radios, Transponder update)
+    private void UpdateTransponder(PlayerRadios radios, Transponder update)
     {
         if (_profile.Current.AlwaysAllowTransponderOverlay && update.control != Transponder.IFFControlMode.DISABLED)
             radios.iff.control = Transponder.IFFControlMode.OVERLAY;

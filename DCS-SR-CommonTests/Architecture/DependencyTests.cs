@@ -28,7 +28,7 @@ public class DependencyTests
         typeof(UDPVoicePacket), typeof(ClientSettingsStore), typeof(IClientAudioContext), typeof(IAudioBackend),
         typeof(WasapiBackend), typeof(IInputDevice), typeof(DirectInputBackend),
         typeof(PlayerState),
-        typeof(TCPClientHandler), typeof(ClientSession), typeof(ClientListViewModel), typeof(SRSServer),
+        typeof(ServerConnection), typeof(ClientSession), typeof(ClientListViewModel), typeof(SRSServer),
         typeof(ServerViewModel),
         typeof(GitHubUpdates)
     ];
@@ -92,7 +92,7 @@ public class DependencyTests
     [TestMethod]
     public void TheConnectionDependsOnlyOnTheProtocolAndSettings()
     {
-        AssertDependsOnlyOn(typeof(TCPClientHandler), "SRS.Client.Net", "SRS.Protocol", "SRS.Settings", "NLog");
+        AssertDependsOnlyOn(typeof(ServerConnection), "SRS.Client.Net", "SRS.Protocol", "SRS.Settings", "NLog");
     }
 
     [TestMethod]

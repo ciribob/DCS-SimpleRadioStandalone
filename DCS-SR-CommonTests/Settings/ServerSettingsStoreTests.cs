@@ -78,7 +78,7 @@ public class ServerSettingsStoreTests
         using var store = Open();
         store.Update(s => s with
         {
-            ExternalAwacsBluePassword = "secret1", ExternalAwacsRedPassword = "secret2", HttpServerApiKey = "secret3"
+            ExternalAWACSBluePassword = "secret1", ExternalAWACSRedPassword = "secret2", HttpServerApiKey = "secret3"
         });
 
         foreach (var (key, value) in store.ToClientSettings())
@@ -97,7 +97,7 @@ public class ServerSettingsStoreTests
         {
             Assert.AreEqual(5010, store.Current.Port);
             Assert.IsTrue(store.Current.CoalitionAudioSecurity);
-            Assert.AreEqual("blue-pass", store.Current.ExternalAwacsBluePassword);
+            Assert.AreEqual("blue-pass", store.Current.ExternalAWACSBluePassword);
         }
 
         Golden.AssertText("existing_server_after_save.cfg", MaskApiKey(File.ReadAllText(_cfg)));
@@ -196,8 +196,8 @@ public class ServerSettingsStoreTests
         foreach (var password in new[]
                      { "p@ss=word", "\"quoted\"", "has # hash", " spaced ", "semi;colon", "{x}", "\"", "a\\", "{a,b}" })
         {
-            using (var store = Open()) store.Update(s => s with { ExternalAwacsBluePassword = password });
-            using (var store = Open()) Assert.AreEqual(password, store.Current.ExternalAwacsBluePassword);
+            using (var store = Open()) store.Update(s => s with { ExternalAWACSBluePassword = password });
+            using (var store = Open()) Assert.AreEqual(password, store.Current.ExternalAWACSBluePassword);
         }
     }
 

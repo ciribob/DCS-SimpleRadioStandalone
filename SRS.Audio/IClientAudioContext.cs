@@ -16,5 +16,5 @@ public interface IClientAudioContext
     ServerSettings Server { get; }
 
     /// <summary>Finds another client on the server.</summary>
-    bool TryGetClient(string guid, out SRClientBase client);
+    bool TryGetClient(string guid, out ClientData client);
 }

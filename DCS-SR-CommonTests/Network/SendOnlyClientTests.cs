@@ -76,7 +76,7 @@ public class SendOnlyClientTests
     [TestMethod]
     public async Task WithoutAServerItEnds()
     {
-        var client = new SendOnlyClient(RawSrsConnection.NewClient("Nobody"),
+        var client = new SendOnlyClient(RawSRSConnection.NewClient("Nobody"),
             new IPEndPoint(IPAddress.Loopback, TestServer.FreePort()));
         client.Connect();
         Assert.IsFalse(await client.Connected.WaitAsync(TimeSpan.FromSeconds(15)));
@@ -88,7 +88,7 @@ public class SendOnlyClientTests
     {
         for (var i = 0; i < 20; i++)
         {
-            var self = RawSrsConnection.NewClient("Hasty");
+            var self = RawSRSConnection.NewClient("Hasty");
             var client = new SendOnlyClient(self, TestServer.Endpoint);
             client.Connect();
             if (i % 2 == 0) await client.Connected;
@@ -101,10 +101,10 @@ public class SendOnlyClientTests
     [TestMethod]
     public void AVoiceConnectionStoppedAtOnceStaysStopped()
     {
-        var self = RawSrsConnection.NewClient("Hasty");
+        var self = RawSRSConnection.NewClient("Hasty");
         for (var i = 0; i < 20; i++)
         {
-            var voice = new UDPVoiceHandler(self.ClientGuid, TestServer.Endpoint);
+            var voice = new VoiceConnection(self.ClientGuid, TestServer.Endpoint);
             var ready = false;
             voice.Connect();
             voice.RequestStop();
@@ -134,7 +134,7 @@ public class SendOnlyClientTests
         TestServer.WaitFor(() => gateway.IsSettled(first.ClientGuid), "others to know the person", 2000);
 
         // the server also lists its own people, but they aren't real clients
-        using var real = new RawSrsConnection();
+        using var real = new RawSRSConnection();
         var pilot = real.Join("Pilot");
         TestServer.WaitFor(() => gateway.RealClients.Any(client => client.ClientGuid == pilot.ClientGuid), "a pilot");
         Assert.IsFalse(gateway.RealClients.Any(client => client.ClientGuid == first.ClientGuid));
@@ -226,25 +226,25 @@ public class SendOnlyClientTests
         }
     }
 
-    private static async Task<(SendOnlyClient Client, SRClientBase Self)> JoinAsync(string name,
+    private static async Task<(SendOnlyClient Client, ClientData Self)> JoinAsync(string name,
         Action<byte[]> received = null)
     {
-        var self = RawSrsConnection.NewClient(name);
+        var self = RawSRSConnection.NewClient(name);
         var client = new SendOnlyClient(self, TestServer.Endpoint, received);
         client.Connect();
         Assert.IsTrue(await client.Connected.WaitAsync(TimeSpan.FromSeconds(5)));
         return (client, self);
     }
 
-    private static SRClientBase Person(string name, double frequency, string guid = null)
+    private static ClientData Person(string name, double frequency, string guid = null)
     {
-        var person = RawSrsConnection.NewClient(name);
+        var person = RawSRSConnection.NewClient(name);
         if (guid != null) person.ClientGuid = guid;
         person.RadioInfo.radios[1].freq = frequency;
         return person;
     }
 
-    private static double Frequency(SRClientBase person)
+    private static double Frequency(ClientData person)
     {
         return TestServer.Clients.TryGetValue(person.ClientGuid, out var client)
             ? client.RadioInfo?.radios[1].freq ?? 0

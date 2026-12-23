@@ -54,7 +54,7 @@ public sealed partial class RadioOverlayViewModel : ObservableObject
         var available = player.radios.Count(radio => radio.modulation != Modulation.DISABLED); // with the intercom
         RadioCount = available == 6 || Exists(5) ? 5 : available == 5 || Exists(4) ? 4 : LeastRadios;
         Controls = available <= 1 ? "" :
-            player.control == PlayerRadioInfo.RadioSwitchControls.HOTAS ? _words.HotasControls : _words.CockpitControls;
+            player.control == PlayerRadios.RadioSwitchControls.HOTAS ? _words.HotasControls : _words.CockpitControls;
 
         bool Exists(int radio)
         {

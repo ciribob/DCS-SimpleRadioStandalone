@@ -15,7 +15,7 @@ namespace SRS.Client.Core;
 public sealed class SRSClient : ISRSClient
 {
     private static readonly Logger Logger = LogManager.GetCurrentClassLogger();
-    private static readonly TimeSpan AwacsTimeout = TimeSpan.FromSeconds(10);
+    private static readonly TimeSpan AWACSTimeout = TimeSpan.FromSeconds(10);
     private readonly IReadOnlyList<Func<ClientSession, IGameAdapter>> _games;
     private readonly object _lock = new();
 
@@ -38,9 +38,9 @@ public sealed class SRSClient : ISRSClient
 
     public event Func<IPEndPoint, Task> Connected;
     public event Func<SRSDisconnect, Task> Disconnected;
-    public event Func<SRClientBase, bool, Task> ClientChanged;
-    public event Func<int, Task> ExternalAwacsGranted;
-    public event Func<Task> ExternalAwacsEnded;
+    public event Func<ClientData, bool, Task> ClientChanged;
+    public event Func<int, Task> ExternalAWACSGranted;
+    public event Func<Task> ExternalAWACSEnded;
 
     public async Task ConnectAsync(IPEndPoint server, CancellationToken cancellationToken = default)
     {
@@ -83,7 +83,7 @@ public sealed class SRSClient : ISRSClient
         return connection == null ? Task.CompletedTask : connection.LeaveAsync();
     }
 
-    public async Task<bool> StartExternalAwacsAsync(string password, string name = null)
+    public async Task<bool> StartExternalAWACSAsync(string password, string name = null)
     {
         Connection connection;
         lock (_lock)
@@ -91,7 +91,7 @@ public sealed class SRSClient : ISRSClient
             connection = _connection;
         }
 
-        return connection != null && await connection.StartExternalAwacsAsync(name ?? Session.Name, password);
+        return connection != null && await connection.StartExternalAWACSAsync(name ?? Session.Name, password);
     }
 
     /// <summary>Leaves the server without waiting for it.</summary>
@@ -141,7 +141,7 @@ public sealed class SRSClient : ISRSClient
         private readonly TaskCompletionSource _over = new(TaskCreationOptions.RunContinuationsAsynchronously);
         private readonly IPEndPoint _server;
         private readonly ClientSession _session;
-        private readonly TCPClientHandler _tcp;
+        private readonly ServerConnection _tcp;
 
         private TaskCompletionSource<bool> _awacs;
         private IVoiceDetector _detector;
@@ -157,7 +157,7 @@ public sealed class SRSClient : ISRSClient
             _client = client;
             _server = server;
             _session = client.Session;
-            _tcp = new TCPClientHandler(new SRClientBase
+            _tcp = new ServerConnection(new ClientData
             {
                 ClientGuid = _session.Guid,
                 Name = _session.Name,
@@ -180,8 +180,8 @@ public sealed class SRSClient : ISRSClient
                 _incompatible = new SRSDisconnect(SRSDisconnectReason.IncompatibleServer, version);
                 return Task.CompletedTask;
             };
-            _tcp.ExternalAwacsGranted += OnExternalAwacsGrantedAsync;
-            _tcp.ExternalAwacsEnded += OnExternalAwacsEndedAsync;
+            _tcp.ExternalAWACSGranted += OnExternalAWACSGrantedAsync;
+            _tcp.ExternalAWACSEnded += OnExternalAWACSEndedAsync;
         }
 
         public bool Leaving => _leaving;
@@ -205,7 +205,7 @@ public sealed class SRSClient : ISRSClient
             await _finished.Task;
         }
 
-        public async Task<bool> StartExternalAwacsAsync(string name, string password)
+        public async Task<bool> StartExternalAWACSAsync(string name, string password)
         {
             if (!_wasConnected) return false;
 
@@ -213,10 +213,10 @@ public sealed class SRSClient : ISRSClient
             Interlocked.Exchange(ref _awacs, answer)?.TrySetResult(false);
             if (_over.Task.IsCompleted) return false;
 
-            await _tcp.RequestExternalAwacsAsync(name, password);
+            await _tcp.RequestExternalAWACSAsync(name, password);
             try
             {
-                return await answer.Task.WaitAsync(AwacsTimeout);
+                return await answer.Task.WaitAsync(AWACSTimeout);
             }
             catch (TimeoutException)
             {
@@ -256,7 +256,7 @@ public sealed class SRSClient : ISRSClient
             _session.Player.IsConnected = false;
             _voice?.Stop();
             if (_games != null) _games.Dispose();
-            else _session.ExternalAwacs.Stop();
+            else _session.ExternalAWACS.Stop();
             _session.Player.Radios.Reset();
             _session.Player.Side.Reset();
 
@@ -283,25 +283,25 @@ public sealed class SRSClient : ISRSClient
             }
         }
 
-        private Task OnClientChangedAsync(SRClientBase client, bool there)
+        private Task OnClientChangedAsync(ClientData client, bool there)
         {
             if (!there) _voice?.Mixer.RemoveSender(client.ClientGuid);
             return RaiseAsync(_client.ClientChanged, handler => handler(client, there));
         }
 
-        private async Task OnExternalAwacsGrantedAsync(int side)
+        private async Task OnExternalAWACSGrantedAsync(int side)
         {
             // first: a handler may change the name the radios are sent with
-            await RaiseAsync(_client.ExternalAwacsGranted, handler => handler(side));
-            _session.ExternalAwacs.Start(side);
+            await RaiseAsync(_client.ExternalAWACSGranted, handler => handler(side));
+            _session.ExternalAWACS.Start(side);
             Interlocked.Exchange(ref _awacs, null)?.TrySetResult(true);
         }
 
-        private async Task OnExternalAwacsEndedAsync()
+        private async Task OnExternalAWACSEndedAsync()
         {
-            _session.ExternalAwacs.Stop();
+            _session.ExternalAWACS.Stop();
             Interlocked.Exchange(ref _awacs, null)?.TrySetResult(false);
-            await RaiseAsync(_client.ExternalAwacsEnded, handler => handler());
+            await RaiseAsync(_client.ExternalAWACSEnded, handler => handler());
         }
     }
 }

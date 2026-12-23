@@ -30,7 +30,7 @@ public sealed class GatewayClient
 
     private readonly string _guid = ShortGuid.NewGuid();
     private readonly string _name;
-    private readonly Dictionary<string, (SRClientBase Client, long Since)> _registered = new();
+    private readonly Dictionary<string, (ClientData Client, long Since)> _registered = new();
     private readonly Func<IPEndPoint> _server;
     private TimeSpan _backoff = MinBackoff;
     private long _nextAttempt = long.MinValue;
@@ -49,7 +49,7 @@ public sealed class GatewayClient
     public Action<byte[]> VoiceReceived { get; init; }
 
     /// <summary>Someone joined or changed (true), or left (false). Called on the thread of the connection.</summary>
-    public Action<SRClientBase, bool> ClientChanged { get; init; }
+    public Action<ClientData, bool> ClientChanged { get; init; }
 
     /// <summary>The connection was made or lost: call <see cref="Update" /> soon. Raised on any thread.</summary>
     public event Action UpdateNeeded;
@@ -58,7 +58,7 @@ public sealed class GatewayClient
     public bool IsConnected { get; private set; }
 
     /// <summary>The clients on the server that no gateway speaks for.</summary>
-    public IEnumerable<SRClientBase> RealClients => _connection == null
+    public IEnumerable<ClientData> RealClients => _connection == null
         ? []
         // the server doesn't say that our own are gateway clients
         : _connection.Clients.Values.Where(client => !client.Gateway && !client.GatewayClient &&
@@ -96,7 +96,7 @@ public sealed class GatewayClient
     }
 
     /// <summary>Adds a client, or changes it if it is different. Does nothing without a connection.</summary>
-    public void Set(SRClientBase client)
+    public void Set(ClientData client)
     {
         if (!IsConnected) return;
 
@@ -160,13 +160,13 @@ public sealed class GatewayClient
         _started = now;
         try
         {
-            var connection = new SendOnlyClient(new SRClientBase
+            var connection = new SendOnlyClient(new ClientData
             {
                 ClientGuid = _guid,
                 Name = _name,
                 Coalition = 0,
                 Gateway = true,
-                RadioInfo = new PlayerRadioInfoBase(),
+                RadioInfo = new PlayerRadioData(),
                 LatLngPosition = new LatLngPosition()
             }, _server(), VoiceReceived);
             Logger.Info($"Connecting to SRS at {connection.Server}");

@@ -1,4 +1,5 @@
-﻿namespace SRS.Protocol.Player;
+﻿using System.Text.Json.Serialization;
+namespace SRS.Protocol.Player;
 
 
 using System;
@@ -7,38 +8,38 @@ using System;
 //any changes to Radio.cs must also be here
 public class CustomRadio
 {
-    public int channel = -1;
+    [JsonPropertyName("channel")] public int channel = -1;
 
-    public bool enc; // encryption enabled
-    public byte encKey;
+    [JsonPropertyName("enc")] public bool enc; // encryption enabled
+    [JsonPropertyName("encKey")] public byte encKey;
 
-    public int encMode = 0;
-    public bool expansion;
+    [JsonPropertyName("encMode")] public int encMode = 0;
+    [JsonPropertyName("expansion")] public bool expansion;
 
-    public double freq = 1;
+    [JsonPropertyName("freq")] public double freq = 1;
 
-    public double freqMax = 1;
+    [JsonPropertyName("freqMax")] public double freqMax = 1;
 
-    public double freqMin = 1;
+    [JsonPropertyName("freqMin")] public double freqMin = 1;
 
-    public int freqMode = 0;
+    [JsonPropertyName("freqMode")] public int freqMode = 0;
     
-    public int guardFreqMode = 0;
+    [JsonPropertyName("guardFreqMode")] public int guardFreqMode = 0;
 
-    public Modulation modulation = Modulation.DISABLED;
+    [JsonPropertyName("modulation")] public Modulation modulation = Modulation.DISABLED;
 
-    public string name = "";
+    [JsonPropertyName("name")] public string name = "";
 
     // Radio model (arc210, link16, r812, etc).
-    public string model = "";
+    [JsonPropertyName("model")] public string model = "";
     
-    public int rtMode = 2;
+    [JsonPropertyName("rtMode")] public int rtMode = 2;
 
-    public bool rxOnly;
+    [JsonPropertyName("rxOnly")] public bool rxOnly;
 
-    public double secFreq = 1;
+    [JsonPropertyName("secFreq")] public double secFreq = 1;
     
-    public int volMode = 0;
+    [JsonPropertyName("volMode")] public int volMode = 0;
 
-    public bool simul;
+    [JsonPropertyName("simul")] public bool simul;
 }

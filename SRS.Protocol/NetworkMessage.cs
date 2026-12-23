@@ -54,17 +54,17 @@ public class NetworkMessage
 
     public static NetworkMessage Decode(string json) => JsonSerializer.Deserialize(json, DecodeInfo);
 
-    public SRClientBase Client { get; set; }
+    [JsonPropertyName("Client")] public SRClientBase Client { get; set; }
 
-    public MessageType MsgType { get; set; }
+    [JsonPropertyName("MsgType")] public MessageType MsgType { get; set; }
 
-    public List<SRClientBase> Clients { get; set; }
+    [JsonPropertyName("Clients")] public List<SRClientBase> Clients { get; set; }
 
-    public Dictionary<string, string> ServerSettings { get; set; }
+    [JsonPropertyName("ServerSettings")] public Dictionary<string, string> ServerSettings { get; set; }
 
-    public string ExternalAWACSModePassword { get; set; }
+    [JsonPropertyName("ExternalAWACSModePassword")] public string ExternalAWACSModePassword { get; set; }
 
-    public string Version { get; set; }
+    [JsonPropertyName("Version")] public string Version { get; set; }
 
     public string Encode()
     {

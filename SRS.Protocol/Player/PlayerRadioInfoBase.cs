@@ -6,19 +6,19 @@ namespace SRS.Protocol.Player;
 
 public class PlayerRadioInfoBase
 {
-    public Ambient ambient = new()
+    [JsonPropertyName("ambient")] public Ambient ambient = new()
     {
         vol = 0.0f,
         abType = ""
     };
 
-    public Transponder iff = new();
+    [JsonPropertyName("iff")] public Transponder iff = new();
 
-    public RadioBase[] radios = new RadioBase[Constants.MAX_RADIOS]; //10 + intercom
+    [JsonPropertyName("radios")] public RadioBase[] radios = new RadioBase[Constants.MAX_RADIOS]; //10 + intercom
 
-    public string unit = "";
+    [JsonPropertyName("unit")] public string unit = "";
 
-    public uint unitId;
+    [JsonPropertyName("unitId")] public uint unitId;
 
 
     public PlayerRadioInfoBase()

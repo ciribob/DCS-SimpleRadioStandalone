@@ -1,7 +1,8 @@
-﻿namespace SRS.Protocol.Player;
+﻿using System.Text.Json.Serialization;
+namespace SRS.Protocol.Player;
 
 public class ServerPresetChannel
 {
-    public string Name { get; set; } = "";
-    public double Frequency { get; set; }
+    [JsonPropertyName("Name")] public string Name { get; set; } = "";
+    [JsonPropertyName("Frequency")] public double Frequency { get; set; }
 }

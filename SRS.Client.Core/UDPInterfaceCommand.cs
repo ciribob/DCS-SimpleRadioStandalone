@@ -1,4 +1,5 @@
-﻿namespace SRS.Client.Core;
+﻿using System.Text.Json.Serialization;
+namespace SRS.Client.Core;
 
 public class UDPInterfaceCommand
 {
@@ -29,12 +30,12 @@ public class UDPInterfaceCommand
         // INTERCOM_VOLUME = SET_VOLUME (5) RadioId = 0
     }
 
-    public int RadioId { get; set; }
-    public double Frequency { get; set; }
-    public UDPCommandType Command { get; set; }
-    public float Volume { get; set; }
+    [JsonPropertyName("RadioId")] public int RadioId { get; set; }
+    [JsonPropertyName("Frequency")] public double Frequency { get; set; }
+    [JsonPropertyName("Command")] public UDPCommandType Command { get; set; }
+    [JsonPropertyName("Volume")] public float Volume { get; set; }
 
-    public bool Enabled { get; set; }
+    [JsonPropertyName("Enabled")] public bool Enabled { get; set; }
 
-    public int Code { get; set; }
+    [JsonPropertyName("Code")] public int Code { get; set; }
 }

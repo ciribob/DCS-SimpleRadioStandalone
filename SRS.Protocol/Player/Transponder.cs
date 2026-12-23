@@ -29,18 +29,18 @@ public class Transponder
         IDENT = 2
     }
 
-    public IFFControlMode control = IFFControlMode.DISABLED;
+    [JsonPropertyName("control")] public IFFControlMode control = IFFControlMode.DISABLED;
 
     [JsonIgnore] public bool expansion = false;
 
-    public int mic = -1;
+    [JsonPropertyName("mic")] public int mic = -1;
 
-    public int mode1 = -1;
-    public int mode2 = -1;
-    public int mode3 = -1;
-    public bool mode4;
+    [JsonPropertyName("mode1")] public int mode1 = -1;
+    [JsonPropertyName("mode2")] public int mode2 = -1;
+    [JsonPropertyName("mode3")] public int mode3 = -1;
+    [JsonPropertyName("mode4")] public bool mode4;
 
-    public IFFStatus status = IFFStatus.OFF;
+    [JsonPropertyName("status")] public IFFStatus status = IFFStatus.OFF;
 
     public override bool Equals(object obj)
     {

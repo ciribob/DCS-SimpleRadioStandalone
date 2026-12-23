@@ -1,15 +1,16 @@
 ﻿using System;
+using System.Text.Json.Serialization;
 using SRS.Protocol.Player;
 
 namespace SRS.Radios.State;
 
 public class PlayerSideInfo
 {
-    public string name = "";
-    public int seat; // 0 is front / normal - 1 is back seat
-    public int side;
+    [JsonPropertyName("name")] public string name = "";
+    [JsonPropertyName("seat")] public int seat; // 0 is front / normal - 1 is back seat
+    [JsonPropertyName("side")] public int side;
 
-    public LatLngPosition LngLngPosition { get; set; } = new();
+    [JsonPropertyName("LngLngPosition")] public LatLngPosition LngLngPosition { get; set; } = new();
 
     public override bool Equals(object obj)
     {

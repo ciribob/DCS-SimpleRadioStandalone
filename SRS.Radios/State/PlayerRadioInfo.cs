@@ -24,43 +24,42 @@ public class PlayerRadioInfo
     [JsonIgnore] public static readonly uint
         UnitIdOffset = 100000000; // this is where non aircraft "Unit" Ids start from for satcom intercom
 
-    public Ambient ambient = new()
+    [JsonPropertyName("ambient")] public Ambient ambient = new()
     {
         vol = 0.0f,
         abType = ""
     };
 
-    public AircraftCapabilities capabilities = new();
+    [JsonPropertyName("capabilities")] public AircraftCapabilities capabilities = new();
 
-    public RadioSwitchControls control = RadioSwitchControls.HOTAS;
+    [JsonPropertyName("control")] public RadioSwitchControls control = RadioSwitchControls.HOTAS;
 
-    public Transponder iff = new();
+    [JsonPropertyName("iff")] public Transponder iff = new();
 
-    public bool inAircraft = false;
+    [JsonPropertyName("inAircraft")] public bool inAircraft = false;
 
-    public bool intercomHotMic = false; //if true switch to intercom and transmit
+    [JsonPropertyName("intercomHotMic")] public bool intercomHotMic = false; //if true switch to intercom and transmit
 
-    public LatLngPosition latLng = new();
+    [JsonPropertyName("latLng")] public LatLngPosition latLng = new();
 
-    public string name = "";
+    [JsonPropertyName("name")] public string name = "";
 
-    public volatile bool ptt;
+    [JsonPropertyName("ptt")] public volatile bool ptt;
 
-    public Radio[] radios = new Radio[Constants.MAX_RADIOS]; //10 + intercom
+    [JsonPropertyName("radios")] public Radio[] radios = new Radio[Constants.MAX_RADIOS]; //10 + intercom
 
-    public int seat;
+    [JsonPropertyName("seat")] public int seat;
 
-    public short selected;
+    [JsonPropertyName("selected")] public short selected;
 
-    public bool
-        simultaneousTransmission; // Global toggle enabling simultaneous transmission on multiple radios, activated via the AWACS panel
+    [JsonPropertyName("simultaneousTransmission")] public bool simultaneousTransmission; // Global toggle enabling simultaneous transmission on multiple radios, activated via the AWACS panel
 
-    public SimultaneousTransmissionControl simultaneousTransmissionControl =
+    [JsonPropertyName("simultaneousTransmissionControl")] public SimultaneousTransmissionControl simultaneousTransmissionControl =
         SimultaneousTransmissionControl.EXTERNAL_DCS_CONTROL;
 
-    public string unit = "";
+    [JsonPropertyName("unit")] public string unit = "";
 
-    public uint unitId;
+    [JsonPropertyName("unitId")] public uint unitId;
 
     public PlayerRadioInfo()
     {

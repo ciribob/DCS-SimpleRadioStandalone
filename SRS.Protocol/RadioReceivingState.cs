@@ -1,20 +1,21 @@
 ﻿using System;
+using System.Text.Json.Serialization;
 
 namespace SRS.Protocol;
 
 public class RadioReceivingState
 {
-    public long LastReceivedAt { get; set; }
+    [JsonPropertyName("LastReceivedAt")] public long LastReceivedAt { get; set; }
 
-    public bool IsSecondary { get; set; }
-    public bool IsSimultaneous { get; set; }
-    public int ReceivedOn { get; set; }
+    [JsonPropertyName("IsSecondary")] public bool IsSecondary { get; set; }
+    [JsonPropertyName("IsSimultaneous")] public bool IsSimultaneous { get; set; }
+    [JsonPropertyName("ReceivedOn")] public int ReceivedOn { get; set; }
 
-    public bool PlayedEndOfTransmission { get; set; }
+    [JsonPropertyName("PlayedEndOfTransmission")] public bool PlayedEndOfTransmission { get; set; }
 
-    public string SentBy { get; set; }
+    [JsonPropertyName("SentBy")] public string SentBy { get; set; }
 
-    public bool IsReceiving => TimeSpan.FromTicks(MonotonicClock.Ticks - LastReceivedAt).TotalMilliseconds < 350;
+    [JsonPropertyName("IsReceiving")] public bool IsReceiving => TimeSpan.FromTicks(MonotonicClock.Ticks - LastReceivedAt).TotalMilliseconds < 350;
 
     public static RadioReceivingState Now(int radio, bool onGuard)
     {

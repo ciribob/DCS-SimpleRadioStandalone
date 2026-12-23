@@ -6,9 +6,9 @@ public class RadioSendingState
 {
     [JsonIgnore] public long LastSentAt { get; set; }
 
-    public bool IsSending { get; set; }
+    [JsonPropertyName("IsSending")] public bool IsSending { get; set; }
 
-    public int SendingOn { get; set; }
+    [JsonPropertyName("SendingOn")] public int SendingOn { get; set; }
 
-    public int IsEncrypted { get; set; }
+    [JsonPropertyName("IsEncrypted")] public int IsEncrypted { get; set; }
 }

@@ -1,16 +1,17 @@
-﻿using RadioReceivingState = SRS.Protocol.RadioReceivingState;
+﻿using System.Text.Json.Serialization;
+using RadioReceivingState = SRS.Protocol.RadioReceivingState;
 
 namespace SRS.Radios.State;
 
 public struct CombinedRadioState
 {
-    public PlayerRadioInfo RadioInfo;
+    [JsonPropertyName("RadioInfo")] public PlayerRadioInfo RadioInfo;
 
-    public RadioSendingState RadioSendingState;
+    [JsonPropertyName("RadioSendingState")] public RadioSendingState RadioSendingState;
 
-    public RadioReceivingState[] RadioReceivingState;
+    [JsonPropertyName("RadioReceivingState")] public RadioReceivingState[] RadioReceivingState;
 
-    public int ClientCountConnected;
+    [JsonPropertyName("ClientCountConnected")] public int ClientCountConnected;
 
-    public int[] TunedClients;
+    [JsonPropertyName("TunedClients")] public int[] TunedClients;
 }

@@ -25,32 +25,32 @@ public class SRClientBase
         CopyMetadataFrom(other);
     }
 
-    public string ClientGuid { get; set; }
+    [JsonPropertyName("ClientGuid")] public string ClientGuid { get; set; }
 
-    public string Name
+    [JsonPropertyName("Name")] public string Name
     {
         get => _name;
         set => _name = string.IsNullOrEmpty(value) ? "---" : value;
     }
 
     /// <summary>0 for spectators, 1 for red, 2 for blue.</summary>
-    public int Coalition { get; set; }
+    [JsonPropertyName("Coalition")] public int Coalition { get; set; }
 
-    public bool AllowRecord { get; set; }
+    [JsonPropertyName("AllowRecord")] public bool AllowRecord { get; set; }
 
-    public int Seat { get; set; }
+    [JsonPropertyName("Seat")] public int Seat { get; set; }
 
-    public PlayerRadioInfoBase RadioInfo { get; set; }
+    [JsonPropertyName("RadioInfo")] public PlayerRadioInfoBase RadioInfo { get; set; }
 
-    public LatLngPosition LatLngPosition { get; set; }
+    [JsonPropertyName("LatLngPosition")] public LatLngPosition LatLngPosition { get; set; }
 
     /// <summary>A program that speaks for others over its connection.</summary>
-    public bool Gateway { get; set; }
+    [JsonPropertyName("Gateway")] public bool Gateway { get; set; }
 
-    public int DISEntityId { get; set; } = -1;
+    [JsonPropertyName("DISEntityId")] public int DISEntityId { get; set; } = -1;
 
     /// <summary>Somebody a gateway speaks for.</summary>
-    public bool GatewayClient { get; set; }
+    [JsonPropertyName("GatewayClient")] public bool GatewayClient { get; set; }
 
     public override string ToString()
     {

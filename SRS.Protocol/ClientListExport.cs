@@ -1,5 +1,6 @@
 ﻿using System.Collections.Generic;
 using System.Text.Json;
+using System.Text.Json.Serialization;
 using System.Text.Json.Serialization.Metadata;
 using SRS.Protocol.Player;
 
@@ -15,9 +16,9 @@ public struct ClientListExport
             IncludeFields = true
         }.GetTypeInfo(typeof(ClientListExport));
 
-    public ICollection<SRClientBase> Clients { get; set; }
+    [JsonPropertyName("Clients")] public ICollection<SRClientBase> Clients { get; set; }
 
-    public string ServerVersion { get; set; }
+    [JsonPropertyName("ServerVersion")] public string ServerVersion { get; set; }
 
     public readonly string Encode()
     {

@@ -1,4 +1,5 @@
 ﻿using System;
+using System.Text.Json.Serialization;
 
 namespace SRS.Protocol.Player;
 
@@ -11,7 +12,7 @@ public class LatLngPosition
     private double _lat;
     private double _lng;
 
-    public double alt
+    [JsonPropertyName("alt")] public double alt
     {
         get => _alt;
         set
@@ -23,7 +24,7 @@ public class LatLngPosition
         }
     }
 
-    public double lat
+    [JsonPropertyName("lat")] public double lat
     {
         get => _lat;
         set
@@ -35,7 +36,7 @@ public class LatLngPosition
         }
     }
 
-    public double lng
+    [JsonPropertyName("lng")] public double lng
     {
         get => _lng;
         set

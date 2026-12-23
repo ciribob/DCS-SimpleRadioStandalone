@@ -1,14 +1,15 @@
-﻿namespace SRS.Radios.State;
+﻿using System.Text.Json.Serialization;
+namespace SRS.Radios.State;
 
 public struct AircraftCapabilities
 {
-    public bool dcsPtt;
+    [JsonPropertyName("dcsPtt")] public bool dcsPtt;
 
-    public bool dcsIFF;
+    [JsonPropertyName("dcsIFF")] public bool dcsIFF;
 
-    public bool dcsRadioSwitch;
+    [JsonPropertyName("dcsRadioSwitch")] public bool dcsRadioSwitch;
 
-    public bool intercomHotMic;
+    [JsonPropertyName("intercomHotMic")] public bool intercomHotMic;
 
-    public string desc;
+    [JsonPropertyName("desc")] public string desc;
 }

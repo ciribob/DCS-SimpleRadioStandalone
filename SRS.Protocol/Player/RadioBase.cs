@@ -1,4 +1,5 @@
 ﻿using System;
+using System.Text.Json.Serialization;
 using System.Text.RegularExpressions;
 
 namespace SRS.Protocol.Player;
@@ -6,22 +7,22 @@ namespace SRS.Protocol.Player;
 public partial class RadioBase
 {
     private string _name = "";
-    public bool enc; // encryption enabled
-    public byte encKey;
-    public double freq = 1;
-    public Modulation modulation = Modulation.DISABLED;
+    [JsonPropertyName("enc")] public bool enc; // encryption enabled
+    [JsonPropertyName("encKey")] public byte encKey;
+    [JsonPropertyName("freq")] public double freq = 1;
+    [JsonPropertyName("modulation")] public Modulation modulation = Modulation.DISABLED;
 
     //should the radio restransmit?
-    public bool retransmit = false;
-    public double secFreq = 1;
+    [JsonPropertyName("retransmit")] public bool retransmit = false;
+    [JsonPropertyName("secFreq")] public double secFreq = 1;
 
     //override for intercom - to allow tuning to another units intercom for instructor mode
-    public uint IntercomUnitId { get; set; } = 0;
+    [JsonPropertyName("IntercomUnitId")] public uint IntercomUnitId { get; set; } = 0;
 
     private string _model = "";
 
     // Radio model, lowercase alphanumeric only (arc123, r456, etc).
-    public string Model
+    [JsonPropertyName("Model")] public string Model
     {
         get => _model;
         set { 
@@ -38,7 +39,7 @@ public partial class RadioBase
         }
     }
 
-    public string Name
+    [JsonPropertyName("Name")] public string Name
     {
         get => _name;
         set

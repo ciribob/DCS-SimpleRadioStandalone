@@ -1,9 +1,10 @@
-﻿namespace SRS.Adapters.DCS;
+﻿using System.Text.Json.Serialization;
+namespace SRS.Adapters.DCS;
 
 public struct DCSLosCheckResult
 {
-    public string id;
-    public float los;
+    [JsonPropertyName("id")] public string id;
+    [JsonPropertyName("los")] public float los;
 
     public override string ToString()
     {

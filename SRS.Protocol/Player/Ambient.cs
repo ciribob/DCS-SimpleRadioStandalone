@@ -1,12 +1,13 @@
 ﻿using System;
+using System.Text.Json.Serialization;
 
 namespace SRS.Protocol.Player;
 
 public class Ambient
 {
     //  public float pitch = 1.0f;
-    public string abType = "";
-    public float vol = 0.15f;
+    [JsonPropertyName("abType")] public string abType = "";
+    [JsonPropertyName("vol")] public float vol = 0.15f;
 
     public override bool Equals(object obj)
     {

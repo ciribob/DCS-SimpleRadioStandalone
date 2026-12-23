@@ -8,7 +8,7 @@ namespace Ciribob.DCS.SimpleRadio.Standalone.Lua
     /// or get_param_handle (they're only in the Export environment).
     ///
     /// CockpitBase.dll can create a Lua state that has list_indication. We keep one and call it in there.
-    /// Parameters use the C API from DCS World\API\include\Cockpit\ccParametersAPI.h.
+    /// Parameters use DCS's C API. The imports are in Native.cs.
     ///
     /// Only call from the simulation thread (onSimulationFrame), never from a coroutine or another thread.
     /// On failure the functions return nil and a message, so Lua can assert() them. They don't raise Lua errors,
@@ -16,12 +16,6 @@ namespace Ciribob.DCS.SimpleRadio.Standalone.Lua
     /// </summary>
     internal static unsafe class Cockpit
     {
-        private static delegate* unmanaged<IntPtr, IntPtr> _openState;
-        private static delegate* unmanaged<IntPtr, void> _closeState;
-        private static delegate* unmanaged<IntPtr, IntPtr> _getParameter;
-        private static delegate* unmanaged<IntPtr, double*, byte, byte> _parameterToNumber;
-        private static delegate* unmanaged<IntPtr, byte*, uint, byte> _parameterToString;
-
         // DCS's cockpit Lua state: opened by the first read, until close()
         private static IntPtr _cockpitState;
 
@@ -33,28 +27,11 @@ namespace Ciribob.DCS.SimpleRadio.Standalone.Lua
             new()
         ];
 
-        // require("srs.cockpit"). If it fails, require returns the message instead of a table.
+        // require("srs.cockpit")
         [UnmanagedCallersOnly(EntryPoint = "luaopen_srs_cockpit")]
         public static int LuaOpen(IntPtr L)
         {
-            var lua = new State(L);
-            try
-            {
-                // DCS has loaded it already. Loading it again stops it being unloaded, so the addresses stay valid.
-                var module = NativeLibrary.Load("CockpitBase.dll");
-                _openState = (delegate* unmanaged<IntPtr, IntPtr>)NativeLibrary.GetExport(module, "ed_cockpit_open_lua_state");
-                _closeState = (delegate* unmanaged<IntPtr, void>)NativeLibrary.GetExport(module, "ed_cockpit_close_lua_state");
-                _getParameter = (delegate* unmanaged<IntPtr, IntPtr>)NativeLibrary.GetExport(module, "ed_cockpit_get_parameter_handle");
-                _parameterToNumber = (delegate* unmanaged<IntPtr, double*, byte, byte>)NativeLibrary.GetExport(module, "ed_cockpit_parameter_value_to_number");
-                _parameterToString = (delegate* unmanaged<IntPtr, byte*, uint, byte>)NativeLibrary.GetExport(module, "ed_cockpit_parameter_value_to_string");
-
-                lua.Register("srs_cockpit", registry);
-            }
-            catch (Exception e)
-            {
-                lua.Push(e.Message);
-            }
-
+            new State(L).Register("srs_cockpit", registry);
             return 1;
         }
 
@@ -93,12 +70,11 @@ namespace Ciribob.DCS.SimpleRadio.Standalone.Lua
             if (Native.lua_type(L, 1) != Native.Types.LUA_TSTRING)
                 throw new ArgumentException("the parameter name must be a string");
 
-            var parameter = _getParameter(Native.lua_tolstring(L, 1, out _));
+            var parameter = Native.ed_cockpit_get_parameter_handle(Native.lua_tolstring(L, 1, out _));
             if (parameter == IntPtr.Zero)
                 throw new InvalidOperationException("no such parameter");
 
-            double number;
-            if (_parameterToNumber(parameter, &number, 0) != 0)
+            if (Native.ed_cockpit_parameter_value_to_number(parameter, out var number, 0) != 0)
             {
                 Native.lua_pushnumber(L, number);
                 return 1;
@@ -106,7 +82,7 @@ namespace Ciribob.DCS.SimpleRadio.Standalone.Lua
 
             const int size = 1024;
             var text = stackalloc byte[size];
-            if (_parameterToString(parameter, text, size) == 0)
+            if (Native.ed_cockpit_parameter_value_to_string(parameter, text, size) == 0)
                 throw new InvalidOperationException("the parameter has no value");
 
             text[size - 1] = 0;
@@ -120,7 +96,7 @@ namespace Ciribob.DCS.SimpleRadio.Standalone.Lua
         {
             if (_cockpitState != IntPtr.Zero)
             {
-                _closeState(_cockpitState);
+                Native.ed_cockpit_close_lua_state(_cockpitState);
                 _cockpitState = IntPtr.Zero;
             }
 
@@ -136,7 +112,7 @@ namespace Ciribob.DCS.SimpleRadio.Standalone.Lua
             if (_cockpitState == IntPtr.Zero)
             {
                 // The argument is an optional name. DCS reads it, so it has to be passed.
-                _cockpitState = _openState(IntPtr.Zero);
+                _cockpitState = Native.ed_cockpit_open_lua_state(IntPtr.Zero);
                 if (_cockpitState == IntPtr.Zero)
                     throw new InvalidOperationException("DCS didn't open a cockpit Lua state");
             }

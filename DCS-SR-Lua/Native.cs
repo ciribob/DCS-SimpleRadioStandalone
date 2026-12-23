@@ -134,6 +134,22 @@ namespace Ciribob.DCS.SimpleRadio.Standalone.Lua
         [LibraryImport("lua")]
         internal static partial int lua_pcall(lua_State L, int nargs, int nresults, int errfunc);
 
+        #region CockpitBase
+        // DCS's own functions. The parameter ones are in DCS World\API\include\Cockpit\ccParametersAPI.h, the state ones
+        // aren't documented. DCS has already loaded CockpitBase.dll, and .NET keeps each address after the first call.
+        [LibraryImport("CockpitBase")]
+        internal static partial lua_State ed_cockpit_open_lua_state(IntPtr name);
+        [LibraryImport("CockpitBase")]
+        internal static partial void ed_cockpit_close_lua_state(lua_State L);
+
+        [LibraryImport("CockpitBase")]
+        internal static partial IntPtr ed_cockpit_get_parameter_handle(IntPtr name);
+        [LibraryImport("CockpitBase")]
+        internal static partial byte ed_cockpit_parameter_value_to_number(IntPtr parameter, out double value, byte interpolated);
+        [LibraryImport("CockpitBase")]
+        internal static unsafe partial byte ed_cockpit_parameter_value_to_string(IntPtr parameter, byte* buffer, uint size);
+        #endregion CockpitBase
+
         #region Macros
         internal static bool lua_istable(lua_State L, int idx)
         {

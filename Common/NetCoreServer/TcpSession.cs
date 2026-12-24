@@ -137,8 +137,9 @@ public class TcpSession : IDisposable
         if (_sendBufferMain.IsEmpty)
             OnEmpty();
 
-        // Try to receive something from the client
-        TryReceive();
+        // Try to receive something from the client. Not on this thread, which is the one accepting connections: with
+        // data already there and more arriving, it would stay reading and nobody else would get in
+        ThreadPool.UnsafeQueueUserWorkItem(session => session.TryReceive(), this, false);
     }
 
     /// <summary>
@@ -417,24 +418,25 @@ public class TcpSession : IDisposable
         if (!IsConnected)
             return;
 
-        var process = true;
-
-        while (process)
+        try
         {
-            process = false;
-
-            try
-            {
-                // Async receive with the receive handler
-                _receiving = true;
-                _receiveEventArg.SetBuffer(_receiveBuffer.Data, 0, (int)_receiveBuffer.Capacity);
-                if (!Socket.ReceiveAsync(_receiveEventArg))
-                    process = ProcessReceive(_receiveEventArg);
-            }
-            catch (ObjectDisposedException)
-            {
-            }
+            // Async receive with the receive handler
+            _receiving = true;
+            _receiveEventArg.SetBuffer(_receiveBuffer.Data, 0, (int)_receiveBuffer.Capacity);
+            if (!Socket.ReceiveAsync(_receiveEventArg))
+                // the data was already there: take a turn behind the other work instead of looping here, or a client
+                // that sends without pause keeps a thread for itself
+                ThreadPool.UnsafeQueueUserWorkItem(session => session.CompleteReceive(), this, false);
         }
+        catch (ObjectDisposedException)
+        {
+        }
+    }
+
+    private void CompleteReceive()
+    {
+        if (ProcessReceive(_receiveEventArg))
+            TryReceive();
     }
 
     /// <summary>

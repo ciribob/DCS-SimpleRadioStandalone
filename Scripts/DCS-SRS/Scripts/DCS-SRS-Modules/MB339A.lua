@@ -1,17 +1,17 @@
-function exportRadioMB339A(_data, SR)
+local function exportRadioMB339A(_data, SR)
     _data.capabilities = { dcsPtt = true, dcsIFF = true, dcsRadioSwitch = true, intercomHotMic = false, desc = "To enable the Intercom HotMic pull the INT knob located on ICS" }
 
-    local main_panel = GetDevice(0)
+    local main_panel = Export.GetDevice(0)
 
     local intercom_device_id = main_panel:get_srs_device_id(0)
     local comm1_device_id = main_panel:get_srs_device_id(1)
     local comm2_device_id = main_panel:get_srs_device_id(2)
     local iff_device_id = main_panel:get_srs_device_id(3)
     
-    local ARC150_device = GetDevice(comm1_device_id)
-    local SRT_651_device = GetDevice(comm2_device_id)
-    local intercom_device = GetDevice(intercom_device_id)
-    local iff_device = GetDevice(iff_device_id)
+    local ARC150_device = Export.GetDevice(comm1_device_id)
+    local SRT_651_device = Export.GetDevice(comm2_device_id)
+    local intercom_device = Export.GetDevice(intercom_device_id)
+    local iff_device = Export.GetDevice(iff_device_id)
 
     -- Intercom Function
     _data.radios[1].name = "Intercom"

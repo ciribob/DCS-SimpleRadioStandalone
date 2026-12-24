@@ -1,4 +1,4 @@
-function exportRadioMI24P(_data, SR)
+local function exportRadioMI24P(_data, SR)
 
     _data.capabilities = { dcsPtt = true, dcsIFF = false, dcsRadioSwitch = true, intercomHotMic = true, desc = "Use Radio/ICS Switch to control Intercom Hot Mic" }
 
@@ -46,7 +46,7 @@ function exportRadioMI24P(_data, SR)
     _data.radios[5].model = SR.RadioModels.R_852
 
     -- TODO check
-    local _seat = SR.lastKnownSeat --get_param_handle("SEAT"):get()
+    local _seat = SR.lastKnownSeat
 
     if _seat == 0 then
 

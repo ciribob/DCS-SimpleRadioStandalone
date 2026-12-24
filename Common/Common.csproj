@@ -11,8 +11,7 @@
         <ImportWindowsDesktopTargets>false</ImportWindowsDesktopTargets>
         <AllowUnsafeBlocks>true</AllowUnsafeBlocks>
         <Company>Ciribob - GitHub.com/Ciribob</Company>
-        <AssemblyVersion>2.4.1.0</AssemblyVersion>
-        <FileVersion>2.4.1.0</FileVersion>
+        <RuntimeIdentifiers>win-x64;linux-x64</RuntimeIdentifiers>
     </PropertyGroup>
     <PropertyGroup Condition="'$(Configuration)|$(Platform)' == 'Debug|x64'">
         <OutputPath>bin\x64\Debug\</OutputPath>

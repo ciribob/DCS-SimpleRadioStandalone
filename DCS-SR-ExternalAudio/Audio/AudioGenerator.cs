@@ -59,7 +59,7 @@ namespace Ciribob.DCS.SimpleRadio.Standalone.ExternalAudioClient.Audio
             {
                 TextToSpeechClientBuilder builder = new TextToSpeechClientBuilder
                 {
-                    CredentialsPath = opts.GoogleCredentials
+                    GoogleCredential = CredentialFactory.FromFile<ServiceAccountCredential>(opts.GoogleCredentials).ToGoogleCredential()
                 };
 
                 TextToSpeechClient client = await builder.BuildAsync().ConfigureAwait(false);

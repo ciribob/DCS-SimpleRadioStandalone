@@ -1,22 +1,14 @@
-function exportRadioLa7(_data, SR)
+local function exportRadioLa7(_data, SR)
 
-    _data.capabilities = { dcsPtt = true, dcsIFF = false, dcsRadioSwitch = false, intercomHotMic = false, desc = "" }
+    _data.capabilities = { dcsPtt = false, dcsIFF = false, dcsRadioSwitch = false, intercomHotMic = false, desc = "" }
 
-    _data.radios[2].name = "RSIU-4M"
-    _data.radios[2].freq = SR.getRadioFrequency(7)
+    _data.radios[2].name = "RSI-4"
+    _data.radios[2].freq = SR.getRadioFrequency(8)
     _data.radios[2].modulation = 0
-    _data.radios[2].volume = 1.0
-    _data.radios[2].freqMin = 225.000e6
-    _data.radios[2].freqMax = 399.975e6
-    _data.radios[2].model = SR.RadioModels.AN_ARC164
+    _data.radios[2].volume = SR.getRadioVolume(0, 115, { 0.0, 1.0 }, false)
+    _data.radios[2].model = SR.RadioModels.RSI_6K
 
     _data.selected = 1
-
-    if SR.getButtonPosition(26) > 0.5 then
-        _data.ptt = true
-    else
-        _data.ptt = false
-    end
 
     -- Expansion Radio - Server Side Controlled
     _data.radios[3].name = "AN/ARC-186(V)"

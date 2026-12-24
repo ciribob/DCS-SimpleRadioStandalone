@@ -1,4 +1,4 @@
-function exportRadioC130J30(_data, SR)
+local function exportRadioC130J30(_data, SR)
     --[[
     TODO:
         - Implement IFF capability
@@ -185,11 +185,11 @@ function exportRadioC130J30(_data, SR)
     end
 
     -- DCS only supports 2 engines in export, so we have to do it ourselves.
-    local _rampPos = get_param_handle("RAMP"):get()
-    local _eng1RPM = get_param_handle("ENG_1_RPM"):get()
-    local _eng2RPM = get_param_handle("ENG_2_RPM"):get()
-    local _eng3RPM = get_param_handle("ENG_3_RPM"):get()
-    local _eng4RPM = get_param_handle("ENG_4_RPM"):get()
+    local _rampPos = SR.getParam("RAMP")
+    local _eng1RPM = SR.getParam("ENG_1_RPM")
+    local _eng2RPM = SR.getParam("ENG_2_RPM")
+    local _eng3RPM = SR.getParam("ENG_3_RPM")
+    local _eng4RPM = SR.getParam("ENG_4_RPM")
 
     local _engineVolFactor = 0.3 -- Controls how loud the primary engine sounds are
     local _rampVolFactor   = 0.4 -- Controls how much the ramp affects the engines sounds

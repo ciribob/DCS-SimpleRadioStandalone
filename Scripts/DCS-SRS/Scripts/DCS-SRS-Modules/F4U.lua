@@ -18,12 +18,12 @@ function exportRadioF4U (_data, SR)
         C30A_CW_Voice = 95,
     }
 
-    local anarc5 = GetDevice(devices.Radio)
+    local anarc5 = Export.GetDevice(devices.Radio)
 
     -- TX ON implies RX ON.
     local txOn = anarc5:is_on()
     local vhfOn = SR.getButtonPosition(buttons.C38_Receiver_A) > 0
-    local batteryOn = get_param_handle("DC_BUS"):get() > 1 -- SR.getButtonPosition(buttons.Battery) > 0
+    local batteryOn = SR.getParam("DC_BUS") > 1 -- SR.getButtonPosition(buttons.Battery) > 0
     local voiceSelected = SR.getButtonPosition(buttons.C30A_CW_Voice) > 0
     local rxOn = txOn or (batteryOn and vhfOn)
 
@@ -73,7 +73,7 @@ function exportRadioF4U (_data, SR)
     if SR.getAmbientVolumeEngine()  > 10 then
         -- engine on
 
-        local _door = get_param_handle("BASE_SENSOR_CANOPY_STATE"):get()
+        local _door = SR.getParam("BASE_SENSOR_CANOPY_STATE")
 
         if _door > 0.5 then
             _data.ambient = {vol = 0.35,  abType = 'f4u' }

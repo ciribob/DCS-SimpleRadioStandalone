@@ -36,7 +36,7 @@ Frequency Band(MHz) Modulation  Guard Channel (MHz)
 *Cannot transmit on 108 thru 117.995 MHz
 ]]--
 
-function exportRadioFA18C(_data, SR)
+local function exportRadioFA18C(_data, SR)
 
     _data.capabilities = { dcsPtt = false, dcsIFF = true, dcsRadioSwitch = false, intercomHotMic = false, desc = "" }
 
@@ -141,6 +141,11 @@ function exportRadioFA18C(_data, SR)
 
     local getCommChannel = function (currentDisplay, memorizedValue)
         local maybeChannel = currentDisplay
+
+        -- UFC is blank
+        if not maybeChannel then
+            return memorizedValue
+        end
         
         -- Cue, Guard, Manual, Sea - not channels.
         if string.find(maybeChannel, "^[CGMS]$") then
@@ -168,7 +173,7 @@ function exportRadioFA18C(_data, SR)
     _radio.model = SR.RadioModels.AN_ARC210
     -- _radio.encMode = 2 -- Mode 2 is set by aircraft
 
-    _fa18.radio1.channel = getCommChannel(_ufc.UFC_Comm1Display, _fa18.radio1.channel)
+    _fa18.radio1.channel = getCommChannel(_ufc and _ufc.UFC_Comm1Display, _fa18.radio1.channel)
     _radio.channel = _fa18.radio1.channel
     _fa18.radio1.guard = getGuardFreq(_radio.freq, _fa18.radio1.guard, _radio.modulation)
     _radio.secFreq = _fa18.radio1.guard
@@ -183,7 +188,7 @@ function exportRadioFA18C(_data, SR)
     _radio.model = SR.RadioModels.AN_ARC210
     -- _radio.encMode = 2 -- Mode 2 is set by aircraft
 
-    _fa18.radio2.channel = getCommChannel(_ufc.UFC_Comm2Display, _fa18.radio2.channel)
+    _fa18.radio2.channel = getCommChannel(_ufc and _ufc.UFC_Comm2Display, _fa18.radio2.channel)
     _radio.channel = _fa18.radio2.channel
     _fa18.radio2.guard = getGuardFreq(_radio.freq, _fa18.radio2.guard, _radio.modulation)
     _radio.secFreq = _fa18.radio2.guard
@@ -264,7 +269,8 @@ function exportRadioFA18C(_data, SR)
 
     if _ufc then
         -- Update current state.
-        local scratchpadString = _ufc.UFC_ScratchPadString1Display .. _ufc.UFC_ScratchPadString2Display
+        local scratchpadString = (_ufc.UFC_ScratchPadString1Display or "") .. (_ufc.UFC_ScratchPadString2Display or "")
+        local scratchpad = _ufc.UFC_ScratchPadNumberDisplay or ""
         if _ufc.UFC_OptionDisplay4 == "VOCA" then
             -- Link16
             _fa18.link16 = scratchpadString == "ON"
@@ -278,7 +284,7 @@ function exportRadioFA18C(_data, SR)
                 -- Update Mode 1
                 if _ufc.UFC_OptionCueing1 == ":" then
                     -- 3-bit digit, followed by a 2-bit one, 5-bit total.
-                    local code = string.match(_ufc.UFC_OptionDisplay1, "1%-([0-7][0-3])")    -- actual code is displayed in the option display
+                    local code = string.match(_ufc.UFC_OptionDisplay1 or "", "1%-([0-7][0-3])")    -- actual code is displayed in the option display
                     if code then
                         iff.mode1 = tonumber(code)
                     end
@@ -292,7 +298,7 @@ function exportRadioFA18C(_data, SR)
                     if _ufc["UFC_OptionCueing" .. modeNumber] == ":" then
                         local optionDisplay = _ufc["UFC_OptionDisplay" .. modeNumber]
                         if iff[mode] == -1 or _fa18[mode .. "opt"] ~= optionDisplay then -- just turned on
-                            local code = string.match(_ufc.UFC_ScratchPadNumberDisplay, modeNumber .. "%-([0-7]+)")
+                            local code = string.match(scratchpad, modeNumber .. "%-([0-7]+)")
                             if code then
                                 iff[mode] = tonumber(code)
                             end
@@ -318,7 +324,6 @@ function exportRadioFA18C(_data, SR)
         -- Process any updates.
         local clrPressed = SR.getButtonPosition(121) > 0
         if not clrPressed then
-            local scratchpad = _ufc.UFC_ScratchPadNumberDisplay
             if scratchpad ~= "" then
                 local scratchError = scratchpad == "ERROR"
                 if _fa18.scratchpad.blanked then
@@ -371,9 +376,9 @@ function exportRadioFA18C(_data, SR)
     -- Mode 1/3 IDENT, requires mode 1 or mode 3 to be on and I/P pushbutton press
     if iff.status > 0 then
         if SR.getButtonPosition(99) == 1 and (iff.mode1 ~= -1 or iff.mode3 ~= -1) then
-            _fa18.identEnd = LoGetModelTime() + 18
+            _fa18.identEnd = Export.LoGetModelTime() + 18
             iff.status = 2
-        elseif iff.status == 2 and LoGetModelTime() >= _fa18.identEnd then
+        elseif iff.status == 2 and Export.LoGetModelTime() >= _fa18.identEnd then
             iff.status = 1
         end
     end

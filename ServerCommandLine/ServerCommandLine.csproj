@@ -10,12 +10,10 @@
         <IncludeNativeLibrariesForSelfExtract>true</IncludeNativeLibrariesForSelfExtract>
         <AssemblyName>SRS-Server-Commandline</AssemblyName>
         <RootNamespace>Ciribob.DCS.SimpleRadio.Standalone.Server</RootNamespace>
-        <Version>2.4.1.0</Version>
-        <AssemblyVersion>2.4.1.0</AssemblyVersion>
-        <FileVersion>2.4.1.0</FileVersion>
         <IsPackable>false</IsPackable>
         <Company>Ciribob - GitHub.com/Ciribob</Company>
         <Product>DCS-SimpleRadio Standalone</Product>
+        <RuntimeIdentifiers>win-x64;linux-x64</RuntimeIdentifiers>
     </PropertyGroup>
     <ItemGroup>
         <ProjectReference Include="..\Common\Common.csproj" />

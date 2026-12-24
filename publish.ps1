@@ -1,6 +1,10 @@
 param(
     [switch]$NoSign,
-    [switch]$Zip
+    [switch]$Zip,
+    [switch]$NoRedist,
+    [string]$outputPath=".\install-build",
+    [string]$VersionPrefix="2.4.1.0"
+
 )
 
 if ($NoSign) {
@@ -11,18 +15,29 @@ if ($Zip) {
     Write-Host "Zip archive will be created!" -ForegroundColor Green
 }
 
+$sharedParams = @(
+     "--configuration", "Release",
+     "-p:VersionPrefix=$VersionPrefix",
+     "-p:IncludeSourceRevisionInInformationalVersion=false", #Dont add a git hash into the build version
+     "--no-restore" # Don't restore packages (done as a root step)
+)
+
+
 # Publish script for SRS projects
-$outputPath = ".\install-build"
+dotnet restore --locked-mode -p:publishReadyToRun=true
 
 # Common publish parameters
-$commonParams = @(
-    "--configuration", "Release",
+$executableParams = $sharedParams + @(
     "/p:PublishReadyToRun=true",
     "/p:PublishSingleFile=true",
     "/p:DebugType=None",
-    "/p:DebugSymbols=false",
-    "/p:IncludeSourceRevisionInInformationalVersion=false" #Dont add a git hash into the build version
+    "/p:DebugSymbols=false"
 )
+
+$windowsExecutableParams = $executableParams + @("--runtime", "win-x64")
+
+$selfContainedExecutableParams = $windowsExecutableParams + @("--self-contained")
+$frameworkDependentExecutableParams = $windowsExecutableParams + @("--no-self-contained")
 
 # Define the path to signtool.exe
 $signToolPath = "C:\Program Files (x86)\Windows Kits\10\bin\10.0.26100.0\x86\signtool.exe"
@@ -32,127 +47,124 @@ if (-not $NoSign -and -not (Test-Path $signToolPath)) {
 }
 
 # Define common parameters for signtool
-$commonParameters = @(
+$signParameters = @(
     "sign",                                     # The sign command for signtool
-    "/n", "`"Open Source Developer, Ciaran Fisher`"", # Subject Name of the certificate (explicitly quoted)
+    "/n", "`"Ciaran Fisher`"",                 # Part of the certificate's subject name (explicitly quoted)
     "/a",                                       # Automatically select the best signing certificate
     "/t", "`"http://time.certum.pl/`"",             # Timestamp server URL (explicitly quoted)
     "/fd", "`"sha256`"",                              # File digest algorithm (explicitly quoted)
     "/v"                                        # Verbose output
 )
 
+if (Test-Path "$outputPath")
+{
+    Write-Host "Removing $outputPath..."
+    Remove-Item "$outputPath" -Recurse
+    # Bubble the error if we fail to remove.
+    # This means we would end up with a non-clean build tree.
+}
+
+New-Item -ItemType Directory -Name $outputPath
+
+# VC Redist
+Write-Host "Downloading VC redistributables..." -ForegroundColor Green
+$redistDownloadJob=$null
+if (-Not $NoRedist)
+{
+    $resolvedOutputPath = Resolve-Path -Path $outputPath
+    $redistDownloadJob = Start-Job -Name "download redist" -ScriptBlock {
+        $outputPath = $Using:resolvedOutputPath
+        Invoke-WebRequest -UseBasicParsing -Uri "https://aka.ms/vs/18/release/vc_redist.x64.exe" -OutFile "$outputPath/VC_redist.x64.exe"
+    }
+}
+else
+{
+    Write-Warning "Skipped."
+}
+
+# Copy Scripts.
+function Format-Script {
+    param([string]$file)
+
+    # https://stackoverflow.com/a/30893960
+    $content = [System.IO.File]::ReadAllText($file).Replace("VersionPrefix","$VersionPrefix")
+    [System.IO.File]::WriteAllText($file, $content)
+}
+
+Write-Host "Copy Scripts..." -ForegroundColor Green
+Copy-Item "./Scripts" -Destination "$outputPath/Scripts" -Recurse
+foreach ($file in Get-ChildItem -Path "$outputPath\Scripts" -Filter *.lua -File -Recurse) {
+    Format-Script $file.FullName
+}
+
+# Copy Examples.txt, Readme.txt
+Write-Host "Copy Readme.txt, Examples.txt..." -ForegroundColor Green
+Copy-Item "./docs/Readme.txt" -Destination "$outputPath"
+Copy-Item "./docs/Examples.txt" -Destination "$outputPath"
+
+Write-Host "Cleaning..."
+dotnet clean
+
+function Publish-Project
+{
+    param($project)
+
+    Write-Host "Publishing $($project.csproj) to '$outputPath$($project.outputSlug)'..." -ForegroundColor Green
+    $params = $project.publishParams
+    dotnet publish "$($project.csproj)" @params --output "$outputPath$($project.outputSlug)"
+    if ($LastExitCode -ne 0)
+    {
+        exit $LastExitCode
+    }
+}
+
+$projects = @(
+    @{ csproj = "./DCS-SR-Client/DCS-SR-Client.csproj"; outputSlug = "/Client"; publishParams = $frameworkDependentExecutableParams }
+    , @{ csproj = "./Server/Server.csproj"; outputSlug = "/Server"; publishParams = $frameworkDependentExecutableParams  }
+    , @{ csproj = "./ServerCommandLine\ServerCommandLine.csproj"; outputSlug = "/ServerCommandLine-Windows"; publishParams = $selfContainedExecutableParams }
+    , @{ csproj = "./ServerCommandLine\ServerCommandLine.csproj"; outputSlug = "/ServerCommandLine-Linux"; publishParams = $executableParams + @("--runtime", "linux-x64", "--self-contained") }
+    , @{ csproj = "./DCS-SR-ExternalAudio\DCS-SR-ExternalAudio.csproj"; outputSlug = "/ExternalAudio"; publishParams = $frameworkDependentExecutableParams }
+    , @{ csproj = "./AutoUpdater\AutoUpdater.csproj"; outputSlug = ""; publishParams = $frameworkDependentExecutableParams }
+    , @{ csproj = "./DCS-SR-Lua/DCS-SR-Lua.csproj"; outputSlug = "/Scripts/DCS-SRS/bin"; publishParams = $sharedParams + @("--runtime", "win-x64", "--self-contained") }
+    , @{ csproj = "./Installer\Installer.csproj"; outputSlug = ""; publishParams = $frameworkDependentExecutableParams }
+)
+
+foreach ($project in $projects)
+{
+    Publish-Project $project
+}
+
+Write-Host "Cleaning up/moving artifacts..." -ForegroundColor Green
+
 # Main Client
-Write-Host "Publishing DCS-SR-Client..." -ForegroundColor Green
-Remove-Item "$outputPath\Client" -Recurse -ErrorAction SilentlyContinue
-dotnet clean "./DCS-SR-Client/DCS-SR-Client.csproj"
-dotnet publish "./DCS-SR-Client/DCS-SR-Client.csproj" `
-    --runtime win-x64 `
-    --output "$outputPath\Client" `
-    --no-self-contained `
-    @commonParams
 Remove-Item "$outputPath\Client\*.so" -Recurse -ErrorAction SilentlyContinue
 Remove-Item "$outputPath\Client\*.config"  -Recurse -ErrorAction SilentlyContinue
-Copy-Item "$outputPath\Client\runtimes\win-x64\native\*.dll" -Destination "./$outputPath/Client"
+Move-Item "$outputPath\Client\runtimes\win-x64\native\*.dll" -Destination "./$outputPath/Client"
 Remove-Item "$outputPath\Client\runtimes" -Recurse -ErrorAction SilentlyContinue
 
 # Server
-Write-Host "Publishing Server..." -ForegroundColor Green
-Remove-Item "$outputPath\Server" -Recurse -ErrorAction SilentlyContinue
-dotnet clean "./Server/Server.csproj"
-dotnet publish "./Server/Server.csproj" `
-    --runtime win-x64 `
-    --output "$outputPath\Server" `
-    --no-self-contained `
-    @commonParams
 Remove-Item "$outputPath\Server\*.so"  -Recurse -ErrorAction SilentlyContinue
 Remove-Item "$outputPath\Server\*.config"  -Recurse -ErrorAction SilentlyContinue
 
 
 # Server Command Line - Windows
-Write-Host "Publishing ServerCommandLine for Windows..." -ForegroundColor Green
-Remove-Item "$outputPath\ServerCommandLine-Windows" -Recurse -ErrorAction SilentlyContinue
-dotnet clean "./ServerCommandLine\ServerCommandLine.csproj"
-dotnet publish "./ServerCommandLine\ServerCommandLine.csproj" `
-    --runtime win-x64 `
-    --output "$outputPath\ServerCommandLine-Windows" `
-    --self-contained `
-    @commonParams
 Remove-Item "$outputPath\ServerCommandLine-Windows\*.so"  -Recurse -ErrorAction SilentlyContinue
 
 # Server Command Line - Linux
-Write-Host "Publishing ServerCommandLine for Linux..." -ForegroundColor Green
-Remove-Item "$outputPath\ServerCommandLine-Linux" -Recurse -ErrorAction SilentlyContinue
-dotnet clean "./ServerCommandLine\ServerCommandLine.csproj"
-dotnet publish "./ServerCommandLine\ServerCommandLine.csproj" `
-    --runtime linux-x64 `
-    --output "$outputPath\ServerCommandLine-Linux" `
-    --self-contained `
-    @commonParams
 Remove-Item "$outputPath\ServerCommandLine-Linux\*.dll"  -Recurse -ErrorAction SilentlyContinue
 
-
 # External Audio
-Write-Host "Publishing DCS-SR-ExternalAudio..." -ForegroundColor Green
-Remove-Item "$outputPath\ExternalAudio" -Recurse -ErrorAction SilentlyContinue
-dotnet clean "./DCS-SR-ExternalAudio\DCS-SR-ExternalAudio.csproj"
-dotnet publish "./DCS-SR-ExternalAudio\DCS-SR-ExternalAudio.csproj" `
-    --runtime win-x64 `
-    --output "$outputPath\ExternalAudio" `
-    --no-self-contained `
-    @commonParams
 Remove-Item "$outputPath\ExternalAudio\*.so"  -Recurse -ErrorAction SilentlyContinue
 
-
-# Auto Updater
-Write-Host "Publishing AutoUpdater..." -ForegroundColor Green
-Remove-Item "$outputPath\AutoUpdater" -Recurse -ErrorAction SilentlyContinue
-dotnet clean "./AutoUpdater\AutoUpdater.csproj"
-dotnet publish "./AutoUpdater\AutoUpdater.csproj" `
-    --runtime win-x64 `
-    --output "$outputPath\AutoUpdater" `
-    --no-self-contained `
-    @commonParams
-
-
-# Copy Scripts.
-Remove-Item "$outputPath\Scripts" -Recurse -ErrorAction SilentlyContinue
-Write-Host "Copy Scripts..." -ForegroundColor Green
-Copy-Item "./Scripts" -Destination "$outputPath\Scripts" -Recurse
-
 # SRS Lua .NET
-Write-Host "Building lua-srs.dll..." -ForegroundColor Green
-Remove-Item "$outputPath/Scripts/DCS-SRS/bin" -Recurse -ErrorAction SilentlyContinue
-dotnet clean "./DCS-SR-Lua/DCS-SR-Lua.csproj"
-dotnet publish "./DCS-SR-Lua/DCS-SR-Lua.csproj" `
-    --runtime win-x64 `
-    --output "$outputPath/Scripts/DCS-SRS/bin" `
-    --configuration Release `
-    /p:IncludeSourceRevisionInInformationalVersion=false # Dont add a git hash into the build version
-
 # Strip pdb if it was copied.
 Remove-Item -Path "$outputPath/Scripts/DCS-SRS/bin/lua-srs.pdb" -ErrorAction SilentlyContinue
 
-# Installer
-Write-Host "Publishing Installer..." -ForegroundColor Green
-Remove-Item "$outputPath\Installer" -Recurse -ErrorAction SilentlyContinue
-dotnet clean "./Installer\Installer.csproj"
-dotnet publish "./Installer\Installer.csproj" `
-    --runtime win-x64 `
-    --output "$outputPath\Installer" `
-    --no-self-contained `
-    @commonParams
-
-# VC Redist
-Write-Host "Downloading VC redistributables..." -ForegroundColor Green
-Invoke-WebRequest -Uri "https://aka.ms/vs/18/release/vc_redist.x64.exe" -OutFile "$outputPath\VC_redist.x64.exe"
-
-
-##Prep Directory
-Write-Host "Clean up and prepare Installer and AutoUpdater .exe's in the root" -ForegroundColor Green
-Copy-Item "$outputPath\Installer\Installer.exe" -Destination "./$outputPath"
-Copy-Item "$outputPath\AutoUpdater\SRS-AutoUpdater.exe" -Destination "./$outputPath"
-Remove-Item "$outputPath\AutoUpdater" -Recurse -ErrorAction SilentlyContinue
-Remove-Item "$outputPath\Installer" -Recurse -ErrorAction SilentlyContinue
+if ($null -ne $redistDownloadJob) {
+    Write-Host "Waiting on redist download..."
+    Wait-Job -Job $redistDownloadJob
+    Receive-Job -Job $redistDownloadJob
+}
 
 Write-Host "Publishing complete! Check the $outputPath directory for the published files." -ForegroundColor Green
 
@@ -160,7 +172,7 @@ Write-Host "Publishing complete! Check the $outputPath directory for the publish
 Write-Host "Signing files"
 
 if ($NoSign) {
-    Write-Host "Skipped"
+    Write-Warning "Skipped"
 } else {
     # Define the root path to search for files to be signed
     # The script will recursively find all .dll and .exe files in this path and its subdirectories.
@@ -203,7 +215,7 @@ if ($NoSign) {
 
             # Construct the arguments for the current file.
             # The explicitly quoted file path is added as the last argument.
-            $currentFileArgs = $commonParameters + $quotedFilePath
+            $currentFileArgs = $signParameters + $quotedFilePath
 
             # Start the signing process
             # Using Start-Process to call external executables is a robust way.

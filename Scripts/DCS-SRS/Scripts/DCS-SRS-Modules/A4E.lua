@@ -1,9 +1,9 @@
-function exportRadioA4E(_data, SR)
+local function exportRadioA4E(_data, SR)
 
     _data.capabilities = { dcsPtt = false, dcsIFF = false, dcsRadioSwitch = false, intercomHotMic = false, desc = "" }
 
     --local intercom = GetDevice(4) --commented out for now, may be useful in future
-    local uhf_radio = GetDevice(5) --see devices.lua or Devices.h
+    local uhf_radio = Export.GetDevice(5) --see devices.lua or Devices.h
 
     local mainFreq = 0
     local guardFreq = 0

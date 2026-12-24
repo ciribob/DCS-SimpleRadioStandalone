@@ -1,4 +1,4 @@
-function exportRadioHercules(_data, SR)
+local function exportRadioHercules(_data, SR)
     _data.capabilities = { dcsPtt = false, dcsIFF = false, dcsRadioSwitch = false, intercomHotMic = true, desc = "" }
     _data.iff = {status=0,mode1=0,mode2=-1,mode3=0,mode4=false,control=1,expansion=false,mic=-1}
 
@@ -17,7 +17,7 @@ function exportRadioHercules(_data, SR)
     if SR.lastKnownSeat == 1 then
         volumeKnob = 1432 -- COPILOT_ICS_Volume_Rot
     end
-    local arc164 = GetDevice(18)
+    local arc164 = Export.GetDevice(18)
     _data.radios[2].name = "AN/ARC-164 UHF"
     if arc164:is_on() then
         _data.radios[2].freq = arc164:get_frequency()

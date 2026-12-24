@@ -1,18 +1,18 @@
-function exportRadioPUCARA(_data, SR)
+local function exportRadioPUCARA(_data, SR)
    _data.capabilities = { dcsPtt = false, dcsIFF = false, dcsRadioSwitch = false, intercomHotMic = false, desc = "" }
    
    _data.radios[1].name = "Intercom"
    _data.radios[1].freq = 100.0
    _data.radios[1].modulation = 2 --Special intercom modulation
-   _data.radios[1].volume = GetDevice(0):get_argument_value(764)
+   _data.radios[1].volume = Export.GetDevice(0):get_argument_value(764)
    _data.radios[1].model = SR.RadioModels.Intercom
     
-    local comm1Switch = GetDevice(0):get_argument_value(762) 
-    local comm2Switch = GetDevice(0):get_argument_value(763) 
-    local comm1PTT = GetDevice(0):get_argument_value(765)
-    local comm2PTT = GetDevice(0):get_argument_value(7655) 
-    local modeSelector1 = GetDevice(0):get_argument_value(1080) -- 0:off, 0.25:T/R, 0.5:T/R+G
-    local amfm = GetDevice(0):get_argument_value(770)
+    local comm1Switch = Export.GetDevice(0):get_argument_value(762) 
+    local comm2Switch = Export.GetDevice(0):get_argument_value(763) 
+    local comm1PTT = Export.GetDevice(0):get_argument_value(765)
+    local comm2PTT = Export.GetDevice(0):get_argument_value(7655) 
+    local modeSelector1 = Export.GetDevice(0):get_argument_value(1080) -- 0:off, 0.25:T/R, 0.5:T/R+G
+    local amfm = Export.GetDevice(0):get_argument_value(770)
 
     _data.radios[2].name = "SUNAIR ASB-850 COM1"
     _data.radios[2].modulation = amfm

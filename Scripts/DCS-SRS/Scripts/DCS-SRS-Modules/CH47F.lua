@@ -2,7 +2,7 @@ local _ch47 = {}
 _ch47.radio1 = {enc=false}
 _ch47.radio2 = {guard=0,enc=false}
 _ch47.radio3 = {guard=0,enc=false}
-function exportRadioCH47F(_data, SR)
+local function exportRadioCH47F(_data, SR)
 
     -- RESET
     if SR.LastKnownUnitId ~= _data.unitId then

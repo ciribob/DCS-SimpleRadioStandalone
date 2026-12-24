@@ -1,4 +1,4 @@
-function exportRadioAH6J(_data, SR)
+local function exportRadioAH6J(_data, SR)
     _data.capabilities = { dcsPtt = false, dcsIFF = false, dcsRadioSwitch = true, intercomHotMic = true, desc = "" }
 
     -- All param handles, from Cockpit/Scripts/Radios/
@@ -19,37 +19,37 @@ function exportRadioAH6J(_data, SR)
         SINCGARS = 7
     }
 
-    local radioPower = get_param_handle("RADIO_POWER_AVAIL"):get() > 0.5
+    local radioPower = SR.getParam("RADIO_POWER_AVAIL") > 0.5
     local anarc210 = {
         device = {
             id = devices.AN_ARC210,
             volumeKnob = 651,
             modeKnob = 652
         },
-        power = get_param_handle("ANARC210_POWER"),
+        power = "ANARC210_POWER",
         freq = {
-            hz1e8 = get_param_handle("ANARC210_FREQ_0"),
-            hz1e7 = get_param_handle("ANARC210_FREQ_1"),
-            hz1e6 = get_param_handle("ANARC210_FREQ_2"),
-            hz1e5 = get_param_handle("ANARC210_FREQ_3"),
-            hz1e4 = get_param_handle("ANARC210_FREQ_4"),
-            hz1e3 = get_param_handle("ANARC210_FREQ_5"),
+            hz1e8 = "ANARC210_FREQ_0",
+            hz1e7 = "ANARC210_FREQ_1",
+            hz1e6 = "ANARC210_FREQ_2",
+            hz1e5 = "ANARC210_FREQ_3",
+            hz1e4 = "ANARC210_FREQ_4",
+            hz1e3 = "ANARC210_FREQ_5",
         },
-        preset = get_param_handle("ANARC210_PRESET"),
-        preset10 = get_param_handle("ANARC210_PRESET_1"),
-        preset01 = get_param_handle("ANARC210_PRESET_2"),
-        modulation = get_param_handle("ANARC210_TC_1"),
-        ics = get_param_handle("RADIO3_ICS"),
+        preset = "ANARC210_PRESET",
+        preset10 = "ANARC210_PRESET_1",
+        preset01 = "ANARC210_PRESET_2",
+        modulation = "ANARC210_TC_1",
+        ics = "RADIO3_ICS",
 
         isOn = function(self)
-            return radioPower and self.power:get() == 1 and SR.getSelectorPosition(self.device.modeKnob, 0.2) == 3
+            return radioPower and SR.getParam(self.power) == 1 and SR.getSelectorPosition(self.device.modeKnob, 0.2) == 3
         end,
 
         getFrequency = function(self)
             local freq = 0
             if self:isOn() then
                 for i=3,8 do
-                    freq = freq + self.freq['hz1e' .. i]:get() * 10^i
+                    freq = freq + SR.getParam(self.freq['hz1e' .. i]) * 10^i
                 end
             end
 
@@ -57,19 +57,19 @@ function exportRadioAH6J(_data, SR)
         end,
 
         getModulation = function(self)
-            return self.modulation:get() == 0 and modulation.FM or modulation.AM
+            return SR.getParam(self.modulation) == 0 and modulation.FM or modulation.AM
         end,
 
         getChannel = function(self)
-            if not self:isOn() or self.preset:get() == 0 then
+            if not self:isOn() or SR.getParam(self.preset) == 0 then
                 return -1
             end
 
-            return self.preset10:get() * 10 + self.preset01:get()
+            return SR.getParam(self.preset10) * 10 + SR.getParam(self.preset01)
         end,
 
         getVolume = function(self)
-            return self.ics:get() * SR.getRadioVolume(0, self.device.volumeKnob)
+            return SR.getParam(self.ics) * SR.getRadioVolume(0, self.device.volumeKnob)
         end,
 
         getGuardFrequency = function(self)
@@ -88,14 +88,14 @@ function exportRadioAH6J(_data, SR)
             amfmSwitch = 626,
             modeKnob = 630,
         },
-        valid = get_param_handle("ANARC182_VALID"),
-        power = get_param_handle("ANARC182_DISP_POWER"),
+        valid = "ANARC182_VALID",
+        power = "ANARC182_DISP_POWER",
         freq = {
-            hz1e6 = get_param_handle("ANARC182_MHZ"),
-            hz1e5 = get_param_handle("ANARC182_100KHZ"),
-            hz1e4 = get_param_handle("ANARC182_10KHZ"),
+            hz1e6 = "ANARC182_MHZ",
+            hz1e5 = "ANARC182_100KHZ",
+            hz1e4 = "ANARC182_10KHZ",
         },
-        ics = get_param_handle("RADIO2_ICS"),
+        ics = "RADIO2_ICS",
 
         getMode = function(self)
             return SR.getSelectorPosition(self.device.modeKnob, 1/7)
@@ -103,14 +103,14 @@ function exportRadioAH6J(_data, SR)
 
         isOn = function(self)
             local mode = self:getMode()
-            return radioPower and self.power:get() == 1 and self.valid:get() == 1 and (mode == 2 or mode == 3)
+            return radioPower and SR.getParam(self.power) == 1 and SR.getParam(self.valid) == 1 and (mode == 2 or mode == 3)
         end,
 
         getFrequency = function(self)
             local freq = 0
             if self:isOn() then
                 for i=4,6 do
-                    freq = freq + self.freq['hz1e' .. i]:get() * 10^i
+                    freq = freq + SR.getParam(self.freq['hz1e' .. i]) * 10^i
                 end
             end
 
@@ -173,12 +173,12 @@ function exportRadioAH6J(_data, SR)
             freq_hz1e4 = 606
         },
         freq = {
-            hz1e6 = get_param_handle("ANARC182_MHZ"),
-            hz1e5 = get_param_handle("ANARC182_100KHZ"),
-            hz1e4 = get_param_handle("ANARC182_10KHZ"),
+            hz1e6 = "ANARC182_MHZ",
+            hz1e5 = "ANARC182_100KHZ",
+            hz1e4 = "ANARC182_10KHZ",
         },
 
-        ics = get_param_handle("RADIO1_ICS"),
+        ics = "RADIO1_ICS",
 
         isOn = function(self)
             return radioPower and SR.getSelectorPosition(self.device.power, 1/3) == 2
@@ -233,7 +233,7 @@ function exportRadioAH6J(_data, SR)
         end,
 
          getVolume = function(self)
-            return self.ics:get() * SR.getRadioVolume(0, self.device.volumeKnob)
+            return SR.getParam(self.ics) * SR.getRadioVolume(0, self.device.volumeKnob)
         end,
     }
     
@@ -269,7 +269,7 @@ function exportRadioAH6J(_data, SR)
     _data.radios[4].model = SR.RadioModels.AN_ARC210
     _data.radios[4].secFreq = anarc210:getGuardFrequency()
 
-    _data.selected = get_param_handle("INTERCOM_SELECT"):get() - 1
+    _data.selected = SR.getParam("INTERCOM_SELECT") - 1
     if _data.selected < 0 then
         _data.selected = 0
     elseif _data.selected > 3 then

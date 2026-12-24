@@ -12,7 +12,19 @@ namespace Ciribob.DCS.SimpleRadio.Standalone.Lua
         private static readonly NLog.Logger Logger = NLog.LogManager.GetCurrentClassLogger();
         SRS()
         {
-            NLog.LogManager.Configuration = new NLog.Config.XmlLoggingConfiguration(Path.Combine([GetSRSPath(), "Client", "NLog.config"]));
+            // Log with the SRS client's NLog.config. This runs inside DCS, so a missing or broken config (or
+            // registry key) must never throw: without one, logging is simply off and the library still works.
+            try
+            {
+                var config = Path.Combine([GetSRSPath(), "Client", "NLog.config"]);
+                if (File.Exists(config))
+                    NLog.LogManager.Configuration = new NLog.Config.XmlLoggingConfiguration(config);
+            }
+            catch (Exception)
+            {
+                // no logging
+            }
+
             Logger.Info("SRS Lua Library loaded.");
         }
 
@@ -32,6 +44,9 @@ namespace Ciribob.DCS.SimpleRadio.Standalone.Lua
             {
                 Logger.Trace("SRS LuaOpen for state {stateIn}", stateIn);
                 lua.Register("srs", registry);
+
+                // loaded by DCS, so there's no .NET entry assembly to take the version from: use ours
+                UpdaterChecker.SetHostVersion(typeof(SRS).Assembly);
 
                 // push constants.
                 lua.Push(UpdaterChecker.VERSION);

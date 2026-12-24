@@ -1,9 +1,8 @@
--- Version 2.4.1.0
--- Make sure you COPY this file to the same location as the Export.lua as well! 
--- Otherwise the Overlay will not work
+-- Version VersionPrefix
+-- Loaded by Scripts\Hooks\DCS-SRS-hook.lua
 
 
-log.write('SRS-OverlayGameGUI', log.INFO, "Loading - DCS-SRS Overlay GameGUI - Ciribob: 2.4.1.0 ")
+log.write('SRS-OverlayGameGUI', log.INFO, "Loading - DCS-SRS Overlay GameGUI - Ciribob: VersionPrefix ")
 
 local base = _G
 
@@ -266,7 +265,6 @@ function srsOverlay.loadConfiguration()
         srsOverlay.config = {
             mode = "full",
             restoreAfterRestart = true,
-            hotkey = "Ctrl+Shift+escape",
             windowPosition = { x = 200, y = 200 }
         }
         srsOverlay.saveConfiguration()
@@ -274,6 +272,11 @@ function srsOverlay.loadConfiguration()
     -- migration for config values added during an update
     if srsOverlay.config and srsOverlay.config.restoreAfterRestart == nil then
         srsOverlay.config.restoreAfterRestart = true
+        srsOverlay.saveConfiguration()
+    end
+    -- the overlay hotkey moved to the DCS-SRS page in Options > Controls
+    if srsOverlay.config and srsOverlay.config.hotkey ~= nil then
+        srsOverlay.config.hotkey = nil
         srsOverlay.saveConfiguration()
     end
 end
@@ -632,8 +635,6 @@ function srsOverlay.createWindow()
     pNoVisible  = window.pNoVisible --PlaceHolder - Not Visible
    -- pDown       = box.pDown
 
-    window:addHotKeyCallback(srsOverlay.config.hotkey, srsOverlay.onHotkey)
-    
     window:setVisible(true) -- if you make the window invisible, its destroyed
     
     skinModeFull = pNoVisible.windowModeFull:getSkin()
@@ -750,7 +751,7 @@ function srsOverlay.getMode()
     return srsOverlay.config.mode
 end
 
-function srsOverlay.onHotkey()
+function srsOverlay.cycleMode()
 
     if (srsOverlay.getMode() == _modes.full) then
         srsOverlay.setMode(_modes.minimum)
@@ -764,6 +765,30 @@ function srsOverlay.onHotkey()
         srsOverlay.setMode(_modes.full)
     end 
 end
+
+function srsOverlay.toggleVisible()
+    if srsOverlay.getMode() == _modes.hidden then
+        srsOverlay.setMode(srsOverlay.lastVisibleMode or _modes.full)
+    else
+        srsOverlay.lastVisibleMode = srsOverlay.getMode()
+        srsOverlay.setMode(_modes.hidden)
+    end
+end
+
+-- the DCS-SRS page in Options > Controls
+local controls = base.dofile(lfs.writedir() .. [[Mods\Services\DCS-SRS\Scripts\DCS-SRS-ControlsGameGUI.lua]])
+
+controls.actions = {
+    cycle = srsOverlay.cycleMode,
+    toggleVisible = srsOverlay.toggleVisible,
+    full = function() srsOverlay.setMode(_modes.full) end,
+    minimum = function() srsOverlay.setMode(_modes.minimum) end,
+    minimumWithVolume = function() srsOverlay.setMode(_modes.minimum_vol) end,
+    txrxOnly = function() srsOverlay.setMode(_modes.txrx_only) end,
+}
+
+srsOverlay.onSimulationStart = controls.rebuild
+srsOverlay.onSimulationStop = controls.remove
 
 function srsOverlay.resize(w, h)
     window:setBounds(srsOverlay.config.windowPosition.x, srsOverlay.config.windowPosition.y, WIDTH, HEIGHT)
@@ -846,6 +871,8 @@ function srsOverlay.onSimulationFrame()
         srsOverlay.initListener()
     end
 
+    controls.frame()
+
     if srsOverlay.listen() then
 
         local _status, _result = base.pcall(function() 
@@ -874,4 +901,4 @@ end
 DCS.setUserCallbacks(srsOverlay)
 
 
-log.write('SRS-OverlayGameGUI', log.INFO, "Loaded - DCS-SRS Overlay GameGUI - Ciribob: 2.4.1.0 ")
+log.write('SRS-OverlayGameGUI', log.INFO, "Loaded - DCS-SRS Overlay GameGUI - Ciribob: VersionPrefix ")

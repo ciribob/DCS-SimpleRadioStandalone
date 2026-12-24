@@ -1,11 +1,11 @@
-function exportRadioA10C(_data, SR)
+local function exportRadioA10C(_data, SR)
 
     _data.capabilities = { dcsPtt = true, dcsIFF = true, dcsRadioSwitch = true, intercomHotMic = false, desc = "Using cockpit PTT (HOTAS Mic Switch) requires use of VoIP bindings." }
 
     -- Check if player is in a new aircraft
     if SR.LastKnownUnitId ~= _data.unitId then
         -- New aircraft; Reset volumes to 100%
-        local _device = GetDevice(0)
+        local _device = Export.GetDevice(0)
 
         if _device then
             _device:set_argument_value(133, 1.0) -- VHF AM

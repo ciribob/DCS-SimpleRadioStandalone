@@ -1,4 +1,4 @@
-function exportRadioAJS37(_data, SR)
+local function exportRadioAJS37(_data, SR)
 
     _data.capabilities = { dcsPtt = false, dcsIFF = true, dcsRadioSwitch = false, intercomHotMic = false, desc = "" }
 
@@ -39,7 +39,7 @@ function exportRadioAJS37(_data, SR)
 
 	_data.iff = {status=0,mode1=-1,mode2=-1,mode3=0,mode4=false,control=0,expansion=false}
 
-    local _iffDevice = GetDevice(32)
+    local _iffDevice = Export.GetDevice(32)
 
     if _iffDevice:hasPower() then
         _data.iff.status = 1 -- NORMAL

@@ -1,4 +1,4 @@
-function exportRadioMI8(_data, SR)
+local function exportRadioMI8(_data, SR)
 
     _data.capabilities = { dcsPtt = true, dcsIFF = false, dcsRadioSwitch = true, intercomHotMic = false, desc = "" }
 
@@ -13,7 +13,7 @@ function exportRadioMI8(_data, SR)
     _data.radios[2].freq = SR.getRadioFrequency(38)
     _data.radios[2].model = SR.RadioModels.R_863
 
-    local _modulation = GetDevice(0):get_argument_value(369)
+    local _modulation = Export.GetDevice(0):get_argument_value(369)
     if _modulation > 0.5 then
         _data.radios[2].modulation = 1
     else
@@ -21,7 +21,7 @@ function exportRadioMI8(_data, SR)
     end
 
     -- get channel selector
-    local _selector = GetDevice(0):get_argument_value(132)
+    local _selector = Export.GetDevice(0):get_argument_value(132)
 
     if _selector > 0.5 then
         _data.radios[2].channel = SR.getSelectorPosition(370, 0.05) + 1 --add 1 as channel 0 is channel 1

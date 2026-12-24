@@ -1,4 +1,4 @@
-﻿using Ciribob.DCS.SimpleRadio.Standalone.Common.Audio.Utility;
+using Ciribob.DCS.SimpleRadio.Standalone.Common.Audio.Utility;
 using NLog;
 using SharpConfig;
 using System;
@@ -44,6 +44,8 @@ public enum GlobalSettingsKeys
     DCSLOSOutgoingUDP, //9086
     DCSIncomingUDP, //9084
     CommandListenerUDP, //=9040,
+    CommandListenerWebSocket, //9041
+    CommandListenerWebSocketOrigins,
     OutgoingDCSUDPInfo, //7080
     OutgoingDCSUDPOther, //7082
     DCSIncomingGameGUIUDP, // 5068
@@ -106,7 +108,8 @@ public enum GlobalSettingsKeys
     AllowXInputController,
 
     LastPresetsFolder,
-    DISEntityID
+    DISEntityID,
+    DarkMode
 }
 
 public enum InputBinding
@@ -294,6 +297,8 @@ public class GlobalSettingsStore
         { GlobalSettingsKeys.DCSLOSOutgoingUDP.ToString(), "9086" },
         { GlobalSettingsKeys.DCSIncomingUDP.ToString(), "9084" },
         { GlobalSettingsKeys.CommandListenerUDP.ToString(), "9040" },
+        { GlobalSettingsKeys.CommandListenerWebSocket.ToString(), "9041" },
+        { GlobalSettingsKeys.CommandListenerWebSocketOrigins.ToString(), string.Empty },
         { GlobalSettingsKeys.OutgoingDCSUDPInfo.ToString(), "7080" },
         { GlobalSettingsKeys.OutgoingDCSUDPOther.ToString(), "7082" },
         { GlobalSettingsKeys.DCSIncomingGameGUIUDP.ToString(), "5068" },
@@ -347,7 +352,8 @@ public class GlobalSettingsStore
         { GlobalSettingsKeys.AllowXInputController.ToString(), "false" },
         { GlobalSettingsKeys.LastPresetsFolder.ToString(), string.Empty },
         
-        { GlobalSettingsKeys.DISEntityID.ToString(), "-1" }
+        { GlobalSettingsKeys.DISEntityID.ToString(), "-1" },
+        { GlobalSettingsKeys.DarkMode.ToString(), "false" }
     };
 
     private readonly Logger Logger = LogManager.GetCurrentClassLogger();

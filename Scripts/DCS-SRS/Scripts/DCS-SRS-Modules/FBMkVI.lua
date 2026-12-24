@@ -16,7 +16,7 @@ function exportRadioMosquitoFBMkVI (_data, SR)
     _data.radios[2].model = SR.RadioModels.SCR522A
 
     --TODO check
-    local _seat = SR.lastKnownSeat --get_param_handle("SEAT"):get()
+    local _seat = SR.lastKnownSeat
 
     if _seat == 0 then
 

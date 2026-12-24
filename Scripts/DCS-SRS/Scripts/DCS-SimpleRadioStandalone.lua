@@ -1,8 +1,11 @@
--- Version 2.4.1.0
+-- Version VersionPrefix
 
 -- Special thanks to Cap. Zeen, Tarres and Splash for all the help
 -- with getting the radio information :)
 -- Run the installer to correctly install this file
+
+-- Sends the aircraft's radios to the SRS client. Loaded by DCS-SRSGameGUI.lua, along with the rest of the GameGUI hook.
+
 local SR = {}
 
 -- Known radio presets (think make and model).
@@ -45,7 +48,6 @@ SR.RadioModels = {
     RSI_6K = "rsi6k",
 }
 
-SR.SEAT_INFO_PORT = 9087
 SR.LOS_RECEIVE_PORT = 9086
 SR.LOS_SEND_TO_PORT = 9085
 SR.RADIO_SEND_TO_PORT = 9084
@@ -56,6 +58,8 @@ SR.LOS_HEIGHT_OFFSET_MAX = 200.0 -- max amount of "bend"
 SR.LOS_HEIGHT_OFFSET_STEP = 20.0 -- Interval to "bend" in
 
 SR.unicast = true --DONT CHANGE THIS
+
+SR.SEND_INTERVAL = 0.2 -- seconds
 
 SR.lastKnownPos = { x = 0, y = 0, z = 0 }
 SR.lastKnownSeat = 0
@@ -83,43 +87,27 @@ function SR.trace(str)
     log.write('SRS-export', log.TRACE, str)
 end
 
+-- For errors that would otherwise be repeated on every update
+local _reportedErrors = {}
+function SR.errorOnce(str)
+    if not _reportedErrors[str] then
+        _reportedErrors[str] = true
+        SR.error(str)
+    end
+end
+
 SR.log("Loading SimpleRadio Standalone Export...")
-
-package.path = package.path .. ";.\\LuaSocket\\?.lua;"
-package.cpath = package.cpath .. ";.\\LuaSocket\\?.dll;"
-
----- DCS Search Paths - So we can load Terrain!
-local guiBindPath = './dxgui/bind/?.lua;' ..
-        './dxgui/loader/?.lua;' ..
-        './dxgui/skins/skinME/?.lua;' ..
-        './dxgui/skins/common/?.lua;'
-
-package.path = package.path .. ";"
-        .. guiBindPath
-        .. './MissionEditor/?.lua;'
-        .. './MissionEditor/themes/main/?.lua;'
-        .. './MissionEditor/modules/?.lua;'
-        .. './Scripts/?.lua;'
-        .. './LuaSocket/?.lua;'
-        .. './Scripts/UI/?.lua;'
-        .. './Scripts/UI/Multiplayer/?.lua;'
-        .. './Scripts/DemoScenes/?.lua;'
 
 local socket = require("socket")
 
 local JSON = loadfile("Scripts\\JSON.lua")()
 SR.JSON = JSON
 
-SR.UDPSendSocket = socket.udp()
-SR.UDPLosReceiveSocket = socket.udp()
-SR.UDPSeatReceiveSocket = socket.udp()
-
---bind for listening for LOS info
-SR.UDPLosReceiveSocket:setsockname("*", SR.LOS_RECEIVE_PORT)
-SR.UDPLosReceiveSocket:settimeout(0) --receive timer was 0001
-
-SR.UDPSeatReceiveSocket:setsockname("*", SR.SEAT_INFO_PORT)
-SR.UDPSeatReceiveSocket:settimeout(0) 
+-- lua-srs.dll reads the cockpit displays and parameters, because GameGUI's Export table can't
+local _cockpitLoaded, cockpit = pcall(require, "srs.cockpit")
+if not _cockpitLoaded then
+    SR.error("Can't read cockpit displays: " .. tostring(cockpit))
+end
 
 local terrain = require('terrain')
 
@@ -127,13 +115,7 @@ if terrain ~= nil then
     SR.debug("Loaded Terrain - SimpleRadio Standalone!")
 end
 
--- Prev Export functions.
-local _prevLuaExportActivityNextEvent = LuaExportActivityNextEvent
-local _prevLuaExportBeforeNextFrame = LuaExportBeforeNextFrame
-
-local _tNextSRS = 0
-
-SR.exporters = {}   -- exporter table. Initialized at the end
+SR.exporters = {}   -- exporter table. Filled when a mission starts
 
 SR.fc3 = {}
 SR.fc3["A-10A"] = true
@@ -199,7 +181,7 @@ function SR.ModsPuginsRecursiveSearch(modsPath)
     
     -- Process each available Mod
     for modFolder in lfs.dir(modsPath) do
-        modAutoloadPath = modsPath .. [[\]] .. modFolder .. [[\SRS\autoload.lua]]
+        local modAutoloadPath = modsPath .. [[\]] .. modFolder .. [[\SRS\autoload.lua]]
 
         -- If the Mod declares an SRS autoload file we process it
         SR.LoadModule(modAutoloadPath)
@@ -233,7 +215,60 @@ function SR.shouldUseUnitDetails(_slot)
     return true
 end
 
+-- returns the player's multiplayer slot, and the seat it implies: 0 is the first
+function SR.getSlot()
+
+    local _slot = net.get_player_info(net.get_my_player_id(), "slot")
+
+    if not _slot or _slot == '' then
+        return "", 0
+    end
+
+    _slot = tostring(_slot)
+
+    -- Slot 2744_2 -- backseat slot is Unit ID  _2
+    local _seat = tonumber(string.match(_slot, "_(.*)"))
+
+    if _seat and _seat >= 1 then
+        return _slot, _seat - 1 -- -1 as seat starts at 2
+    end
+
+    return _slot, 0
+end
+
+-- The seat the player is in: 0 is the first. The multiplayer slot doesn't change when they move to another seat, and the
+-- SEAT cockpit parameter only does in some aircraft (it stays at 0 in the F-14 and SA342), so neither can be relied on.
+-- LoGetPlayerSeat isn't documented by ED, so fall back to the slot's seat.
+function SR.getSeat(_data, _slotSeat)
+    if _data ~= nil and Export.LoGetPlayerSeat then
+        local _status, _seat = pcall(Export.LoGetPlayerSeat)
+
+        if _status and type(_seat) == 'number' and _seat >= 0 then
+            return _seat
+        end
+    end
+
+    return _slotSeat
+end
+
+-- Runs an aircraft module. If it fails, whatever it had filled in is still sent: otherwise one bad value, such as a
+-- display that's off, would stop every radio.
+function SR.runAircraftExporter(_aircraftExporter, _update)
+    local _status, _result = pcall(_aircraftExporter, _update, SR)
+
+    if _status and type(_result) == 'table' then
+        return _result
+    end
+
+    SR.errorOnce("Exporter for " .. tostring(_update.unit) .. " failed: " .. (_status and "it returned no data" or SR.debugDump(_result)))
+
+    return _update
+end
+
 function SR.exporter()
+
+    local _slotSeat
+    SR.lastKnownSlot, _slotSeat = SR.getSlot()
 
     local _slot = ''
 
@@ -254,19 +289,21 @@ function SR.exporter()
     end
     
     local _update
-    local _data = LoGetSelfData()
+    local _data = Export.LoGetSelfData()
 
     -- REMOVE
    -- SR.log(SR.debugDump(_data).."\n\n")
 
     if _data ~= nil and not SR.fc3[_data.Name] then
         -- check for death / eject -- call below returns a number when ejected - ignore FC3
-        local _device = GetDevice(0)
+        local _device = Export.GetDevice(0)
 
         if _device == nil or type(_device) == 'number' then
             _data = nil -- wipe out data - aircraft is gone really
         end
     end
+
+    SR.lastKnownSeat = SR.getSeat(_data, _slotSeat)
 
     if _data ~= nil and SR.shouldUseUnitDetails(_slot) then
 
@@ -292,7 +329,7 @@ function SR.exporter()
         _update.ambient = {vol = 0.0, abType = '' }
         _update.name = _data.UnitName
         _update.unit = _data.Name
-        _update.unitId = LoGetPlayerPlaneId()
+        _update.unitId = Export.LoGetPlayerPlaneId()
 
         local _latLng,_point = SR.exportPlayerLocation(_data)
 
@@ -321,7 +358,7 @@ function SR.exporter()
           --  list_cockpit_params()
           --  SR.log(SR.debugDump(getmetatable(GetDevice(1))).."\n\n")
 
-            _update = aircraftExporter(_update, SR)
+            _update = SR.runAircraftExporter(aircraftExporter, _update)
         else
             -- FC 3
             _update.radios[2].name = "FC3 VHF"
@@ -416,7 +453,7 @@ function SR.exporter()
         -- Allows for custom radio's using the DCS-Plugin scheme.
         local aircraftExporter = SR.exporters[_update.unit]
         if aircraftExporter then
-            _update = aircraftExporter(_update, SR)
+            _update = SR.runAircraftExporter(aircraftExporter, _update)
         end
 
         -- Use vehicle position if we have one so when you join a vehicle you get LOS etc
@@ -465,22 +502,6 @@ function SR.readLOSSocket()
     end
 end
 
-function SR.readSeatSocket()
-    -- Receive buffer is 8192 in LUA Socket
-    local _received = SR.UDPSeatReceiveSocket:receive()
-
-    if _received then
-        local _decoded = SR.JSON:decode(_received)
-
-        if _decoded then
-            SR.lastKnownSeat = _decoded.seat
-            SR.lastKnownSlot = _decoded.slot
-            --SR.log("lastKnownSeat "..SR.lastKnownSeat)
-        end
-
-    end
-end
-
 function SR.checkLOS(_clientsList)
 
     local _result = {}
@@ -489,7 +510,7 @@ function SR.checkLOS(_clientsList)
         -- add 10 meter tolerance
         --Coordinates convertion :
         --{x,y,z}                 = LoGeoCoordinatesToLoCoordinates(longitude_degrees,latitude_degrees)
-        local _point = LoGeoCoordinatesToLoCoordinates(_client.lng,_client.lat)
+        local _point = Export.LoGeoCoordinatesToLoCoordinates(_client.lng,_client.lat)
         -- Encoded Point: {"x":3758906.25,"y":0,"z":-1845112.125}
 
         local _los = 1.0 -- 1.0 is NO line of sight as in full signal loss - 0.0 is full signal, NO Loss
@@ -545,7 +566,7 @@ function SR.exportPlayerLocation(_data)
 
     if _data ~= nil and _data.Position ~= nil then
 
-        local latLng  = LoLoCoordinatesToGeoCoordinates(_data.Position.x,_data.Position.z)
+        local latLng  = Export.LoLoCoordinatesToGeoCoordinates(_data.Position.x,_data.Position.z)
         --LatLng: {"latitude":25.594814853729,"longitude":55.938746498011}
 
         return { lat = latLng.latitude, lng = latLng.longitude, alt = _data.Position.y },_data.Position
@@ -555,11 +576,11 @@ function SR.exportPlayerLocation(_data)
 end
 
 function SR.exportCameraLocation()
-    local _cameraPosition = LoGetCameraPosition()
+    local _cameraPosition = Export.LoGetCameraPosition()
 
     if _cameraPosition ~= nil and _cameraPosition.p ~= nil then
 
-        local latLng = LoLoCoordinatesToGeoCoordinates(_cameraPosition.p.x, _cameraPosition.p.z)
+        local latLng = Export.LoLoCoordinatesToGeoCoordinates(_cameraPosition.p.x, _cameraPosition.p.z)
 
         return { lat = latLng.latitude, lng = latLng.longitude, alt = _cameraPosition.p.y },_cameraPosition.p
     end
@@ -569,7 +590,7 @@ end
 
 function SR.getRadioVolume(_deviceId, _arg, _minMax, _invert)
 
-    local _device = GetDevice(_deviceId)
+    local _device = Export.GetDevice(_deviceId)
 
     if not _minMax then
         _minMax = { 0.0, 1.0 }
@@ -590,7 +611,7 @@ end
 
 function SR.getKnobPosition(_deviceId, _arg, _minMax, _mapMinMax)
 
-    local _device = GetDevice(_deviceId)
+    local _device = Export.GetDevice(_deviceId)
 
     if _device then
         local _val = tonumber(_device:get_argument_value(_arg))
@@ -602,7 +623,7 @@ function SR.getKnobPosition(_deviceId, _arg, _minMax, _mapMinMax)
 end
 
 function SR.getSelectorPosition(_args, _step)
-    local _value = GetDevice(0):get_argument_value(_args)
+    local _value = Export.GetDevice(0):get_argument_value(_args)
     local _num = math.abs(tonumber(string.format("%.0f", (_value) / _step)))
 
     return _num
@@ -610,14 +631,14 @@ function SR.getSelectorPosition(_args, _step)
 end
 
 function SR.getButtonPosition(_args)
-    local _value = GetDevice(0):get_argument_value(_args)
+    local _value = Export.GetDevice(0):get_argument_value(_args)
 
     return _value
 
 end
 
 function SR.getNonStandardSpinner(_deviceId, _range, _step, _round)
-    local _value = GetDevice(0):get_argument_value(_deviceId)
+    local _value = Export.GetDevice(0):get_argument_value(_deviceId)
     -- round to x decimal places
     _value = SR.advRound(_value,_round)
 
@@ -642,7 +663,7 @@ function SR.getAmbientVolumeEngine()
     
     pcall(function()
     
-        local engine = LoGetEngineInfo()
+        local engine = Export.LoGetEngineInfo()
 
         --{"EngineStart":{"left":0,"right":0},"FuelConsumption":{"left":1797.9623832703,"right":1795.5901498795},"HydraulicPressure":{"left":0,"right":0},"RPM":{"left":97.268943786621,"right":97.269966125488},"Temperature":{"left":746.81764087677,"right":745.09023532867},"fuel_external":0,"fuel_internal":0.99688786268234}
         --SR.log(JSON:encode(engine))
@@ -660,7 +681,7 @@ end
 
 
 function SR.getRadioFrequency(_deviceId, _roundTo, _ignoreIsOn)
-    local _device = GetDevice(_deviceId)
+    local _device = Export.GetDevice(_deviceId)
 
     if not _roundTo then
         _roundTo = 5000
@@ -677,7 +698,7 @@ end
 
 
 function SR.getRadioModulation(_deviceId)
-    local _device = GetDevice(_deviceId)
+    local _device = Export.GetDevice(_deviceId)
 
     local _modulation = 0
 
@@ -725,14 +746,33 @@ function SR.nearlyEqual(a, b, diff)
     return math.abs(a - b) < diff
 end
 
+-- Reads the cockpit through lua-srs.dll. Returns nil if that fails.
+function SR.readCockpit(_function, _argument)
+    if not _cockpitLoaded then
+        return nil
+    end
+
+    local _value, _error = cockpit[_function](_argument)
+    if _error then
+        SR.errorOnce(_error)
+    end
+
+    return _value
+end
+
+-- Same as get_param_handle(_name):get() in Export.lua
+function SR.getParam(_name)
+    return SR.readCockpit("get_param", _name) or 0
+end
+
 -- SOURCE: DCS-BIOS! Thank you! https://dcs-bios.readthedocs.io/
 -- The function return a table with values of given indicator
 -- The value is retrievable via a named index. e.g. TmpReturn.txt_digits
 function SR.getListIndicatorValue(IndicatorID)
-    local ListIindicator = list_indication(IndicatorID)
+    local ListIindicator = SR.readCockpit("list_indication", IndicatorID)
     local TmpReturn = {}
 
-    if ListIindicator == "" then
+    if not ListIindicator or ListIindicator == "" then
         return nil
     end
 
@@ -851,72 +891,77 @@ function SR.tableShow(tbl, loc, indent, tableshow_tbls) --based on serialize_slm
     end
 end
 
---- DCS EXPORT FUNCTIONS
-LuaExportActivityNextEvent = function(tCurrent)
-    -- we only want to send once every 0.2 seconds
-    -- but helios (and other exports) require data to come much faster
-    if _tNextSRS - tCurrent < 0.01 then   -- has to be written this way as the function is being called with a loss of precision at times
-        _tNextSRS = tCurrent + 0.2
+-- Mission callbacks
 
-        local _status, _result = pcall(SR.exporter)
+local _running = false
+local _nextSend = 0
 
-        if not _status then
-            SR.error(SR.debugDump(_result))
-        end
+function SR.onSimulationStart()
+    SR.onSimulationStop()
+
+    SR.UDPSendSocket = socket.udp()
+
+    --bind for listening for LOS info
+    SR.UDPLosReceiveSocket = socket.udp()
+    local _bound, _bindError = SR.UDPLosReceiveSocket:setsockname("*", SR.LOS_RECEIVE_PORT)
+    if not _bound then
+        SR.error("Can't listen for line of sight requests: " .. tostring(_bindError))
     end
+    SR.UDPLosReceiveSocket:settimeout(0) --receive timer was 0001
 
-    local tNext = _tNextSRS
+    SR.lastKnownPos = { x = 0, y = 0, z = 0 }
+    SR.LastKnownUnitId = ""
+    SR.LastKnownUnitType = ""
+    SR.specialOptions = {}
+    _reportedErrors = {}
 
-    -- call previous
-    if _prevLuaExportActivityNextEvent then
-        local _status, _result = pcall(_prevLuaExportActivityNextEvent, tCurrent)
-        if _status then
-            -- Use lower of our tNext (0.2s) or the previous export's
-            if _result and _result < tNext and _result > tCurrent then
-                tNext = _result
-            end
-        else
-            SR.error('Calling other LuaExportActivityNextEvent from another script: ' .. SR.debugDump(_result))
-        end
-    end
+    -- Load the modules again for each mission, because they keep state in local variables
+    SR.exporters = {}
+    SR.LoadModsPlugins()
 
-    if terrain == nil then
-        SR.error("Terrain Export is not working")
-        --SR.log("EXPORT CHECK "..tostring(terrain.isVisible(1,100,1,1,100,1)))
-        --SR.log("EXPORT CHECK "..tostring(terrain.isVisible(1,1,1,1,-100,-100)))
-    end
-
-     --SR.log(SR.tableShow(_G).."\n\n")
-
-    return tNext
+    _nextSend = 0
+    _running = true
 end
 
+function SR.onSimulationFrame()
+    if not _running then
+        return
+    end
 
-LuaExportBeforeNextFrame = function()
-
-    -- read from socket
     local _status, _result = pcall(SR.readLOSSocket)
-
     if not _status then
-        SR.error('LuaExportBeforeNextFrame readLOSSocket SRS: ' .. SR.debugDump(_result))
+        SR.error('ERROR readLOSSocket SRS: ' .. SR.debugDump(_result))
     end
 
-    _status, _result = pcall(SR.readSeatSocket)
+    -- the tolerance stops rounding from delaying a send by a whole frame
+    local _now = DCS.getRealTime()
+    if _now > _nextSend - 0.01 then
+        _nextSend = _now + SR.SEND_INTERVAL
 
-    if not _status then
-        SR.error('LuaExportBeforeNextFrame readSeatSocket SRS: ' .. SR.debugDump(_result))
-    end
-
-    -- call original
-    if _prevLuaExportBeforeNextFrame then
-        _status, _result = pcall(_prevLuaExportBeforeNextFrame)
+        _status, _result = pcall(SR.exporter)
         if not _status then
-            SR.error('Calling other LuaExportBeforeNextFrame from another script: ' .. SR.debugDump(_result))
+            SR.error('ERROR exporter SRS: ' .. SR.debugDump(_result))
         end
     end
 end
 
--- Load mods' SRS plugins
-SR.LoadModsPlugins()
+function SR.onSimulationStop()
+    if not _running then
+        return
+    end
 
-SR.log("Loaded SimpleRadio Standalone Export version: 2.4.1.0")
+    _running = false
+
+    SR.UDPSendSocket:close()
+    SR.UDPLosReceiveSocket:close()
+
+    if _cockpitLoaded then
+        cockpit.close()
+    end
+end
+
+DCS.setUserCallbacks(SR)
+
+SR.log("Loaded SimpleRadio Standalone Export version: VersionPrefix")
+
+return SR

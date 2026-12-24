@@ -790,8 +790,14 @@ and `RadioBase.Name` are lower-cased, stripped of non-alphanumeric characters, a
 
 - The server binds the TCP listener to `IPAddress.Any` and the port from `SERVER_PORT`
   (default `5002`).
-- The server reads bytes into a `StringBuilder`, extracts each `"\n"`-terminated message, trims
-  it, and deserializes it. Invalid JSON is logged at trace level and dropped.
+- The server splits the received bytes into `"\n"`-terminated messages and handles them one at a
+  time: each is trimmed and deserialized. Invalid JSON is logged at trace level and dropped.
+- The server closes a connection that sends a message longer than 64 KiB, not counting the `LF`.
+- The server ignores a message without a `ClientGuid`, or with one longer than 64 characters.
+- The server keeps at most 11 radios per client, and 128 characters of `Name`, `unit` and
+  `abType`. Numbers that are not finite are stored as `0`. A radio list sent as `null`, or a
+  `null` entry in it, is stored as disabled radios.
+- A first message whose `Version` is missing or cannot be read closes the connection.
 - TCP keepalive is enabled on both sides. The client sets a 10-second connect timeout and a
   90-second send timeout.
 - The client checks its idle timeout every 30 seconds; the default is 600 seconds, from
@@ -800,7 +806,9 @@ and `RadioBase.Name` are lower-cased, stripped of non-alphanumeric characters, a
 - The server considers a full radio update stale after `180 - 5 = 175` seconds and sends one even
   if the client sent only metadata.
 - A client connecting from a banned address is disconnected immediately.
-- A server session with more than 50 MB of pending send data is disconnected as too slow.
+- A server session is disconnected as too slow when more than 5 MB would be waiting to be sent
+  to it. If more than 128 MB is waiting for all sessions together, those with the most waiting
+  are disconnected.
 - A client that re-sends `SYNC` receives a fresh snapshot and its state is re-announced.
 - When distance and line-of-sight are both disabled, the client transmits a zeroed
   `LatLngPosition`.

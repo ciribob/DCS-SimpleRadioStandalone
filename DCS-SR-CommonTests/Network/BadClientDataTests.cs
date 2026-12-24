@@ -178,4 +178,17 @@ public class BadClientDataTests
 
         Assert.AreEqual(0, _clients.Count);
     }
+
+    [TestMethod]
+    [DataRow("1.0.0.0")]
+    [DataRow("not a version")]
+    public void AClientThatIsRefusedGoesNoFurther(string version)
+    {
+        var session = new FakeSession(_server);
+
+        session.Receive(Message(NetworkMessage.MessageType.SYNC, "1", version));
+
+        Assert.AreEqual(0, _clients.Count);
+        Assert.IsFalse(session.Sent.Any(m => m.MsgType == NetworkMessage.MessageType.SYNC), "its SYNC was answered");
+    }
 }

@@ -212,7 +212,11 @@ public class ServerSync : TcpServer, IHandle<ServerSettingsChangedMessage>
                 message.MsgType != NetworkMessage.MessageType.GATEWAY_CLIENT_METADATA_UPDATE)
             {
                 if (!HandleConnectedClient(state, message))
+                {
                     LogRepeated(LogKind.InvalidClient, Logger.Info, $"Invalid Client - disconnecting {state.SRSGuid}");
+                    // it was not registered: nothing it asked for is done, or the others would be told about it
+                    return;
+                }
             }
 
             switch (message.MsgType)

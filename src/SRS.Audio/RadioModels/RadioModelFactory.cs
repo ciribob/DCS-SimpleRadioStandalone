@@ -2,6 +2,7 @@
 using System.Collections.Frozen;
 using System.Collections.Generic;
 using System.IO;
+using System.Linq;
 using System.Text.Json;
 using System.Text.Json.Serialization;
 using NAudio.Utils;
@@ -53,21 +54,14 @@ internal class RadioModelFactory
 {
     private static readonly Logger Logger = LogManager.GetCurrentClassLogger();
     private IReadOnlyDictionary<string, RadioModel> RadioModelTemplates { get; set; }
-    private string ModelsFolder
-    {
-        get
-        {
-            return Path.Combine(Directory.GetCurrentDirectory(), "RadioModels");
-        }
-    }
 
-    private string ModelsCustomFolder
-    {
-        get
-        {
-            return Path.Combine(Directory.GetCurrentDirectory(), "RadioModelsCustom");
-        }
-    }
+    // what comes with SRS is beside the program; the user's own may also be where their settings are. Later ones win
+    private static IEnumerable<string> Folders =>
+    [
+        Path.Combine(AppContext.BaseDirectory, "RadioModels"),
+        Path.Combine(AppContext.BaseDirectory, "RadioModelsCustom"),
+        Path.Combine(Directory.GetCurrentDirectory(), "RadioModelsCustom")
+    ];
 
     public RadioModelFactory()
     {
@@ -75,7 +69,6 @@ internal class RadioModelFactory
     }
     private void LoadTemplates()
     {
-        var modelsFolders = new List<string> { ModelsFolder, ModelsCustomFolder };
         var loadedTemplates = new Dictionary<string, RadioModel>();
 
         var deserializerOptions = new JsonSerializerOptions
@@ -86,7 +79,7 @@ internal class RadioModelFactory
         };
 
 
-        foreach (var modelsFolder in modelsFolders)
+        foreach (var modelsFolder in Folders.Where(Directory.Exists).Distinct())
         {
             try
             {
@@ -102,14 +95,14 @@ internal class RadioModelFactory
                         }
                         catch (Exception ex)
                         {
-                            Logger.Error($"Unable to parse radio preset file {modelFile}", ex);
+                            Logger.Error(ex, $"Unable to parse radio preset file {modelFile}");
                         }
                     }
                 }
             }
             catch (Exception ex)
             {
-                Logger.Error($"Unable to parse radio preset files {modelsFolder}", ex);
+                Logger.Error(ex, $"Unable to parse radio preset files {modelsFolder}");
             }
         }
 

@@ -11,7 +11,7 @@
         <ProjectReference Include="../../src/SRS.Server.Core/SRS.Server.Core.csproj" />
     </ItemGroup>
     <ItemGroup>
-        <None Include="../../src/SRS.Client.WPF/AudioEffects/*.wav" Link="AudioEffects/%(Filename)%(Extension)" CopyToOutputDirectory="PreserveNewest" />
         <None Include="../../src/SharedAudio/*.dll" Link="%(Filename)%(Extension)" CopyToOutputDirectory="PreserveNewest" />
     </ItemGroup>
+    <Import Project="../../src/ProgramFiles.props" />
 </Project>

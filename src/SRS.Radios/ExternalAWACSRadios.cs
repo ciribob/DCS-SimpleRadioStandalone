@@ -30,7 +30,8 @@ public static class ExternalAWACSRadios
     public static Radio[] Load(string folder, IReadOnlyList<AWACSRadioPreset> serverRadios)
     {
         var radios = FromServer(serverRadios) ?? FromFile(Path.Combine(folder, CustomFile)) ??
-            FromFile(Path.Combine(folder, DefaultFile));
+            FromFile(Path.Combine(folder, DefaultFile)) ??
+            FromFile(Path.Combine(AppContext.BaseDirectory, DefaultFile));
         if (radios == null)
         {
             Logger.Warn("Failed to load AWACS radio file from server, default or custom one");

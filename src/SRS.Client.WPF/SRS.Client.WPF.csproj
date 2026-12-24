@@ -9,14 +9,14 @@
         <AllowUnsafeBlocks>true</AllowUnsafeBlocks>
         <ApplicationIcon>audio-headset.ico</ApplicationIcon>
         <RuntimeIdentifier>win-x64</RuntimeIdentifier>
+        <CockpitSounds>true</CockpitSounds>
         <StartupObject>SRS.Client.WPF.App</StartupObject>
         <ApplicationManifest>Properties\app.manifest</ApplicationManifest>
     </PropertyGroup>
     <ItemGroup>
-        <None Update="NLog.config;awacs-radios.json;RadioModels\*;RadioModels\WW2_WIP\*" CopyToOutputDirectory="PreserveNewest" />
-        <!-- not AudioEffects\Original, which has what they were made from -->
-        <None Update="AudioEffects\*.wav;AudioEffects\Ambient\*.wav" CopyToOutputDirectory="PreserveNewest" />
+        <None Update="NLog.config" CopyToOutputDirectory="PreserveNewest" />
     </ItemGroup>
+    <Import Project="..\ProgramFiles.props" />
     <ItemGroup>
         <ProjectReference Include="..\SRS.Texts\SRS.Texts.csproj" />
         <ProjectReference Include="..\SRS.Adapters.DCS\SRS.Adapters.DCS.csproj" />

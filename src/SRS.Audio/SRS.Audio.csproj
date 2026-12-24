@@ -29,7 +29,9 @@
         <None Include="..\SharedAudio\osx-arm64\*.dylib" Pack="true" PackagePath="runtimes/osx-arm64/native/" Visible="false" />
         <None Include="..\SharedAudio\osx-x64\*.dylib" Pack="true" PackagePath="runtimes/osx-x64/native/" Visible="false" />
         <None Include="..\SharedAudio\speexdsp-license.txt" Pack="true" PackagePath="licenses/" Visible="false" />
-        <None Include="..\SRS.Client.WPF\AudioEffects\*.wav" Exclude="..\SRS.Client.WPF\AudioEffects\beep-*.wav" Pack="true" PackagePath="AudioEffects/" Visible="false" />
+        <None Remove="Files\**" />
+        <None Include="Files\AudioEffects\*.wav" Exclude="Files\AudioEffects\beep-*.wav" Pack="true" PackagePath="AudioEffects/" Visible="false" />
+        <None Include="Files\RadioModels\*.json" Pack="true" PackagePath="RadioModels/" Visible="false" />
         <None Update="SRS.Audio.targets" Pack="true" PackagePath="buildTransitive/;build/" />
     </ItemGroup>
 </Project>

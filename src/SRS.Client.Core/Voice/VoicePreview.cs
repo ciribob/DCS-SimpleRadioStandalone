@@ -9,15 +9,17 @@ using SRS.Audio.Effects;
 using SRS.Audio.Mixing;
 using SRS.Audio.ThirdParty.Opus;
 using SRS.Audio.ThirdParty.Opus.Core;
-using SRS.Client.ViewModels;
 using SRS.Protocol;
 using SRS.Settings;
 using Application = SRS.Audio.ThirdParty.Opus.Application;
 
-namespace SRS.Client.WPF.Audio.Managers;
+namespace SRS.Client.Core.Voice;
 
-/// <summary>Lets the player hear their own microphone, as others would.</summary>
-internal class AudioPreview(ClientSettingsStore settings)
+/// <summary>
+///     Lets the player hear their own microphone, as others would, without a server. Start the speakers first, then the
+///     microphone, to know which one doesn't work.
+/// </summary>
+public sealed class VoicePreview(ClientSettingsStore settings, IAudioBackend devices) : IDisposable
 {
     private static readonly Logger Logger = LogManager.GetCurrentClassLogger();
     private readonly short[] _frame = new short[Constants.MIC_SEGMENT_FRAMES];
@@ -34,8 +36,7 @@ internal class AudioPreview(ClientSettingsStore settings)
     private SpeexProcessor _speex;
     private VolumeSampleProviderWithPeak _volume;
 
-    public bool IsPreviewing => _speakers != null;
-
+    /// <summary>What the volume is multiplied with.</summary>
     public float SpeakerBoost
     {
         get => _speakerBoost;
@@ -46,53 +47,40 @@ internal class AudioPreview(ClientSettingsStore settings)
         }
     }
 
-    public float MicMax { get; private set; } = -100;
-    public float SpeakerMax { get; private set; } = -100;
+    /// <summary>In dB. -100 while there is nothing.</summary>
+    public float MicrophoneLevel { get; private set; } = -100;
 
-    public void StartPreview(ChosenDevices devices)
+    public float SpeakerLevel { get; private set; } = -100;
+
+    /// <param name="deviceId">Null for the default.</param>
+    public void StartSpeakers(string deviceId = null)
     {
-        try
+        _sound = new BufferedWaveProvider(new WaveFormat(Constants.OUTPUT_SAMPLE_RATE, 16, 1))
         {
-            _sound = new BufferedWaveProvider(new WaveFormat(Constants.OUTPUT_SAMPLE_RATE, 16, 1))
-            {
-                ReadFully = true,
-                DiscardOnBufferOverflow = true
-            };
+            ReadFully = true,
+            DiscardOnBufferOverflow = true
+        };
 
-            //add final volume boost to all mixed audio
-            _volume = new VolumeSampleProviderWithPeak(new RadioFilter(_sound.ToSampleProvider()),
-                peak => SpeakerMax = (float)Decibels.ConvertFloatToDB(peak)) { Volume = SpeakerBoost };
+        //add final volume boost to all mixed audio
+        _volume = new VolumeSampleProviderWithPeak(new RadioFilter(_sound.ToSampleProvider()),
+            peak => SpeakerLevel = (float)Decibels.ConvertFloatToDB(peak)) { Volume = SpeakerBoost };
 
-            _speakers = AudioDevices.Backend.OpenOutput(devices.Speakers, _volume,
-                TimeSpan.FromMilliseconds(80));
-            _speakers.Start();
-        }
-        catch (Exception ex)
-        {
-            Logger.Error(ex, "Error starting audio Output - Quitting! " + ex.Message);
-            AudioErrorDialogs.ShowOutput("Problem Initialising Audio Output!");
-            Environment.Exit(1);
-        }
+        _speakers = devices.OpenOutput(deviceId, _volume, TimeSpan.FromMilliseconds(80));
+        _speakers.Start();
+    }
 
-        try
-        {
-            _speex = new SpeexProcessor(settings, Constants.MIC_SAMPLE_RATE);
-            _encoder = OpusEncoder.Create(Constants.MIC_SAMPLE_RATE, 1, Application.Voip);
-            _encoder.ForwardErrorCorrection = false;
-            _decoder = OpusDecoder.Create(Constants.OUTPUT_SAMPLE_RATE, 1);
-            _decoder.ForwardErrorCorrection = false;
-            _decoder.MaxDataBytes = Constants.OUTPUT_SAMPLE_RATE * 4;
+    /// <param name="deviceId">Null for the default.</param>
+    public void StartMicrophone(string deviceId = null)
+    {
+        _speex = new SpeexProcessor(settings, Constants.MIC_SAMPLE_RATE);
+        _encoder = OpusEncoder.Create(Constants.MIC_SAMPLE_RATE, 1, Application.Voip);
+        _encoder.ForwardErrorCorrection = false;
+        _decoder = OpusDecoder.Create(Constants.OUTPUT_SAMPLE_RATE, 1);
+        _decoder.ForwardErrorCorrection = false;
+        _decoder.MaxDataBytes = Constants.OUTPUT_SAMPLE_RATE * 4;
 
-            _microphone = AudioDevices.Backend.OpenInput(devices.Microphone,
-                Constants.MIC_SAMPLE_RATE, Add);
-            _microphone.Start();
-        }
-        catch (Exception ex)
-        {
-            Logger.Error(ex, "Error starting audio Input - Quitting! " + ex.Message);
-            AudioErrorDialogs.ShowInput();
-            Environment.Exit(1);
-        }
+        _microphone = devices.OpenInput(deviceId, Constants.MIC_SAMPLE_RATE, Add);
+        _microphone.Start();
     }
 
     private void Add(ReadOnlySpan<short> samples)
@@ -120,7 +108,7 @@ internal class AudioPreview(ClientSettingsStore settings)
     private void PlayFrame()
     {
         _speex.Process(new ArraySegment<short>(_frame));
-        MicMax = (float)Decibels.CalculateRMS(_frame);
+        MicrophoneLevel = (float)Decibels.CalculateRMS(_frame);
 
         MemoryMarshal.AsBytes(_frame.AsSpan()).CopyTo(_pcm);
         var encoded = _encoder.Encode(_pcm, _pcm.Length, out var length);
@@ -134,7 +122,7 @@ internal class AudioPreview(ClientSettingsStore settings)
         _sound.AddSamples(decoded, 0, decodedLength);
     }
 
-    public void StopEncoding()
+    public void Dispose()
     {
         lock (_lock)
         {
@@ -154,8 +142,8 @@ internal class AudioPreview(ClientSettingsStore settings)
             _speex?.Dispose();
             _speex = null;
 
-            SpeakerMax = -100;
-            MicMax = -100;
+            SpeakerLevel = -100;
+            MicrophoneLevel = -100;
         }
     }
 }

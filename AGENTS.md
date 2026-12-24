@@ -89,8 +89,8 @@ Libraries and programs are in `src/`, their tests in `tests/`, everything else t
   50 ms jitter buffer, max 11 radios.
 - WPF apps use MahApps.Metro, NLog and Sentry. Their view models use CommunityToolkit.Mvvm and live in libraries
   that must not know a UI framework (`DependencyTests` checks this). Null checks are on in the libraries up to `SRS.Client.Net`, the Lua bridge and the gateway, where a warning about null fails the build.
-- Radio models are JSON under `src/SRS.Client.WPF/RadioModels/`,
-  selected by the `model` name in Lua. See `src/SRS.Client.WPF/RadioModels/HOWTO.md`.
+- Radio models are JSON under `src/SRS.Audio/Files/RadioModels/`,
+  selected by the `model` name in Lua. See `src/SRS.Audio/Files/RadioModels/HOWTO.md`.
 
 A diagram and a tour are in `docs/architecture/overview.md`, the design and its reasons in `modernisation-plan.md` beside it. Log bugs in `known-bugs.md` and every
 noticeable change since 2.5.0.0 in `changes-since-2.5.0.0.md`, both in the same folder.

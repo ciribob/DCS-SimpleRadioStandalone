@@ -5,6 +5,11 @@
         <Description>The radios of an SRS player: their state, what the controls do to it, and what they can hear.</Description>
     </PropertyGroup>
     <ItemGroup>
+        <None Remove="Files\**" />
+        <None Include="Files\awacs-radios.json" Pack="true" PackagePath="Files/" Visible="false" />
+        <None Update="SRS.Radios.targets" Pack="true" PackagePath="buildTransitive/;build/" />
+    </ItemGroup>
+    <ItemGroup>
         <PackageReference Include="NLog" />
     </ItemGroup>
     <ItemGroup>

@@ -21,7 +21,7 @@ public sealed class WindowsAudio : IClientAudio
     private readonly object _lock = new();
 
     private VoiceDevices _devices;
-    private AudioPreview _preview;
+    private VoicePreview _preview;
     private float _speakerBoost = 1.0f;
     private VoiceClient _voice;
 
@@ -40,9 +40,9 @@ public sealed class WindowsAudio : IClientAudio
     public IReadOnlyList<SoundDevice> Microphones { get; }
     public IReadOnlyList<SoundDevice> Speakers { get; }
     public IReadOnlyList<SoundDevice> OwnVoiceOutputs { get; }
-    public bool IsPreviewing => _preview is { IsPreviewing: true };
-    public float MicrophoneLevel => _preview?.MicMax ?? _voice?.Microphone.Level ?? -100;
-    public float SpeakerLevel => _preview?.SpeakerMax ?? _voice?.Mixer.Level ?? -100;
+    public bool IsPreviewing => _preview != null;
+    public float MicrophoneLevel => _preview?.MicrophoneLevel ?? _voice?.Microphone.Level ?? -100;
+    public float SpeakerLevel => _preview?.SpeakerLevel ?? _voice?.Mixer.Level ?? -100;
 
     public float SpeakerBoost
     {
@@ -102,20 +102,33 @@ public sealed class WindowsAudio : IClientAudio
 
     public void StartPreview(ChosenDevices chosen)
     {
+        _preview = new VoicePreview(_settings, AudioDevices.Backend) { SpeakerBoost = _speakerBoost };
         try
         {
-            _preview = new AudioPreview(_settings) { SpeakerBoost = _speakerBoost };
-            _preview.StartPreview(chosen);
+            _preview.StartSpeakers(chosen.Speakers);
         }
         catch (Exception ex)
         {
-            Logger.Error(ex, "Unable to preview audio - likely output device error - Pick another");
+            Logger.Error(ex, "Error starting audio Output - Quitting! " + ex.Message);
+            AudioErrorDialogs.ShowOutput("Problem Initialising Audio Output!");
+            Environment.Exit(1);
+        }
+
+        try
+        {
+            _preview.StartMicrophone(chosen.Microphone);
+        }
+        catch (Exception ex)
+        {
+            Logger.Error(ex, "Error starting audio Input - Quitting! " + ex.Message);
+            AudioErrorDialogs.ShowInput();
+            Environment.Exit(1);
         }
     }
 
     public void StopPreview()
     {
-        _preview?.StopEncoding();
+        _preview?.Dispose();
         _preview = null;
     }
 

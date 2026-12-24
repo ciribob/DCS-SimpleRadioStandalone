@@ -44,7 +44,7 @@ public sealed class ClientSession
         for (var i = 0; i < all.Length; i++) all[i] = presets?.Invoke(this, i + 1) ?? new RadioPresets(this, i + 1);
 
         _updater = new RadioUpdater(Player, Controls, all, settings.Profiles, () => Server.Current)
-            { NewAircraft = message => RaiseAsync(NewAircraft, handler => handler(message)) };
+            { NewAircraft = OnNewAircraftAsync };
         ExternalAWACS = new ExternalAWACSMode(this);
     }
 
@@ -74,8 +74,8 @@ public sealed class ClientSession
     public bool TransmitInhibited => MonotonicClock.Ticks < _transmitInhibitedUntil;
 
     /// <summary>
-    ///     The player has a different aircraft or seat. Raised before its radios are set up, so that a profile selected here
-    ///     already applies to them.
+    ///     The player has a different aircraft or seat. Its profile is already selected, if the user wants that done for them.
+    ///     Raised before its radios are set up, so that another one selected here still applies to them.
     /// </summary>
     public event Func<PlayerRadios, Task> NewAircraft;
 
@@ -135,6 +135,13 @@ public sealed class ClientSession
         Player.Radios.Reset();
         Player.SendSoon();
         return true;
+    }
+
+    private Task OnNewAircraftAsync(PlayerRadios aircraft)
+    {
+        if (Settings.Current.AutoSelectProfile)
+            Settings.Profiles.Select(Settings.Profiles.NameFor(aircraft.unit, aircraft.seat));
+        return RaiseAsync(NewAircraft, handler => handler(aircraft));
     }
 
     private Task SendAsync(bool radios)

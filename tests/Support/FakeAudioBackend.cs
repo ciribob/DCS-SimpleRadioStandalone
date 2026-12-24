@@ -11,6 +11,7 @@ public sealed class FakeAudioBackend : IAudioBackend
     public List<string> Opened { get; } = [];
     public List<FakeStream> Streams { get; } = [];
     public AudioCaptured Captured { get; private set; }
+    public ISampleProvider Source { get; private set; }
     public bool Broken { get; set; }
     public HashSet<string> Unplugged { get; } = [];
 
@@ -37,6 +38,7 @@ public sealed class FakeAudioBackend : IAudioBackend
 
     public IAudioStream OpenOutput(string deviceId, ISampleProvider source, TimeSpan buffer)
     {
+        Source = source;
         var format = source.WaveFormat;
         return Open(deviceId,
             $"out {deviceId ?? "default"} {format.SampleRate}/{format.Channels} {buffer.TotalMilliseconds}");

@@ -1,6 +1,7 @@
 <Project>
-    <!-- In the package: gives programs the effect sounds, which SRS.Audio looks for beside the program. -->
+    <!-- In the package: gives programs the effect sounds and radio models, which SRS.Audio looks for beside the program. -->
     <ItemGroup>
         <None Include="$(MSBuildThisFileDirectory)..\AudioEffects\*.wav" Link="AudioEffects\%(Filename)%(Extension)" CopyToOutputDirectory="PreserveNewest" Visible="false" />
+        <None Include="$(MSBuildThisFileDirectory)..\RadioModels\*.json" Link="RadioModels\%(Filename)%(Extension)" CopyToOutputDirectory="PreserveNewest" Visible="false" />
     </ItemGroup>
 </Project>

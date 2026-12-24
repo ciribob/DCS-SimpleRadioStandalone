@@ -130,7 +130,7 @@ They can use this build or 2.5.0.0. Do D1 with both if you can, because both hav
 |---|---|---|---|---|
 | E1 | Start the server with a copy of your real `server.cfg` | The same rules, and a `.old-format.bak` after the first change | | |
 | E2 | A router with UPnP | The ports open, and close when the server stops | 54 | |
-| E3 | `ServerCommandLine-Linux` on a Linux machine | It has never been run | | |
+| E3 | `ServerCommandLine-Linux` on a Linux machine | The released package has never been run. A build of the same code ran in an Ubuntu 22.04 container | | |
 | E4 | The DIS Gateway with real traffic | As before | | |
 | E5 | Google or Azure speech in External Audio | As before | | |
 | E6 | An Xbox controller | Buttons can be assigned and used | 90 | |

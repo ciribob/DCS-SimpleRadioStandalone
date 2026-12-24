@@ -29,7 +29,7 @@ serious let any program remove or rename other players, or silence everyone. Wha
 | DIS Gateway, two older compiled versions | Its tests pass |
 | In DCS: Hornet, Huey, F-15C, A-10C II | Auto connect, cockpit radios, guard, MIDS, push-to-talk and reconnecting work |
 | Without DCS: overlays, keys, server window, recordings, External AWACS | Work |
-| Linux | The libraries pass their tests. The released server program has never been started there |
+| Linux | The libraries pass their tests. A build of the command line server and the Avalonia client ran in an Ubuntu container. The released server package has never been started |
 
 These tests were run by scripts, so nobody has judged the sound by ear yet.
 
@@ -64,4 +64,4 @@ These tests were run by scripts, so nobody has judged the sound by ear yet.
 
 1. The voice test with two people, so sound problems aren't confused with a new user interface.
 2. The rest of the Avalonia client on Windows. The radio overlay and connecting are done, see [avalonia-client.md](avalonia-client.md).
-3. Sound and keys on Linux, which an Avalonia client there needs.
+3. On Linux: joysticks, keys while a game has the focus, and a try on a real desktop. Sound and keys in our own windows work.

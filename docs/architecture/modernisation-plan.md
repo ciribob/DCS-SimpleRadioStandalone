@@ -3,7 +3,7 @@
 **This is the plan as it was made, kept for its reasons.** Names and details in it changed on the way: what the code looks like now
 is in [overview.md](overview.md). What is still to do is in the next section.
 
-Status, 24 December 2026: phases 1 to 6 are done for Windows, and so are the WPF clean-up and the structure rounds. Next is the live test, then Avalonia. Sound and keys on Linux are still to do. Everything is on `modernisation/phase1-tests`, and [overview.md](overview.md) shows what it looks like now. `changes-since-2.5.0.0.md` lists what behaves differently from the release. Bugs found on the way are in `known-bugs.md`.
+Status, 24 December 2026: phases 1 to 6 are done for Windows, and so are the WPF clean-up and the structure rounds. Next is the live test, then Avalonia. On Linux sound works, and keys while SRS has the focus; joysticks and keys during a game are still to do. Everything is on `modernisation/phase1-tests`, and [overview.md](overview.md) shows what it looks like now. `changes-since-2.5.0.0.md` lists what behaves differently from the release. Bugs found on the way are in `known-bugs.md`.
 
 ## What is left
 
@@ -12,7 +12,7 @@ split further.
 
 **Before a release**
 
-- The live test, and the Linux server as released: its library passes the tests on Linux, but the program was never started there.
+- The live test, and the Linux server as released: its library passes the tests on Linux and a build of the program ran in a container, but the released package was never started.
 - The open rows of [known-bugs.md](known-bugs.md), above all #176 and #177.
 
 **Before packages are published or Avalonia starts** (done)
@@ -146,7 +146,7 @@ Each is one project and one NuGet package. All core libraries target plain `net1
 | **SRS.Settings** | Typed settings models, an `ISettingsStore` with change notifications, the `.cfg` reader/writer (compatible with today's files), per-OS paths | Protocol |
 | **SRS.Audio.Devices** | Abstractions `IAudioCaptureDevice`, `IAudioPlaybackDevice`, `IAudioDeviceCatalog` with device-change events | Audio |
 | ├ `.Wasapi` | Today's NAudio.Wasapi/`SRSWasapiOut` code. Windows, the default there | |
-| ├ (`.MiniAudio`) | For Linux, macOS and mobile. Written, then removed until a client needs it (see 4.3) | |
+| ├ (`.MiniAudio`) | For Linux, macOS and mobile. Used by the Avalonia client on Linux (see 4.3) | |
 | └ `.Null` | Headless, gateways and tests | |
 | **SRS.Input** | `IPttSource`/`IInputBindingService` abstractions, bindings model | Settings |
 | ├ `.DirectInput` | Today's SharpDX code, Windows | |
@@ -297,6 +297,8 @@ Package natives per runtime identifier inside the `SRS.Audio` NuGet: `runtimes/{
 
 **miniaudio** becomes the cross-platform audio backend, as `SRS.Audio.Devices.MiniAudio`.
 
+> **Back since 24 December 2026** for the Avalonia client on Linux. What follows is why it was gone for two days.
+>
 > **Removed for now** (decided on 22 December 2026): it works on Windows and passes the shared tests, but isn't clearly faster than the WASAPI code there, and no program used it. When work on a client for Linux starts, take it back from commit `713a0703`. **It is back since 24 December 2026,** in `src/SRS.Audio.Devices.MiniAudio`, for the Linux version of the Avalonia client.
 
 **The key requirement is low latency, for both capture and playback.** Concretely:

@@ -38,6 +38,7 @@ public partial class MainWindow : Window
         InitializeComponent();
         Title += " - " + SRSVersion.Current + " (Avalonia)";
         TitleText.Text = Title.ToUpperInvariant();
+        if (!OperatingSystem.IsWindows()) UseTitleBarOfTheSystem();
 
         _windows = new ClientWindows(session);
         var keys = new ClientKeys(this, session, dialogs);
@@ -58,6 +59,14 @@ public partial class MainWindow : Window
 
         if (args.FirstOrDefault(arg => arg.StartsWith("-host=", StringComparison.Ordinal)) is { } host)
             _ = ConnectLaterAsync(host[6..]);
+    }
+
+    /// <summary>Elsewhere it can't be replaced, so there would be two.</summary>
+    private void UseTitleBarOfTheSystem()
+    {
+        ExtendClientAreaToDecorationsHint = false;
+        TitleBar.IsVisible = false;
+        Height -= TitleBar.Height;
     }
 
     /// <summary>From the tray.</summary>

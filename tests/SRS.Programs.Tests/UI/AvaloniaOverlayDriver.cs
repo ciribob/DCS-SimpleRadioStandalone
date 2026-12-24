@@ -137,6 +137,7 @@ internal sealed class AvaloniaOverlayDriver : OverlayDriver
         return part switch
         {
             Ellipse light => Colour(light.Fill),
+            TextBlock { Name: "TunedClients" } text => $"'👤{text.Text}' {Colour(text.Foreground)}", // the person is drawn
             TextBlock text => $"'{text.Text}' {Colour(text.Foreground)}",
             TextBox text => $"'{text.Text}' {Colour(text.Foreground)}{able}",
             Slider slider => $"{slider.Value.ToString("0.##", CultureInfo.InvariantCulture)}{able}",

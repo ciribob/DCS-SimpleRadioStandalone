@@ -55,18 +55,27 @@ doesn't see: scaling, saved place and size, and real clicks.
 
 ## Linux
 
-Started on 24 December 2026. The client builds for Linux (`dotnet publish -r linux-x64`), but has never run there.
+It runs since 24 December 2026, but isn't released and nobody has used it on a real desktop.
 
 | | |
 |---|---|
-| Sound | `SRS.Audio.Devices.MiniAudio`: PulseAudio, PipeWire or ALSA. Its Linux file, `native/linux-x64/srs_miniaudio.so`, still has to be built with `native/build.sh`. Without it the client starts without sound |
-| Keys | `WindowKeys`: the keyboard, only while a window of SRS has the focus. Keys have the same numbers as on Windows, so a profile works on both |
+| Sound | `SRS.Audio.Devices.MiniAudio`: PulseAudio, PipeWire or ALSA. `native/linux-x64/srs_miniaudio.so` was built with `native/build.sh` on Ubuntu 22.04 and needs glibc 2.34 or later (Ubuntu 22.04, Debian 12). Without a sound system the client starts without sound |
+| Keys | `WindowKeys`: the keyboard, only while a window of SRS has the focus. A key that is held is released when another program gets the focus. Keys have the same numbers as on Windows, so a profile works on both |
+| Window | Has the title bar of the desktop instead of our own |
+| Log | `clientlog-avalonia.txt` beside the program, as on Windows. A package that installs to a folder that can't be written needs another place |
 | Not there | Joysticks and mouse buttons, keys while a game has the focus, voice activation, and giving the focus back to DCS |
 
 Windows still uses WASAPI and DirectInput.
 
-## Known problem
+**Tried in an Ubuntu 22.04 container** with a virtual screen (Xvfb and Openbox) and virtual sound devices of PulseAudio, together with
+the command line server built for Linux: connecting, External AWACS mode, hearing a call and not hearing one on another
+frequency, sending with a key from both windows, resizing the overlay, losing the server, and closing. The tests of the sound
+library pass there too. **Not tried:** a real desktop (GNOME, KDE), Wayland, PipeWire, a real headset, the delay of the voice, and
+the overlay above a game.
 
-Avalonia 11.2.7 brings `Tmds.DBus.Protocol` 0.20.0, which has a
-[known security problem](https://github.com/advisories/GHSA-xrw6-gwf8-vvr9) (NU1903). It is only used on Linux, where this client
-doesn't run yet. Avalonia 11.3.24 brings the repaired 0.21.3, and should replace it before anyone uses this on Linux.
+```sh
+dotnet publish src/SRS.Client.Avalonia/SRS.Client.Avalonia.csproj -c Release -r linux-x64 --self-contained -o srs-client
+srs-client/SR-ClientRadio-Avalonia -cfg=$HOME/srs/
+```
+
+Ubuntu needs `libx11-6 libice6 libsm6 libxi6 libxrandr2 libxcursor1 libfontconfig1 libicu70`, which a desktop has already.

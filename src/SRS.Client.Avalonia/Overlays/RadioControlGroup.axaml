@@ -45,15 +45,11 @@
                     <Button Name="Down0001" Margin="5,0,0,0" Classes="tune" Classes.hidden="{Binding !CanTuneFinely}" Command="{Binding TuneByCommand}" CommandParameter="-0.001" ToolTip.Tip="-0.001MHz" />
                 </StackPanel>
                 <StackPanel Margin="0,1,0,0" HorizontalAlignment="Center" Orientation="Horizontal">
-                    <!-- this font has the person in the colour of the text -->
-                    <TextBlock Name="TunedClients"
-                               Width="35"
-                               Height="15"
-                               Classes.hidden="{Binding !Listeners}"
-                               FontFamily="Segoe UI Symbol,Segoe UI"
-                               Foreground="White"
-                               Text="{Binding Listeners, StringFormat=👤{0}}"
-                               TextAlignment="Center" />
+                    <!-- drawn, because not every system has a font with a person -->
+                    <StackPanel Width="35" Height="15" Classes.hidden="{Binding !Listeners}" Orientation="Horizontal">
+                        <Path Width="9" Margin="6,2,1,2" Data="M 4.5,0 a 2.6,2.8 0 1 0 0.01,0 Z M 0,11 C 0,5.5 9,5.5 9,11 Z" Fill="White" />
+                        <TextBlock Name="TunedClients" Classes.hidden="{Binding !Listeners}" Foreground="White" Text="{Binding Listeners}" />
+                    </StackPanel>
                     <Slider Name="RadioVolume" Width="100" Margin="0,1,0,0" IsEnabled="{Binding CanChangeVolume}" Maximum="100" Value="{Binding Volume}" />
                     <Button Name="Retransmit"
                             Width="16"

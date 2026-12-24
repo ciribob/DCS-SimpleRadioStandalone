@@ -29,7 +29,8 @@
 
     <Style Selector="Window">
         <Setter Property="Background" Value="{DynamicResource WindowBack}" />
-        <Setter Property="FontFamily" Value="Segoe UI,Inter,$Default" />
+        <!-- the others are about as wide, for Linux -->
+        <Setter Property="FontFamily" Value="Segoe UI,Inter,Noto Sans,Ubuntu,Cantarell,Liberation Sans,$Default" />
         <Setter Property="FontSize" Value="12" />
         <Setter Property="Icon" Value="/Assets/audio-headset.ico" />
     </Style>

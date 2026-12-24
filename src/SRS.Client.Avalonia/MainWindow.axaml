@@ -22,7 +22,7 @@
         <x:String x:Key="NotYet">Not in the Avalonia client yet: use the WPF client for this</x:String>
     </Window.Resources>
     <DockPanel>
-        <Panel Height="30" Background="{DynamicResource TitleBack}" DockPanel.Dock="Top" PointerPressed="Title_PointerPressed">
+        <Panel Name="TitleBar" Height="30" Background="{DynamicResource TitleBack}" DockPanel.Dock="Top" PointerPressed="Title_PointerPressed">
             <TextBlock Name="TitleText" Margin="8,0" VerticalAlignment="Center" FontSize="14" Foreground="White" IsHitTestVisible="False" />
             <StackPanel HorizontalAlignment="Right" Orientation="Horizontal">
                 <Button Classes="plain title" Click="Minimise_Click">
@@ -87,17 +87,17 @@
                                 </StackPanel>
                                 <StackPanel Margin="0,10,0,0" Classes="row" Spacing="20">
                                     <Button Name="StartStop"
-                                            Width="125"
+                                            MinWidth="125"
                                             Command="{Binding Connection.ToggleCommand}"
                                             Content="{Binding Connection.IsConnected, Converter={StaticResource ConnectText}}"
                                             IsEnabled="{Binding Connection.CanConnect}"
                                             ToolTip.Tip="{Binding Audio.IsMicrophoneAvailable, Converter={StaticResource NoMicrophone}}" />
-                                    <Button Name="ToggleServerSettings" Width="125" Content="{x:Static p:ClientTexts.ToggleServerSettings}" IsEnabled="False" ToolTip.Tip="{StaticResource NotYet}" />
+                                    <Button Name="ToggleServerSettings" MinWidth="125" Content="{x:Static p:ClientTexts.ToggleServerSettings}" IsEnabled="False" ToolTip.Tip="{StaticResource NotYet}" />
                                 </StackPanel>
                                 <StackPanel Margin="0,15,0,0" Classes="row" Spacing="20">
-                                    <Button Name="ShowRadioOverlay" Width="135" Command="{Binding ToggleRadioOverlayCommand}" Content="{x:Static p:ClientTexts.ShowOverlay}" />
-                                    <Button Name="ShowAwacsOverlay" Width="135" Content="{x:Static p:ClientTexts.ShowAwacsOverlay}" IsEnabled="False" ToolTip.Tip="{StaticResource NotYet}" />
-                                    <Button Name="ShowClientList" Width="135" Content="{x:Static p:ClientTexts.ShowClientList}" IsEnabled="False" ToolTip.Tip="{StaticResource NotYet}" />
+                                    <Button Name="ShowRadioOverlay" MinWidth="135" Command="{Binding ToggleRadioOverlayCommand}" Content="{x:Static p:ClientTexts.ShowOverlay}" />
+                                    <Button Name="ShowAwacsOverlay" MinWidth="135" Content="{x:Static p:ClientTexts.ShowAwacsOverlay}" IsEnabled="False" ToolTip.Tip="{StaticResource NotYet}" />
+                                    <Button Name="ShowClientList" MinWidth="135" Content="{x:Static p:ClientTexts.ShowClientList}" IsEnabled="False" ToolTip.Tip="{StaticResource NotYet}" />
                                 </StackPanel>
                                 <StackPanel Margin="0,15,0,0" Classes="row">
                                     <TextBlock Name="PresetsFolderLabel" Width="205" Classes="label" Text="{Binding PresetsFolderName, TargetNullValue='(default)'}" ToolTip.Tip="{Binding PresetsFolder}" />
@@ -120,7 +120,7 @@
                                             </StackPanel>
                                         </StackPanel>
                                         <Button Name="ConnectExternalAWACSMode"
-                                                Width="220"
+                                                MinWidth="220"
                                                 Margin="0,10,0,0"
                                                 HorizontalAlignment="Center"
                                                 Command="{Binding ExternalAWACS.ToggleCommand}"
@@ -182,7 +182,7 @@
                                     </Image.Source>
                                 </Image>
                                 </StackPanel>
-                                <Button Width="220" Margin="0,5,0,0" HorizontalAlignment="Center" Classes="plain accent" Command="{Binding DonateCommand}" Content="{x:Static p:ClientTexts.Donate_OnClick}" />
+                                <Button MinWidth="220" Margin="0,5,0,0" HorizontalAlignment="Center" Classes="plain accent" Command="{Binding DonateCommand}" Content="{x:Static p:ClientTexts.Donate_OnClick}" />
                             </StackPanel>
                         </ScrollViewer>
                     </DockPanel>

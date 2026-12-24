@@ -149,7 +149,7 @@ public class NullAudioBackendTests : AudioBackendTests
 /// <summary>
 ///     Only on computers with a virtual cable, so that nobody hears the tests and they don't listen to anybody: VB-Audio
 ///     Virtual Cable (vb-audio.com/Cable) on Windows, and on Linux
-///     <c>pactl load-module module-null-sink sink_name=srs_test_cable</c>.
+///     <c>pactl load-module module-null-sink sink_name=srs_test_cable norewinds=1</c> (without the last part it works in steps of up to 2 seconds).
 /// </summary>
 public abstract class CableBackendTests : AudioBackendTests
 {

@@ -81,7 +81,6 @@ function SR.getAmbientVolumeEngine()
         local engine = Export.LoGetEngineInfo()
 
         --{"EngineStart":{"left":0,"right":0},"FuelConsumption":{"left":1797.9623832703,"right":1795.5901498795},"HydraulicPressure":{"left":0,"right":0},"RPM":{"left":97.268943786621,"right":97.269966125488},"Temperature":{"left":746.81764087677,"right":745.09023532867},"fuel_external":0,"fuel_internal":0.99688786268234}
-        --SR.log(JSON:encode(engine))
         if engine.RPM and engine.RPM.left > 1 then
             _res = engine.RPM.left 
         end

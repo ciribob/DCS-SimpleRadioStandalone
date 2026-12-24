@@ -9,18 +9,12 @@ local SR = ...
 
 SR.RADIO_SEND_TO_PORT = 9084
 
-SR.unicast = true --DONT CHANGE THIS
-
-SR.SEND_INTERVAL = 0.2 -- seconds
-
 SR.lastKnownPos = { x = 0, y = 0, z = 0 }
 SR.lastKnownSeat = 0
 SR.lastKnownSlot = ''
 
 SR.LastKnownUnitId = "" -- used for a10c volume
 SR.LastKnownUnitType = ""    -- used for F/A-18C ENT button
-
-SR.log("Loading SimpleRadio Standalone Export...")
 
 local socket = require("socket")
 
@@ -300,11 +294,7 @@ function SR.exporter()
 
     _update.seat = SR.lastKnownSeat
 
-    if SR.unicast then
-        socket.try(SR.UDPSendSocket:sendto(SR.JSON:encode(_update) .. " \n", "127.0.0.1", SR.RADIO_SEND_TO_PORT))
-    else
-        socket.try(SR.UDPSendSocket:sendto(SR.JSON:encode(_update) .. " \n", "127.255.255.255", SR.RADIO_SEND_TO_PORT))
-    end
+    socket.try(SR.UDPSendSocket:sendto(SR.JSON:encode(_update) .. " \n", "127.0.0.1", SR.RADIO_SEND_TO_PORT))
 end
 
 
@@ -324,77 +314,16 @@ function SR.exportPlayerLocation(_data)
     end
 end
 
-function SR.exportCameraLocation()
-    local _cameraPosition = Export.LoGetCameraPosition()
-
-    if _cameraPosition ~= nil and _cameraPosition.p ~= nil then
-
-        local latLng = Export.LoLoCoordinatesToGeoCoordinates(_cameraPosition.p.x, _cameraPosition.p.z)
-
-        return { lat = latLng.latitude, lng = latLng.longitude, alt = _cameraPosition.p.y },_cameraPosition.p
-    end
-
-    return { lat = 0, lng = 0, alt = 0 },{ x = 0, y = 0, z = 0 }
-end
-
--- Mission callbacks
-
-local _running = false
-local _nextSend = 0
-
-function SR.onSimulationStart()
-    SR.onSimulationStop()
-
+-- Called when a mission starts
+function SR.startExport()
     SR.UDPSendSocket = socket.udp()
-    SR.openLOS()
 
     SR.lastKnownPos = { x = 0, y = 0, z = 0 }
     SR.LastKnownUnitId = ""
     SR.LastKnownUnitType = ""
-    SR.clearSpecialOptions()
-    SR.clearReportedErrors()
-
-    -- Load the modules again for each mission, because they keep state in local variables
-    SR.LoadModsPlugins()
-
-    _nextSend = 0
-    _running = true
 end
 
-function SR.onSimulationFrame()
-    if not _running then
-        return
-    end
-
-    local _status, _result = pcall(SR.readLOSSocket)
-    if not _status then
-        SR.error('ERROR readLOSSocket SRS: ' .. SR.debugDump(_result))
-    end
-
-    -- the tolerance stops rounding from delaying a send by a whole frame
-    local _now = DCS.getRealTime()
-    if _now > _nextSend - 0.01 then
-        _nextSend = _now + SR.SEND_INTERVAL
-
-        _status, _result = pcall(SR.exporter)
-        if not _status then
-            SR.error('ERROR exporter SRS: ' .. SR.debugDump(_result))
-        end
-    end
-end
-
-function SR.onSimulationStop()
-    if not _running then
-        return
-    end
-
-    _running = false
-
+-- Called when a mission ends
+function SR.stopExport()
     SR.UDPSendSocket:close()
-    SR.closeLOS()
-    SR.closeCockpit()
 end
-
-DCS.setUserCallbacks(SR)
-
-SR.log("Loaded SimpleRadio Standalone Export version: VersionPrefix")

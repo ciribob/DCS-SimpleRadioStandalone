@@ -12,7 +12,9 @@ package.cpath = package.cpath .. ";" .. MOD_FOLDER .. "bin\\lua-?.dll;"
 -- Shared by all of the scripts. The aircraft modules and other mods' plugins are given it too.
 local SR = {}
 
--- Stops at the first script that fails, as the later ones need it
+log.write("SRS", log.INFO, "Loading SRS VersionPrefix")
+
+-- Each call is separate: if a script fails, the rest of its list is skipped but the other lists still load
 local function loadScripts(scripts)
     local ok, err = pcall(function()
         for _, script in ipairs(scripts) do
@@ -20,19 +22,25 @@ local function loadScripts(scripts)
         end
     end)
     if not ok then
-        log.write("SRS", log.ERROR, "Failed to load SRS: " .. tostring(err))
+        log.write("SRS", log.ERROR, "Failed to load: " .. tostring(err))
     end
+    return ok
 end
 
-loadScripts({
-    "helpers.lua",
-    "cockpit.lua",
-    "line-of-sight.lua",
-    "plugins.lua",
-    "export.lua",
-    "player-info.lua",
-    "chat.lua",
-})
+-- The radios and chat all use helpers.lua
+if loadScripts({ "helpers.lua" }) then
+    loadScripts({
+        "cockpit.lua",
+        "line-of-sight.lua",
+        "plugins.lua",
+        "export.lua",
+        "mission.lua",
+        "player-info.lua",
+    })
 
--- Separate, so that the radios and the overlay still work if the other one fails. Loads controls.lua.
-loadScripts({ "overlay.lua" })
+    loadScripts({ "chat.lua" })
+end
+
+loadScripts({ "overlay.lua" }) -- loads controls.lua
+
+log.write("SRS", log.INFO, "Finished loading SRS")

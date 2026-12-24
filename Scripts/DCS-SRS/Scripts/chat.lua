@@ -4,22 +4,20 @@
 
 local SR = ...
 
-log.write('SRS-GameGUI', log.INFO, "Loading - DCS-SRS GameGUI - Ciribob: VersionPrefix")
+local Chat = {}
 
-local SRS = {}
+Chat.CLIENT_ACCEPT_AUTO_CONNECT = true --- Set to false if you want to disable AUTO CONNECT
 
-SRS.CLIENT_ACCEPT_AUTO_CONNECT = true --- Set to false if you want to disable AUTO CONNECT
-
-function SRS.log(str)
-	log.write('SRS-GameGUI', log.INFO, str)
+function Chat.log(str)
+	log.write('SRS-chat', log.INFO, str)
 end
 
-function SRS.error(str)
-	log.write('SRS-GameGUI', log.ERROR, str)
+function Chat.error(str)
+	log.write('SRS-chat', log.ERROR, str)
 end
 
-function SRS.debug(str)
-	log.write('SRS-GameGUI', log.DEBUG, str)
+function Chat.debug(str)
+	log.write('SRS-chat', log.DEBUG, str)
 end
 
 local socket = require("socket")
@@ -29,44 +27,44 @@ local srs = nil
 pcall(function()
 	srs = require("srs")
 
-	SRS.log("Loaded SRS.dll")
+	Chat.log("Loaded SRS.dll")
 end)
 
 if not srs then
-	SRS.error("Couldnt load SRS.dll")
+	Chat.error("Couldnt load SRS.dll")
 end
 
-SRS.UDPSendSocket = socket.udp()
-SRS.UDPSendSocket:settimeout(0)
+Chat.UDPSendSocket = socket.udp()
+Chat.UDPSendSocket:settimeout(0)
 
-SRS.MESSAGE_PATTERN_OLDER = "This server is running SRS on - ([%w%.%-_:]+)" -- DO NOT MODIFY!!!
-SRS.MESSAGE_PATTERN_OLD = "SRS Running @ ([%w%.%-_:]+)"                     -- DO NOT MODIFY!!!
-SRS.MESSAGE_PATTERN = "SRS Running on (%d+)"                                            -- DO NOT MODIFY!!!
+Chat.MESSAGE_PATTERN_OLDER = "This server is running SRS on - ([%w%.%-_:]+)" -- DO NOT MODIFY!!!
+Chat.MESSAGE_PATTERN_OLD = "SRS Running @ ([%w%.%-_:]+)"                     -- DO NOT MODIFY!!!
+Chat.MESSAGE_PATTERN = "SRS Running on (%d+)"                                            -- DO NOT MODIFY!!!
 
-function SRS.getPortFromMessage(msg)
-	return msg:match(SRS.MESSAGE_PATTERN)
+function Chat.getPortFromMessage(msg)
+	return msg:match(Chat.MESSAGE_PATTERN)
 end
 
-function SRS.getHostFromMessage(msg)
-	local host = msg:match(SRS.MESSAGE_PATTERN_OLD)
+function Chat.getHostFromMessage(msg)
+	local host = msg:match(Chat.MESSAGE_PATTERN_OLD)
 	if host ~= nil then return host end
 
-	return msg:match(SRS.MESSAGE_PATTERN_OLDER)
+	return msg:match(Chat.MESSAGE_PATTERN_OLDER)
 end
 
 -- Register callbacks --
 
-SRS.sendConnect = function(_message)
-	socket.try(SRS.UDPSendSocket:sendto(_message.."\n", "127.0.0.1", 5069))
+Chat.sendConnect = function(_message)
+	socket.try(Chat.UDPSendSocket:sendto(_message.."\n", "127.0.0.1", 5069))
 end
 
-SRS.sendCommand = function(_message)
+Chat.sendCommand = function(_message)
 
-    socket.try(SRS.UDPSendSocket:sendto(SR.JSON:encode(_message).."\n", "127.0.0.1", 9040))
+    socket.try(Chat.UDPSendSocket:sendto(SR.JSON:encode(_message).."\n", "127.0.0.1", 9040))
    
 end
 
-SRS.findCommandValue = function(key, list)
+Chat.findCommandValue = function(key, list)
 
 	for index,str in ipairs(list) do
 			
@@ -78,7 +76,7 @@ SRS.findCommandValue = function(key, list)
 	return nil
 end
 
-SRS.handleTransponder = function(msg)
+Chat.handleTransponder = function(msg)
 
 	local transMsg = msg:gsub(':',' ')
 
@@ -96,7 +94,7 @@ SRS.handleTransponder = function(msg)
 	--search for keys
 	for _,key in ipairs(keys) do
 
-		local val = SRS.findCommandValue(key, split)
+		local val = Chat.findCommandValue(key, split)
 
 		if val then
 			if key == "POWER" or key == "PWR" then
@@ -161,7 +159,7 @@ SRS.handleTransponder = function(msg)
 end
 
 
-SRS.handleRadio = function(msg)
+Chat.handleRadio = function(msg)
 
 	local transMsg = msg:gsub(':',' ')
 
@@ -183,7 +181,7 @@ SRS.handleRadio = function(msg)
 	--search for keys
 	for _,key in ipairs(keys) do
 
-		local val = SRS.findCommandValue(key, split)
+		local val = Chat.findCommandValue(key, split)
 
 		if val then
 			if key == "SELECT" or key == "RADIO" then
@@ -248,40 +246,40 @@ SRS.handleRadio = function(msg)
 
 end
 
-SRS.onChatMessage = function(msg, from)
+Chat.onChatMessage = function(msg, from)
 	-- Only accept auto connect message coming from host.
-	if SRS.CLIENT_ACCEPT_AUTO_CONNECT and from == 1 then
+	if Chat.CLIENT_ACCEPT_AUTO_CONNECT and from == 1 then
 		local host = nil
-		local port = SRS.getPortFromMessage(msg)
+		local port = Chat.getPortFromMessage(msg)
 		if port ~= nil then 
 			local ip = net.get_server_host()
 
 			-- check if host has port - if it does remove it and re-add the SRS one
 			if string.find(ip, ":", 1, true) then
-				SRS.log("Got Server Host Automatically with port - will strip " .. ip)
+				Chat.log("Got Server Host Automatically with port - will strip " .. ip)
 				ip = string.sub(ip, 1, string.find(ip, ":", 1, true) - 1)
 			end
 			
 			host = ip .. ':' .. port
 		else
-			host = SRS.getHostFromMessage(msg)
+			host = Chat.getHostFromMessage(msg)
 		end
 		if host == nil then 
-			SRS.debug("Error getting host from message: " .. msg)
+			Chat.debug("Error getting host from message: " .. msg)
 			return
 		end
 
-		SRS.log(string.format("Got SRS Auto Connect message: %s", host))
+		Chat.log(string.format("Got SRS Auto Connect message: %s", host))
 
 		local enabled = OptionsData.getPlugin("DCS-SRS", "srsAutoLaunchEnabled")
 		if srs and enabled then
 			local path = srs.get_srs_path()
 			if path ~= "" then
-				SRS.log("Trying to Launch SRS @ " .. path)
+				Chat.log("Trying to Launch SRS @ " .. path)
 				srs.start_srs(host)
 			end
 		end
-		SRS.sendConnect(host)
+		Chat.sendConnect(host)
 	end
 
     -- MESSAGE FROM MYSELF
@@ -290,16 +288,16 @@ SRS.onChatMessage = function(msg, from)
 		msg = msg:upper()
 
 		if string.find(msg,"SRSTRANS",1,true) then
-			local commands = SRS.handleTransponder(msg) 
+			local commands = Chat.handleTransponder(msg) 
 
 			for _,command in pairs(commands) do
-				SRS.sendCommand(command)
+				Chat.sendCommand(command)
 			end
 		elseif string.find(msg,"SRSRADIO",1,true) then
-			local commands = SRS.handleRadio(msg) 
+			local commands = Chat.handleRadio(msg) 
 
 			for _,command in pairs(commands) do
-				SRS.sendCommand(command)
+				Chat.sendCommand(command)
 			end
 		end
 	end
@@ -307,6 +305,4 @@ SRS.onChatMessage = function(msg, from)
 end
 
 
-DCS.setUserCallbacks(SRS)
-
-SRS.log("Loaded - DCS-SRS GameGUI - Ciribob: VersionPrefix")
+DCS.setUserCallbacks(Chat)

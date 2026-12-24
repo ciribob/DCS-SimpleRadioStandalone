@@ -6,10 +6,6 @@ local SR = ...
 local socket = require("socket")
 local terrain = require('terrain')
 
-if terrain ~= nil then
-    SR.debug("Loaded Terrain - SimpleRadio Standalone!")
-end
-
 SR.LOS_RECEIVE_PORT = 9086
 SR.LOS_SEND_TO_PORT = 9085
 
@@ -49,11 +45,7 @@ function SR.readLOSSocket()
 
             --DEBUG
             -- SR.log('LOS check ' .. SR.JSON:encode(_losList))
-            if SR.unicast then
-                socket.try(_sendSocket:sendto(SR.JSON:encode(_losList) .. " \n", "127.0.0.1", SR.LOS_SEND_TO_PORT))
-            else
-                socket.try(_sendSocket:sendto(SR.JSON:encode(_losList) .. " \n", "127.255.255.255", SR.LOS_SEND_TO_PORT))
-            end
+            socket.try(_sendSocket:sendto(SR.JSON:encode(_losList) .. " \n", "127.0.0.1", SR.LOS_SEND_TO_PORT))
         end
 
     end

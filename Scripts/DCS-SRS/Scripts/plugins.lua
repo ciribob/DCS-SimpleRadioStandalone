@@ -15,28 +15,28 @@ function SR.LoadModsPlugins()
 
     -- Check the 3 main Mods sub-folders
     local aircraftModsPath = lfs.writedir() .. [[Mods\Aircraft]]
-    SR.ModsPuginsRecursiveSearch(aircraftModsPath)
+    SR.ModsPluginsRecursiveSearch(aircraftModsPath)
 
     local TechModsPath = lfs.writedir() .. [[Mods\Tech]]
-    SR.ModsPuginsRecursiveSearch(TechModsPath)
+    SR.ModsPluginsRecursiveSearch(TechModsPath)
 
     -- local ServicesModsPath = lfs.writedir() .. [[Mods\Services]]
-    -- SR.ModsPuginsRecursiveSearch(ServicesModsPath)
+    -- SR.ModsPluginsRecursiveSearch(ServicesModsPath)
 end
 
 -- Performs a search of subfolders for SRS/autoload.lua
--- compainion function to SR.LoadModsPlugins()
-function SR.ModsPuginsRecursiveSearch(modsPath)
+-- companion function to SR.LoadModsPlugins()
+function SR.ModsPluginsRecursiveSearch(modsPath)
     local mode, errmsg
     mode, errmsg = lfs.attributes (modsPath, "mode")
    
     -- Check that Mod folder actually exists, if not then do nothing
     if mode == nil or mode ~= "directory" then
-        SR.error("SR.RecursiveSearch(): modsPath is not a directory or is null: '" .. modsPath)
+        SR.error("Can't look for SRS plugins, as this isn't a folder: '" .. modsPath .. "'")
         return
     end
 
-    SR.debug("Searching for mods in '" .. modsPath)
+    SR.debug("Searching for mods in '" .. modsPath .. "'")
     
     -- Process each available Mod
     for modFolder in lfs.dir(modsPath) do

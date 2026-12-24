@@ -61,10 +61,6 @@ function SR.debug(str)
     log.write('SRS-export', log.DEBUG, str)
 end
 
-function SR.trace(str)
-    log.write('SRS-export', log.TRACE, str)
-end
-
 -- For errors that would otherwise be repeated on every update
 local _reportedErrors = {}
 function SR.errorOnce(str)

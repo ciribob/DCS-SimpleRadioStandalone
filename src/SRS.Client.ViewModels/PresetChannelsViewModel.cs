@@ -26,7 +26,7 @@ public sealed partial class PresetChannelsViewModel : ObservableObject, IRadioPr
     [ObservableProperty] private IReadOnlyList<PresetChannel> _channels = [];
     private double _max;
     private double _min;
-    private PresetChannel _selected;
+    private PresetChannel? _selected;
 
     public PresetChannelsViewModel(ClientSession session, int radioId, FilePresetChannelsStore files, IDialogs dialogs)
     {
@@ -44,7 +44,7 @@ public sealed partial class PresetChannelsViewModel : ObservableObject, IRadioPr
     ///     Null after loading. Setting it to null does nothing: that is only a list whose channels were replaced, and it
     ///     may say so after a new one was chosen.
     /// </summary>
-    public PresetChannel SelectedPresetChannel
+    public PresetChannel? SelectedPresetChannel
     {
         get => _selected;
         set

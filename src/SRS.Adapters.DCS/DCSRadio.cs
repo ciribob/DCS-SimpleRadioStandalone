@@ -1,3 +1,4 @@
+using System.Diagnostics.CodeAnalysis;
 using System.Text.Json.Serialization;
 using SRS.Protocol.Player;
 using SRS.Radios.State;
@@ -49,7 +50,8 @@ internal sealed class DCSRadio
 
     [JsonPropertyName("volume")] public float Volume { get; set; } = 1.0f;
 
-    public static DCSRadio From(Radio radio)
+    [return: NotNullIfNotNull(nameof(radio))]
+    public static DCSRadio? From(Radio? radio)
     {
         return radio == null ? null : new DCSRadio
         {

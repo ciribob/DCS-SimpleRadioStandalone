@@ -1,7 +1,6 @@
 <Project Sdk="Microsoft.NET.Sdk">
     <!-- Asks GitHub whether there is a newer SRS, and starts the Windows auto updater if there is one to start. -->
     <PropertyGroup>
-        <Nullable>enable</Nullable>
         <Description>Asks GitHub whether there is a newer SRS.</Description>
     </PropertyGroup>
     <ItemGroup>

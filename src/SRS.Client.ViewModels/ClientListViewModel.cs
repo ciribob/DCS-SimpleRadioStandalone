@@ -43,10 +43,10 @@ public sealed partial class ClientListItem : ObservableObject
     private readonly ClientSession _session;
     [ObservableProperty] private int _coalition;
     [ObservableProperty] private bool _isMuted;
-    [ObservableProperty] private string _name;
+    [ObservableProperty] private string? _name;
 
     /// <summary>R for those who allow others to record them.</summary>
-    [ObservableProperty] private string _recording;
+    [ObservableProperty] private string? _recording;
 
     internal ClientListItem(ClientSession session, RemoteClient client)
     {

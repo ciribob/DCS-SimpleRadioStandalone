@@ -22,6 +22,7 @@
     <!-- Libraries, for Windows and Linux -->
     <PropertyGroup Condition="'$(IsLibrary)' == 'true'">
         <TargetFramework>net10.0</TargetFramework>
+        <Nullable>enable</Nullable>
         <Platforms>AnyCPU;x64</Platforms>
         <PlatformTarget>AnyCPU</PlatformTarget>
         <RuntimeIdentifiers>win-x64;linux-x64</RuntimeIdentifiers>

@@ -8,8 +8,8 @@ namespace SRS.Client.ViewModels;
 public sealed partial class ServerSettingsViewModel : ObservableObject
 {
     private readonly ClientSession _session;
-    [ObservableProperty] private ServerSettings _settings;
-    [ObservableProperty] private string _version;
+    [ObservableProperty] private ServerSettings? _settings;
+    [ObservableProperty] private string? _version;
 
     public ServerSettingsViewModel(ClientSession session)
     {

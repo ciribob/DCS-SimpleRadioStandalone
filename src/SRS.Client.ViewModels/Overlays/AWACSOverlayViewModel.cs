@@ -14,7 +14,7 @@ public sealed partial class AWACSOverlayViewModel : ObservableObject
     private readonly OverlayWords _words;
     [ObservableProperty] private bool _canUseSimultaneous;
     [ObservableProperty] private bool _isSimultaneous;
-    [ObservableProperty] private string _simultaneous;
+    [ObservableProperty] private string? _simultaneous;
 
     public AWACSOverlayViewModel(ClientSession session, OverlayWords words)
     {

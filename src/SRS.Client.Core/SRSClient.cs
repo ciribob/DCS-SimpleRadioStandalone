@@ -83,7 +83,7 @@ public sealed class SRSClient : ISRSClient
         return connection == null ? Task.CompletedTask : connection.LeaveAsync();
     }
 
-    public async Task<bool> StartExternalAWACSAsync(string password, string? name = null)
+    public async Task<bool> StartExternalAWACSAsync(string? password, string? name = null)
     {
         Connection? connection;
         lock (_lock)
@@ -206,7 +206,7 @@ public sealed class SRSClient : ISRSClient
             await _finished.Task;
         }
 
-        public async Task<bool> StartExternalAWACSAsync(string name, string password)
+        public async Task<bool> StartExternalAWACSAsync(string name, string? password)
         {
             if (!_wasConnected) return false;
 

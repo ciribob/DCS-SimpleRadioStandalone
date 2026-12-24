@@ -1,4 +1,5 @@
-﻿using System;
+﻿#nullable disable // from NAudio
+using System;
 using System.Runtime.InteropServices;
 using System.Threading;
 using NAudio.CoreAudioApi;

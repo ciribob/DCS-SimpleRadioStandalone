@@ -62,7 +62,7 @@ public class ServerConnection
     /// <summary>The server's version, which this client can't talk to.</summary>
     public event Func<string, Task>? IncompatibleServer;
 
-    public async Task RequestExternalAWACSAsync(string name, string password)
+    public async Task RequestExternalAWACSAsync(string name, string? password)
     {
         _playerUnitState.Name = name;
         var message = new NetworkMessage

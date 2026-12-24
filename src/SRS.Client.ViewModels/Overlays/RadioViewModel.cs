@@ -141,12 +141,12 @@ public abstract partial class RadioViewModel : ObservableObject
             or Radio.EncryptionMode.ENCRYPTION_COCKPIT_TOGGLE_OVERLAY_CODE;
 
         // the overlay has no key 0, so a radio that is shown gets the first one
-        if (canSetKey && radio.encKey == 0) Session.Controls.SetEncryptionKey(RadioId, 1);
+        if (canSetKey && radio!.encKey == 0) Session.Controls.SetEncryptionKey(RadioId, 1);
         if (radio != null) SetProperty(ref _encryptionKey, radio.encKey, nameof(EncryptionKey));
 
-        HasEncryption = canSetKey && radio.modulation != Modulation.INTERCOM;
-        CanToggleEncryption = HasEncryption && radio.encMode == Radio.EncryptionMode.ENCRYPTION_JUST_OVERLAY;
-        IsEncrypted = CanToggleEncryption && radio.enc;
+        HasEncryption = canSetKey && radio!.modulation != Modulation.INTERCOM;
+        CanToggleEncryption = HasEncryption && radio!.encMode == Radio.EncryptionMode.ENCRYPTION_JUST_OVERLAY;
+        IsEncrypted = CanToggleEncryption && radio!.enc;
     }
 
     private void RefreshRetransmit()

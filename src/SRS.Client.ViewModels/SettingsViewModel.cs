@@ -305,7 +305,7 @@ public sealed partial class SettingsViewModel : ObservableObject
     }
 
     /// <returns>Null if the user changed their mind or nothing usable is left of the name.</returns>
-    private async Task<string> AskForNameAsync(string renaming = null)
+    private async Task<string?> AskForNameAsync(string? renaming = null)
     {
         // renaming may keep the name or change only its case
         var name = await _dialogs.AskProfileNameAsync(renaming, taken =>
@@ -326,13 +326,13 @@ public sealed partial class SettingsViewModel : ObservableObject
         SetApp(s => s with { RequireAdmin = value }, nameof(RequireAdminToggle));
     }
 
-    private void SetApp(Func<AppSettings, AppSettings> change, [CallerMemberName] string property = null)
+    private void SetApp(Func<AppSettings, AppSettings> change, [CallerMemberName] string? property = null)
     {
         _app.Update(change);
         OnPropertyChanged(property);
     }
 
-    private void Set(Func<ClientSettings, ClientSettings> change, [CallerMemberName] string property = null)
+    private void Set(Func<ClientSettings, ClientSettings> change, [CallerMemberName] string? property = null)
     {
         _settings.Update(change);
         OnPropertyChanged(property);

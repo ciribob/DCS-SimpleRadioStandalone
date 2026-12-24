@@ -7,7 +7,7 @@ namespace SRS.Client.ViewModels;
 /// <summary>Runs things on the thread it was made on. Without a user interface, on the thread that asks.</summary>
 internal sealed class UIThread
 {
-    private readonly SynchronizationContext _context = SynchronizationContext.Current;
+    private readonly SynchronizationContext? _context = SynchronizationContext.Current;
 
     /// <summary>Done when the action is.</summary>
     public Task RunAsync(Func<Task> action)

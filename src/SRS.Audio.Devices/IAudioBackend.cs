@@ -24,13 +24,13 @@ public interface IAudioBackend
     /// <param name="deviceId">Null for the one the system uses by default.</param>
     /// <param name="sampleRate">What <paramref name="captured" /> gets, always mono.</param>
     /// <param name="captured">Called on a thread of the device, always the same one. It must not block.</param>
-    IAudioStream OpenInput(string deviceId, int sampleRate, AudioCaptured captured);
+    IAudioStream OpenInput(string? deviceId, int sampleRate, AudioCaptured captured);
 
     /// <summary>Opens speakers. Nothing is played before <see cref="IAudioStream.Start" />.</summary>
     /// <param name="deviceId">Null for the one the system uses by default.</param>
     /// <param name="source">Mono or stereo at any rate. Read on a thread of the device, so it must not block.</param>
     /// <param name="buffer">How much sound is ready ahead of time. Less means less delay, but gaps on a busy computer.</param>
-    IAudioStream OpenOutput(string deviceId, ISampleProvider source, TimeSpan buffer);
+    IAudioStream OpenOutput(string? deviceId, ISampleProvider source, TimeSpan buffer);
 }
 
 /// <summary>An open microphone or speaker. Disposing it stops it, and its thread is done afterwards.</summary>

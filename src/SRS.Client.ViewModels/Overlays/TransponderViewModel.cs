@@ -38,12 +38,13 @@ public sealed partial class TransponderViewModel : ObservableObject
     {
         var transponder = _session.Transponder.GetTransponder();
         IsOn = transponder != null && transponder.status != Transponder.IFFStatus.OFF;
+        var on = IsOn ? transponder : null;
         CanChange = IsOn && IsControlledHere;
-        Mode1.Show(IsOn ? transponder.mode1 : -1, CanChange);
-        Mode3.Show(IsOn ? transponder.mode3 : -1, CanChange);
-        HasMode2 = IsOn && transponder.mode2 > -1;
-        IsMode4On = IsOn && transponder.mode4;
-        IsIdentifying = IsOn && transponder.status == Transponder.IFFStatus.IDENT;
+        Mode1.Show(on?.mode1 ?? -1, CanChange);
+        Mode3.Show(on?.mode3 ?? -1, CanChange);
+        HasMode2 = on?.mode2 > -1;
+        IsMode4On = on?.mode4 == true;
+        IsIdentifying = on?.status == Transponder.IFFStatus.IDENT;
     }
 
     private void EnterCode(Action set)

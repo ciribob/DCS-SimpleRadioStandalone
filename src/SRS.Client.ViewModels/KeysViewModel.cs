@@ -17,7 +17,7 @@ public sealed partial class KeysViewModel : ObservableObject
     private readonly IKeys _keys;
     private readonly ProfileStore _profiles;
     private readonly UIThread _thread = new();
-    private CancellationTokenSource _waiting;
+    private CancellationTokenSource? _waiting;
 
     public KeysViewModel(ClientSettingsStore settings, IKeys keys, ISettingsDialogs dialogs)
     {
@@ -49,7 +49,7 @@ public sealed partial class KeysViewModel : ObservableObject
         _keys.Rescan();
     }
 
-    internal InputDevice Bound(InputBinding binding)
+    internal InputDevice? Bound(InputBinding binding)
     {
         return _profiles.Bindings.GetValueOrDefault(binding);
     }
@@ -91,13 +91,13 @@ public sealed partial class KeyViewModel : ObservableObject
     private readonly KeysViewModel _keys;
 
     /// <summary>What is written on the key or button. Null without one.</summary>
-    [ObservableProperty] private string _button;
+    [ObservableProperty] private string? _button;
 
     /// <summary>Not while it waits for a press.</summary>
     [ObservableProperty] private bool _canChange = true;
 
     /// <summary>Null without one.</summary>
-    [ObservableProperty] private string _device;
+    [ObservableProperty] private string? _device;
 
     internal KeyViewModel(KeysViewModel keys, InputBinding binding, string name)
     {

@@ -38,13 +38,13 @@ public sealed class WasapiBackend : IAudioBackend
         }
     }
 
-    public IAudioStream OpenInput(string deviceId, int sampleRate, AudioCaptured captured)
+    public IAudioStream OpenInput(string? deviceId, int sampleRate, AudioCaptured captured)
     {
         var device = deviceId == null ? WasapiCapture.GetDefaultCaptureDevice() : Find(deviceId);
         return new WasapiInput(device, sampleRate, captured, _managedResampler.Value);
     }
 
-    public IAudioStream OpenOutput(string deviceId, ISampleProvider source, TimeSpan buffer)
+    public IAudioStream OpenOutput(string? deviceId, ISampleProvider source, TimeSpan buffer)
     {
         var device = deviceId == null ? SRSWasapiOut.GetDefaultAudioEndpoint() : Find(deviceId);
         return new WasapiOutput(device, source, buffer, _managedResampler.Value);

@@ -9,10 +9,10 @@ public sealed partial class RadioCapabilitiesViewModel : ObservableObject
     private readonly ClientSession _session;
     private readonly OverlayWords _words;
     [ObservableProperty] private string _description = "";
-    [ObservableProperty] private string _hotMic;
-    [ObservableProperty] private string _pushToTalk;
-    [ObservableProperty] private string _radioSwitch;
-    [ObservableProperty] private string _transponder;
+    [ObservableProperty] private string? _hotMic;
+    [ObservableProperty] private string? _pushToTalk;
+    [ObservableProperty] private string? _radioSwitch;
+    [ObservableProperty] private string? _transponder;
 
     public RadioCapabilitiesViewModel(ClientSession session, OverlayWords words)
     {

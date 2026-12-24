@@ -30,13 +30,13 @@ public sealed class NullAudioBackend : IAudioBackend
         return false;
     }
 
-    public IAudioStream OpenInput(string deviceId, int sampleRate, AudioCaptured captured)
+    public IAudioStream OpenInput(string? deviceId, int sampleRate, AudioCaptured captured)
     {
         var silence = new short[(int)(sampleRate * Period.TotalSeconds)];
         return new Clocked(() => captured(silence));
     }
 
-    public IAudioStream OpenOutput(string deviceId, ISampleProvider source, TimeSpan buffer)
+    public IAudioStream OpenOutput(string? deviceId, ISampleProvider source, TimeSpan buffer)
     {
         var samples = new float[(int)(source.WaveFormat.SampleRate * Period.TotalSeconds) * source.WaveFormat.Channels];
         return new Clocked(() => source.Read(samples, 0, samples.Length));
@@ -46,9 +46,9 @@ public sealed class NullAudioBackend : IAudioBackend
     {
         private static readonly Logger Logger = LogManager.GetCurrentClassLogger();
         private readonly ManualResetEventSlim _stop = new();
-        private Thread _thread;
+        private Thread? _thread;
 
-        public event Action<Exception> Failed;
+        public event Action<Exception>? Failed;
 
         public void Start()
         {

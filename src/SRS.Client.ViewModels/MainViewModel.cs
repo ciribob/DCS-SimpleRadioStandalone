@@ -18,9 +18,9 @@ public sealed partial class MainViewModel : ObservableObject
     private readonly IClientWindows _windows;
 
     [ObservableProperty] private int _playerCount;
-    [ObservableProperty] private string _position;
-    [ObservableProperty] private string _profile;
-    [ObservableProperty] private string _unit;
+    [ObservableProperty] private string? _position;
+    [ObservableProperty] private string? _profile;
+    [ObservableProperty] private string? _unit;
 
     /// <summary>Make it on the thread of the user interface.</summary>
     public MainViewModel(ISRSClient client, IClientAudio audio, IClientDialogs dialogs, IClientWindows windows,
@@ -50,7 +50,7 @@ public sealed partial class MainViewModel : ObservableObject
     public ClientStatusViewModel Status { get; }
 
     /// <summary>Choosing one fills in its address and External AWACS password.</summary>
-    public ServerAddress SelectedFavourite
+    public ServerAddress? SelectedFavourite
     {
         get;
         set
@@ -68,7 +68,7 @@ public sealed partial class MainViewModel : ObservableObject
         : Directory.GetCurrentDirectory();
 
     /// <summary>Null for the folder of the program.</summary>
-    public string PresetsFolderName
+    public string? PresetsFolderName
     {
         get
         {

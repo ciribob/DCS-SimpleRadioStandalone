@@ -18,9 +18,9 @@ public sealed partial class AudioViewModel : ObservableObject
     private readonly IClientDialogs _dialogs;
     private readonly ISettingsStore<ClientSettings> _settings;
 
-    private SoundDevice _microphone;
-    private SoundDevice _ownVoiceOutput;
-    private SoundDevice _speaker;
+    private SoundDevice? _microphone;
+    private SoundDevice? _ownVoiceOutput;
+    private SoundDevice? _speaker;
 
     [ObservableProperty] [NotifyPropertyChangedFor(nameof(CanPreview), nameof(CanChangeDevices))]
     private bool _isConnected;
@@ -52,7 +52,7 @@ public sealed partial class AudioViewModel : ObservableObject
     public IReadOnlyList<SoundDevice> OwnVoiceOutputs { get; }
 
     /// <summary>Null when there is none.</summary>
-    public SoundDevice Microphone
+    public SoundDevice? Microphone
     {
         get => _microphone;
         set
@@ -62,7 +62,7 @@ public sealed partial class AudioViewModel : ObservableObject
         }
     }
 
-    public SoundDevice Speaker
+    public SoundDevice? Speaker
     {
         get => _speaker;
         set
@@ -73,7 +73,7 @@ public sealed partial class AudioViewModel : ObservableObject
     }
 
     /// <summary>Where the own voice goes, usually for recording.</summary>
-    public SoundDevice OwnVoiceOutput
+    public SoundDevice? OwnVoiceOutput
     {
         get => _ownVoiceOutput;
         set
@@ -105,7 +105,7 @@ public sealed partial class AudioViewModel : ObservableObject
     private ChosenDevices Chosen => new(Microphone?.Id, Speaker?.Id, OwnVoiceOutput?.Id);
 
     /// <summary>A device that isn't there now keeps its place in the settings, for when it is back.</summary>
-    private static SoundDevice Saved(string what, IReadOnlyList<SoundDevice> devices, string id)
+    private static SoundDevice? Saved(string what, IReadOnlyList<SoundDevice> devices, string id)
     {
         id = id.Trim();
         var used = devices.FirstOrDefault(device => device.Id != null && device.Id.Trim() == id) ??

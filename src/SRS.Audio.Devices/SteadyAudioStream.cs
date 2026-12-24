@@ -12,25 +12,25 @@ public sealed class SteadyAudioStream : IAudioStream
 {
     private static readonly Logger Logger = LogManager.GetCurrentClassLogger();
     private readonly IAudioBackend _backend;
-    private readonly string _chosen;
+    private readonly string? _chosen;
     private readonly bool _defaultMayTakeOver;
-    private readonly Func<string, IAudioStream> _open;
+    private readonly Func<string?, IAudioStream> _open;
     private readonly TimeSpan _retry;
     private readonly AutoResetEvent _wake = new(false);
 
-    private IAudioStream _current;
-    private volatile IAudioStream _failed;
+    private IAudioStream? _current;
+    private volatile IAudioStream? _failed;
     private volatile bool _stop;
     private long _lastSwitch = Environment.TickCount64;
     private bool _onDefault;
     private bool _reported;
-    private Thread _thread;
+    private Thread? _thread;
 
     /// <param name="chosen">Null for the default device.</param>
     /// <param name="open">Opens a device, without starting it. The first time an error gets to the caller.</param>
     /// <param name="defaultMayTakeOver">Otherwise there is no sound until the chosen device is back.</param>
     /// <param name="retry">How often to look for a device, 2 seconds if it isn't given.</param>
-    public SteadyAudioStream(IAudioBackend backend, string chosen, Func<string, IAudioStream> open,
+    public SteadyAudioStream(IAudioBackend backend, string? chosen, Func<string?, IAudioStream> open,
         bool defaultMayTakeOver = true, TimeSpan? retry = null)
     {
         _backend = backend;
@@ -43,7 +43,7 @@ public sealed class SteadyAudioStream : IAudioStream
 
     public void Start()
     {
-        _current.Start();
+        _current?.Start();
         _thread = new Thread(Watch) { IsBackground = true, Name = "Audio device watch" };
         _thread.Start();
     }
@@ -57,9 +57,9 @@ public sealed class SteadyAudioStream : IAudioStream
     }
 
     /// <summary>A device stopped by itself. Another one follows as soon as there is one.</summary>
-    public event Action<Exception> Failed;
+    public event Action<Exception>? Failed;
 
-    private IAudioStream Open(string device)
+    private IAudioStream Open(string? device)
     {
         var stream = _open(device);
         stream.Failed += ex =>
@@ -112,9 +112,9 @@ public sealed class SteadyAudioStream : IAudioStream
         return _stop;
     }
 
-    private bool Switch(string device)
+    private bool Switch(string? device)
     {
-        IAudioStream opened = null;
+        IAudioStream? opened = null;
         try
         {
             // what works goes on until there is something better, but never both at once
@@ -144,7 +144,7 @@ public sealed class SteadyAudioStream : IAudioStream
         Close(closing);
     }
 
-    private static void Close(IAudioStream stream)
+    private static void Close(IAudioStream? stream)
     {
         try
         {

@@ -17,10 +17,10 @@ public sealed partial class FavouriteServersViewModel : ObservableObject
     private readonly IDialogs _dialogs;
     private readonly ISettingsStore<ClientSettings> _settings;
     private readonly CsvFavouriteServerStore _store;
-    [ObservableProperty] private string _newAddress;
-    [ObservableProperty] private string _newName;
-    [ObservableProperty] private string _newPassword;
-    [ObservableProperty] private ServerAddress _selected;
+    [ObservableProperty] private string? _newAddress;
+    [ObservableProperty] private string? _newName;
+    [ObservableProperty] private string? _newPassword;
+    [ObservableProperty] private ServerAddress? _selected;
 
     public FavouriteServersViewModel(CsvFavouriteServerStore store, ISettingsStore<ClientSettings> settings,
         IDialogs dialogs)
@@ -43,7 +43,7 @@ public sealed partial class FavouriteServersViewModel : ObservableObject
     public ObservableCollection<ServerAddress> Addresses { get; } = [];
 
     /// <summary>The one to start with.</summary>
-    public ServerAddress Default =>
+    public ServerAddress? Default =>
         Addresses.FirstOrDefault(address => address.IsDefault) ?? Addresses.FirstOrDefault();
 
     /// <summary>Puts a server in the place of another.</summary>
@@ -57,7 +57,7 @@ public sealed partial class FavouriteServersViewModel : ObservableObject
     [RelayCommand]
     private void Add()
     {
-        Addresses.Add(new ServerAddress(NewName, NewAddress,
+        Addresses.Add(new ServerAddress(NewName ?? "", NewAddress ?? "",
             string.IsNullOrWhiteSpace(NewPassword) ? null : NewPassword, Addresses.Count == 0));
         Save();
     }
@@ -92,7 +92,7 @@ public sealed partial class FavouriteServersViewModel : ObservableObject
                 "Failed to save favourite servers. Please check logs for details.");
     }
 
-    private void OnAddressesChanged(object sender, NotifyCollectionChangedEventArgs e)
+    private void OnAddressesChanged(object? sender, NotifyCollectionChangedEventArgs e)
     {
         if (e.Action == NotifyCollectionChangedAction.Move)
         {
@@ -106,7 +106,7 @@ public sealed partial class FavouriteServersViewModel : ObservableObject
             address.PropertyChanged -= OnAddressChanged;
     }
 
-    private void OnAddressChanged(object sender, PropertyChangedEventArgs e)
+    private void OnAddressChanged(object? sender, PropertyChangedEventArgs e)
     {
         // MakeDefault changes several, and saves once
         if (e.PropertyName != nameof(ServerAddress.IsDefault)) Save();

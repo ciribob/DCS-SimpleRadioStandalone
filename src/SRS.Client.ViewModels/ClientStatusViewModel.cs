@@ -8,7 +8,7 @@ public sealed partial class ClientStatusViewModel : ObservableObject
 {
     private readonly ClientSession _session;
     /// <summary>What a controller's program calls itself; null if it doesn't say or isn't there.</summary>
-    [ObservableProperty] private string _controllerToolName;
+    [ObservableProperty] private string? _controllerToolName;
 
     [ObservableProperty] private bool _isControllerToolConnected;
     [ObservableProperty] private bool _isGameConnected;

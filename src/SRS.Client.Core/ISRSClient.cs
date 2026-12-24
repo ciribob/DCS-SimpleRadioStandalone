@@ -57,5 +57,5 @@ public interface ISRSClient : IAsyncDisposable, IDisposable
     /// </summary>
     /// <param name="name">What to be called. Null keeps the name of the session.</param>
     /// <returns>Whether the server accepted the password.</returns>
-    Task<bool> StartExternalAWACSAsync(string password, string? name = null);
+    Task<bool> StartExternalAWACSAsync(string? password, string? name = null);
 }

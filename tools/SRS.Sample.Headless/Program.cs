@@ -82,7 +82,7 @@ public static class Program
 
     private static async Task TalkAndListenAsync(ISRSClient client, TimeSpan sendFor, CancellationToken stop)
     {
-        var voice = client.Voice;
+        if (client.Voice is not { } voice) return; // the connection is gone
         while (!voice.Ready) await Task.Delay(Step, stop);
         Console.WriteLine("Voice works");
 

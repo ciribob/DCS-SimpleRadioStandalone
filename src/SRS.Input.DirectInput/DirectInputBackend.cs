@@ -100,7 +100,7 @@ public sealed class DirectInputBackend(nint window, Func<ClientSettings> setting
         return devices.Values.ToList();
     }
 
-    private IInputDevice Open(DeviceInstance found, bool everything)
+    private IInputDevice? Open(DeviceInstance found, bool everything)
     {
         switch (found.Type)
         {

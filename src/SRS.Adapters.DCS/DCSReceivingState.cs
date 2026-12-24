@@ -1,4 +1,5 @@
 using System;
+using System.Diagnostics.CodeAnalysis;
 using System.Text.Json.Serialization;
 using SRS.Protocol;
 
@@ -16,11 +17,12 @@ internal sealed class DCSReceivingState
 
     [JsonPropertyName("PlayedEndOfTransmission")] public bool PlayedEndOfTransmission { get; init; }
 
-    [JsonPropertyName("SentBy")] public string SentBy { get; init; }
+    [JsonPropertyName("SentBy")] public string? SentBy { get; init; }
 
     [JsonPropertyName("IsReceiving")] public bool IsReceiving { get; private init; }
 
-    public static DCSReceivingState From(RadioReceivingState state, DateTime now)
+    [return: NotNullIfNotNull(nameof(state))]
+    public static DCSReceivingState? From(RadioReceivingState? state, DateTime now)
     {
         return state == null
             ? null

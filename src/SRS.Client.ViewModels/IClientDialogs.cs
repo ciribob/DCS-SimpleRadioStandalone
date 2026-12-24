@@ -15,7 +15,7 @@ public interface IClientDialogs : ISettingsDialogs, IUpdateDialogs
     Task ShowInvalidAddressAsync();
 
     /// <param name="serverVersion">Null when the server doesn't say.</param>
-    Task ShowIncompatibleServerAsync(string serverVersion);
+    Task ShowIncompatibleServerAsync(string? serverVersion);
 
     /// <summary>The own voice goes to the speakers: users will hear themselves with a delay.</summary>
     Task ShowSameDeviceWarningAsync();
@@ -23,5 +23,5 @@ public interface IClientDialogs : ISettingsDialogs, IUpdateDialogs
     Task ShowAudioProblemAsync();
 
     /// <returns>Null when the user gives up.</returns>
-    Task<string> AskFolderAsync(string start);
+    Task<string?> AskFolderAsync(string start);
 }

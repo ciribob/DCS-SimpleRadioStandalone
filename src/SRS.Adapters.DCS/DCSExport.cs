@@ -49,7 +49,7 @@ internal sealed class DCSExport : IGameAdapter
 
     private async Task ReceiveAsync(string json)
     {
-        var message = JsonSerializer.Deserialize<DCSRadios>(json.Trim(), Json);
+        if (JsonSerializer.Deserialize<DCSRadios>(json.Trim(), Json) is not { } message) return;
         Logger.Debug($"Received from DCS: {json}");
 
         if (!string.IsNullOrWhiteSpace(message.Name) && message.Name != "Unknown" && message.Name != _session.Name)

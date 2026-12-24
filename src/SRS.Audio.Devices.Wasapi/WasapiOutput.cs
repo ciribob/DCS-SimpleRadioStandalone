@@ -35,7 +35,7 @@ internal sealed class WasapiOutput : IAudioStream
         }
     }
 
-    public event Action<Exception> Failed;
+    public event Action<Exception>? Failed;
 
     public void Start()
     {
@@ -48,7 +48,7 @@ internal sealed class WasapiOutput : IAudioStream
         _output.Dispose();
     }
 
-    private void OnStopped(object sender, StoppedEventArgs e)
+    private void OnStopped(object? sender, StoppedEventArgs e)
     {
         if (_disposed) return;
         Logger.Error(e.Exception, "Playback stopped");

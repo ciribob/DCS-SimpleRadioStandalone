@@ -26,7 +26,7 @@ public sealed partial class AWACSRadioViewModel : RadioViewModel
     /// <summary>Who is talking. While it isn't empty it takes the place of the frequency and the details.</summary>
     [ObservableProperty] private string _sender = "";
 
-    private string _shownFrequency;
+    private string? _shownFrequency;
 
     public AWACSRadioViewModel(ClientSession session, int radioId, OverlayWords words) : base(session, radioId, words)
     {

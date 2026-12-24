@@ -52,7 +52,7 @@ public sealed class CsvFavouriteServerStore(string folder)
     ///     Names and passwords can have commas, and are written as they are. The address can't, so the first true or
     ///     false after two values shows where everything is.
     /// </summary>
-    private static ServerAddress Parse(string line)
+    private static ServerAddress? Parse(string line)
     {
         var parts = line.Split(',');
         for (var i = 2; i < parts.Length; i++)

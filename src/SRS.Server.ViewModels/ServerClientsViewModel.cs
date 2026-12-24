@@ -39,10 +39,10 @@ public sealed partial class ServerClientViewModel : ObservableObject
     [ObservableProperty] private int _coalition;
 
     [ObservableProperty] private bool _isMuted;
-    [ObservableProperty] private string _name;
+    [ObservableProperty] private string? _name;
 
     /// <summary>"---" while they don't transmit.</summary>
-    [ObservableProperty] private string _transmitting;
+    [ObservableProperty] private string? _transmitting;
 
     internal ServerClientViewModel(ServerClient client, SRSServer server, IServerDialogs dialogs)
     {

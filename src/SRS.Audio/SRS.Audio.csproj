@@ -4,6 +4,8 @@
         speakers are the program's business. The native libraries (opus, speexdsp, mp3lame) come from SharedAudio.
     -->
     <PropertyGroup>
+        <!-- not yet: the effects and mixing code has to keep its sound, so it changes as little as possible -->
+        <Nullable>disable</Nullable>
         <AllowUnsafeBlocks>true</AllowUnsafeBlocks>
         <Description>The sound of SRS: Opus, radio effects, mixing and recording. Includes the effect sounds and the native libraries for Windows and Linux (x64). For Linux on ARM and for Mac, Opus is still missing.</Description>
     </PropertyGroup>

@@ -15,7 +15,7 @@ internal sealed class WasapiInput : IAudioStream
     private readonly bool _managedResampler;
     private readonly WaveFormat _wanted;
     private volatile bool _disposed;
-    private EventDrivenResampler _resampler;
+    private EventDrivenResampler? _resampler;
 
     public WasapiInput(MMDevice device, int sampleRate, AudioCaptured captured, bool managedResampler)
     {
@@ -38,7 +38,7 @@ internal sealed class WasapiInput : IAudioStream
         _capture.RecordingStopped += OnStopped;
     }
 
-    public event Action<Exception> Failed;
+    public event Action<Exception>? Failed;
 
     public void Start()
     {
@@ -53,7 +53,7 @@ internal sealed class WasapiInput : IAudioStream
         _resampler?.Dispose();
     }
 
-    private void OnDataAvailable(object sender, WaveInEventArgs e)
+    private void OnDataAvailable(object? sender, WaveInEventArgs e)
     {
         //create and use in the same thread or COM issues
         _resampler ??= new EventDrivenResampler(_managedResampler, _capture.WaveFormat, _wanted);
@@ -61,7 +61,7 @@ internal sealed class WasapiInput : IAudioStream
         if (e.BytesRecorded > 0) _captured(_resampler.Resample(e.Buffer, e.BytesRecorded));
     }
 
-    private void OnStopped(object sender, StoppedEventArgs e)
+    private void OnStopped(object? sender, StoppedEventArgs e)
     {
         if (_disposed) return;
         Logger.Error(e.Exception, "Recording Stopped");

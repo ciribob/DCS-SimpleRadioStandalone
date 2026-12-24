@@ -56,7 +56,7 @@ public sealed class LotATCAdapter : IGameAdapter
     private async Task ReceiveAsync(string json)
     {
         var message = JsonSerializer.Deserialize<LotATCMessageWrapper>(json, Json);
-        if (message?.los != null)
+        if (message?.los?.clientId != null)
         {
             if (_session.Clients.TryGetValue(message.los.clientId, out var client))
                 client.LineOfSightLoss = message.los.see ? 0 : 1;
@@ -124,7 +124,7 @@ public sealed class LotATCAdapter : IGameAdapter
             .Select(client => new LotATCLineOfSightRequest
             {
                 lat1 = position.lat, long1 = position.lng, alt1 = position.alt,
-                lat2 = client.LatLngPosition.lat, long2 = client.LatLngPosition.lng, alt2 = client.LatLngPosition.alt,
+                lat2 = client.LatLngPosition!.lat, long2 = client.LatLngPosition.lng, alt2 = client.LatLngPosition.alt,
                 clientId = client.ClientGuid
             }).ToArray();
     }

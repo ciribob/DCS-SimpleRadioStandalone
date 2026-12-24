@@ -16,7 +16,7 @@ public sealed partial class ExternalAWACSViewModel : ObservableObject
     [ObservableProperty] private bool _isConnected;
 
     private string _name;
-    [ObservableProperty] private string _password;
+    [ObservableProperty] private string? _password;
 
     public ExternalAWACSViewModel(ISRSClient client)
     {

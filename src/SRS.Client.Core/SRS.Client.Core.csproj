@@ -1,7 +1,6 @@
 <Project Sdk="Microsoft.NET.Sdk">
     <!-- One client: its radios, its voice, the server it is on, and the programs that supply them. Knows no user interface, no real sound device and no game. -->
     <PropertyGroup>
-        <Nullable>enable</Nullable>
         <Description>A complete SRS client without a user interface: connect, tune radios, talk and listen. Start here.</Description>
     </PropertyGroup>
     <ItemGroup>

@@ -16,9 +16,9 @@ public sealed partial class InstructorModeViewModel : ObservableObject
     [ObservableProperty] private IReadOnlyList<AircraftIntercom> _aircraft = [];
 
     /// <summary>The radio as it was. Null when it isn't an intercom.</summary>
-    private Radio _previous;
+    private Radio? _previous;
 
-    [ObservableProperty] private AircraftIntercom _selected;
+    [ObservableProperty] private AircraftIntercom? _selected;
 
     public InstructorModeViewModel(ClientSession session, int radioId)
     {

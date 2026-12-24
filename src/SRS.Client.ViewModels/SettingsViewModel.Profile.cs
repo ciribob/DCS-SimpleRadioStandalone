@@ -320,7 +320,7 @@ public sealed partial class SettingsViewModel
         set => SetProfile(s => s.WithBalance(0, value));
     }
 
-    private void SetProfile(Func<ProfileSettings, ProfileSettings> change, [CallerMemberName] string property = null)
+    private void SetProfile(Func<ProfileSettings, ProfileSettings> change, [CallerMemberName] string? property = null)
     {
         _settings.Profiles.Update(change);
         OnPropertyChanged(property);

@@ -1,7 +1,6 @@
 <Project Sdk="Microsoft.NET.Sdk">
     <!-- The connection to a server: joining it, who else is on it, its settings, and voice packets. -->
     <PropertyGroup>
-        <Nullable>enable</Nullable>
         <Description>The connection to an SRS server: joining it, who else is on it, and voice packets. Also for programs that only send voice, and gateways.</Description>
     </PropertyGroup>
     <ItemGroup>

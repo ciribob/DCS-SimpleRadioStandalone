@@ -36,7 +36,7 @@ public sealed partial class ConnectionViewModel : ObservableObject
     private int _attempt;
     private Task _leaving = Task.CompletedTask;
     private bool _handlingOffer;
-    private string _nextOffer;
+    private string? _nextOffer;
     private int _preparing;
 
     /// <summary>Finds the addresses of a server name.</summary>
@@ -96,7 +96,7 @@ public sealed partial class ConnectionViewModel : ObservableObject
             _handlingOffer = true;
             try
             {
-                string handled = null;
+                string? handled = null;
                 while (_nextOffer is { } next)
                 {
                     _nextOffer = null;
@@ -179,7 +179,7 @@ public sealed partial class ConnectionViewModel : ObservableObject
         await _audio.WarnAboutSameDeviceAsync();
 
         var attempt = ++_attempt;
-        IPEndPoint server = null;
+        IPEndPoint? server = null;
         try
         {
             server = await ResolveAsync(ServerAddress);
@@ -273,7 +273,7 @@ public sealed partial class ConnectionViewModel : ObservableObject
     }
 
     /// <summary>Null when there is no IPv4 address.</summary>
-    private async Task<IPEndPoint> ResolveAsync(string address)
+    private async Task<IPEndPoint?> ResolveAsync(string address)
     {
         var parts = address.Trim().Split(':');
         var port = DefaultPort;

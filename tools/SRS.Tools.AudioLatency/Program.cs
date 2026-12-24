@@ -109,7 +109,7 @@ public static class Program
             await using var listener = Client(listenerSettings);
             await listener.ConnectAsync(address);
             await speaker.ConnectAsync(address);
-            while (!speaker.Voice.Ready || !listener.Voice.Ready) await Task.Delay(50);
+            while (speaker.Voice?.Ready != true || listener.Voice?.Ready != true) await Task.Delay(50);
             await Task.Delay(1000);
 
             var tone = new MarkedTone(MicrophoneRate);

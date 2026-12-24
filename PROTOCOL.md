@@ -359,7 +359,7 @@ The following keys affect protocol behavior:
 | `RADIO_EFFECT_OVERRIDE` | Clients apply radio audio effects. |
 | `SERVER_PRESETS_ENABLED` | The `SERVER_PRESETS` document contains channel presets. |
 | `SERVER_EAM_RADIO_PRESET_ENABLED` | The `SERVER_EAM_RADIO_PRESET` document contains custom EAM radios. |
-| `GATEWAY_LOCAL_ONLY` | The server accepts gateways only from its own machine (Section 4.11). |
+| `GATEWAY_LOCAL_ONLY` | The server accepts gateways only over loopback (Section 4.11). |
 | `EAM_COALITION_FROM_PASSWORD_ONLY` | The server takes the coalition from the EAM password only (Section 4.10). |
 | `CHECK_CLIENT_ADDRESS` | The server requires voice and control from one address (Section 2.2). |
 
@@ -439,8 +439,8 @@ A connected client MAY act as a gateway for other clients, for example a relay o
 - A gateway client has no control connection of its own and does not receive UDP voice.
 - A client with `Gateway = true` receives all voice the server forwards.
 - A gateway message MUST NOT change or remove a client that has a control connection of its own.
-- With `GATEWAY_LOCAL_ONLY`, a server ignores gateway messages from other machines and clears the
-  `Gateway` flag of clients on them.
+- With `GATEWAY_LOCAL_ONLY`, a server ignores gateway messages that do not arrive over loopback and
+  clears the `Gateway` flag of those clients.
 
 ### 4.12 Error Handling
 
@@ -462,8 +462,8 @@ A **ping datagram** is exactly 22 bytes of ASCII `ClientGuid` and contains nothi
 
 - A client MUST send a ping datagram when its voice socket starts and at least every
   **15 seconds**.
-- A server MUST treat every exactly-22-byte datagram as a ping and MUST echo the same 22 bytes to
-  the source endpoint.
+- A server MUST treat every exactly-22-byte datagram as a ping and, except as noted below for
+  `CHECK_CLIENT_ADDRESS`, MUST echo the same 22 bytes to the source endpoint.
 - If the `ClientGuid` belongs to a registered client, the server SHOULD record the datagram's
   source endpoint as that client's voice endpoint. For an unknown GUID, the server MAY still echo
   the datagram but MUST NOT create client state.

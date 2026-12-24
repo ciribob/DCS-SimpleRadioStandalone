@@ -1,9 +1,10 @@
 <Project>
     <Import Project="../Directory.Build.props" />
+    <!-- Those that need no Windows also run on Linux, with the framework of the libraries -->
     <PropertyGroup>
-        <TargetFramework>net10.0-windows10.0.22621.0</TargetFramework>
+        <TargetFramework>net10.0</TargetFramework>
+        <RuntimeIdentifiers>win-x64;linux-x64</RuntimeIdentifiers>
         <OutputType>Library</OutputType>
-        <RuntimeIdentifiers>win-x64</RuntimeIdentifiers>
     </PropertyGroup>
     <ItemGroup>
         <PackageReference Include="coverlet.collector" />

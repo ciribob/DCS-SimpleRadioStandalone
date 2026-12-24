@@ -1,5 +1,5 @@
 -- SRS overlay controls. They appear as the "DCS-SRS" page in Options > Controls.
--- The down numbers are our own command numbers: DCS-SRS-ControlsGameGUI.lua says what each one does.
+-- The down numbers are our own command numbers: Scripts\controls.lua says what each one does.
 return {
 keyCommands = {
 {combos = {{key = 'Esc', reformers = {'LCtrl', 'LShift'}}, {key = 'Esc', reformers = {'RCtrl', 'RShift'}}}, down = -9101, name = _("Overlay: cycle mode"),            category = _("SRS Overlay")},

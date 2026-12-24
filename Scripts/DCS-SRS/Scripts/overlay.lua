@@ -1,5 +1,5 @@
 -- Version VersionPrefix
--- Loaded by Scripts\Hooks\DCS-SRS-hook.lua
+-- The overlay window. Loaded by main.lua.
 
 
 log.write('SRS-OverlayGameGUI', log.INFO, "Loading - DCS-SRS Overlay GameGUI - Ciribob: VersionPrefix ")
@@ -776,7 +776,7 @@ function srsOverlay.toggleVisible()
 end
 
 -- the DCS-SRS page in Options > Controls
-local controls = base.dofile(lfs.writedir() .. [[Mods\Services\DCS-SRS\Scripts\DCS-SRS-ControlsGameGUI.lua]])
+local controls = base.dofile(lfs.writedir() .. [[Mods\Services\DCS-SRS\Scripts\controls.lua]])
 
 controls.actions = {
     cycle = srsOverlay.cycleMode,

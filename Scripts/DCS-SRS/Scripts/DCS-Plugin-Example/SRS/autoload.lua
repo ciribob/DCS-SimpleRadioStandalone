@@ -1,6 +1,6 @@
 -- For better examples see any function like:
 --   local function exportRadio...(_data, SR)
--- in the DCS-SRS-Modules folder
+-- in the modules folder
 
 local function exportRadioMyModName(_data)
     _data.capabilities = { dcsPtt = false, dcsIFF = false, dcsRadioSwitch = true, intercomHotMic = false, desc = "" }

@@ -1,17 +1,15 @@
 -- Version VersionPrefix
--- Loaded by Scripts\Hooks\DCS-SRS-hook.lua
+-- Connects to the server's SRS when it's announced in chat, and handles the player's SRSRADIO and SRSTRANS commands.
+-- Loaded by main.lua.
+
+local SR = ...
 
 log.write('SRS-GameGUI', log.INFO, "Loading - DCS-SRS GameGUI - Ciribob: VersionPrefix")
 
-local base = _G
-
-local require = base.require
-local log = require('log')
 local SRS = {}
 
 SRS.CLIENT_ACCEPT_AUTO_CONNECT = true --- Set to false if you want to disable AUTO CONNECT
 
-SRS.dbg = {}
 function SRS.log(str)
 	log.write('SRS-GameGUI', log.INFO, str)
 end
@@ -23,10 +21,6 @@ end
 function SRS.debug(str)
 	log.write('SRS-GameGUI', log.DEBUG, str)
 end
-
-package.path  = package.path..";.\\LuaSocket\\?.lua;"
-package.cpath = package.cpath..";.\\LuaSocket\\?.dll;"
-package.cpath = package.cpath..";"..lfs.writedir().."Mods\\Services\\DCS-SRS\\bin\\lua-?.dll;"
 
 local socket = require("socket")
 
@@ -42,68 +36,12 @@ if not srs then
 	SRS.error("Couldnt load SRS.dll")
 end
 
-local JSON = loadfile("Scripts\\JSON.lua")()
-SRS.JSON = JSON
-
 SRS.UDPSendSocket = socket.udp()
 SRS.UDPSendSocket:settimeout(0)
-
-local _lastSent = 0;
-
--- Sends the aircraft's radios to the client
-local SR = dofile(lfs.writedir()..[[Mods\Services\DCS-SRS\Scripts\DCS-SimpleRadioStandalone.lua]])
-local _lastSeat = nil
-
-SRS.onPlayerChangeSlot = function(_id)
-
-    -- send when there are changes
-    local _myPlayerId = net.get_my_player_id()
-
-    if _id == _myPlayerId then
-        SRS.sendUpdate(net.get_my_player_id())
-    end
-  
-end
-
-SRS.onSimulationFrame = function()
-
-    local _now = DCS.getRealTime()
-
-    -- send every 5 seconds, and when the player moves to another seat
-    if _now > _lastSent + 5.0 or SR.lastKnownSeat ~= _lastSeat then
-        _lastSent = _now
-        _lastSeat = SR.lastKnownSeat
-     --    SRS.log("sending update")
-        SRS.sendUpdate(net.get_my_player_id())
-    end
-
-end
-
-SRS.sendUpdate = function(playerID)
-
-	local _update = {
-		name = net.get_player_info(playerID, "name"),
-		side = net.get_player_info(playerID, "side"),
-		seat = SR.lastKnownSeat,
-		slot = SR.getSlot(),
-	}
-
-	local _jsonUpdate = SRS.JSON:encode(_update).." \n"
-	--SRS.log("Update -  Slot  ID:"..playerID.." Name: ".._update.name.." Side: ".._update.side)
-	socket.try(SRS.UDPSendSocket:sendto(_jsonUpdate, "127.0.0.1", 5068))
-end
 
 SRS.MESSAGE_PATTERN_OLDER = "This server is running SRS on - ([%w%.%-_:]+)" -- DO NOT MODIFY!!!
 SRS.MESSAGE_PATTERN_OLD = "SRS Running @ ([%w%.%-_:]+)"                     -- DO NOT MODIFY!!!
 SRS.MESSAGE_PATTERN = "SRS Running on (%d+)"                                            -- DO NOT MODIFY!!!
-
-function string.startsWith(string, prefix)
-    return string.sub(string, 1, string.len(prefix)) == prefix
-end
-
-function string.trim(_str)
-    return string.format( "%s", _str:match( "^%s*(.-)%s*$" ) )
-end
 
 function SRS.getPortFromMessage(msg)
 	return msg:match(SRS.MESSAGE_PATTERN)
@@ -124,7 +62,7 @@ end
 
 SRS.sendCommand = function(_message)
 
-    socket.try(SRS.UDPSendSocket:sendto(SRS.JSON:encode(_message).."\n", "127.0.0.1", 9040))
+    socket.try(SRS.UDPSendSocket:sendto(SR.JSON:encode(_message).."\n", "127.0.0.1", 9040))
    
 end
 

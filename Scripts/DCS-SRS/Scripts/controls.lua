@@ -1,6 +1,6 @@
 -- Version VersionPrefix
 -- The "DCS-SRS" page in DCS's Options > Controls: runs an action when the player presses one of its bindings.
--- Loaded by DCS-SRS-OverlayGameGUI.lua, which provides the actions.
+-- Loaded by overlay.lua, which provides the actions.
 --
 -- entry.lua's InputProfiles adds the page, and DCS-SRS\Input\{keyboard,joystick}\default.lua list its commands.
 -- DCS doesn't tell Lua when those commands fire. So we read the player's bindings, build an input layer from them,

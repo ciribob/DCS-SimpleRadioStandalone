@@ -87,7 +87,8 @@ public class SRSClientSession : TcpSession
 
         if (_bannedIps.Contains(clientIp.Address))
         {
-            Logger.Warn("Disconnecting Banned Client -  " + clientIp.Address + " " + clientIp.Port);
+            ((ServerSync)Server).LogRepeated(LogKind.BannedClient, Logger.Warn,
+                "Disconnecting Banned Client -  " + clientIp.Address + " " + clientIp.Port);
 
             Disconnect();
         }
@@ -134,7 +135,7 @@ public class SRSClientSession : TcpSession
         if (Interlocked.Exchange(ref _cutForNotReading, 1) != 0) return;
 
         _closing = true;
-        ((ServerSync)Server).SlowClientWarnings.Write(Logger.Warn,
+        ((ServerSync)Server).LogRepeated(LogKind.SlowClient, Logger.Warn,
             $"Disconnecting client: too much waiting to be sent to it - IP {_ip}");
         ThreadPool.UnsafeQueueUserWorkItem(session => session.Disconnect(), this, false);
     }
@@ -213,22 +214,21 @@ public class SRSClientSession : TcpSession
         _closing = true;
         _receiveBuffer.Reset();
 
-        if (((ServerSync)Server).OversizedMessageWarnings.TryTake(Environment.TickCount64, out var heldBack))
-            Logger.Warn(
-                $"Disconnecting client: message longer than {IncomingLineBuffer.MaxLineBytes} bytes - IP {_ip}" +
-                (heldBack > 0 ? $" ({heldBack} more since the last warning)" : ""));
+        ((ServerSync)Server).LogRepeated(LogKind.OversizedMessage, Logger.Warn,
+            $"Disconnecting client: message longer than {IncomingLineBuffer.MaxLineBytes} bytes - IP {_ip}");
 
         Disconnect();
     }
 
     protected override void OnTrySendException(Exception ex)
     {
-        Logger.Error(ex, "Caught Client Session Exception");
+        ((ServerSync)Server).LogRepeated(LogKind.SendError, text => Logger.Error(ex, text),
+            "Caught Client Session Exception");
     }
 
     protected override void OnError(SocketError error)
     {
-        Logger.Error($"Caught Socket Error: {error}");
+        ((ServerSync)Server).LogRepeated(LogKind.SocketError, Logger.Error, $"Caught Socket Error: {error}");
     }
 
     /**

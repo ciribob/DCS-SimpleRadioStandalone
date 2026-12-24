@@ -47,3 +47,20 @@ internal sealed class LogThrottle
             log(heldBack > 0 ? $"{message} ({heldBack} more since the last warning)" : message);
     }
 }
+
+/// <summary>The lines ServerSync holds back when repeated, one limit for each kind.</summary>
+internal enum LogKind
+{
+    AcceptError,
+    BannedClient,
+    HandlingError,
+    InvalidClient,
+    OversizedMessage,
+    SendError,
+    SlowClient,
+    SocketError,
+    UnknownClientGone,
+    UnknownType,
+    Unversioned,
+    UnsupportedVersion
+}

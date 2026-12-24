@@ -25,6 +25,7 @@ internal static class ClientLimits
     ///     Cuts long texts and radios beyond <see cref="Constants.MAX_RADIOS" />; fewer radios stay as they are.
     ///     Numbers that are not finite ("1e999" reads as infinity) become 0: they can be read but not written, so
     ///     every message with that client in it would fail.
+    ///     The radio list and every radio in it are always there: they are walked for each voice packet.
     /// </summary>
     public static void Trim(SRClientBase client)
     {
@@ -48,14 +49,16 @@ internal static class ClientLimits
             if (!float.IsFinite(info.ambient.vol)) info.ambient.vol = 0;
         }
 
-        if (info.radios == null) return;
+        // no list reads like a list that was not sent: every radio there and disabled
+        info.radios ??= new PlayerRadioInfoBase().radios;
 
         if (info.radios.Length > Constants.MAX_RADIOS)
             Array.Resize(ref info.radios, Constants.MAX_RADIOS);
 
-        foreach (var radio in info.radios)
+        for (var i = 0; i < info.radios.Length; i++)
         {
-            if (radio == null) continue;
+            // a hole is a disabled radio: the ones after it keep their place
+            var radio = info.radios[i] ??= new RadioBase();
 
             radio.freq = Finite(radio.freq);
             radio.secFreq = Finite(radio.secFreq);

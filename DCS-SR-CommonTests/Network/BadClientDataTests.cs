@@ -179,6 +179,32 @@ public class BadClientDataTests
         Assert.AreEqual(0, _clients.Count);
     }
 
+    // every radio of every client is looked at for each voice packet, by the server and by whoever receives it
+    [TestMethod]
+    [DataRow("null", 11)]
+    [DataRow("[]", 0)]
+    [DataRow("[null]", 1)]
+    [DataRow("[null,{\"freq\":251000000,\"modulation\":0},null]", 3)]
+    public void ARadioListIsNeverStoredWithHoles(string radios, int expected)
+    {
+        var session = new FakeSession(_server);
+
+        foreach (var type in new[] { NetworkMessage.MessageType.SYNC, NetworkMessage.MessageType.RADIO_UPDATE })
+        {
+            session.Receive($"{{\"MsgType\":{(int)type},\"Version\":\"2.5.0.0\",\"Client\":{{\"ClientGuid\":\"{Guid1}\"," +
+                            $"\"Name\":\"Pilot\",\"RadioInfo\":{{\"radios\":{radios}}}}}}}");
+
+            var info = _clients[Guid1].RadioInfo;
+
+            Assert.IsNotNull(info.radios, $"no list after {type}");
+            Assert.AreEqual(expected, info.radios.Length);
+            Assert.IsTrue(info.radios.All(radio => radio != null), $"a hole after {type}");
+            Assert.IsNull(info.CanHearTransmission(305000000, Modulation.AM, 0, false, 0, new List<int>(), out _,
+                out _));
+            if (expected == 3) Assert.AreEqual(251000000, info.radios[1].freq, "the radios moved");
+        }
+    }
+
     [TestMethod]
     [DataRow("1.0.0.0")]
     [DataRow("not a version")]

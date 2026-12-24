@@ -499,10 +499,11 @@ public class ServerSync : TcpServer, IHandle<ServerSettingsChangedMessage>
 
             //add to proper list
             srClient.ConnectionAddress = clientIp?.Address;
+            // set before anyone can see the entry: it is what says this client has a connection of its own
+            srClient.ClientSession = state.Id;
             _clients[srClient.ClientGuid] = srClient;
 
             state.SRSGuid = srClient.ClientGuid;
-            srClient.ClientSession = state.Id;
 
             // closed from another thread meanwhile: HandleDisconnect may have run before there was anything to remove
             Interlocked.MemoryBarrier();

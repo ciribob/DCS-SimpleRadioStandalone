@@ -196,8 +196,8 @@ public class ServerSync : TcpServer, IHandle<ServerSettingsChangedMessage>
         {
             Logger.Debug($"Received:  Msg - {message.MsgType} from {state.SRSGuid}");
 
-            // Everything from here on goes by the GUID in the message, and what is stored under it is removed when
-            // the session closes: a message without one (or with an absurd one) is not about anybody.
+            // Everything from here on goes by the GUID in the message: one without it (or with an absurd one) is not
+            // about anybody.
             if (!ClientLimits.HasUsableGuid(message.Client))
             {
                 if (message.MsgType != NetworkMessage.MessageType.PING)

@@ -23,8 +23,8 @@ internal static class ClientLimits
 
     /// <summary>
     ///     Cuts long texts and radios beyond <see cref="Constants.MAX_RADIOS" />; fewer radios stay as they are.
-    ///     Numbers that are not finite ("1e999" reads as infinity) become 0: they can be read but not written, so
-    ///     every message with that client in it would fail.
+    ///     Numbers that are not finite become 0: they can be read but not written, so every message with that client
+    ///     in it would fail.
     ///     The radio list and every radio in it are always there: they are walked for each voice packet.
     /// </summary>
     public static void Trim(SRClientBase client)

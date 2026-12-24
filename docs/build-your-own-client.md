@@ -23,6 +23,7 @@ Add these for real devices and games:
 | SRS.Audio.Devices.Wasapi | Microphone and speakers on Windows |
 | SRS.Audio.Devices.MiniAudio | Microphone and speakers on Linux and Windows. On Linux tried with virtual devices only |
 | SRS.Input.DirectInput | Keyboard, mouse and joysticks on Windows |
+| SRS.Input.Linux | Keyboard and mouse through X11, and joysticks, on Linux |
 | SRS.Adapters.DCS, with LotATC and VAICOM | Radios and position from these programs |
 
 ## Talk and listen
@@ -153,7 +154,7 @@ await client.Ended;
 | Connection, voice, radios, mixing | Yes | Yes |
 | Noise suppression | Yes | Yes |
 | Microphone and speakers | Yes | Not yet |
-| Keys and joysticks | Yes | Not yet |
+| Keys and joysticks | Yes | Yes, but on Wayland keys only while an X11 program has the focus |
 
 Opus and the noise suppression are also included for Linux with an ARM processor and for Mac, but nobody has tried them there. MP3 recordings don't work on those.
 

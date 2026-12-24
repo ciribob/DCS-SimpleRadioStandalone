@@ -26,12 +26,13 @@ Its log is `clientlog-avalonia.txt`.
 - **The radio overlay,** complete: three to five radios, intercom, transponder, presets, encryption, retransmission, guard and
   what works from the cockpit. Everything in it grows with the window, and the window keeps its shape.
 - **The General page:** devices, levels, Audio Preview, connecting, presets folder and External AWACS mode. Light and dark.
-- **Voice, push-to-talk and the DCS and LotATC links,** with the keys that are already in the profile.
+- **Voice, push-to-talk and the DCS and LotATC links.**
+- **The Controls page,** with the same actions as in the WPF client.
 
 ## What is missing
 
 - The AWACS overlay, client list and settings of the server.
-- The Controls, Favourites, Settings and Help pages. Change these in the WPF client; both read the same files.
+- The Favourites, Settings and Help pages. Profiles are chosen on the Settings page. Change these in the WPF client; both read the same files.
 - The check for updates, and starting as administrator.
 - An always-on-top test above DCS itself.
 
@@ -60,10 +61,11 @@ It runs since 24 December 2026, but isn't released and nobody has used it on a r
 | | |
 |---|---|
 | Sound | `SRS.Audio.Devices.MiniAudio`: PulseAudio, PipeWire or ALSA. `native/linux-x64/srs_miniaudio.so` was built with `native/build.sh` on Ubuntu 22.04 and needs glibc 2.34 or later (Ubuntu 22.04, Debian 12). Without a sound system the client starts without sound |
-| Keys | `WindowKeys`: the keyboard, only while a window of SRS has the focus. A key that is held is released when another program gets the focus. Keys have the same numbers as on Windows, so a profile works on both |
+| Keys and mouse | `SRS.Input.Linux` asks X11 what is held down, whatever program has the focus. On a Wayland desktop that only works while a program that uses X11 has it: SRS itself, or a game in Wine or Proton that doesn't use Wine's own Wayland mode. Keys have the same numbers as on Windows, so a profile works on both |
+| Joysticks | `SRS.Input.Linux` reads `/dev/input/js*`, also in the background and on Wayland. A joystick keeps its id in another USB port, but it has another one than on Windows, so its buttons have to be assigned again. Only the first 128 buttons count, as on Windows |
 | Window | Has the title bar of the desktop instead of our own |
 | Log | `clientlog-avalonia.txt` beside the program, as on Windows. A package that installs to a folder that can't be written needs another place |
-| Not there | Joysticks and mouse buttons, keys while a game has the focus, voice activation, and giving the focus back to DCS |
+| Not there | Keys while a program that uses Wayland itself has the focus, voice activation, and giving the focus back to DCS |
 
 Windows still uses WASAPI and DirectInput.
 
@@ -79,3 +81,7 @@ srs-client/SR-ClientRadio-Avalonia -cfg=$HOME/srs/
 ```
 
 Ubuntu needs `libx11-6 libice6 libsm6 libxi6 libxrandr2 libxcursor1 libfontconfig1 libicu70`, which a desktop has already.
+
+The keys were tried in the same container: push-to-talk, the overlay key and a side button of the mouse while another program had the
+focus. Its kernel has no joysticks, so a pipe with the events of the kernel took the place of one. A real joystick, and
+unplugging it, hasn't been tried.

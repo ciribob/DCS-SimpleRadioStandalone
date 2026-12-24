@@ -472,6 +472,7 @@
           "SRS.Client.Net": "[1.0.0, )",
           "SRS.Client.ViewModels": "[1.0.0, )",
           "SRS.Input.DirectInput": "[1.0.0, )",
+          "SRS.Input.Linux": "[1.0.0, )",
           "SRS.Radios": "[1.0.0, )",
           "SRS.Texts": "[1.0.0, )",
           "SRS.Updates": "[1.0.0, )",
@@ -591,6 +592,15 @@
           "SharpDX": "[4.2.0, )",
           "SharpDX.DirectInput": "[4.2.0, )",
           "SharpDX.XInput": "[4.2.0, )"
+        }
+      },
+      "srs.input.linux": {
+        "type": "Project",
+        "dependencies": {
+          "NLog": "[6.2.1, )",
+          "SRS.Input": "[1.0.0, )",
+          "SRS.Input.DirectInput": "[1.0.0, )",
+          "SharpDX.DirectInput": "[4.2.0, )"
         }
       },
       "srs.protocol": {

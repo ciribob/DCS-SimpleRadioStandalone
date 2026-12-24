@@ -114,7 +114,12 @@ public sealed class Dialogs : IClientDialogs
         return ShowAsync(Shared.MsgBoxUpdateFailedTitle, Shared.MsgBoxUpdateFailed, null, "OK");
     }
 
-    // --- only the settings and controls pages ask these, and this client doesn't have them yet
+    public Task ShowRescanAsync()
+    {
+        return ShowAsync(ClientTexts.MsgBoxRescan, null, ClientTexts.MsgBoxRescanText, "OK");
+    }
+
+    // --- only the settings page asks these, and this client doesn't have it yet
 
     public Task ShowRestartForControlsAsync()
     {
@@ -142,11 +147,6 @@ public sealed class Dialogs : IClientDialogs
     }
 
     public Task SaveFolderAsync()
-    {
-        throw new NotSupportedException();
-    }
-
-    public Task ShowRescanAsync()
     {
         throw new NotSupportedException();
     }

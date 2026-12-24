@@ -99,6 +99,7 @@ SRS.Input.IInputBackend
 SRS.Input.IInputDevice
 SRS.Input.InputDevices
 SRS.Input.InputState
+SRS.Input.Linux.LinuxInputBackend
 SRS.Input.Press
 SRS.Protocol.ClientListExport
 SRS.Protocol.Constants

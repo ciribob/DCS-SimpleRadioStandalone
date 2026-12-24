@@ -188,7 +188,16 @@
                     </DockPanel>
                 </Border>
             </TabItem>
-            <TabItem Header="{x:Static p:ClientTexts.ControlsTab}" IsEnabled="False" ToolTip.Tip="{StaticResource NotYet}" />
+            <TabItem Header="{x:Static p:ClientTexts.ControlsTab}">
+                <Border BorderBrush="{StaticResource AccentLine}" BorderThickness="1">
+                    <DockPanel>
+                        <Border Background="{StaticResource Accent}" DockPanel.Dock="Top">
+                            <TextBlock Margin="5,5" Foreground="White" Text="{Binding Source={x:Static p:ClientTexts.ControlsHeader}, Converter={x:Static a:MainWindowConverters.Capitals}}" />
+                        </Border>
+                        <a:KeysPage DataContext="{Binding Keys}" />
+                    </DockPanel>
+                </Border>
+            </TabItem>
             <TabItem Header="{x:Static p:ClientTexts.FavouritesSeversTab}" IsEnabled="False" ToolTip.Tip="{StaticResource NotYet}" />
             <TabItem Header="{x:Static p:ClientTexts.SettingsTab}" IsEnabled="False" ToolTip.Tip="{StaticResource NotYet}" />
             <TabItem Header="{x:Static p:ClientTexts.HelpTab}" IsEnabled="False" ToolTip.Tip="{StaticResource NotYet}" />

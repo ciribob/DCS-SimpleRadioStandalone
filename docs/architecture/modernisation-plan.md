@@ -332,7 +332,8 @@ Package natives per runtime identifier inside the `SRS.Audio` NuGet: `runtimes/{
 - **Windows:** keep the current WASAPI code (`SRS.Audio.Devices.Wasapi`) as the default at first, because it's tuned and battle-tested. Make miniaudio selectable on Windows as well, so it gets real-world testing. Once it's proven equal on latency and stability, consider making it the only backend everywhere, which would retire `SRSWasapiOut` and NAudio.Wasapi.
 - **PTT and joystick input: a separate decision, later.** It needs to work on Android too, so it gets its own abstraction (`SRS.Input`) with **platform-specific implementations** rather than one cross-platform library. Starting points:
   - **Windows:** keep the current DirectInput code (`SRS.Input.DirectInput`).
-  - **Linux and macOS:** SDL3's joystick and gamepad subsystem, or HIDSharp.
+  - **Linux (done):** `SRS.Input.Linux` reads the kernel's joystick devices and asks X11 for keys. It needs no extra library.
+  - **macOS:** SDL3's joystick and gamepad subsystem, or HIDSharp.
   - **Android:** the platform's own input APIs (on-screen PTT, Bluetooth buttons and headset keys).
 
 ### 4.4 What "cross-platform client" realistically means

@@ -56,7 +56,7 @@ LotATC, VAICOM and commands from other programs come in the same way. Without a 
 | --- | --- |
 | support another game | write an `IGameAdapter` in a new `SRS.Adapters.*`, and add it in `ClientFactory` |
 | run sound on Linux | use `SRS.Audio.Devices.MiniAudio` |
-| run joysticks on Linux | write devices for `SRS.Input` in a new library |
+| support keys or joysticks on another system | write devices for `SRS.Input` in a new library, as `SRS.Input.Linux` does |
 | add a setting | add a property and its line in the map in `SRS.Settings`, then a row in the view model |
 | change a window | the view model first, with a test, then the XAML |
 | send something new | `SRS.Protocol`, `PROTOCOL.md`, and `wire_names.txt` with its reason |

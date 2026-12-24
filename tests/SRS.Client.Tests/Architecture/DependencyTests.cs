@@ -12,6 +12,7 @@ using SRS.Client.Net;
 using SRS.Client.ViewModels;
 using SRS.Input;
 using SRS.Input.DirectInput;
+using SRS.Input.Linux;
 using SRS.Protocol;
 using SRS.Radios.State;
 using SRS.Server.Core;
@@ -30,6 +31,7 @@ public class DependencyTests
     [
         typeof(UDPVoicePacket), typeof(ClientSettingsStore), typeof(IClientAudioContext), typeof(IAudioBackend),
         typeof(WasapiBackend), typeof(MiniAudioBackend), typeof(IInputDevice), typeof(DirectInputBackend),
+        typeof(LinuxInputBackend),
         typeof(PlayerState),
         typeof(ServerConnection), typeof(ClientSession), typeof(ClientListViewModel), typeof(SRSServer),
         typeof(ServerViewModel),
@@ -67,11 +69,13 @@ public class DependencyTests
     }
 
     [TestMethod]
-    public void OnlyDirectInputKnowsRealKeys()
+    public void OnlyTheDevicesKnowRealKeys()
     {
         AssertDependsOnlyOn(typeof(IInputDevice), "SRS.Input", "SRS.Settings", "NLog");
         AssertDependsOnlyOn(typeof(DirectInputBackend), "SRS.Input.DirectInput", "SRS.Input", "SRS.Settings", "SharpDX",
             "SharpDX.DirectInput", "SharpDX.XInput", "NLog");
+        AssertDependsOnlyOn(typeof(LinuxInputBackend), "SRS.Input.Linux", "SRS.Input", "SRS.Input.DirectInput",
+            "SRS.Settings", "SharpDX.DirectInput", "NLog");
     }
 
     [TestMethod]

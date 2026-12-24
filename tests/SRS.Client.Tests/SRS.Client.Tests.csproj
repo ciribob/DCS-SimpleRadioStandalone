@@ -12,6 +12,7 @@
         <ProjectReference Include="../../src/SRS.Audio.Devices.Wasapi/SRS.Audio.Devices.Wasapi.csproj" />
         <ProjectReference Include="../../src/SRS.Client.ViewModels/SRS.Client.ViewModels.csproj" />
         <ProjectReference Include="../../src/SRS.Input.DirectInput/SRS.Input.DirectInput.csproj" />
+        <ProjectReference Include="../../src/SRS.Input.Linux/SRS.Input.Linux.csproj" />
         <ProjectReference Include="../../src/SRS.Server.ViewModels/SRS.Server.ViewModels.csproj" />
     </ItemGroup>
     <ItemGroup>

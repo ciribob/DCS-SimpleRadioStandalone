@@ -58,7 +58,7 @@ Libraries and programs are in `src/`, their tests in `tests/`, everything else t
 | `src/SRS.Audio/`, `src/SRS.Audio.Devices*/` | Receiving, effects, mixing, recording; sound devices per platform |
 | `src/SRS.Client.Net/`, `src/SRS.Client.Core/` | Connections, and a complete client without windows |
 | `src/SRS.Adapters.*/` | Links to games. DCS has LotATC and VAICOM with it |
-| `src/SRS.Input/`, `src/SRS.Input.DirectInput/` | Keys and bindings; the Windows devices |
+| `src/SRS.Input/`, `src/SRS.Input.DirectInput/`, `src/SRS.Input.Linux/` | Keys and bindings; the Windows and Linux devices |
 | `src/SRS.Server.Core/` | The server without a window |
 | `src/SRS.Client.ViewModels/`, `src/SRS.Server.ViewModels/` | What the windows show and do, without WPF |
 | `src/SRS.Updates/` | Check for new releases |

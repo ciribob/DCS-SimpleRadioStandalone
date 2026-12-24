@@ -301,6 +301,15 @@
           "SharpDX.XInput": "[4.2.0, )"
         }
       },
+      "srs.input.linux": {
+        "type": "Project",
+        "dependencies": {
+          "NLog": "[6.2.1, )",
+          "SRS.Input": "[1.0.0, )",
+          "SRS.Input.DirectInput": "[1.0.0, )",
+          "SharpDX.DirectInput": "[4.2.0, )"
+        }
+      },
       "srs.protocol": {
         "type": "Project"
       },

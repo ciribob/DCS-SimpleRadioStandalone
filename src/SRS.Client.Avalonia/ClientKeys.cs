@@ -8,15 +8,16 @@ using Avalonia.Threading;
 using SRS.Client.Core;
 using SRS.Client.Core.Voice;
 using SRS.Client.ViewModels;
+using SRS.Client.WPF.UI;
 using SRS.Input;
 using SRS.Input.DirectInput;
+using SRS.Input.Linux;
 using SRS.Settings.Input;
 
 namespace SRS.Client.Avalonia;
 
 /// <summary>
-///     The keyboard, mouse and joysticks, and what their keys do. The keys come from the profile: there is no page to
-///     change them yet. The devices are only opened when they are needed for the first time.
+///     The keyboard, mouse and joysticks, and what their keys do. The devices are only opened when they are needed for the first time.
 /// </summary>
 public sealed class ClientKeys : IKeys
 {
@@ -30,15 +31,15 @@ public sealed class ClientKeys : IKeys
             var devices = new InputDevices(OperatingSystem.IsWindows()
                 ? new DirectInputBackend(window.TryGetPlatformHandle()?.Handle ?? 0,
                     () => session.Settings.Current, Environment.CurrentDirectory)
-                : new WindowKeys());
+                : OperatingSystem.IsLinux() ? new LinuxInputBackend() : new WindowKeys());
             devices.Failed += device =>
             {
                 // without keys on it there is nothing to miss
                 if (session.Settings.Profiles.Bindings.Values.Any(key => key.InstanceGuid == device.Id))
                     Dispatcher.UIThread.Post(() => _ = dialogs.ShowErrorAsync("Input device error",
                         $"An error occurred while querying your {device.Name} input device.\nThis could for example be caused " +
-                        "by unplugging your joystick or disabling it in the Windows settings.\n\nAll controls bound to this " +
-                        "input device will not work anymore until you restart SRS"));
+                        "by unplugging your joystick or disabling it in the settings of the system.\n\nAll controls bound to this " +
+                        "input device will not work anymore until you press 'Rescan Controller Input' in the controls section or restart SRS"));
             };
 
             var listener = new KeyListener(session, devices);
@@ -47,7 +48,7 @@ public sealed class ClientKeys : IKeys
         }, LazyThreadSafetyMode.PublicationOnly); // tries again after an error
     }
 
-    public IReadOnlyList<KeyAction> Actions => [];
+    public IReadOnlyList<KeyAction> Actions { get; } = TranslatedKeys.Get();
 
     public string NameOf(InputDevice bound)
     {

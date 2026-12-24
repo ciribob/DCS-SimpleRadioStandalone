@@ -22,6 +22,7 @@
     <ItemGroup>
         <Compile Include="..\SRS.Client.WPF\Audio\Utility\WebRtcVoiceDetector.cs" Link="Shared\WebRtcVoiceDetector.cs" />
         <Compile Include="..\SRS.Client.WPF\UI\ClientWindow\RadioOverlayWindow\WindowHelper.cs" Link="Shared\WindowHelper.cs" />
+        <Compile Include="..\SRS.Client.WPF\UI\TranslatedKeys.cs" Link="Shared\TranslatedKeys.cs" />
         <Compile Include="..\SRS.Client.WPF\UI\TranslatedOverlayWords.cs" Link="Shared\TranslatedOverlayWords.cs" />
     </ItemGroup>
     <ItemGroup>
@@ -40,6 +41,7 @@
         <ProjectReference Include="..\SRS.Client.Net\SRS.Client.Net.csproj" />
         <ProjectReference Include="..\SRS.Client.ViewModels\SRS.Client.ViewModels.csproj" />
         <ProjectReference Include="..\SRS.Input.DirectInput\SRS.Input.DirectInput.csproj" />
+        <ProjectReference Include="..\SRS.Input.Linux\SRS.Input.Linux.csproj" />
         <ProjectReference Include="..\SRS.Radios\SRS.Radios.csproj" />
         <ProjectReference Include="..\SRS.Texts\SRS.Texts.csproj" />
         <ProjectReference Include="..\SRS.Updates\SRS.Updates.csproj" />

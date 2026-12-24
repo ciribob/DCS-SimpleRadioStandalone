@@ -58,7 +58,8 @@ public static class ReceiveDecision
 
             if (radio != null && state != null)
                 if (radio.modulation == Modulation.INTERCOM
-                    || radio.modulation == Modulation.MIDS // ignore LOS and distance: assume a Link16 network
+                    || (radio.modulation == Modulation.MIDS // ignore LOS and distance: assume a Link16 network
+                        && !blockedRadios.Contains(state.ReceivedOn))
                     || globalFrequency
                     || (HasLineOfSight(packet.Frequencies[i], (Modulation)packet.Modulations[i], myPosition,
                             transmitter, settings, out losLoss)

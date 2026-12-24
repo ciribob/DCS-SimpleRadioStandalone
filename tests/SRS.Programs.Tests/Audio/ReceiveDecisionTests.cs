@@ -179,6 +179,17 @@ public class ReceiveDecisionTests
     }
 
     [TestMethod]
+    public void MidsIsNotHeardWhileTransmittingOnIt() // was bug #169
+    {
+        var mids = 1030.1e6;
+        var radios = Radios((mids, Modulation.MIDS));
+        var blocked = ReceiveDecision.BlockedRadios(radios, true, true);
+
+        Assert.AreEqual(0, ReceiveDecision.Decide(Packet(mids, Modulation.MIDS), radios, Batumi, null, blocked,
+            Realistic).Count);
+    }
+
+    [TestMethod]
     public void BlockedRadioDoesNotHear()
     {
         Assert.AreEqual(0, ReceiveDecision.Decide(Packet(251e6, Modulation.AM), Radios((251e6, Modulation.AM)),

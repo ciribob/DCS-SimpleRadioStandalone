@@ -39,7 +39,7 @@ To go back: close both and start the installed ones. After using the new install
 .\DCS-SR-ExternalAudio.exe -t "Radio check, one two three four five six seven eight nine ten" -f 251 -m AM -c 2 -n Tester
 ```
 
-Change `-f` and `-m` for other radios: `-f 243 -m FM` for guard, `-m MIDS` for data link. `-c` is the side: 1 red, 2 blue.
+Change `-f` and `-m` for other radios: `-f 243 -m FM` for guard, `-f 1030.1 -m MIDS` for data link channel 1 (0.1 MHz more for each channel). `-c` is the side: 1 red, 2 blue.
 
 **If something is wrong,** note the time and what you expected, and try the same in 2.4.1.0. Keep `clientlog.txt` and
 `serverlog.txt` from the folders of the programs.
@@ -80,24 +80,27 @@ tested with the message that DCS would send. Both recording checks at the end of
 
 ## C. Alone in DCS
 
+**Tried by a script on 24 December 2026** in DCS 2.9.34, on a private server with the new scripts and the radio export from GameGUI. Rows with
+"Script" in the last column passed. C8 failed for MIDS and passed with the fix, which isn't in `install-build-2`. Not tried: C13 and C14.
+
 Use one aircraft with radios controlled by the cockpit, such as the F/A-18C, F-16C or UH-1H, and one from FC3, whose radios are
 controlled by the overlay.
 
 | | Do | Expect | # | OK |
 |---|---|---|---|---|
-| C1 | Join a server with auto connect on | SRS connects by itself, and the DCS icon turns green | | |
+| C1 | Join a server with auto connect on | SRS connects by itself, and the DCS icon turns green | | Script: Hornet, own server, message with the address. Icon not looked at |
 | C1a | Settings: turn "Auto Connect Prompt" on, join a DCS server and answer. Then turn "Auto Connect" off and join again | SRS asks before connecting, then does nothing. Turn both back afterwards | 136 | Script, without DCS |
-| C2 | Hornet or Huey: turn the frequency, volume, selected radio and power in the cockpit | The overlay follows, as in 2.4.1.0 | | |
-| C3 | Test voice on 251 AM, with a radio on 251 | You hear it. Muted or on another frequency you don't | | |
-| C4 | Turn on guard on an AM radio. Play `-f 243 -m AM`, then `-f 243 -m FM` | Only AM is heard | 10 | |
-| C5 | In an aircraft with MIDS voice, on channel 1: `-f 1 -m MIDS`. Never transmit on MIDS before | No start tone, and the MIDS end tone | 44 | |
-| C6 | FC3: tune the radios in the overlay, disconnect and connect | The frequencies of the aircraft, not the lowest ones | 71 | |
-| C7 | Two radios on 251 AM. Mute the first, select the second, play the test voice | You hear it on the second | 30 | |
-| C8 | Realistic TX on ("IRL Radio Tx Behaviour" in the server window), transmit while the test voice speaks. If you have them, also on HAVEQUICK and MIDS | AM and MIDS go silent. HAVEQUICK goes on | 29 | |
-| C9 | A-10C with no radio selected on the panel, realistic TX on, hold push-to-talk during the test voice | You hear it | 66 | |
-| C10 | Automatic presets on, overlay open, change aircraft a few times | The preset list shows the channel | 103 | |
-| C11 | Automatic profiles on, with a profile called `FA-18C_hornet`. Enter a Hornet | It is chosen | 120 | |
-| C12 | IFF controlled by the overlay: press your key for "Transponder Power Toggle" | It turns on and off | 88 | |
+| C2 | Hornet or Huey: turn the frequency, volume, selected radio and power in the cockpit | The overlay follows, as in 2.4.1.0 | | Script: Hornet, Huey. Selected radio to do |
+| C3 | Test voice on 251 AM, with a radio on 251 | You hear it. Muted or on another frequency you don't | | Script |
+| C4 | Turn on guard on an AM radio. Play `-f 243 -m AM`, then `-f 243 -m FM` | Only AM is heard | 10 | Script: Hornet |
+| C5 | In an aircraft with MIDS voice, on channel 1: `-f 1030.1 -m MIDS`. Never transmit on MIDS before | No start tone, and the MIDS end tone | 44 | Script: heard. The tones are yours to judge |
+| C6 | FC3: tune the radios in the overlay, disconnect and connect | The frequencies of the aircraft, not the lowest ones | 71 | Script: F-15C |
+| C7 | Two radios on 251 AM. Mute the first, select the second, play the test voice | You hear it on the second | 30 | Script: F-15C |
+| C8 | Realistic TX on ("IRL Radio Tx Behaviour" in the server window), transmit while the test voice speaks. If you have them, also on HAVEQUICK and MIDS | AM and MIDS go silent. HAVEQUICK goes on | 29 | Script: AM, MIDS after a fix (#169). HAVEQUICK to do |
+| C9 | A-10C with no radio selected on the panel, realistic TX on, hold push-to-talk during the test voice | You hear it | 66 | Script: A-10C II |
+| C10 | Automatic presets on, overlay open, change aircraft a few times | The preset list shows the channel | 103 | Script: F-15C |
+| C11 | Automatic profiles on, with a profile called `FA-18C_hornet`. Enter a Hornet | It is chosen | 120 | Script |
+| C12 | IFF controlled by the overlay: press your key for "Transponder Power Toggle" | It turns on and off | 88 | Script: F-15C |
 | C13 | LotATC or VAICOM, if you use them | As before | | |
 | C14 | Fly for ten minutes with cockpit sounds on | No clicks, and no sound that stops | 43, 81 | |
 

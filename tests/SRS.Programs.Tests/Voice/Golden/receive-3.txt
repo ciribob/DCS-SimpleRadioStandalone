@@ -856,8 +856,6 @@
 419 GOT #420 Dora------------------ original=Dora------------------ unit=3 hops=2 audio=A40109 on 251000000/AM/0, 124800000/HAVEQUICK/2
 420 GOT #421 Anna------------------ original=Anna------------------ unit=2 hops=1 audio=A50109 on 243000000/AM/0, 5000000/AM/0
 421 GOT #422 Ben------------------- original=Ben------------------- unit=3 hops=1 audio=A60109 on 124800000/MIDS/0, 30000000/AM/2, 100/INTERCOM/0
-  radio 7: on 7 secondary=False simultaneous=False by 'Ben'
-  PLAYED #422 from Ben------------------- original=Ben------------------- radio=7 124800000/MIDS key=0 decryptable=True volume=1 unit=3 loss=0/0 secondary=False plain=False ambient=Ben audio=A60109
 422 GOT #423 Anna------------------ original=Anna------------------ unit=2 hops=0 audio=A70109 on 252000000/HAVEQUICK/1, 100/INTERCOM/2
 423 GOT #424 Anna------------------ original=Anna------------------ unit=1 hops=0 audio=A80109 on 252000000/AM/1, 243000000/AM/2
 424 GOT #425 Carl------------------ original=Carl------------------ unit=1 hops=0 audio=A90109 on 5000000/HAVEQUICK/0, 5000000/AM/0, 100/INTERCOM/2

@@ -49,6 +49,12 @@ public class SRSClientSession : TcpSession
     internal string BoundGuid { get; set; }
 
     /// <summary>
+    ///     The coalition an External AWACS Mode password gave this connection (0 for a wrong one); null if it has not
+    ///     sent one, or has left External AWACS Mode.
+    /// </summary>
+    internal int? EamCoalition { get; set; }
+
+    /// <summary>
     ///     Where the client's TCP connection comes from. Virtual so the tests can stand in for a client without
     ///     opening sockets.
     /// </summary>

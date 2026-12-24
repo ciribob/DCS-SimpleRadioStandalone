@@ -206,6 +206,9 @@ internal class Program : IHandle<SRSClientStatus>
         if (options.GatewayLocalOnly != null && options.GatewayLocalOnly.HasValue)
             ServerSettingsStore.Instance.SetGeneralSetting(ServerSettingsKeys.GATEWAY_LOCAL_ONLY,
                 options.GatewayLocalOnly.Value);
+        if (options.EamCoalitionFromPasswordOnly != null && options.EamCoalitionFromPasswordOnly.HasValue)
+            ServerSettingsStore.Instance.SetGeneralSetting(ServerSettingsKeys.EAM_COALITION_FROM_PASSWORD_ONLY,
+                options.EamCoalitionFromPasswordOnly.Value);
         if (options.HttpServerEnabled != null && options.HttpServerEnabled.HasValue)
             ServerSettingsStore.Instance.SetServerSetting(ServerSettingsKeys.HTTP_SERVER_ENABLED,
                 options.HttpServerEnabled.Value);
@@ -446,6 +449,12 @@ public class Options
         Required = false)]
     public bool? GatewayLocalOnly { get; set; }
 
+    [Option("eamCoalitionFromPasswordOnly",
+        HelpText =
+            "With External AWACS Mode on, a client is in the coalition its EAM password gives, and in none until it sends one. For EAM only servers: clients that get their coalition from the game end up in none. Gateway units are not affected, see gatewayLocalOnly. Default is false.",
+        Required = false)]
+    public bool? EamCoalitionFromPasswordOnly { get; set; }
+
     private static string Hidden(string password)
     {
         return string.IsNullOrEmpty(password) ? password : "********";
@@ -482,6 +491,7 @@ public class Options
             $"{nameof(ServerEAMRadioPresetEnabled)}: {ServerEAMRadioPresetEnabled}, \n" +
             $"{nameof(AllowInstructorMode)}: {AllowInstructorMode}, \n" +
             $"{nameof(GatewayLocalOnly)}: {GatewayLocalOnly}, \n" +
+            $"{nameof(EamCoalitionFromPasswordOnly)}: {EamCoalitionFromPasswordOnly}, \n" +
             $"{nameof(HttpServerEnabled)}: {HttpServerEnabled}, \n" +
             $"{nameof(HttpServerPort)}: {HttpServerPort}, \n" +
             $"{nameof(ServerBindIP)}: {ServerBindIP}";

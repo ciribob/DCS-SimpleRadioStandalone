@@ -73,6 +73,7 @@ public abstract class ServerTestBase
     {
         Settings.SetGeneralSetting(ServerSettingsKeys.EXTERNAL_AWACS_MODE, false);
         Settings.SetGeneralSetting(ServerSettingsKeys.GATEWAY_LOCAL_ONLY, false);
+        Settings.SetGeneralSetting(ServerSettingsKeys.EAM_COALITION_FROM_PASSWORD_ONLY, false);
     }
 
     internal static string GuidOf(string name) => name.PadRight(22, '_').Substring(0, 22);

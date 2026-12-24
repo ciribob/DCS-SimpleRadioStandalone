@@ -212,6 +212,10 @@ public class ServerSync : TcpServer, IHandle<ServerSettingsChangedMessage>
 
             if (!MaySpeakFor(state, message.MsgType, message.Client.ClientGuid)) return;
 
+            // on the message itself, before anything reads it: what is stored and what the others are told
+            if (!IsGatewayMessage(message.MsgType) && CoalitionFromPasswordOnly())
+                message.Client.Coalition = state.EamCoalition ?? 0;
+
             if (!IsGatewayMessage(message.MsgType))
             {
                 if (!HandleConnectedClient(state, message))
@@ -327,6 +331,16 @@ public class ServerSync : TcpServer, IHandle<ServerSettingsChangedMessage>
         }
 
         return true;
+    }
+
+    /// <summary>
+    ///     EAM_COALITION_FROM_PASSWORD_ONLY, which only means something while External AWACS Mode is on: a client is in
+    ///     the coalition its password gave it, and in none (0) without one, whatever it says.
+    /// </summary>
+    private bool CoalitionFromPasswordOnly()
+    {
+        return _serverSettings.GetGeneralSetting(ServerSettingsKeys.EXTERNAL_AWACS_MODE).BoolValue &&
+               _serverSettings.GetGeneralSetting(ServerSettingsKeys.EAM_COALITION_FROM_PASSWORD_ONLY).BoolValue;
     }
 
     private void HandleGatewayClientDisconnect(SRSClientSession state, SRClientBase disconnectedClient)
@@ -707,6 +721,8 @@ public class ServerSync : TcpServer, IHandle<ServerSettingsChangedMessage>
                          .StringValue == password) clientCoalition = 1;
         }
 
+        session.EamCoalition = clientCoalition;
+
         if (_clients.ContainsKey(client.ClientGuid))
         {
             _clients[client.ClientGuid].Coalition = clientCoalition;
@@ -748,6 +764,10 @@ public class ServerSync : TcpServer, IHandle<ServerSettingsChangedMessage>
 
     private void HandleExternalAWACSModeDisconnect(SRSClientSession session, SRClientBase client)
     {
+        session.EamCoalition = null;
+        // the message was given the coalition the client is now leaving
+        if (CoalitionFromPasswordOnly()) client.Coalition = 0;
+
         if (_clients.ContainsKey(client.ClientGuid))
         {
             _clients[client.ClientGuid].Coalition = 0;

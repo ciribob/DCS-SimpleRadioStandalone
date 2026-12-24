@@ -1,6 +1,5 @@
 using System;
 using System.Buffers;
-using System.Collections.Generic;
 using System.Text;
 
 namespace Ciribob.DCS.SimpleRadio.Standalone.Common.Network.Server;
@@ -24,10 +23,11 @@ internal sealed class IncomingLineBuffer
     private ArrayBufferWriter<byte> _partial = new();
 
     /// <summary>
-    ///     Adds the received bytes and puts every line they complete in <paramref name="lines" />. False when a line,
-    ///     finished or not, is longer than the limit: the connection has to be closed.
+    ///     Adds the received bytes and hands each line they complete to <paramref name="onLine" />, one at a time, so
+    ///     that a packet full of short lines is never turned into a list of them; it returns false to stop reading.
+    ///     False when a line, finished or not, is longer than the limit: the connection has to be closed.
     /// </summary>
-    public bool TryRead(ReadOnlySpan<byte> data, List<string> lines)
+    public bool TryRead(ReadOnlySpan<byte> data, Func<string, bool> onLine)
     {
         while (true)
         {
@@ -42,16 +42,19 @@ internal sealed class IncomingLineBuffer
                 return true;
             }
 
+            string line;
             if (_partial.WrittenCount == 0)
             {
-                lines.Add(Encoding.UTF8.GetString(piece));
+                line = Encoding.UTF8.GetString(piece);
             }
             else
             {
                 _partial.Write(piece);
-                lines.Add(Encoding.UTF8.GetString(_partial.WrittenSpan));
+                line = Encoding.UTF8.GetString(_partial.WrittenSpan);
                 _partial.Clear();
             }
+
+            if (!onLine(line)) return true;
 
             data = data[(newline + 1)..];
         }

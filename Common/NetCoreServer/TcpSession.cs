@@ -64,6 +64,10 @@ public class TcpSession : IDisposable
     /// </summary>
     public int OptionReceiveBufferSize { get; set; } = 8192;
 
+    // The receive buffer grows while reads fill it, but no further than this: a client that sends faster than it is
+    // read waits in the network stack, not in memory
+    private const int ReceiveBufferLimit = 64 * 1024;
+
     /// <summary>
     ///     Option: send buffer size
     /// </summary>
@@ -564,8 +568,8 @@ public class TcpSession : IDisposable
             OnReceived(_receiveBuffer.Data, 0, size);
 
             // If the receive buffer is full increase its size
-            if (_receiveBuffer.Capacity == size)
-                _receiveBuffer.Reserve(2 * size);
+            if (_receiveBuffer.Capacity == size && size < ReceiveBufferLimit)
+                _receiveBuffer.Reserve(Math.Min(2 * size, ReceiveBufferLimit));
         }
 
         _receiving = false;

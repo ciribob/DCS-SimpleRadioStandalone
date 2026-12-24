@@ -153,53 +153,55 @@ public class SRSClientSession : TcpSession
         ((ServerSync)Server).HandleDisconnect(this);
     }
 
-    private static List<NetworkMessage> GetNetworkMessages(List<string> lines)
+    /// <summary>The message in a line, or null if there is none (not JSON, or the JSON "null").</summary>
+    private static NetworkMessage GetNetworkMessage(string line)
     {
-        var messages = new List<NetworkMessage>();
-        foreach (var message in lines)
-        {
-            try
-            {
-                var networkMessage = NetworkMessage.Decode(message.Trim());
-                //trim the received part
-                messages.Add(networkMessage);
-            }
-            catch (Exception ex)
-            {
-                // Can be extremely noisy, use only for debugging!
-                // We conditionally check the trace to avoid building a string with a potentially really long message.
-                if (Logger.IsTraceEnabled)
-                {
-                    Logger.Trace(ex, $"Unable to process JSON: \n {message}");
-                }
-            }
-        }
+        line = line.Trim();
+        if (line.Length == 0) return null;
 
-        return messages;
+        try
+        {
+            return NetworkMessage.Decode(line);
+        }
+        catch (Exception ex)
+        {
+            // Can be extremely noisy, use only for debugging!
+            // We conditionally check the trace to avoid building a string with a potentially really long message.
+            if (Logger.IsTraceEnabled)
+            {
+                Logger.Trace(ex, $"Unable to process JSON: \n {line}");
+            }
+
+            return null;
+        }
     }
 
     protected override void OnReceived(byte[] buffer, long offset, long size)
     {
         if (_closing) return;
 
-        var lines = new List<string>();
-        if (!_receiveBuffer.TryRead(buffer.AsSpan((int)offset, (int)size), lines))
-        {
-            DisconnectOversizedMessage();
-            return;
-        }
-
         LastMessageReceived = DateTime.Now.Ticks;
 
-        foreach (var s in GetNetworkMessages(lines))
+        if (!_receiveBuffer.TryRead(buffer.AsSpan((int)offset, (int)size), HandleLine))
+            DisconnectOversizedMessage();
+    }
+
+    /// <summary>One message at a time; false once the connection is being closed.</summary>
+    private bool HandleLine(string line)
+    {
+        var message = GetNetworkMessage(line);
+        if (message != null)
         {
-            if (s.MsgType is NetworkMessage.MessageType.GATEWAY_CLIENT_FULL_UPDATE or NetworkMessage.MessageType.GATEWAY_CLIENT_METADATA_UPDATE
-                && ClientLimits.HasUsableGuid(s.Client))
+            if (message.MsgType is NetworkMessage.MessageType.GATEWAY_CLIENT_FULL_UPDATE or NetworkMessage.MessageType.GATEWAY_CLIENT_METADATA_UPDATE
+                && ClientLimits.HasUsableGuid(message.Client))
             {
-                GatewayClients[s.Client.ClientGuid] = s.Client.ClientGuid;
+                GatewayClients[message.Client.ClientGuid] = message.Client.ClientGuid;
             }
-            ((ServerSync)Server).HandleMessage(this, s);
+
+            ((ServerSync)Server).HandleMessage(this, message);
         }
+
+        return !_closing && !_closed;
     }
 
     /// <summary>

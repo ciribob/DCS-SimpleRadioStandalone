@@ -285,6 +285,21 @@ public class IncomingMessageLimitTests
     }
 
     [TestMethod]
+    public void LinesAreHandedOutOneByOneUntilTheReaderSaysStop()
+    {
+        var buffer = new IncomingLineBuffer();
+        var read = new System.Collections.Generic.List<string>();
+
+        Assert.IsTrue(buffer.TryRead(Encoding.UTF8.GetBytes("one\ntwo\nthree\n"), line =>
+        {
+            read.Add(line);
+            return line != "two";
+        }));
+
+        CollectionAssert.AreEqual(new[] { "one", "two" }, read);
+    }
+
+    [TestMethod]
     public void RepeatedWarningsAreHeldBackAndCounted()
     {
         var throttle = new LogThrottle(60_000);

@@ -5,7 +5,7 @@ namespace SRS.Audio.ThirdParty.Opus.Core;
 /// <summary>
 ///     Opus codec wrapper.
 /// </summary>
-internal class OpusEncoder : IDisposable
+public class OpusEncoder : IDisposable
 {
     private IntPtr _encoder;
 

@@ -5,7 +5,7 @@ namespace SRS.Audio.ThirdParty.Opus.Core;
 /// <summary>
 ///     Opus audio decoder.
 /// </summary>
-internal class OpusDecoder : IDisposable
+public class OpusDecoder : IDisposable
 {
     private IntPtr _decoder;
 

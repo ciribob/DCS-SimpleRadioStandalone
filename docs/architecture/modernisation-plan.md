@@ -33,6 +33,12 @@ split further.
 7. **The guide for building a window** is [build-your-own-window.md](../build-your-own-window.md). Its code was compiled and
    connected to a server.
 
+8. **`SRS.Audio` is on its own** (`c9b32788`). It gets the values it needs (`RadioEffectOptions` and others) instead of the settings, so
+   it no longer refers to `SRS.Settings`. `SRS.Client.Core` makes them, and `AudioOptionsTests` checks that no setting is forgotten. What
+   only a client needs is internal, and `SRS.Client.Core` may use it: both packages always have the same version. Opus stays public,
+   because the DIS Gateway uses it at 8 kHz. External Audio uses
+   the resampler of `SRS.Audio.Devices.Wasapi`.
+
 **Later:** split `RadioMixingProvider.Read` and its tones, and the voice router's loop. Both work and are hard to read.
 
 ## 1. Goals

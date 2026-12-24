@@ -23,7 +23,7 @@ An overview of the code on `modernisation/phase1-tests`. How far it is: [progres
 | `SRS.Protocol` | `NetworkMessage`, `UDPVoicePacket`, `Player/ClientData` | nothing |
 | `SRS.Settings` | `ClientSettings`, `ProfileSettings`, `ServerSettings`, `Files/ConfigFile` | Protocol |
 | `SRS.Radios` | `State/PlayerRadios`, `RadioControls`, `RadioUpdater`, `ReceiveDecision` | Protocol, Settings |
-| `SRS.Audio` | `Receiving/VoiceJitterBuffer`, `Mixing/RadioMixingProvider`, `RadioSounds` | Protocol, Settings |
+| `SRS.Audio` | `Receiving/VoiceJitterBuffer`, `Mixing/RadioMixingProvider`, `RadioSounds` | Protocol |
 | `SRS.Audio.Devices`, `SRS.Input` | `IAudioBackend`, `InputDevices` | nothing; Settings |
 | `SRS.Client.Net` | `ServerConnection`, `VoiceConnection`; `SendOnlyClient`, `GatewayClient` | Protocol, Settings |
 | `SRS.Client.Core` | `ISRSClient`, `SRSClient`, `ClientSession`, `Voice/VoiceClient` | all of the above |

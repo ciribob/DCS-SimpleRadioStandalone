@@ -18,6 +18,9 @@ SRS.Audio.Effects.CachedAudioEffect
 SRS.Audio.Effects.CachedAudioEffect+AudioEffectTypes
 SRS.Audio.RadioSounds
 SRS.Audio.RecordingOptions
+SRS.Audio.ThirdParty.Opus.Application
+SRS.Audio.ThirdParty.Opus.Core.OpusDecoder
+SRS.Audio.ThirdParty.Opus.Core.OpusEncoder
 SRS.Client.Core.ClientSession
 SRS.Client.Core.ControlKeys
 SRS.Client.Core.ExternalAWACSMode

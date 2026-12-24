@@ -20,7 +20,7 @@ using SRS.Updates;
 
 namespace SRS.Client.Avalonia;
 
-/// <summary>Connects to servers and opens the overlay. The other pages of the WPF client are still to come.</summary>
+/// <summary>The main window. Some of the windows it opens in the WPF client are still to come.</summary>
 public partial class MainWindow : Window
 {
     private static readonly Logger Logger = LogManager.GetCurrentClassLogger();

@@ -17,6 +17,7 @@ public sealed class MessageWindow : Window
         MinWidth = 300;
         MaxWidth = 520;
         WindowStartupLocation = WindowStartupLocation.CenterOwner;
+        Opened += (_, _) => Activate(); // not every desktop on Linux does that itself
 
         var content = new StackPanel { Margin = new Thickness(16), Spacing = 12 };
         if (heading != null) content.Children.Add(Text(heading, 15));
@@ -26,7 +27,9 @@ public sealed class MessageWindow : Window
             { Orientation = Orientation.Horizontal, Spacing = 8, HorizontalAlignment = HorizontalAlignment.Right };
         foreach (var answer in answers)
         {
-            var button = new Button { Content = answer, MinWidth = 80 };
+            // Enter and Esc close what is only told
+            var only = answers.Length == 1;
+            var button = new Button { Content = answer, IsCancel = only, IsDefault = only, MinWidth = 80 };
             button.Click += (_, _) =>
             {
                 Answer = answer;

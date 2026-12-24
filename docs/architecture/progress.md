@@ -15,7 +15,7 @@ voice, and a few decisions are open. Old and new clients and servers work togeth
 - **No singletons.** The program makes one client and hands it to the windows, so a program can also run several.
 - **New settings code.** Existing settings files are read as they are, including special characters that used to break.
 - **The DCS voice gateway** is new. It passes DCS voice chat on to SRS from the DCS server.
-- **Tests.** 613 run on Windows for every push, and five of the six test projects also run on Linux.
+- **Tests.** 619 run on Windows for every push, and five of the six test projects also run on Linux.
 
 184 bugs are listed in [known-bugs.md](known-bugs.md), most of them older than the rebuild, and about 160 are fixed. The most
 serious let any program remove or rename other players, or silence everyone. What users will notice is in
@@ -63,5 +63,5 @@ These tests were run by scripts, so nobody has judged the sound by ear yet.
 ## After that
 
 1. The voice test with two people, so sound problems aren't confused with a new user interface.
-2. The rest of the Avalonia client on Windows. The radio overlay, the Controls page and connecting are done, see [avalonia-client.md](avalonia-client.md).
+2. The rest of the Avalonia client: the AWACS overlay, the client list, the settings of the server and updates. The radio overlay and all pages of the main window are done, see [avalonia-client.md](avalonia-client.md).
 3. On Linux: a try on a real desktop with a real joystick and headset. Sound, joysticks and keys in the background work in a container, except keys on Wayland (see [avalonia-client.md](avalonia-client.md)).

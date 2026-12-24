@@ -28,12 +28,12 @@ Its log is `clientlog-avalonia.txt`.
 - **The General page:** devices, levels, Audio Preview, connecting, presets folder and External AWACS mode. Light and dark.
 - **Voice, push-to-talk and the DCS and LotATC links.**
 - **The Controls page,** with the same actions as in the WPF client.
+- **The Favourites, Settings and Help pages.** Everything on the Settings page is saved as in the WPF client.
 
 ## What is missing
 
 - The AWACS overlay, client list and settings of the server.
-- The Favourites, Settings and Help pages. Profiles are chosen on the Settings page. Change these in the WPF client; both read the same files.
-- The check for updates, and starting as administrator.
+- The check for updates, starting as administrator, and giving the focus back to DCS. Their settings are on the page for the WPF client, and say so.
 - An always-on-top test above DCS itself.
 
 What isn't there is greyed out and says so.
@@ -47,12 +47,17 @@ What isn't there is greyed out and says so.
 | Opened again, the overlay has exactly its old size | About 1 pixel larger with five radios (#183) |
 | If a sound device fails to start, the client stays open | It closes |
 | An overlay saved outside the screens moves back without a word | Shows a message |
+| Favourites are always editable, and are moved by the handle at their left | Edited after a double click, and moved by the whole row |
+| A profile name that is taken is refused in the window itself | In a message above it |
+| No ticks along the sliders of the settings | Ticks |
 
 ## How it is tested
 
 `OverlayRecordingTests` runs the same random steps on both overlays, and both must match the same recording, made with WPF:
 texts, colours, what is shown or disabled, and what changes in the radios. `AvaloniaOverlayTests` checks what the recording
-doesn't see: scaling, saved place and size, and real clicks.
+doesn't see: scaling, saved place and size, and real clicks. `AvaloniaPagesTests` checks that
+opening the Settings page changes nothing, even with odd values in the files, and that each of its controls saves its own
+setting and no other.
 
 ## Linux
 
@@ -65,6 +70,7 @@ It runs since 24 December 2026, but isn't released and nobody has used it on a r
 | Joysticks | `SRS.Input.Linux` reads `/dev/input/js*`, also in the background and on Wayland. A joystick keeps its id in another USB port, but it has another one than on Windows, so its buttons have to be assigned again. Only the first 128 buttons count, as on Windows |
 | Window | Has the title bar of the desktop instead of our own |
 | Log | `clientlog-avalonia.txt` beside the program, as on Windows. A package that installs to a folder that can't be written needs another place |
+| Settings | What only Windows has is greyed out: administrator rights, the path for DCS, Xbox controllers and more input devices, and voice activation |
 | Not there | Keys while a program that uses Wayland itself has the focus, voice activation, and giving the focus back to DCS |
 
 Windows still uses WASAPI and DirectInput.
@@ -85,3 +91,6 @@ Ubuntu needs `libx11-6 libice6 libsm6 libxi6 libxrandr2 libxcursor1 libfontconfi
 The keys were tried in the same container: push-to-talk, the overlay key and a side button of the mouse while another program had the
 focus. Its kernel has no joysticks, so a pipe with the events of the kernel took the place of one. A real joystick, and
 unplugging it, hasn't been tried.
+
+The Favourites and Settings pages were used there too, with mouse and keyboard: adding, renaming, moving and removing a server,
+making a profile and changing a switch.

@@ -1,9 +1,11 @@
 using System;
 using System.Diagnostics;
+using System.IO;
 using System.Linq;
 using System.Threading.Tasks;
 using Avalonia.Controls;
 using Avalonia.Platform.Storage;
+using Microsoft.Win32;
 using NLog;
 using SRS.Client.ViewModels;
 using SRS.Protocol;
@@ -119,36 +121,43 @@ public sealed class Dialogs : IClientDialogs
         return ShowAsync(ClientTexts.MsgBoxRescan, null, ClientTexts.MsgBoxRescanText, "OK");
     }
 
-    // --- only the settings page asks these, and this client doesn't have it yet
-
     public Task ShowRestartForControlsAsync()
     {
-        throw new NotSupportedException();
+        return ShowAsync(ClientTexts.MsgBoxRestart, null, ClientTexts.MsgBoxRestartExpandText, "OK");
     }
 
     public Task ShowRestartForControllersAsync()
     {
-        throw new NotSupportedException();
+        return ShowAsync(ClientTexts.MsgBoxRestart, null, ClientTexts.MsgBoxRestartXInputText, "OK");
     }
 
     public Task<bool> AskToRequireAdminAsync()
     {
-        throw new NotSupportedException();
+        return AskAsync(ClientTexts.MsgBoxAdmin, ClientTexts.MsgBoxAdminText);
     }
 
     public Task<bool> AskToDeleteProfileAsync(string name)
     {
-        throw new NotSupportedException();
+        return AskAsync("Confirmation", $"Are you sure you want to delete {name} ?");
     }
 
-    public Task<string?> AskProfileNameAsync(string? renaming, Func<string, bool> isTaken)
+    public async Task<string?> AskProfileNameAsync(string? renaming, Func<string, bool> isTaken)
     {
-        throw new NotSupportedException();
+        if (Owner is not { } owner) return null;
+
+        var window = new ProfileNameWindow(renaming, isTaken);
+        await window.ShowDialog(owner);
+        return window.ChosenName;
     }
 
+    /// <summary>Only on Windows: the scripts look in its registry.</summary>
     public Task SaveFolderAsync()
     {
-        throw new NotSupportedException();
+        if (!OperatingSystem.IsWindows()) return Task.CompletedTask;
+
+        var folder = Directory.GetParent(Directory.GetCurrentDirectory())?.FullName ?? "";
+        Registry.SetValue(@"HKEY_CURRENT_USER\SOFTWARE\DCS-SR-Standalone", "SRPathStandalone", folder);
+        return ShowAsync(ClientTexts.MsgBoxSetSRSPath, null, ClientTexts.MsgBoxSetSRSPathText + folder, "OK");
     }
 
     /// <returns>The answer, or null when the user closed the window.</returns>

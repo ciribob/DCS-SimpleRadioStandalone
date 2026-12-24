@@ -30,7 +30,7 @@
         <None Include="..\SharedAudio\linux-arm64\*.so" Pack="true" PackagePath="runtimes/linux-arm64/native/" Visible="false" />
         <None Include="..\SharedAudio\osx-arm64\*.dylib" Pack="true" PackagePath="runtimes/osx-arm64/native/" Visible="false" />
         <None Include="..\SharedAudio\osx-x64\*.dylib" Pack="true" PackagePath="runtimes/osx-x64/native/" Visible="false" />
-        <None Include="..\SharedAudio\speexdsp-license.txt" Pack="true" PackagePath="licenses/" Visible="false" />
+        <None Include="..\SharedAudio\*-license.txt" Pack="true" PackagePath="licenses/" Visible="false" />
         <None Remove="Files\**" />
         <None Include="Files\AudioEffects\*.wav" Exclude="Files\AudioEffects\beep-*.wav" Pack="true" PackagePath="AudioEffects/" Visible="false" />
         <None Include="Files\RadioModels\*.json" Pack="true" PackagePath="RadioModels/" Visible="false" />

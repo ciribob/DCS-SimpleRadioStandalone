@@ -42,7 +42,7 @@ Change `-f` and `-m` for other radios: `-f 243 -m FM` for guard, `-f 1030.1 -m M
 **If something is wrong,** note the time and what you expected, and try the same in 2.5.0.0. Keep `clientlog.txt` and
 `serverlog.txt` from the folders of the programs.
 
-**Again in DCS on 24 December with `2d8ee8f0`**, after the clean-up of the core: auto connect, cockpit radios, AM guard, MIDS and the position in the Hornet, reconnecting after losing the server, hearing in the Huey and A-10C II, tuning in the overlay of the F-15C, and an automatic profile for the A-10C II. Not repeated: transmitting from DCS, because somebody was using the keyboard.
+**Again in DCS on 24 December with `2d8ee8f0`**, after the clean-up of the core: auto connect, cockpit radios, AM guard, MIDS and the position in the Hornet, reconnecting after losing the server, hearing in the Huey and A-10C II, tuning in the overlay of the F-15C, and an automatic profile for the A-10C II. Also push-to-talk in the Hornet: one start and one end tone, and the server got it on 264 AM and on MIDS. With realistic TX, an AM call goes silent while talking and comes back, and a MIDS call stays audible (#169, as in 2.5.0.0).
 
 **Tried by script on 24 December with the build before it (`772ade5a`):** in DCS the Hornet, Huey, F-15C and A-10C II (auto connect, overlay, hearing,
 guard, MIDS, talking with realistic TX). Without DCS, External AWACS, the test voice and own tones, with 2.5.0.0 as the server

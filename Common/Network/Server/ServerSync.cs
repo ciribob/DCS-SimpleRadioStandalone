@@ -208,6 +208,8 @@ public class ServerSync : TcpServer, IHandle<ServerSettingsChangedMessage>
 
             ClientLimits.Trim(message.Client);
 
+            if (!ApplyGatewayOption(state, message)) return;
+
             if (!MaySpeakFor(state, message.MsgType, message.Client.ClientGuid)) return;
 
             if (!IsGatewayMessage(message.MsgType))
@@ -283,7 +285,7 @@ public class ServerSync : TcpServer, IHandle<ServerSettingsChangedMessage>
         {
             if (_clients.TryGetValue(guid, out var held) && held.ClientSession != Guid.Empty &&
                 held.ClientSession != state.Id)
-                return Refuse(state, "a gateway message about a connected client");
+                return Refuse(state, LogKind.ForeignGuid, "Ignoring a gateway message about a connected client");
 
             // what a gateway carries is removed when its connection closes
             if (type != NetworkMessage.MessageType.GATEWAY_CLIENT_DISCONNECT)
@@ -295,13 +297,36 @@ public class ServerSync : TcpServer, IHandle<ServerSettingsChangedMessage>
         state.BoundGuid ??= guid;
 
         return string.Equals(state.BoundGuid, guid, StringComparison.Ordinal) ||
-               Refuse(state, "a message about another client's GUID");
+               Refuse(state, LogKind.ForeignGuid, "Ignoring a message about another client's GUID");
     }
 
-    private bool Refuse(SRSClientSession state, string what)
+    private bool Refuse(SRSClientSession state, LogKind kind, string what)
     {
-        LogRepeated(LogKind.ForeignGuid, Logger.Warn, $"Ignoring {what} - IP {state.RemoteEndPoint?.Address}");
+        LogRepeated(kind, Logger.Warn, $"{what} - IP {state.RemoteEndPoint?.Address}");
         return false;
+    }
+
+    /// <summary>
+    ///     GATEWAY_LOCAL_ONLY: gateways are programs on the server's own machine. A client that says "Gateway" is sent
+    ///     every transmission, so from another machine the flag is cleared and gateway messages are ignored. False if
+    ///     the message is not to be handled.
+    /// </summary>
+    private bool ApplyGatewayOption(SRSClientSession state, NetworkMessage message)
+    {
+        if (!_serverSettings.GetGeneralSetting(ServerSettingsKeys.GATEWAY_LOCAL_ONLY).BoolValue ||
+            GatewayPolicy.IsLoopback(state.RemoteEndPoint?.Address))
+            return true;
+
+        if (IsGatewayMessage(message.MsgType))
+            return Refuse(state, LogKind.RemoteGateway, "Ignoring a gateway message from another machine");
+
+        if (message.Client.Gateway)
+        {
+            message.Client.Gateway = false;
+            Refuse(state, LogKind.RemoteGateway, "Ignoring the Gateway flag of a client on another machine");
+        }
+
+        return true;
     }
 
     private void HandleGatewayClientDisconnect(SRSClientSession state, SRClientBase disconnectedClient)

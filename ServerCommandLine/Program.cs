@@ -203,6 +203,9 @@ internal class Program : IHandle<SRSClientStatus>
         if (options.AllowInstructorMode != null && options.AllowInstructorMode.HasValue)
             ServerSettingsStore.Instance.SetGeneralSetting(ServerSettingsKeys.ALLOW_INSTRUCTOR_MODE,
                 options.AllowInstructorMode.Value);
+        if (options.GatewayLocalOnly != null && options.GatewayLocalOnly.HasValue)
+            ServerSettingsStore.Instance.SetGeneralSetting(ServerSettingsKeys.GATEWAY_LOCAL_ONLY,
+                options.GatewayLocalOnly.Value);
         if (options.HttpServerEnabled != null && options.HttpServerEnabled.HasValue)
             ServerSettingsStore.Instance.SetServerSetting(ServerSettingsKeys.HTTP_SERVER_ENABLED,
                 options.HttpServerEnabled.Value);
@@ -437,6 +440,12 @@ public class Options
         Required = false)]
     public bool? AllowInstructorMode { get; set; }
 
+    [Option("gatewayLocalOnly",
+        HelpText =
+            "Gateway clients and gateway messages are only accepted from the server's own machine (loopback). Leave off if a gateway connects from somewhere else, including a container or a virtual machine. Default is false.",
+        Required = false)]
+    public bool? GatewayLocalOnly { get; set; }
+
     private static string Hidden(string password)
     {
         return string.IsNullOrEmpty(password) ? password : "********";
@@ -472,6 +481,7 @@ public class Options
             $"{nameof(ServerPresetChannelsEnabled)}: {ServerPresetChannelsEnabled}, \n" +
             $"{nameof(ServerEAMRadioPresetEnabled)}: {ServerEAMRadioPresetEnabled}, \n" +
             $"{nameof(AllowInstructorMode)}: {AllowInstructorMode}, \n" +
+            $"{nameof(GatewayLocalOnly)}: {GatewayLocalOnly}, \n" +
             $"{nameof(HttpServerEnabled)}: {HttpServerEnabled}, \n" +
             $"{nameof(HttpServerPort)}: {HttpServerPort}, \n" +
             $"{nameof(ServerBindIP)}: {ServerBindIP}";

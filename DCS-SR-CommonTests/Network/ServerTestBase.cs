@@ -72,6 +72,7 @@ public abstract class ServerTestBase
     private static void ResetOptions()
     {
         Settings.SetGeneralSetting(ServerSettingsKeys.EXTERNAL_AWACS_MODE, false);
+        Settings.SetGeneralSetting(ServerSettingsKeys.GATEWAY_LOCAL_ONLY, false);
     }
 
     internal static string GuidOf(string name) => name.PadRight(22, '_').Substring(0, 22);

@@ -437,6 +437,11 @@ public class Options
         Required = false)]
     public bool? AllowInstructorMode { get; set; }
 
+    private static string Hidden(string password)
+    {
+        return string.IsNullOrEmpty(password) ? password : "********";
+    }
+
     public override string ToString()
     {
         return
@@ -449,10 +454,10 @@ public class Options
             $"{nameof(RealRadioTX)}: {RealRadioTX}, \n" +
             $"{nameof(RealRadioRX)}: {RealRadioRX}, \n" +
             $"{nameof(RadioExpansion)}: {RadioExpansion}, \n" +
-            $"{nameof(EnableEAM)}: {EAMBluePassword}, \n" +
-            $"{nameof(EAMRedPassword)}: {ClientExportPath}, \n" +
+            $"{nameof(EnableEAM)}: {EnableEAM}, \n" +
+            $"{nameof(EAMRedPassword)}: {Hidden(EAMRedPassword)}, \n" +
             $"{nameof(CheckBETAUpdates)}: {CheckBETAUpdates}, \n" +
-            $"{nameof(EAMBluePassword)}: {EAMBluePassword}, \n" +
+            $"{nameof(EAMBluePassword)}: {Hidden(EAMBluePassword)}, \n" +
             $"{nameof(AllowRadioEncryption)}: {AllowRadioEncryption}, \n" +
             $"{nameof(TestFrequencies)}: {TestFrequencies}, \n" +
             $"{nameof(ShowTunedCount)}: {ShowTunedCount}, \n" +

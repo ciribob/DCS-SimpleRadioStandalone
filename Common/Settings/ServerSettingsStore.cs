@@ -83,6 +83,12 @@ public class ServerSettingsStore
         }
     }
 
+    internal const string SecretMask = "********";
+
+    /// <summary>
+    ///     Every setting as "NAME = value", for printing. Passwords and keys are masked, as what is printed ends up in
+    ///     console captures and service logs; an empty one stays empty, so it can be seen whether it is set.
+    /// </summary>
     public List<string> GetAllSettings()
     {
         var list = new List<string>();
@@ -90,10 +96,18 @@ public class ServerSettingsStore
         {
             foreach (var section in _configuration)
             foreach (var setting in section)
-                list.Add($"{setting.Name} = {setting.RawValue}");
+                list.Add($"{setting.Name} = {Printable(setting.Name, setting.RawValue)}");
         }
 
         return list;
+    }
+
+    private static string Printable(string name, string value)
+    {
+        var secret = name.EndsWith("_PASSWORD", StringComparison.OrdinalIgnoreCase)
+                     || name.EndsWith("_API_KEY", StringComparison.OrdinalIgnoreCase);
+
+        return secret && !string.IsNullOrEmpty(value) ? SecretMask : value;
     }
 
     public SharpConfig.Setting GetGeneralSetting(ServerSettingsKeys key)

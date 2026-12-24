@@ -15,8 +15,8 @@ full checklist: tick a row there once it is checked. Numbers such as #44 are bug
 
 ## Setup
 
-The test build is in `install-build-2`. It isn't in git. It was made on 23 December 2026 from commit `32ce110d`, with
-`publish.ps1 -NoSign -NoRedist`, so it has the fixes of the third review and what was decided in part A.
+The test build is in `install-build-2`. It isn't in git. It was made on 24 December 2026 from commit `772ade5a`, with
+`publish.ps1 -NoSign -NoRedist`. It has everything of 2.5.0.0, what was decided in part A, and the limits of issue 1051.
 
 `install-build` has an older build, from `4aac2f48`. It lacks the two structure rounds and those fixes, such as recordings (#164)
 and reconnecting in flight (#166), so don't use it for this test. `publish.ps1` **deletes `install-build`** when it runs.
@@ -26,10 +26,8 @@ and reconnecting in flight (#166), so don't use it for this test. `publish.ps1` 
 2. Start `install-build-2\Server\SRS-Server.exe`. It makes a new `server.cfg` with the default settings.
 3. Start `install-build-2\Client\SR-ClientRadio.exe` from its own folder. It has a copy of the settings and the default profile of
    the installed client, whose own files are not touched.
-4. The DCS scripts already installed work with this build, because what DCS and SRS send each other hasn't changed. They don't
-   test the new radio export, which runs from GameGUI instead of `Export.lua` (pull request 1046). For that, run this build's
-   `Installer.exe`, best after everything else. It replaces the installed SRS **programs** as well as the scripts and
-   `lua-srs.dll` in DCS, and takes the old SRS line out of `Export.lua`.
+4. The DCS scripts of 2.5.0.0 are the same as those of this build, except `lua-srs.dll`. Nothing needs to be installed in DCS.
+   This build's `Installer.exe` replaces the installed SRS **programs** as well, so leave it until last.
 
 To go back: close both and start the installed ones. After using the new installer, install 2.5.0.0 again.
 
@@ -43,6 +41,10 @@ Change `-f` and `-m` for other radios: `-f 243 -m FM` for guard, `-f 1030.1 -m M
 
 **If something is wrong,** note the time and what you expected, and try the same in 2.5.0.0. Keep `clientlog.txt` and
 `serverlog.txt` from the folders of the programs.
+
+**Tried by script on 24 December with this build:** in DCS the Hornet, Huey, F-15C and A-10C II (auto connect, overlay, hearing,
+guard, MIDS, talking with realistic TX). Without DCS, External AWACS, the test voice and own tones, with 2.5.0.0 as the server
+and as the client: no difference. Both compiled DIS Gateways work with its server.
 
 ## A. Decisions
 

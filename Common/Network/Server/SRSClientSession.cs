@@ -43,6 +43,12 @@ public class SRSClientSession : TcpSession
     public ConcurrentDictionary<string, string> GatewayClients { get; set; } = new();
 
     /// <summary>
+    ///     The GUID this connection speaks for: the one in its first message about itself. Null until then. Gateway
+    ///     messages, which are about the units a gateway carries, do not set it.
+    /// </summary>
+    internal string BoundGuid { get; set; }
+
+    /// <summary>
     ///     Where the client's TCP connection comes from. Virtual so the tests can stand in for a client without
     ///     opening sockets.
     /// </summary>
@@ -193,12 +199,6 @@ public class SRSClientSession : TcpSession
         var message = GetNetworkMessage(line);
         if (message != null)
         {
-            if (message.MsgType is NetworkMessage.MessageType.GATEWAY_CLIENT_FULL_UPDATE or NetworkMessage.MessageType.GATEWAY_CLIENT_METADATA_UPDATE
-                && ClientLimits.HasUsableGuid(message.Client))
-            {
-                GatewayClients[message.Client.ClientGuid] = message.Client.ClientGuid;
-            }
-
             ((ServerSync)Server).HandleMessage(this, message);
         }
 

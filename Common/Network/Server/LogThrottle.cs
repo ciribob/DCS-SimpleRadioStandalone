@@ -53,6 +53,7 @@ internal enum LogKind
 {
     AcceptError,
     BannedClient,
+    ForeignGuid,
     HandlingError,
     InvalidClient,
     OversizedMessage,

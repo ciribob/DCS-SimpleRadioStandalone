@@ -208,8 +208,9 @@ public class ServerSync : TcpServer, IHandle<ServerSettingsChangedMessage>
 
             ClientLimits.Trim(message.Client);
 
-            if (message.MsgType != NetworkMessage.MessageType.GATEWAY_CLIENT_FULL_UPDATE &&
-                message.MsgType != NetworkMessage.MessageType.GATEWAY_CLIENT_METADATA_UPDATE)
+            if (!MaySpeakFor(state, message.MsgType, message.Client.ClientGuid)) return;
+
+            if (!IsGatewayMessage(message.MsgType))
             {
                 if (!HandleConnectedClient(state, message))
                 {
@@ -263,6 +264,44 @@ public class ServerSync : TcpServer, IHandle<ServerSettingsChangedMessage>
         {
             LogRepeated(LogKind.HandlingError, text => Logger.Error(ex, text), "Exception Handling Message " + ex.Message);
         }
+    }
+
+    private static bool IsGatewayMessage(NetworkMessage.MessageType type)
+    {
+        return type is NetworkMessage.MessageType.GATEWAY_CLIENT_FULL_UPDATE
+            or NetworkMessage.MessageType.GATEWAY_CLIENT_METADATA_UPDATE
+            or NetworkMessage.MessageType.GATEWAY_CLIENT_DISCONNECT;
+    }
+
+    /// <summary>
+    ///     The handlers act on the GUID written in the message, and every client is told everybody else's. So a
+    ///     connection speaks for one client only, and a gateway never for a client that has a connection of its own.
+    /// </summary>
+    private bool MaySpeakFor(SRSClientSession state, NetworkMessage.MessageType type, string guid)
+    {
+        if (IsGatewayMessage(type))
+        {
+            if (_clients.TryGetValue(guid, out var held) && held.ClientSession != Guid.Empty &&
+                held.ClientSession != state.Id)
+                return Refuse(state, "a gateway message about a connected client");
+
+            // what a gateway carries is removed when its connection closes
+            if (type != NetworkMessage.MessageType.GATEWAY_CLIENT_DISCONNECT)
+                state.GatewayClients[guid] = guid;
+
+            return true;
+        }
+
+        state.BoundGuid ??= guid;
+
+        return string.Equals(state.BoundGuid, guid, StringComparison.Ordinal) ||
+               Refuse(state, "a message about another client's GUID");
+    }
+
+    private bool Refuse(SRSClientSession state, string what)
+    {
+        LogRepeated(LogKind.ForeignGuid, Logger.Warn, $"Ignoring {what} - IP {state.RemoteEndPoint?.Address}");
+        return false;
     }
 
     private void HandleGatewayClientDisconnect(SRSClientSession state, SRClientBase disconnectedClient)

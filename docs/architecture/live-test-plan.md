@@ -17,7 +17,7 @@ full checklist: tick a row there once it is checked. Numbers such as #44 are bug
 
 The test build is in `install-build-2`. It isn't in git. It was made on 24 December 2026 from commit `c2a65b7c`, with
 `publish.ps1 -NoSign -NoRedist`. It has everything of 2.5.0.0, what was decided in part A, the limits of issue 1051, the clean-up of the core, and
-the fixes of #137, #181 and #182. This build itself has not been tried in DCS; `2d8ee8f0` was the last one that was.
+the fixes of #137, #181 and #182. It has been tried in DCS by script, see below.
 
 `install-build` has an older build, from `4aac2f48`. It lacks the two structure rounds and those fixes, such as recordings (#164)
 and reconnecting in flight (#166), so don't use it for this test. `publish.ps1` **deletes `install-build`** when it runs.
@@ -43,7 +43,7 @@ Change `-f` and `-m` for other radios: `-f 243 -m FM` for guard, `-f 1030.1 -m M
 **If something is wrong,** note the time and what you expected, and try the same in 2.5.0.0. Keep `clientlog.txt` and
 `serverlog.txt` from the folders of the programs.
 
-**Again in DCS on 24 December with `2d8ee8f0`**, after the clean-up of the core: auto connect, cockpit radios, AM guard, MIDS and the position in the Hornet, reconnecting after losing the server, hearing in the Huey and A-10C II, tuning in the overlay of the F-15C, and an automatic profile for the A-10C II. Also push-to-talk in the Hornet: one start and one end tone, and the server got it on 264 AM and on MIDS. With realistic TX, an AM call goes silent while talking and comes back, and a MIDS call stays audible (#169, as in 2.5.0.0).
+**Again in DCS on 24 December with `2d8ee8f0`, and with the build of now (`c2a65b7c`)**: auto connect, cockpit radios, AM guard, MIDS and the position in the Hornet, reconnecting after losing the server, hearing in the Huey and A-10C II, tuning in the overlay of the F-15C, and an automatic profile for the A-10C II. Also push-to-talk in the Hornet: one start and one end tone, and the server got it on 264 AM and on MIDS. With realistic TX, an AM call goes silent while talking and comes back, and a MIDS call stays audible (#169, as in 2.5.0.0).
 
 **Tried by script on 24 December with the build before it (`772ade5a`):** in DCS the Hornet, Huey, F-15C and A-10C II (auto connect, overlay, hearing,
 guard, MIDS, talking with realistic TX). Without DCS, External AWACS, the test voice and own tones, with 2.5.0.0 as the server

@@ -98,6 +98,12 @@ re-learning the endpoint (Section 5.1).
 A server MAY serve multiple clients concurrently. Control and voice state for a client is keyed by
 `ClientGuid` and persists for the lifetime of its control connection.
 
+A control connection speaks for one client. A server SHOULD take the `ClientGuid` of the first
+message on a connection that is not a gateway message, and ignore later such messages that carry
+another one. A server configured with `CHECK_CLIENT_ADDRESS` also requires a client to use one
+address: it takes voice datagrams for a client only from the address of the control connection
+that registered it, and closes a connection from another address that uses its `ClientGuid`.
+
 ### 2.3 Transport Security
 
 The protocol provides no transport confidentiality, integrity, or peer authentication. See
@@ -353,6 +359,11 @@ The following keys affect protocol behavior:
 | `RADIO_EFFECT_OVERRIDE` | Clients apply radio audio effects. |
 | `SERVER_PRESETS_ENABLED` | The `SERVER_PRESETS` document contains channel presets. |
 | `SERVER_EAM_RADIO_PRESET_ENABLED` | The `SERVER_EAM_RADIO_PRESET` document contains custom EAM radios. |
+| `GATEWAY_LOCAL_ONLY` | The server accepts gateways only from its own machine (Section 4.11). |
+| `EAM_COALITION_FROM_PASSWORD_ONLY` | The server takes the coalition from the EAM password only (Section 4.10). |
+| `CHECK_CLIENT_ADDRESS` | The server requires voice and control from one address (Section 2.2). |
+
+The last three are `false` by default and only change what the server does.
 
 ### 4.8 Session Establishment
 
@@ -409,6 +420,9 @@ being driven by DCS.
    server broadcasts a `RADIO_UPDATE` with an empty radio state to the other clients; the
    requesting client is excluded.
 
+With `EAM_COALITION_FROM_PASSWORD_ONLY` and EAM enabled, the server ignores the `Coalition` a
+client sends: it is the one the client's password gave it, and `0` without one.
+
 The password is sent in clear text; see Section 7.
 
 ### 4.11 Gateway Clients
@@ -424,6 +438,9 @@ A connected client MAY act as a gateway for other clients, for example a relay o
   proxied and broadcasts `CLIENT_DISCONNECT` for each.
 - A gateway client has no control connection of its own and does not receive UDP voice.
 - A client with `Gateway = true` receives all voice the server forwards.
+- A gateway message MUST NOT change or remove a client that has a control connection of its own.
+- With `GATEWAY_LOCAL_ONLY`, a server ignores gateway messages from other machines and clears the
+  `Gateway` flag of clients on them.
 
 ### 4.12 Error Handling
 
@@ -450,6 +467,8 @@ A **ping datagram** is exactly 22 bytes of ASCII `ClientGuid` and contains nothi
 - If the `ClientGuid` belongs to a registered client, the server SHOULD record the datagram's
   source endpoint as that client's voice endpoint. For an unknown GUID, the server MAY still echo
   the datagram but MUST NOT create client state.
+- With `CHECK_CLIENT_ADDRESS`, a ping that carries a registered `ClientGuid` from another address
+  than that client's control connection is neither recorded nor echoed.
 - A client becomes **ready** when it receives a 22-byte datagram from the server. A client MUST
   NOT send voice datagrams before it is ready.
 - If a client receives no datagram for **42 seconds**, it SHOULD consider the path dead and
@@ -606,7 +625,8 @@ a client that exceeds it.
 For a voice datagram, the server:
 
 1. Reads the trailing 22-byte sender GUID and looks up the client.
-2. Discards the datagram if the sender is unknown.
+2. Discards the datagram if the sender is unknown, or, with `CHECK_CLIENT_ADDRESS`, if it comes
+   from another address than the sender's control connection.
 3. Refreshes the sender's voice endpoint unless the sender is a gateway client.
 4. Discards the datagram if the server has muted the sender, or if `SPECTATORS_AUDIO_DISABLED` is
    set and the sender's coalition is `0`.
@@ -709,7 +729,8 @@ authenticate a client's identity, and they do not protect subsequent traffic.
 
 A client is identified solely by the `ClientGuid` carried in control messages and in the trailing
 bytes of voice datagrams. A sender can spoof another client's GUID, and an on-path attacker can
-inject or modify control and voice traffic.
+inject or modify control and voice traffic. `CHECK_CLIENT_ADDRESS` limits the use of a connected
+client's GUID to senders at that client's address; it does not stop forged source addresses.
 
 The 22-byte ping is echoed to its source and is not an amplifier: the response is the same size as
 the request. Voice datagrams are forwarded only to endpoints that the server has learned from

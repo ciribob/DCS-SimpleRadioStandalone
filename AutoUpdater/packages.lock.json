@@ -28,18 +28,32 @@
       },
       "NAudio.Core": {
         "type": "Transitive",
-        "resolved": "2.4.0",
-        "contentHash": "VDXi1Wp1CUFgMxYyyajaG8sM9c9v5Mf2AdJkYUnksqwENSqVlrXsPe9l/mG55pNIv9eMYXGHiIxVuhS7+a3BQg=="
+        "resolved": "3.4.0",
+        "contentHash": "O3zk7vTHEqe1escA5HSZKf8AxLVnlJd53MHrfYVsq6ejnveksW7Yg4PJzb4T1tfiNBabAY75Xng1Bfa+XOXdMQ==",
+        "dependencies": {
+          "System.Numerics.Tensors": "9.0.0"
+        }
+      },
+      "NAudio.SoundFile": {
+        "type": "Transitive",
+        "resolved": "3.4.0",
+        "contentHash": "pR8Yeor1tTadpuk0p1Ck6wgVj6qkrKrm0vXlQ850K9J7fuv1Ts/6k6BADoqJG4OZIv0/hOik/39IpJKv5Xhoiw==",
+        "dependencies": {
+          "NAudio.Core": "3.4.0"
+        }
+      },
+      "NAudio.Wasapi": {
+        "type": "Transitive",
+        "resolved": "3.4.0",
+        "contentHash": "h7i7uyPSCQoYpI8rjmIeNRqmYNBVyhMERIXmkxvqbI8Sla82vIq6OsDmgZw8Zj3si1iutgIzyk/gCr+Pj9aM2A==",
+        "dependencies": {
+          "NAudio.Core": "3.4.0"
+        }
       },
       "NLog": {
         "type": "Transitive",
         "resolved": "6.2.1",
         "contentHash": "fTGNuJyzkgDc1TBEGXF+FMT4b6kB7gygkSN3dLei2Ziiwx/rugXA+OyyFWZ60P1G/+SzzSKiWHlQ4OklC8AgRg=="
-      },
-      "OggVorbisEncoder": {
-        "type": "Transitive",
-        "resolved": "1.2.2",
-        "contentHash": "MZMa5URyED82nJUfGCbulS/1/Np+zhE2mt3h9TuAPOurVN3rYHEaVc7cKd7IK1vROB4UMdTgSoPCW3EJCNmHJw=="
       },
       "SharpConfig": {
         "type": "Transitive",
@@ -51,15 +65,21 @@
         "resolved": "4.0.19",
         "contentHash": "kc9xubcDMkIuFYX9zcVIEG6/MMSCHumNsgWSJxLvz2miAiHh8lVIuah67j/hu+GlUkuD/HVAhUrllTbUyOBRKg=="
       },
+      "System.Numerics.Tensors": {
+        "type": "Transitive",
+        "resolved": "9.0.0",
+        "contentHash": "hyJB4UlpAi19Xr9AXzu2NuagKC4lPfHObNMEAA0HmqFz2rX7wKgzeYzO/jM/eBHDhnUGFFEjk5cOoJaxqg5J4A=="
+      },
       "SRS-Common": {
         "type": "Project",
         "dependencies": {
           "Caliburn.Micro.Core": "[5.0.258, )",
           "Concentus.Oggfile": "[1.0.7, )",
-          "NAudio.Core": "[2.4.0, )",
+          "NAudio.Core": "[3.4.0, )",
+          "NAudio.SoundFile": "[3.4.0, )",
+          "NAudio.Wasapi": "[3.4.0, )",
           "NLog": "[6.2.1, )",
           "Octokit": "[14.0.0, )",
-          "OggVorbisEncoder": "[1.2.2, )",
           "SharpOpenNat": "[4.0.19, )",
           "sharpconfig": "[4.1.0, )"
         }

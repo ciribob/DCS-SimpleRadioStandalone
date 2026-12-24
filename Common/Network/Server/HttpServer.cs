@@ -50,7 +50,7 @@ public class HttpServer
             _listener.Prefixes.Add($"http://{_address}:{_port}/");
             _listener.Start();
             Logger.Info($"HTTP Server Started on Port: {_port}");
-            Logger.Info($"HTTP Server Header {API_HEADER} Required: {_authentication}" );
+            Logger.Info($"HTTP Server Header {API_HEADER} Required: the key is HTTP_SERVER_API_KEY in server.cfg");
             Receive();
         }
         else
@@ -120,7 +120,7 @@ public class HttpServer
         if (context.Request.Headers.Get(API_HEADER) != _authentication)
         {
             context.Response.StatusCode = 401;
-            context.Response.StatusDescription = $"Unauthorized - Verify you've sent the Header: {API_HEADER} YOU_API_KEY correctly. The API KEY will be printed in the logs on server startup";
+            context.Response.StatusDescription = $"Unauthorized - Verify you've sent the Header: {API_HEADER} YOU_API_KEY correctly. The API KEY is HTTP_SERVER_API_KEY in server.cfg";
             return;
         }
         

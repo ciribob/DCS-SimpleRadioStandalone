@@ -28,23 +28,15 @@ public class ClientAudioProvider : AudioProvider
     private ClientTransmissionPipelineProvider[] Pipelines { get; } = new ClientTransmissionPipelineProvider[Constants.MAX_RADIOS];
 
     private readonly CachedAudioEffectProvider audioEffectProvider = CachedAudioEffectProvider.Instance;
-    
-
-    private readonly ProfileSettingsStore settingsStore = GlobalSettingsStore.Instance.ProfileSettingsStore;
     private bool ambientCockpitEffectEnabled = true;
 
     private float ambientCockpitEffectVolume = 1.0f;
     private bool ambientCockpitIntercomEffectEnabled = true;
 
-
-   
-
-    private long lastLoaded;
-
     //   private readonly WaveFileWriter waveWriter;
     public ClientAudioProvider()
     {
-        var waveFormat = WaveFormat.CreateIeeeFloatWaveFormat(Constants.OUTPUT_SAMPLE_RATE, 1);
+        var waveFormat = Constants.OutputWaveFormat;
         for (var i = 0; i < JitterBufferProviderInterface.Length; ++i)
         {
             JitterBufferProviderInterface[i] = new(waveFormat);
@@ -53,11 +45,64 @@ public class ClientAudioProvider : AudioProvider
             AutomaticGainControls[i].Configure(waveFormat);
             Pipelines[i] = new();
         }
+
+        var profileStore = GlobalSettingsStore.Instance.ProfileSettingsStore;
+        profileStore.OnSettingChanged += OnProfileSettingChanged;
+        GlobalSettingsStore.Instance.OnSettingChanged += OnGlobalSettingChanged;
+
+        // Initial settings.
+        OnProfileSettingChanged(profileStore, new(ProfileSettingsKeys.AmbientCockpitNoiseEffect, profileStore.GetClientSettingBool(ProfileSettingsKeys.AmbientCockpitNoiseEffect)));
+        OnProfileSettingChanged(profileStore, new(ProfileSettingsKeys.AmbientCockpitNoiseEffectVolume, profileStore.GetClientSettingFloat(ProfileSettingsKeys.AmbientCockpitNoiseEffectVolume)));
+        OnProfileSettingChanged(profileStore, new(ProfileSettingsKeys.AmbientCockpitIntercomNoiseEffect, profileStore.GetClientSettingBool(ProfileSettingsKeys.AmbientCockpitIntercomNoiseEffect)));
+
+        OnGlobalSettingChanged(GlobalSettingsStore.Instance, new(GlobalSettingsKeys.IncomingAudioAGC, GlobalSettingsStore.Instance.GetClientSettingBool(GlobalSettingsKeys.IncomingAudioAGC)));
+        OnGlobalSettingChanged(GlobalSettingsStore.Instance, new(GlobalSettingsKeys.IncomingAudioAGCTarget, GlobalSettingsStore.Instance.GetClientSettingInt(GlobalSettingsKeys.IncomingAudioAGCTarget)));
+        OnGlobalSettingChanged(GlobalSettingsStore.Instance, new(GlobalSettingsKeys.IncomingAudioAGCLevelMax, GlobalSettingsStore.Instance.GetClientSettingInt(GlobalSettingsKeys.IncomingAudioAGCLevelMax)));
+    }
+
+    private void OnProfileSettingChanged(object store, ProfileSettingsStore.SettingChangedEventArgs e)
+    {
+        switch (e.Key)
+        {
+            case ProfileSettingsKeys.AmbientCockpitNoiseEffect:
+                ambientCockpitEffectEnabled = (bool)e.Value;
+                break;
+            case ProfileSettingsKeys.AmbientCockpitNoiseEffectVolume:
+                ambientCockpitEffectVolume = VolumeConversionHelper.ConvertRadioVolumeSlider((float)e.Value, true);
+                break;
+            case ProfileSettingsKeys.AmbientCockpitIntercomNoiseEffect:
+                ambientCockpitIntercomEffectEnabled = (bool)e.Value;
+                break;
+        }
+    }
+
+    private void OnGlobalSettingChanged(object store, GlobalSettingsStore.SettingChangedEventArgs e)
+    {
+        switch (e.Key)
+        {
+            case GlobalSettingsKeys.IncomingAudioAGC:
+                foreach (var agcEffect in AutomaticGainControls)
+                {
+                    agcEffect.Bypass = !(bool)e.Value;
+                }
+                break;
+            case GlobalSettingsKeys.IncomingAudioAGCTarget:
+                foreach (var agcEffect in AutomaticGainControls)
+                {
+                    agcEffect.TargetDb = (int)e.Value;
+                }
+                break;
+            case GlobalSettingsKeys.IncomingAudioAGCLevelMax:
+                foreach (var agcEffect in AutomaticGainControls)
+                {
+                    agcEffect.MaxGainDb = (int)e.Value;
+                }
+                break;
+        }
     }
 
     public override int AddClientAudioSamples(ClientAudio audio)
     {
-        ReLoadSettings();
         //sort out volume
         //            var timer = new Stopwatch();
         //            timer.Start();
@@ -119,42 +164,6 @@ public class ClientAudioProvider : AudioProvider
 
         JitterBufferProviderInterface[audio.ReceivedRadio].AddSamples(jitter);
         return decodedLength;
-    }
-
-    //high throughput - cache these settings for 3 seconds
-    private void ReLoadSettings()
-    {
-        var now = DateTime.Now.Ticks;
-        if (TimeSpan.FromTicks(now - lastLoaded).TotalSeconds > 3)
-        {
-            lastLoaded = now;
-            ambientCockpitEffectEnabled =
-                settingsStore.GetClientSettingBool(ProfileSettingsKeys.AmbientCockpitNoiseEffect);
-            ambientCockpitEffectVolume =
-                VolumeConversionHelper.ConvertRadioVolumeSlider(
-                    settingsStore.GetClientSettingFloat(ProfileSettingsKeys.AmbientCockpitNoiseEffectVolume), true);
-            ambientCockpitIntercomEffectEnabled =
-                settingsStore.GetClientSettingBool(ProfileSettingsKeys.AmbientCockpitIntercomNoiseEffect);
-
-            var globalStore = GlobalSettingsStore.Instance;
-
-            var agc = globalStore.GetClientSettingBool(GlobalSettingsKeys.IncomingAudioAGC);
-            var agcTarget = globalStore.GetClientSetting(GlobalSettingsKeys.IncomingAudioAGCTarget).IntValue;
-            var agcDecrement = globalStore.GetClientSetting(GlobalSettingsKeys.IncomingAudioAGCDecrement).IntValue;
-            var agcMaxGain = globalStore.GetClientSetting(GlobalSettingsKeys.IncomingAudioAGCLevelMax).IntValue;
-
-
-            //From https://github.com/mumble-voip/mumble/blob/a189969521081565b8bda93d253670370778d471/src/mumble/Settings.cpp
-            //and  https://github.com/mumble-voip/mumble/blob/3ffd9ad3ed18176774d8e1c64a96dffe0de69655/src/mumble/AudioInput.cpp#L605
-
-
-            foreach (var agcEffect in AutomaticGainControls)
-            {
-                agcEffect.Bypass = !agc;
-                agcEffect.MaxGainDb = agcMaxGain;
-                agcEffect.TargetDb = agcTarget;
-            }
-        }
     }
 
     // #TODO: Move to dedicated audio provider.

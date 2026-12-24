@@ -5,6 +5,7 @@ using System.Net;
 using System.Net.Sockets;
 using System.Text;
 using System.Threading;
+using System.Threading.Tasks;
 
 namespace Ciribob.DCS.SimpleRadio.Standalone.Common.NetCoreServer;
 
@@ -335,9 +336,10 @@ public class TcpServer : IDisposable
         // Socket must be cleared since the context object is being reused
         e.AcceptSocket = null;
 
-        // Async accept a new client connection
+        // Async accept a new client connection. One that is already waiting is handled in a new work item, never by
+        // calling back from here: a long run of them would use up the stack
         if (!_acceptorSocket.AcceptAsync(e))
-            ProcessAccept(e);
+            ThreadPool.UnsafeQueueUserWorkItem(args => ProcessAccept(args), e, false);
     }
 
     /// <summary>
@@ -359,11 +361,31 @@ public class TcpServer : IDisposable
         else
         {
             SendError(e.SocketError);
+
+            // accepting fails over and over while the process can open no more sockets: wait a moment
+            if (IsAccepting)
+                Task.Delay(AcceptRetryMs).ContinueWith(_ => AcceptNext(e));
+
+            return;
         }
 
         // Accept the next client connection
-        if (IsAccepting)
-            StartAccept(e);
+        AcceptNext(e);
+    }
+
+    private const int AcceptRetryMs = 100;
+
+    private void AcceptNext(SocketAsyncEventArgs e)
+    {
+        try
+        {
+            if (IsAccepting)
+                StartAccept(e);
+        }
+        catch (ObjectDisposedException)
+        {
+            // the server stopped meanwhile
+        }
     }
 
     /// <summary>

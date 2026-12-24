@@ -40,9 +40,9 @@ internal class ClientEffectsPipeline
     public int ProcessSegments(Span<float> audioOut, IReadOnlyList<TransmissionSegment> segments, string modelName = null)
     {
         // one snapshot for the whole buffer
-        var settings = _context.Profile.Current;
+        var settings = _context.Effects;
         var radioEffectRatio = settings.EffectsRatio;
-        var captureFM = _context.Server.RealisticRadioRxInterference;
+        var captureFM = settings.RealisticRadioRxInterference;
 
         using var drySourceBuffer = new PooledArray<float>(audioOut.Length);
         var drySpan = drySourceBuffer.Array.AsSpan(0, drySourceBuffer.Length);

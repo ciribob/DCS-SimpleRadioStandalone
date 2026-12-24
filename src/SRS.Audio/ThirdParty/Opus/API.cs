@@ -56,7 +56,7 @@ internal enum Ctl
 /// <summary>
 ///     Supported coding modes.
 /// </summary>
-public enum Application
+internal enum Application
 {
     /// <summary>
     ///     Best for most VoIP/videoconference applications where listening quality and intelligibility matter most.

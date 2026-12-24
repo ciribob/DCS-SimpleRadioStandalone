@@ -2,7 +2,7 @@
 
 namespace SRS.Audio;
 
-public class PCM16
+internal class PCM16
 {
     public static short[] ByteArrayToShortArray(byte[] data)
     {

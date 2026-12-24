@@ -4,7 +4,6 @@ using Microsoft.VisualStudio.TestTools.UnitTesting;
 using SRS.Audio.Dsp;
 using SRS.Audio.Receiving;
 using SRS.Protocol;
-using SRS.Settings;
 using SRS.Tests.Support;
 
 namespace SRS.Audio.Tests;
@@ -18,14 +17,12 @@ public class NoiseSuppressionTests
     [DataRow(false, 0)]
     public void TheMicrophoneIsDelayedBy(bool denoise, int milliseconds)
     {
-        var context = new TestAudioContext(new ProfileSettings());
-        context.Settings.Update(s => s with { Denoise = denoise });
-        using var speex = new SpeexProcessor(context.Settings, 16000);
+        using var speex = new SpeexProcessor(16000);
 
         var sound = Tones(16000);
         var processed = sound.Select(s => (short)(s * 32767)).ToArray();
         for (var at = 0; at < processed.Length; at += Constants.MIC_SEGMENT_FRAMES)
-            speex.Process(new ArraySegment<short>(processed, at, Constants.MIC_SEGMENT_FRAMES));
+            speex.Process(new ArraySegment<short>(processed, at, Constants.MIC_SEGMENT_FRAMES), denoise, -30);
         Assert.AreEqual(milliseconds, Delay(sound, processed.Select(s => s / 32767f).ToArray(), 16000), 0.5);
     }
 
@@ -41,7 +38,7 @@ public class NoiseSuppressionTests
         var processed = sound.ToArray();
         for (var at = 0; at < processed.Length; at += Constants.OUTPUT_SEGMENT_FRAMES)
             speex.Process(processed.AsSpan(at, Constants.OUTPUT_SEGMENT_FRAMES),
-                new ClientSettings { IncomingAudioDenoise = denoise, IncomingAudioAGC = agc });
+                new ReceivedVoiceOptions { IncomingAudioDenoise = denoise, IncomingAudioAGC = agc });
         Assert.AreEqual(milliseconds, Delay(sound, processed, 48000), 0.5);
     }
 

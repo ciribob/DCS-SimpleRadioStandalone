@@ -8,7 +8,6 @@ using SRS.Audio.Mixing;
 using SRS.Audio.Receiving;
 using SRS.Protocol;
 using SRS.Protocol.Player;
-using SRS.Settings;
 using SRS.Tests.Support;
 
 namespace SRS.Audio.Tests;
@@ -20,13 +19,13 @@ public class RadioEffectsTests
     private static readonly int BufferLength = Constants.OUTPUT_SAMPLE_RATE * 40 / 1000;
 
     // the noise is random, so it is turned down to nothing
-    private static readonly ProfileSettings Quiet = new() { NoiseGainDb = -200, HfNoiseGainDb = -200 };
+    private static readonly RadioEffectOptions Quiet = new() { NoiseGainDb = -200, HfNoiseGainDb = -200 };
 
     public static IEnumerable<object[]> TransmittedCases()
     {
         yield return Case("am", Quiet, Modulation.AM);
-        yield return Case("am_half_effect", Quiet with { RadioEffectsRatio = 0.5f }, Modulation.AM);
-        yield return Case("am_no_effect", Quiet with { RadioEffectsRatio = 0 }, Modulation.AM);
+        yield return Case("am_half_effect", Quiet with { EffectsRatio = 0.5f }, Modulation.AM);
+        yield return Case("am_no_effect", Quiet with { EffectsRatio = 0 }, Modulation.AM);
         yield return Case("am_clipping", Quiet with { RadioEffectsClipping = true }, Modulation.AM);
         // the encryption is so sensitive that even inaudible noise changes the result
         yield return Case("am_encrypted", Quiet with { RadioBackgroundNoise = false }, Modulation.AM, 5);
@@ -39,16 +38,16 @@ public class RadioEffectsTests
         yield return Case("intercom", Quiet, Modulation.INTERCOM);
     }
 
-    private static object[] Case(string name, ProfileSettings settings, Modulation modulation, int encryption = 0)
+    private static object[] Case(string name, RadioEffectOptions settings, Modulation modulation, int encryption = 0)
     {
         return new object[] { name, settings, modulation, encryption };
     }
 
     [TestMethod]
     [DynamicData(nameof(TransmittedCases))]
-    public void Transmitted(string name, ProfileSettings settings, Modulation modulation, int encryption)
+    public void Transmitted(string name, object settings, Modulation modulation, int encryption)
     {
-        var pipeline = new ClientTransmissionPipelineProvider(new TestAudioContext(settings));
+        var pipeline = new ClientTransmissionPipelineProvider(new TestAudioContext((RadioEffectOptions)settings));
         var output = new StringBuilder();
         for (var i = 0; i < 3; i++)
         {
@@ -67,7 +66,7 @@ public class RadioEffectsTests
     [DataRow("clipping", 1f, true)]
     public void Received(string name, float ratio, bool clipping)
     {
-        var settings = Quiet with { RadioEffectsRatio = ratio, RadioEffectsClipping = clipping };
+        var settings = Quiet with { EffectsRatio = ratio, RadioEffectsClipping = clipping };
         var pipeline = new ClientEffectsPipeline(new TestAudioContext(settings));
         var output = new StringBuilder();
         for (var i = 0; i < 3; i++)
@@ -90,8 +89,8 @@ public class RadioEffectsTests
     [DataRow(0.8, 0.2)]
     public void TheNearerOfTwoFMCallersIsHeard(double firstLoss, double secondLoss) // was known bug #158
     {
-        var context = new TestAudioContext(Quiet with { RadioEffectsRatio = 0 });
-        context.Server = context.Server with { RealisticRadioRxInterference = true };
+        var context = new TestAudioContext(Quiet with { EffectsRatio = 0 });
+        context.Effects = context.Effects with { RealisticRadioRxInterference = true };
         var audio = new float[BufferLength];
         new ClientEffectsPipeline(context).ProcessSegments(audio, [Caller(firstLoss, 0.1f), Caller(secondLoss, 0.3f)]);
         Assert.AreEqual(firstLoss < secondLoss ? 0.1f : 0.3f, audio[100], 0.001f);
@@ -114,7 +113,7 @@ public class RadioEffectsTests
         var pipeline = new ClientTransmissionPipelineProvider(context);
         pipeline.Process(Transmission(Modulation.AM), Voice(0));
 
-        context.Profile.Update(s => s with { RadioEffectsRatio = 0 });
+        context.Effects = context.Effects with { EffectsRatio = 0 };
         var audio = Voice(1);
         pipeline.Process(Transmission(Modulation.AM), audio);
         CollectionAssert.AreEqual(Voice(1), audio);

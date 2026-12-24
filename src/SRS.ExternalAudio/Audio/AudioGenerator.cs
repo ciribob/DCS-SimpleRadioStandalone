@@ -18,6 +18,7 @@ using NAudio.Wave.SampleProviders;
 using NLog;
 using NVorbis;
 using SRS.Audio.Codecs;
+using SRS.Audio.Devices.Wasapi;
 using SRS.ExternalAudio.Client;
 
 
@@ -320,13 +321,14 @@ public class AudioGenerator
             var length = reader.Read(file, 0, file.Length);
             var all = new RawSourceWaveStream(file, 0, length, reader.WaveFormat);
             var mono = new VolumeSampleProvider(all.ToSampleProvider()) { Volume = _opts.Volume }.ToMono().ToWaveProvider16();
-            using var resampler = new Resampler(mono.WaveFormat, new WaveFormat(INPUT_SAMPLE_RATE, 1));
+            using var resampler = new EventDrivenResampler(WasapiBackend.NeedsManagedResampler.Value,
+                mono.WaveFormat, new WaveFormat(INPUT_SAMPLE_RATE, 1));
 
             var resampled = new List<byte>();
             var second = new byte[mono.WaveFormat.AverageBytesPerSecond];
             int read;
             while ((read = mono.Read(second, 0, second.Length)) > 0)
-                resampled.AddRange(resampler.Resample(second, read));
+                resampled.AddRange(MemoryMarshal.AsBytes(resampler.Resample(second, read)));
 
             Logger.Info($"Converted to Mono 16bit PCM 16000KHz from {mono.WaveFormat}");
             return resampled.ToArray();

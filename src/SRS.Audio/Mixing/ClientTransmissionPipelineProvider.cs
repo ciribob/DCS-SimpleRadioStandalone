@@ -18,7 +18,6 @@ using SRS.Audio.RadioModels;
 using SRS.Audio.RadioModels.Dto;
 using SRS.Audio.Receiving;
 using SRS.Protocol.Player;
-using SRS.Settings;
 
 namespace SRS.Audio.Mixing;
 
@@ -39,7 +38,7 @@ internal class ClientTransmissionPipelineProvider
             return;
 
         // one snapshot for the whole buffer
-        Settings = _context.Profile.Current;
+        Settings = _context.Effects;
         ApplyToneSettings();
 
         // Copy to regular array for compatibility with ISampleProvider.
@@ -298,7 +297,7 @@ internal class ClientTransmissionPipelineProvider
         return radioModel;
     }
 
-    private ProfileSettings Settings { get; set; }
+    private RadioEffectOptions Settings { get; set; }
     private float RadioEffectsRatio => Settings.EffectsRatio;
     private bool ClippingEnabled => RadioEffectsRatio > 0f && Settings.RadioEffectsClipping;
 

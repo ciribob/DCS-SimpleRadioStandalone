@@ -11,7 +11,7 @@ using SRS.Radios.State;
 namespace SRS.Client.Core.Voice;
 
 /// <summary>Sends the player's voice on the radios they are talking on, if any.</summary>
-public sealed class VoiceTransmitter(
+internal sealed class VoiceTransmitter(
     ClientSession session,
     PushToTalk ptt,
     VoiceConnection connection,

@@ -13,7 +13,7 @@ namespace SRS.Audio.Devices.Wasapi;
 public sealed class WasapiBackend : IAudioBackend
 {
     private static readonly Logger Logger = LogManager.GetCurrentClassLogger();
-    private readonly Lazy<bool> _managedResampler = new(NeedsManagedResampler);
+    internal static readonly Lazy<bool> NeedsManagedResampler = new(LacksWindowsResampler);
 
     public IReadOnlyList<AudioDevice> Inputs()
     {
@@ -41,13 +41,13 @@ public sealed class WasapiBackend : IAudioBackend
     public IAudioStream OpenInput(string? deviceId, int sampleRate, AudioCaptured captured)
     {
         var device = deviceId == null ? WasapiCapture.GetDefaultCaptureDevice() : Find(deviceId);
-        return new WasapiInput(device, sampleRate, captured, _managedResampler.Value);
+        return new WasapiInput(device, sampleRate, captured, NeedsManagedResampler.Value);
     }
 
     public IAudioStream OpenOutput(string? deviceId, ISampleProvider source, TimeSpan buffer)
     {
         var device = deviceId == null ? SRSWasapiOut.GetDefaultAudioEndpoint() : Find(deviceId);
-        return new WasapiOutput(device, source, buffer, _managedResampler.Value);
+        return new WasapiOutput(device, source, buffer, NeedsManagedResampler.Value);
     }
 
     private static MMDevice Find(string id)
@@ -80,7 +80,7 @@ public sealed class WasapiBackend : IAudioBackend
 
     // Version of Windows without bundled multimedia stuff as part of European anti-trust settlement
     // https://support.microsoft.com/en-us/help/11529/what-is-a-windows-7-n-edition
-    private static bool NeedsManagedResampler()
+    private static bool LacksWindowsResampler()
     {
         if (WineDetector.IsRunningUnderWine())
         {

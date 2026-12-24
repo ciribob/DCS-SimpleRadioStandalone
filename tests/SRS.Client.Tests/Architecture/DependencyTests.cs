@@ -50,7 +50,7 @@ public class DependencyTests
     [TestMethod]
     public void AudioDoesNotDependOnNetworkingOrDevices()
     {
-        AssertDependsOnlyOn(typeof(IClientAudioContext), "SRS.Audio", "SRS.Protocol", "SRS.Settings", "NLog",
+        AssertDependsOnlyOn(typeof(IClientAudioContext), "SRS.Audio", "SRS.Protocol", "NLog",
             "NAudio.Core",
             "Concentus", "Concentus.Oggfile", "OggVorbisEncoder");
     }
@@ -59,7 +59,7 @@ public class DependencyTests
     public void OnlyTheWindowsDevicesKnowWindows()
     {
         AssertDependsOnlyOn(typeof(IAudioBackend), "SRS.Audio.Devices", "NAudio.Core", "NLog");
-        AssertDependsOnlyOn(typeof(WasapiBackend), "SRS.Audio.Devices.Wasapi", "SRS.Audio.Devices", "SRS.Audio",
+        AssertDependsOnlyOn(typeof(WasapiBackend), "SRS.Audio.Devices.Wasapi", "SRS.Audio.Devices",
             "NAudio.Core", "NAudio.Wasapi", "NLog");
     }
 

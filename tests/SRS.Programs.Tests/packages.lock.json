@@ -299,6 +299,7 @@
           "NAudio.Vorbis": "[1.5.0, )",
           "NVorbis": "[0.10.5, )",
           "SRS.Audio": "[1.0.0, )",
+          "SRS.Audio.Devices.Wasapi": "[1.0.0, )",
           "SRS.Client.Net": "[1.0.0, )",
           "SharedAudio": "[1.0.0, )",
           "System.Speech": "[10.0.12, )"
@@ -362,8 +363,7 @@
           "NAudio.Core": "[2.4.0, )",
           "NLog": "[6.2.1, )",
           "OggVorbisEncoder": "[1.2.2, )",
-          "SRS.Protocol": "[1.0.0, )",
-          "SRS.Settings": "[1.0.0, )"
+          "SRS.Protocol": "[1.0.0, )"
         }
       },
       "srs.audio.devices": {
@@ -378,7 +378,6 @@
         "dependencies": {
           "NAudio.Wasapi": "[2.4.0, )",
           "NLog": "[6.2.1, )",
-          "SRS.Audio": "[1.0.0, )",
           "SRS.Audio.Devices": "[1.0.0, )"
         }
       },

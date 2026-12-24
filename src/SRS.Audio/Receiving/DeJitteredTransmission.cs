@@ -3,7 +3,7 @@
 namespace SRS.Audio.Receiving;
 
 //TODO profile if its better as class or struct
-public struct DeJitteredTransmission
+internal struct DeJitteredTransmission
 {
     public int ReceivedRadio { get; internal init; }
 

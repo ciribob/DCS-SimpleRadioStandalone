@@ -3,7 +3,7 @@ using SRS.Protocol.Player;
 
 namespace SRS.Audio.Receiving;
 
-public class ClientAudio
+internal class ClientAudio
 {
     public byte[] EncodedAudio { get; set; }
     public string ClientGuid { get; set; }

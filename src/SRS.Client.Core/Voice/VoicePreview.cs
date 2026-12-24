@@ -72,7 +72,7 @@ public sealed class VoicePreview(ClientSettingsStore settings, IAudioBackend dev
     /// <param name="deviceId">Null for the default.</param>
     public void StartMicrophone(string? deviceId = null)
     {
-        _speex = new SpeexProcessor(settings, Constants.MIC_SAMPLE_RATE);
+        _speex = new SpeexProcessor(Constants.MIC_SAMPLE_RATE);
         _encoder = OpusEncoder.Create(Constants.MIC_SAMPLE_RATE, 1, Application.Voip);
         _encoder.ForwardErrorCorrection = false;
         _decoder = OpusDecoder.Create(Constants.OUTPUT_SAMPLE_RATE, 1);
@@ -109,7 +109,7 @@ public sealed class VoicePreview(ClientSettingsStore settings, IAudioBackend dev
     {
         if (_speex == null || _encoder == null || _decoder == null || _sound == null) return;
 
-        _speex.Process(new ArraySegment<short>(_frame));
+        _speex.Process(new ArraySegment<short>(_frame), settings.Current.Denoise, settings.Current.DenoiseAttenuation);
         MicrophoneLevel = (float)Decibels.CalculateRMS(_frame);
 
         MemoryMarshal.AsBytes(_frame.AsSpan()).CopyTo(_pcm);

@@ -21,7 +21,7 @@ public sealed class VoiceMixer : IVoiceOutput
     private readonly ConcurrentDictionary<string, ClientAudioProvider> _senders = new();
     private readonly VolumeSampleProviderWithPeak _volume;
 
-    public VoiceMixer(IClientAudioContext context, AudioRecordingManager recording)
+    internal VoiceMixer(IClientAudioContext context, AudioRecordingManager recording)
     {
         _context = context;
         var format = WaveFormat.CreateIeeeFloatWaveFormat(Constants.OUTPUT_SAMPLE_RATE, 2);
@@ -49,7 +49,7 @@ public sealed class VoiceMixer : IVoiceOutput
     /// <summary>The peak of what was read last, in dB.</summary>
     public float Level { get; private set; } = -100;
 
-    public void Play(ClientAudio audio)
+    void IVoiceOutput.Play(ClientAudio audio)
     {
         if (!_senders.TryGetValue(audio.OriginalClientGuid, out var sender))
         {

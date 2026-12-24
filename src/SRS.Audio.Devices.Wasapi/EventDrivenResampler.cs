@@ -5,7 +5,7 @@ using NAudio.Wave.SampleProviders;
 
 namespace SRS.Audio.Devices.Wasapi;
 
-/// <summary>Turns what a microphone records into another format, as it comes in. Use it on one thread, because of COM.</summary>
+/// <summary>Turns sound into another format, in pieces as it comes in. External Audio uses it too. Use it on one thread, because of COM.</summary>
 internal sealed class EventDrivenResampler : IDisposable
 {
     private readonly BufferedWaveProvider _input;

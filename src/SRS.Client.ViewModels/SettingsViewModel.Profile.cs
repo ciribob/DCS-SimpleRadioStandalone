@@ -164,7 +164,7 @@ public sealed partial class SettingsViewModel
 
     public CachedAudioEffect SelectedRadioTransmissionStartEffect
     {
-        get => Effects.RadioStart(Profile);
+        get => Effects.RadioStart(Profile.RadioStartSound);
         set
         {
             if (value != null) SetProfile(s => s with { RadioStartSound = value.FileName });
@@ -175,7 +175,7 @@ public sealed partial class SettingsViewModel
 
     public CachedAudioEffect SelectedRadioTransmissionEndEffect
     {
-        get => Effects.RadioEnd(Profile);
+        get => Effects.RadioEnd(Profile.RadioEndSound);
         set
         {
             if (value != null) SetProfile(s => s with { RadioEndSound = value.FileName });
@@ -186,7 +186,7 @@ public sealed partial class SettingsViewModel
 
     public CachedAudioEffect SelectedIntercomStartTransmitEffect
     {
-        get => Effects.IntercomStart(Profile);
+        get => Effects.IntercomStart(Profile.IntercomStartSound);
         set
         {
             if (value != null) SetProfile(s => s with { IntercomStartSound = value.FileName });
@@ -197,7 +197,7 @@ public sealed partial class SettingsViewModel
 
     public CachedAudioEffect SelectedIntercomEndTransmitEffect
     {
-        get => Effects.IntercomEnd(Profile);
+        get => Effects.IntercomEnd(Profile.IntercomEndSound);
         set
         {
             if (value != null) SetProfile(s => s with { IntercomEndSound = value.FileName });

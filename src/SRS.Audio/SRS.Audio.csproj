@@ -10,7 +10,10 @@
         <Description>The sound of SRS: Opus, radio effects, mixing and recording. Includes the effect sounds and the native libraries for Windows and Linux (x64). For Linux on ARM and for Mac, Opus is still missing.</Description>
     </PropertyGroup>
     <ItemGroup>
+        <!-- the pieces that a client is made of: both packages always have the same version -->
+        <InternalsVisibleTo Include="SRS.Client.Core" />
         <InternalsVisibleTo Include="SRS.Audio.Tests" />
+        <InternalsVisibleTo Include="SRS.Programs.Tests" />
         <InternalsVisibleTo Include="SRS.Client.Tests" />
     </ItemGroup>
     <ItemGroup>
@@ -21,7 +24,6 @@
     </ItemGroup>
     <ItemGroup>
         <ProjectReference Include="..\SRS.Protocol\SRS.Protocol.csproj" />
-        <ProjectReference Include="..\SRS.Settings\SRS.Settings.csproj" />
     </ItemGroup>
     <!-- What the package brings along. In this repository the programs copy these files themselves. -->
     <ItemGroup>

@@ -35,7 +35,7 @@ public sealed class Microphone : IDisposable
         _detector = detector;
         _send = send;
         _own = new ClientAudioProvider(context, true);
-        _speex = new SpeexProcessor(session.Settings, Constants.MIC_SAMPLE_RATE);
+        _speex = new SpeexProcessor(Constants.MIC_SAMPLE_RATE);
     }
 
     /// <summary>The loudness of the last frame, in dB. It also shows while the player isn't talking.</summary>
@@ -88,7 +88,8 @@ public sealed class Microphone : IDisposable
         // before the noise suppression changes it
         var speech = !_session.Settings.Current.VOX || _detector == null || HasSpeech(_detector);
 
-        _speex.Process(new ArraySegment<short>(_frame));
+        var settings = _session.Settings.Current;
+        _speex.Process(new ArraySegment<short>(_frame), settings.Denoise, settings.DenoiseAttenuation);
         Level = (float)Decibels.CalculateRMS(_frame);
 
         var encoded = _encoder.Encode(_frame);

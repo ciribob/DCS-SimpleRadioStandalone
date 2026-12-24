@@ -5,11 +5,12 @@
     </PropertyGroup>
     <ItemGroup>
         <InternalsVisibleTo Include="SRS.Programs.Tests" />
+        <!-- for the resampler -->
+        <InternalsVisibleTo Include="DCS-SR-ExternalAudio" />
     </ItemGroup>
     <ItemGroup>
         <PackageReference Include="NAudio.Wasapi" />
         <PackageReference Include="NLog" />
-        <ProjectReference Include="..\SRS.Audio\SRS.Audio.csproj" />
         <ProjectReference Include="..\SRS.Audio.Devices\SRS.Audio.Devices.csproj" />
     </ItemGroup>
 </Project>

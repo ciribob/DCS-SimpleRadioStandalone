@@ -2,7 +2,6 @@
 using NLog;
 using SRS.Audio.ThirdParty.Speex;
 using SRS.Protocol;
-using SRS.Settings;
 
 namespace SRS.Audio.Receiving;
 
@@ -15,7 +14,7 @@ internal sealed class SpeexPreprocessorProvider
     private static readonly int FRAME_SIZE = Constants.OUTPUT_SAMPLE_RATE * 10 / 1000; // 10ms
     private static readonly Logger Logger = LogManager.GetCurrentClassLogger();
     private readonly Preprocessor _speex;
-    private ClientSettings _applied;
+    private ReceivedVoiceOptions _applied;
 
     public SpeexPreprocessorProvider()
     {
@@ -31,7 +30,7 @@ internal sealed class SpeexPreprocessorProvider
     }
 
     /// <param name="samples">Any multiple of 10 ms. What is left over stays as it is.</param>
-    public void Process(Span<float> samples, ClientSettings settings)
+    public void Process(Span<float> samples, ReceivedVoiceOptions settings)
     {
         if (_speex == null) return;
 
@@ -52,7 +51,7 @@ internal sealed class SpeexPreprocessorProvider
         }
     }
 
-    private void Apply(ClientSettings settings)
+    private void Apply(ReceivedVoiceOptions settings)
     {
         // settings never change in place, so the same object means there is nothing to do
         if (ReferenceEquals(settings, _applied)) return;

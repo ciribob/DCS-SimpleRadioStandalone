@@ -2,7 +2,6 @@ using System;
 using System.Collections.Concurrent;
 using System.Collections.Generic;
 using System.IO;
-using SRS.Settings;
 
 namespace SRS.Audio.Effects;
 
@@ -47,28 +46,28 @@ public sealed class AudioEffectLibrary
     public CachedAudioEffect MIDSEndTone { get; }
     public CachedAudioEffect HAVEQUICKTone { get; }
 
-    /// <summary>The sound the profile uses here.</summary>
-    public CachedAudioEffect RadioStart(ProfileSettings profile)
+    /// <summary>The sound with this name, or the first one if it isn't there any more.</summary>
+    public CachedAudioEffect RadioStart(string fileName)
     {
-        return Find(RadioTransmissionStart, profile.RadioStartSound);
+        return Find(RadioTransmissionStart, fileName);
     }
 
-    /// <summary>The sound the profile uses here.</summary>
-    public CachedAudioEffect RadioEnd(ProfileSettings profile)
+    /// <summary>The sound with this name, or the first one if it isn't there any more.</summary>
+    public CachedAudioEffect RadioEnd(string fileName)
     {
-        return Find(RadioTransmissionEnd, profile.RadioEndSound);
+        return Find(RadioTransmissionEnd, fileName);
     }
 
-    /// <summary>The sound the profile uses here.</summary>
-    public CachedAudioEffect IntercomStart(ProfileSettings profile)
+    /// <summary>The sound with this name, or the first one if it isn't there any more.</summary>
+    public CachedAudioEffect IntercomStart(string fileName)
     {
-        return Find(IntercomTransmissionStart, profile.IntercomStartSound);
+        return Find(IntercomTransmissionStart, fileName);
     }
 
-    /// <summary>The sound the profile uses here.</summary>
-    public CachedAudioEffect IntercomEnd(ProfileSettings profile)
+    /// <summary>The sound with this name, or the first one if it isn't there any more.</summary>
+    public CachedAudioEffect IntercomEnd(string fileName)
     {
-        return Find(IntercomTransmissionEnd, profile.IntercomEndSound);
+        return Find(IntercomTransmissionEnd, fileName);
     }
 
     /// <summary>The background of a cockpit. Loaded when it is first heard, and kept.</summary>
@@ -79,7 +78,6 @@ public sealed class AudioEffectLibrary
             _loader));
     }
 
-    // the first one if it isn't there any more
     private static CachedAudioEffect Find(IReadOnlyList<CachedAudioEffect> effects, string fileName)
     {
         foreach (var effect in effects)

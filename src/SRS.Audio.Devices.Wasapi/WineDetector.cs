@@ -1,9 +1,9 @@
 ﻿using System;
 using System.Runtime.InteropServices;
 
-namespace SRS.Audio;
+namespace SRS.Audio.Devices.Wasapi;
 
-public static class WineDetector
+internal static class WineDetector
 {
     [DllImport("ntdll.dll", EntryPoint = "wine_get_version", CallingConvention = CallingConvention.Cdecl)]
     private static extern IntPtr InternalWineGetVersion();

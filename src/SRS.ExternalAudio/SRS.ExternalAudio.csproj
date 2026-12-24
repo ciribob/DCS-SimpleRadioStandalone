@@ -10,6 +10,7 @@
   </PropertyGroup>
   <ItemGroup>
     <ProjectReference Include="..\SRS.Audio\SRS.Audio.csproj" />
+    <ProjectReference Include="..\SRS.Audio.Devices.Wasapi\SRS.Audio.Devices.Wasapi.csproj" />
     <ProjectReference Include="..\SRS.Client.Net\SRS.Client.Net.csproj" />
     <ProjectReference Include="..\SharedAudio\SharedAudio.csproj" />
   </ItemGroup>

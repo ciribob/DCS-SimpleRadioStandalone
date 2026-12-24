@@ -7,6 +7,7 @@
         <Compile Include="../Support/TestServer.cs" Link="Support/TestServer.cs" />
     </ItemGroup>
     <ItemGroup>
+        <ProjectReference Include="../../src/SRS.Audio/SRS.Audio.csproj" />
         <ProjectReference Include="../../src/SRS.Audio.Devices.Wasapi/SRS.Audio.Devices.Wasapi.csproj" />
         <ProjectReference Include="../../src/SRS.Server.Core/SRS.Server.Core.csproj" />
     </ItemGroup>

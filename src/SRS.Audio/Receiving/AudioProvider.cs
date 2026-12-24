@@ -5,7 +5,7 @@ using SRS.Protocol;
 
 namespace SRS.Audio.Receiving;
 
-public abstract class AudioProvider
+internal abstract class AudioProvider
 {
     public static readonly int SILENCE_PAD = 200;
 

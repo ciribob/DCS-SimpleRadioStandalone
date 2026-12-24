@@ -4,7 +4,7 @@ using SRS.Audio.RadioModels.Dto;
 
 namespace SRS.Audio.Effects;
 
-public class RadioFilter : ISampleProvider
+internal class RadioFilter : ISampleProvider
 {
     public static readonly float CLIPPING_MAX = 4000 / 32768f;
     public static readonly float CLIPPING_MIN = -CLIPPING_MAX;

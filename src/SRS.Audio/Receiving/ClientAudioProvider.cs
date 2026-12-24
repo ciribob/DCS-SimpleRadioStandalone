@@ -13,7 +13,7 @@ using SRS.Protocol.Player;
 
 namespace SRS.Audio.Receiving;
 
-public class ClientAudioProvider : AudioProvider
+internal class ClientAudioProvider : AudioProvider
 {
     private readonly Random _random = new();
     public static readonly int MaxSamples = Constants.OUTPUT_SAMPLE_RATE * 120 / 1000; // 120ms is the max opus frame size.
@@ -85,7 +85,7 @@ public class ClientAudioProvider : AudioProvider
         var decodedAudio = new float[decodedLength];
         pcmFloats.Array.AsSpan(0, decodedLength).CopyTo(decodedAudio.AsSpan(0, decodedLength));
         // here the sound comes in whole frames. Devices can read any amount
-        _preprocessProvider.Process(decodedAudio, _context.Settings.Current);
+        _preprocessProvider.Process(decodedAudio, _context.Voices);
 
         //return and skip jitter buffer if its passthrough as its local mic
         var jitter = new JitterBufferAudio
@@ -116,7 +116,7 @@ public class ClientAudioProvider : AudioProvider
     {
         //Add cockpit effect - but not for Intercom unless you specifically opt in
         //for MIDS - disable ambient volume for now
-        var settings = _context.Profile.Current;
+        var settings = _context.Effects;
         if (!settings.AmbientCockpitNoise || (modulation == Modulation.INTERCOM && !settings.AmbientCockpitIntercomNoise) 
                                          || modulation == Modulation.MIDS)
             return;

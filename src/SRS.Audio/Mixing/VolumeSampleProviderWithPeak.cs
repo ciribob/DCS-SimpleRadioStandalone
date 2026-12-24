@@ -5,7 +5,7 @@ using NAudio.Wave;
 namespace SRS.Audio.Mixing;
 
 //From https://raw.githubusercontent.com/naudio/NAudio/master/NAudio/Wave/SampleProviders/VolumeSampleProvider.cs
-public class VolumeSampleProviderWithPeak : ISampleProvider
+internal class VolumeSampleProviderWithPeak : ISampleProvider
 {
     public delegate void SamplePeak(float peak);
 

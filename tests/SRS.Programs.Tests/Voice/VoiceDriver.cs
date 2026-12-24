@@ -141,7 +141,7 @@ internal sealed class VoiceDriver : IDisposable
         _mixer = new VoiceMixer(context, new AudioRecordingManager(context));
     }
 
-    public void Play(ClientAudio audio) => _mixer.Play(audio);
+    public void Play(ClientAudio audio) => ((IVoiceOutput)_mixer).Play(audio);
     public void RemoveSender(string guid) => _mixer.RemoveSender(guid);
 
     /// <summary>What goes to the speakers next: 48 kHz, stereo.</summary>

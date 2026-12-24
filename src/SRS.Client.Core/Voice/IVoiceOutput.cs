@@ -4,7 +4,7 @@ using SRS.Protocol.Player;
 namespace SRS.Client.Core.Voice;
 
 /// <summary>Where voice and the tones of the player's own transmissions go. Normally the <see cref="VoiceMixer" />.</summary>
-public interface IVoiceOutput
+internal interface IVoiceOutput
 {
     /// <summary>A packet to play on one radio.</summary>
     void Play(ClientAudio audio);

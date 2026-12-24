@@ -9,7 +9,7 @@ using SRS.Protocol.Player;
 namespace SRS.Audio.Receiving;
 
 // https://stackoverflow.com/questions/538060/proper-use-of-the-idisposable-interface#538238
-public class TransmissionSegment
+internal class TransmissionSegment
 {
     // Non-owning - belongs to a pool!
     public float[] Audio { get; }

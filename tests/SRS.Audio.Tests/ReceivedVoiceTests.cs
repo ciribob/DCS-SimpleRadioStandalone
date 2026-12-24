@@ -12,7 +12,6 @@ using SRS.Audio.ThirdParty.Opus;
 using SRS.Audio.ThirdParty.Opus.Core;
 using SRS.Protocol;
 using SRS.Protocol.Player;
-using SRS.Settings;
 using SRS.Tests.Support;
 
 namespace SRS.Audio.Tests;
@@ -24,8 +23,8 @@ public class ReceivedVoiceTests
     private const string Sender = "ufYS_WlLVkmFPjqCgxz6GA";
     private const int Radio = 1;
 
-    private static readonly ProfileSettings Plain = new()
-        { RadioEffectsRatio = 0, RadioRxStartEffect = false, RadioRxEndEffect = false };
+    private static readonly RadioEffectOptions Plain = new()
+        { EffectsRatio = 0, RadioRxStartEffect = false, RadioRxEndEffect = false };
 
     [TestMethod]
     public void AVoiceIsHeardOnBothSidesForAsLongAsItLasts()
@@ -43,8 +42,8 @@ public class ReceivedVoiceTests
     [TestMethod]
     public void EachClientInAProgramHasItsOwnSettings()
     {
-        using var left = new Listener(Plain.WithBalance(Radio, -1));
-        using var right = new Listener(Plain.WithBalance(Radio, 1));
+        using var left = new Listener(Plain with { Balances = [0, -1] });
+        using var right = new Listener(Plain with { Balances = [0, 1] });
         left.Receive(10);
         right.Receive(10);
 
@@ -66,7 +65,7 @@ public class ReceivedVoiceTests
         Assert.AreEqual(0.2, SecondsHeard(tones, Modulation.MIDS), 0.05, "MIDS");
     }
 
-    private static double SecondsHeard(ProfileSettings profile, Modulation modulation)
+    private static double SecondsHeard(RadioEffectOptions profile, Modulation modulation)
     {
         using var client = new Listener(profile);
         client.Receive(5, modulation);
@@ -80,10 +79,10 @@ public class ReceivedVoiceTests
     {
         var before = Recordings(format);
         using var client = new Listener(Plain);
-        client.Context.Settings.Update(s => s with
+        client.Context.Recording = new RecordingOptions
         {
             RecordAudio = true, RecordingFormat = format, SingleFileMixdown = true
-        });
+        };
         client.Context.Clients[Sender] = new ClientData { ClientGuid = Sender, AllowRecord = true };
 
         client.Recording.Start("me");
@@ -105,10 +104,10 @@ public class ReceivedVoiceTests
     {
         var before = Recordings(format);
         using var client = new Listener(Plain);
-        client.Context.Settings.Update(s => s with
+        client.Context.Recording = new RecordingOptions
         {
             RecordAudio = true, RecordingFormat = format, SingleFileMixdown = true
-        });
+        };
 
         client.Recording.Start("me");
         var tone = Enumerable.Range(0, 48000).Select(i => (float)Math.Sin(i * 0.05) * 0.3f).ToArray();
@@ -127,10 +126,10 @@ public class ReceivedVoiceTests
     public void ARecordingThatCannotBeWrittenDoesNotEndTheProgram() // was known bug #164
     {
         using var client = new Listener(Plain);
-        client.Context.Settings.Update(s => s with
+        client.Context.Recording = new RecordingOptions
         {
             RecordAudio = true, RecordingFormat = "mp3", RecordingQuality = "not one of LAME"
-        });
+        };
 
         // what goes wrong on the thread of the recording would end this test run
         client.Recording.Start("me");
@@ -174,7 +173,7 @@ public class ReceivedVoiceTests
         CollectionAssert.AreEqual(without, with);
         return;
 
-        List<float> Talk(ProfileSettings profile)
+        List<float> Talk(RadioEffectOptions profile)
         {
             using var client = new Listener(profile);
             var heard = new List<float>();
@@ -207,10 +206,10 @@ public class ReceivedVoiceTests
         private readonly RadioMixingProvider _radio;
         private readonly ClientAudioProvider _voice;
 
-        public Listener(ProfileSettings profile, bool clean = false, bool own = false)
+        public Listener(RadioEffectOptions profile, bool clean = false, bool own = false)
         {
             Context = new TestAudioContext(profile);
-            Context.Settings.Update(s => s with { IncomingAudioAGC = clean, IncomingAudioDenoise = clean });
+            Context.Voices = new ReceivedVoiceOptions { IncomingAudioAGC = clean, IncomingAudioDenoise = clean };
             Recording = new AudioRecordingManager(Context);
             _voice = new ClientAudioProvider(Context, own);
             _radio = new RadioMixingProvider(WaveFormat.CreateIeeeFloatWaveFormat(Constants.OUTPUT_SAMPLE_RATE, 2),

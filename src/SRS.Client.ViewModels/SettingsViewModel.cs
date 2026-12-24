@@ -6,7 +6,6 @@ using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
 using SRS.Audio;
 using SRS.Audio.Effects;
-using SRS.Audio.Recording;
 using SRS.Settings;
 
 namespace SRS.Client.ViewModels;
@@ -167,7 +166,7 @@ public sealed partial class SettingsViewModel : ObservableObject
         set => Set(s => s with { SingleFileMixdown = value });
     }
 
-    public IReadOnlyList<string> RecordingFormats => AudioRecordingManager.AvailableFormats;
+    public IReadOnlyList<string> RecordingFormats => RecordingOptions.Formats;
 
     public string SelectedRecordingFormat
     {

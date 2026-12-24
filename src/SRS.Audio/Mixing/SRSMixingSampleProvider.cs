@@ -10,7 +10,7 @@ namespace SRS.Audio.Mixing;
 /// <summary>
 ///     A sample provider mixer, allowing inputs to be added and removed
 /// </summary>
-public class SRSMixingSampleProvider : ISampleProvider
+internal class SRSMixingSampleProvider : ISampleProvider
 {
     private const int MaxInputs = 1024; // protect ourselves against doing something silly
     private readonly List<ISampleProvider> _sources;

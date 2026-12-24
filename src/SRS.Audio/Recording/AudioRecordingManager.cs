@@ -11,7 +11,7 @@ using SRS.Protocol;
 
 namespace SRS.Audio.Recording;
 
-public class AudioRecordingManager
+internal class AudioRecordingManager
 {
     private const int MAX_BUFFER_SECONDS = 3;
 
@@ -50,8 +50,6 @@ public class AudioRecordingManager
         _playerFullQueues = new List<AudioRecordingStreamHydrated>();
         _radioFullQueues = new List<AudioRecordingStream>();
     }
-
-    public static IReadOnlyList<string> AvailableFormats { get; } = new List<string>() { "mp3", "opus" };
 
     private void ProcessQueues()
     {
@@ -172,18 +170,18 @@ public class AudioRecordingManager
     private AudioRecordingWriterBase CreateWriter()
     {
         // one file with a mix of all radios, or a file for each
-        return _context.Settings.Current.SingleFileMixdown
+        return _context.Recording.SingleFileMixdown
             ? CreateWriter([new AudioRecordingStreamMixer(_radioFullQueues, "-All")], SampleRate, MaxSamples)
             : CreateWriter(_radioFullQueues, SampleRate, MaxSamples);
     }
 
     private AudioRecordingWriterBase CreateWriter(IReadOnlyList<AudioRecordingStream> streams, int sampleRate, int maxSamples)
     {
-        var desired = _context.Settings.Current.RecordingFormat;
+        var desired = _context.Recording.RecordingFormat;
         switch (desired)
         {
             case "mp3":
-                return new AudioRecordingLameWriter(streams, sampleRate, maxSamples, _context.Settings);
+                return new AudioRecordingLameWriter(streams, sampleRate, maxSamples, _context.Recording.RecordingQuality);
 
             case "opus":
             default:
@@ -194,7 +192,7 @@ public class AudioRecordingManager
     public void Start(string clientGuid)
     {
         _clientGuid = clientGuid;
-        if (!_context.Settings.Current.RecordAudio)
+        if (!_context.Recording.RecordAudio)
         {
             _logger.Info("Transmission recording disabled");
             return;
@@ -280,13 +278,13 @@ public class AudioRecordingManager
     public void AppendPlayerAudio(float[] transmission, int length, int radioId)
     {
         //only record if we need too
-        if (!_stop && _context.Settings.Current.RecordAudio)
+        if (!_stop && _context.Recording.RecordAudio)
             _playerRawQueues[radioId]?.Write(transmission, 0, length);
     }
 
     internal void AppendClientAudio(int radioId, IReadOnlyList<TransmissionSegment> segments)
     {
-        if (_stop || _context.Settings.Current.RecordAudio == false)
+        if (_stop || _context.Recording.RecordAudio == false)
             return;
         
         // Audio is preprocessed, all we need to do is run the filtering and mixdown.
@@ -294,7 +292,7 @@ public class AudioRecordingManager
 
         var mixLength = 0;
         float[] mixBuffer = null;
-        var disallowedTone = _context.Settings.Current.DisallowedAudioTone;
+        var disallowedTone = _context.Recording.DisallowedAudioTone;
         foreach (var segment in segments)
         {
             if (_context.TryGetClient(segment.OriginalClientGuid, out var client))

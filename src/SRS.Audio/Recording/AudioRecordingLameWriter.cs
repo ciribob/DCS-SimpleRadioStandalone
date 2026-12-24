@@ -6,7 +6,6 @@ using System.Runtime.InteropServices;
 using NAudio.Wave;
 using NLog;
 using SRS.Audio.ThirdParty.NAudioLame;
-using SRS.Settings;
 
 namespace SRS.Audio.Recording;
 
@@ -14,7 +13,7 @@ internal class AudioRecordingLameWriter : AudioRecordingWriterBase
 {
     private readonly List<string> _mp3FilePaths;
     private readonly List<LameMP3FileWriter> _mp3FileWriters;
-    private readonly ISettingsStore<ClientSettings> _settings;
+    private readonly string _quality;
 
     // construct an audio file writer that uses LAME to encode the streams in an .mp3 file using
     // the specified sample rate. the streams list provides the audio streams that supply the
@@ -22,10 +21,10 @@ internal class AudioRecordingLameWriter : AudioRecordingWriterBase
     // and the stream tag). the writer will process the specified maximum number of samples per
     // call to ProcessAudio().
     public AudioRecordingLameWriter(IReadOnlyList<AudioRecordingStream> streams, int sampleRate, int maxSamples,
-        ISettingsStore<ClientSettings> settings)
+        string quality)
         : base(streams, sampleRate, maxSamples)
     {
-        _settings = settings;
+        _quality = quality;
         _mp3FilePaths = new List<string>();
         _mp3FileWriters = new List<LameMP3FileWriter>();
     }
@@ -51,7 +50,7 @@ internal class AudioRecordingLameWriter : AudioRecordingWriterBase
         var filePathBase = Path.Combine("Recordings", $"{sanitisedDate}-{sanitisedTime}");
 
         var lamePreset = (LAMEPreset)Enum.Parse(typeof(LAMEPreset),
-            _settings.Current.RecordingQuality);
+            _quality);
 
         for (var i = 0; i < Streams.Count; i++)
         {

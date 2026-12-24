@@ -362,11 +362,11 @@ public class TcpServer : IDisposable
         {
             SendError(e.SocketError);
 
-            // accepting fails over and over while the process can open no more sockets: wait a moment
-            if (IsAccepting)
-                Task.Delay(AcceptRetryMs).ContinueWith(_ => AcceptNext(e));
-
-            return;
+            if (AcceptNeedsPause(e.SocketError))
+            {
+                RetryAccept(e);
+                return;
+            }
         }
 
         // Accept the next client connection
@@ -374,6 +374,21 @@ public class TcpServer : IDisposable
     }
 
     private const int AcceptRetryMs = 100;
+
+    /// <summary>
+    ///     Accepting fails over and over while the process can open no more sockets, so it waits a moment. A client
+    ///     that gave up before it was accepted is no reason to make the others wait.
+    /// </summary>
+    internal static bool AcceptNeedsPause(SocketError error)
+    {
+        return error is not (SocketError.ConnectionReset or SocketError.ConnectionAborted);
+    }
+
+    private void RetryAccept(SocketAsyncEventArgs e)
+    {
+        if (IsAccepting)
+            Task.Delay(AcceptRetryMs).ContinueWith(_ => AcceptNext(e));
+    }
 
     private void AcceptNext(SocketAsyncEventArgs e)
     {

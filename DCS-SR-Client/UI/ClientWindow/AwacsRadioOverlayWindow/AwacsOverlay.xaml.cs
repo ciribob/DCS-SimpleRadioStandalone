@@ -81,7 +81,7 @@ public partial class AwaRadioOverlayWindow : Window
         RadioRefresh(null, null);
 
         //init radio refresh
-        _updateTimer = new DispatcherTimer { Interval = TimeSpan.FromMilliseconds(80) };
+        _updateTimer = new DispatcherTimer(DispatcherPriority.DataBind) { Interval = TimeSpan.FromMilliseconds(80) };
         _updateTimer.Tick += RadioRefresh;
         _updateTimer.Start();
     }

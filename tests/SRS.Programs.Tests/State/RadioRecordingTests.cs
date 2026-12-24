@@ -252,7 +252,7 @@ public class RadioRecordingTests
             case 1: _player.Profile(p => p with { AlwaysAllowTransponderOverlay = on }); break;
             case 2: _player.Profile(p => p with { RotaryStyleIncrement = on }); break;
             case 3: _player.Profile(p => p with { AutoSelectPresetChannel = on }); break;
-            case 4: _player.Profile(p => p with { AllowDCSPTT = on }); break;
+            case 4: _player.Profile(p => p with { AllowGamePTT = on }); break;
             case 5: _player.Profile(p => p with { DisableExpansionRadios = on }); break;
             case 6:
                 _player.Server(new Dictionary<string, string> { ["RADIO_EXPANSION"] = on ? "true" : "false" }); break;

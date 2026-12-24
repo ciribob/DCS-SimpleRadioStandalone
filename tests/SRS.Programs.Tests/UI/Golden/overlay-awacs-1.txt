@@ -818,7 +818,7 @@
     state.1: 251012500 AM guard=0 ch=-1 vol=0.5 enc=False/2 rt=False simul=False
 89 type 'abc' in radio3.RadioFrequency
 90 right-click radio3.RadioLabel
-91 simultaneous EXTERNAL_DCS_CONTROL
+91 simultaneous EXTERNAL_GAME_CONTROL
     window.simultaneous: 'Simul. Transmission OFF' #FFFFFFFF disabled
 92 press radio1.Down01
     radio1.RadioFrequency: '250.913' #FF00FF00
@@ -1052,7 +1052,7 @@
 112 set intercom.IntercomNumberSpinner to 5
     intercom.IntercomNumberSpinner: 5
     state: selected=2 unit=100000005 intercom=5 simul=False iff=7/307/False/NORMAL
-113 simultaneous EXTERNAL_DCS_CONTROL
+113 simultaneous EXTERNAL_GAME_CONTROL
     window.simultaneous: 'Simul. Transmission OFF' #FFFFFFFF disabled
 114 receiving 0 on 3
 115 drag radio9.RadioVolume to 25
@@ -1092,7 +1092,7 @@
     radio3.RadioActive: #FFFFA500
     state: selected=1 unit=100000005 intercom=5 simul=False iff=3/362/False/OFF
 124 type '30,5' in radio5.RadioFrequency
-125 simultaneous EXTERNAL_DCS_CONTROL
+125 simultaneous EXTERNAL_GAME_CONTROL
 126 receiving 1 on 1
     radio1.RadioFrequency: hidden
     radio1.RadioMetaData: hidden
@@ -1425,7 +1425,7 @@
     state: selected=7 unit=5 intercom=1 simul=False iff=4/430/True/NORMAL
 163 press radio1.Down0001
     state.1: 251000000 HAVEQUICK guard=0 ch=-1 vol=0.75 enc=True/2 rt=False simul=False
-164 simultaneous EXTERNAL_DCS_CONTROL
+164 simultaneous EXTERNAL_GAME_CONTROL
     window.simultaneous: 'Simul. Transmission OFF' #FFFFFFFF disabled
 165 click intercom.RadioLabel
 166 click radio10.RadioActive
@@ -1483,7 +1483,7 @@
     radio4.Retransmit: 'RT' #FFFFFFFF disabled
     radio9.Retransmit: 'RT' #FFFFFFFF disabled
     radio10.Retransmit: 'RT' #FFFFFFFF disabled
-179 simultaneous EXTERNAL_DCS_CONTROL
+179 simultaneous EXTERNAL_GAME_CONTROL
 180 connected True awacs True
     radio1.InstructorTab: shown
     radio2.InstructorTab: shown
@@ -1945,7 +1945,7 @@
 249 drag radio8.RadioVolume to 50
     radio8.RadioVolume: 50
     state.8: 251000000 INTERCOM guard=0 ch=1 vol=0.5 enc=True/3 rt=False simul=False
-250 simultaneous EXTERNAL_DCS_CONTROL
+250 simultaneous EXTERNAL_GAME_CONTROL
 251 radio 0 is INTERCOM 1 freq=OVERLAY vol=COCKPIT enc=ENCRYPTION_FULL rt=COCKPIT
     intercom.RadioVolume: 100 disabled
     state.0: 1 INTERCOM guard=0 ch=0 vol=1 enc=False/0 rt=False simul=False
@@ -2961,10 +2961,10 @@
 384 click radio4.RadioActive
 385 receiving 0 on 1
 386 click radio4.RadioMetaData
-387 simultaneous EXTERNAL_DCS_CONTROL
+387 simultaneous EXTERNAL_GAME_CONTROL
 388 control IN_COCKPIT
 389 click radio5.RadioActive
-390 simultaneous EXTERNAL_DCS_CONTROL
+390 simultaneous EXTERNAL_GAME_CONTROL
 391 selected 2
     state: selected=2 unit=5 intercom=1 simul=False iff=2/371/True/OFF
 392 radio 3 is DISABLED 1 freq=OVERLAY vol=OVERLAY enc=NO_ENCRYPTION rt=COCKPIT

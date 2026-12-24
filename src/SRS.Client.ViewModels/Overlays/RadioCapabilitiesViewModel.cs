@@ -34,10 +34,10 @@ public sealed partial class RadioCapabilitiesViewModel : ObservableObject
         var can = radios.capabilities;
         var profile = _session.Settings.Profiles.Current;
         Description = can.desc;
-        PushToTalk = Describe(can.dcsPtt, !profile.AllowDCSPTT, _words.OverlayOnly);
-        RadioSwitch = Describe(can.dcsRadioSwitch, profile.AlwaysAllowHotasControls, _words.OverlayOnly);
-        Transponder = Describe(can.dcsIFF, profile.AlwaysAllowTransponderOverlay, _words.OverlayOnly);
-        HotMic = Describe(can.intercomHotMic, !profile.AllowDCSPTT || profile.AlwaysAllowHotasControls,
+        PushToTalk = Describe(can.pushToTalk, !profile.AllowGamePTT, _words.OverlayOnly);
+        RadioSwitch = Describe(can.radioSwitch, profile.AlwaysAllowHotasControls, _words.OverlayOnly);
+        Transponder = Describe(can.transponder, profile.AlwaysAllowTransponderOverlay, _words.OverlayOnly);
+        HotMic = Describe(can.intercomHotMic, !profile.AllowGamePTT || profile.AlwaysAllowHotasControls,
             _words.NotAvailable);
     }
 

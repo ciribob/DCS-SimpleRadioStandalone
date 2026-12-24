@@ -234,7 +234,7 @@ public class ViewModelTests
         server.Refresh();
         Assert.IsEmpty(changed);
 
-        _session.Player.GameGuiLastReceived = _session.Player.GameExportLastReceived = MonotonicClock.Ticks;
+        _session.Player.RadioSource.Seen();
         AllowInstructorMode(true);
         status.Refresh();
         server.Refresh();

@@ -1,5 +1,6 @@
 ﻿using System;
 using System.Linq;
+using System.Reflection;
 using Microsoft.VisualStudio.TestTools.UnitTesting;
 using SRS.Adapters.DCS;
 using SRS.Audio;
@@ -126,6 +127,27 @@ public class DependencyTests
             .Where(type => type.FullName.Contains("DCS"))
             .Select(type => type.FullName).ToList();
         Assert.AreEqual(0, names.Count, string.Join(", ", names));
+    }
+
+    /// <summary>
+    ///     An adapter for another game should not have to pretend to be DCS. The names in files and messages stay, and
+    ///     so do the server's settings for its LotATC file.
+    /// </summary>
+    [TestMethod]
+    public void TheCoreHasNoStateOfOneGame()
+    {
+        string[] games = ["DCS", "LotATC", "VAICOM"];
+        Type[] core =
+        [
+            typeof(NetworkMessage), typeof(ProfileSettings), typeof(IClientAudioContext), typeof(IInputDevice),
+            typeof(PlayerState), typeof(ServerConnection), typeof(ClientSession)
+        ];
+        var names = core.SelectMany(type => type.Assembly.GetTypes()).Where(type => type != typeof(ServerSettings))
+            .SelectMany(type => type.GetMembers(BindingFlags.Public | BindingFlags.Instance | BindingFlags.Static |
+                                                BindingFlags.DeclaredOnly))
+            .Where(member => games.Any(game => member.Name.Contains(game, StringComparison.OrdinalIgnoreCase)))
+            .Select(member => $"{member.DeclaringType}.{member.Name}").ToList();
+        Assert.IsEmpty(names, string.Join(", ", names));
     }
 
     [TestMethod]

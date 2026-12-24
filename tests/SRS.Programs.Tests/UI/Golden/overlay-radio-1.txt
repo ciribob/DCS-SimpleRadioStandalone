@@ -613,7 +613,7 @@
     Radio2.RadioActive: #FFFFA500
     state: selected=1 unit=6 intercom=1 simul=False iff=3/362/False/OFF
 104 right-click Radio3.RadioFrequency
-105 simultaneous EXTERNAL_DCS_CONTROL
+105 simultaneous EXTERNAL_GAME_CONTROL
 106 receiving 1 on 1
     Radio1.RadioFrequency: 'Viper' #FFFFFFFF
 107 radio 2 is AM 30000000 freq=OVERLAY vol=OVERLAY enc=ENCRYPTION_FULL rt=OVERLAY
@@ -780,7 +780,7 @@
     Radio2.ChannelTab: hidden
     state.2: 251000000 FM guard=243000000 ch=2 vol=0 enc=True/0 rt=False simul=False
 148 click Intercom.RadioLabel
-149 simultaneous EXTERNAL_DCS_CONTROL
+149 simultaneous EXTERNAL_GAME_CONTROL
 150 press Radio1.Up10
     state.1: 261000000 HAVEQUICK guard=0 ch=-1 vol=0.75 enc=True/2 rt=False simul=False
 151 press Radio1.Up10
@@ -822,7 +822,7 @@
     Radio2.Retransmit: 'RT' #FFFFFFFF disabled
     Radio3.Retransmit: 'RT' #FFFFFFFF disabled
     Radio4.Retransmit: 'RT' #FFFFFFFF disabled
-164 simultaneous EXTERNAL_DCS_CONTROL
+164 simultaneous EXTERNAL_GAME_CONTROL
 165 connected True awacs True
 166 press Radio3.Up01
     Radio3.RadioFrequency: '251.100HQ G' #FF00FF00
@@ -1329,7 +1329,7 @@
 229 click Radio4.RadioLabel
 230 right-click Radio2.RadioLabel
 231 connected True awacs True
-232 simultaneous EXTERNAL_DCS_CONTROL
+232 simultaneous EXTERNAL_GAME_CONTROL
 233 connected True awacs True
 234 right-click Radio1.RadioLabel
 235 control HOTAS
@@ -2302,7 +2302,7 @@
     state.3: 30000000 INTERCOM guard=0 ch=-1 vol=0.5 enc=False/3 rt=False simul=False
 358 press Radio1.Up01
 359 press Radio1.Down0001
-360 simultaneous EXTERNAL_DCS_CONTROL
+360 simultaneous EXTERNAL_GAME_CONTROL
 361 current False
     Radio1.RadioLabel: 'No Radio' #FFE7E7E7
     Radio1.RadioActive: #FFFF0000

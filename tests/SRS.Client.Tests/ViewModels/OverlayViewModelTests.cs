@@ -251,8 +251,8 @@ public class OverlayViewModelTests
     public void CapabilitiesSayWhatTheProfileTurnsOff()
     {
         Radios.capabilities = new AircraftCapabilities
-            { desc = "Huey", dcsPtt = true, dcsRadioSwitch = true, intercomHotMic = true };
-        _settings.Profiles.Update(p => p with { AllowDCSPTT = false, AlwaysAllowHotasControls = false });
+            { desc = "Huey", pushToTalk = true, radioSwitch = true, intercomHotMic = true };
+        _settings.Profiles.Update(p => p with { AllowGamePTT = false, AlwaysAllowHotasControls = false });
         var capabilities = new RadioCapabilitiesViewModel(_session, Words);
         Assert.AreEqual("Huey", capabilities.Description);
         Assert.AreEqual("Available in Cockpit - Disabled in SRS", capabilities.PushToTalk);

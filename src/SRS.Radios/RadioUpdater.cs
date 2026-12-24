@@ -56,7 +56,7 @@ public sealed class RadioUpdater
             : message.control;
         radios.simultaneousTransmissionControl = message.simultaneousTransmissionControl;
 
-        if (!_player.ShouldUseLotATCPosition()) _player.UpdatePosition(message.latLng);
+        if (!_player.UsesPositionSource) _player.UpdatePosition(message.latLng);
 
         var newUnit = radios.unitId != message.unitId;
         var newAircraft = newUnit || radios.seat != message.seat || radios.unit != message.unit || !radios.IsCurrent();
@@ -92,7 +92,7 @@ public sealed class RadioUpdater
         if (SimultaneousIsUpToGame(radios)) radios.simultaneousTransmission = simultaneous;
 
         // PTT last
-        radios.ptt = _profile.Current.AllowDCSPTT && message.ptt;
+        radios.ptt = _profile.Current.AllowGamePTT && message.ptt;
 
         UpdateTransponder(radios, message.iff);
         radios.LastUpdate = MonotonicClock.Ticks;
@@ -102,7 +102,7 @@ public sealed class RadioUpdater
     private static bool SimultaneousIsUpToGame(PlayerRadios radios)
     {
         return radios.simultaneousTransmissionControl ==
-               PlayerRadios.SimultaneousTransmissionControl.EXTERNAL_DCS_CONTROL;
+               PlayerRadios.SimultaneousTransmissionControl.EXTERNAL_GAME_CONTROL;
     }
 
     private static void Disable(Radio radio)

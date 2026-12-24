@@ -103,8 +103,8 @@ public sealed partial class SettingsViewModel
 
     public bool AllowDCSPTT
     {
-        get => Profile.AllowDCSPTT;
-        set => SetProfile(s => s with { AllowDCSPTT = value });
+        get => Profile.AllowGamePTT;
+        set => SetProfile(s => s with { AllowGamePTT = value });
     }
 
     public bool AllowRotaryIncrement

@@ -7,10 +7,11 @@ namespace SRS.Client.ViewModels;
 public sealed partial class ClientStatusViewModel : ObservableObject
 {
     private readonly ClientSession _session;
-    [ObservableProperty] private string _atcToolName;
+    /// <summary>What a controller's program calls itself; null if it doesn't say or isn't there.</summary>
+    [ObservableProperty] private string _controllerToolName;
 
+    [ObservableProperty] private bool _isControllerToolConnected;
     [ObservableProperty] private bool _isGameConnected;
-    [ObservableProperty] private bool _isLotATCConnected;
 
     public ClientStatusViewModel(ClientSession session)
     {
@@ -21,7 +22,7 @@ public sealed partial class ClientStatusViewModel : ObservableObject
     public void Refresh()
     {
         IsGameConnected = _session.Player.IsGameConnected;
-        IsLotATCConnected = _session.Player.IsLotATCConnected;
-        AtcToolName = _session.AtcToolName;
+        IsControllerToolConnected = _session.Player.PositionSource.IsConnected;
+        ControllerToolName = _session.Player.PositionSource.Name;
     }
 }

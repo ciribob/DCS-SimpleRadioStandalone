@@ -22,13 +22,14 @@ public sealed class DCSGameGui : IGameAdapter
 
     public void Start()
     {
+        _session.Player.IdentitySource.IsExpected = true;
         _listener.Start();
     }
 
     public void Dispose()
     {
         _listener.Dispose();
-        _session.Player.GameGuiLastReceived = -1;
+        _session.Player.IdentitySource.Lost();
     }
 
     private async Task ReceiveAsync(string json)
@@ -45,6 +46,6 @@ public sealed class DCSGameGui : IGameAdapter
         player.ClearPositionIfExpired();
 
         await _session.SendPlayerAsync(); // only goes out if it changed
-        player.GameGuiLastReceived = MonotonicClock.Ticks;
+        player.IdentitySource.Seen();
     }
 }

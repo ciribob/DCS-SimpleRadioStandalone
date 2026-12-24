@@ -166,7 +166,7 @@ radios from DCS.radios[].volume: Single
 radios from DCS.seat: Int32
 radios from DCS.selected: Int16
 radios from DCS.simultaneousTransmission: Boolean
-radios from DCS.simultaneousTransmissionControl: 0=EXTERNAL_DCS_CONTROL, 1=ENABLED_INTERNAL_SRS_CONTROLS
+radios from DCS.simultaneousTransmissionControl: 0=EXTERNAL_GAME_CONTROL, 1=ENABLED_INTERNAL_SRS_CONTROLS
 radios from DCS.unit: String
 radios from DCS.unitId: UInt32
 
@@ -223,7 +223,7 @@ state for programs.RadioInfo.radios[].volume: Single
 state for programs.RadioInfo.seat: Int32
 state for programs.RadioInfo.selected: Int16
 state for programs.RadioInfo.simultaneousTransmission: Boolean
-state for programs.RadioInfo.simultaneousTransmissionControl: 0=EXTERNAL_DCS_CONTROL, 1=ENABLED_INTERNAL_SRS_CONTROLS
+state for programs.RadioInfo.simultaneousTransmissionControl: 0=EXTERNAL_GAME_CONTROL, 1=ENABLED_INTERNAL_SRS_CONTROLS
 state for programs.RadioInfo.unit: String
 state for programs.RadioInfo.unitId: UInt32
 state for programs.RadioSendingState.IsSending: Boolean

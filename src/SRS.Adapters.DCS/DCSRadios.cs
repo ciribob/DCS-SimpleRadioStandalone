@@ -14,7 +14,7 @@ public sealed class DCSRadios
 {
     [JsonPropertyName("ambient")] public Ambient Ambient { get; set; } = new() { vol = 0.0f, abType = "" };
 
-    [JsonPropertyName("capabilities")] public AircraftCapabilities Capabilities { get; set; }
+    [JsonPropertyName("capabilities")] public DCSCapabilities Capabilities { get; set; }
 
     [JsonPropertyName("control")] public PlayerRadios.RadioSwitchControls Control { get; set; }
 
@@ -49,7 +49,7 @@ public sealed class DCSRadios
         return new DCSRadios
         {
             Ambient = radios.ambient,
-            Capabilities = radios.capabilities,
+            Capabilities = DCSCapabilities.From(radios.capabilities),
             Control = radios.control,
             IFF = radios.iff,
             InAircraft = radios.inAircraft,
@@ -72,7 +72,7 @@ public sealed class DCSRadios
         return new PlayerRadios
         {
             ambient = Ambient,
-            capabilities = Capabilities,
+            capabilities = Capabilities.ToCapabilities(),
             control = Control,
             iff = IFF,
             inAircraft = InAircraft,

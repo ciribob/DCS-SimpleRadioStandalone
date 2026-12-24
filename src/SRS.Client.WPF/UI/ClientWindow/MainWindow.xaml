@@ -376,14 +376,14 @@
                             </Image>
                             <Separator Style="{StaticResource {x:Static ToolBar.SeparatorStyleKey}}" />
                             <Label HorizontalAlignment="Center" HorizontalContentAlignment="Center"
-                                   Content="{Binding Path=Status.AtcToolName}" />
+                                   Content="{Binding Path=Status.ControllerToolName, TargetNullValue=LotATC, FallbackValue=LotATC}" />
                             <Image x:Name="LotATCConnectionStatus"
                                    Height="26"
                                    HorizontalAlignment="Center"
                                    Margin="0,0,0,0">
                                 <Image.Source>
                                     <MultiBinding Converter="{StaticResource ConnectionStatusImageConverter}">
-                                        <Binding Path="Status.IsLotATCConnected" />
+                                        <Binding Path="Status.IsControllerToolConnected" />
                                         <Binding Path="Connection.HasFailed" />
                                     </MultiBinding>
                                 </Image.Source>

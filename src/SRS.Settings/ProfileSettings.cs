@@ -22,7 +22,7 @@ public sealed record ProfileSettings
     public static readonly SettingsMap<ProfileSettings> Map = CreateMap();
 
     // --- controls
-    public bool AllowDCSPTT { get; init; } = true;
+    public bool AllowGamePTT { get; init; } = true;
     public bool RadioSwitchIsPTT { get; init; }
     public bool RadioSwitchIsPTTOnlyWhenValid { get; init; }
 
@@ -100,7 +100,7 @@ public sealed record ProfileSettings
     {
         var m = new SettingsMap<ProfileSettings>();
 
-        m.Bool(Section, "AllowDCSPTT", s => s.AllowDCSPTT, (s, v) => s with { AllowDCSPTT = v });
+        m.Bool(Section, "AllowDCSPTT", s => s.AllowGamePTT, (s, v) => s with { AllowGamePTT = v });
         m.Bool(Section, "RadioSwitchIsPTT", s => s.RadioSwitchIsPTT, (s, v) => s with { RadioSwitchIsPTT = v });
         m.Bool(Section, "RadioSwitchIsPTTOnlyWhenValid", s => s.RadioSwitchIsPTTOnlyWhenValid,
             (s, v) => s with { RadioSwitchIsPTTOnlyWhenValid = v });

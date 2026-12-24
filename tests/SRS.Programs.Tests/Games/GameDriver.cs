@@ -57,7 +57,9 @@ internal sealed class GameDriver : IDisposable
         Player.Side.Reset();
         Player.LastSent = 0;
         Player.ExternalAWACSSelected = false;
-        Player.GameGuiLastReceived = Player.GameExportLastReceived = Player.LotATCLastReceived = -1;
+        Player.RadioSource.Lost();
+        Player.IdentitySource.Lost();
+        Player.PositionSource.Lost();
         _state.Player.IsConnected = true;
         _state.InhibitTransmit(false);
         _state.PlayerChanged += OnPlayerChangedAsync;
@@ -79,7 +81,7 @@ internal sealed class GameDriver : IDisposable
     public PlayerState Player => _state.Player;
     public string Guid => _state.Guid;
     public string Name => _state.Name;
-    public string ToolName => _state.AtcToolName;
+    public string ToolName => _state.Player.PositionSource.Name ?? "LotATC";
 
     public bool TransmitInhibited => _state.TransmitInhibited;
 

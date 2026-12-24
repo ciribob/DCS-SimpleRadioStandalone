@@ -126,7 +126,7 @@
 125 tune 1 by -0.01 -> True
 126 DCS A-10C/1/1 control=IN_COCKPIT iff=COCKPIT | mustSend=False | SENT SRS Client side=0 A-10C/1 [0:100/0/INTERCOM/0 2:1030100000/0/MIDS/0 3:116000000/243000000/AM/0 4:125900000/0/FM/0 6:235010000/243000000/AM/0]
 127 toggle encryption 10
-128 DCS EAM/1/1 control=HOTAS iff=OVERLAY | unit=EAM/1/1/True | control=HOTAS | simul=True/EXTERNAL_DCS_CONTROL | iff={"control":1,"mic":-1,"mode1":51,"mode2":-1,"mode3":5624,"mode4":false,"status":2} | 1.channel=1 | 1.enc=False | 1.encKey=0 | 1.freq=251000000 | 1.freqMax=399975000 | 1.freqMin=225000000 | 1.freqMode=OVERLAY | 1.modulation=FM | 1.name=ARC-164 UHF | 1.rtMode=COCKPIT | 1.simul=True | 1.volume=0.7 | 2.freq=249000000 | 2.freqMax=399975000 | 2.freqMin=225000000 | 2.freqMode=COCKPIT | 2.modulation=FM | 2.name=ARC-164 UHF | 2.secFreq=243000000 | 2.volMode=OVERLAY | 3.freq=1 | 3.freqMax=1 | 3.freqMin=1 | 3.freqMode=COCKPIT | 3.modulation=DISABLED | 3.name=No Radio | 3.rxOnly=False | 3.secFreq=0 | 4.channel=1 | 4.freq=125100000 | 4.freqMode=COCKPIT | 4.rtMode=OVERLAY | 4.simul=True | 4.volMode=COCKPIT | 4.volume=0.6 | 6.freq=1 | 6.freqMax=1 | 6.freqMin=1 | 6.freqMode=COCKPIT | 6.modulation=DISABLED | 6.name=No Radio | 6.rtMode=DISABLED | 6.secFreq=0 | 0.intercomUnit=0 | SENT SRS Client side=0 EAM/1 [0:100/0/INTERCOM/0 1:251000000/0/FM/0 2:249000000/243000000/FM/0 4:125100000/0/FM/0]
+128 DCS EAM/1/1 control=HOTAS iff=OVERLAY | unit=EAM/1/1/True | control=HOTAS | simul=True/EXTERNAL_GAME_CONTROL | iff={"control":1,"mic":-1,"mode1":51,"mode2":-1,"mode3":5624,"mode4":false,"status":2} | 1.channel=1 | 1.enc=False | 1.encKey=0 | 1.freq=251000000 | 1.freqMax=399975000 | 1.freqMin=225000000 | 1.freqMode=OVERLAY | 1.modulation=FM | 1.name=ARC-164 UHF | 1.rtMode=COCKPIT | 1.simul=True | 1.volume=0.7 | 2.freq=249000000 | 2.freqMax=399975000 | 2.freqMin=225000000 | 2.freqMode=COCKPIT | 2.modulation=FM | 2.name=ARC-164 UHF | 2.secFreq=243000000 | 2.volMode=OVERLAY | 3.freq=1 | 3.freqMax=1 | 3.freqMin=1 | 3.freqMode=COCKPIT | 3.modulation=DISABLED | 3.name=No Radio | 3.rxOnly=False | 3.secFreq=0 | 4.channel=1 | 4.freq=125100000 | 4.freqMode=COCKPIT | 4.rtMode=OVERLAY | 4.simul=True | 4.volMode=COCKPIT | 4.volume=0.6 | 6.freq=1 | 6.freqMax=1 | 6.freqMin=1 | 6.freqMode=COCKPIT | 6.modulation=DISABLED | 6.name=No Radio | 6.rtMode=DISABLED | 6.secFreq=0 | 0.intercomUnit=0 | SENT SRS Client side=0 EAM/1 [0:100/0/INTERCOM/0 1:251000000/0/FM/0 2:249000000/243000000/FM/0 4:125100000/0/FM/0]
 129 DCS EAM/1/1 control=HOTAS iff=OVERLAY
 130 tune 4 by -0.001 -> True
 131 key -1 196
@@ -163,7 +163,7 @@
 162 tune 6 by 0.01 -> True
 163 DCS EAM/2/0 control=HOTAS iff=OVERLAY | 4.volume=0.4
 164 key down 8
-165 DCS EAM/100000001/1 control=IN_COCKPIT iff=OVERLAY | unit=EAM/100000001/1/True | control=IN_COCKPIT | simul=True/EXTERNAL_DCS_CONTROL | ambient=jet/0 | iff={"control":1,"mic":1,"mode1":51,"mode2":-1,"mode3":7566,"mode4":false,"status":0} | 1.channel=1 | 1.freq=124900000 | 1.freqMax=151975000 | 1.freqMin=116000000 | 1.guardFreqMode=COCKPIT | 1.modulation=AM | 1.name=ARC-222 | 1.retransmit=True | 1.rtMode=COCKPIT | 1.rxOnly=True | 1.simul=False | 1.volume=0.2 | 2.channel=4 | 2.freq=247000000 | 2.freqMax=399975000 | 2.freqMin=225000000 | 2.modulation=AM | 2.name=ARC-164 UHF | 2.retransmit=True | 2.rtMode=COCKPIT | 2.secFreq=243000000 | 2.simul=True | 2.volMode=OVERLAY | 2.volume=0 | 3.channel=1 | 3.freq=124800000 | 3.freqMax=151975000 | 3.freqMin=116000000 | 3.modulation=AM | 3.name=ARC-222 | 3.rtMode=OVERLAY | 3.rxOnly=True | 3.volMode=OVERLAY | 4.channel=6 | 4.freq=233000000 | 4.freqMax=399975000 | 4.freqMin=225000000 | 4.freqMode=COCKPIT | 4.guardFreqMode=COCKPIT | 4.modulation=AM | 4.name=ARC-164 UHF | 4.retransmit=False | 4.rtMode=DISABLED | 4.secFreq=243000000 | 4.volume=0.6 | 0.intercomUnit=1 | SENT SRS Client side=0 EAM/100000001 [0:100/0/INTERCOM/0 1:124900000/0/AM/0 2:247000000/243000000/AM/0 3:124800000/0/AM/0 4:233000000/243000000/AM/0]
+165 DCS EAM/100000001/1 control=IN_COCKPIT iff=OVERLAY | unit=EAM/100000001/1/True | control=IN_COCKPIT | simul=True/EXTERNAL_GAME_CONTROL | ambient=jet/0 | iff={"control":1,"mic":1,"mode1":51,"mode2":-1,"mode3":7566,"mode4":false,"status":0} | 1.channel=1 | 1.freq=124900000 | 1.freqMax=151975000 | 1.freqMin=116000000 | 1.guardFreqMode=COCKPIT | 1.modulation=AM | 1.name=ARC-222 | 1.retransmit=True | 1.rtMode=COCKPIT | 1.rxOnly=True | 1.simul=False | 1.volume=0.2 | 2.channel=4 | 2.freq=247000000 | 2.freqMax=399975000 | 2.freqMin=225000000 | 2.modulation=AM | 2.name=ARC-164 UHF | 2.retransmit=True | 2.rtMode=COCKPIT | 2.secFreq=243000000 | 2.simul=True | 2.volMode=OVERLAY | 2.volume=0 | 3.channel=1 | 3.freq=124800000 | 3.freqMax=151975000 | 3.freqMin=116000000 | 3.modulation=AM | 3.name=ARC-222 | 3.rtMode=OVERLAY | 3.rxOnly=True | 3.volMode=OVERLAY | 4.channel=6 | 4.freq=233000000 | 4.freqMax=399975000 | 4.freqMin=225000000 | 4.freqMode=COCKPIT | 4.guardFreqMode=COCKPIT | 4.modulation=AM | 4.name=ARC-164 UHF | 4.retransmit=False | 4.rtMode=DISABLED | 4.secFreq=243000000 | 4.volume=0.6 | 0.intercomUnit=1 | SENT SRS Client side=0 EAM/100000001 [0:100/0/INTERCOM/0 1:124900000/0/AM/0 2:247000000/243000000/AM/0 3:124800000/0/AM/0 4:233000000/243000000/AM/0]
 166 external awacs False
 167 DCS EAM/100000001/1 control=IN_COCKPIT iff=OVERLAY
 168 tune 3 by -0.1 -> True
@@ -179,11 +179,11 @@
 178 DCS EAM/100000001/1 control=IN_COCKPIT iff=OVERLAY | current=True | ambient=jet/0.5 | SENT SRS Client side=0 EAM/100000001 [0:100/0/INTERCOM/0 1:124900000/0/AM/0 2:247000000/243000000/AM/0 3:124800000/0/AM/0 4:233000000/243000000/AM/0]
 179 channel down 4 -> 0:
 180 volume -1 0.1
-181 simultaneous False | simul=False/EXTERNAL_DCS_CONTROL | 2.simul=False | 4.simul=False
+181 simultaneous False | simul=False/EXTERNAL_GAME_CONTROL | 2.simul=False | 4.simul=False
 182 external awacs False
 183 guard 0 True
 184 tune 8 by -10 -> True
-185 DCS EAM/100000001/1 control=IN_COCKPIT iff=OVERLAY | simul=True/EXTERNAL_DCS_CONTROL | 2.simul=True | 4.simul=True
+185 DCS EAM/100000001/1 control=IN_COCKPIT iff=OVERLAY | simul=True/EXTERNAL_GAME_CONTROL | 2.simul=True | 4.simul=True
 186 volume up -1
 187 DCS EAM/100000001/1 control=IN_COCKPIT iff=OVERLAY
 188 DCS EAM/100000001/1 control=IN_COCKPIT iff=OVERLAY

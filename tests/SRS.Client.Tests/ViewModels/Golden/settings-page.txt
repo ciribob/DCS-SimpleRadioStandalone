@@ -1,5 +1,5 @@
-AllowDCSPTT = False:  AllowDCSPTT=False -> False
-AllowDCSPTT = True:  AllowDCSPTT=True -> True
+AllowDCSPTT = False:  AllowGamePTT=False -> False
+AllowDCSPTT = True:  AllowGamePTT=True -> True
 AllowRotaryIncrement = True:  RotaryStyleIncrement=True -> True
 AllowRotaryIncrement = False:  RotaryStyleIncrement=False -> False
 AllowTransmissionsRecording = True:  AllowRecording=True -> True

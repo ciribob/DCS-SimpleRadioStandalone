@@ -34,7 +34,7 @@ public class GameTrafficTests
         using var game = new GameDriver();
         game.Export(Hornet, () => game.Sent.Count > 0);
 
-        Assert.IsTrue(game.Player.IsGameExportConnected);
+        Assert.IsTrue(game.Player.RadioSource.IsConnected);
         Assert.AreEqual("Viper 1", game.Name);
         Assert.AreEqual(251000000, game.Player.Radios.radios[1].freq);
 
@@ -81,7 +81,7 @@ public class GameTrafficTests
     {
         using var game = new GameDriver();
         game.Player.ExternalAWACSSelected = true;
-        game.Export(Hornet, () => game.Player.IsGameExportConnected);
+        game.Export(Hornet, () => game.Player.RadioSource.IsConnected);
 
         Thread.Sleep(100);
         Assert.IsEmpty(game.Sent);
@@ -112,7 +112,7 @@ public class GameTrafficTests
         game.Export(Hornet, () => game.Player.Radios.unitId == 42);
         game.GameGui("""{"name":"Viper 1","side":1,"seat":0}""", () => game.Player.Side.side == 1);
         game.LotATC("""{"controller":{"altitude":1,"latitude":45,"longitude":39}}""",
-            () => game.Player.IsLotATCConnected);
+            () => game.Player.PositionSource.IsConnected);
         game.Command("""{"Command":1,"RadioId":1}""", () => game.Player.Radios.selected == 1);
     }
 
@@ -120,7 +120,7 @@ public class GameTrafficTests
     public void TheGameWindowSetsSideSeatAndName()
     {
         using var game = new GameDriver();
-        game.GameGui("""{"name":"Viper 1","side":2,"seat":1}""", () => game.Player.IsGameGuiConnected);
+        game.GameGui("""{"name":"Viper 1","side":2,"seat":1}""", () => game.Player.IdentitySource.IsConnected);
 
         Assert.AreEqual("Viper 1", game.Name);
         Assert.AreEqual(2, game.Player.Side.side);
@@ -169,7 +169,7 @@ public class GameTrafficTests
     public void LotATCPlacesAControllerWithoutAnAircraft()
     {
         using var game = new GameDriver();
-        game.LotATC(Controller(45, 39, 34, "DCS Airspace"), () => game.Player.IsLotATCConnected);
+        game.LotATC(Controller(45, 39, 34, "DCS Airspace"), () => game.Player.PositionSource.IsConnected);
         Thread.Sleep(50);
 
         Assert.AreEqual("DCS Airspace", game.ToolName);
@@ -195,7 +195,7 @@ public class GameTrafficTests
     {
         using var game = new GameDriver();
         game.Export(Hornet, () => game.Sent.Count > 0);
-        game.LotATC(Controller(45, 39, 34, null), () => game.Player.IsLotATCConnected);
+        game.LotATC(Controller(45, 39, 34, null), () => game.Player.PositionSource.IsConnected);
         Thread.Sleep(50);
         Assert.AreEqual(42.5, game.Player.Side.LngLngPosition.lat);
     }
@@ -207,7 +207,7 @@ public class GameTrafficTests
         GameDriver.Server("LOS_ENABLED", "true");
         var client = GameDriver.OtherClient("Anna", Tbilisi);
         GameDriver.OtherClient("nowhere", new LatLngPosition());
-        game.LotATC(Controller(45, 39, 34, null), () => game.Player.IsLotATCConnected);
+        game.LotATC(Controller(45, 39, 34, null), () => game.Player.PositionSource.IsConnected);
 
         Assert.AreEqual(
             """{"long1":39,"lat1":45,"alt1":84,"lat2":41.7,"long2":44.8,"alt2":500,"clientId":"Anna"}""" + "\n",
@@ -268,12 +268,12 @@ public class GameTrafficTests
     public void StoppingFreesThePortsAndDisconnects()
     {
         using var game = new GameDriver();
-        game.Export(Hornet, () => game.Player.IsGameExportConnected);
-        game.GameGui("""{"name":"Viper 1","side":2,"seat":1}""", () => game.Player.IsGameGuiConnected);
+        game.Export(Hornet, () => game.Player.RadioSource.IsConnected);
+        game.GameGui("""{"name":"Viper 1","side":2,"seat":1}""", () => game.Player.IdentitySource.IsConnected);
 
         game.Stop();
-        Assert.IsFalse(game.Player.IsGameExportConnected);
-        Assert.IsFalse(game.Player.IsGameGuiConnected);
+        Assert.IsFalse(game.Player.RadioSource.IsConnected);
+        Assert.IsFalse(game.Player.IdentitySource.IsConnected);
         foreach (var port in GameDriver.IncomingPorts) new UdpClient(port).Dispose();
     }
 

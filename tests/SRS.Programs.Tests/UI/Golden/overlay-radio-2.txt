@@ -120,7 +120,7 @@
     Radio3.Down0001: shown
     Radio3.ChannelTab: shown
     state.3: 1 INTERCOM guard=243000000 ch=-1 vol=0.5 enc=False/0 rt=False simul=False
-12 simultaneous EXTERNAL_DCS_CONTROL
+12 simultaneous EXTERNAL_GAME_CONTROL
 13 radio 1 is AM 30000000 freq=OVERLAY vol=COCKPIT enc=ENCRYPTION_JUST_OVERLAY rt=DISABLED
     Radio1.RadioLabel: 'R1' #FFE7E7E7
     Radio1.RadioActive: #FFFFA500
@@ -160,7 +160,7 @@
 18 receiving 1 on 10
 19 selected 2
     state: selected=2 unit=0 intercom=0 simul=False iff=-1/-1/False/OFF
-20 simultaneous EXTERNAL_DCS_CONTROL
+20 simultaneous EXTERNAL_GAME_CONTROL
 21 receiving 1 on 2
     Radio2.RadioFrequency: 'Viper' #FFFFFFFF
 22 current True
@@ -824,7 +824,7 @@
 140 simultaneous ENABLED_INTERNAL_SRS_CONTROLS
 141 press Radio2.Down10
     state.2: 9900000 FM guard=243000000 ch=-1 vol=0 enc=False/2 rt=False simul=False
-142 simultaneous EXTERNAL_DCS_CONTROL
+142 simultaneous EXTERNAL_GAME_CONTROL
 143 radio 2 is AM 251000000 freq=OVERLAY vol=OVERLAY enc=ENCRYPTION_COCKPIT_TOGGLE_OVERLAY_CODE rt=COCKPIT
     Radio2.RadioVolume: 100
     Radio2.EncryptionTab: shown
@@ -1332,7 +1332,7 @@
     Radio2.EncryptionKeySpinner: 3
     Radio2.EncryptionButton: 'Enable'
     state.2: 30000000 SINCGARS guard=243000000 ch=0 vol=1 enc=False/3 rt=False simul=False
-225 simultaneous EXTERNAL_DCS_CONTROL
+225 simultaneous EXTERNAL_GAME_CONTROL
 226 receiving 0 on 2
 227 press Radio1.Down1
     state.1: 1030000000 MIDS guard=243000000 ch=-1 vol=0 enc=False/1 rt=True simul=False
@@ -1680,7 +1680,7 @@
     Radio1.TunedClients: '👤2' #FFFFFFFF
     state.1: 251000000 AM guard=243000000 ch=-1 vol=0.5 enc=True/3 rt=False simul=False
 283 click Radio4.RadioActive
-284 simultaneous EXTERNAL_DCS_CONTROL
+284 simultaneous EXTERNAL_GAME_CONTROL
 285 press Radio1.Down10
     Radio1.TunedClients: hidden
     state.1: 241000000 AM guard=243000000 ch=-1 vol=0.5 enc=True/3 rt=False simul=False

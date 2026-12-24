@@ -1,15 +1,13 @@
-﻿using System.Text.Json.Serialization;
 namespace SRS.Radios.State;
 
+/// <summary>What can be controlled from inside the aircraft, to tell the player.</summary>
 public struct AircraftCapabilities
 {
-    [JsonPropertyName("dcsPtt")] public bool dcsPtt;
+    public bool pushToTalk;
+    public bool transponder;
+    public bool radioSwitch;
+    public bool intercomHotMic;
 
-    [JsonPropertyName("dcsIFF")] public bool dcsIFF;
-
-    [JsonPropertyName("dcsRadioSwitch")] public bool dcsRadioSwitch;
-
-    [JsonPropertyName("intercomHotMic")] public bool intercomHotMic;
-
-    [JsonPropertyName("desc")] public string desc;
+    /// <summary>In words, by whoever made the link to the aircraft.</summary>
+    public string desc;
 }

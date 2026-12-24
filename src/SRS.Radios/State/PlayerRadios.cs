@@ -18,7 +18,7 @@ public class PlayerRadios
     public enum SimultaneousTransmissionControl
     {
         ENABLED_INTERNAL_SRS_CONTROLS = 1,
-        EXTERNAL_DCS_CONTROL = 0
+        EXTERNAL_GAME_CONTROL = 0
     }
 
     public static readonly uint
@@ -55,7 +55,7 @@ public class PlayerRadios
     public bool simultaneousTransmission; // Global toggle enabling simultaneous transmission on multiple radios, activated via the AWACS panel
 
     public SimultaneousTransmissionControl simultaneousTransmissionControl =
-        SimultaneousTransmissionControl.EXTERNAL_DCS_CONTROL;
+        SimultaneousTransmissionControl.EXTERNAL_GAME_CONTROL;
 
     public string unit = "";
 
@@ -82,7 +82,7 @@ public class PlayerRadios
         unit = "";
         unitId = 0; // the same aircraft counts as a new one, or its radios would keep the frequencies of no radio
         simultaneousTransmission = false;
-        simultaneousTransmissionControl = SimultaneousTransmissionControl.EXTERNAL_DCS_CONTROL;
+        simultaneousTransmissionControl = SimultaneousTransmissionControl.EXTERNAL_GAME_CONTROL;
         LastUpdate = 0;
         seat = 0;
         for (var i = 0; i < Constants.MAX_RADIOS; i++) radios[i] = new Radio();

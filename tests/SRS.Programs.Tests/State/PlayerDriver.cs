@@ -114,13 +114,13 @@ internal sealed class PlayerDriver : IDisposable
 
     public void ExternalAWACS(bool on)
     {
-        _state.Player.GameExportLastReceived = 0;
+        _state.Player.RadioSource.Lost();
         _state.Player.ExternalAWACSSelected = on;
     }
 
     public void ConnectEAM(int side)
     {
-        _state.Player.GameExportLastReceived = 0;
+        _state.Player.RadioSource.Lost();
         _state.ExternalAWACS.Start(side);
     }
 

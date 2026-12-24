@@ -44,7 +44,7 @@ public sealed class DCSExport : IGameAdapter
         _session.RadiosUpdated -= ReportAsync;
         _listener.Dispose();
         _sender.Dispose();
-        _session.Player.GameExportLastReceived = -1;
+        _session.Player.RadioSource.Lost();
     }
 
     private async Task ReceiveAsync(string json)
@@ -55,7 +55,7 @@ public sealed class DCSExport : IGameAdapter
         if (!string.IsNullOrWhiteSpace(message.Name) && message.Name != "Unknown" && message.Name != _session.Name)
             _session.Name = message.Name;
 
-        _session.Player.GameExportLastReceived = MonotonicClock.Ticks;
+        _session.Player.RadioSource.Seen();
 
         // External AWACS mode has its own radios
         if (!_session.Player.ExternalAWACSSelected) await _session.UpdateRadiosAsync(message.ToPlayerRadios());

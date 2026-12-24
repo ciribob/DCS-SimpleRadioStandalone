@@ -315,7 +315,7 @@
     radio3.RadioVolume: 50 disabled
     radio3.Retransmit: 'RT' #FFFFFFFF
     state.3: 1 INTERCOM guard=243000000 ch=-1 vol=0.5 enc=False/0 rt=False simul=False
-13 simultaneous EXTERNAL_DCS_CONTROL
+13 simultaneous EXTERNAL_GAME_CONTROL
 14 radio 1 is AM 30000000 freq=OVERLAY vol=COCKPIT enc=ENCRYPTION_JUST_OVERLAY rt=DISABLED
     radio1.RadioFrequency: '30.000' #FF00FF00
     radio1.RadioMetaData: 'AM G E3' #FF00FF00
@@ -369,7 +369,7 @@
     radio1.RadioActive: #FFFFA500
     radio2.RadioActive: #FF008000
     state: selected=2 unit=100000001 intercom=1 simul=False iff=-1/-1/False/OFF
-21 simultaneous EXTERNAL_DCS_CONTROL
+21 simultaneous EXTERNAL_GAME_CONTROL
 22 receiving 1 on 2
     radio2.RadioFrequency: hidden
     radio2.RadioMetaData: hidden
@@ -545,7 +545,7 @@
     radio6.Down0001: shown
     radio6.ChannelTab: shown
     window.simultaneous: 'Simul. Transmission OFF' #FFFFFFFF
-61 simultaneous EXTERNAL_DCS_CONTROL
+61 simultaneous EXTERNAL_GAME_CONTROL
     window.simultaneous: 'Simul. Transmission OFF' #FFFFFFFF disabled
 62 connected True awacs True
     radio1.InstructorTab: shown
@@ -1422,7 +1422,7 @@
 185 press radio5.Retransmit
     radio5.Retransmit: 'RT' #FFFF0000
     state.5: 251012500 INTERCOM guard=0 ch=1 vol=0.5 enc=True/2 rt=True simul=False
-186 simultaneous EXTERNAL_DCS_CONTROL
+186 simultaneous EXTERNAL_GAME_CONTROL
     window.simultaneous: 'Simul. Transmission OFF' #FFFFFFFF disabled
 187 receiving 0 on 5
 188 radio 1 is SINCGARS 251000000 freq=OVERLAY vol=COCKPIT enc=ENCRYPTION_FULL rt=COCKPIT
@@ -1521,7 +1521,7 @@
     radio1.InstructorTab: hidden
     state.1: 251012500 DISABLED guard=0 ch=-1 vol=0.5 enc=False/3 rt=False simul=False
 200 retransmission 3, tuned false
-201 simultaneous EXTERNAL_DCS_CONTROL
+201 simultaneous EXTERNAL_GAME_CONTROL
 202 press radio6.Down10
 203 control HOTAS
 204 connected True awacs True
@@ -2265,7 +2265,7 @@
     radio1.RadioFrequency: hidden
     radio1.RadioMetaData: hidden
     radio1.TransmitterName: 'Viper' #FFFFFFFF
-317 simultaneous EXTERNAL_DCS_CONTROL
+317 simultaneous EXTERNAL_GAME_CONTROL
     window.simultaneous: 'Simul. Transmission OFF' #FFFFFFFF disabled
 318 radio 2 is INTERCOM 30000000 freq=OVERLAY vol=COCKPIT enc=NO_ENCRYPTION rt=DISABLED
     radio2.RadioLabel: 'INSTR. INT. 2' #FFE7E7E7
@@ -2844,7 +2844,7 @@
     state.3: 1030500000 MIDS guard=0 ch=1 vol=0.25 enc=True/0 rt=False simul=False
 382 unit 5
     state: selected=2 unit=5 intercom=1 simul=False iff=8/370/True/OFF
-383 simultaneous EXTERNAL_DCS_CONTROL
+383 simultaneous EXTERNAL_GAME_CONTROL
     window.simultaneous: 'Simul. Transmission OFF' #FFFFFFFF disabled
 384 control IN_COCKPIT
 385 radio 3 is FM 251012500 freq=COCKPIT vol=OVERLAY enc=ENCRYPTION_JUST_OVERLAY rt=COCKPIT

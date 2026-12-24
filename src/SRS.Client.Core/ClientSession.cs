@@ -19,13 +19,11 @@ namespace SRS.Client.Core;
 /// </summary>
 public sealed class ClientSession
 {
-    private const string DefaultAtcToolName = "LotATC";
     private const string DefaultName = "SRS Client";
     private static readonly long ServerUpdateInterval = TimeSpan.FromSeconds(60).Ticks;
     private static readonly long InhibitDuration = TimeSpan.FromSeconds(5).Ticks;
 
     private readonly RadioUpdater _updater;
-    private string _atcToolName = DefaultAtcToolName;
     private long _transmitInhibitedUntil;
 
     /// <param name="presets">
@@ -72,9 +70,6 @@ public sealed class ClientSession
         set => Settings.Update(s => s with { LastSeenName = value });
     }
 
-    /// <summary>What the program that speaks LotATC's protocol calls itself.</summary>
-    public string AtcToolName => Player.IsLotATCConnected ? _atcToolName : DefaultAtcToolName;
-
     /// <summary>Another program, such as VAICOM, needs the microphone for itself.</summary>
     public bool TransmitInhibited => MonotonicClock.Ticks < _transmitInhibitedUntil;
 
@@ -114,14 +109,6 @@ public sealed class ClientSession
     public void PassToPrograms(byte[] message)
     {
         SentToPrograms?.Invoke(message);
-    }
-
-    /// <summary>A program that speaks LotATC's protocol is there. It may say what it is called.</summary>
-    public void AtcToolSeen(string name)
-    {
-        if (!Player.IsLotATCConnected) _atcToolName = DefaultAtcToolName;
-        if (!string.IsNullOrEmpty(name)) _atcToolName = name;
-        Player.LotATCLastReceived = MonotonicClock.Ticks;
     }
 
     /// <summary>Stops transmissions for 5 seconds, or allows them again.</summary>

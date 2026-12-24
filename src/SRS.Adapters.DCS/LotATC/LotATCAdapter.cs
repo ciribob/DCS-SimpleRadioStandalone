@@ -69,8 +69,8 @@ public sealed class LotATCAdapter : IGameAdapter
 
     private async Task UpdatePositionAsync(LotATCMessageWrapper.LotATCPosition controller)
     {
-        _session.AtcToolSeen(controller.displayName);
-        if (!_session.Player.ShouldUseLotATCPosition()) return;
+        _session.Player.PositionSource.Seen(controller.displayName);
+        if (!_session.Player.UsesPositionSource) return;
 
         _session.Player.UpdatePosition(new LatLngPosition
             { lat = controller.latitude, lng = controller.longitude, alt = controller.altitude + _heightOffset });
@@ -116,7 +116,7 @@ public sealed class LotATCAdapter : IGameAdapter
     private LotATCLineOfSightRequest[] Requests()
     {
         var position = _session.Player.Side.LngLngPosition;
-        if (!_session.Player.ShouldUseLotATCPosition() || !_session.Server.Current.LineOfSightEnabled ||
+        if (!_session.Player.UsesPositionSource || !_session.Server.Current.LineOfSightEnabled ||
             position?.IsValid() != true) return [];
 
         return _session.Clients.Values

@@ -453,6 +453,11 @@
         "resolved": "8.1.2",
         "contentHash": "FziIBleSpygZOBudSeMkawLgfarnSam7paGkTtV9ITyTmw/TdEqB+moS0TeApmNfAMWGbcWXDXr3djckuLgGDg=="
       },
+      "ThomasLevesque.WeakEvent": {
+        "type": "Transitive",
+        "resolved": "4.1.0",
+        "contentHash": "mcp8UoYXWvPmud7UJmREULQLxLmX6SYet2pyZUHpcmIiku3JoqEilPUu9QeUZrV7fOCp0Pfva/VDhG+n3afGyg=="
+      },
       "sharedaudio": {
         "type": "Project"
       },
@@ -467,6 +472,7 @@
           "NLog": "[6.2.1, )",
           "Octokit": "[14.0.0, )",
           "SharpOpenNat": "[4.0.19, )",
+          "ThomasLevesque.WeakEvent": "[4.1.0, )",
           "sharpconfig": "[4.1.0, )"
         }
       }

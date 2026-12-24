@@ -13,17 +13,20 @@ using Ciribob.DCS.SimpleRadio.Standalone.Common.Network.Client;
 using Ciribob.DCS.SimpleRadio.Standalone.Common.Network.Singletons;
 using Ciribob.DCS.SimpleRadio.Standalone.Common.Settings;
 using NAudio.CoreAudioApi;
+using NAudio.CoreAudioApi.Interfaces;
 using NAudio.Dsp;
-using NAudio.Effects;
 using NAudio.Wave;
+using NAudio.Wave.SampleProviders;
 using NLog;
 using System;
 using System.Collections.Concurrent;
 using System.Collections.Generic;
 using System.Diagnostics;
+using System.Linq;
 using System.Net;
 using System.Runtime.InteropServices;
 using System.Threading;
+using System.Threading.Channels;
 using System.Threading.Tasks;
 using System.Windows.Forms;
 using Application = Ciribob.DCS.SimpleRadio.Standalone.Common.Audio.Opus.Application;
@@ -33,6 +36,7 @@ namespace Ciribob.DCS.SimpleRadio.Standalone.Client.Audio.Managers;
 
 public class AudioManager : IHandle<SRClientUpdateMessage>
 {
+    private static WaveFormat InputWaveFormat { get; } = WaveFormat.CreateIeeeFloatWaveFormat(Constants.MIC_SAMPLE_RATE, 1);
     private static readonly Logger Logger = LogManager.GetCurrentClassLogger();
     private readonly AudioInputSingleton _audioInputSingleton = AudioInputSingleton.Instance;
     private readonly AudioOutputSingleton _audioOutputSingleton = AudioOutputSingleton.Instance;
@@ -42,13 +46,10 @@ public class AudioManager : IHandle<SRClientUpdateMessage>
     private readonly ConcurrentDictionary<string, ClientAudioProvider> _clientsBufferedAudio = new();
 
     private readonly ClientStateSingleton _clientStateSingleton = ClientStateSingleton.Instance;
+    private readonly ConnectedClientsSingleton _clients = ConnectedClientsSingleton.Instance;
 
     private readonly GlobalSettingsStore _globalSettings = GlobalSettingsStore.Instance;
-
-    private readonly string _guid;
-
-    private readonly float[] _bufferedInput = new float[Constants.MIC_SEGMENT_FRAMES];
-    private int _bufferedCount = 0;
+    private readonly SyncedServerSettings _serverSettings = SyncedServerSettings.Instance;
 
     //Stopwatch _stopwatch = new Stopwatch();
 
@@ -58,33 +59,40 @@ public class AudioManager : IHandle<SRClientUpdateMessage>
 
     private int _errorCount;
 
-    private SRSMixingSampleProvider _finalMixdown;
+    private MixingSampleProvider _finalMixdown;
 
     private WasapiPlayer _micWasapiPlayer;
     private BufferedWaveProvider _micWaveOutBuffer;
 
     private ClientAudioProvider _passThroughAudioProvider;
 
-    private List<RadioMixingProvider> _radioMixingProvider;
+    private List<PanningSampleProvider> _pannedRadios;
+    private List<RadioMixingProvider> _radioMixers;
 
     private float _speakerBoost = 1.0f;
-    private NoiseSuppressionEffect _denoiser = new();
 
     //private Stopwatch _stopwatch = new();
 
     private UDPClientAudioProcessor _udpClientAudioProcessor;
-    private UDPVoiceHandler _udpVoiceHandler;
     private VolumeSampleProviderWithPeak _volumeSampleProvider;
 
     private VoiceActivityDetector _voxDetection = new(Constants.MIC_SAMPLE_RATE, Constants.MIC_INPUT_AUDIO_LENGTH_MS);
 
-    private WasapiRecorder _wasapiRecorder;
+    private CaptureProvider _capture;
 
     private WasapiPlayer _wasapiPlayer;
 
+    private CancellationTokenSource _packetHandlerCancellationTokenSource;
+
+    private readonly Channel<byte[]> _audioInputChannel = Channel.CreateUnbounded<byte[]>(new UnboundedChannelOptions
+    {
+        SingleReader = true,
+        SingleWriter = true
+    });
     public AudioManager()
     {
-        _guid = ClientStateSingleton.Instance.ShortGUID;
+        var profileStore = _globalSettings.ProfileSettingsStore;
+        profileStore.OnSettingChanged += HandleProfileSettingChanged;
     }
 
     public float MicMax { get; set; } = -100;
@@ -107,18 +115,55 @@ public class AudioManager : IHandle<SRClientUpdateMessage>
         return Task.CompletedTask;
     }
 
+    public void HandleProfileSettingChanged(object store, ProfileSettingsStore.SettingChangedEventArgs e)
+    {
+        var radioToUpdate = -1;
+        switch (e.Key)
+        {
+            case ProfileSettingsKeys.IntercomChannel:
+                radioToUpdate = 0;
+                break;
+            case ProfileSettingsKeys.Radio1Channel:
+                radioToUpdate = 1;
+                break;
+            case ProfileSettingsKeys.Radio2Channel:
+                radioToUpdate = 2;
+                break;
+            case ProfileSettingsKeys.Radio3Channel:
+                radioToUpdate = 3;
+                break;
+            case ProfileSettingsKeys.Radio4Channel:
+                radioToUpdate = 4;
+                break;
+            case ProfileSettingsKeys.Radio5Channel:
+                radioToUpdate = 5;
+                break;
+            case ProfileSettingsKeys.Radio6Channel:
+                radioToUpdate = 6;
+                break;
+            case ProfileSettingsKeys.Radio7Channel:
+                radioToUpdate = 7;
+                break;
+            case ProfileSettingsKeys.Radio8Channel:
+                radioToUpdate = 8;
+                break;
+            case ProfileSettingsKeys.Radio9Channel:
+                radioToUpdate = 9;
+                break;
+            case ProfileSettingsKeys.Radio10Channel:
+                radioToUpdate = 10;
+                break;
+        }
+
+        if (radioToUpdate != -1 && _pannedRadios != null)
+        {
+            // TODO: lock/queue.
+            _pannedRadios[radioToUpdate].Pan = (float)e.Value;
+        }
+    }
+
     public void InitWaveOut()
     {
-        MMDevice speakers = (MMDevice)_audioOutputSingleton.SelectedAudioOutput.Value;
-
-        _wasapiPlayer = new WasapiPlayerBuilder()
-                .WithDevice(speakers)
-                .WithCategory(AudioStreamCategory.GameChat)
-                .WithLowLatency()
-                .WithEventSync()
-                .WithSharedMode()
-                .WithRawMode()
-                .Build();
 
         //add final volume boost to all mixed audio
         _volumeSampleProvider = new VolumeSampleProviderWithPeak(_finalMixdown,
@@ -127,8 +172,41 @@ public class AudioManager : IHandle<SRClientUpdateMessage>
             Volume = SpeakerBoost
         };
 
-        _wasapiPlayer.Init(_volumeSampleProvider);
+        MMDevice speakers = (MMDevice)_audioOutputSingleton.SelectedAudioOutput.Value;
+
+        _wasapiPlayer = BuildPlayer(speakers, _volumeSampleProvider.ToWaveProvider());
         _wasapiPlayer.Play();
+    }
+
+    private static WasapiPlayer BuildPlayer(MMDevice device, IWaveProvider provider)
+    {
+        try
+        {
+            var player = new WasapiPlayerBuilder()
+                .WithDevice(device)
+                .WithCategory(AudioStreamCategory.GameChat)
+                .WithLowLatency()
+                .WithEventSync()
+                .WithSharedMode()
+                .WithRawMode()
+                .Build();
+            player.Init(provider);
+            return player;
+        }
+        catch (CoreAudioException e) when (e.ErrorCode == AudioClientErrorCode.RawModeUnsupported)
+        {
+            Logger.Warn(e, "Raw mode is not supported with selected device - trying without.");
+            // Well, retry without raw mode.
+            var player = new WasapiPlayerBuilder()
+                .WithDevice(device)
+                .WithCategory(AudioStreamCategory.GameChat)
+                .WithLowLatency()
+                .WithEventSync()
+                .WithSharedMode()
+                .Build();
+            player.Init(provider);
+            return player;
+        }
     }
 
     private void InitMicPassthrough()
@@ -137,16 +215,6 @@ public class AudioManager : IHandle<SRClientUpdateMessage>
         if (_audioOutputSingleton.SelectedMicAudioOutput.Value != null)
         {
             micOutput = (MMDevice)_audioOutputSingleton.SelectedMicAudioOutput.Value;
-
-            _micWasapiPlayer = new WasapiPlayerBuilder()
-                .WithDevice(micOutput)
-                .WithCategory(AudioStreamCategory.GameChat)
-                .WithLowLatency()
-                .WithEventSync()
-                .WithSharedMode()
-                .WithRawMode()
-                .Build();
-
             _micWaveOutBuffer =
                 new BufferedWaveProvider(WaveFormat.CreateIeeeFloatWaveFormat(Constants.OUTPUT_SAMPLE_RATE, 1))
                 {
@@ -154,9 +222,7 @@ public class AudioManager : IHandle<SRClientUpdateMessage>
                     DiscardOnBufferOverflow = true
                 };
 
-
-            _micWasapiPlayer.Init(_micWaveOutBuffer);
-
+            _micWasapiPlayer = BuildPlayer(micOutput, _micWaveOutBuffer);
             _micWasapiPlayer.Play();
         }
     }
@@ -167,9 +233,6 @@ public class AudioManager : IHandle<SRClientUpdateMessage>
     {
         //opus
         _encoder = OpusEncoder.Create(Constants.MIC_SAMPLE_RATE, 1, Application.Voip);
-
-        _denoiser.Reset();
-        _denoiser.Configure(InpuWaveFormat);
     }
 
 
@@ -179,37 +242,9 @@ public class AudioManager : IHandle<SRClientUpdateMessage>
         
         var device = (MMDevice)_audioInputSingleton.SelectedAudioInput.Value;
 
-        if (!WineDetector.IsRunningUnderWine())
-        {
-            try
-            {
-                if (device != null)
-                {
-                    device.AudioEndpointVolume.Mute = false;
-                }
-            }
-            catch (Exception ex)
-            {
-                Logger.Warn(ex, "Failed to forcibly unmute: " + ex.Message);
-            }
-        }
+        _capture = new(device, InputWaveFormat);
 
-        _wasapiRecorder = new WasapiRecorderBuilder()
-                .WithDevice(device) // null is routed to default.
-                .WithLowLatency()
-                .WithCommunicationsMode()
-                .WithSharedMode()
-                .WithEventSync()
-                .WithFormat(InpuWaveFormat)
-                .Build();
-
-        _bufferedCount = 0;
-        _bufferedInput.AsSpan().Clear();
-
-        _wasapiRecorder.DataAvailable += WasapiCaptureOnDataAvailable;
-        _wasapiRecorder.RecordingStopped += WasapiCaptureOnRecordingStopped;
-
-        _wasapiRecorder.StartRecording();
+        Task.Run(OnAudioPacketAvailableAsync);
     }
 
     public void StartEncoding(string guid, InputDeviceManager inputManager,
@@ -219,9 +254,6 @@ public class AudioManager : IHandle<SRClientUpdateMessage>
 
         try
         {
-            _bufferedCount = 0;
-            _bufferedInput.AsSpan().Clear();
-
             InitMixers();
 
             //Audio manager should start / stop and cleanup based on connection successfull and disconnect
@@ -264,29 +296,74 @@ public class AudioManager : IHandle<SRClientUpdateMessage>
         InitVox();
 
         //Start UDP handler
-        _udpVoiceHandler =
-            new UDPVoiceHandler(guid, endPoint);
-        
-
-        _udpClientAudioProcessor = new UDPClientAudioProcessor(_udpVoiceHandler, this, guid);
-
-        _udpVoiceHandler.Connect();
-        _udpClientAudioProcessor.Start();
+        _udpClientAudioProcessor = new UDPClientAudioProcessor(new UDPVoiceHandler(guid, endPoint), this);
 
         EventBus.Instance.SubscribeOnBackgroundThread(this);
 
         AudioRecordingManager.Instance.Start(ClientStateSingleton.Instance.ShortGUID);
     }
 
-
-    private void WasapiCaptureOnRecordingStopped(object sender, StoppedEventArgs e)
+    private float GetRadioPanning(int radioId)
     {
-        Logger.Info("Recording Stopped");
+        ProfileSettingsKeys? settingType = null;
+        switch (radioId)
+        {
+            case 0:
+                settingType = ProfileSettingsKeys.IntercomChannel;
+                break;
+            case 1:
+                settingType = ProfileSettingsKeys.Radio1Channel;
+                break;
+            case 2:
+                settingType = ProfileSettingsKeys.Radio2Channel;
+                break;
+            case 3:
+                settingType = ProfileSettingsKeys.Radio3Channel;
+                break;
+            case 4:
+                settingType = ProfileSettingsKeys.Radio4Channel;
+                break;
+            case 5:
+                settingType = ProfileSettingsKeys.Radio5Channel;
+                break;
+            case 6:
+                settingType = ProfileSettingsKeys.Radio6Channel;
+                break;
+            case 7:
+                settingType = ProfileSettingsKeys.Radio7Channel;
+                break;
+            case 8:
+                settingType = ProfileSettingsKeys.Radio8Channel;
+                break;
+            case 9:
+                settingType = ProfileSettingsKeys.Radio9Channel;
+                break;
+            case 10:
+                settingType = ProfileSettingsKeys.Radio10Channel;
+                break;
+        }
+
+        float balance = 0f;
+        if (settingType.HasValue)
+        {
+            try
+            {
+                balance =_globalSettings.ProfileSettingsStore.GetClientSettingFloat(settingType.Value);
+            }
+            catch (Exception)
+            {
+                //ignore
+            }
+        }
+
+        return balance;
     }
+    
+
     // private WaveFileWriter _beforeWaveFile;
     // private WaveFileWriter _afterFileWriter;
 
-    private void ProcessFrame(Span<float> frame, bool recordAudio)
+    private async Task ProcessFrameAsync(Memory<float> frame, bool recordAudio)
     {
         try
         {
@@ -297,26 +374,23 @@ public class AudioManager : IHandle<SRClientUpdateMessage>
 
             if (_globalSettings.GetClientSettingBool(GlobalSettingsKeys.VOX))
             {
-                voice = DoesFrameContainSpeech(frame);
+                voice = DoesFrameContainSpeech(frame.Span);
             }
 
-            _denoiser.Bypass = !_globalSettings.GetClientSettingBool(GlobalSettingsKeys.Denoise);
-            _denoiser.Process(frame);
-
             //convert to dB
-            MicMax = (float)VolumeConversionHelper.CalculateRMS(frame);
+            MicMax = (float)VolumeConversionHelper.CalculateRMS(frame.Span);
 
             //encode as opus bytes
-            var encoded = new PooledArray<byte>(_encoder.MaxDataBytes);
-            var len = _encoder.Encode(frame, encoded.Span);
+            using var encoded = new PooledArray<byte>(_encoder.MaxDataBytes);
+            var len = _encoder.Encode(frame.Span, encoded.Span);
 
-            if (_udpVoiceHandler != null && len > 0)
+            if (_udpClientAudioProcessor != null && len > 0)
             {
                 //create copy with small buffer (client audio processor takes ownership).
                 var tightEncodedBuffer = encoded.Span.Slice(0, len).ToArray();
 
                 // Console.WriteLine("Sending: " + e.BytesRecorded);
-                var clientAudio = _udpClientAudioProcessor?.Send(tightEncodedBuffer, len, voice);
+                var clientAudio = await _udpClientAudioProcessor.SendAsync(tightEncodedBuffer, len, voice).ConfigureAwait(false);
 
                 // _beforeWaveFile.Write(pcmBytes, 0, pcmBytes.Length);
 
@@ -370,38 +444,16 @@ public class AudioManager : IHandle<SRClientUpdateMessage>
         }
     }
 
-    private void WasapiCaptureOnDataAvailable(ReadOnlySpan<byte> buffer, AudioClientBufferFlags flags, long devicePosition, long qpcPosition)
+    private async Task OnAudioPacketAvailableAsync()
     {
-        var asSamples = MemoryMarshal.Cast<byte, float>(buffer);
-
-        // https://learn.microsoft.com/en-us/windows/win32/api/audioclient/nf-audioclient-iaudiorenderclient-releasebuffer
-        // Treat as pure silence, ignore the values in the packet.
-        var forceSilence = (flags & AudioClientBufferFlags.Silent) != 0;
-
-        // We need to copy to an intermediate buffer, since the input one is RO.
-        var recordAudio = GlobalSettingsStore.Instance.GetClientSettingBool(GlobalSettingsKeys.RecordAudio);
-        while (!asSamples.IsEmpty)
+        var reader = _capture.SamplePackets;
+        await foreach (var samples in reader.ReadAllAsync().ConfigureAwait(false))
         {
-            var samplesToCopy = Math.Min(_bufferedInput.Length - _bufferedCount, asSamples.Length);
-            var destinationSpan = _bufferedInput.AsSpan(_bufferedCount, samplesToCopy);
-            if (!forceSilence)
+            using (samples)
             {
-                asSamples.Slice(0, samplesToCopy).CopyTo(destinationSpan);
+                var recordAudio = GlobalSettingsStore.Instance.GetClientSettingBool(GlobalSettingsKeys.RecordAudio);
+                await ProcessFrameAsync(samples.Memory, recordAudio);
             }
-            else
-            {
-                destinationSpan.Clear();
-            }
-
-            _bufferedCount += samplesToCopy;
-            if (_bufferedCount == _bufferedInput.Length)
-            {
-                ProcessFrame(_bufferedInput, recordAudio);
-                _bufferedCount = 0;
-            }
-
-            // Advance to the next slice to process.
-            asSamples = asSamples.Slice(samplesToCopy);
         }
     }
 
@@ -488,16 +540,23 @@ public class AudioManager : IHandle<SRClientUpdateMessage>
     private void InitMixers()
     {
         var stereoWaveFormat = WaveFormat.CreateIeeeFloatWaveFormat(Constants.OUTPUT_SAMPLE_RATE, 2);
-        _finalMixdown =
-            new SRSMixingSampleProvider(stereoWaveFormat);
-        _finalMixdown.ReadFully = true;
+        _finalMixdown = new(stereoWaveFormat)
+        {
+            ReadFully = true
+        };
 
-        _radioMixingProvider = new List<RadioMixingProvider>();
+        _pannedRadios = new(_clientStateSingleton.DcsPlayerRadioInfo.radios.Length);
+        _radioMixers = new(_clientStateSingleton.DcsPlayerRadioInfo.radios.Length);
         for (var i = 0; i < _clientStateSingleton.DcsPlayerRadioInfo.radios.Length; i++)
         {
-            var mix = new RadioMixingProvider(stereoWaveFormat, i);
-            _radioMixingProvider.Add(mix);
-            _finalMixdown.AddMixerInput(mix);
+            var radioMixer = new RadioMixingProvider(stereoWaveFormat, i);
+            var pannedRadio = new PanningSampleProvider(radioMixer)
+            {
+                Pan = GetRadioPanning(i),
+            };
+            _radioMixers.Add(radioMixer);
+            _pannedRadios.Add(pannedRadio);
+           _finalMixdown.AddMixerInput(pannedRadio);
         }
     }
 
@@ -511,12 +570,8 @@ public class AudioManager : IHandle<SRClientUpdateMessage>
         lock (lockObj)
         {
             //Stop input handler
-            _udpClientAudioProcessor?.Stop();
-            _udpClientAudioProcessor = null;
-
-            _wasapiRecorder?.StopRecording();
-            _wasapiRecorder?.Dispose();
-            _wasapiRecorder = null;
+            _capture?.Dispose();
+            _capture = null;
 
             //Debug Wav
             // _afterFileWriter?.Close();
@@ -534,11 +589,12 @@ public class AudioManager : IHandle<SRClientUpdateMessage>
 
             _volumeSampleProvider = null;
 
-            if (_radioMixingProvider != null)
-                foreach (var mixer in _radioMixingProvider)
+            if (_radioMixers != null)
+                foreach (var mixer in _radioMixers)
                     mixer.RemoveAllMixerInputs();
 
-            _radioMixingProvider = new List<RadioMixingProvider>();
+            _radioMixers = new();
+            _pannedRadios = new();
 
             _finalMixdown?.RemoveAllMixerInputs();
             _finalMixdown = null;
@@ -548,8 +604,8 @@ public class AudioManager : IHandle<SRClientUpdateMessage>
             _encoder?.Dispose();
             _encoder = null;
 
-            _udpVoiceHandler?.RequestStop();
-            _udpVoiceHandler = null;
+            _udpClientAudioProcessor?.Dispose();
+            _udpClientAudioProcessor = null;
 
             SpeakerMax = -100;
             MicMax = -100;
@@ -577,7 +633,7 @@ public class AudioManager : IHandle<SRClientUpdateMessage>
             client = new ClientAudioProvider();
             _clientsBufferedAudio[audio.OriginalClientGuid] = client;
 
-            foreach (var mixer in _radioMixingProvider) mixer.AddMixerInput(client);
+            foreach (var mixer in _radioMixers) mixer.AddMixerInput(client);
         }
 
         client.AddClientAudioSamples(audio);
@@ -593,7 +649,7 @@ public class AudioManager : IHandle<SRClientUpdateMessage>
 
         try
         {
-            foreach (var mixer in _radioMixingProvider) mixer.RemoveMixerInput(clientAudio);
+            foreach (var mixer in _radioMixers) mixer.RemoveMixerInput(clientAudio);
         }
         catch (Exception ex)
         {
@@ -617,11 +673,11 @@ public class AudioManager : IHandle<SRClientUpdateMessage>
 
     public void PlaySoundEffectStartTransmit(int sendingOn, bool enc, float volume, Modulation modulation)
     {
-        _radioMixingProvider[sendingOn]?.PlaySoundEffectStartTransmit(enc, volume, modulation);
+        _radioMixers[sendingOn]?.PlaySoundEffectStartTransmit(enc, volume, modulation);
     }
 
     public void PlaySoundEffectEndTransmit(int sendingOn, float radioVolume, Modulation radioModulation)
     {
-        _radioMixingProvider[sendingOn]?.PlaySoundEffectEndTransmit(radioVolume, radioModulation);
+        _radioMixers[sendingOn]?.PlaySoundEffectEndTransmit(radioVolume, radioModulation);
     }
 }

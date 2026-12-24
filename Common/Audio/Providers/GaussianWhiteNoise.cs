@@ -15,8 +15,8 @@ namespace Ciribob.DCS.SimpleRadio.Standalone.Common.Audio.Providers
         // Generate normal distribution via Box-Mueller.
         private (double, double) NextRandoms()
         {
-            var u1 = Math.Max(random.NextDouble(), 1e-9);
-            var u2 = Math.Max(random.NextDouble(), 1e-9);
+            var u1 = random.NextDouble();
+            var u2 = random.NextDouble();
 
             var radius = Math.Sqrt(-2 * Math.Log(u1));
             var theta = 2 * Math.PI * u2;

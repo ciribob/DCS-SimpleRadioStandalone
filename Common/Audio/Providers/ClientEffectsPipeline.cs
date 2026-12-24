@@ -15,6 +15,7 @@ using System.Collections.Frozen;
 using System.Collections.Generic;
 using System.IO;
 using System.Numerics;
+using System.Numerics.Tensors;
 using System.Runtime.InteropServices;
 using System.Text.Json;
 
@@ -124,7 +125,7 @@ namespace Ciribob.DCS.SimpleRadio.Standalone.Common.Audio.Providers
             radioModel.RxEffectProvider.Process(drySpan);
 
             // Wrap with ClippingProvider if needed
-            ISampleProvider finalProvider = new TransmissionProvider(drySourceBuffer.Array.AsMemory(0, drySourceBuffer.Length));
+            ISampleProvider finalProvider = new TransmissionProvider(drySourceBuffer.Memory);
             if (clippingEnabled && radioEffectRatio > 0f)
                 finalProvider = new ClippingProvider(finalProvider, -1f, 1f);
 
@@ -145,22 +146,7 @@ namespace Ciribob.DCS.SimpleRadio.Standalone.Common.Audio.Providers
 
         internal void Mix(Span<float> target, ReadOnlySpan<float> source)
         {
-            var vectorSize = Vector<float>.Count;
-            var remainder = source.Length % vectorSize;
-
-
-            for (var i = 0; i < source.Length - remainder; i += vectorSize)
-            {
-                var v_source = Vector.LoadUnsafe(ref MemoryMarshal.GetReference(source), (nuint)i);
-                var v_current = Vector.LoadUnsafe(ref MemoryMarshal.GetReference(target), (nuint)i);
-
-                (v_current + v_source).CopyTo(target.Slice(i, vectorSize));
-            }
-
-            for (var i = source.Length - remainder; i < source.Length; ++i)
-            {
-                target[i] += source[i];
-            }
+            TensorPrimitives.Add(source, target.Slice(0, source.Length), target);
         }
     }
 }

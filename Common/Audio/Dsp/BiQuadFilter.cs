@@ -1,4 +1,5 @@
-﻿using System.Text.Json.Serialization;
+﻿using System;
+using System.Text.Json.Serialization;
 
 namespace Ciribob.DCS.SimpleRadio.Standalone.Common.Audio.Dsp
 {
@@ -8,6 +9,11 @@ namespace Ciribob.DCS.SimpleRadio.Standalone.Common.Audio.Dsp
         public float Transform(float input)
         {
             return Filter.Transform(input);
+        }
+
+        public void Transform(ReadOnlySpan<float> source, Span<float> destination)
+        {
+            Filter.Transform(source, destination);
         }
     }
 }

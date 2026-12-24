@@ -36,12 +36,7 @@ namespace Ciribob.DCS.SimpleRadio.Standalone.Common.Audio.Providers
         private int Position { get; set; } = 0;
 
 
-        private CachedAudioEffect Effect;
-
-        public CachedEffectProvider(CachedAudioEffect Effect)
-        {
-            this.Effect = Effect;
-        }
+        public CachedAudioEffect Effect { get; init; }
 
         protected virtual int PositionRollover(int position, int toneLength)
         {

@@ -28,7 +28,6 @@ public class ExternalAudioClient : IHandle<TCPClientStatusMessage>
 
     private TaskCompletionSource completedTCS = new();
     private CancellationTokenSource finished;
-    private UDPVoiceHandler udpVoiceHandler;
     private Program.Options opts;
     private IPEndPoint endPoint;
     private readonly byte[] encryptionBytes;
@@ -67,6 +66,7 @@ public class ExternalAudioClient : IHandle<TCPClientStatusMessage>
         var radioInfoBase = new PlayerRadioInfoBase();
         radioInfoBase.radios[1].modulation = modulation[0];
         radioInfoBase.radios[1].freq = freq[0]; // get into Hz
+        radioInfoBase.radios[1].Model = opts.Model;
         radioInfoBase.unitId = unitId;
 
         Logger.Info($"Starting with params:");
@@ -105,20 +105,15 @@ public class ExternalAudioClient : IHandle<TCPClientStatusMessage>
         }
        
         Logger.Info("Finished - Closing");
-
-        udpVoiceHandler?.RequestStop();
         srsClientSyncHandler?.RequestDisconnectAsync();
     }
 
     private async Task ReadyToSendAsync()
     {
-        if (udpVoiceHandler == null)
-        {
-            Logger.Info($"Connecting UDP VoIP {endPoint}");
-            udpVoiceHandler = new UDPVoiceHandler(Guid, endPoint);
-            udpVoiceHandler.Connect();
-            _ = Task.Run(SendAudioAsync);
-        }
+        Logger.Info($"Connecting UDP VoIP {endPoint}");
+        var udpVoiceHandler = new UDPVoiceHandler(Guid, endPoint);
+        await SendAudioAsync(udpVoiceHandler);
+        udpVoiceHandler.RequestStop();
     }
 
     private void Disconnected()
@@ -126,7 +121,7 @@ public class ExternalAudioClient : IHandle<TCPClientStatusMessage>
         completedTCS.SetResult();
     }
 
-    private async Task SendAudioAsync()
+    private async Task SendAudioAsync(UDPVoiceHandler udpVoiceHandler)
     {
         Logger.Info("Sending Audio... Please Wait");
         var audioGenerator = new AudioGenerator(opts);
@@ -170,7 +165,7 @@ public class ExternalAudioClient : IHandle<TCPClientStatusMessage>
                     PacketNumber = packetNumber++
                 };
 
-                udpVoiceHandler.Send(udpVoicePacket);
+                await udpVoiceHandler.SendAsync(udpVoicePacket).ConfigureAwait(false);
                 count++;
                 if (count % 50 == 0)
                 {

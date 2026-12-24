@@ -43,7 +43,7 @@ namespace Ciribob.DCS.SimpleRadio.Standalone.Common.Audio.Providers
             // Dry/original provider
             using var dryBuffer = new PooledArray<float>(audioOut.Length);
             audioOut.CopyTo(dryBuffer.Span);
-            ISampleProvider provider = new TransmissionProvider(dryBuffer.Array.AsMemory(0, dryBuffer.Length));
+            ISampleProvider provider = new TransmissionProvider(dryBuffer.Memory);
 
 
             TxRadioModel radioModel = null;
@@ -76,7 +76,7 @@ namespace Ciribob.DCS.SimpleRadio.Standalone.Common.Audio.Providers
             radioModel?.TxEffectProvider.Process(wetBuffer.Span.Slice(0, samplesRead));
 
             // Now finalize.
-            ISampleProvider wetProvider = new TransmissionProvider(wetBuffer.Array.AsMemory(0, samplesRead));
+            ISampleProvider wetProvider = new TransmissionProvider(wetBuffer.Memory);
 
             wetProvider = new ClippingProvider(wetProvider, -1, 1);
             // Mix dry and wet, and apply volume on the end result.
@@ -142,7 +142,7 @@ namespace Ciribob.DCS.SimpleRadio.Standalone.Common.Audio.Providers
             // Apply user defined noise attenuation/gain
             noiseGainDB += isHFNoise ? HFNoiseGainOffsetDB : NoiseGainOffsetDB;
             // Apply radio model noise attenuation/gain.
-            noiseGainDB += radioModel.NoiseGain;
+            //noiseGainDB += radioModel.NoiseGain;
 
             var noiseGeneratorGainDB = !isHFNoise ? noiseGainDB : 0f;
 
@@ -327,8 +327,14 @@ namespace Ciribob.DCS.SimpleRadio.Standalone.Common.Audio.Providers
             var loadedTones = new Dictionary<CachedAudioEffect.AudioEffectTypes, VolumeCachedEffectProvider>();
             
             var effectProvider = CachedAudioEffectProvider.Instance;
-            loadedTones.Add(CachedAudioEffect.AudioEffectTypes.NATO_TONE, new VolumeCachedEffectProvider(new CachedEffectProvider(effectProvider.NATOTone)));
-            loadedTones.Add(CachedAudioEffect.AudioEffectTypes.HAVEQUICK_TONE, new VolumeCachedEffectProvider(new CachedEffectProvider(effectProvider.HAVEQUICKTone)));
+            loadedTones.Add(CachedAudioEffect.AudioEffectTypes.NATO_TONE, new VolumeCachedEffectProvider(new CachedEffectProvider()
+            {
+                Effect = effectProvider.NATOTone
+            }));
+            loadedTones.Add(CachedAudioEffect.AudioEffectTypes.HAVEQUICK_TONE, new VolumeCachedEffectProvider(new CachedEffectProvider()
+            {
+                Effect = effectProvider.HAVEQUICKTone
+            }));
 
             ToneProviders = loadedTones.ToFrozenDictionary();
         }

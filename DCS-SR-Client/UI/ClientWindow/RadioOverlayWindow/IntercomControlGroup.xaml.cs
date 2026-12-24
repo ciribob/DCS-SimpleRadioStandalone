@@ -59,7 +59,7 @@ public partial class IntercomControlGroup : UserControl
 
         if (dcsPlayerRadioInfo == null || !dcsPlayerRadioInfo.IsCurrent())
         {
-            RadioActive.Fill = new SolidColorBrush(Colors.Red);
+            RadioActive.Fill = Brushes.Disabled;
 
             RadioVolume.IsEnabled = false;
 
@@ -69,19 +69,16 @@ public partial class IntercomControlGroup : UserControl
         else
         {
             var currentRadio = dcsPlayerRadioInfo.radios[RadioId];
-            var transmitting = _clientStateSingleton.RadioSendingState;
-            var receiveState = _clientStateSingleton.RadioReceivingState[RadioId];
-            if (receiveState != null && receiveState.IsReceiving)
+            if (currentRadio.IsReceiving)
             {
-                RadioActive.Fill = new SolidColorBrush((Color)ColorConverter.ConvertFromString("#96FF6D"));
+                RadioActive.Fill = Brushes.Receiving;
             }
-            else if (RadioId == dcsPlayerRadioInfo.selected ||
-                     (transmitting.IsSending && transmitting.SendingOn == RadioId))
+            else if (RadioId == dcsPlayerRadioInfo.selected) 
             {
-                if (transmitting.IsSending && transmitting.SendingOn == RadioId)
-                    RadioActive.Fill = new SolidColorBrush((Color)ColorConverter.ConvertFromString("#96FF6D"));
+                if (currentRadio.IsSending)
+                    RadioActive.Fill = Brushes.Transmitting;
                 else
-                    RadioActive.Fill = new SolidColorBrush(Colors.Green);
+                    RadioActive.Fill = Brushes.Selected;
             }
             else
             {
@@ -92,10 +89,10 @@ public partial class IntercomControlGroup : UserControl
                     // }
                     // else
                     // {
-                    RadioActive.Fill = new SolidColorBrush(Colors.DarkBlue);
+                    RadioActive.Fill = Brushes.SelectedSimultaneous;
                 // }
                 else
-                    RadioActive.Fill = new SolidColorBrush(Colors.Orange);
+                    RadioActive.Fill = Brushes.Idle;
             }
 
             if (currentRadio.modulation == Modulation.INTERCOM) //intercom
@@ -107,7 +104,7 @@ public partial class IntercomControlGroup : UserControl
             else
             {
                 RadioLabel.Text = Properties.Resources.OverlayNoIntercom;
-                RadioActive.Fill = new SolidColorBrush(Colors.Red);
+                RadioActive.Fill = Brushes.Disabled;
                 RadioVolume.IsEnabled = false;
             }
 

@@ -42,6 +42,7 @@
         <PackageReference Include="Octokit" Version="14.0.0" />
         <PackageReference Include="sharpconfig" Version="4.1.0" />
         <PackageReference Include="SharpOpenNat" Version="4.0.19" />
+        <PackageReference Include="ThomasLevesque.WeakEvent" Version="4.1.0" />
     </ItemGroup>
     <ItemGroup>
         <Compile Update="Properties\Resources.Designer.cs">

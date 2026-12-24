@@ -1,15 +1,16 @@
-﻿using System.Globalization;
-using System.Windows;
-using System.Windows.Controls;
-using System.Windows.Input;
-using System.Windows.Media;
-using Ciribob.DCS.SimpleRadio.Standalone.Client.Network.DCS.Models.DCSState;
+﻿using Ciribob.DCS.SimpleRadio.Standalone.Client.Network.DCS.Models.DCSState;
 using Ciribob.DCS.SimpleRadio.Standalone.Client.Singletons;
 using Ciribob.DCS.SimpleRadio.Standalone.Client.UI.ClientWindow.RadioOverlayWindow.PresetChannels;
 using Ciribob.DCS.SimpleRadio.Standalone.Client.Utils;
 using Ciribob.DCS.SimpleRadio.Standalone.Common.Helpers;
 using Ciribob.DCS.SimpleRadio.Standalone.Common.Models.Player;
 using Ciribob.DCS.SimpleRadio.Standalone.Common.Network.Singletons;
+using Ciribob.DCS.SimpleRadio.Standalone.Common.Settings.Setting;
+using System.Globalization;
+using System.Windows;
+using System.Windows.Controls;
+using System.Windows.Input;
+using System.Windows.Media;
 
 namespace Ciribob.DCS.SimpleRadio.Standalone.Client.UI.ClientWindow.RadioOverlayWindow;
 
@@ -229,7 +230,7 @@ public partial class RadioControlGroup : UserControl
 
         if (dcsPlayerRadioInfo == null || !dcsPlayerRadioInfo.IsCurrent())
         {
-            RadioActive.Fill = new SolidColorBrush(Colors.Red);
+            RadioActive.Fill = Brushes.Disabled;
             RadioLabel.Text = Properties.Resources.OverlayNoRadio;
             RadioFrequency.Text = Properties.Resources.ValueUnknown;
 
@@ -248,13 +249,12 @@ public partial class RadioControlGroup : UserControl
 
             if (currentRadio == null) return;
 
-            var transmitting = _clientStateSingleton.RadioSendingState;
             if (RadioId == dcsPlayerRadioInfo.selected)
             {
-                if (transmitting.IsSending && transmitting.SendingOn == RadioId)
-                    RadioActive.Fill = new SolidColorBrush((Color)ColorConverter.ConvertFromString("#96FF6D"));
+                if (currentRadio.IsSending)
+                    RadioActive.Fill = Brushes.Transmitting;
                 else
-                    RadioActive.Fill = new SolidColorBrush(Colors.Green);
+                    RadioActive.Fill = Brushes.Selected;
             }
             else
             {
@@ -265,15 +265,15 @@ public partial class RadioControlGroup : UserControl
                     // }
                     // else
                     // {
-                    RadioActive.Fill = new SolidColorBrush(Colors.DarkBlue);
+                    RadioActive.Fill = Brushes.SelectedSimultaneous;
                 // }
                 else
-                    RadioActive.Fill = new SolidColorBrush(Colors.Orange);
+                    RadioActive.Fill = Brushes.Idle;
             }
 
             if (currentRadio.modulation == Modulation.DISABLED) // disabled
             {
-                RadioActive.Fill = new SolidColorBrush(Colors.Red);
+                RadioActive.Fill = Brushes.Disabled;
                 RadioLabel.Text = Properties.Resources.OverlayNoRadio;
                 RadioFrequency.Text = Properties.Resources.ValueUnknown;
 
@@ -460,9 +460,9 @@ public partial class RadioControlGroup : UserControl
             }
 
             if (currentRadio.retransmit)
-                Retransmit.Foreground = new SolidColorBrush(Colors.Red);
+                Retransmit.Foreground = Brushes.Retransmitting;
             else
-                Retransmit.Foreground = new SolidColorBrush(Colors.White);
+                Retransmit.Foreground = Brushes.White;
         }
         else
         {
@@ -475,31 +475,35 @@ public partial class RadioControlGroup : UserControl
         var dcsPlayerRadioInfo = _clientStateSingleton.DcsPlayerRadioInfo;
         if (dcsPlayerRadioInfo == null)
         {
-            RadioFrequency.Foreground = new SolidColorBrush((Color)ColorConverter.ConvertFromString("#00FF00"));
+            RadioFrequency.Foreground = Brushes.ElectricGreen;
         }
         else
         {
-            var receiveState = _clientStateSingleton.RadioReceivingState[RadioId];
+            var radio = RadioHelper.GetRadio(RadioId);
             //check if current
 
-            if (receiveState == null || !receiveState.IsReceiving)
+            if (radio == null || !radio.IsReceivingAny)
             {
-                RadioFrequency.Foreground =
-                    new SolidColorBrush((Color)ColorConverter.ConvertFromString("#00FF00"));
+                RadioFrequency.Foreground = Brushes.ElectricGreen;
             }
-            else if (receiveState != null && receiveState.IsReceiving)
+            else if (radio.IsReceivingAny)
             {
-                if (receiveState.SentBy.Length > 0) RadioFrequency.Text = receiveState.SentBy;
+                var canShowTransmitterName = SyncedServerSettings.Instance.GetSettingAsBool(ServerSettingsKeys.SHOW_TRANSMITTER_NAME);
+                if (canShowTransmitterName)
+                {
+                    // Gives priority to the secondary (emergency) frequency.
+                    var emitterGuid = radio.IsReceivingSecondary ? radio.ReceivedSecondaryFrom : radio.ReceivedFrom;
+                    if (ConnectedClientsSingleton.Instance.TryGetValue(emitterGuid, out var emitter))
+                    {
+                        RadioFrequency.Text = emitter.Name;
+                    }
+                }
 
-                if (receiveState.IsSecondary)
-                    RadioFrequency.Foreground = new SolidColorBrush(Colors.Red);
-                else
-                    RadioFrequency.Foreground = new SolidColorBrush(Colors.White);
+                RadioFrequency.Foreground = radio.IsReceivingSecondary ? Brushes.SecondaryReceiver : Brushes.PrimaryReceiver;
             }
             else
             {
-                RadioFrequency.Foreground =
-                    new SolidColorBrush((Color)ColorConverter.ConvertFromString("#00FF00"));
+                RadioFrequency.Foreground = Brushes.ElectricGreen;
             }
         }
     }

@@ -79,6 +79,12 @@
         "resolved": "4.0.19",
         "contentHash": "kc9xubcDMkIuFYX9zcVIEG6/MMSCHumNsgWSJxLvz2miAiHh8lVIuah67j/hu+GlUkuD/HVAhUrllTbUyOBRKg=="
       },
+      "ThomasLevesque.WeakEvent": {
+        "type": "Direct",
+        "requested": "[4.1.0, )",
+        "resolved": "4.1.0",
+        "contentHash": "mcp8UoYXWvPmud7UJmREULQLxLmX6SYet2pyZUHpcmIiku3JoqEilPUu9QeUZrV7fOCp0Pfva/VDhG+n3afGyg=="
+      },
       "Concentus": {
         "type": "Transitive",
         "resolved": "2.2.2",

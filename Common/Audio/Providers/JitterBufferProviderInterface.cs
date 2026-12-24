@@ -33,8 +33,7 @@ internal class JitterBufferProviderInterface
 
     JitterBuffer<JitterBufferAudio>.Status Get(int span, out JitterBuffer<JitterBufferAudio>.Packet packet)
     {
-        // #TODO: lock (_lock) with C# 13
-        using (_lock.EnterScope())
+        lock (_lock)
         {
             return _jitter.Get(span, out packet);
         }
@@ -42,8 +41,7 @@ internal class JitterBufferProviderInterface
 
     void Put(JitterBuffer<JitterBufferAudio>.Packet packet)
     {
-        // #TODO: lock (_lock) with C# 13
-        using (_lock.EnterScope())
+        lock (_lock)
         {
             _jitter.Put(packet);
         }
@@ -51,8 +49,7 @@ internal class JitterBufferProviderInterface
 
     void Tick()
     {
-        // #TODO: lock (_lock) with C# 13
-        using (_lock.EnterScope())
+        lock (_lock)
         {
             _jitter.RemainingSpan(_packet != null ? _packet.span : 0);
             _jitter.Tick();
@@ -61,7 +58,7 @@ internal class JitterBufferProviderInterface
 
     bool Available()
     {
-        using (_lock.EnterScope())
+        lock (_lock)
         {
             return _jitter.Available;
         }

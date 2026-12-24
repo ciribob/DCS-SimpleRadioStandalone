@@ -1,23 +1,26 @@
-﻿using System;
-using System.Collections.Generic;
-using System.Threading;
-using System.Threading.Tasks;
-using System.Windows.Threading;
-using Caliburn.Micro;
+﻿using Caliburn.Micro;
 using Ciribob.DCS.SimpleRadio.Standalone.Client.Network.DCS;
 using Ciribob.DCS.SimpleRadio.Standalone.Client.Network.DCS.Models.DCSState;
 using Ciribob.DCS.SimpleRadio.Standalone.Client.Network.Models;
 using Ciribob.DCS.SimpleRadio.Standalone.Client.Network.VAICOM.Models;
 using Ciribob.DCS.SimpleRadio.Standalone.Client.Settings.RadioChannels;
 using Ciribob.DCS.SimpleRadio.Standalone.Client.UI.ClientWindow.RadioOverlayWindow.PresetChannels;
+using Ciribob.DCS.SimpleRadio.Standalone.Client.Utils;
 using Ciribob.DCS.SimpleRadio.Standalone.Common;
 using Ciribob.DCS.SimpleRadio.Standalone.Common.Helpers;
 using Ciribob.DCS.SimpleRadio.Standalone.Common.Models;
 using Ciribob.DCS.SimpleRadio.Standalone.Common.Models.EventMessages;
 using Ciribob.DCS.SimpleRadio.Standalone.Common.Models.Player;
+using Ciribob.DCS.SimpleRadio.Standalone.Common.Network.Server;
 using Ciribob.DCS.SimpleRadio.Standalone.Common.Network.Singletons;
 using Ciribob.DCS.SimpleRadio.Standalone.Common.Settings;
+using Ciribob.DCS.SimpleRadio.Standalone.Common.Settings.Input;
 using Ciribob.DCS.SimpleRadio.Standalone.Common.Settings.Setting;
+using System;
+using System.Collections.Generic;
+using System.Threading;
+using System.Threading.Tasks;
+using System.Windows.Threading;
 using RadioReceivingState = Ciribob.DCS.SimpleRadio.Standalone.Common.Models.RadioReceivingState;
 
 namespace Ciribob.DCS.SimpleRadio.Standalone.Client.Singletons;
@@ -25,9 +28,6 @@ namespace Ciribob.DCS.SimpleRadio.Standalone.Client.Singletons;
 public sealed class ClientStateSingleton : PropertyChangedBaseClass, IHandle<TCPClientStatusMessage>
 {
     public delegate bool RadioUpdatedCallback();
-
-    private static volatile ClientStateSingleton _instance;
-    private static readonly object _lock = new();
 
     private static readonly DispatcherTimer _timer = new();
     private readonly DCSAutoConnectHandler _dcsAutoConnectHandler;
@@ -48,7 +48,6 @@ public sealed class ClientStateSingleton : PropertyChangedBaseClass, IHandle<TCP
     private ClientStateSingleton()
     {
         RadioSendingState = new RadioSendingState();
-        RadioReceivingState = new RadioReceivingState[11];
 
         ShortGUID = ShortGuid.NewGuid();
         DcsPlayerRadioInfo = new DCSPlayerRadioInfo();
@@ -111,7 +110,6 @@ public sealed class ClientStateSingleton : PropertyChangedBaseClass, IHandle<TCP
     public long LastPostionCoalitionSent { get; set; }
 
     public RadioSendingState RadioSendingState { get; set; }
-    public RadioReceivingState[] RadioReceivingState { get; }
 
     public bool IsConnected
     {
@@ -185,20 +183,7 @@ public sealed class ClientStateSingleton : PropertyChangedBaseClass, IHandle<TCP
 
     public VAICOMMessageWrapper InhibitTX { get; set; } = new(); //used to temporarily stop PTT for VAICOM
 
-    public static ClientStateSingleton Instance
-    {
-        get
-        {
-            if (_instance == null)
-                lock (_lock)
-                {
-                    if (_instance == null)
-                        _instance = new ClientStateSingleton();
-                }
-
-            return _instance;
-        }
-    }
+    public static ClientStateSingleton Instance { get; } = new();
 
     public int IntercomOffset { get; set; }
 
@@ -302,4 +287,305 @@ public sealed class ClientStateSingleton : PropertyChangedBaseClass, IHandle<TCP
     {
         _dcsAutoConnectHandler?.Stop();
     }
+
+    #region Radio Devices
+    public List<int> CurrentlyBlockedRadios()
+    {
+        var transmitting = new List<int>();
+        if (!SyncedServerSettings.Instance.GetSettingAsBool(ServerSettingsKeys.IRL_RADIO_TX)) return transmitting;
+
+        if (!IsPttPressed) return transmitting;
+
+        //Currently transmitting - PTT must be true - figure out if we can hear on those radios
+
+        var currentRadio =
+            DcsPlayerRadioInfo.radios[DcsPlayerRadioInfo.selected];
+
+        if (currentRadio.modulation == Modulation.FM
+            || currentRadio.modulation == Modulation.SINCGARS
+            || currentRadio.modulation == Modulation.AM
+            || currentRadio.modulation == Modulation.MIDS
+            || currentRadio.modulation == Modulation.HAVEQUICK)
+            //only AM and FM block - SATCOM etc dont
+            transmitting.Add(DcsPlayerRadioInfo.selected);
+
+
+        if (DcsPlayerRadioInfo.simultaneousTransmission)
+            // Skip intercom
+            for (var i = 1; i < 11; i++)
+            {
+                var radio = DcsPlayerRadioInfo.radios[i];
+                if ((radio.modulation == Modulation.FM || radio.modulation == Modulation.SINCGARS ||
+                     radio.modulation == Modulation.AM) && radio.simul &&
+                    i != DcsPlayerRadioInfo.selected)
+                    transmitting.Add(i);
+            }
+
+        return transmitting;
+    }
+    #endregion Radio Devices
+
+    #region PTT
+    private long _firstPTTPress; // to delay start PTT time
+    private volatile bool _intercomPtt;
+    private long _lastPTTPress; // to handle dodgy PTT - release time
+    private volatile bool _ptt;
+    private long _lastVOXSend;
+
+    public bool IsPttPressed => _ptt || DcsPlayerRadioInfo.ptt;
+    public bool IsIntercomPttPressed => _intercomPtt;
+
+    public void StartPTTListening()
+    {
+        _ptt = false;
+        _intercomPtt = false;
+        InputDeviceManager.Instance.StartPTTListening(PTTHandler);
+    }
+
+    public void StopPTTListening()
+    {
+        InputDeviceManager.Instance.StopListening();
+        _ptt = false;
+        _intercomPtt = false;
+        RadioSendingState.IsSending = false;
+    }
+
+    //TODO add support for HotMic and Intercom PTT
+    //See UDPVoiceHandler in SRS
+    public List<DCSRadio> PTTPressed(out int sendingOn, bool voice)
+    {
+        sendingOn = -1;
+        if (InhibitTX.InhibitTX)
+        {
+            var time = new TimeSpan(DateTime.Now.Ticks - InhibitTX.LastReceivedAt);
+
+            //inhibit for up to 5 seconds since the last message from VAICOM
+            if (time.TotalSeconds < 5) return new List<DCSRadio>();
+        }
+
+        var radioInfo = DcsPlayerRadioInfo;
+        //If its a hot intercom and thats not the currently selected radio
+        //this is special logic currently for the gazelle as it has a hot mic, but no way of knowing if you're transmitting from the module itself
+        //so we have to figure out what you're transmitting on in SRS
+        if ((radioInfo.intercomHotMic
+             && radioInfo.selected != 0
+             && !IsPttPressed
+            //remove restriction on hotmic
+            //   && radioInfo.control == DCSPlayerRadioInfo.RadioSwitchControls.IN_COCKPIT
+            )
+            || IsIntercomPttPressed)
+            if (radioInfo.radios[0].modulation == Modulation.INTERCOM)
+            {
+                var intercom = new List<DCSRadio>();
+                intercom.Add(radioInfo.radios[0]);
+                sendingOn = 0;
+
+                //check if hot mic ONLY activation
+                if (radioInfo.intercomHotMic && voice)
+                {
+                    //only send on hotmic and voice 
+                    //voice is always true is voice detection is disabled
+                    //now check for lastHotmicVoice
+                    _lastVOXSend = DateTime.Now.Ticks;
+                    return intercom;
+                }
+
+                if (radioInfo.intercomHotMic && !voice)
+                {
+                    var lastVOXSendDiff = new TimeSpan(DateTime.Now.Ticks - _lastVOXSend);
+                    if (lastVOXSendDiff.TotalMilliseconds <
+                        GlobalSettingsStore.Instance.GetClientSettingInt(GlobalSettingsKeys.VOXMinimumTime)) return intercom;
+
+                    //VOX no longer detected
+                    return new List<DCSRadio>();
+                }
+
+                return intercom;
+            }
+
+        var transmittingRadios = new List<DCSRadio>();
+        if (IsPttPressed)
+        {
+            // Always add currently selected radio (if valid)
+            var currentSelected = DcsPlayerRadioInfo.selected;
+            DCSRadio currentlySelectedRadio = null;
+            if (currentSelected >= 0
+                && currentSelected < DcsPlayerRadioInfo.radios.Length)
+            {
+                currentlySelectedRadio = DcsPlayerRadioInfo.radios[currentSelected];
+
+                if (currentlySelectedRadio != null && currentlySelectedRadio.modulation !=
+                                                   Modulation.DISABLED
+                                                   && (currentlySelectedRadio.freq > 100 ||
+                                                       currentlySelectedRadio.modulation ==
+                                                       Modulation.INTERCOM)
+                                                   && currentlySelectedRadio.rxOnly == false)
+                {
+                    sendingOn = currentSelected;
+                    transmittingRadios.Add(currentlySelectedRadio);
+                }
+            }
+
+            // Add all radios toggled for simultaneous transmission if the global flag has been set
+            if (DcsPlayerRadioInfo.simultaneousTransmission)
+            {
+                //dont transmit on all if the INTERCOM is selected & AWACS
+                if (currentSelected == 0 && currentlySelectedRadio.modulation == Modulation.INTERCOM &&
+                    DcsPlayerRadioInfo.inAircraft == false)
+                {
+                    //even if simul transmission is enabled - if we're an AWACS we probably dont want this
+                    var intercom = new List<DCSRadio>()
+                    {
+                        radioInfo.radios[0]
+                    };
+                    sendingOn = 0;
+                    return intercom;
+                }
+
+                var i = 0;
+                foreach (var radioBase in DcsPlayerRadioInfo.radios)
+                {
+                    var radio = radioBase;
+                    if (radio != null && radio.simul && radio.modulation != Modulation.DISABLED
+                        && (radio.freq > 100 || radio.modulation == Modulation.INTERCOM)
+                        && radio.rxOnly == false
+                        && !transmittingRadios.Contains(radio)
+                       ) // Make sure we don't add the selected radio twice
+                    {
+                        if (sendingOn == -1) sendingOn = i;
+                        transmittingRadios.Add(radio);
+                    }
+
+                    i++;
+                }
+            }
+        }
+
+        return transmittingRadios;
+    }
+
+    private void PTTHandler(List<InputBindState> pressed)
+    {
+        var radios = DcsPlayerRadioInfo;
+
+        var radioSwitchPtt =
+            GlobalSettingsStore.Instance.ProfileSettingsStore.GetClientSettingBool(ProfileSettingsKeys.RadioSwitchIsPTT);
+        var radioSwitchPttWhenValid =
+            GlobalSettingsStore.Instance.ProfileSettingsStore.GetClientSettingBool(ProfileSettingsKeys
+                .RadioSwitchIsPTTOnlyWhenValid);
+
+        //store the current PTT state and radios
+        var currentRadioId = radios.selected;
+        var currentPtt = _ptt;
+
+        var ptt = false;
+        var intercomPtt = false;
+        foreach (var inputBindState in pressed)
+            if (inputBindState.IsActive)
+            {
+                //radio switch?
+                if ((int)inputBindState.MainDevice.InputBind >= (int)InputBinding.Intercom &&
+                    (int)inputBindState.MainDevice.InputBind <= (int)InputBinding.Switch10)
+                {
+                    //gives you radio id if you minus 100
+                    var radioId = (int)inputBindState.MainDevice.InputBind - 100;
+
+                    if (radioId < DcsPlayerRadioInfo.radios.Length)
+                    {
+                        var clientRadio = DcsPlayerRadioInfo.radios[radioId];
+
+                        if (RadioHelper.SelectRadio(radioId))
+                        {
+                            //turn on PTT
+                            if (radioSwitchPttWhenValid || radioSwitchPtt)
+                            {
+                                _lastPTTPress = DateTime.Now.Ticks;
+                                ptt = true;
+                                //Store last release time
+                            }
+                        }
+                        else
+                        {
+                            //turn on PTT even if not valid radio switch
+                            if (radioSwitchPtt)
+                            {
+                                _lastPTTPress = DateTime.Now.Ticks;
+                                ptt = true;
+                            }
+                        }
+                    }
+                }
+                else if (inputBindState.MainDevice.InputBind == InputBinding.Ptt)
+                {
+                    _lastPTTPress = DateTime.Now.Ticks;
+                    ptt = true;
+                }
+                else if (inputBindState.MainDevice.InputBind == InputBinding.IntercomPTT)
+                {
+                    intercomPtt = true;
+                }
+            }
+
+        /**
+     * Handle DELAYING PTT START
+     */
+
+        if (!ptt)
+            //reset
+            _firstPTTPress = -1;
+
+        if (_firstPTTPress == -1 && ptt) _firstPTTPress = DateTime.Now.Ticks;
+
+        if (ptt)
+        {
+            //should inhibit for a bit
+            var startDiff = new TimeSpan(DateTime.Now.Ticks - _firstPTTPress);
+
+            var startInhibit = GlobalSettingsStore.Instance.ProfileSettingsStore
+                .GetClientSettingFloat(ProfileSettingsKeys.PTTStartDelay);
+
+            if (startDiff.TotalMilliseconds < startInhibit)
+            {
+                _ptt = false;
+                _lastPTTPress = -1;
+                return;
+            }
+        }
+
+        /**
+         * End Handle DELAYING PTT START
+         */
+
+
+        /**
+         * Start Handle PTT HOLD after release
+         */
+
+        //if length is zero - no keybinds or no PTT pressed set to false
+        var diff = new TimeSpan(DateTime.Now.Ticks - _lastPTTPress);
+
+        //Release the PTT ONLY if X ms have passed and we didnt switch radios to handle
+        //shitty buttons
+        var releaseTime = GlobalSettingsStore.Instance.ProfileSettingsStore
+            .GetClientSettingFloat(ProfileSettingsKeys.PTTReleaseDelay);
+
+        if (!ptt
+            && releaseTime > 0
+            && diff.TotalMilliseconds <= releaseTime
+            && currentRadioId == radios.selected)
+            ptt = true;
+
+        /**
+         * End Handle PTT HOLD after release
+         */
+
+
+        _intercomPtt = intercomPtt;
+        _ptt = ptt;
+
+        //inhibit for up to 5 seconds since the last message from VAICOM if active.
+        var pttActive = !InhibitTX.InhibitTX || (TimeSpan.FromTicks(DateTime.Now.Ticks - InhibitTX.LastReceivedAt) >= TimeSpan.FromSeconds(5));
+        DcsPlayerRadioInfo.UpdatePTT(pttActive && _ptt, pttActive && _intercomPtt);
+    }
+    #endregion
 }

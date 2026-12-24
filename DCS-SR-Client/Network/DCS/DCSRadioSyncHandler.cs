@@ -219,7 +219,6 @@ public class DCSRadioSyncHandler : IHandle<EAMConnectedMessage>, IHandle<EAMDisc
             {
                 RadioInfo = _clientStateSingleton.DcsPlayerRadioInfo,
                 RadioSendingState = _clientStateSingleton.RadioSendingState,
-                RadioReceivingState = _clientStateSingleton.RadioReceivingState,
                 ClientCountConnected = _clients.Total,
                 TunedClients = tunedClients
             };

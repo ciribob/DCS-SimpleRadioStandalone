@@ -4,6 +4,7 @@ using System.Net;
 using System.Net.Sockets;
 using System.Text;
 using System.Threading;
+using System.Threading.Channels;
 using System.Threading.Tasks;
 using Ciribob.DCS.SimpleRadio.Standalone.Common.Models;
 using Ciribob.DCS.SimpleRadio.Standalone.Common.Models.EventMessages;
@@ -17,21 +18,41 @@ public class UDPVoiceHandler
     private static readonly TimeSpan UDP_VOIP_TIMEOUT = TimeSpan.FromSeconds(42); // seconds for timeout before redoing VoIP
     private static readonly Logger Logger = LogManager.GetCurrentClassLogger();
 
-    private readonly ConcurrentBag<byte[]> _outgoing = new ConcurrentBag<byte[]>();
+    
+
+    private readonly Channel<byte[]> _outgoing = Channel.CreateUnbounded<byte[]>(new()
+    {
+        SingleReader = true,
+        SingleWriter = false
+    });
+
+    public ChannelWriter<byte[]> Outgoing => _outgoing.Writer;
+    private readonly string _guid;
     private readonly byte[] _guidAsciiBytes;
+
+    public string Guid => _guid;
+    public byte[] GuidAsAsciiBytes => _guidAsciiBytes;
     private CancellationTokenSource _stopRequest;
     private readonly IPEndPoint _serverEndpoint;
     private bool _started;
-    private SemaphoreSlim _outgoingSemaphore = new SemaphoreSlim(0);
 
     public UDPVoiceHandler(string guid, IPEndPoint endPoint)
     {
+        _guid = guid;
         _guidAsciiBytes = Encoding.ASCII.GetBytes(guid);
 
         _serverEndpoint = endPoint;
+
+        Connect();
     }
 
-    public BlockingCollection<byte[]> EncodedAudio { get; } = new();
+    private readonly Channel<byte[]> _incoming = Channel.CreateUnbounded<byte[]>(new()
+    {
+        SingleReader = true,
+        SingleWriter = true
+    });
+
+    public ChannelReader<byte[]> Incoming => _incoming.Reader;
 
 
     public bool Ready
@@ -46,11 +67,11 @@ public class UDPVoiceHandler
         }
     }
 
-    public void Connect()
+    private void Connect()
     {
         if (!Interlocked.CompareExchange(ref _started, true, false))
         {
-            new Thread(StartUDP).Start();
+            Task.Run(StartUDPAsync);
         }
     }
 
@@ -80,7 +101,10 @@ public class UDPVoiceHandler
         Ready = false;
         try
         {
-            listener.Close();
+            using (listener)
+            {
+                listener.Close();
+            }
         }
         catch (Exception e)
         {
@@ -88,7 +112,7 @@ public class UDPVoiceHandler
         }
     }
 
-    private async void StartUDP()
+    private async Task StartUDPAsync()
     {
         using (_stopRequest = new CancellationTokenSource())
         {
@@ -98,12 +122,14 @@ public class UDPVoiceHandler
             // Send a first ping to check connectivity.
             Logger.Info($"Pinging Server - Starting");
             var pingInterval = TimeSpan.FromSeconds(15);
+            var outgoingReader = _outgoing.Reader;
 
             // Initial states to avoid null checks and also avoid throwing before we enter the loop.
             var receiveTask = Task.FromException<UdpReceiveResult>(new Exception());
             var pingTask = Task.CompletedTask;
             var timeoutTask = Task.Delay(UDP_VOIP_TIMEOUT, token);
-            var outgoingAvailableTask = _outgoingSemaphore.WaitAsync(token);
+            var writer = _incoming.Writer;
+            var outgoingAvailableTask = outgoingReader.WaitToReadAsync().AsTask();
             while (!token.IsCancellationRequested)
             {
                 token.ThrowIfCancellationRequested();
@@ -112,7 +138,7 @@ public class UDPVoiceHandler
                     if (pingTask.IsCompletedSuccessfully)
                     {
                         // Send ping every 15s.
-                        await listener.SendAsync(_guidAsciiBytes, token);
+                        await listener.SendAsync(_guidAsciiBytes, token).ConfigureAwait(false);
                         pingTask = Task.Delay(pingInterval, token);
                     }
 
@@ -128,11 +154,10 @@ public class UDPVoiceHandler
                                     Logger.Info($"Received initial Ping Back from Server");
                                 }
                                 Ready = true;
-                                
                             }
                             else if (Ready && bytes?.Length > 22)
                             {
-                                EncodedAudio.Add(bytes);
+                                await writer.WriteAsync(bytes, token).ConfigureAwait(false);
                             }
 
                             // Consider this a valid heartbeat. Reset the clock!
@@ -142,24 +167,20 @@ public class UDPVoiceHandler
                         receiveTask = listener.ReceiveAsync(token).AsTask();
                     }
 
-
-                    // Process send queue if in ready state.
                     if (Ready && outgoingAvailableTask.IsCompletedSuccessfully)
                     {
-                        // Drain the queue.
-                        if (_outgoing.TryTake(out var outgoing))
+                        while (outgoingReader.TryRead(out var outgoing))
                         {
-                            await listener.SendAsync(outgoing, token);
+                            await listener.SendAsync(outgoing, token).ConfigureAwait(false);
                         }
 
-                        outgoingAvailableTask = _outgoingSemaphore.WaitAsync(token);
+                        outgoingAvailableTask = outgoingReader.WaitToReadAsync().AsTask();
                     }
 
                     // Reset the socket on a timeout.
                     if (timeoutTask.IsCompletedSuccessfully)
                     {
                         Logger.Error("VoIP Timeout - Recreating VoIP Connection");
-
 
                         CloseListener(listener);
                         listener = SetupListener();
@@ -168,7 +189,7 @@ public class UDPVoiceHandler
                         receiveTask = listener.ReceiveAsync(token).AsTask();
                     }
 
-                    await Task.WhenAny([timeoutTask, pingTask, receiveTask, outgoingAvailableTask]);
+                    await Task.WhenAny([timeoutTask, pingTask, receiveTask, outgoingAvailableTask]).ConfigureAwait(false);
                 }
                 catch (Exception ex)
                 {
@@ -176,7 +197,6 @@ public class UDPVoiceHandler
                     // Reset everything but the timeout.
                     receiveTask = Task.FromException<UdpReceiveResult>(new Exception());
                     pingTask = Task.CompletedTask;
-                    outgoingAvailableTask = _outgoingSemaphore.WaitAsync(_stopRequest.Token);
                 }
             }
 
@@ -186,8 +206,15 @@ public class UDPVoiceHandler
             timeoutTask = null;
 
             CloseListener(listener);
-            _outgoing.Clear();
-
+            try
+            {
+                Outgoing.Complete();
+            }
+            catch (Exception e)
+            {
+                Logger.Warn(e, "Failed to close channel.");
+            }
+            
             Interlocked.Exchange(ref _started, false);
 
             Logger.Info("UDP Voice Handler Thread Stop");
@@ -205,9 +232,10 @@ public class UDPVoiceHandler
         }
     }
 
-    public bool Send(UDPVoicePacket udpVoicePacket, bool gatewayClient = false)
+    public async ValueTask<bool> SendAsync(UDPVoicePacket udpVoicePacket, bool gatewayClient = false)
     {
         if (udpVoicePacket != null)
+        {
             try
             {
                 if (!gatewayClient)
@@ -215,9 +243,8 @@ public class UDPVoiceHandler
                     udpVoicePacket.GuidBytes ??= _guidAsciiBytes;
                     udpVoicePacket.OriginalClientGuidBytes ??= _guidAsciiBytes;
                 }
-                
-                _outgoing.Add(udpVoicePacket.EncodePacket());
-                _outgoingSemaphore.Release(1);
+
+                await Outgoing.WriteAsync(udpVoicePacket.EncodePacket()).ConfigureAwait(false);
 
                 return true;
             }
@@ -225,7 +252,7 @@ public class UDPVoiceHandler
             {
                 Logger.Error(e, "Exception Sending Audio Message");
             }
-
+        }
 
         return false;
     }

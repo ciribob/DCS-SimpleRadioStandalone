@@ -609,8 +609,12 @@ public class MainWindowViewModel : PropertyChangedBaseClass, IHandle<TCPClientSt
         _dcsManager?.Stop();
         _dcsManager = null;
 
-        _client?.RequestDisconnectAsync();
-        _client = null;
+        if (_client != null)
+        {
+            Task.Run(async () => await _client.RequestDisconnectAsync().ConfigureAwait(false)).Wait();
+            _client = null;
+        }
+        
 
         ClientState.DcsPlayerRadioInfo.Reset();
         ClientState.PlayerCoaltionLocationMetadata.Reset();

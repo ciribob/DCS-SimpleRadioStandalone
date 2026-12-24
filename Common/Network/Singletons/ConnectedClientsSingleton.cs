@@ -1,38 +1,28 @@
-﻿using System.Collections.Concurrent;
+﻿using Ciribob.DCS.SimpleRadio.Standalone.Common.Helpers;
+using Ciribob.DCS.SimpleRadio.Standalone.Common.Models;
+using Ciribob.DCS.SimpleRadio.Standalone.Common.Models.Player;
+using System;
+using System.Collections.Concurrent;
 using System.Collections.Generic;
 using System.Linq;
-using Ciribob.DCS.SimpleRadio.Standalone.Common.Helpers;
-using Ciribob.DCS.SimpleRadio.Standalone.Common.Models.Player;
+using System.Threading;
+using System.Threading.Channels;
+using System.Threading.Tasks;
 
 namespace Ciribob.DCS.SimpleRadio.Standalone.Common.Network.Singletons;
 
 public sealed class ConnectedClientsSingleton : PropertyChangedBaseClass
 {
-    private static volatile ConnectedClientsSingleton _instance;
-    private static readonly object _lock = new();
     private readonly SyncedServerSettings _serverSettings = SyncedServerSettings.Instance;
 
     private ConnectedClientsSingleton()
     {
+
     }
 
     public ConcurrentDictionary<string, SRClientBase> Clients { get; } = new();
 
-    public static ConnectedClientsSingleton Instance
-    {
-        get
-        {
-            if (_instance == null)
-                lock (_lock)
-                {
-                    if (_instance == null)
-                        _instance = new ConnectedClientsSingleton();
-                }
-
-            return _instance;
-        }
-    }
-
+    public static ConnectedClientsSingleton Instance { get; } = new();
     public SRClientBase this[string key]
     {
         get => Clients[key];
@@ -71,8 +61,8 @@ public sealed class ConnectedClientsSingleton : PropertyChangedBaseClass
         return Clients.TryGetValue(key, out value);
     }
 
-    public bool ContainsKey(string key)
+    public bool TryGetValue(Guid guid, out SRClientBase value)
     {
-        return Clients.ContainsKey(key);
+        return Clients.TryGetValue(ShortGuid.Encode(guid), out value);
     }
 }

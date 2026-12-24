@@ -32,13 +32,13 @@ public class SRClientListClient : SRClientBase
             switch (Coalition)
             {
                 case 0:
-                    return new SolidColorBrush(Colors.White);
+                    return Brushes.White;
                 case 1:
-                    return new SolidColorBrush(Colors.Red);
+                    return Brushes.Red;
                 case 2:
-                    return new SolidColorBrush(Colors.Blue);
+                    return Brushes.Blue;
                 default:
-                    return new SolidColorBrush(Colors.White);
+                    return Brushes.White;
             }
         }
     }

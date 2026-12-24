@@ -17,6 +17,8 @@ using System.Runtime.InteropServices;
 using NAudio.SoundFile;
 using System.Threading.Channels;
 using NAudio.Wave.SampleProviders;
+using Ciribob.DCS.SimpleRadio.Standalone.Common.Audio.Providers;
+using Google.Apis.Auth.OAuth2;
 
 
 namespace Ciribob.DCS.SimpleRadio.Standalone.ExternalAudioClient.Audio
@@ -304,10 +306,13 @@ namespace Ciribob.DCS.SimpleRadio.Standalone.ExternalAudioClient.Audio
                 };
             }
 
-            Logger.Info($"Encode as Opus");
 
             // Ensure continuous read.
-            var channel = System.Threading.Channels.Channel.CreateUnbounded<byte[]>(new UnboundedChannelOptions()
+            var desiredCache = TimeSpan.FromSeconds(opts.Caching);
+            Logger.Info($"Encode as Opus. Caching {desiredCache}");
+
+            
+            var channel = Channel.CreateBounded<byte[]>(new BoundedChannelOptions((int)(desiredCache.TotalMilliseconds / INPUT_AUDIO_LENGTH_MS))
             {
                 SingleReader = true,
                 SingleWriter = true,
@@ -320,19 +325,30 @@ namespace Ciribob.DCS.SimpleRadio.Standalone.ExternalAudioClient.Audio
                 var opusFrame = new byte[encoder.MaxDataBytes];
                 var samples = new float[SEGMENT_FRAMES];
                 var writer = channel.Writer;
-                for (var read = sampleProvider.Read(samples); read > 0; read = sampleProvider.Read(samples))
+                try
                 {
-                    // We always want to have one full segment frame.
-                    // The last run may under read - make sure we zero out any samples in there.
-                    samples.AsSpan(read).Clear();
-                    var encodedLength = encoder.Encode(samples, opusFrame);
-                    if (encodedLength > 0)
+                    for (var read = sampleProvider.Read(samples); read > 0; read = sampleProvider.Read(samples))
                     {
-                        await writer.WriteAsync(opusFrame.AsSpan(0, encodedLength).ToArray());
+                        // We always want to have one full segment frame.
+                        // The last run may under read - make sure we zero out any samples in there.
+                        samples.AsSpan(read).Clear();
+                        var encodedLength = encoder.Encode(samples, opusFrame);
+                        if (encodedLength > 0)
+                        {
+                            await writer.WriteAsync(opusFrame.AsSpan(0, encodedLength).ToArray());
+                        }
                     }
                 }
-                Logger.Info($"Finished encoding as Opus");
-                writer.Complete();
+                catch (Exception e)
+                {
+                    Logger.Error(e, "Processing samples");
+                }
+                finally
+                {
+                    Logger.Info($"Finished encoding as Opus");
+                    writer.Complete();
+                }
+                
             });
 
             return channel.Reader;
@@ -342,8 +358,45 @@ namespace Ciribob.DCS.SimpleRadio.Standalone.ExternalAudioClient.Audio
         {
             Logger.Info($"Reading @ {opts.File}");
 
-            var reader = new SoundFileReader(opts.File);
-            Logger.Info($"Read file - Sample Rate {reader.WaveFormat.SampleRate}");
+            IWaveProvider reader;
+            try
+            {
+                if (!RuntimeInformation.IsOSPlatform(OSPlatform.Windows))
+                {
+                    throw new NotSupportedException();
+                }
+
+                reader = new MediaFoundationReader(opts.File);
+                Logger.Info("Decoding with MediaFoundation.");
+            }
+            catch
+            {
+                // backwards compatibility - .ogg were assumed to be vorbis.
+                // Filter out .opus to go through our decoder.
+                // libsndfile has an issue currently with some Opus files, so try and use our own codec first.
+                if (opts.File.EndsWith(".opus"))
+                {
+                    try
+                    {
+                        reader = new OpusWaveProvider(opts.File);
+                        Logger.Info("Decoding with Opus");
+
+                    }
+                    catch
+                    {
+                        reader = new SoundFileReader(opts.File);
+                        Logger.Info("Decoding with sndfile");
+                    }
+                }
+                else
+                {
+                    reader = new SoundFileReader(opts.File);
+                    Logger.Info("Decoding with sndfile");
+                }
+            }
+
+            Logger.Info($"Read file - {reader.WaveFormat}");
+
 
             if (reader.WaveFormat.SampleRate < INPUT_SAMPLE_RATE)
             {

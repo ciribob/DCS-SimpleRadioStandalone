@@ -92,7 +92,7 @@ public class ClientAudioProvider : AudioProvider
         // Give it a 'real' array for returning.
         // Most of the time, we shouldn't need 120ms of audio, typically more 20-40ms.
         var decodedAudio = new float[decodedLength];
-        pcmFloats.Array.AsSpan(0, decodedLength).CopyTo(decodedAudio.AsSpan(0, decodedLength));
+        pcmFloats.Span.Slice(0, decodedLength).CopyTo(decodedAudio.AsSpan(0, decodedLength));
 
         //return and skip jitter buffer if its passthrough as its local mic
         var jitter = new JitterBufferAudio

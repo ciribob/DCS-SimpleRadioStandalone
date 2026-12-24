@@ -80,6 +80,30 @@ public class OpusDecoder : IDisposable
         return new OpusDecoder(decoder, outputSampleRate, outputChannels);
     }
 
+    public int GetSamplesCount(ReadOnlySpan<byte> packet)
+    {
+        unsafe
+        {
+            fixed (byte* packetPtr = packet)
+            {
+                // Note: https://github.com/xiph/opus/issues/315
+                return API.opus_decoder_get_nb_samples(_decoder, packetPtr, packet.Length);
+            }
+        }
+    }
+
+    public static int GetFrameSize(ReadOnlySpan<byte> packet, int samplingRate)
+    {
+        unsafe
+        {
+            fixed (byte* packetPtr = packet)
+            {
+                // Note: https://github.com/xiph/opus/issues/315
+                return API.opus_packet_get_samples_per_frame(packetPtr, samplingRate);
+            }
+        }
+    }
+
     /// <summary>
     ///     Produces PCM samples from Opus encoded data.
     /// </summary>
@@ -154,14 +178,17 @@ public class OpusDecoder : IDisposable
             {
                 fixed (byte* input = inputOpusData)
                 {
-                    var payloadLength = input != null ? inputOpusData.Length : 0;
-                    length = API.opus_decode_float(_decoder, input, payloadLength, output, decoded.Length / OutputChannels,
-                            ForwardErrorCorrection ? 1 : 0);
+                    unsafe
+                    {
+                        var payloadLength = inputOpusData.Length;
+                        length = API.opus_decode_float(_decoder, payloadLength > 0 ? input : null, payloadLength, output, decoded.Length / OutputChannels,
+                                ForwardErrorCorrection ? 1 : 0);
+                    }
                 }
             }
-
         }
-
+        
+        
 
         if (length < 0)
             throw new Exception("Decoding failed - " + (Errors)length);

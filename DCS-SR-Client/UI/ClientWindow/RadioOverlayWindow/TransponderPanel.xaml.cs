@@ -50,12 +50,12 @@ public partial class TransponderPanel : UserControl
             Mode3.Text = "--";
 
             Mode4Button.IsEnabled = false;
-            Mode4Button.Foreground = new SolidColorBrush(Colors.Black);
+            Mode4Button.Foreground = Brushes.Black;
 
             Ident.IsEnabled = false;
-            Ident.Foreground = new SolidColorBrush(Colors.Black);
+            Ident.Foreground = Brushes.Black;
 
-            TransponderActive.Fill = new SolidColorBrush(Colors.Red);
+            TransponderActive.Fill = Brushes.Disabled;
         }
         else
         {
@@ -80,13 +80,13 @@ public partial class TransponderPanel : UserControl
             {
                 Mode1.Text = "--";
                 Mode3.Text = "--";
-                Mode4Button.Foreground = new SolidColorBrush(Colors.Black);
+                Mode4Button.Foreground = Brushes.Black;
                 Mode4Button.IsEnabled = false;
 
-                Ident.Foreground = new SolidColorBrush(Colors.Black);
+                Ident.Foreground = Brushes.Black;
                 Ident.IsEnabled = false;
 
-                TransponderActive.Fill = new SolidColorBrush(Colors.Red);
+                TransponderActive.Fill = Brushes.Disabled;
 
                 Mode1.IsEnabled = false;
                 Mode3.IsEnabled = false;
@@ -95,7 +95,7 @@ public partial class TransponderPanel : UserControl
             }
             else
             {
-                TransponderActive.Fill = new SolidColorBrush((Color)ColorConverter.ConvertFromString("#96FF6D"));
+                TransponderActive.Fill = Brushes.Transmitting;
 
                 if (!Mode1.IsFocused)
                 {
@@ -116,7 +116,7 @@ public partial class TransponderPanel : UserControl
                 if (iff.mode4)
                     Mode4Button.Foreground = _buttonOn;
                 else
-                    Mode4Button.Foreground = new SolidColorBrush(Colors.Black);
+                    Mode4Button.Foreground = Brushes.Black;
 
                 if (iff.mode2 > -1)
                 {
@@ -131,7 +131,7 @@ public partial class TransponderPanel : UserControl
                 if (iff.status == Common.Models.Player.Transponder.IFFStatus.IDENT)
                     Ident.Foreground = _buttonOn;
                 else
-                    Ident.Foreground = new SolidColorBrush(Colors.Black);
+                    Ident.Foreground = Brushes.Black;
             }
         }
     }

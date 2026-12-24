@@ -1,16 +1,13 @@
 ﻿using Ciribob.DCS.SimpleRadio.Standalone.Common.Audio.Models;
 using Ciribob.DCS.SimpleRadio.Standalone.Common.Audio.Recording;
-using Ciribob.DCS.SimpleRadio.Standalone.Common.Audio.Utility;
+using Ciribob.DCS.SimpleRadio.Standalone.Common.Helpers;
 using Ciribob.DCS.SimpleRadio.Standalone.Common.Models.Player;
 using Ciribob.DCS.SimpleRadio.Standalone.Common.Settings;
-using NAudio.SoundFont;
-using NAudio.Utils;
 using NAudio.Wave;
 using NLog;
 using System;
-using System.Buffers;
 using System.Collections.Generic;
-using System.Collections.Specialized;
+using System.Runtime.InteropServices;
 
 namespace Ciribob.DCS.SimpleRadio.Standalone.Common.Audio.Providers;
 
@@ -20,7 +17,8 @@ public class RadioMixingProvider : ISampleProvider
     private readonly AudioRecordingManager _audioRecordingManager = AudioRecordingManager.Instance;
 
     private readonly CachedAudioEffectProvider _cachedAudioEffectsProvider;
-    private readonly CircularFloatBuffer effectsBuffer;
+    private readonly BufferedWaveProvider effectsBuffer;
+    private readonly ISampleProvider effectsProvider;
 
 
     private readonly ClientEffectsPipeline pipeline = new();
@@ -48,7 +46,12 @@ public class RadioMixingProvider : ISampleProvider
         WaveFormat = waveFormat;
 
         //5 seconds worth of buffer
-        effectsBuffer = new CircularFloatBuffer(WaveFormat.SampleRate * 5);
+        effectsBuffer = new(WaveFormat, TimeSpan.FromSeconds(5))
+        {
+            ReadFully = false,
+            DiscardOnBufferOverflow = true
+        };
+        effectsProvider = effectsBuffer.ToSampleProvider();
         _cachedAudioEffectsProvider = CachedAudioEffectProvider.Instance;
         ;
 
@@ -69,19 +72,17 @@ public class RadioMixingProvider : ISampleProvider
     /// <returns>Number of samples read</returns>
     public int Read(Span<float> buffer)
     {
-        var floatPool = ArrayPool<float>.Shared;
         // Accumulate in local mono buffer before switching to stereo.
         //ask for count/2 as the source is MONO but the request for this is STEREO
         var monoBufferLength = buffer.Length / 2; // Array pool can give us an array that is larger.
-        var monoBuffer = floatPool.Rent(monoBufferLength);
-       
-        Array.Clear(monoBuffer, 0, monoBufferLength);
+        using var monoBuffer = new PooledArray<float>(monoBufferLength);
+        monoBuffer.Span.Clear();
 
         // Read effects.
-        var monoOffset = ReadEffects(monoBuffer, 0, monoBufferLength);
+        var monoOffset = ReadEffects(monoBuffer.Span);
 
         // Read any available audio that we have queued up.
-        monoOffset += ReadMixBuffer(monoBuffer, monoOffset, monoBufferLength - monoOffset);
+        monoOffset += ReadMixBuffer(monoBuffer.Span.Slice(monoOffset));
 
         // Are we starved? Rehydrate.
         if (monoOffset < monoBufferLength)
@@ -140,7 +141,7 @@ public class RadioMixingProvider : ISampleProvider
             }
 
             // #FIXME: Should copy into mixBuffer, and use that throughout as our primary mixdown here.
-            monoOffset += HandleStartEndTones(hasIncomingAudio || availableInBuffer > 0, ky58Tone, monoBuffer, monoOffset, monoBufferLength - monoOffset);
+            monoOffset += HandleStartEndTones(hasIncomingAudio || availableInBuffer > 0, ky58Tone, monoBuffer.Span.Slice(monoOffset));
 
             // Queue new audio (if any).
             if (hasIncomingAudio)
@@ -166,7 +167,7 @@ public class RadioMixingProvider : ISampleProvider
                     availableInBuffer += targetSpan.Length;
 
                     // Drain newly queued audio.
-                    monoOffset += ReadMixBuffer(monoBuffer, monoOffset, monoBufferLength - monoOffset);
+                    monoOffset += ReadMixBuffer(monoBuffer.Span.Slice(monoOffset));
                 }
                 catch (Exception e)
                 {
@@ -188,10 +189,9 @@ public class RadioMixingProvider : ISampleProvider
         if (monoOffset > 0)
         {
              // We have available data, make it stereo and copy to target.
-            SeparateAudio(monoBuffer.AsSpan(0, monoOffset), buffer, radioId);
+            SeparateAudio(monoBuffer.Span.Slice(0, monoOffset), buffer, radioId);
         }
 
-        floatPool.Return(monoBuffer);
         return monoOffset * 2; // double because of mono -> stereo.
     }
 
@@ -228,7 +228,7 @@ public class RadioMixingProvider : ISampleProvider
         }
     }
 
-    private int HandleStartEndTones(bool isActive, bool encryption, float[] buffer, int offset, int count)
+    private int HandleStartEndTones(bool isActive, bool encryption, Span<float> buffer)
     {
         if (isActive ^ IsReceiving)
         {
@@ -236,7 +236,7 @@ public class RadioMixingProvider : ISampleProvider
             if (isActive)
             {
                 // Start
-                effectsBuffer.Reset(); // In case we were playing the end tone, cut it short.
+                effectsBuffer.ClearBuffer(); // In case we were playing the end tone, cut it short.
                 PlaySoundEffectStartReceive(encryption, lastModulation);
                 IsReceiving = true;
             }
@@ -251,27 +251,21 @@ public class RadioMixingProvider : ISampleProvider
             }
         }
 
-        return ReadEffects(buffer, offset, count);
+        return ReadEffects(buffer);
     }
 
-    private int ReadEffects(float[] buffer, int offset, int count)
+    private int ReadEffects(Span<float> buffer)
     {
         //read
-        var outputSamples = Math.Min(effectsBuffer.Count, count);
-        if (outputSamples > 0)
-        {
-            outputSamples = effectsBuffer.Read(buffer, offset, outputSamples);
-        }
-
-        return outputSamples;
+        return effectsProvider.Read(buffer);
     }
-    private int ReadMixBuffer(float[] buffer, int offset, int count)
+    private int ReadMixBuffer(Span<float> buffer)
     {
         // Drain current.
-        var samplesRead = Math.Min(count, availableInBuffer);
+        var samplesRead = Math.Min(buffer.Length, availableInBuffer);
         if (samplesRead > 0)
         {
-            Array.Copy(mixBuffer, 0, buffer, offset, samplesRead);
+            mixBuffer.AsSpan(0, samplesRead).CopyTo(buffer);
             availableInBuffer -= samplesRead;
             // Shift elements so that the data available is always at the beginning.
             Array.Copy(mixBuffer, samplesRead, mixBuffer, 0, availableInBuffer);
@@ -286,21 +280,24 @@ public class RadioMixingProvider : ISampleProvider
 
         var midsTone = profileSettings.GetClientSettingBool(ProfileSettingsKeys.MIDSRadioEffect);
 
+        CachedAudioEffect effect = null;
         if (radioId == 0)
         {
-            var effect = _cachedAudioEffectsProvider.SelectedIntercomTransmissionEndEffect;
-            if (effect.Loaded) effectsBuffer.Write(effect.AudioEffectFloat, 0, effect.AudioEffectFloat.Length);
+            effect = _cachedAudioEffectsProvider.SelectedIntercomTransmissionEndEffect;
         }
         else if (modulation == Modulation.MIDS && midsTone)
         {
             //end receive tone for MIDS
-            var effect = _cachedAudioEffectsProvider.MIDSEndTone;
-            if (effect.Loaded) effectsBuffer.Write(effect.AudioEffectFloat, 0, effect.AudioEffectFloat.Length);
+            effect = _cachedAudioEffectsProvider.MIDSEndTone;
         }
         else
         {
-            var effect = _cachedAudioEffectsProvider.SelectedRadioTransmissionEndEffect;
-            if (effect.Loaded) effectsBuffer.Write(effect.AudioEffectFloat, 0, effect.AudioEffectFloat.Length);
+            effect = _cachedAudioEffectsProvider.SelectedRadioTransmissionEndEffect;
+        }
+
+        if (effect != null && effect.Loaded)
+        {
+            effectsBuffer.AddSamples(MemoryMarshal.AsBytes(effect.AudioEffectFloat));
         }
     }
 
@@ -314,23 +311,25 @@ public class RadioMixingProvider : ISampleProvider
             //no tone for MIDS
             return;
 
-
+        CachedAudioEffect effect = null;
         if (radioId == 0)
         {
-            var effect = _cachedAudioEffectsProvider.SelectedIntercomTransmissionStartEffect;
-            if (effect.Loaded) effectsBuffer.Write(effect.AudioEffectFloat, 0, effect.AudioEffectFloat.Length);
+            effect = _cachedAudioEffectsProvider.SelectedIntercomTransmissionStartEffect;
         }
         else if (encrypted &&
                  profileSettings.GetClientSettingBool(ProfileSettingsKeys
                      .RadioEncryptionEffects))
         {
-            var effect = _cachedAudioEffectsProvider.KY58EncryptionEndTone;
-            if (effect.Loaded) effectsBuffer.Write(effect.AudioEffectFloat, 0, effect.AudioEffectFloat.Length);
+            effect = _cachedAudioEffectsProvider.KY58EncryptionEndTone;
         }
         else
         {
-            var effect = _cachedAudioEffectsProvider.SelectedRadioTransmissionStartEffect;
-            if (effect.Loaded) effectsBuffer.Write(effect.AudioEffectFloat, 0, effect.AudioEffectFloat.Length);
+            effect = _cachedAudioEffectsProvider.SelectedRadioTransmissionStartEffect;
+        }
+        
+        if (effect != null && effect.Loaded)
+        {
+            effectsBuffer.AddSamples(MemoryMarshal.AsBytes(effect.AudioEffectFloat));
         }
     }
 
@@ -342,26 +341,27 @@ public class RadioMixingProvider : ISampleProvider
 
         var midsTone = profileSettings.GetClientSettingBool(ProfileSettingsKeys.MIDSRadioEffect);
 
+        CachedAudioEffect effect = null;
         if (radioId == 0)
         {
-            var effect = _cachedAudioEffectsProvider.SelectedIntercomTransmissionStartEffect;
-            if (effect.Loaded) effectsBuffer.Write(effect.AudioEffectFloat, 0, effect.AudioEffectFloat.Length);
+            effect = _cachedAudioEffectsProvider.SelectedIntercomTransmissionStartEffect;
         }
         else if (encrypted && profileSettings.GetClientSettingBool(ProfileSettingsKeys.RadioEncryptionEffects))
         {
-            var effect = _cachedAudioEffectsProvider.KY58EncryptionTransmitTone;
-            if (effect.Loaded) effectsBuffer.Write(effect.AudioEffectFloat, 0, effect.AudioEffectFloat.Length);
+            effect = _cachedAudioEffectsProvider.KY58EncryptionTransmitTone;
         }
         else if (modulation == Modulation.MIDS && midsTone)
         {
-            var effect = _cachedAudioEffectsProvider.MIDSTransmitTone;
-            if (effect.Loaded) effectsBuffer.Write(effect.AudioEffectFloat, 0, effect.AudioEffectFloat.Length);
+            effect = _cachedAudioEffectsProvider.MIDSTransmitTone;
         }
         else
         {
-            var effect = _cachedAudioEffectsProvider.SelectedRadioTransmissionStartEffect;
+            effect = _cachedAudioEffectsProvider.SelectedRadioTransmissionStartEffect;
+        }
 
-            if (effect.Loaded) effectsBuffer.Write(effect.AudioEffectFloat, 0, effect.AudioEffectFloat.Length);
+        if (effect != null && effect.Loaded)
+        {
+            effectsBuffer.AddSamples(MemoryMarshal.AsBytes(effect.AudioEffectFloat));
         }
     }
 
@@ -373,20 +373,23 @@ public class RadioMixingProvider : ISampleProvider
 
         var midsTone = profileSettings.GetClientSettingBool(ProfileSettingsKeys.MIDSRadioEffect);
 
+        CachedAudioEffect effect = null;
         if (radioId == 0)
         {
-            var effect = _cachedAudioEffectsProvider.SelectedIntercomTransmissionEndEffect;
-            if (effect.Loaded) effectsBuffer.Write(effect.AudioEffectFloat, 0, effect.AudioEffectFloat.Length);
+            effect = _cachedAudioEffectsProvider.SelectedIntercomTransmissionEndEffect;
         }
         else if (modulation == Modulation.MIDS && midsTone)
         {
-            var effect = _cachedAudioEffectsProvider.MIDSEndTone;
-            if (effect.Loaded) effectsBuffer.Write(effect.AudioEffectFloat, 0, effect.AudioEffectFloat.Length);
+            effect = _cachedAudioEffectsProvider.MIDSEndTone;
         }
         else
         {
-            var effect = _cachedAudioEffectsProvider.SelectedRadioTransmissionEndEffect;
-            if (effect.Loaded) effectsBuffer.Write(effect.AudioEffectFloat, 0, effect.AudioEffectFloat.Length);
+            effect = _cachedAudioEffectsProvider.SelectedRadioTransmissionEndEffect;
+        }
+
+        if (effect != null && effect.Loaded)
+        {
+            effectsBuffer.AddSamples(MemoryMarshal.AsBytes(effect.AudioEffectFloat));
         }
     }
 

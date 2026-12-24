@@ -4,15 +4,22 @@ using System.IO;
 using System.Linq;
 using System.Text.Json;
 using Avalonia.Controls;
+using Avalonia.Controls.Primitives;
+using Avalonia.Controls.Shapes;
 using Avalonia.Interactivity;
 using Avalonia.LogicalTree;
+using Avalonia.Media;
 using Avalonia.VisualTree;
 using Microsoft.VisualStudio.TestTools.UnitTesting;
 using SRS.Audio;
 using SRS.Client.Avalonia;
+using SRS.Client.Net;
 using SRS.Client.ViewModels;
 using SRS.Settings;
+using SRS.Programs.Tests.State;
 using SRS.Tests.Support;
+using SRS.Texts;
+using Path = System.IO.Path;
 
 namespace SRS.Programs.Tests.UI;
 
@@ -218,7 +225,7 @@ public class AvaloniaPagesTests
         });
     }
 
-    private static IEnumerable<T> Of<T>(Window window, bool visual = false)
+    private static IEnumerable<T> Of<T>(Control window, bool visual = false)
     {
         return visual ? window.GetVisualDescendants().OfType<T>() : window.GetLogicalDescendants().OfType<T>();
     }
@@ -227,5 +234,52 @@ public class AvaloniaPagesTests
     {
         return JsonSerializer.Serialize(_settings.Current) + JsonSerializer.Serialize(AppSettings.In(_settings).Current) +
                JsonSerializer.Serialize(_settings.Profiles.Current) + _settings.Profiles.Current.Balance(3);
+    }
+
+    [TestMethod]
+    public void TheClientListShowsAndMutes()
+    {
+        var session = TestClient.Session;
+        try
+        {
+            session.Clients["a"] = new RemoteClient { ClientGuid = "a", Name = "Anna", Coalition = 2, AllowRecord = true };
+            session.Clients["b"] = new RemoteClient { ClientGuid = "b", Name = "Ben", Coalition = 1 };
+            AvaloniaThread.Run(() =>
+            {
+                var window = new ClientListWindow(session) { ShowActivated = false };
+                window.Show();
+                AvaloniaThread.Pump();
+                Assert.AreEqual("Anna,R,,Ben,-,", string.Join(",", Of<ListBoxItem>(window)
+                    .SelectMany(row => Of<TextBlock>(row).Where(t => t.FindAncestorOfType<Button>() == null)).Select(t => t.Text)));
+                CollectionAssert.AreEqual(new[] { Brushes.Blue, Brushes.Red },
+                    Of<Ellipse>(window).Select(side => side.Fill).ToList());
+
+                Of<Button>(Of<ListBoxItem>(window).First()).Single().Command!.Execute(null);
+                AvaloniaThread.Pump();
+                Assert.IsTrue(session.Clients["a"].Muted);
+                Assert.IsTrue(Of<TextBlock>(window).Any(t => t.Text == "Muted"));
+                window.Close();
+            });
+        }
+        finally
+        {
+            session.Clients.Clear();
+        }
+    }
+
+    [TestMethod]
+    public void TheServerSettingsAreShown()
+    {
+        AvaloniaThread.Run(() =>
+        {
+            var window = new ServerSettingsWindow(TestClient.Session) { ShowActivated = false };
+            window.Show();
+            AvaloniaThread.Pump();
+            var values = Of<HeaderedContentControl>(window).Where(row => row.Classes.Contains("value")).ToList();
+            Assert.HasCount(17, values);
+            foreach (var row in values.Where(row => row.Header as string != ClientTexts.SrvServerVersion))
+                Assert.AreNotEqual("", $"{row.Content}", $"{row.Header}");
+            window.Close();
+        });
     }
 }

@@ -1,6 +1,7 @@
 using System;
 using System.Linq;
 using Avalonia.Data.Converters;
+using Avalonia.Media;
 using Avalonia.Media.Imaging;
 using Avalonia.Platform;
 
@@ -20,6 +21,10 @@ public static class MainWindowConverters
     /// <summary>The buttons are in capitals, as in the WPF client.</summary>
     public static readonly IValueConverter Capitals =
         new FuncValueConverter<object?, string?>(text => text?.ToString()?.ToUpperInvariant());
+
+    /// <summary>The colour of a side: red, blue, or white for everyone else.</summary>
+    public static readonly IValueConverter Side = new FuncValueConverter<int, IBrush>(coalition =>
+        coalition switch { 1 => Brushes.Red, 2 => Brushes.Blue, _ => Brushes.White });
 
     private static Bitmap Load(string name)
     {

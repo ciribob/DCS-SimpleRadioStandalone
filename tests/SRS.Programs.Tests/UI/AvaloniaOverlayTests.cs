@@ -1,5 +1,7 @@
 using System;
 using System.IO;
+using System.Linq;
+using System.Reflection;
 using Avalonia;
 using Avalonia.Controls;
 using Avalonia.Input;
@@ -134,6 +136,108 @@ public class AvaloniaOverlayTests
         });
     }
 
+    [TestMethod]
+    public void TheAWACSOverlayGrowsToo()
+    {
+        WithAWACSOverlay((overlay, _) =>
+        {
+            var before = SizeOnScreen(overlay, "radio10", "RadioFrequency");
+            overlay.PullGrip(805, 0);
+            Assert.AreEqual(2, overlay.Window.Scale, 0.05);
+            Assert.AreEqual(overlay.Window.Width / 805 * 220, overlay.Window.Height, 1, "it lost its shape");
+            Assert.AreEqual(before.Width * overlay.Window.Scale, SizeOnScreen(overlay, "radio10", "RadioFrequency").Width, 0.5);
+            foreach (var name in overlay.Groups)
+                foreach (var part in overlay.Group(name).GetVisualDescendants())
+                {
+                    if (part is not Control { IsEffectivelyVisible: true } || part.Bounds.Width == 0) continue;
+                    var end = part.TranslatePoint(new Point(part.Bounds.Width, part.Bounds.Height), overlay.Window)!.Value;
+                    Assert.IsTrue(end.X <= overlay.Window.Width + 0.5 && end.Y <= overlay.Window.Height + 0.5,
+                        $"{name}: {part} ends at {end}");
+                }
+        });
+    }
+
+    /// <summary>Whether it is ON or OFF comes last, and Linux has wider fonts.</summary>
+    [TestMethod]
+    public void SimultaneousTransmissionFitsOnItsButton()
+    {
+        WithAWACSOverlay((overlay, _) =>
+        {
+            var button = overlay.Window.FindControl<Button>("ToggleGlobalSimultaneousTransmissionButton")!;
+            button.FontSize = 18;
+            AvaloniaThread.Pump();
+            var text = button.GetVisualDescendants().OfType<TextBlock>().Single();
+            Assert.EndsWith("OFF", text.Text!);
+            Assert.IsGreaterThan(button.Bounds.Width, text.Bounds.Width, "the font is too small for this test");
+            var right = text.TranslatePoint(new Point(text.Bounds.Width, 0), button)!.Value.X;
+            Assert.IsLessThanOrEqualTo(button.Bounds.Width, right);
+        });
+    }
+
+    [TestMethod]
+    public void TheAWACSOverlayIsBackWhereItWas()
+    {
+        var place = default(PixelPoint);
+        WithAWACSOverlay((overlay, _) => place = overlay.Window.Position = new PixelPoint(-4000, 120));
+        WithAWACSOverlay((overlay, _) => Assert.AreEqual(place, overlay.SavedPosition));
+    }
+
+    [TestMethod]
+    public void AFrequencyCanBeTypedInTheAWACSOverlay()
+    {
+        WithAWACSOverlay((overlay, player) =>
+        {
+            overlay.Window.Activate();
+            GiveRadios(player, 5);
+            (player.Radios.radios[2].freqMin, player.Radios.radios[2].freqMax) = (1, 400e6);
+            overlay.Refresh();
+            var frequency = overlay.Group("radio2").FindControl<TextBox>("RadioFrequency")!;
+            Assert.IsTrue(frequency.Focus());
+            frequency.Text = "252.5";
+            overlay.Refresh();
+            Assert.AreEqual("252.5", frequency.Text, "it was replaced while typing");
+            Assert.AreEqual(251e6, player.Radios.radios[2].freq);
+
+            frequency.RaiseEvent(new KeyEventArgs { RoutedEvent = InputElement.KeyDownEvent, Key = Key.Enter });
+            AvaloniaThread.Pump();
+            Assert.IsFalse(frequency.IsFocused);
+            Assert.AreEqual(252.5e6, player.Radios.radios[2].freq);
+
+            overlay.Click(frequency, RawInputModifiers.RightMouseButton);
+            Assert.AreEqual(2, player.Radios.selected);
+            Assert.AreEqual(1, player.Radios.radios[2].secFreq);
+            Assert.IsFalse(frequency.IsFocused, "the right button is not for typing");
+
+            // another program gets the keyboard
+            Assert.IsTrue(frequency.Focus());
+            frequency.Text = "253";
+            var platform = typeof(TopLevel).GetProperty("PlatformImpl", BindingFlags.Instance | BindingFlags.Public | BindingFlags.NonPublic)!.GetValue(overlay.Window)!;
+            ((Action)platform.GetType().GetProperty("LostFocus")!.GetValue(platform)!)();
+            AvaloniaThread.Pump();
+            Assert.AreEqual(253e6, player.Radios.radios[2].freq);
+        });
+    }
+
+    private static void WithAWACSOverlay(Action<AvaloniaOverlayDriver, PlayerDriver> test)
+    {
+        var folder = Directory.CreateTempSubdirectory("srs-presets-");
+        try
+        {
+            using var player = new PlayerDriver(folder.FullName, 9);
+            TestClient.Session.Player.IsConnected = true;
+            AvaloniaThread.Run(() =>
+            {
+                using var overlay = new AvaloniaOverlayDriver(new AWACSOverlayWindow(TestClient.Session));
+                overlay.Refresh();
+                test(overlay, player);
+            });
+        }
+        finally
+        {
+            folder.Delete(true);
+        }
+    }
+
     /// <param name="scale">Null to leave what is saved.</param>
     private static void WithOverlay(double? scale, Action<AvaloniaOverlayDriver, PlayerDriver> test)
     {
@@ -144,7 +248,7 @@ public class AvaloniaOverlayTests
             if (scale is { } value) TestClient.App.Update(s => s with { RadioWidth = 170 * value, RadioOpacity = 1 });
             AvaloniaThread.Run(() =>
             {
-                using var overlay = new AvaloniaOverlayDriver(TestClient.Session);
+                using var overlay = new AvaloniaOverlayDriver(new RadioOverlayWindow(TestClient.Session));
                 overlay.Refresh();
                 test(overlay, player);
             });

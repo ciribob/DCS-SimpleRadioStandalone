@@ -20,7 +20,7 @@ using SRS.Updates;
 
 namespace SRS.Client.Avalonia;
 
-/// <summary>The main window. Some of the windows it opens in the WPF client are still to come.</summary>
+/// <summary>The main window.</summary>
 public partial class MainWindow : Window
 {
     private static readonly Logger Logger = LogManager.GetCurrentClassLogger();
@@ -40,7 +40,7 @@ public partial class MainWindow : Window
         TitleText.Text = Title.ToUpperInvariant();
         if (!OperatingSystem.IsWindows()) UseTitleBarOfTheSystem();
 
-        _windows = new ClientWindows(session);
+        _windows = new ClientWindows(this, session);
         var keys = new ClientKeys(this, session, dialogs);
         keys.Pressed += _windows.Press;
         var devices = OpenSoundSystem();
@@ -119,7 +119,9 @@ public partial class MainWindow : Window
                 ClientX = IsOnScreen(s.ClientX, s.ClientY) ? s.ClientX : 50,
                 ClientY = IsOnScreen(s.ClientX, s.ClientY) ? s.ClientY : 50,
                 RadioX = IsOnScreen(s.RadioX, s.RadioY) ? s.RadioX : 100,
-                RadioY = IsOnScreen(s.RadioX, s.RadioY) ? s.RadioY : 100
+                RadioY = IsOnScreen(s.RadioX, s.RadioY) ? s.RadioY : 100,
+                AWACSX = IsOnScreen(s.AWACSX, s.AWACSY) ? s.AWACSX : 100,
+                AWACSY = IsOnScreen(s.AWACSX, s.AWACSY) ? s.AWACSY : 100
             });
 
         Position = ToPixels(_settings.Current.ClientX, _settings.Current.ClientY);
@@ -160,6 +162,11 @@ public partial class MainWindow : Window
     private void Position_PointerPressed(object? sender, PointerPressedEventArgs e)
     {
         if (e.GetCurrentPoint(this).Properties.IsLeftButtonPressed) _main.ShowPositionCommand.Execute(null);
+    }
+
+    private void Favourites_Click(object? sender, RoutedEventArgs e)
+    {
+        TabControl.SelectedItem = FavouritesTab;
     }
 
     private void Minimise_Click(object? sender, RoutedEventArgs e)

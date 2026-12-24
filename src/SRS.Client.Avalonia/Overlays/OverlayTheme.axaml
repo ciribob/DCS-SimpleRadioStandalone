@@ -20,6 +20,7 @@
                                       BorderBrush="{TemplateBinding BorderBrush}"
                                       BorderThickness="{TemplateBinding BorderThickness}"
                                       Content="{TemplateBinding Content}"
+                                      ContentTemplate="{TemplateBinding ContentTemplate}"
                                       CornerRadius="3" />
                 </ControlTemplate>
             </Setter>
@@ -162,6 +163,24 @@
     <Style Selector="Window.overlay TextBlock.name">
         <Setter Property="FontSize" Value="10" />
         <Setter Property="Foreground" Value="#E7E7E7" />
+        <Setter Property="TextAlignment" Value="Center" />
+    </Style>
+    <!-- they are too low for a scroll bar, which would cover the text -->
+    <Style Selector="Window.overlay TextBox.frequency, Window.overlay NumericUpDown /template/ TextBox">
+        <Setter Property="ScrollViewer.HorizontalScrollBarVisibility" Value="Hidden" />
+        <Setter Property="ScrollViewer.VerticalScrollBarVisibility" Value="Disabled" />
+        <Setter Property="MinHeight" Value="0" />
+        <Setter Property="Padding" Value="0" />
+        <Setter Property="VerticalContentAlignment" Value="Center" />
+    </Style>
+    <Style Selector="Window.overlay NumericUpDown /template/ TextBox">
+        <Setter Property="Margin" Value="2,0" />
+    </Style>
+    <Style Selector="Window.overlay TextBox.frequency">
+        <Setter Property="Background" Value="Black" />
+        <Setter Property="CaretBrush" Value="White" />
+        <Setter Property="BorderThickness" Value="0" />
+        <Setter Property="Height" Value="15" />
         <Setter Property="TextAlignment" Value="Center" />
     </Style>
     <Style Selector="Window.overlay TextBox.code">

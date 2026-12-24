@@ -1,16 +1,17 @@
 using System;
 using System.Collections.Generic;
 using System.Globalization;
+using System.Linq;
 using System.Reflection;
 using Avalonia;
 using Avalonia.Controls;
 using Avalonia.Controls.Shapes;
 using Avalonia.Input;
 using Avalonia.Interactivity;
+using Avalonia.LogicalTree;
 using Avalonia.Media;
 using Avalonia.Threading;
 using SRS.Client.Avalonia.Overlays;
-using SRS.Client.Core;
 using SRS.Client.ViewModels.Overlays;
 
 namespace SRS.Programs.Tests.UI;
@@ -20,9 +21,12 @@ internal sealed class AvaloniaOverlayDriver : OverlayDriver
 {
     private const BindingFlags Private = BindingFlags.Instance | BindingFlags.NonPublic;
 
-    public AvaloniaOverlayDriver(ClientSession session)
+    public AvaloniaOverlayDriver(OverlayWindow window)
     {
-        Window = new RadioOverlayWindow(session) { ShowInTaskbar = false, ShowActivated = false };
+        Window = window;
+        Window.ShowInTaskbar = Window.ShowActivated = false;
+        Groups = window is RadioOverlayWindow ? SmallOverlay : AWACSOverlay;
+        SavedPosition = Window.Position;
         Window.Position = new PixelPoint(-5000, 0);
         foreach (var name in Groups)
             Group(name).PointerPressed += (_, e) => e.Handled = true; // or the window wants to be dragged
@@ -30,10 +34,16 @@ internal sealed class AvaloniaOverlayDriver : OverlayDriver
         ((DispatcherTimer)typeof(OverlayWindow).GetField("_refresh", Private)!.GetValue(Window)!).Stop();
     }
 
-    public RadioOverlayWindow Window { get; }
-    public override IReadOnlyList<string> Groups => SmallOverlay;
+    public OverlayWindow Window { get; }
+
+    /// <summary>Where it would have opened.</summary>
+    public PixelPoint SavedPosition { get; }
+    public override IReadOnlyList<string> Groups { get; }
     public override double Height => Window.Design.Height;
     public override string Text => Window.FindControl<TextBlock>("ControlText")!.Text;
+
+    public override string Simultaneous =>
+        Window.FindControl<Button>("ToggleGlobalSimultaneousTransmissionButton") is { } button ? Describe(button) : null;
 
     public override void Dispose()
     {
@@ -76,7 +86,7 @@ internal sealed class AvaloniaOverlayDriver : OverlayDriver
 
     public UserControl Group(string name)
     {
-        return Window.FindControl<UserControl>(name);
+        return Window.FindControl<UserControl>(char.ToUpperInvariant(name[0]) + name[1..]);
     }
 
     public void Click(Control part, RawInputModifiers button)
@@ -114,7 +124,7 @@ internal sealed class AvaloniaOverlayDriver : OverlayDriver
     /// </summary>
     private static void RightClick(Control part)
     {
-        if (part.Name == "RadioFrequency") (part.DataContext as RadioViewModel)?.ToggleGuardCommand.Execute(null);
+        if (part.Name is "RadioFrequency" or "RadioMetaData") (part.DataContext as RadioViewModel)?.ToggleGuardCommand.Execute(null);
     }
 
     private static void Type(TextBox box, string text)
@@ -126,7 +136,9 @@ internal sealed class AvaloniaOverlayDriver : OverlayDriver
 
     private static bool IsShown(Control group, Control part)
     {
-        if (!part.IsVisible || part is { Opacity: 0, IsHitTestVisible: false }) return false;
+        if (part is { Opacity: 0, IsHitTestVisible: false }) return false;
+        if (!part.IsVisible || part.GetLogicalAncestors().TakeWhile(a => a is not TabItem).Any(a => a is Border { IsVisible: false }))
+            return false;
         return part.Name?.StartsWith("Encryption") != true || part.Name == "EncryptionTab" ||
                group.FindControl<TabItem>("EncryptionTab")!.IsVisible;
     }
@@ -138,6 +150,8 @@ internal sealed class AvaloniaOverlayDriver : OverlayDriver
         {
             Ellipse light => Colour(light.Fill),
             TextBlock { Name: "TunedClients" } text => $"'👤{text.Text}' {Colour(text.Foreground)}", // the person is drawn
+            TextBlock { Name: "RadioMetaData" } text =>
+                $"'{text.Text}{ListenersBeside(text)}' {Colour(text.Foreground)}",
             TextBlock text => $"'{text.Text}' {Colour(text.Foreground)}",
             TextBox text => $"'{text.Text}' {Colour(text.Foreground)}{able}",
             Slider slider => $"{slider.Value.ToString("0.##", CultureInfo.InvariantCulture)}{able}",
@@ -147,6 +161,13 @@ internal sealed class AvaloniaOverlayDriver : OverlayDriver
             Button button => $"'{button.Content}' {Colour(button.Foreground)}{able}",
             _ => "shown"
         };
+    }
+
+    /// <summary>As the WPF overlay writes it: there it is part of the text.</summary>
+    private static string ListenersBeside(Control details)
+    {
+        var listeners = ((Panel)details.Parent)!.Children.OfType<TextBlock>().Single(t => t.Name == "Listeners");
+        return listeners.IsVisible ? " 👤" + listeners.Text : "";
     }
 
     private static string Colour(IBrush brush)

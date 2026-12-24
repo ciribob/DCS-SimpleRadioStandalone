@@ -19,9 +19,15 @@ public sealed partial class AWACSRadioViewModel : RadioViewModel
     /// <summary>The band and everything else that isn't the frequency.</summary>
     [ObservableProperty] private string _details = "";
 
+    /// <summary>The details without how many hear the user, for who shows that apart.</summary>
+    [ObservableProperty] private string _description = "";
+
     [ObservableProperty] private bool _hasInstructorMode;
     private bool _isEditing;
     [ObservableProperty] private bool _isSimultaneous;
+
+    /// <summary>How many others would hear the user. 0 when the server doesn't say.</summary>
+    [ObservableProperty] private int _listeners;
 
     /// <summary>Who is talking. While it isn't empty it takes the place of the frequency and the details.</summary>
     [ObservableProperty] private string _sender = "";
@@ -65,7 +71,7 @@ public sealed partial class AWACSRadioViewModel : RadioViewModel
     protected override void ShowNoRadio()
     {
         base.ShowNoRadio();
-        Details = "";
+        ShowDetails("", 0);
         CanUseSimultaneous = IsSimultaneous = false;
         RefreshInstructorMode();
     }
@@ -81,14 +87,13 @@ public sealed partial class AWACSRadioViewModel : RadioViewModel
         {
             Label = "INSTR. INT. " + RadioId;
             Frequency = "INT. " + RadioId;
-            Details = "";
+            ShowDetails("", 0);
             CanTune = CanTuneFinely = false;
         }
         else
         {
             if (!_isEditing || radio.freqMode == Radio.FreqMode.COCKPIT) Frequency = Describe(radio);
-            var listeners = Session.CountListeners(radio.freq, radio.modulation);
-            Details = DescribeDetails(radio) + (listeners > 0 ? " 👤" + listeners : "");
+            ShowDetails(DescribeDetails(radio), Session.CountListeners(radio.freq, radio.modulation));
         }
 
         var radios = Session.Player.Radios;
@@ -104,6 +109,13 @@ public sealed partial class AWACSRadioViewModel : RadioViewModel
     {
         // it would hide the text box, and leaving that tunes to what was typed so far
         Sender = _isEditing ? "" : sender;
+    }
+
+    private void ShowDetails(string description, int listeners)
+    {
+        Description = description;
+        Listeners = listeners;
+        Details = description + (listeners > 0 ? " 👤" + listeners : "");
     }
 
     private void RefreshInstructorMode()

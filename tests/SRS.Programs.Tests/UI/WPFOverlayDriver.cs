@@ -1,7 +1,6 @@
 using System;
 using System.Collections.Generic;
 using System.Globalization;
-using System.Linq;
 using System.Reflection;
 using System.Windows;
 using System.Windows.Controls;
@@ -25,9 +24,7 @@ internal sealed class WPFOverlayDriver : OverlayDriver
     public WPFOverlayDriver(OverlayWindow window)
     {
         _window = window;
-        Groups = window is RadioOverlayWindow
-            ? SmallOverlay
-            : Enumerable.Range(1, 10).Select(i => $"radio{i}").Append("intercom").ToList();
+        Groups = window is RadioOverlayWindow ? SmallOverlay : AWACSOverlay;
         ((DispatcherTimer)typeof(OverlayWindow).GetField("_updateTimer", Private)!.GetValue(window)!).Stop();
         window.ShowInTaskbar = false;
         window.ShowActivated = false;

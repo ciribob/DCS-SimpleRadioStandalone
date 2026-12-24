@@ -168,6 +168,16 @@
             </ControlTemplate>
         </Setter>
     </Style>
+    <Style Selector="HeaderedContentControl.value">
+        <Setter Property="Template">
+            <ControlTemplate>
+                <Grid MinHeight="26" ColumnDefinitions="*,*">
+                    <TextBlock Margin="4,2" HorizontalAlignment="Center" VerticalAlignment="Center" Text="{Binding Header, RelativeSource={RelativeSource TemplatedParent}}" TextAlignment="Center" TextWrapping="Wrap" />
+                    <ContentPresenter Name="PART_ContentPresenter" Grid.Column="1" HorizontalAlignment="Center" VerticalAlignment="Center" Content="{TemplateBinding Content}" />
+                </Grid>
+            </ControlTemplate>
+        </Setter>
+    </Style>
     <Style Selector="HeaderedContentControl.setting:disabled">
         <Setter Property="Opacity" Value="0.5" />
     </Style>

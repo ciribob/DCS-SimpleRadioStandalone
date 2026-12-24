@@ -1,0 +1,86 @@
+<o:OverlayWindow xmlns="https://github.com/avaloniaui"
+                 xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+                 xmlns:o="using:SRS.Client.Avalonia.Overlays"
+                 xmlns:vm="using:SRS.Client.ViewModels.Overlays"
+                 xmlns:p="using:SRS.Texts"
+                 x:Class="SRS.Client.Avalonia.Overlays.AWACSOverlayWindow"
+                 x:Name="Self"
+                 x:DataType="vm:AWACSOverlayViewModel"
+                 Title="DCS-SimpleRadio (Avalonia)">
+    <Border Background="#444444" Opacity="{Binding #Self.SeeThrough}" PointerPressed="Content_PointerPressed">
+        <Panel>
+            <LayoutTransformControl HorizontalAlignment="Left" VerticalAlignment="Top">
+                <LayoutTransformControl.LayoutTransform>
+                    <ScaleTransform ScaleX="{Binding #Self.Scale}" ScaleY="{Binding #Self.Scale}" />
+                </LayoutTransformControl.LayoutTransform>
+                <Grid Width="805" Height="220" ColumnDefinitions="*,*,*,*,*" RowDefinitions="20,*,*,35">
+                    <TextBlock Name="ControlText" Grid.ColumnSpan="4" Margin="110,0,0,0" VerticalAlignment="Center" FontSize="13" Foreground="#E7E7E7" Text="{x:Static p:ClientTexts.OverlayAwacsPanel}" />
+                    <StackPanel Grid.Column="4" Margin="0,0,5,0" HorizontalAlignment="Right" VerticalAlignment="Center" Orientation="Horizontal" Spacing="2">
+                        <Button Classes="window" Click="Minimise_Click">
+                            <Path Data="M 0,6 L 7,6" Stroke="#EFEFEF" StrokeThickness="1.5" />
+                        </Button>
+                        <Button Classes="window" Click="Close_Click">
+                            <Path Data="M 0,0 L 7,7 M 7,0 L 0,7" Stroke="#EFEFEF" StrokeThickness="1.5" />
+                        </Button>
+                    </StackPanel>
+
+                    <o:AWACSRadioControlGroup x:Name="Radio1" Grid.Row="1" DataContext="{Binding Radios[0]}" />
+                    <o:AWACSRadioControlGroup x:Name="Radio2" Grid.Row="1" Grid.Column="1" DataContext="{Binding Radios[1]}" />
+                    <o:AWACSRadioControlGroup x:Name="Radio3" Grid.Row="1" Grid.Column="2" DataContext="{Binding Radios[2]}" />
+                    <o:AWACSRadioControlGroup x:Name="Radio4" Grid.Row="1" Grid.Column="3" DataContext="{Binding Radios[3]}" />
+                    <o:AWACSRadioControlGroup x:Name="Radio5" Grid.Row="1" Grid.Column="4" DataContext="{Binding Radios[4]}" />
+                    <o:AWACSRadioControlGroup x:Name="Radio6" Grid.Row="2" DataContext="{Binding Radios[5]}" />
+                    <o:AWACSRadioControlGroup x:Name="Radio7" Grid.Row="2" Grid.Column="1" DataContext="{Binding Radios[6]}" />
+                    <o:AWACSRadioControlGroup x:Name="Radio8" Grid.Row="2" Grid.Column="2" DataContext="{Binding Radios[7]}" />
+                    <o:AWACSRadioControlGroup x:Name="Radio9" Grid.Row="2" Grid.Column="3" DataContext="{Binding Radios[8]}" />
+                    <o:AWACSRadioControlGroup x:Name="Radio10" Grid.Row="2" Grid.Column="4" DataContext="{Binding Radios[9]}" />
+
+                    <o:AWACSIntercomControlGroup x:Name="Intercom" Grid.Row="3" Grid.ColumnSpan="2" Margin="10,0,0,0" HorizontalAlignment="Left" DataContext="{Binding Intercom}" />
+                    <Slider Name="WindowOpacitySlider"
+                            Grid.Row="3"
+                            Grid.Column="2"
+                            Grid.ColumnSpan="2"
+                            Width="280"
+                            HorizontalAlignment="Left"
+                            VerticalAlignment="Center"
+                            Maximum="1"
+                            Minimum="0.05"
+                            ToolTip.Tip="{x:Static p:ClientTexts.ToolTipOpacity}"
+                            Value="{Binding #Self.SeeThrough, Mode=TwoWay}" />
+                    <Button Name="ToggleGlobalSimultaneousTransmissionButton"
+                            Grid.Row="3"
+                            Grid.Column="4"
+                            Margin="0,5,25,5"
+                            HorizontalAlignment="Stretch"
+                            VerticalAlignment="Stretch"
+                            Command="{Binding ToggleSimultaneousCommand}"
+                            Content="{Binding Simultaneous}"
+                            Foreground="{Binding IsSimultaneous, Converter={x:Static o:OverlayBrushConverter.Instance}, ConverterParameter='Orange,White'}"
+                            IsEnabled="{Binding CanUseSimultaneous}">
+                        <Button.ContentTemplate>
+                            <DataTemplate x:DataType="x:String">
+                                <!-- fonts on Linux are wider, and ON or OFF comes last -->
+                                <Viewbox StretchDirection="DownOnly">
+                                    <TextBlock Text="{Binding}" />
+                                </Viewbox>
+                            </DataTemplate>
+                        </Button.ContentTemplate>
+                    </Button>
+                </Grid>
+            </LayoutTransformControl>
+            <Panel Name="Grip"
+                   Width="16"
+                   Height="16"
+                   HorizontalAlignment="Right"
+                   VerticalAlignment="Bottom"
+                   Background="Transparent"
+                   Cursor="BottomRightCorner"
+                   PointerMoved="Grip_PointerMoved"
+                   PointerPressed="Grip_PointerPressed"
+                   PointerReleased="Grip_PointerReleased">
+                <Path Data="M 13,3 h 2 v 2 h -2 z M 9,7 h 2 v 2 h -2 z M 13,7 h 2 v 2 h -2 z M 5,11 h 2 v 2 h -2 z M 9,11 h 2 v 2 h -2 z M 13,11 h 2 v 2 h -2 z"
+                      Fill="#B0B0B0" />
+            </Panel>
+        </Panel>
+    </Border>
+</o:OverlayWindow>

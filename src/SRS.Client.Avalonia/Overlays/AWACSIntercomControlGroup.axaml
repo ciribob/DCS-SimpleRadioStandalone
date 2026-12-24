@@ -1,0 +1,34 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:o="using:SRS.Client.Avalonia.Overlays"
+             xmlns:vm="using:SRS.Client.ViewModels.Overlays"
+             xmlns:p="using:SRS.Texts"
+             x:Class="SRS.Client.Avalonia.Overlays.AWACSIntercomControlGroup"
+             x:DataType="vm:IntercomViewModel"
+             Width="310"
+             Height="35">
+    <StackPanel Orientation="Horizontal">
+        <TextBlock Name="RadioLabel" Width="75" Margin="2" VerticalAlignment="Center" Classes="name" Text="{Binding Label}" />
+        <Ellipse Name="RadioActive"
+                 Classes="light"
+                 Fill="{Binding Light, Converter={x:Static o:OverlayBrushConverter.Instance}}"
+                 PointerPressed="Radio_PointerPressed"
+                 ToolTip.Tip="{x:Static p:ClientTexts.ToolTipSelectedRadio}" />
+        <Slider Name="RadioVolume" Width="115" Margin="2" VerticalAlignment="Center" IsEnabled="{Binding CanChangeVolume}" Maximum="100" Value="{Binding Volume}" />
+        <NumericUpDown Name="IntercomNumberSpinner"
+                       Width="50"
+                       Height="20"
+                       MinHeight="0"
+                       Margin="5"
+                       Padding="2,0"
+                       VerticalAlignment="Center"
+                       Background="White"
+                       FormatString="0"
+                       Foreground="Black"
+                       IsEnabled="{Binding CanChangeNumber}"
+                       Maximum="30"
+                       Minimum="1"
+                       ParsingNumberStyle="Integer"
+                       Value="{Binding Number}" />
+    </StackPanel>
+</UserControl>

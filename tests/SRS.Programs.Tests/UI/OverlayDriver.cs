@@ -32,6 +32,10 @@ internal abstract class OverlayDriver : IDisposable
     /// <summary>The names of the parts in the small overlay.</summary>
     protected static IReadOnlyList<string> SmallOverlay { get; } =
         Enumerable.Range(1, 5).Select(i => $"Radio{i}").Append("Intercom").Append("TransponderPanel").ToList();
+
+    /// <summary>And in the AWACS overlay.</summary>
+    protected static IReadOnlyList<string> AWACSOverlay { get; } =
+        Enumerable.Range(1, 10).Select(i => $"radio{i}").Append("intercom").ToList();
 }
 
 /// <summary>Something in an overlay. What can be done to it is there only for what users can do.</summary>

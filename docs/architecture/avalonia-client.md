@@ -28,15 +28,13 @@ Its log is `clientlog-avalonia.txt`.
 - **The General page:** devices, levels, Audio Preview, connecting, presets folder and External AWACS mode. Light and dark.
 - **Voice, push-to-talk and the DCS and LotATC links.**
 - **The Controls page,** with the same actions as in the WPF client.
+- **The AWACS overlay,** with typing frequencies and instructor mode, **the client list and the server's settings.**
 - **The Favourites, Settings and Help pages.** Everything on the Settings page is saved as in the WPF client.
 
 ## What is missing
 
-- The AWACS overlay, client list and settings of the server.
 - The check for updates, starting as administrator, and giving the focus back to DCS. Their settings are on the page for the WPF client, and say so.
 - An always-on-top test above DCS itself.
-
-What isn't there is greyed out and says so.
 
 ## What differs from WPF on purpose
 
@@ -47,13 +45,14 @@ What isn't there is greyed out and says so.
 | Opened again, the overlay has exactly its old size | About 1 pixel larger with five radios (#183) |
 | If a sound device fails to start, the client stays open | It closes |
 | An overlay saved outside the screens moves back without a word | Shows a message |
+| A frequency typed in the AWACS overlay is also used when another program gets the focus | Only after Enter or a click elsewhere in SRS |
 | Favourites are always editable, and are moved by the handle at their left | Edited after a double click, and moved by the whole row |
 | A profile name that is taken is refused in the window itself | In a message above it |
 | No ticks along the sliders of the settings | Ticks |
 
 ## How it is tested
 
-`OverlayRecordingTests` runs the same random steps on both overlays, and both must match the same recording, made with WPF:
+`OverlayRecordingTests` runs the same random steps on the overlays of both clients, small and AWACS, and they must match the same recordings, made with WPF:
 texts, colours, what is shown or disabled, and what changes in the radios. `AvaloniaOverlayTests` checks what the recording
 doesn't see: scaling, saved place and size, and real clicks. `AvaloniaPagesTests` checks that
 opening the Settings page changes nothing, even with odd values in the files, and that each of its controls saves its own
@@ -94,3 +93,4 @@ unplugging it, hasn't been tried.
 
 The Favourites and Settings pages were used there too, with mouse and keyboard: adding, renaming, moving and removing a server,
 making a profile and changing a switch.
+So were the client list, the server's settings and the AWACS overlay: typing a frequency, opening a tab and resizing.

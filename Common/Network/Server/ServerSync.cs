@@ -249,7 +249,7 @@ public class ServerSync : TcpServer, IHandle<ServerSettingsChangedMessage>
                 case NetworkMessage.MessageType.GATEWAY_CLIENT_FULL_UPDATE:
                 case NetworkMessage.MessageType.GATEWAY_CLIENT_METADATA_UPDATE:
                     //Update Metadata data and send metadata update
-                    HandleGatewayClientUpdate(message);
+                    HandleGatewayClientUpdate(state, message);
                     break;
                 case NetworkMessage.MessageType.GATEWAY_CLIENT_DISCONNECT:
                     HandleGatewayClientDisconnect(state, message.Client);
@@ -292,13 +292,21 @@ public class ServerSync : TcpServer, IHandle<ServerSettingsChangedMessage>
         }
     }
 
-    private void HandleGatewayClientUpdate(NetworkMessage message)
+    private void HandleGatewayClientUpdate(SRSClientSession state, NetworkMessage message)
     {
         SRClientBase client;
         if (!_clients.TryGetValue(message.Client.ClientGuid, out client))
         {
             client = message.Client.DeepClone();
             _clients[message.Client.ClientGuid] = client;
+
+            // closed from another thread meanwhile: its units may have been removed before this one was there
+            Interlocked.MemoryBarrier();
+            if (state.IsClosed)
+            {
+                _clients.TryRemove(new KeyValuePair<string, SRClientBase>(message.Client.ClientGuid, client));
+                return;
+            }
         }
 
         if (message.Client.LatLngPosition == null) message.Client.LatLngPosition = new LatLngPosition();

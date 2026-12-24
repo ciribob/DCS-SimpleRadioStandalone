@@ -57,6 +57,23 @@ public class ConnectionIdentityTests : ServerTestBase
     }
 
     [TestMethod]
+    public void AClientCannotChangeOrRemoveItselfWithGatewayMessages()
+    {
+        Settings.SetGeneralSetting(ServerSettingsKeys.EAM_COALITION_FROM_PASSWORD_ONLY, true);
+        var pilot = Connect(Elsewhere, "Pilot");
+        var forged = Describe("Pilot", 1);
+        forged.Name = "Renamed";
+
+        // gateway messages do not go through the coalition rule: they must not be a way round it
+        Send(pilot, NetworkMessage.MessageType.GATEWAY_CLIENT_METADATA_UPDATE, forged);
+        Send(pilot, NetworkMessage.MessageType.GATEWAY_CLIENT_FULL_UPDATE, forged);
+        Send(pilot, NetworkMessage.MessageType.GATEWAY_CLIENT_DISCONNECT, forged);
+
+        Assert.AreEqual("Pilot", Clients[GuidOf("Pilot")].Name);
+        Assert.AreEqual(0, Clients[GuidOf("Pilot")].Coalition);
+    }
+
+    [TestMethod]
     public void AGatewayStillAddsChangesAndRemovesItsUnits()
     {
         var gateway = Connect(Elsewhere, "Gateway");

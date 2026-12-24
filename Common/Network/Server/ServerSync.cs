@@ -287,8 +287,7 @@ public class ServerSync : TcpServer, IHandle<ServerSettingsChangedMessage>
     {
         if (IsGatewayMessage(type))
         {
-            if (_clients.TryGetValue(guid, out var held) && held.ClientSession != Guid.Empty &&
-                held.ClientSession != state.Id)
+            if (_clients.TryGetValue(guid, out var held) && held.ClientSession != Guid.Empty)
                 return Refuse(state, LogKind.ForeignGuid, "Ignoring a gateway message about a connected client");
 
             // what a gateway carries is removed when its connection closes

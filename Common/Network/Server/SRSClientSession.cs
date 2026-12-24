@@ -142,7 +142,8 @@ public class SRSClientSession : TcpSession
 
         foreach (var s in GetNetworkMessages(lines))
         {
-            if (s.MsgType is NetworkMessage.MessageType.GATEWAY_CLIENT_FULL_UPDATE or NetworkMessage.MessageType.GATEWAY_CLIENT_METADATA_UPDATE)
+            if (s.MsgType is NetworkMessage.MessageType.GATEWAY_CLIENT_FULL_UPDATE or NetworkMessage.MessageType.GATEWAY_CLIENT_METADATA_UPDATE
+                && ClientLimits.HasUsableGuid(s.Client))
             {
                 GatewayClients[s.Client.ClientGuid] = s.Client.ClientGuid;
             }

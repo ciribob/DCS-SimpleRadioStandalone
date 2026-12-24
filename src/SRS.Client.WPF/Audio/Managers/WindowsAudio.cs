@@ -6,7 +6,7 @@ using NLog;
 using SRS.Audio.Devices;
 using SRS.Client.Core.Voice;
 using SRS.Client.ViewModels;
-using SRS.Client.WPF.Properties;
+using SRS.Texts;
 using SRS.Settings;
 using SRS.Client.WPF.UI;
 
@@ -31,10 +31,10 @@ public sealed class WindowsAudio : IClientAudio
         _input = input;
 
         var microphones = AudioDevices.Backend.Inputs();
-        Microphones = microphones.Count == 0 ? [] : Choices(Resources.DefaultMicrophone, microphones);
+        Microphones = microphones.Count == 0 ? [] : Choices(ClientTexts.DefaultMicrophone, microphones);
         var speakers = AudioDevices.Backend.Outputs();
-        Speakers = Choices(Resources.DefaultSpeakers, speakers);
-        OwnVoiceOutputs = Choices(Resources.DefaultNoPassthru, speakers);
+        Speakers = Choices(ClientTexts.DefaultSpeakers, speakers);
+        OwnVoiceOutputs = Choices(ClientTexts.DefaultNoPassthru, speakers);
     }
 
     public IReadOnlyList<SoundDevice> Microphones { get; }

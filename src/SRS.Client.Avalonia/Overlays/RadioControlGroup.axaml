@@ -1,0 +1,105 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:o="using:SRS.Client.Avalonia.Overlays"
+             xmlns:vm="using:SRS.Client.ViewModels.Overlays"
+             xmlns:core="using:SRS.Client.Avalonia"
+             xmlns:p="using:SRS.Texts"
+             x:Class="SRS.Client.Avalonia.Overlays.RadioControlGroup"
+             x:DataType="vm:OverlayRadioViewModel"
+             Width="170"
+             Height="75">
+    <TabControl Name="TabControl">
+        <TabItem Name="RadioTab">
+            <TabItem.Header>
+                <TextBlock Name="RadioLabel" Classes="name" Text="{Binding Label}" />
+            </TabItem.Header>
+            <StackPanel>
+                <StackPanel Margin="15,0,0,0" Orientation="Horizontal">
+                    <Button Name="Up10" Margin="5,0,0,0" Classes="tune" Classes.hidden="{Binding !CanTune}" Command="{Binding TuneByCommand}" CommandParameter="10" ToolTip.Tip="+10MHz" />
+                    <Button Name="Up1" Margin="5,0,0,0" Classes="tune" Classes.hidden="{Binding !CanTune}" Command="{Binding TuneByCommand}" CommandParameter="1" ToolTip.Tip="+1MHz" />
+                    <Button Name="Up01" Margin="5,0,0,0" Classes="tune" Classes.hidden="{Binding !CanTune}" Command="{Binding TuneByCommand}" CommandParameter="0.1" ToolTip.Tip="+0.1MHz" />
+                    <Button Name="Up001" Margin="5,0,0,0" Classes="tune" Classes.hidden="{Binding !CanTuneFinely}" Command="{Binding TuneByCommand}" CommandParameter="0.01" ToolTip.Tip="+0.01MHz" />
+                    <Button Name="Up0001" Margin="5,0,0,0" Classes="tune" Classes.hidden="{Binding !CanTuneFinely}" Command="{Binding TuneByCommand}" CommandParameter="0.001" ToolTip.Tip="+0.001MHz" />
+                </StackPanel>
+                <StackPanel Orientation="Horizontal">
+                    <TextBlock Name="RadioFrequency"
+                               Width="145"
+                               Height="16"
+                               VerticalAlignment="Center"
+                               Background="Black"
+                               Foreground="{Binding Reception, Converter={x:Static o:OverlayBrushConverter.Instance}}"
+                               PointerPressed="Radio_PointerPressed"
+                               Text="{Binding Frequency}"
+                               TextAlignment="Center" />
+                    <Ellipse Name="RadioActive"
+                             Classes="light"
+                             Fill="{Binding Light, Converter={x:Static o:OverlayBrushConverter.Instance}}"
+                             PointerPressed="Radio_PointerPressed"
+                             ToolTip.Tip="{x:Static p:ClientTexts.ToolTipSelectedRadio}" />
+                </StackPanel>
+                <StackPanel Margin="15,0,0,0" Orientation="Horizontal">
+                    <Button Name="Down10" Margin="5,0,0,0" Classes="tune" Classes.hidden="{Binding !CanTune}" Command="{Binding TuneByCommand}" CommandParameter="-10" ToolTip.Tip="-10MHz" />
+                    <Button Name="Down1" Margin="5,0,0,0" Classes="tune" Classes.hidden="{Binding !CanTune}" Command="{Binding TuneByCommand}" CommandParameter="-1" ToolTip.Tip="-1MHz" />
+                    <Button Name="Down01" Margin="5,0,0,0" Classes="tune" Classes.hidden="{Binding !CanTune}" Command="{Binding TuneByCommand}" CommandParameter="-0.1" ToolTip.Tip="-0.1MHz" />
+                    <Button Name="Down001" Margin="5,0,0,0" Classes="tune" Classes.hidden="{Binding !CanTuneFinely}" Command="{Binding TuneByCommand}" CommandParameter="-0.01" ToolTip.Tip="-0.01MHz" />
+                    <Button Name="Down0001" Margin="5,0,0,0" Classes="tune" Classes.hidden="{Binding !CanTuneFinely}" Command="{Binding TuneByCommand}" CommandParameter="-0.001" ToolTip.Tip="-0.001MHz" />
+                </StackPanel>
+                <StackPanel Margin="0,1,0,0" HorizontalAlignment="Center" Orientation="Horizontal">
+                    <!-- this font has the person in the colour of the text -->
+                    <TextBlock Name="TunedClients"
+                               Width="35"
+                               Height="15"
+                               Classes.hidden="{Binding !Listeners}"
+                               FontFamily="Segoe UI Symbol,Segoe UI"
+                               Foreground="White"
+                               Text="{Binding Listeners, StringFormat=👤{0}}"
+                               TextAlignment="Center" />
+                    <Slider Name="RadioVolume" Width="100" Margin="0,1,0,0" IsEnabled="{Binding CanChangeVolume}" Maximum="100" Value="{Binding Volume}" />
+                    <Button Name="Retransmit"
+                            Width="16"
+                            Height="16"
+                            Margin="10,0,0,0"
+                            Padding="0"
+                            Classes.hidden="{Binding !HasRetransmit}"
+                            Command="{Binding ToggleRetransmitCommand}"
+                            Content="RT"
+                            FontSize="8"
+                            Foreground="{Binding IsRetransmitting, Converter={x:Static o:OverlayBrushConverter.Instance}, ConverterParameter='Red,White'}"
+                            IsEnabled="{Binding CanRetransmit}"
+                            ToolTip.Tip="{x:Static p:ClientTexts.ToolTipRetransmit}" />
+                </StackPanel>
+            </StackPanel>
+        </TabItem>
+        <TabItem Name="EncryptionTab" Header="{x:Static p:ClientTexts.OverlayEncryptionTab}" IsVisible="{Binding HasEncryption}">
+            <StackPanel HorizontalAlignment="Center">
+                <TextBlock Classes="name" Text="{x:Static p:ClientTexts.OverlayEncryptionKey}" />
+                <StackPanel Margin="5" Orientation="Horizontal" Spacing="10">
+                    <NumericUpDown Name="EncryptionKeySpinner"
+                                   Width="50"
+                                   Height="20"
+                                   MinHeight="0"
+                                   Padding="2,0"
+                                   Background="White"
+                                   Foreground="Black"
+                                   FormatString="0"
+                                   Maximum="252"
+                                   Minimum="1"
+                                   ParsingNumberStyle="Integer"
+                                   Value="{Binding EncryptionKey}" />
+                    <Button Name="EncryptionButton" Width="50" Height="20" Command="{Binding ToggleEncryptionCommand}" IsEnabled="{Binding CanToggleEncryption}">
+                        <Button.Content>
+                            <Binding Path="IsEncrypted">
+                                <Binding.Converter>
+                                    <core:YesNoText Yes="{x:Static p:ClientTexts.BtnDisable}" No="{x:Static p:ClientTexts.BtnEnable}" />
+                                </Binding.Converter>
+                            </Binding>
+                        </Button.Content>
+                    </Button>
+                </StackPanel>
+            </StackPanel>
+        </TabItem>
+        <TabItem Name="ChannelTab" Header="{x:Static p:ClientTexts.OverlayChannelTab}" IsVisible="{Binding CanTune}">
+            <o:PresetChannelsView DataContext="{Binding Presets}" />
+        </TabItem>
+    </TabControl>
+</UserControl>

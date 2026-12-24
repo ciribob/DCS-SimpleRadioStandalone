@@ -1,6 +1,6 @@
 ﻿using System.Windows;
 using System.Windows.Controls;
-using SRS.Client.WPF.Properties;
+using SRS.Texts;
 
 namespace SRS.Client.WPF.UI;
 
@@ -17,16 +17,16 @@ public static class ToolTips
 
         externalAWACSModeContent.Children.Add(new TextBlock
         {
-            Text = Resources.ToolTipEAMButton,
+            Text = ClientTexts.ToolTipEAMButton,
             FontWeight = FontWeights.Bold
         });
         externalAWACSModeContent.Children.Add(new TextBlock
         {
-            Text = Resources.ToolTipEAMButtonL1
+            Text = ClientTexts.ToolTipEAMButtonL1
         });
         externalAWACSModeContent.Children.Add(new TextBlock
         {
-            Text = Resources.ToolTipEAMButtonL2
+            Text = ClientTexts.ToolTipEAMButtonL2
         });
 
         ExternalAWACSMode.Content = externalAWACSModeContent;
@@ -37,12 +37,12 @@ public static class ToolTips
 
         externalAWACSModeNameContent.Children.Add(new TextBlock
         {
-            Text = Resources.ToolTipEAMName,
+            Text = ClientTexts.ToolTipEAMName,
             FontWeight = FontWeights.Bold
         });
         externalAWACSModeNameContent.Children.Add(new TextBlock
         {
-            Text = Resources.ToolTipEAMNameL1
+            Text = ClientTexts.ToolTipEAMNameL1
         });
 
         ExternalAWACSModeName.Content = externalAWACSModeNameContent;
@@ -53,16 +53,16 @@ public static class ToolTips
 
         externalAWACSModePasswordContent.Children.Add(new TextBlock
         {
-            Text = Resources.ToolTipEAMPassword,
+            Text = ClientTexts.ToolTipEAMPassword,
             FontWeight = FontWeights.Bold
         });
         externalAWACSModePasswordContent.Children.Add(new TextBlock
         {
-            Text = Resources.ToolTipEAMPasswordL1
+            Text = ClientTexts.ToolTipEAMPasswordL1
         });
         externalAWACSModePasswordContent.Children.Add(new TextBlock
         {
-            Text = Resources.ToolTipEAMPasswordL2
+            Text = ClientTexts.ToolTipEAMPasswordL2
         });
 
         ExternalAWACSModePassword.Content = externalAWACSModePasswordContent;

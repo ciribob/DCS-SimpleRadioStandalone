@@ -4,7 +4,7 @@
              xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
              xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
              xmlns:behaviors="http://schemas.microsoft.com/xaml/behaviors"
-             xmlns:p="clr-namespace:SRS.Client.WPF.Properties"
+             xmlns:p="clr-namespace:SRS.Texts;assembly=SRS.Texts"
              xmlns:local="clr-namespace:SRS.Client.ViewModels;assembly=SRS.Client.ViewModels"
              d:DataContext="{d:DesignInstance local:InstructorModeViewModel,
                                               IsDesignTimeCreatable=False}"
@@ -36,7 +36,7 @@
                     Margin="2"
                     HorizontalAlignment="Center"
                     Command="{Binding Path=ReloadCommand}"
-                    Content="{x:Static p:Resources.ReloadAircraft}"
+                    Content="{x:Static p:ClientTexts.ReloadAircraft}"
                     Style="{x:Null}" />
             <Button Name="CreateButton"
                     Width="60"
@@ -44,7 +44,7 @@
                     Margin="2"
                     HorizontalAlignment="Center"
                     Command="{Binding Path=StopCommand}"
-                    Content="{x:Static p:Resources.StopInstructorMode}"
+                    Content="{x:Static p:ClientTexts.StopInstructorMode}"
                     Style="{x:Null}" />
         </StackPanel>
     </StackPanel>

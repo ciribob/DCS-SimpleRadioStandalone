@@ -4,7 +4,7 @@
     xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
              xmlns:vc="clr-namespace:SRS.Client.WPF.Utils.ValueConverters"
     xmlns:xctk="http://schemas.xceed.com/wpf/xaml/toolkit"
-    xmlns:p="clr-namespace:SRS.Client.WPF.Properties"
+    xmlns:p="clr-namespace:SRS.Texts;assembly=SRS.Texts"
     Name="RadioControlContainer"
     Width="310"
     Height="35">
@@ -33,7 +33,7 @@
                  MouseDown="Radio_MouseDown"
                  Stroke="Black"
                  Style="{x:Null}"
-                 ToolTip="{x:Static p:Resources.ToolTipSelectedRadio}" />
+                 ToolTip="{x:Static p:ClientTexts.ToolTipSelectedRadio}" />
         <Slider x:Name="RadioVolume"
                 Width="115"
                 Height="20"

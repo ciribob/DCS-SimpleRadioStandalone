@@ -5,7 +5,7 @@ using System.Runtime.InteropServices;
 namespace SRS.Client.WPF.UI.ClientWindow.RadioOverlayWindow;
 
 //Source http://stackoverflow.com/a/37724335
-public static class WindowHelper
+internal static class WindowHelper
 {
     private const int SW_RESTORE = 9;
 

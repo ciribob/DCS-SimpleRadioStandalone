@@ -3,7 +3,7 @@ using System.Globalization;
 using System.Windows;
 using System.Windows.Controls;
 using System.Windows.Data;
-using SRS.Client.WPF.Properties;
+using SRS.Texts;
 
 namespace SRS.Client.WPF.Utils.ValueConverters;
 
@@ -31,16 +31,16 @@ internal class MicAvailabilityTooltipConverter : IValueConverter
 
         noMicAvailableContent.Children.Add(new TextBlock
         {
-            Text = Resources.ToolTipNoMic,
+            Text = ClientTexts.ToolTipNoMic,
             FontWeight = FontWeights.Bold
         });
         noMicAvailableContent.Children.Add(new TextBlock
         {
-            Text = Resources.ToolTipNoMicL1
+            Text = ClientTexts.ToolTipNoMicL1
         });
         noMicAvailableContent.Children.Add(new TextBlock
         {
-            Text = Resources.ToolTipNoMicL2
+            Text = ClientTexts.ToolTipNoMicL2
         });
 
         NoMicAvailable.Content = noMicAvailableContent;

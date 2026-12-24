@@ -11,13 +11,13 @@ voice, and a few decisions are open. Old and new clients and servers work togeth
 - **Libraries instead of one big project.** Protocol, settings, radios, sound, network, client and server are separate `SRS.*`
   libraries without windows. [overview.md](overview.md) has the diagram.
 - **DCS is an adapter.** The core knows nothing about DCS, LotATC or VAICOM, so another game only needs its own adapter.
-- **The windows only show things.** What they show and do is in view models that don't know WPF, which is what an Avalonia client needs.
+- **The windows only show things.** What they show and do is in view models that don't know WPF, which is what an Avalonia client needs. [One has been started](avalonia-client.md) beside the WPF client.
 - **No singletons.** The program makes one client and hands it to the windows, so a program can also run several.
 - **New settings code.** Existing settings files are read as they are, including special characters that used to break.
 - **The DCS voice gateway** is new. It passes DCS voice chat on to SRS from the DCS server.
-- **Tests.** 561 run on Windows for every push, and five of the six test projects also run on Linux.
+- **Tests.** 570 run on Windows for every push, and five of the six test projects also run on Linux.
 
-182 bugs are listed in [known-bugs.md](known-bugs.md), most of them older than the rebuild, and about 160 are fixed. The most
+183 bugs are listed in [known-bugs.md](known-bugs.md), most of them older than the rebuild, and about 160 are fixed. The most
 serious let any program remove or rename other players, or silence everyone. What users will notice is in
 [changes-since-2.5.0.0.md](changes-since-2.5.0.0.md).
 
@@ -63,5 +63,5 @@ These tests were run by scripts, so nobody has judged the sound by ear yet.
 ## After that
 
 1. The voice test with two people, so sound problems aren't confused with a new user interface.
-2. The Avalonia client on Windows, starting with the radio overlay: transparent, above DCS, and growing with its window as now.
+2. The rest of the Avalonia client on Windows. The radio overlay and connecting are done, see [avalonia-client.md](avalonia-client.md).
 3. Sound and keys on Linux, which an Avalonia client there needs.

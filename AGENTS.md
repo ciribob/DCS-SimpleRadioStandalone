@@ -65,6 +65,7 @@ Libraries and programs are in `src/`, their tests in `tests/`, everything else t
 | `src/SRS.Texts/` | Translated texts that the client and server windows share |
 | `src/SharedAudio/` | The native libraries of `SRS.Audio`: Opus, SpeexDSP and LAME. No code. What each platform has is in its `README.md` |
 | `src/SRS.Client.WPF/` | WPF client and radio overlay (`SR-ClientRadio.exe`) |
+| `src/SRS.Client.Avalonia/` | The same client in Avalonia (`SR-ClientRadio-Avalonia.exe`), for comparison. Unfinished and not released, see `docs/architecture/avalonia-client.md` |
 | `src/SRS.Server.WPF/` | WPF server GUI (`SRS-Server.exe`) |
 | `src/SRS.Server.CommandLine/` | Headless server (`SRS-Server-Commandline`); publishes win-x64 and linux-x64 |
 | `src/SRS.ExternalAudio/` | External audio client/relay (`DCS-SR-ExternalAudio.exe`) |

@@ -6,7 +6,7 @@ using WebRtcVadSharp;
 namespace SRS.Client.WPF.Audio.Utility;
 
 /// <summary>Voice detection of WebRTC. Its native library only exists for Windows.</summary>
-public sealed class WebRtcVoiceDetector : IVoiceDetector, IDisposable
+internal sealed class WebRtcVoiceDetector : IVoiceDetector, IDisposable
 {
     private byte[] _frame = [];
     private WebRtcVad _vad;

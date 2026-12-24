@@ -6,7 +6,7 @@
     xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
     xmlns:Behaviors="http://schemas.microsoft.com/xaml/behaviors"
     xmlns:presetChannels="clr-namespace:SRS.Client.ViewModels;assembly=SRS.Client.ViewModels"
-    xmlns:p="clr-namespace:SRS.Client.WPF.Properties"
+    xmlns:p="clr-namespace:SRS.Texts;assembly=SRS.Texts"
     d:DataContext="{d:DesignInstance presetChannels:PresetChannelsViewModel,
                                               IsDesignTimeCreatable=False}"
     d:DesignHeight="100"
@@ -40,7 +40,7 @@
                     Margin="2"
                     HorizontalAlignment="Center"
                     Command="{Binding Path=ReloadCommand}"
-                    Content="{x:Static p:Resources.OverlayPresetReload}"
+                    Content="{x:Static p:ClientTexts.OverlayPresetReload}"
                     Style="{x:Null}" />
             <Button Name="CreateButton"
                     Width="50"
@@ -49,7 +49,7 @@
                     HorizontalAlignment="Center"
                     Visibility="{Binding Path=CanCreate, Converter={StaticResource Visible}}"
                     Command="{Binding Path=CreateCommand}"
-                    Content="{x:Static p:Resources.OverlayPresetCreate}"
+                    Content="{x:Static p:ClientTexts.OverlayPresetCreate}"
                     Style="{x:Null}" />
         </StackPanel>
     </StackPanel>

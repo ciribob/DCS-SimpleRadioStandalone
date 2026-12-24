@@ -3,7 +3,7 @@
              xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
              xmlns:vc="clr-namespace:SRS.Client.WPF.Utils.ValueConverters"
              xmlns:xctk="http://schemas.xceed.com/wpf/xaml/toolkit"
-             xmlns:p="clr-namespace:SRS.Client.WPF.Properties"
+             xmlns:p="clr-namespace:SRS.Texts;assembly=SRS.Texts"
              xmlns:presetChannels="clr-namespace:SRS.Client.WPF.UI.ClientWindow.RadioOverlayWindow.PresetChannels"
              Name="RadioControlContainer"
              Width="170"
@@ -142,7 +142,7 @@
                              MouseDown="Radio_MouseDown"
                              Stroke="Black"
                              Style="{x:Null}"
-                             ToolTip="{x:Static p:Resources.ToolTipSelectedRadio}" />
+                             ToolTip="{x:Static p:ClientTexts.ToolTipSelectedRadio}" />
                 </StackPanel>
                 <StackPanel Orientation="Horizontal">
                     <Button x:Name="Down10"
@@ -234,7 +234,7 @@
                             IsEnabled="{Binding CanRetransmit}"
                             Foreground="{Binding IsRetransmitting, Converter={x:Static vc:OverlayBrushConverter.Instance}, ConverterParameter='Red,White'}"
                             Style="{StaticResource DarkStyle-Button}"
-                            ToolTip="{x:Static p:Resources.ToolTipRetransmit}"
+                            ToolTip="{x:Static p:ClientTexts.ToolTipRetransmit}"
                             Command="{Binding ToggleRetransmitCommand}"
                             Visibility="{Binding HasRetransmit, Converter={x:Static vc:VisibilityConverter.Hide}}" />
 
@@ -249,7 +249,7 @@
                            FontSize="10"
                            Foreground="#E7E7E7"
                            Padding="0"
-                           Text="{x:Static p:Resources.OverlayEncryptionTab}" />
+                           Text="{x:Static p:ClientTexts.OverlayEncryptionTab}" />
             </TabItem.Header>
 
             <WrapPanel HorizontalAlignment="Center"
@@ -258,7 +258,7 @@
                 <TextBlock HorizontalAlignment="Center"
                            FontSize="10"
                            Foreground="#E7E7E7"
-                           Text="{x:Static p:Resources.OverlayEncryptionKey}"
+                           Text="{x:Static p:ClientTexts.OverlayEncryptionKey}"
                            TextAlignment="Center" />
                 <WrapPanel Orientation="Horizontal">
                     <xctk:IntegerUpDown Name="EncryptionKeySpinner"
@@ -276,10 +276,10 @@
                                 IsEnabled="{Binding CanToggleEncryption}">
                                 <Button.Style>
                                     <Style TargetType="Button">
-                                        <Setter Property="Content" Value="{x:Static p:Resources.BtnEnable}" />
+                                        <Setter Property="Content" Value="{x:Static p:ClientTexts.BtnEnable}" />
                                         <Style.Triggers>
                                             <DataTrigger Binding="{Binding IsEncrypted}" Value="True">
-                                                <Setter Property="Content" Value="{x:Static p:Resources.BtnDisable}" />
+                                                <Setter Property="Content" Value="{x:Static p:ClientTexts.BtnDisable}" />
                                             </DataTrigger>
                                         </Style.Triggers>
                                     </Style>
@@ -299,7 +299,7 @@
                            FontSize="10"
                            Foreground="#E7E7E7"
                            Padding="0"
-                           Text="{x:Static p:Resources.OverlayChannelTab}" />
+                           Text="{x:Static p:ClientTexts.OverlayChannelTab}" />
             </TabItem.Header>
 
             <presetChannels:PresetChannelsView x:Name="PresetChannelsView"

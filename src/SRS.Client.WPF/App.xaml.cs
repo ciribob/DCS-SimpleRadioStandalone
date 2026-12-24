@@ -298,7 +298,8 @@ public partial class App : Application
 
         _notifyIcon = new NotifyIcon
         {
-            Icon = SRS.Client.WPF.Properties.Resources.audio_headset,
+            Icon = new System.Drawing.Icon(GetResourceStream(new Uri(
+                "pack://application:,,,/SR-ClientRadio;component/audio-headset.ico")).Stream),
             Visible = true
         };
 

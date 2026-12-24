@@ -18,6 +18,9 @@
     </ItemGroup>
     <Import Project="..\ProgramFiles.props" />
     <ItemGroup>
+        <InternalsVisibleTo Include="SRS.Programs.Tests" />
+    </ItemGroup>
+    <ItemGroup>
         <ProjectReference Include="..\SRS.Texts\SRS.Texts.csproj" />
         <ProjectReference Include="..\SRS.Adapters.DCS\SRS.Adapters.DCS.csproj" />
         <ProjectReference Include="..\SRS.Client.Core\SRS.Client.Core.csproj" />
@@ -44,20 +47,5 @@
         <PackageReference Include="Sentry" />
         <ProjectReference Include="..\SRS.Input.DirectInput\SRS.Input.DirectInput.csproj" />
         <PackageReference Include="WebRtcVadSharp" />
-    </ItemGroup>
-    <ItemGroup>
-        <Compile Update="Properties\Resources.Designer.cs">
-          <DesignTime>True</DesignTime>
-          <AutoGen>True</AutoGen>
-          <DependentUpon>Resources.resx</DependentUpon>
-        </Compile>
-        <EmbeddedResource Update="Properties\Resources.resx">
-          <Generator>PublicResXFileCodeGenerator</Generator>
-          <LastGenOutput>Resources.Designer.cs</LastGenOutput>
-        </EmbeddedResource>
-        <EmbeddedResource Update="Properties\Resources.zh.resx">
-          <Generator>PublicResXFileCodeGenerator</Generator>
-          <DependentUpon>Resources.resx</DependentUpon>
-        </EmbeddedResource>
     </ItemGroup>
 </Project>

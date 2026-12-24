@@ -3,20 +3,10 @@ using System.Collections.Generic;
 using System.Globalization;
 using System.IO;
 using System.Linq;
-using System.Reflection;
 using System.Text;
-using System.Windows;
-using System.Windows.Controls;
-using System.Windows.Controls.Primitives;
-using System.Windows.Input;
-using System.Windows.Media;
-using System.Windows.Shapes;
-using System.Windows.Threading;
 using Microsoft.VisualStudio.TestTools.UnitTesting;
 using SRS.Client.Core;
 using SRS.Client.Net;
-using SRS.Client.WPF;
-using SRS.Client.WPF.UI.ClientWindow;
 using SRS.Client.WPF.UI.ClientWindow.AWACSRadioOverlayWindow;
 using SRS.Client.WPF.UI.ClientWindow.RadioOverlayWindow;
 using SRS.Programs.Tests.State;
@@ -24,7 +14,6 @@ using SRS.Protocol;
 using SRS.Protocol.Player;
 using SRS.Radios.State;
 using SRS.Tests.Support;
-using Path = System.IO.Path;
 
 namespace SRS.Programs.Tests.UI;
 
@@ -36,8 +25,6 @@ namespace SRS.Programs.Tests.UI;
 [DoNotParallelize]
 public class OverlayRecordingTests
 {
-    private const BindingFlags Private = BindingFlags.Instance | BindingFlags.NonPublic;
-
     private static readonly string[] Parts =
     [
         "RadioLabel", "RadioActive", "RadioFrequency", "RadioMetaData", "TransmitterName", "TunedClients",
@@ -62,6 +49,30 @@ public class OverlayRecordingTests
     [DataRow("awacs", 2)]
     public void TheOverlayGoesAsRecorded(string overlay, int seed)
     {
+        WithPlayer(player => WPFThread.Run(() =>
+        {
+            using var driver = new WPFOverlayDriver(overlay == "radio"
+                ? new RadioOverlayWindow(Session)
+                : new AwaRadioOverlayWindow(Session));
+            Golden.AssertText($"overlay-{overlay}-{seed}.txt", Record(driver, player, new Random(seed)));
+        }));
+    }
+
+    /// <summary>The same recordings: both clients must show the same and do the same.</summary>
+    [TestMethod]
+    [DataRow(1)]
+    [DataRow(2)]
+    public void TheAvaloniaOverlayGoesAsTheWPFOne(int seed)
+    {
+        WithPlayer(player => AvaloniaThread.Run(() =>
+        {
+            using var driver = new AvaloniaOverlayDriver(Session);
+            Golden.AssertText($"overlay-radio-{seed}.txt", Record(driver, player, new Random(seed)));
+        }));
+    }
+
+    private void WithPlayer(Action<PlayerDriver> test)
+    {
         var folder = Directory.CreateTempSubdirectory("srs-presets-");
         try
         {
@@ -73,25 +84,7 @@ public class OverlayRecordingTests
             player.OtherClient(Other("a", 251e6, Modulation.AM));
             player.OtherClient(Other("b", 251e6, Modulation.AM));
             player.OtherClient(Other("c", 30e6, Modulation.FM));
-            WPFThread.Run(() =>
-            {
-                Window window = overlay == "radio" ? new RadioOverlayWindow(Session) : new AwaRadioOverlayWindow(Session);
-                ((DispatcherTimer)typeof(OverlayWindow).GetField("_updateTimer", Private)!.GetValue(window)!).Stop();
-                window.ShowInTaskbar = false;
-                window.ShowActivated = false;
-                window.Left = -5000;
-                foreach (var (_, group) in Groups(window))
-                    group.MouseDown += (_, e) => e.Handled = true; // or the window wants to be dragged
-                window.Show();
-                try
-                {
-                    Golden.AssertText($"overlay-{overlay}-{seed}.txt", Record(window, player, new Random(seed)));
-                }
-                finally
-                {
-                    window.Close();
-                }
-            });
+            test(player);
         }
         finally
         {
@@ -102,24 +95,23 @@ public class OverlayRecordingTests
         }
     }
 
-    private string Record(Window window, PlayerDriver player, Random random)
+    private string Record(OverlayDriver overlay, PlayerDriver player, Random random)
     {
         var log = new StringBuilder();
         var before = new Dictionary<string, string>();
         for (var step = 0; step < 400; step++)
         {
             Session.Player.Radios.LastUpdate = MonotonicClock.Ticks;
-            var action = step == 0 ? "start" : random.Next(3) == 0 ? Press(window, random) : Change(player, random);
+            var action = step == 0 ? "start" : random.Next(3) == 0 ? Press(overlay, random) : Change(player, random);
             for (var i = 0; i < 2; i++)
             {
                 foreach (var receiving in Session.Player.Receiving)
                     if (receiving is { LastReceivedAt: > 0 })
                         receiving.LastReceivedAt = MonotonicClock.Ticks;
-                ((OverlayWindow)window).Refresh();
-                WPFThread.Pump();
+                overlay.Refresh();
             }
 
-            var now = Describe(window);
+            var now = Describe(overlay);
             log.Append(step).Append(' ').Append(action);
             foreach (var (key, value) in now)
                 if (before.GetValueOrDefault(key) != value)
@@ -210,66 +202,63 @@ public class OverlayRecordingTests
         }
     }
 
-    private static string Press(Window window, Random random)
+    private static string Press(OverlayDriver overlay, Random random)
     {
-        var groups = Groups(window).Where(g => g.Group.Visibility == Visibility.Visible).ToList();
+        var groups = overlay.Groups.Where(overlay.IsShown).ToList();
         for (var attempt = 0; attempt < 50; attempt++)
         {
-            var (group, element) = groups[random.Next(groups.Count)];
+            var group = groups[random.Next(groups.Count)];
             var name = Parts[random.Next(Parts.Length)];
-            var part = element.FindName(name) as FrameworkElement;
-            if (part == null || !IsShown(element, part) || !part.IsEnabled) continue;
+            if (overlay.Find(group, name) is not { IsShown: true, IsEnabled: true } part) continue;
 
             var what = $"{group}.{name}";
-            switch (part)
+            if (part.Press != null)
             {
-                case ButtonBase button:
-                    typeof(ButtonBase).GetMethod("OnClick", Private)!.Invoke(button, null);
-                    return "press " + what;
-                case Slider slider:
-                    var volume = random.Next(5) * 25;
-                    slider.RaiseEvent(new DragStartedEventArgs(0, 0));
-                    slider.Value = volume;
-                    slider.RaiseEvent(new DragCompletedEventArgs(0, 0, false));
-                    return $"drag {what} to {volume}";
-                case Xceed.Wpf.Toolkit.IntegerUpDown number:
-                    number.Value = random.Next(1, 6);
-                    return $"set {what} to {number.Value}";
-                case TextBox text when text.Focusable:
-                    text.RaiseEvent(new RoutedEventArgs(UIElement.GotFocusEvent));
-                    var typed = name.StartsWith("Mode")
-                        ? One(random, "77", "12", "x", "")
-                        : One(random, "251", "30,5", "1", "abc", "");
-                    text.Text = typed;
-                    text.RaiseEvent(new RoutedEventArgs(UIElement.LostFocusEvent));
-                    return $"type '{typed}' in {what}";
-                case Ellipse or TextBlock:
-                    var right = part is TextBlock && random.Next(2) == 0;
-                    part.RaiseEvent(new MouseButtonEventArgs(Mouse.PrimaryDevice, 0,
-                            right ? MouseButton.Right : MouseButton.Left)
-                        { RoutedEvent = right ? UIElement.MouseRightButtonDownEvent : UIElement.MouseDownEvent });
-                    return $"{(right ? "right-" : "")}click {what}";
+                part.Press();
+                return "press " + what;
+            }
+
+            if (part.Drag != null)
+            {
+                var volume = random.Next(5) * 25;
+                part.Drag(volume);
+                return $"drag {what} to {volume}";
+            }
+
+            if (part.SetNumber != null)
+            {
+                var number = random.Next(1, 6);
+                part.SetNumber(number);
+                return $"set {what} to {number}";
+            }
+
+            if (part.Type != null)
+            {
+                var typed = name.StartsWith("Mode")
+                    ? One(random, "77", "12", "x", "")
+                    : One(random, "251", "30,5", "1", "abc", "");
+                part.Type(typed);
+                return $"type '{typed}' in {what}";
+            }
+
+            if (part.Click != null)
+            {
+                var right = part.RightClick != null && random.Next(2) == 0;
+                (right ? part.RightClick : part.Click)();
+                return $"{(right ? "right-" : "")}click {what}";
             }
         }
 
         return "nothing to press";
     }
 
-    private static IEnumerable<(string Name, FrameworkElement Group)> Groups(Window window)
-    {
-        var names = window is RadioOverlayWindow
-            ? Enumerable.Range(1, 5).Select(i => $"Radio{i}").Append("Intercom").Append("TransponderPanel")
-            : Enumerable.Range(1, 10).Select(i => $"radio{i}").Append("intercom");
-        return names.Select(name => (name, (FrameworkElement)window.FindName(name)));
-    }
-
     /// <summary>Only what can be seen: what is hidden has no say.</summary>
-    private static Dictionary<string, string> Describe(Window window)
+    private static Dictionary<string, string> Describe(OverlayDriver overlay)
     {
         var all = new Dictionary<string, string>();
-        foreach (var (name, group) in Groups(window))
+        foreach (var name in overlay.Groups)
         {
-            if (group.Visibility != Visibility.Visible)
+            if (!overlay.IsShown(name))
             {
                 all[name] = "hidden";
                 continue;
@@ -277,15 +266,14 @@ public class OverlayRecordingTests
 
             all[name] = "shown";
             foreach (var partName in Parts)
-                if (group.FindName(partName) is FrameworkElement part)
-                    all[$"{name}.{partName}"] = IsShown(group, part) ? Describe(part) : "hidden";
-            if (group.FindName("TabControl") is TabControl tabs) all[$"{name}.tab"] = $"{tabs.SelectedIndex}";
+                if (overlay.Find(name, partName) is { } part)
+                    all[$"{name}.{partName}"] = part.IsShown ? part.Description : "hidden";
+            if (overlay.Tab(name) is { } tab) all[$"{name}.tab"] = $"{tab}";
         }
 
-        all["window.height"] = $"{window.MinHeight}";
-        all["window.text"] = ((TextBlock)window.FindName("ControlText")).Text;
-        if (window.FindName("ToggleGlobalSimultaneousTransmissionButton") is Button button)
-            all["window.simultaneous"] = Describe(button);
+        all["window.height"] = $"{overlay.Height}";
+        all["window.text"] = overlay.Text;
+        if (overlay.Simultaneous is { } simultaneous) all["window.simultaneous"] = simultaneous;
 
         var radios = Session.Player.Radios;
         all["state"] = $"selected={radios.selected} unit={radios.unitId} intercom={Session.Player.IntercomOffset} " +
@@ -298,35 +286,6 @@ public class OverlayRecordingTests
         }
 
         return all;
-    }
-
-    private static bool IsShown(FrameworkElement group, FrameworkElement part)
-    {
-        if (part.Visibility != Visibility.Visible) return false;
-        return !part.Name.StartsWith("Encryption") || part.Name == "EncryptionTab" ||
-               ((FrameworkElement)group.FindName("EncryptionTab")).Visibility == Visibility.Visible;
-    }
-
-    private static string Describe(FrameworkElement part)
-    {
-        var able = part.IsEnabled ? "" : " disabled";
-        return part switch
-        {
-            Ellipse light => Colour(light.Fill),
-            TextBlock text => $"'{text.Text}' {Colour(text.Foreground)}",
-            TextBox text => $"'{text.Text}' {Colour(text.Foreground)}{able}",
-            Slider slider => $"{slider.Value.ToString("0.##", CultureInfo.InvariantCulture)}{able}",
-            Xceed.Wpf.Toolkit.IntegerUpDown number => $"{number.Value}{able}",
-            Button { Name: "EncryptionButton" } button => $"'{button.Content}'{able}",
-            Button { Name: ['U', 'p', ..] or ['D', 'o', 'w', 'n', ..] } => $"shown{able}",
-            Button button => $"'{button.Content}' {Colour(button.Foreground)}{able}",
-            _ => "shown"
-        };
-    }
-
-    private static string Colour(Brush brush)
-    {
-        return ((SolidColorBrush)brush).Color.ToString();
     }
 
     private static T One<T>(Random random, params T[] values)

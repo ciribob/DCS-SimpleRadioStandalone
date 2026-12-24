@@ -8,7 +8,7 @@ using System.Windows.Interop;
 using SRS.Client.Core;
 using SRS.Client.Core.Voice;
 using SRS.Client.ViewModels;
-using SRS.Client.WPF.Properties;
+using SRS.Texts;
 using SRS.Input;
 using SRS.Input.DirectInput;
 using SRS.Settings.Input;
@@ -45,45 +45,45 @@ public sealed class WindowsInput : IKeys
 
     public IReadOnlyList<KeyAction> Actions { get; } =
     [
-        Action(InputBinding.Switch1, Resources.InputRadio1),
-        Action(InputBinding.Switch2, Resources.InputRadio2),
-        Action(InputBinding.Switch3, Resources.InputRadio3),
-        Action(InputBinding.Ptt, Resources.InputPTT),
-        Action(InputBinding.Intercom, Resources.InputIntercom),
-        Action(InputBinding.IntercomPTT, Resources.InputIntercomPTT),
-        Action(InputBinding.OverlayToggle, Resources.InputRadioOverlay),
-        Action(InputBinding.Switch4, Resources.InputRadio4),
-        Action(InputBinding.Switch5, Resources.InputRadio5),
-        Action(InputBinding.Switch6, Resources.InputRadio6),
-        Action(InputBinding.Switch7, Resources.InputRadio7),
-        Action(InputBinding.Switch8, Resources.InputRadio8),
-        Action(InputBinding.Switch9, Resources.InputRadio9),
-        Action(InputBinding.Switch10, Resources.InputRadio10),
-        Action(InputBinding.Up100, Resources.InputUp100),
-        Action(InputBinding.Up10, Resources.InputUp10),
-        Action(InputBinding.Up1, Resources.InputUp1),
-        Action(InputBinding.Up01, Resources.InputUp01),
-        Action(InputBinding.Up001, Resources.InputUp001),
-        Action(InputBinding.Up0001, Resources.InputUp0001),
-        Action(InputBinding.Down100, Resources.InputDown100),
-        Action(InputBinding.Down10, Resources.InputDown10),
-        Action(InputBinding.Down1, Resources.InputDown1),
-        Action(InputBinding.Down01, Resources.InputDown01),
-        Action(InputBinding.Down001, Resources.InputDown001),
-        Action(InputBinding.Down0001, Resources.InputDown0001),
-        Action(InputBinding.ToggleGuard, Resources.InputToggleGuard),
-        Action(InputBinding.NextRadio, Resources.InputNextRadio),
-        Action(InputBinding.PreviousRadio, Resources.InputPreviousRadio),
-        Action(InputBinding.ToggleEncryption, Resources.InputToggleEncryption),
-        Action(InputBinding.EncryptionKeyIncrease, Resources.InputEncryptionIncrease),
-        Action(InputBinding.EncryptionKeyDecrease, Resources.InputEncryptionDecrease),
-        Action(InputBinding.RadioChannelUp, Resources.InputRadioChannelUp),
-        Action(InputBinding.RadioChannelDown, Resources.InputRadioChannelDown),
-        Action(InputBinding.TransponderIDENT, Resources.InputTransponderIDENT),
-        Action(InputBinding.TransponderPowerToggle, Resources.InputTransponderPower),
-        Action(InputBinding.RadioVolumeUp, Resources.InputRadioVolumeUp),
-        Action(InputBinding.RadioVolumeDown, Resources.InputRadioVolumeDown),
-        Action(InputBinding.AwacsOverlayToggle, Resources.InputAwacsOverlay)
+        Action(InputBinding.Switch1, ClientTexts.InputRadio1),
+        Action(InputBinding.Switch2, ClientTexts.InputRadio2),
+        Action(InputBinding.Switch3, ClientTexts.InputRadio3),
+        Action(InputBinding.Ptt, ClientTexts.InputPTT),
+        Action(InputBinding.Intercom, ClientTexts.InputIntercom),
+        Action(InputBinding.IntercomPTT, ClientTexts.InputIntercomPTT),
+        Action(InputBinding.OverlayToggle, ClientTexts.InputRadioOverlay),
+        Action(InputBinding.Switch4, ClientTexts.InputRadio4),
+        Action(InputBinding.Switch5, ClientTexts.InputRadio5),
+        Action(InputBinding.Switch6, ClientTexts.InputRadio6),
+        Action(InputBinding.Switch7, ClientTexts.InputRadio7),
+        Action(InputBinding.Switch8, ClientTexts.InputRadio8),
+        Action(InputBinding.Switch9, ClientTexts.InputRadio9),
+        Action(InputBinding.Switch10, ClientTexts.InputRadio10),
+        Action(InputBinding.Up100, ClientTexts.InputUp100),
+        Action(InputBinding.Up10, ClientTexts.InputUp10),
+        Action(InputBinding.Up1, ClientTexts.InputUp1),
+        Action(InputBinding.Up01, ClientTexts.InputUp01),
+        Action(InputBinding.Up001, ClientTexts.InputUp001),
+        Action(InputBinding.Up0001, ClientTexts.InputUp0001),
+        Action(InputBinding.Down100, ClientTexts.InputDown100),
+        Action(InputBinding.Down10, ClientTexts.InputDown10),
+        Action(InputBinding.Down1, ClientTexts.InputDown1),
+        Action(InputBinding.Down01, ClientTexts.InputDown01),
+        Action(InputBinding.Down001, ClientTexts.InputDown001),
+        Action(InputBinding.Down0001, ClientTexts.InputDown0001),
+        Action(InputBinding.ToggleGuard, ClientTexts.InputToggleGuard),
+        Action(InputBinding.NextRadio, ClientTexts.InputNextRadio),
+        Action(InputBinding.PreviousRadio, ClientTexts.InputPreviousRadio),
+        Action(InputBinding.ToggleEncryption, ClientTexts.InputToggleEncryption),
+        Action(InputBinding.EncryptionKeyIncrease, ClientTexts.InputEncryptionIncrease),
+        Action(InputBinding.EncryptionKeyDecrease, ClientTexts.InputEncryptionDecrease),
+        Action(InputBinding.RadioChannelUp, ClientTexts.InputRadioChannelUp),
+        Action(InputBinding.RadioChannelDown, ClientTexts.InputRadioChannelDown),
+        Action(InputBinding.TransponderIDENT, ClientTexts.InputTransponderIDENT),
+        Action(InputBinding.TransponderPowerToggle, ClientTexts.InputTransponderPower),
+        Action(InputBinding.RadioVolumeUp, ClientTexts.InputRadioVolumeUp),
+        Action(InputBinding.RadioVolumeDown, ClientTexts.InputRadioVolumeDown),
+        Action(InputBinding.AwacsOverlayToggle, ClientTexts.InputAwacsOverlay)
     ];
 
     public string NameOf(InputDevice bound)
@@ -118,7 +118,7 @@ public sealed class WindowsInput : IKeys
 
     private static KeyAction Action(InputBinding binding, string name)
     {
-        return new KeyAction(binding, name, $"{name} {Resources.InputModifier}");
+        return new KeyAction(binding, name, $"{name} {ClientTexts.InputModifier}");
     }
 
     private static void ShowError(IInputDevice device)

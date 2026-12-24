@@ -7,7 +7,7 @@
 // </auto-generated>
 //------------------------------------------------------------------------------
 
-namespace SRS.Client.WPF.Properties {
+namespace SRS.Texts {
     using System;
     
     
@@ -18,17 +18,17 @@ namespace SRS.Client.WPF.Properties {
     // class via a tool like ResGen or Visual Studio.
     // To add or remove a member, edit your .ResX file then rerun ResGen
     // with the /str option, or rebuild your VS project.
-    [global::System.CodeDom.Compiler.GeneratedCodeAttribute("System.Resources.Tools.StronglyTypedResourceBuilder", "4.0.0.0")]
+    [global::System.CodeDom.Compiler.GeneratedCodeAttribute("System.Resources.Tools.StronglyTypedResourceBuilder", "17.0.0.0")]
     [global::System.Diagnostics.DebuggerNonUserCodeAttribute()]
     [global::System.Runtime.CompilerServices.CompilerGeneratedAttribute()]
-    public class Resources_zh {
+    public class ClientTexts {
         
         private static global::System.Resources.ResourceManager resourceMan;
         
         private static global::System.Globalization.CultureInfo resourceCulture;
         
         [global::System.Diagnostics.CodeAnalysis.SuppressMessageAttribute("Microsoft.Performance", "CA1811:AvoidUncalledPrivateCode")]
-        internal Resources_zh() {
+        internal ClientTexts() {
         }
         
         /// <summary>
@@ -38,7 +38,7 @@ namespace SRS.Client.WPF.Properties {
         public static global::System.Resources.ResourceManager ResourceManager {
             get {
                 if (object.ReferenceEquals(resourceMan, null)) {
-                    global::System.Resources.ResourceManager temp = new global::System.Resources.ResourceManager("SRS.Client.WPF.Properties.Resources.zh", typeof(Resources_zh).Assembly);
+                    global::System.Resources.ResourceManager temp = new global::System.Resources.ResourceManager("SRS.Texts.ClientTexts", typeof(ClientTexts).Assembly);
                     resourceMan = temp;
                 }
                 return resourceMan;
@@ -60,7 +60,7 @@ namespace SRS.Client.WPF.Properties {
         }
         
         /// <summary>
-        ///   Looks up a localized string similar to 允许收集匿名使用信息.
+        ///   Looks up a localized string similar to Allow Anonymous Usage Stats.
         /// </summary>
         public static string AllowAnonymousUsage {
             get {
@@ -69,7 +69,7 @@ namespace SRS.Client.WPF.Properties {
         }
         
         /// <summary>
-        ///   Looks up a localized string similar to 允许DCS座舱控制按键说话.
+        ///   Looks up a localized string similar to Allow INCOCKPIT DCS Controlled PTT.
         /// </summary>
         public static string AllowDCSPTT {
             get {
@@ -78,7 +78,7 @@ namespace SRS.Client.WPF.Properties {
         }
         
         /// <summary>
-        ///   Looks up a localized string similar to 旋钮控制频率增减.
+        ///   Looks up a localized string similar to Rotary Style Frequency Increment/Decrement.
         /// </summary>
         public static string AllowRotaryIncrement {
             get {
@@ -87,7 +87,16 @@ namespace SRS.Client.WPF.Properties {
         }
         
         /// <summary>
-        ///   Looks up a localized string similar to 允许通话被录音.
+        ///   Looks up a localized string similar to Allow the Server to configure EAM radios if set.
+        /// </summary>
+        public static string AllowServerEAMRadioPreset {
+            get {
+                return ResourceManager.GetString("AllowServerEAMRadioPreset", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Allow Transmissions To Be Recorded.
         /// </summary>
         public static string AllowTransmissionsRecord {
             get {
@@ -96,7 +105,7 @@ namespace SRS.Client.WPF.Properties {
         }
         
         /// <summary>
-        ///   Looks up a localized string similar to 允许XInput设备（Xbox手柄）.
+        ///   Looks up a localized string similar to Allow XInput Controller (Xbox controller).
         /// </summary>
         public static string AllowXInputController {
             get {
@@ -105,7 +114,7 @@ namespace SRS.Client.WPF.Properties {
         }
         
         /// <summary>
-        ///   Looks up a localized string similar to 始终允许SRS热键.
+        ///   Looks up a localized string similar to ALWAYS allow SRS Hotkeys.
         /// </summary>
         public static string AlwaysAllowHotas {
             get {
@@ -114,7 +123,7 @@ namespace SRS.Client.WPF.Properties {
         }
         
         /// <summary>
-        ///   Looks up a localized string similar to 始终允许浮窗应答机控制.
+        ///   Looks up a localized string similar to ALWAYS allow Transponder Overlay Controls.
         /// </summary>
         public static string AlwaysAllowTransponderOverlay {
             get {
@@ -123,7 +132,7 @@ namespace SRS.Client.WPF.Properties {
         }
         
         /// <summary>
-        ///   Looks up a localized string similar to 机内通讯启用座舱环境音效.
+        ///   Looks up a localized string similar to Enable Ambient Intercom Effects.
         /// </summary>
         public static string AmbientEffectIntercomToggle {
             get {
@@ -132,7 +141,7 @@ namespace SRS.Client.WPF.Properties {
         }
         
         /// <summary>
-        ///   Looks up a localized string similar to 启用座舱环境音效.
+        ///   Looks up a localized string similar to Enable Ambient Cockpit Effects.
         /// </summary>
         public static string AmbientEffectToggle {
             get {
@@ -141,7 +150,7 @@ namespace SRS.Client.WPF.Properties {
         }
         
         /// <summary>
-        ///   Looks up a localized string similar to 座舱环境音效音量.
+        ///   Looks up a localized string similar to Ambient Cockpit Effect Volume.
         /// </summary>
         public static string AmbientEffectVolume {
             get {
@@ -150,17 +159,7 @@ namespace SRS.Client.WPF.Properties {
         }
         
         /// <summary>
-        ///   Looks up a localized resource of type System.Drawing.Icon similar to (Icon).
-        /// </summary>
-        public static System.Drawing.Icon audio_headset {
-            get {
-                object obj = ResourceManager.GetObject("audio_headset", resourceCulture);
-                return ((System.Drawing.Icon)(obj));
-            }
-        }
-        
-        /// <summary>
-        ///   Looks up a localized string similar to 音频.
+        ///   Looks up a localized string similar to Audio.
         /// </summary>
         public static string AudioHeader {
             get {
@@ -169,7 +168,7 @@ namespace SRS.Client.WPF.Properties {
         }
         
         /// <summary>
-        ///   Looks up a localized string similar to 自动连接.
+        ///   Looks up a localized string similar to Auto Connect.
         /// </summary>
         public static string AutoConnectEnabled {
             get {
@@ -178,7 +177,7 @@ namespace SRS.Client.WPF.Properties {
         }
         
         /// <summary>
-        ///   Looks up a localized string similar to 自动连接.
+        ///   Looks up a localized string similar to Auto Connect.
         /// </summary>
         public static string AutoConnectHeader {
             get {
@@ -187,7 +186,7 @@ namespace SRS.Client.WPF.Properties {
         }
         
         /// <summary>
-        ///   Looks up a localized string similar to 自动连接不匹配提示.
+        ///   Looks up a localized string similar to Auto Connect Mismatch Prompt.
         /// </summary>
         public static string AutoConnectMismatchPrompt {
             get {
@@ -196,7 +195,7 @@ namespace SRS.Client.WPF.Properties {
         }
         
         /// <summary>
-        ///   Looks up a localized string similar to 自动连接提示.
+        ///   Looks up a localized string similar to Auto Connect Prompt.
         /// </summary>
         public static string AutoConnectPrompt {
             get {
@@ -205,7 +204,7 @@ namespace SRS.Client.WPF.Properties {
         }
         
         /// <summary>
-        ///   Looks up a localized string similar to 自动选择第一个频道预设.
+        ///   Looks up a localized string similar to Auto Select First Channel Preset.
         /// </summary>
         public static string AutoSelectChannel {
             get {
@@ -214,7 +213,7 @@ namespace SRS.Client.WPF.Properties {
         }
         
         /// <summary>
-        ///   Looks up a localized string similar to 自动根据飞机选定键位配置.
+        ///   Looks up a localized string similar to Auto Select Profile For Aircraft.
         /// </summary>
         public static string AutoSelectInputProfile {
             get {
@@ -223,7 +222,7 @@ namespace SRS.Client.WPF.Properties {
         }
         
         /// <summary>
-        ///   Looks up a localized string similar to 启用无线电背景音效
+        ///   Looks up a localized string similar to Enable Background Radio Effects
         ///(UHF/VHF/HF/FM).
         /// </summary>
         public static string BackgroundRadioNoise {
@@ -233,7 +232,7 @@ namespace SRS.Client.WPF.Properties {
         }
         
         /// <summary>
-        ///   Looks up a localized string similar to 关闭.
+        ///   Looks up a localized string similar to Close.
         /// </summary>
         public static string BtnClose {
             get {
@@ -242,7 +241,7 @@ namespace SRS.Client.WPF.Properties {
         }
         
         /// <summary>
-        ///   Looks up a localized string similar to 禁用.
+        ///   Looks up a localized string similar to Disable.
         /// </summary>
         public static string BtnDisable {
             get {
@@ -251,7 +250,7 @@ namespace SRS.Client.WPF.Properties {
         }
         
         /// <summary>
-        ///   Looks up a localized string similar to 启用.
+        ///   Looks up a localized string similar to Enable.
         /// </summary>
         public static string BtnEnable {
             get {
@@ -260,7 +259,7 @@ namespace SRS.Client.WPF.Properties {
         }
         
         /// <summary>
-        ///   Looks up a localized string similar to 识别.
+        ///   Looks up a localized string similar to IDENT.
         /// </summary>
         public static string BtnTransponderIDENT {
             get {
@@ -269,7 +268,7 @@ namespace SRS.Client.WPF.Properties {
         }
         
         /// <summary>
-        ///   Looks up a localized string similar to 按钮.
+        ///   Looks up a localized string similar to Button.
         /// </summary>
         public static string ButtonLabel {
             get {
@@ -287,7 +286,7 @@ namespace SRS.Client.WPF.Properties {
         }
         
         /// <summary>
-        ///   Looks up a localized string similar to 检查Beta版更新.
+        ///   Looks up a localized string similar to Check for beta updates.
         /// </summary>
         public static string CheckForBetaUpdates {
             get {
@@ -296,16 +295,7 @@ namespace SRS.Client.WPF.Properties {
         }
         
         /// <summary>
-        ///   Looks up a localized string similar to 已连接的客户端.
-        /// </summary>
-        public static string ClientWindowTitile {
-            get {
-                return ResourceManager.GetString("ClientWindowTitile", resourceCulture);
-            }
-        }
-        
-        /// <summary>
-        ///   Looks up a localized string similar to DCS-SRS 客户端.
+        ///   Looks up a localized string similar to DCS-SRS Client.
         /// </summary>
         public static string ClientWindowTitle {
             get {
@@ -314,7 +304,7 @@ namespace SRS.Client.WPF.Properties {
         }
         
         /// <summary>
-        ///   Looks up a localized string similar to 在线人数:.
+        ///   Looks up a localized string similar to Connected Clients:.
         /// </summary>
         public static string ConnectedClientsLabel {
             get {
@@ -323,7 +313,7 @@ namespace SRS.Client.WPF.Properties {
         }
         
         /// <summary>
-        ///   Looks up a localized string similar to 连接外部预警机模式 (EAM).
+        ///   Looks up a localized string similar to Connect External AWACS Mode (EAM).
         /// </summary>
         public static string ConnectExternalAWACSMode {
             get {
@@ -332,7 +322,7 @@ namespace SRS.Client.WPF.Properties {
         }
         
         /// <summary>
-        ///   Looks up a localized string similar to 键位绑定.
+        ///   Looks up a localized string similar to Controls.
         /// </summary>
         public static string ControlsHeader {
             get {
@@ -341,7 +331,7 @@ namespace SRS.Client.WPF.Properties {
         }
         
         /// <summary>
-        ///   Looks up a localized string similar to 控制设置.
+        ///   Looks up a localized string similar to Controls.
         /// </summary>
         public static string ControlsTab {
             get {
@@ -350,7 +340,7 @@ namespace SRS.Client.WPF.Properties {
         }
         
         /// <summary>
-        ///   Looks up a localized string similar to 复制配置.
+        ///   Looks up a localized string similar to Copy Profile.
         /// </summary>
         public static string CopyProfile {
             get {
@@ -359,7 +349,7 @@ namespace SRS.Client.WPF.Properties {
         }
         
         /// <summary>
-        ///   Looks up a localized string similar to 创建配置.
+        ///   Looks up a localized string similar to Create Profile.
         /// </summary>
         public static string CreateProfile {
             get {
@@ -368,7 +358,7 @@ namespace SRS.Client.WPF.Properties {
         }
         
         /// <summary>
-        ///   Looks up a localized string similar to 当前位置:.
+        ///   Looks up a localized string similar to Current Position:.
         /// </summary>
         public static string CurrentPositionLabel {
             get {
@@ -377,7 +367,7 @@ namespace SRS.Client.WPF.Properties {
         }
         
         /// <summary>
-        ///   Looks up a localized string similar to 当前配置:.
+        ///   Looks up a localized string similar to Current Profile:.
         /// </summary>
         public static string CurrentProfile {
             get {
@@ -386,7 +376,7 @@ namespace SRS.Client.WPF.Properties {
         }
         
         /// <summary>
-        ///   Looks up a localized string similar to 无.
+        ///   Looks up a localized string similar to None.
         /// </summary>
         public static string CurrentProfileNone {
             get {
@@ -395,16 +385,16 @@ namespace SRS.Client.WPF.Properties {
         }
         
         /// <summary>
-        ///   Looks up a localized string similar to 单位:.
+        ///   Looks up a localized string similar to Unit:.
         /// </summary>
         public static string CurrentUnitLabel {
             get {
                 return ResourceManager.GetString("CurrentUnitLabel", resourceCulture);
             }
         }
-
+        
         /// <summary>
-        ///   Looks up a localized string similar to 深色模式.
+        ///   Looks up a localized string similar to Dark Mode.
         /// </summary>
         public static string DarkMode
         {
@@ -415,7 +405,7 @@ namespace SRS.Client.WPF.Properties {
         }
         
         /// <summary>
-        ///   Looks up a localized string similar to 默认麦克风.
+        ///   Looks up a localized string similar to Default Microphone.
         /// </summary>
         public static string DefaultMicrophone {
             get {
@@ -424,7 +414,7 @@ namespace SRS.Client.WPF.Properties {
         }
         
         /// <summary>
-        ///   Looks up a localized string similar to 无麦克风回放输出（默认）.
+        ///   Looks up a localized string similar to NO MIC OUTPUT / PASSTHROUGH.
         /// </summary>
         public static string DefaultNoPassthru {
             get {
@@ -433,7 +423,7 @@ namespace SRS.Client.WPF.Properties {
         }
         
         /// <summary>
-        ///   Looks up a localized string similar to 默认扬声器.
+        ///   Looks up a localized string similar to Default Speakers.
         /// </summary>
         public static string DefaultSpeakers {
             get {
@@ -442,7 +432,7 @@ namespace SRS.Client.WPF.Properties {
         }
         
         /// <summary>
-        ///   Looks up a localized string similar to 删除配置.
+        ///   Looks up a localized string similar to Delete Profile.
         /// </summary>
         public static string DeleteProfile {
             get {
@@ -451,7 +441,7 @@ namespace SRS.Client.WPF.Properties {
         }
         
         /// <summary>
-        ///   Looks up a localized string similar to 清除.
+        ///   Looks up a localized string similar to Clear.
         /// </summary>
         public static string DeviceClear {
             get {
@@ -460,7 +450,7 @@ namespace SRS.Client.WPF.Properties {
         }
         
         /// <summary>
-        ///   Looks up a localized string similar to 控制.
+        ///   Looks up a localized string similar to Control.
         /// </summary>
         public static string DeviceControl {
             get {
@@ -469,7 +459,7 @@ namespace SRS.Client.WPF.Properties {
         }
         
         /// <summary>
-        ///   Looks up a localized string similar to 设备.
+        ///   Looks up a localized string similar to Device.
         /// </summary>
         public static string DeviceLabel {
             get {
@@ -478,7 +468,7 @@ namespace SRS.Client.WPF.Properties {
         }
         
         /// <summary>
-        ///   Looks up a localized string similar to 设置.
+        ///   Looks up a localized string similar to Set.
         /// </summary>
         public static string DeviceSet {
             get {
@@ -496,7 +486,7 @@ namespace SRS.Client.WPF.Properties {
         }
         
         /// <summary>
-        ///   Looks up a localized string similar to 用提示音代替不允许录音的玩家.
+        ///   Looks up a localized string similar to Record Tone for Disallowed Audio.
         /// </summary>
         public static string DisallowedAudioTone {
             get {
@@ -505,7 +495,7 @@ namespace SRS.Client.WPF.Properties {
         }
         
         /// <summary>
-        ///   Looks up a localized string similar to 断开外部预警机模式 (EAM).
+        ///   Looks up a localized string similar to Disconnect External AWACS MODE (EAM).
         /// </summary>
         public static string DisconnectExternalAWACSMode {
             get {
@@ -514,11 +504,20 @@ namespace SRS.Client.WPF.Properties {
         }
         
         /// <summary>
-        ///   Looks up a localized string similar to 请通过Patreon支持SRS.
+        ///   Looks up a localized string similar to Please Support SRS through Patreon.
         /// </summary>
         public static string Donate_OnClick {
             get {
                 return ResourceManager.GetString("Donate_OnClick", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to External AWACS Mode (EAM).
+        /// </summary>
+        public static string EAMExpanderHeader {
+            get {
+                return ResourceManager.GetString("EAMExpanderHeader", resourceCulture);
             }
         }
         
@@ -550,7 +549,7 @@ namespace SRS.Client.WPF.Properties {
         }
         
         /// <summary>
-        ///   Looks up a localized string similar to 允许更多外设.
+        ///   Looks up a localized string similar to Allow More Controller Input Devices.
         /// </summary>
         public static string ExpandInputDevices {
             get {
@@ -559,7 +558,7 @@ namespace SRS.Client.WPF.Properties {
         }
         
         /// <summary>
-        ///   Looks up a localized string similar to EAM 外部预警机名.
+        ///   Looks up a localized string similar to EAM name.
         /// </summary>
         public static string ExternalAWACSModeNameLabel {
             get {
@@ -568,7 +567,7 @@ namespace SRS.Client.WPF.Properties {
         }
         
         /// <summary>
-        ///   Looks up a localized string similar to EAM 外部预警机阵营密码.
+        ///   Looks up a localized string similar to EAM coalition password.
         /// </summary>
         public static string ExternalAWACSModePasswordLabel {
             get {
@@ -577,7 +576,7 @@ namespace SRS.Client.WPF.Properties {
         }
         
         /// <summary>
-        ///   Looks up a localized string similar to EAM 外部预警机阵营密码.
+        ///   Looks up a localized string similar to EAM coalition password.
         /// </summary>
         public static string FavAddEAM {
             get {
@@ -586,7 +585,7 @@ namespace SRS.Client.WPF.Properties {
         }
         
         /// <summary>
-        ///   Looks up a localized string similar to 名称.
+        ///   Looks up a localized string similar to Name.
         /// </summary>
         public static string FavAddName {
             get {
@@ -595,7 +594,7 @@ namespace SRS.Client.WPF.Properties {
         }
         
         /// <summary>
-        ///   Looks up a localized string similar to 添加新设定.
+        ///   Looks up a localized string similar to Add new configuration.
         /// </summary>
         public static string FavAddNewConfig {
             get {
@@ -604,7 +603,7 @@ namespace SRS.Client.WPF.Properties {
         }
         
         /// <summary>
-        ///   Looks up a localized string similar to 服务器地址.
+        ///   Looks up a localized string similar to ServerAddress.
         /// </summary>
         public static string FavAddServer {
             get {
@@ -613,7 +612,7 @@ namespace SRS.Client.WPF.Properties {
         }
         
         /// <summary>
-        ///   Looks up a localized string similar to 设为默认.
+        ///   Looks up a localized string similar to Is Default.
         /// </summary>
         public static string FavListDefault {
             get {
@@ -622,7 +621,7 @@ namespace SRS.Client.WPF.Properties {
         }
         
         /// <summary>
-        ///   Looks up a localized string similar to EAM 阵营密码.
+        ///   Looks up a localized string similar to EAM coal. pass.
         /// </summary>
         public static string FavListEAM {
             get {
@@ -631,7 +630,7 @@ namespace SRS.Client.WPF.Properties {
         }
         
         /// <summary>
-        ///   Looks up a localized string similar to 名称.
+        ///   Looks up a localized string similar to Name.
         /// </summary>
         public static string FavListName {
             get {
@@ -640,7 +639,7 @@ namespace SRS.Client.WPF.Properties {
         }
         
         /// <summary>
-        ///   Looks up a localized string similar to 服务器地址/端口.
+        ///   Looks up a localized string similar to ServerAddress/port.
         /// </summary>
         public static string FavListServer {
             get {
@@ -649,7 +648,7 @@ namespace SRS.Client.WPF.Properties {
         }
         
         /// <summary>
-        ///   Looks up a localized string similar to 保存的服务器设置.
+        ///   Looks up a localized string similar to Favourites.
         /// </summary>
         public static string FavouritesSeversHeader {
             get {
@@ -658,7 +657,7 @@ namespace SRS.Client.WPF.Properties {
         }
         
         /// <summary>
-        ///   Looks up a localized string similar to 服务器收藏.
+        ///   Looks up a localized string similar to Favourites.
         /// </summary>
         public static string FavouritesSeversTab {
             get {
@@ -667,7 +666,7 @@ namespace SRS.Client.WPF.Properties {
         }
         
         /// <summary>
-        ///   Looks up a localized string similar to 删除所选.
+        ///   Looks up a localized string similar to Remove Selected.
         /// </summary>
         public static string FavRmSelected {
             get {
@@ -676,7 +675,7 @@ namespace SRS.Client.WPF.Properties {
         }
         
         /// <summary>
-        ///   Looks up a localized string similar to 游戏.
+        ///   Looks up a localized string similar to Game.
         /// </summary>
         public static string GameConnectionStatusLabel {
             get {
@@ -685,7 +684,7 @@ namespace SRS.Client.WPF.Properties {
         }
         
         /// <summary>
-        ///   Looks up a localized string similar to   通用.
+        ///   Looks up a localized string similar to General.
         /// </summary>
         public static string GeneralTab {
             get {
@@ -694,7 +693,7 @@ namespace SRS.Client.WPF.Properties {
         }
         
         /// <summary>
-        ///   Looks up a localized string similar to 全局设置.
+        ///   Looks up a localized string similar to Global Settings.
         /// </summary>
         public static string GlobalSettingsHeader {
             get {
@@ -703,7 +702,7 @@ namespace SRS.Client.WPF.Properties {
         }
         
         /// <summary>
-        ///   Looks up a localized string similar to 帮助和介绍.
+        ///   Looks up a localized string similar to Help &amp; About.
         /// </summary>
         public static string HelpHeader {
             get {
@@ -712,7 +711,9 @@ namespace SRS.Client.WPF.Properties {
         }
         
         /// <summary>
-        ///   Looks up a localized string similar to 当前语言：中文.
+        ///   Looks up a localized string similar to Current Language: EN. Localization Ready.
+        ///Please consider help translating SRS to your language.
+        ///.
         /// </summary>
         public static string HelpLocalizationNotes {
             get {
@@ -722,7 +723,7 @@ namespace SRS.Client.WPF.Properties {
         
         /// <summary>
         ///   Looks up a localized string similar to 
-        ///DCS游戏内SRS浮窗.
+        ///DCS In-game SRS Overlay.
         /// </summary>
         public static string HelpP1 {
             get {
@@ -731,7 +732,7 @@ namespace SRS.Client.WPF.Properties {
         }
         
         /// <summary>
-        ///   Looks up a localized string similar to SRS可在游戏内开启一个小浮窗，快捷键为.
+        ///   Looks up a localized string similar to SRS has an optional DCS in-game overlay - to toggle use.
         /// </summary>
         public static string HelpP1L1 {
             get {
@@ -740,7 +741,7 @@ namespace SRS.Client.WPF.Properties {
         }
         
         /// <summary>
-        ///   Looks up a localized string similar to 左Ctrl + 左Shift + ESC。.
+        ///   Looks up a localized string similar to Left Ctrl + Left Shift + ESC..
         /// </summary>
         public static string HelpP1L2 {
             get {
@@ -749,8 +750,7 @@ namespace SRS.Client.WPF.Properties {
         }
         
         /// <summary>
-        ///   Looks up a localized string similar to 
-        ///此组合键可调整浮窗的多种显示/隐藏状态，浮窗位置和状态会自动保存。.
+        ///   Looks up a localized string similar to This will toggle through various states including hidden. The position and visibility state are automatically saved..
         /// </summary>
         public static string HelpP1L3 {
             get {
@@ -759,7 +759,7 @@ namespace SRS.Client.WPF.Properties {
         }
         
         /// <summary>
-        ///   Looks up a localized string similar to 扬声器和麦克风音量放大.
+        ///   Looks up a localized string similar to Speaker and Microphone Boost.
         /// </summary>
         public static string HelpP2 {
             get {
@@ -768,7 +768,7 @@ namespace SRS.Client.WPF.Properties {
         }
         
         /// <summary>
-        ///   Looks up a localized string similar to 请先进行音频测试,.
+        ///   Looks up a localized string similar to Please preview your audio first.
         /// </summary>
         public static string HelpP2L1 {
             get {
@@ -777,7 +777,7 @@ namespace SRS.Client.WPF.Properties {
         }
         
         /// <summary>
-        ///   Looks up a localized string similar to 在通用页确认你的麦克风和扬声器都已配置正确。.
+        ///   Looks up a localized string similar to using the preview option to make sure that your microphone and speakers are configured correctly..
         /// </summary>
         public static string HelpP2L2 {
             get {
@@ -786,7 +786,7 @@ namespace SRS.Client.WPF.Properties {
         }
         
         /// <summary>
-        ///   Looks up a localized string similar to 扬声器放大功能可用于抵消因限幅和无线电音效等功能造成你听到别人说话的音量减小。如果你不得不把放大开得很高，可能是由于其他Windows声音太大。 麦克风音量默认开启自动调整，不需要专门设置。.
+        ///   Looks up a localized string similar to Speaker boost can be set higher to counteract the volume reduction caused by clipping and the radio effects. If speaker boost is too high - you may have issues where other windows sounds are too loud. Reduce the boost to fix this..
         /// </summary>
         public static string HelpP2L3 {
             get {
@@ -795,7 +795,7 @@ namespace SRS.Client.WPF.Properties {
         }
         
         /// <summary>
-        ///   Looks up a localized string similar to 使用遇到问题.
+        ///   Looks up a localized string similar to Troubleshooting.
         /// </summary>
         public static string HelpP3 {
             get {
@@ -804,7 +804,7 @@ namespace SRS.Client.WPF.Properties {
         }
         
         /// <summary>
-        ///   Looks up a localized string similar to 如果遇到任何SRS使用问题，请来专用的Discord频道获取帮助:.
+        ///   Looks up a localized string similar to If you have any issues with the SRS please get help on the dedicated Discord channel.
         /// </summary>
         public static string HelpP3L1 {
             get {
@@ -813,7 +813,7 @@ namespace SRS.Client.WPF.Properties {
         }
         
         /// <summary>
-        ///   Looks up a localized string similar to 链接在此.
+        ///   Looks up a localized string similar to here.
         /// </summary>
         public static string HelpP3L2 {
             get {
@@ -822,8 +822,7 @@ namespace SRS.Client.WPF.Properties {
         }
         
         /// <summary>
-        ///   Looks up a localized string similar to 
-        ///在 #common-issues 里可查看常见问题，如无法解决可到 #support 里提问。.
+        ///   Looks up a localized string similar to and make sure to follow the information in #common-issues first before asking for help in #support.
         /// </summary>
         public static string HelpP3L3 {
             get {
@@ -832,7 +831,7 @@ namespace SRS.Client.WPF.Properties {
         }
         
         /// <summary>
-        ///   Looks up a localized string similar to 外设未被检测到?.
+        ///   Looks up a localized string similar to Input Device not detected?.
         /// </summary>
         public static string HelpP4 {
             get {
@@ -841,7 +840,7 @@ namespace SRS.Client.WPF.Properties {
         }
         
         /// <summary>
-        ///   Looks up a localized string similar to 如果你的设备无法使用，可尝试在设置中打开“允许更多外设”并重启客户端。.
+        ///   Looks up a localized string similar to If your input device isn&apos;t detected - try enabling &quot;Allow more input devices&quot; and restart the client..
         /// </summary>
         public static string HelpP4L1 {
             get {
@@ -850,7 +849,7 @@ namespace SRS.Client.WPF.Properties {
         }
         
         /// <summary>
-        ///   Looks up a localized string similar to 若所有设备停止工作，请关闭此选项，并把安装文件夹内“clientlog.txt”文件发送到SRS专用的.
+        ///   Looks up a localized string similar to If ALL devices then stop working - turn the setting off and please post you clientlog.txt on the dedicated SRS.
         /// </summary>
         public static string HelpP4L2 {
             get {
@@ -859,7 +858,7 @@ namespace SRS.Client.WPF.Properties {
         }
         
         /// <summary>
-        ///   Looks up a localized string similar to Discord频道.
+        ///   Looks up a localized string similar to Discord Channel.
         /// </summary>
         public static string HelpP4L3 {
             get {
@@ -868,7 +867,7 @@ namespace SRS.Client.WPF.Properties {
         }
         
         /// <summary>
-        ///   Looks up a localized string similar to 获取帮助，让开发者把你的设备加入白名单。.
+        ///   Looks up a localized string similar to in order for me to help you add the device to the whitelist..
         /// </summary>
         public static string HelpP4L4 {
             get {
@@ -877,7 +876,7 @@ namespace SRS.Client.WPF.Properties {
         }
         
         /// <summary>
-        ///   Looks up a localized string similar to 固定频道.
+        ///   Looks up a localized string similar to Fixed Channels.
         /// </summary>
         public static string HelpP5 {
             get {
@@ -886,7 +885,7 @@ namespace SRS.Client.WPF.Properties {
         }
         
         /// <summary>
-        ///   Looks up a localized string similar to 你可以为FC3飞机和某些飞机的扩展无线电创建固定的频道列表。.
+        ///   Looks up a localized string similar to To create a fixed channel list to be used on FC3 aircraft radios and expansion radios, simply create a text file with the frequencies.
         /// </summary>
         public static string HelpP5L1 {
             get {
@@ -895,8 +894,7 @@ namespace SRS.Client.WPF.Properties {
         }
         
         /// <summary>
-        ///   Looks up a localized string similar to 
-        ///创建一个txt文件，每行一个无线电频率。 将此文件命名为无线电的名字，并放到SRS的安装文件夹内。.
+        ///   Looks up a localized string similar to you want, with a new frequency on each line, named after the radio you want the fixed channels for in the SimpleRadio Folder where the radio is installed..
         /// </summary>
         public static string HelpP5L2 {
             get {
@@ -905,7 +903,7 @@ namespace SRS.Client.WPF.Properties {
         }
         
         /// <summary>
-        ///   Looks up a localized string similar to 特殊符号如 (-,/) 在此可以被忽略。.
+        ///   Looks up a localized string similar to Special characters (-,/ etc) can be ignored as can the case..
         /// </summary>
         public static string HelpP5L3 {
             get {
@@ -914,7 +912,7 @@ namespace SRS.Client.WPF.Properties {
         }
         
         /// <summary>
-        ///   Looks up a localized string similar to 完整的频率和无线电名列表在此.
+        ///   Looks up a localized string similar to Full list of Frequencies &amp; Radio Names.
         /// </summary>
         public static string HelpP5L4 {
             get {
@@ -923,7 +921,7 @@ namespace SRS.Client.WPF.Properties {
         }
         
         /// <summary>
-        ///   Looks up a localized string similar to 以FC3 F-15C的无线电AN/ARC-164 UHF 1为例，创建一个名为“ANARC-164 UHF1.txt”或“anarc164 uhf1.txt”的文件。.
+        ///   Looks up a localized string similar to For example, for the FC3 F15C Radio, AN/ARC-164 UHF 1, create a text file called &quot;ANARC-164 UHF1.txt&quot; or &quot;anarc164 uhf1.txt&quot;..
         /// </summary>
         public static string HelpP5L5 {
             get {
@@ -932,7 +930,7 @@ namespace SRS.Client.WPF.Properties {
         }
         
         /// <summary>
-        ///   Looks up a localized string similar to 根据上面的表格，填入可用区间内的无线电频率后保存文件。.
+        ///   Looks up a localized string similar to Add the frequencies within the supported ranges (check the link above for ranges) and save the file..
         /// </summary>
         public static string HelpP5L6 {
             get {
@@ -941,8 +939,7 @@ namespace SRS.Client.WPF.Properties {
         }
         
         /// <summary>
-        ///   Looks up a localized string similar to 
-        ///这个文件会在你进入飞机时自动加载，你也可以在无线电浮窗的频道标签页中手动重新加载。.
+        ///   Looks up a localized string similar to The file will be automatically loaded for that radio when you jump into that aircraft or manually reloaded with the Reload button on the channel tab on the overlay.
         /// </summary>
         public static string HelpP5L7 {
             get {
@@ -951,7 +948,7 @@ namespace SRS.Client.WPF.Properties {
         }
         
         /// <summary>
-        ///   Looks up a localized string similar to .
+        ///   Looks up a localized string similar to here.
         /// </summary>
         public static string HelpP5L8 {
             get {
@@ -960,7 +957,7 @@ namespace SRS.Client.WPF.Properties {
         }
         
         /// <summary>
-        ///   Looks up a localized string similar to 最新版本和更新.
+        ///   Looks up a localized string similar to Latest Version &amp; Updates.
         /// </summary>
         public static string HelpP6 {
             get {
@@ -969,7 +966,7 @@ namespace SRS.Client.WPF.Properties {
         }
         
         /// <summary>
-        ///   Looks up a localized string similar to 你永远可以在GitHub页面上的Release区域找最新版的SRS:.
+        ///   Looks up a localized string similar to You can always get the latest version from GitHubs Release section for SRS:.
         /// </summary>
         public static string HelpP6L1 {
             get {
@@ -978,8 +975,7 @@ namespace SRS.Client.WPF.Properties {
         }
         
         /// <summary>
-        ///   Looks up a localized string similar to 
-        ///https://github.com/ciribob/DCS-SimpleRadioStandalone/releases/latest.
+        ///   Looks up a localized string similar to https://github.com/ciribob/DCS-SimpleRadioStandalone/releases/latest.
         /// </summary>
         public static string HelpP6L2 {
             get {
@@ -988,7 +984,7 @@ namespace SRS.Client.WPF.Properties {
         }
         
         /// <summary>
-        ///   Looks up a localized string similar to 过往版本在.
+        ///   Looks up a localized string similar to Older versions are.
         /// </summary>
         public static string HelpP6L3 {
             get {
@@ -997,7 +993,7 @@ namespace SRS.Client.WPF.Properties {
         }
         
         /// <summary>
-        ///   Looks up a localized string similar to 这里.
+        ///   Looks up a localized string similar to here.
         /// </summary>
         public static string HelpP6L4 {
             get {
@@ -1006,7 +1002,7 @@ namespace SRS.Client.WPF.Properties {
         }
         
         /// <summary>
-        ///   Looks up a localized string similar to 帮助.
+        ///   Looks up a localized string similar to Help.
         /// </summary>
         public static string HelpTab {
             get {
@@ -1015,7 +1011,7 @@ namespace SRS.Client.WPF.Properties {
         }
         
         /// <summary>
-        ///   Looks up a localized string similar to .
+        ///   Looks up a localized string similar to HF Noise Gain (dB).
         /// </summary>
         public static string HFNoiseGainDB {
             get {
@@ -1024,7 +1020,7 @@ namespace SRS.Client.WPF.Properties {
         }
         
         /// <summary>
-        ///   Looks up a localized string similar to 启用HAVEQUICK效果.
+        ///   Looks up a localized string similar to Enable HAVEQUICK Effect.
         /// </summary>
         public static string HQEffect {
             get {
@@ -1033,7 +1029,71 @@ namespace SRS.Client.WPF.Properties {
         }
         
         /// <summary>
-        ///   Looks up a localized string similar to 开关预警机浮窗.
+        ///   Looks up a localized string similar to Incoming Audio Automatic Gain Control.
+        /// </summary>
+        public static string IncomingAudioAGC {
+            get {
+                return ResourceManager.GetString("IncomingAudioAGC", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Max Gain (dB).
+        /// </summary>
+        public static string IncomingAudioAGCMaxDB {
+            get {
+                return ResourceManager.GetString("IncomingAudioAGCMaxDB", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Amount of volume &apos;boost&apos; the incoming audio gets. Recommended: 40dB.
+        /// </summary>
+        public static string IncomingAudioAGCMaxDBToolTip {
+            get {
+                return ResourceManager.GetString("IncomingAudioAGCMaxDBToolTip", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Target Level (&quot;loudness&quot;).
+        /// </summary>
+        public static string IncomingAudioAGCTargetLevel {
+            get {
+                return ResourceManager.GetString("IncomingAudioAGCTargetLevel", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to How much amplitude the incoming audio will occupy.
+        ///Recommended: 20000.
+        /// </summary>
+        public static string IncomingAudioAGCTargetLevelToolTip {
+            get {
+                return ResourceManager.GetString("IncomingAudioAGCTargetLevelToolTip", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Noise Suppression .
+        /// </summary>
+        public static string IncomingAudioDenoise {
+            get {
+                return ResourceManager.GetString("IncomingAudioDenoise", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Incoming Audio.
+        /// </summary>
+        public static string IncomingAudioHeader {
+            get {
+                return ResourceManager.GetString("IncomingAudioHeader", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Awacs Toggle.
         /// </summary>
         public static string InputAwacsOverlay {
             get {
@@ -1042,7 +1102,7 @@ namespace SRS.Client.WPF.Properties {
         }
         
         /// <summary>
-        ///   Looks up a localized string similar to 下调 0.001MHz.
+        ///   Looks up a localized string similar to Down 0.001MHz.
         /// </summary>
         public static string InputDown0001 {
             get {
@@ -1051,7 +1111,7 @@ namespace SRS.Client.WPF.Properties {
         }
         
         /// <summary>
-        ///   Looks up a localized string similar to 下调 0.01MHz.
+        ///   Looks up a localized string similar to Down 0.01MHz.
         /// </summary>
         public static string InputDown001 {
             get {
@@ -1060,7 +1120,7 @@ namespace SRS.Client.WPF.Properties {
         }
         
         /// <summary>
-        ///   Looks up a localized string similar to 下调 0.1MHz.
+        ///   Looks up a localized string similar to Down 0.1MHz.
         /// </summary>
         public static string InputDown01 {
             get {
@@ -1069,7 +1129,7 @@ namespace SRS.Client.WPF.Properties {
         }
         
         /// <summary>
-        ///   Looks up a localized string similar to 下调 1MHz.
+        ///   Looks up a localized string similar to Down 1MHz.
         /// </summary>
         public static string InputDown1 {
             get {
@@ -1078,7 +1138,7 @@ namespace SRS.Client.WPF.Properties {
         }
         
         /// <summary>
-        ///   Looks up a localized string similar to 下调 10MHz.
+        ///   Looks up a localized string similar to Down 10MHz.
         /// </summary>
         public static string InputDown10 {
             get {
@@ -1087,7 +1147,7 @@ namespace SRS.Client.WPF.Properties {
         }
         
         /// <summary>
-        ///   Looks up a localized string similar to 下调 100MHz.
+        ///   Looks up a localized string similar to Down 100MHz.
         /// </summary>
         public static string InputDown100 {
             get {
@@ -1096,7 +1156,7 @@ namespace SRS.Client.WPF.Properties {
         }
         
         /// <summary>
-        ///   Looks up a localized string similar to 加密密钥减小.
+        ///   Looks up a localized string similar to Encryption Key Down.
         /// </summary>
         public static string InputEncryptionDecrease {
             get {
@@ -1105,7 +1165,7 @@ namespace SRS.Client.WPF.Properties {
         }
         
         /// <summary>
-        ///   Looks up a localized string similar to 加密密钥增大.
+        ///   Looks up a localized string similar to Encryption Key Up.
         /// </summary>
         public static string InputEncryptionIncrease {
             get {
@@ -1114,7 +1174,7 @@ namespace SRS.Client.WPF.Properties {
         }
         
         /// <summary>
-        ///   Looks up a localized string similar to 选择机内通话.
+        ///   Looks up a localized string similar to Intercom Select.
         /// </summary>
         public static string InputIntercom {
             get {
@@ -1123,7 +1183,7 @@ namespace SRS.Client.WPF.Properties {
         }
         
         /// <summary>
-        ///   Looks up a localized string similar to 特殊机内通话.
+        ///   Looks up a localized string similar to Special Intercom Select &amp; PTT.
         /// </summary>
         public static string InputIntercomPTT {
             get {
@@ -1132,7 +1192,7 @@ namespace SRS.Client.WPF.Properties {
         }
         
         /// <summary>
-        ///   Looks up a localized string similar to 修饰键.
+        ///   Looks up a localized string similar to Modifier.
         /// </summary>
         public static string InputModifier {
             get {
@@ -1141,7 +1201,7 @@ namespace SRS.Client.WPF.Properties {
         }
         
         /// <summary>
-        ///   Looks up a localized string similar to 选择下一个无线电.
+        ///   Looks up a localized string similar to Select Next Radio.
         /// </summary>
         public static string InputNextRadio {
             get {
@@ -1150,7 +1210,7 @@ namespace SRS.Client.WPF.Properties {
         }
         
         /// <summary>
-        ///   Looks up a localized string similar to 选择上一个无线电.
+        ///   Looks up a localized string similar to Select Previous Radio.
         /// </summary>
         public static string InputPreviousRadio {
             get {
@@ -1159,7 +1219,7 @@ namespace SRS.Client.WPF.Properties {
         }
         
         /// <summary>
-        ///   Looks up a localized string similar to 按键通话.
+        ///   Looks up a localized string similar to Push To Talk - PTT.
         /// </summary>
         public static string InputPTT {
             get {
@@ -1168,7 +1228,7 @@ namespace SRS.Client.WPF.Properties {
         }
         
         /// <summary>
-        ///   Looks up a localized string similar to 选择无线电 1.
+        ///   Looks up a localized string similar to Radio 1.
         /// </summary>
         public static string InputRadio1 {
             get {
@@ -1177,7 +1237,7 @@ namespace SRS.Client.WPF.Properties {
         }
         
         /// <summary>
-        ///   Looks up a localized string similar to 选择无线电 10.
+        ///   Looks up a localized string similar to Radio 10.
         /// </summary>
         public static string InputRadio10 {
             get {
@@ -1186,7 +1246,7 @@ namespace SRS.Client.WPF.Properties {
         }
         
         /// <summary>
-        ///   Looks up a localized string similar to 选择无线电 2.
+        ///   Looks up a localized string similar to Radio 2.
         /// </summary>
         public static string InputRadio2 {
             get {
@@ -1195,7 +1255,7 @@ namespace SRS.Client.WPF.Properties {
         }
         
         /// <summary>
-        ///   Looks up a localized string similar to 选择无线电 3.
+        ///   Looks up a localized string similar to Radio 3.
         /// </summary>
         public static string InputRadio3 {
             get {
@@ -1204,7 +1264,7 @@ namespace SRS.Client.WPF.Properties {
         }
         
         /// <summary>
-        ///   Looks up a localized string similar to 选择无线电 4.
+        ///   Looks up a localized string similar to Radio 4.
         /// </summary>
         public static string InputRadio4 {
             get {
@@ -1213,7 +1273,7 @@ namespace SRS.Client.WPF.Properties {
         }
         
         /// <summary>
-        ///   Looks up a localized string similar to 选择无线电 5.
+        ///   Looks up a localized string similar to Radio 5.
         /// </summary>
         public static string InputRadio5 {
             get {
@@ -1222,7 +1282,7 @@ namespace SRS.Client.WPF.Properties {
         }
         
         /// <summary>
-        ///   Looks up a localized string similar to 选择无线电 6.
+        ///   Looks up a localized string similar to Radio 6.
         /// </summary>
         public static string InputRadio6 {
             get {
@@ -1231,7 +1291,7 @@ namespace SRS.Client.WPF.Properties {
         }
         
         /// <summary>
-        ///   Looks up a localized string similar to 选择无线电 7.
+        ///   Looks up a localized string similar to Radio 7.
         /// </summary>
         public static string InputRadio7 {
             get {
@@ -1240,7 +1300,7 @@ namespace SRS.Client.WPF.Properties {
         }
         
         /// <summary>
-        ///   Looks up a localized string similar to 选择无线电 8.
+        ///   Looks up a localized string similar to Radio 8.
         /// </summary>
         public static string InputRadio8 {
             get {
@@ -1249,7 +1309,7 @@ namespace SRS.Client.WPF.Properties {
         }
         
         /// <summary>
-        ///   Looks up a localized string similar to 选择无线电 9.
+        ///   Looks up a localized string similar to Radio 9.
         /// </summary>
         public static string InputRadio9 {
             get {
@@ -1258,7 +1318,7 @@ namespace SRS.Client.WPF.Properties {
         }
         
         /// <summary>
-        ///   Looks up a localized string similar to 上调无线电频道.
+        ///   Looks up a localized string similar to Radio Channel Down.
         /// </summary>
         public static string InputRadioChannelDown {
             get {
@@ -1267,7 +1327,7 @@ namespace SRS.Client.WPF.Properties {
         }
         
         /// <summary>
-        ///   Looks up a localized string similar to 下调无线电频道.
+        ///   Looks up a localized string similar to Radio Channel Up.
         /// </summary>
         public static string InputRadioChannelUp {
             get {
@@ -1276,7 +1336,7 @@ namespace SRS.Client.WPF.Properties {
         }
         
         /// <summary>
-        ///   Looks up a localized string similar to 开关无线电浮窗.
+        ///   Looks up a localized string similar to Overlay Toggle.
         /// </summary>
         public static string InputRadioOverlay {
             get {
@@ -1285,7 +1345,7 @@ namespace SRS.Client.WPF.Properties {
         }
         
         /// <summary>
-        ///   Looks up a localized string similar to 减小无线电音量.
+        ///   Looks up a localized string similar to Radio Volume Down.
         /// </summary>
         public static string InputRadioVolumeDown {
             get {
@@ -1294,7 +1354,7 @@ namespace SRS.Client.WPF.Properties {
         }
         
         /// <summary>
-        ///   Looks up a localized string similar to 增大无线电音量.
+        ///   Looks up a localized string similar to Radio Volume Up.
         /// </summary>
         public static string InputRadioVolumeUp {
             get {
@@ -1303,7 +1363,7 @@ namespace SRS.Client.WPF.Properties {
         }
         
         /// <summary>
-        ///   Looks up a localized string similar to 无.
+        ///   Looks up a localized string similar to None.
         /// </summary>
         public static string InputTextNone {
             get {
@@ -1312,7 +1372,7 @@ namespace SRS.Client.WPF.Properties {
         }
         
         /// <summary>
-        ///   Looks up a localized string similar to 开关加密.
+        ///   Looks up a localized string similar to Toggle Encryption.
         /// </summary>
         public static string InputToggleEncryption {
             get {
@@ -1321,7 +1381,7 @@ namespace SRS.Client.WPF.Properties {
         }
         
         /// <summary>
-        ///   Looks up a localized string similar to 开关Guard.
+        ///   Looks up a localized string similar to Toggle Guard.
         /// </summary>
         public static string InputToggleGuard {
             get {
@@ -1330,7 +1390,7 @@ namespace SRS.Client.WPF.Properties {
         }
         
         /// <summary>
-        ///   Looks up a localized string similar to 应答机识别开关.
+        ///   Looks up a localized string similar to Transponder IDENT Toggle.
         /// </summary>
         public static string InputTransponderIDENT {
             get {
@@ -1339,7 +1399,16 @@ namespace SRS.Client.WPF.Properties {
         }
         
         /// <summary>
-        ///   Looks up a localized string similar to 上调 0.001MHz.
+        ///   Looks up a localized string similar to Transponder Power Toggle.
+        /// </summary>
+        public static string InputTransponderPower {
+            get {
+                return ResourceManager.GetString("InputTransponderPower", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Up 0.001MHz.
         /// </summary>
         public static string InputUp0001 {
             get {
@@ -1348,7 +1417,7 @@ namespace SRS.Client.WPF.Properties {
         }
         
         /// <summary>
-        ///   Looks up a localized string similar to 上调 0.01MHz.
+        ///   Looks up a localized string similar to Up 0.01MHz.
         /// </summary>
         public static string InputUp001 {
             get {
@@ -1357,7 +1426,7 @@ namespace SRS.Client.WPF.Properties {
         }
         
         /// <summary>
-        ///   Looks up a localized string similar to 上调 0.1MHz.
+        ///   Looks up a localized string similar to Up 0.1MHz.
         /// </summary>
         public static string InputUp01 {
             get {
@@ -1366,7 +1435,7 @@ namespace SRS.Client.WPF.Properties {
         }
         
         /// <summary>
-        ///   Looks up a localized string similar to 上调 1MHz.
+        ///   Looks up a localized string similar to Up 1MHz.
         /// </summary>
         public static string InputUp1 {
             get {
@@ -1375,7 +1444,7 @@ namespace SRS.Client.WPF.Properties {
         }
         
         /// <summary>
-        ///   Looks up a localized string similar to 上调 10MHz.
+        ///   Looks up a localized string similar to Up 10MHz.
         /// </summary>
         public static string InputUp10 {
             get {
@@ -1384,7 +1453,7 @@ namespace SRS.Client.WPF.Properties {
         }
         
         /// <summary>
-        ///   Looks up a localized string similar to 上调 100MHz.
+        ///   Looks up a localized string similar to Up 100MHz.
         /// </summary>
         public static string InputUp100 {
             get {
@@ -1393,7 +1462,25 @@ namespace SRS.Client.WPF.Properties {
         }
         
         /// <summary>
-        ///   Looks up a localized string similar to 控制/座舱整合.
+        ///   Looks up a localized string similar to Instructor Mode (Server setting needed + EAM Only).
+        /// </summary>
+        public static string InstructorMode {
+            get {
+                return ResourceManager.GetString("InstructorMode", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Instr..
+        /// </summary>
+        public static string InstructorTab {
+            get {
+                return ResourceManager.GetString("InstructorTab", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Controls / Cockpit Integration.
         /// </summary>
         public static string IntegrationHeader {
             get {
@@ -1402,7 +1489,7 @@ namespace SRS.Client.WPF.Properties {
         }
         
         /// <summary>
-        ///   Looks up a localized string similar to 机内通讯声道.
+        ///   Looks up a localized string similar to Intercom Audio Channel.
         /// </summary>
         public static string IntercomConfig {
             get {
@@ -1411,7 +1498,7 @@ namespace SRS.Client.WPF.Properties {
         }
         
         /// <summary>
-        ///   Looks up a localized string similar to 机内通讯结束音效.
+        ///   Looks up a localized string similar to Intercom Transmit End Effect.
         /// </summary>
         public static string IntercomEndTransmitEffect {
             get {
@@ -1420,7 +1507,7 @@ namespace SRS.Client.WPF.Properties {
         }
         
         /// <summary>
-        ///   Looks up a localized string similar to 机内通讯开始音效.
+        ///   Looks up a localized string similar to Intercom Transmit Start Effect.
         /// </summary>
         public static string IntercomStartTransmitEffect {
             get {
@@ -1438,7 +1525,7 @@ namespace SRS.Client.WPF.Properties {
         }
         
         /// <summary>
-        ///   Looks up a localized string similar to 麦克风自动音量增益控制.
+        ///   Looks up a localized string similar to Microphone Automatic Gain Control.
         /// </summary>
         public static string MicAGC {
             get {
@@ -1447,7 +1534,44 @@ namespace SRS.Client.WPF.Properties {
         }
         
         /// <summary>
-        ///   Looks up a localized string similar to 麦克风噪音消除.
+        ///   Looks up a localized string similar to Max Gain (dB).
+        /// </summary>
+        public static string MicAGCMaxDB {
+            get {
+                return ResourceManager.GetString("MicAGCMaxDB", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Amount of volume &apos;boost&apos; your voice gets. Recommended: 40dB.
+        /// </summary>
+        public static string MicAGCMaxDBToolTip {
+            get {
+                return ResourceManager.GetString("MicAGCMaxDBToolTip", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Target Level (&quot;loudness&quot;).
+        /// </summary>
+        public static string MicAGCTargetLevel {
+            get {
+                return ResourceManager.GetString("MicAGCTargetLevel", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to How much amplitude your voice will occupy.
+        ///Recommended: 15000.
+        /// </summary>
+        public static string MicAGCTargetLevelToolTip {
+            get {
+                return ResourceManager.GetString("MicAGCTargetLevelToolTip", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Microphone Noise Suppression .
         /// </summary>
         public static string MicDenoise {
             get {
@@ -1456,7 +1580,7 @@ namespace SRS.Client.WPF.Properties {
         }
         
         /// <summary>
-        ///   Looks up a localized string similar to 麦克风.
+        ///   Looks up a localized string similar to Microphone.
         /// </summary>
         public static string MicLabel {
             get {
@@ -1465,7 +1589,7 @@ namespace SRS.Client.WPF.Properties {
         }
         
         /// <summary>
-        ///   Looks up a localized string similar to 麦克风.
+        ///   Looks up a localized string similar to Microphone.
         /// </summary>
         public static string MicrophoneHeader {
             get {
@@ -1474,7 +1598,7 @@ namespace SRS.Client.WPF.Properties {
         }
         
         /// <summary>
-        ///   Looks up a localized string similar to 最小化到任务栏.
+        ///   Looks up a localized string similar to Minimise to tray.
         /// </summary>
         public static string Minimisetotray {
             get {
@@ -1483,7 +1607,7 @@ namespace SRS.Client.WPF.Properties {
         }
         
         /// <summary>
-        ///   Looks up a localized string similar to 杂项.
+        ///   Looks up a localized string similar to Miscellanous Settings.
         /// </summary>
         public static string MiscellanousHeader {
             get {
@@ -1492,7 +1616,7 @@ namespace SRS.Client.WPF.Properties {
         }
         
         /// <summary>
-        ///   Looks up a localized string similar to SRS 管理员权限.
+        ///   Looks up a localized string similar to SRS Admin Privileges.
         /// </summary>
         public static string MsgBoxAdmin {
             get {
@@ -1501,11 +1625,11 @@ namespace SRS.Client.WPF.Properties {
         }
         
         /// <summary>
-        ///   Looks up a localized string similar to SRS需要管理器权限才能在后台读取键盘操作。
+        ///   Looks up a localized string similar to SRS should NOT require admin rights unless you have a really specific setup that demands it.
+        ///    
+        ///    Are you SURE you NEED SRS to have admin rights?
         ///
-        ///如果你没有绑定任何键盘键位，可禁用SRS管理员权限。
-        ///
-        ///重启SRS让此设定生效。.
+        ///For this setting to take effect SRS must be restarted.
         /// </summary>
         public static string MsgBoxAdminText {
             get {
@@ -1514,7 +1638,7 @@ namespace SRS.Client.WPF.Properties {
         }
         
         /// <summary>
-        ///   Looks up a localized string similar to 声音输出错误.
+        ///   Looks up a localized string similar to Audio Output Error.
         /// </summary>
         public static string MsgBoxAudioError {
             get {
@@ -1523,11 +1647,11 @@ namespace SRS.Client.WPF.Properties {
         }
         
         /// <summary>
-        ///   Looks up a localized string similar to 初始化声音输出时发生错误！
+        ///   Looks up a localized string similar to Problem initialising Audio Output!
         ///
-        ///尝试使用不同的声音设备作为扬声器，你可将错误记录“clientlog.txt”文件发送到Discord服务器来获取帮助。
+        ///Try a different Output device and please post your clientlog.txt to the support Discord server.
         ///
-        ///现在加入Discord服务器吗?.
+        ///Join support Discord server now?.
         /// </summary>
         public static string MsgBoxAudioErrorText {
             get {
@@ -1536,7 +1660,7 @@ namespace SRS.Client.WPF.Properties {
         }
         
         /// <summary>
-        ///   Looks up a localized string similar to 自动连接.
+        ///   Looks up a localized string similar to Auto Connect.
         /// </summary>
         public static string MsgBoxAutoConnect {
             get {
@@ -1545,7 +1669,7 @@ namespace SRS.Client.WPF.Properties {
         }
         
         /// <summary>
-        ///   Looks up a localized string similar to 你是否想尝试自动连接到 DCS-SRS 服务器 @.
+        ///   Looks up a localized string similar to Would you like to try to auto-connect to DCS-SRS @.
         /// </summary>
         public static string MsgBoxAutoConnectText {
             get {
@@ -1554,7 +1678,7 @@ namespace SRS.Client.WPF.Properties {
         }
         
         /// <summary>
-        ///   Looks up a localized string similar to 删除确认.
+        ///   Looks up a localized string similar to Confirmation.
         /// </summary>
         public static string MsgBoxConfirm {
             get {
@@ -1563,7 +1687,7 @@ namespace SRS.Client.WPF.Properties {
         }
         
         /// <summary>
-        ///   Looks up a localized string similar to 你确实想要删除此配置吗.
+        ///   Looks up a localized string similar to Are you sure you want to delete.
         /// </summary>
         public static string MsgBoxConfirmDeleteText {
             get {
@@ -1572,7 +1696,7 @@ namespace SRS.Client.WPF.Properties {
         }
         
         /// <summary>
-        ///   Looks up a localized string similar to 错误.
+        ///   Looks up a localized string similar to Error.
         /// </summary>
         public static string MsgBoxError {
             get {
@@ -1581,7 +1705,7 @@ namespace SRS.Client.WPF.Properties {
         }
         
         /// <summary>
-        ///   Looks up a localized string similar to 无法删除默认的配置！.
+        ///   Looks up a localized string similar to Cannot delete the default input!.
         /// </summary>
         public static string MsgBoxErrorInputText {
             get {
@@ -1590,7 +1714,7 @@ namespace SRS.Client.WPF.Properties {
         }
         
         /// <summary>
-        ///   Looks up a localized string similar to 无法重命名默认的配置！.
+        ///   Looks up a localized string similar to Cannot rename the default input!.
         /// </summary>
         public static string MsgBoxErrorRenameText {
             get {
@@ -1599,7 +1723,7 @@ namespace SRS.Client.WPF.Properties {
         }
         
         /// <summary>
-        ///   Looks up a localized string similar to 连接错误.
+        ///   Looks up a localized string similar to Host Name Error.
         /// </summary>
         public static string MsgBoxInvalidIP {
             get {
@@ -1608,7 +1732,7 @@ namespace SRS.Client.WPF.Properties {
         }
         
         /// <summary>
-        ///   Looks up a localized string similar to 服务器名或IP错误.
+        ///   Looks up a localized string similar to Invalid IP or Host Name!.
         /// </summary>
         public static string MsgBoxInvalidIPText {
             get {
@@ -1617,7 +1741,7 @@ namespace SRS.Client.WPF.Properties {
         }
         
         /// <summary>
-        ///   Looks up a localized string similar to 警告.
+        ///   Looks up a localized string similar to Warning.
         /// </summary>
         public static string MsgBoxMicPassthru {
             get {
@@ -1626,11 +1750,11 @@ namespace SRS.Client.WPF.Properties {
         }
         
         /// <summary>
-        ///   Looks up a localized string similar to 麦克风输出不应跟扬声器设置为同一设备！
+        ///   Looks up a localized string similar to Mic Output and Speaker Output should not be set to the same device!
         ///
-        ///麦克风输出只为方便录音，不应被用作耳返。你听到自己说话的声音会有延迟。
+        ///Mic Output is just for recording and not for use as a sidetone. You will hear yourself with a small delay!
         ///
-        ///请点击断开连接后，改变麦克风输出设备。.
+        ///Hit disconnect and change Mic Output / Passthrough.
         /// </summary>
         public static string MsgBoxMicPassthruText {
             get {
@@ -1639,7 +1763,7 @@ namespace SRS.Client.WPF.Properties {
         }
         
         /// <summary>
-        ///   Looks up a localized string similar to 自动连接服务器不匹配.
+        ///   Looks up a localized string similar to Auto Connect Mismatch.
         /// </summary>
         public static string MsgBoxMismatch {
             get {
@@ -1648,7 +1772,7 @@ namespace SRS.Client.WPF.Properties {
         }
         
         /// <summary>
-        ///   Looks up a localized string similar to 当前DCS服务器声明的SRS服务器为 @.
+        ///   Looks up a localized string similar to The SRS server advertised by DCS @.
         /// </summary>
         public static string MsgBoxMismatchText1 {
             get {
@@ -1657,7 +1781,7 @@ namespace SRS.Client.WPF.Properties {
         }
         
         /// <summary>
-        ///   Looks up a localized string similar to 与当前连接的SRS服务器 @.
+        ///   Looks up a localized string similar to does not match the SRS server @.
         /// </summary>
         public static string MsgBoxMismatchText2 {
             get {
@@ -1666,7 +1790,7 @@ namespace SRS.Client.WPF.Properties {
         }
         
         /// <summary>
-        ///   Looks up a localized string similar to 不匹配.
+        ///   Looks up a localized string similar to you are currently connected to..
         /// </summary>
         public static string MsgBoxMismatchText3 {
             get {
@@ -1675,7 +1799,7 @@ namespace SRS.Client.WPF.Properties {
         }
         
         /// <summary>
-        ///   Looks up a localized string similar to 你想连接到DCS服务器声明的SRS服务器吗？.
+        ///   Looks up a localized string similar to Would you like to connect to the advertised SRS server?.
         /// </summary>
         public static string MsgBoxMismatchText4 {
             get {
@@ -1684,7 +1808,7 @@ namespace SRS.Client.WPF.Properties {
         }
         
         /// <summary>
-        ///   Looks up a localized string similar to SRS窗口位置重置.
+        ///   Looks up a localized string similar to SRS window position reset.
         /// </summary>
         public static string MsgBoxNotVisible {
             get {
@@ -1693,9 +1817,7 @@ namespace SRS.Client.WPF.Properties {
         }
         
         /// <summary>
-        ///   Looks up a localized string similar to SRS客户端窗口已不可见，可能是由于显示器设置变更。
-        ///
-        ///窗口位置会被重置以修复此问题。.
+        ///   Looks up a localized string similar to The SRS client window is no longer visible likely due to a monitor reconfiguration.\n\nThe position will be reset to default to fix this issue..
         /// </summary>
         public static string MsgBoxNotVisibleText {
             get {
@@ -1704,7 +1826,7 @@ namespace SRS.Client.WPF.Properties {
         }
         
         /// <summary>
-        ///   Looks up a localized string similar to 请保持开启此选项.
+        ///   Looks up a localized string similar to Please leave this ticked.
         /// </summary>
         public static string MsgBoxPleaseTick {
             get {
@@ -1713,11 +1835,9 @@ namespace SRS.Client.WPF.Properties {
         }
         
         /// <summary>
-        ///   Looks up a localized string similar to 请保持开启此选项 - SRS的日志收集对性能占用极小 
-        ///(你可以亲自检查源代码) 
-        ///会收集的信息只有: 国家和SRS版本。
+        ///   Looks up a localized string similar to Please leave this ticked - SRS logging is extremely minimal (you can verify by looking at the source) - and limited to: Country &amp; SRS Version on startup.
         ///
-        ///开启此选项可以让作者更好的评估SRS使用情况，并为仍在被使用的版本提供技术支持。.
+        ///By keeping this enabled I can judge the usage of SRS, and which versions are still in use for support..
         /// </summary>
         public static string MsgBoxPleaseTickText {
             get {
@@ -1726,7 +1846,7 @@ namespace SRS.Client.WPF.Properties {
         }
         
         /// <summary>
-        ///   Looks up a localized string similar to 输入设备已重新扫描.
+        ///   Looks up a localized string similar to Controller Input Devices Rescanned.
         /// </summary>
         public static string MsgBoxRescan {
             get {
@@ -1735,7 +1855,7 @@ namespace SRS.Client.WPF.Properties {
         }
         
         /// <summary>
-        ///   Looks up a localized string similar to 新的设备已可以被使用.
+        ///   Looks up a localized string similar to New controller input devices can now be used.
         /// </summary>
         public static string MsgBoxRescanText {
             get {
@@ -1744,7 +1864,7 @@ namespace SRS.Client.WPF.Properties {
         }
         
         /// <summary>
-        ///   Looks up a localized string similar to 重启SRS.
+        ///   Looks up a localized string similar to Restart SimpleRadio Standalone.
         /// </summary>
         public static string MsgBoxRestart {
             get {
@@ -1753,13 +1873,13 @@ namespace SRS.Client.WPF.Properties {
         }
         
         /// <summary>
-        ///   Looks up a localized string similar to 你必须重启SRS以使此选项生效。
+        ///   Looks up a localized string similar to You must restart SRS for this setting to take effect.
         ///
-        ///打开这一选项会允许除鼠标以外的几乎所有DirectX设备被用于控制输入，但当其他设备被探测到时，有很大的几率造成问题。 
+        ///Turning this on will allow almost any DirectX device to be used as input expect a Mouse but WILL LIKELY cause issues with other devices being detected. 
         ///
-        ///建议使用SRS设备白名单 (详见Discord) 来启用未探测到的设备。
+        ///Use SRS Device Listing (see Discord) instead to enable the missing device.
         ///
-        ///除非你很确定你在干嘛，不然别开这个选项(●ˇ∀ˇ●).
+        ///Do not turn on unless you know what you&apos;re doing :).
         /// </summary>
         public static string MsgBoxRestartExpandText {
             get {
@@ -1768,7 +1888,7 @@ namespace SRS.Client.WPF.Properties {
         }
         
         /// <summary>
-        ///   Looks up a localized string similar to 你必须重启SRS以使此选项生效。.
+        ///   Looks up a localized string similar to You must restart SRS for this setting to take effect..
         /// </summary>
         public static string MsgBoxRestartXInputText {
             get {
@@ -1777,7 +1897,7 @@ namespace SRS.Client.WPF.Properties {
         }
         
         /// <summary>
-        ///   Looks up a localized string similar to SRS客户端路径.
+        ///   Looks up a localized string similar to SRS Client Path.
         /// </summary>
         public static string MsgBoxSetSRSPath {
             get {
@@ -1786,7 +1906,7 @@ namespace SRS.Client.WPF.Properties {
         }
         
         /// <summary>
-        ///   Looks up a localized string similar to SRS路径已设置为: .
+        ///   Looks up a localized string similar to SRS Path set to: .
         /// </summary>
         public static string MsgBoxSetSRSPathText {
             get {
@@ -1795,7 +1915,7 @@ namespace SRS.Client.WPF.Properties {
         }
         
         /// <summary>
-        ///   Looks up a localized string similar to 感谢！.
+        ///   Looks up a localized string similar to Thank You!.
         /// </summary>
         public static string MsgBoxThankYou {
             get {
@@ -1804,9 +1924,9 @@ namespace SRS.Client.WPF.Properties {
         }
         
         /// <summary>
-        ///   Looks up a localized string similar to 感谢你开启此选项
+        ///   Looks up a localized string similar to Thank you for enabling this!
         ///
-        ///开启此选项可以让作者更好的评估SRS使用情况，并为仍在被使用的版本提供技术支持。.
+        ///By keeping this enabled I can judge the usage of SRS, and which versions are still in use for support..
         /// </summary>
         public static string MsgBoxThankYouText {
             get {
@@ -1815,7 +1935,7 @@ namespace SRS.Client.WPF.Properties {
         }
         
         /// <summary>
-        ///   Looks up a localized string similar to 启用FM无线电提示音.
+        ///   Looks up a localized string similar to Enable FM Radio Tone.
         /// </summary>
         public static string NATORadioTone {
             get {
@@ -1824,7 +1944,7 @@ namespace SRS.Client.WPF.Properties {
         }
         
         /// <summary>
-        ///   Looks up a localized string similar to .
+        ///   Looks up a localized string similar to Noise Gain (dB).
         /// </summary>
         public static string NoiseGainDB {
             get {
@@ -1833,7 +1953,16 @@ namespace SRS.Client.WPF.Properties {
         }
         
         /// <summary>
-        ///   Looks up a localized string similar to 座舱内可用.
+        ///   Looks up a localized string similar to AM.
+        /// </summary>
+        public static string OverlayAM {
+            get {
+                return ResourceManager.GetString("OverlayAM", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Available in Cockpit.
         /// </summary>
         public static string OverlayAvailableCockpit {
             get {
@@ -1842,7 +1971,7 @@ namespace SRS.Client.WPF.Properties {
         }
         
         /// <summary>
-        ///   Looks up a localized string similar to 预警机/GCI 面板.
+        ///   Looks up a localized string similar to AWACS / GCI Panel.
         /// </summary>
         public static string OverlayAwacsPanel {
             get {
@@ -1851,7 +1980,7 @@ namespace SRS.Client.WPF.Properties {
         }
         
         /// <summary>
-        ///   Looks up a localized string similar to 频道.
+        ///   Looks up a localized string similar to CNH.
         /// </summary>
         public static string OverlayChannelPrefix {
             get {
@@ -1860,7 +1989,7 @@ namespace SRS.Client.WPF.Properties {
         }
         
         /// <summary>
-        ///   Looks up a localized string similar to 频道.
+        ///   Looks up a localized string similar to Ch..
         /// </summary>
         public static string OverlayChannelTab {
             get {
@@ -1869,7 +1998,7 @@ namespace SRS.Client.WPF.Properties {
         }
         
         /// <summary>
-        ///   Looks up a localized string similar to 座舱控制.
+        ///   Looks up a localized string similar to Cockpit Controls.
         /// </summary>
         public static string OverlayCockpitControls {
             get {
@@ -1878,7 +2007,7 @@ namespace SRS.Client.WPF.Properties {
         }
         
         /// <summary>
-        ///   Looks up a localized string similar to DCS 敌我识别.
+        ///   Looks up a localized string similar to DCS IFF.
         /// </summary>
         public static string OverlayDCSIFF {
             get {
@@ -1887,7 +2016,7 @@ namespace SRS.Client.WPF.Properties {
         }
         
         /// <summary>
-        ///   Looks up a localized string similar to DCS 按键通话控制.
+        ///   Looks up a localized string similar to DCS PTT Controls.
         /// </summary>
         public static string OverlayDCSPTT {
             get {
@@ -1896,7 +2025,7 @@ namespace SRS.Client.WPF.Properties {
         }
         
         /// <summary>
-        ///   Looks up a localized string similar to DCS 无线电切换控制.
+        ///   Looks up a localized string similar to DCS Radio Switch Controls.
         /// </summary>
         public static string OverlayDCSRadioSwitch {
             get {
@@ -1905,7 +2034,7 @@ namespace SRS.Client.WPF.Properties {
         }
         
         /// <summary>
-        ///   Looks up a localized string similar to - SRS控制已禁用.
+        ///   Looks up a localized string similar to - Disabled in SRS.
         /// </summary>
         public static string OverlayDisabledSRS {
             get {
@@ -1914,7 +2043,7 @@ namespace SRS.Client.WPF.Properties {
         }
         
         /// <summary>
-        ///   Looks up a localized string similar to 加密密钥.
+        ///   Looks up a localized string similar to Encryption Key.
         /// </summary>
         public static string OverlayEncryptionKey {
             get {
@@ -1923,7 +2052,7 @@ namespace SRS.Client.WPF.Properties {
         }
         
         /// <summary>
-        ///   Looks up a localized string similar to 加密.
+        ///   Looks up a localized string similar to Enc.
         /// </summary>
         public static string OverlayEncryptionTab {
             get {
@@ -1932,7 +2061,16 @@ namespace SRS.Client.WPF.Properties {
         }
         
         /// <summary>
-        ///   Looks up a localized string similar to HOTAS控制.
+        ///   Looks up a localized string similar to FM.
+        /// </summary>
+        public static string OverlayFM {
+            get {
+                return ResourceManager.GetString("OverlayFM", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to HOTAS Controls.
         /// </summary>
         public static string OverlayHotasControls {
             get {
@@ -1941,7 +2079,16 @@ namespace SRS.Client.WPF.Properties {
         }
         
         /// <summary>
-        ///   Looks up a localized string similar to 机内通话.
+        ///   Looks up a localized string similar to HQ.
+        /// </summary>
+        public static string OverlayHQ {
+            get {
+                return ResourceManager.GetString("OverlayHQ", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to INTERCOM.
         /// </summary>
         public static string OverlayIntercom {
             get {
@@ -1950,7 +2097,7 @@ namespace SRS.Client.WPF.Properties {
         }
         
         /// <summary>
-        ///   Looks up a localized string similar to 机内通话常开.
+        ///   Looks up a localized string similar to Intercom Hot Mic.
         /// </summary>
         public static string OverlayIntercomHotMic {
             get {
@@ -1959,7 +2106,7 @@ namespace SRS.Client.WPF.Properties {
         }
         
         /// <summary>
-        ///   Looks up a localized string similar to 数据链.
+        ///   Looks up a localized string similar to DL.
         /// </summary>
         public static string OverlayMIDS {
             get {
@@ -1968,7 +2115,7 @@ namespace SRS.Client.WPF.Properties {
         }
         
         /// <summary>
-        ///   Looks up a localized string similar to 无机内通话.
+        ///   Looks up a localized string similar to NO INTERCOM.
         /// </summary>
         public static string OverlayNoIntercom {
             get {
@@ -1977,7 +2124,7 @@ namespace SRS.Client.WPF.Properties {
         }
         
         /// <summary>
-        ///   Looks up a localized string similar to 没有无线电.
+        ///   Looks up a localized string similar to No Radio.
         /// </summary>
         public static string OverlayNoRadio {
             get {
@@ -1986,7 +2133,7 @@ namespace SRS.Client.WPF.Properties {
         }
         
         /// <summary>
-        ///   Looks up a localized string similar to 不可用 - 仅限SRS浮窗控制.
+        ///   Looks up a localized string similar to Not Available - SRS Overlay Controls Only.
         /// </summary>
         public static string OverlayNotAvailable {
             get {
@@ -1995,7 +2142,7 @@ namespace SRS.Client.WPF.Properties {
         }
         
         /// <summary>
-        ///   Looks up a localized string similar to 创建预设.
+        ///   Looks up a localized string similar to Create.
         /// </summary>
         public static string OverlayPresetCreate {
             get {
@@ -2004,7 +2151,7 @@ namespace SRS.Client.WPF.Properties {
         }
         
         /// <summary>
-        ///   Looks up a localized string similar to 重新加载.
+        ///   Looks up a localized string similar to Reload.
         /// </summary>
         public static string OverlayPresetReload {
             get {
@@ -2013,7 +2160,7 @@ namespace SRS.Client.WPF.Properties {
         }
         
         /// <summary>
-        ///   Looks up a localized string similar to 无线电功能.
+        ///   Looks up a localized string similar to Radio Capabilities.
         /// </summary>
         public static string OverlayRadioCapabilities {
             get {
@@ -2022,7 +2169,7 @@ namespace SRS.Client.WPF.Properties {
         }
         
         /// <summary>
-        ///   Looks up a localized string similar to 无线电.
+        ///   Looks up a localized string similar to Radio.
         /// </summary>
         public static string OverlayRadioTab {
             get {
@@ -2031,7 +2178,16 @@ namespace SRS.Client.WPF.Properties {
         }
         
         /// <summary>
-        ///   Looks up a localized string similar to 多频道发送 关.
+        ///   Looks up a localized string similar to SG.
+        /// </summary>
+        public static string OverlaySG {
+            get {
+                return ResourceManager.GetString("OverlaySG", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Simul. Transmission OFF.
         /// </summary>
         public static string OverlaySimulTransOFF {
             get {
@@ -2040,7 +2196,7 @@ namespace SRS.Client.WPF.Properties {
         }
         
         /// <summary>
-        ///   Looks up a localized string similar to 多频道发送 开.
+        ///   Looks up a localized string similar to Simul. Transmission ON.
         /// </summary>
         public static string OverlaySimulTransON {
             get {
@@ -2049,7 +2205,7 @@ namespace SRS.Client.WPF.Properties {
         }
         
         /// <summary>
-        ///   Looks up a localized string similar to 多频.
+        ///   Looks up a localized string similar to ST.
         /// </summary>
         public static string OverlaySimulTransST {
             get {
@@ -2058,7 +2214,7 @@ namespace SRS.Client.WPF.Properties {
         }
         
         /// <summary>
-        ///   Looks up a localized string similar to 应答机.
+        ///   Looks up a localized string similar to TRANSPONDER.
         /// </summary>
         public static string OverlayTransponder {
             get {
@@ -2067,7 +2223,7 @@ namespace SRS.Client.WPF.Properties {
         }
         
         /// <summary>
-        ///   Looks up a localized string similar to .
+        ///   Looks up a localized string similar to Enable Per Radio Model Effects.
         /// </summary>
         public static string PerRadioModelEffects {
             get {
@@ -2076,7 +2232,7 @@ namespace SRS.Client.WPF.Properties {
         }
         
         /// <summary>
-        ///   Looks up a localized string similar to 播放连接提示音.
+        ///   Looks up a localized string similar to Play connection sounds.
         /// </summary>
         public static string PlayConnectionSounds {
             get {
@@ -2085,7 +2241,25 @@ namespace SRS.Client.WPF.Properties {
         }
         
         /// <summary>
-        ///   Looks up a localized string similar to 音频测试.
+        ///   Looks up a localized string similar to Browse Presets Folder....
+        /// </summary>
+        public static string PresetsFolderBrowseButton {
+            get {
+                return ResourceManager.GetString("PresetsFolderBrowseButton", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Reset.
+        /// </summary>
+        public static string PresetsFolderResetButton {
+            get {
+                return ResourceManager.GetString("PresetsFolderResetButton", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Audio Preview.
         /// </summary>
         public static string PreviewAudio {
             get {
@@ -2094,7 +2268,7 @@ namespace SRS.Client.WPF.Properties {
         }
         
         /// <summary>
-        ///   Looks up a localized string similar to 停止测试.
+        ///   Looks up a localized string similar to Stop Preview.
         /// </summary>
         public static string PreviewAudioStop {
             get {
@@ -2103,7 +2277,7 @@ namespace SRS.Client.WPF.Properties {
         }
         
         /// <summary>
-        ///   Looks up a localized string similar to 配置.
+        ///   Looks up a localized string similar to Profile.
         /// </summary>
         public static string ProfileHeader {
             get {
@@ -2112,7 +2286,7 @@ namespace SRS.Client.WPF.Properties {
         }
         
         /// <summary>
-        ///   Looks up a localized string similar to 配置设置.
+        ///   Looks up a localized string similar to Profile Settings.
         /// </summary>
         public static string ProfileSettingsHeader {
             get {
@@ -2121,7 +2295,7 @@ namespace SRS.Client.WPF.Properties {
         }
         
         /// <summary>
-        ///   Looks up a localized string similar to 按键通话结束延迟 - 仅限SRS键位.
+        ///   Looks up a localized string similar to Push to Talk Release Delay (ms) - SRS Hotkeys only.
         /// </summary>
         public static string PTTReleaseDelay {
             get {
@@ -2157,7 +2331,7 @@ namespace SRS.Client.WPF.Properties {
         }
         
         /// <summary>
-        ///   Looks up a localized string similar to 按键通话开始延迟 - 仅限SRS键位.
+        ///   Looks up a localized string similar to Push to Talk Start Delay (ms) - SRS Hotkeys only.
         /// </summary>
         public static string PTTStartDelay {
             get {
@@ -2193,7 +2367,7 @@ namespace SRS.Client.WPF.Properties {
         }
         
         /// <summary>
-        ///   Looks up a localized string similar to 无线电 10 声道.
+        ///   Looks up a localized string similar to Radio 10 Audio Channel.
         /// </summary>
         public static string Radio10Config {
             get {
@@ -2202,7 +2376,7 @@ namespace SRS.Client.WPF.Properties {
         }
         
         /// <summary>
-        ///   Looks up a localized string similar to 无线电 1 声道.
+        ///   Looks up a localized string similar to Radio 1 Audio Channel.
         /// </summary>
         public static string Radio1Config {
             get {
@@ -2211,7 +2385,7 @@ namespace SRS.Client.WPF.Properties {
         }
         
         /// <summary>
-        ///   Looks up a localized string similar to 无线电 2 声道.
+        ///   Looks up a localized string similar to Radio 2 Audio Channel.
         /// </summary>
         public static string Radio2Config {
             get {
@@ -2220,7 +2394,7 @@ namespace SRS.Client.WPF.Properties {
         }
         
         /// <summary>
-        ///   Looks up a localized string similar to 无线电 3 声道.
+        ///   Looks up a localized string similar to Radio 3 Audio Channel.
         /// </summary>
         public static string Radio3Config {
             get {
@@ -2229,7 +2403,7 @@ namespace SRS.Client.WPF.Properties {
         }
         
         /// <summary>
-        ///   Looks up a localized string similar to 无线电 4 声道.
+        ///   Looks up a localized string similar to Radio 4 Audio Channel.
         /// </summary>
         public static string Radio4Config {
             get {
@@ -2238,7 +2412,7 @@ namespace SRS.Client.WPF.Properties {
         }
         
         /// <summary>
-        ///   Looks up a localized string similar to 无线电 5 声道.
+        ///   Looks up a localized string similar to Radio 5 Audio Channel.
         /// </summary>
         public static string Radio5Config {
             get {
@@ -2247,7 +2421,7 @@ namespace SRS.Client.WPF.Properties {
         }
         
         /// <summary>
-        ///   Looks up a localized string similar to 无线电 6 声道.
+        ///   Looks up a localized string similar to Radio 6 Audio Channel.
         /// </summary>
         public static string Radio6Config {
             get {
@@ -2256,7 +2430,7 @@ namespace SRS.Client.WPF.Properties {
         }
         
         /// <summary>
-        ///   Looks up a localized string similar to 无线电 7 声道.
+        ///   Looks up a localized string similar to Radio 7 Audio Channel.
         /// </summary>
         public static string Radio7Config {
             get {
@@ -2265,7 +2439,7 @@ namespace SRS.Client.WPF.Properties {
         }
         
         /// <summary>
-        ///   Looks up a localized string similar to 无线电 8 声道.
+        ///   Looks up a localized string similar to Radio 8 Audio Channel.
         /// </summary>
         public static string Radio8Config {
             get {
@@ -2274,7 +2448,7 @@ namespace SRS.Client.WPF.Properties {
         }
         
         /// <summary>
-        ///   Looks up a localized string similar to 无线电 9 声道.
+        ///   Looks up a localized string similar to Radio 9 Audio Channel.
         /// </summary>
         public static string Radio9Config {
             get {
@@ -2283,7 +2457,7 @@ namespace SRS.Client.WPF.Properties {
         }
         
         /// <summary>
-        ///   Looks up a localized string similar to 平衡.
+        ///   Looks up a localized string similar to Equal.
         /// </summary>
         public static string RadioChannelEqual {
             get {
@@ -2292,7 +2466,7 @@ namespace SRS.Client.WPF.Properties {
         }
         
         /// <summary>
-        ///   Looks up a localized string similar to 左.
+        ///   Looks up a localized string similar to Left.
         /// </summary>
         public static string RadioChannelLeft {
             get {
@@ -2301,7 +2475,7 @@ namespace SRS.Client.WPF.Properties {
         }
         
         /// <summary>
-        ///   Looks up a localized string similar to 右.
+        ///   Looks up a localized string similar to Right.
         /// </summary>
         public static string RadioChannelRight {
             get {
@@ -2310,7 +2484,7 @@ namespace SRS.Client.WPF.Properties {
         }
         
         /// <summary>
-        ///   Looks up a localized string similar to 无线电音效设置.
+        ///   Looks up a localized string similar to Radio Effect Settings.
         /// </summary>
         public static string RadioEffectHeader {
             get {
@@ -2319,8 +2493,8 @@ namespace SRS.Client.WPF.Properties {
         }
         
         /// <summary>
-        ///   Looks up a localized string similar to 加密无线电音效
-        ///需要发送和接收音效均开启.
+        ///   Looks up a localized string similar to Radio Encryption Effects
+        ///Requires Tx or Rx Effects On.
         /// </summary>
         public static string RadioEncryptionEffectsToggle {
             get {
@@ -2329,7 +2503,7 @@ namespace SRS.Client.WPF.Properties {
         }
         
         /// <summary>
-        ///   Looks up a localized string similar to 无线电发送结束音效.
+        ///   Looks up a localized string similar to Radio Transmit End Effect.
         /// </summary>
         public static string RadioEndTransmitEffect {
             get {
@@ -2338,8 +2512,8 @@ namespace SRS.Client.WPF.Properties {
         }
         
         /// <summary>
-        ///   Looks up a localized string similar to 数据链通讯音效
-        ///需要发送和接收音效均开启.
+        ///   Looks up a localized string similar to MIDS Tx &amp; Rx Effect
+        ///Requires Tx or Rx Effects On.
         /// </summary>
         public static string RadioMIDSToggle {
             get {
@@ -2348,7 +2522,7 @@ namespace SRS.Client.WPF.Properties {
         }
         
         /// <summary>
-        ///   Looks up a localized string similar to 浮窗任务栏隐藏.
+        ///   Looks up a localized string similar to Hide Overlay Taskbar Item.
         /// </summary>
         public static string RadioOverlayTaskbarItem {
             get {
@@ -2357,7 +2531,7 @@ namespace SRS.Client.WPF.Properties {
         }
         
         /// <summary>
-        ///   Looks up a localized string similar to 无线电接收音效.
+        ///   Looks up a localized string similar to Radio Rx Effects.
         /// </summary>
         public static string RadioRxEffects {
             get {
@@ -2366,7 +2540,7 @@ namespace SRS.Client.WPF.Properties {
         }
         
         /// <summary>
-        ///   Looks up a localized string similar to 结束.
+        ///   Looks up a localized string similar to End.
         /// </summary>
         public static string RadioRxEnd {
             get {
@@ -2375,7 +2549,7 @@ namespace SRS.Client.WPF.Properties {
         }
         
         /// <summary>
-        ///   Looks up a localized string similar to 开始.
+        ///   Looks up a localized string similar to Start.
         /// </summary>
         public static string RadioRxStart {
             get {
@@ -2384,7 +2558,7 @@ namespace SRS.Client.WPF.Properties {
         }
         
         /// <summary>
-        ///   Looks up a localized string similar to 启用无线电语音音效.
+        ///   Looks up a localized string similar to Dry/Wet Radio Voice Effect Slider.
         /// </summary>
         public static string RadioSoundEffects {
             get {
@@ -2393,7 +2567,7 @@ namespace SRS.Client.WPF.Properties {
         }
         
         /// <summary>
-        ///   Looks up a localized string similar to 启用无线电限幅音效（需要无线电音效开启）.
+        ///   Looks up a localized string similar to Enable Clipping Effect (Requires Radio Effect &gt; 0%).
         /// </summary>
         public static string RadioSoundEffectsClipping {
             get {
@@ -2402,7 +2576,7 @@ namespace SRS.Client.WPF.Properties {
         }
         
         /// <summary>
-        ///   Looks up a localized string similar to 无线电发送开始音效.
+        ///   Looks up a localized string similar to Radio Transmit Start Effect.
         /// </summary>
         public static string RadioStartTransmitEffect {
             get {
@@ -2411,7 +2585,7 @@ namespace SRS.Client.WPF.Properties {
         }
         
         /// <summary>
-        ///   Looks up a localized string similar to 无线电选择键同时作为通话键.
+        ///   Looks up a localized string similar to Radio Switch works as Push To Talk (PTT).
         /// </summary>
         public static string RadioSwitchIsPTT {
             get {
@@ -2420,7 +2594,7 @@ namespace SRS.Client.WPF.Properties {
         }
         
         /// <summary>
-        ///   Looks up a localized string similar to 无线电发送音效.
+        ///   Looks up a localized string similar to Radio Tx Effects.
         /// </summary>
         public static string RadioTxEffects {
             get {
@@ -2429,7 +2603,7 @@ namespace SRS.Client.WPF.Properties {
         }
         
         /// <summary>
-        ///   Looks up a localized string similar to 结束.
+        ///   Looks up a localized string similar to End.
         /// </summary>
         public static string RadioTxEnd {
             get {
@@ -2438,7 +2612,7 @@ namespace SRS.Client.WPF.Properties {
         }
         
         /// <summary>
-        ///   Looks up a localized string similar to 开始.
+        ///   Looks up a localized string similar to Start.
         /// </summary>
         public static string RadioTxStart {
             get {
@@ -2447,7 +2621,16 @@ namespace SRS.Client.WPF.Properties {
         }
         
         /// <summary>
-        ///   Looks up a localized string similar to 录音.
+        ///   Looks up a localized string similar to Recording Format (requires restart).
+        /// </summary>
+        public static string RecordingFormat {
+            get {
+                return ResourceManager.GetString("RecordingFormat", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Recording.
         /// </summary>
         public static string RecordingHeader {
             get {
@@ -2456,7 +2639,7 @@ namespace SRS.Client.WPF.Properties {
         }
         
         /// <summary>
-        ///   Looks up a localized string similar to 录音质量.
+        ///   Looks up a localized string similar to Recording Quality (mp3 only).
         /// </summary>
         public static string RecordingQuality {
             get {
@@ -2465,7 +2648,7 @@ namespace SRS.Client.WPF.Properties {
         }
         
         /// <summary>
-        ///   Looks up a localized string similar to 0 - 最高.
+        ///   Looks up a localized string similar to 0 - Highest.
         /// </summary>
         public static string RecordingQuality0 {
             get {
@@ -2474,7 +2657,7 @@ namespace SRS.Client.WPF.Properties {
         }
         
         /// <summary>
-        ///   Looks up a localized string similar to 最低 - 9.
+        ///   Looks up a localized string similar to Lowest - 9.
         /// </summary>
         public static string RecordingQuality9 {
             get {
@@ -2483,7 +2666,7 @@ namespace SRS.Client.WPF.Properties {
         }
         
         /// <summary>
-        ///   Looks up a localized string similar to 录制无线电传输.
+        ///   Looks up a localized string similar to Record Transmissions.
         /// </summary>
         public static string RecordTransmissions {
             get {
@@ -2492,7 +2675,7 @@ namespace SRS.Client.WPF.Properties {
         }
         
         /// <summary>
-        ///   Looks up a localized string similar to 自动聚焦DCS窗口.
+        ///   Looks up a localized string similar to Auto Refocus DCS.
         /// </summary>
         public static string RefocusDCS {
             get {
@@ -2501,7 +2684,16 @@ namespace SRS.Client.WPF.Properties {
         }
         
         /// <summary>
-        ///   Looks up a localized string similar to 重命名配置.
+        ///   Looks up a localized string similar to Reload.
+        /// </summary>
+        public static string ReloadAircraft {
+            get {
+                return ResourceManager.GetString("ReloadAircraft", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Rename Profile.
         /// </summary>
         public static string RenameProfile {
             get {
@@ -2510,7 +2702,7 @@ namespace SRS.Client.WPF.Properties {
         }
         
         /// <summary>
-        ///   Looks up a localized string similar to 请求管理员权限.
+        ///   Looks up a localized string similar to Require Admin.
         /// </summary>
         public static string RequireAdminToggle {
             get {
@@ -2519,7 +2711,7 @@ namespace SRS.Client.WPF.Properties {
         }
         
         /// <summary>
-        ///   Looks up a localized string similar to 重扫描控制设备.
+        ///   Looks up a localized string similar to Rescan Controller Input Devices.
         /// </summary>
         public static string RescanInputDevices {
             get {
@@ -2528,7 +2720,7 @@ namespace SRS.Client.WPF.Properties {
         }
         
         /// <summary>
-        ///   Looks up a localized string similar to 重置.
+        ///   Looks up a localized string similar to Reset.
         /// </summary>
         public static string Reset {
             get {
@@ -2537,7 +2729,7 @@ namespace SRS.Client.WPF.Properties {
         }
         
         /// <summary>
-        ///   Looks up a localized string similar to 重置无线电浮窗.
+        ///   Looks up a localized string similar to Reset Radio Overlay.
         /// </summary>
         public static string ResetRadioOverlay {
             get {
@@ -2546,7 +2738,7 @@ namespace SRS.Client.WPF.Properties {
         }
         
         /// <summary>
-        ///   Looks up a localized string similar to 服务器.
+        ///   Looks up a localized string similar to Server.
         /// </summary>
         public static string Server {
             get {
@@ -2555,7 +2747,7 @@ namespace SRS.Client.WPF.Properties {
         }
         
         /// <summary>
-        ///   Looks up a localized string similar to 服务器.
+        ///   Looks up a localized string similar to Server.
         /// </summary>
         public static string ServerConnectionStatusLabel {
             get {
@@ -2564,7 +2756,16 @@ namespace SRS.Client.WPF.Properties {
         }
         
         /// <summary>
-        ///   Looks up a localized string similar to 服务器设置.
+        ///   Looks up a localized string similar to Channel Presets Configuration.
+        /// </summary>
+        public static string ServerPresetsConfiguration {
+            get {
+                return ResourceManager.GetString("ServerPresetsConfiguration", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Server Settings.
         /// </summary>
         public static string ServerWindowTitle {
             get {
@@ -2573,7 +2774,7 @@ namespace SRS.Client.WPF.Properties {
         }
         
         /// <summary>
-        ///   Looks up a localized string similar to 为DCS设置SRS安装位置.
+        ///   Looks up a localized string similar to Set SRS Path for DCS.
         /// </summary>
         public static string SetSRSPath {
             get {
@@ -2582,7 +2783,7 @@ namespace SRS.Client.WPF.Properties {
         }
         
         /// <summary>
-        ///   Looks up a localized string similar to 设置路径.
+        ///   Looks up a localized string similar to Set Path.
         /// </summary>
         public static string SetSRSPathBtn {
             get {
@@ -2591,7 +2792,7 @@ namespace SRS.Client.WPF.Properties {
         }
         
         /// <summary>
-        ///   Looks up a localized string similar to 高级设置.
+        ///   Looks up a localized string similar to Settings.
         /// </summary>
         public static string SettingsTab {
             get {
@@ -2600,7 +2801,7 @@ namespace SRS.Client.WPF.Properties {
         }
         
         /// <summary>
-        ///   Looks up a localized string similar to 通用设置.
+        ///   Looks up a localized string similar to Setup.
         /// </summary>
         public static string SetupHeader {
             get {
@@ -2609,7 +2810,7 @@ namespace SRS.Client.WPF.Properties {
         }
         
         /// <summary>
-        ///   Looks up a localized string similar to 预警机浮窗.
+        ///   Looks up a localized string similar to Toggle AWACS Overlay.
         /// </summary>
         public static string ShowAwacsOverlay {
             get {
@@ -2618,7 +2819,7 @@ namespace SRS.Client.WPF.Properties {
         }
         
         /// <summary>
-        ///   Looks up a localized string similar to 客户端列表.
+        ///   Looks up a localized string similar to Toggle Client List.
         /// </summary>
         public static string ShowClientList {
             get {
@@ -2627,7 +2828,7 @@ namespace SRS.Client.WPF.Properties {
         }
         
         /// <summary>
-        ///   Looks up a localized string similar to 无线电浮窗.
+        ///   Looks up a localized string similar to Toggle Radio Overlay.
         /// </summary>
         public static string ShowOverlay {
             get {
@@ -2636,7 +2837,7 @@ namespace SRS.Client.WPF.Properties {
         }
         
         /// <summary>
-        ///   Looks up a localized string similar to 显示发送者名称（需要服务器也开启）.
+        ///   Looks up a localized string similar to Show Transmitter Name (Requires Server ON too).
         /// </summary>
         public static string ShowTransmitterName {
             get {
@@ -2645,7 +2846,7 @@ namespace SRS.Client.WPF.Properties {
         }
         
         /// <summary>
-        ///   Looks up a localized string similar to 录制为单个文件.
+        ///   Looks up a localized string similar to Record to Single File.
         /// </summary>
         public static string SingleFileMixdown {
             get {
@@ -2654,7 +2855,7 @@ namespace SRS.Client.WPF.Properties {
         }
         
         /// <summary>
-        ///   Looks up a localized string similar to 扬声器放大:.
+        ///   Looks up a localized string similar to Speaker Boost:.
         /// </summary>
         public static string SpeakerBoost {
             get {
@@ -2672,7 +2873,7 @@ namespace SRS.Client.WPF.Properties {
         }
         
         /// <summary>
-        ///   Looks up a localized string similar to 扬声器和可选麦克风输出.
+        ///   Looks up a localized string similar to Speakers &amp; Optional Mic Output.
         /// </summary>
         public static string SpeakerLabel {
             get {
@@ -2681,7 +2882,7 @@ namespace SRS.Client.WPF.Properties {
         }
         
         /// <summary>
-        ///   Looks up a localized string similar to SRS界面.
+        ///   Looks up a localized string similar to SRS Interface.
         /// </summary>
         public static string SRSInterfaceHeader {
             get {
@@ -2690,7 +2891,7 @@ namespace SRS.Client.WPF.Properties {
         }
         
         /// <summary>
-        ///   Looks up a localized string similar to 允许无线电加密.
+        ///   Looks up a localized string similar to Allow Radio Encryption.
         /// </summary>
         public static string SrvAllowRadioEncryption {
             get {
@@ -2699,7 +2900,7 @@ namespace SRS.Client.WPF.Properties {
         }
         
         /// <summary>
-        ///   Looks up a localized string similar to 阵营安全性.
+        ///   Looks up a localized string similar to Coalition Security.
         /// </summary>
         public static string SrvCoalitionSecurity {
             get {
@@ -2708,7 +2909,7 @@ namespace SRS.Client.WPF.Properties {
         }
         
         /// <summary>
-        ///   Looks up a localized string similar to 距离限制.
+        ///   Looks up a localized string similar to Distance Limitations.
         /// </summary>
         public static string SrvDistance {
             get {
@@ -2717,7 +2918,16 @@ namespace SRS.Client.WPF.Properties {
         }
         
         /// <summary>
-        ///   Looks up a localized string similar to 外部预警机模式.
+        ///   Looks up a localized string similar to Server EAM Radio Preset Enabled.
+        /// </summary>
+        public static string SrvEAMRadioPresetEnabled {
+            get {
+                return ResourceManager.GetString("SrvEAMRadioPresetEnabled", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to External AWACS Mode.
         /// </summary>
         public static string SrvExternalAWACSMode {
             get {
@@ -2726,7 +2936,7 @@ namespace SRS.Client.WPF.Properties {
         }
         
         /// <summary>
-        ///   Looks up a localized string similar to 无阻挡检查.
+        ///   Looks up a localized string similar to Line Of Sight.
         /// </summary>
         public static string SrvLineOfSight {
             get {
@@ -2735,7 +2945,7 @@ namespace SRS.Client.WPF.Properties {
         }
         
         /// <summary>
-        ///   Looks up a localized string similar to 转发节点限制.
+        ///   Looks up a localized string similar to Retransmit Node Limit.
         /// </summary>
         public static string SrvNodeLimit {
             get {
@@ -2744,7 +2954,16 @@ namespace SRS.Client.WPF.Properties {
         }
         
         /// <summary>
-        ///   Looks up a localized string similar to 无线电扩展.
+        ///   Looks up a localized string similar to Server Presets Enabled.
+        /// </summary>
+        public static string SrvPresetsEnabled {
+            get {
+                return ResourceManager.GetString("SrvPresetsEnabled", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Radio Expansion.
         /// </summary>
         public static string SrvRadioExpansion {
             get {
@@ -2753,7 +2972,7 @@ namespace SRS.Client.WPF.Properties {
         }
         
         /// <summary>
-        ///   Looks up a localized string similar to 真实无线电接收.
+        ///   Looks up a localized string similar to IRL Radio Rx Interfence.
         /// </summary>
         public static string SrvRadioRXInterference {
             get {
@@ -2762,7 +2981,7 @@ namespace SRS.Client.WPF.Properties {
         }
         
         /// <summary>
-        ///   Looks up a localized string similar to 真实无线电发送.
+        ///   Looks up a localized string similar to IRL Radio Tx Behaviour.
         /// </summary>
         public static string SrvRealRadio {
             get {
@@ -2771,7 +2990,7 @@ namespace SRS.Client.WPF.Properties {
         }
         
         /// <summary>
-        ///   Looks up a localized string similar to 服务器版本.
+        ///   Looks up a localized string similar to Server Version.
         /// </summary>
         public static string SrvServerVersion {
             get {
@@ -2780,7 +2999,7 @@ namespace SRS.Client.WPF.Properties {
         }
         
         /// <summary>
-        ///   Looks up a localized string similar to 显示发送者名称.
+        ///   Looks up a localized string similar to Show Transmitter Name.
         /// </summary>
         public static string SrvShowTransmitterName {
             get {
@@ -2789,7 +3008,7 @@ namespace SRS.Client.WPF.Properties {
         }
         
         /// <summary>
-        ///   Looks up a localized string similar to 旁观者语音.
+        ///   Looks up a localized string similar to Spectator Audio.
         /// </summary>
         public static string SrvSpectatorAudio {
             get {
@@ -2798,7 +3017,7 @@ namespace SRS.Client.WPF.Properties {
         }
         
         /// <summary>
-        ///   Looks up a localized string similar to 严格无线电加密.
+        ///   Looks up a localized string similar to Strict Radio Encryption.
         /// </summary>
         public static string SrvStrictRadioEncryption {
             get {
@@ -2807,7 +3026,7 @@ namespace SRS.Client.WPF.Properties {
         }
         
         /// <summary>
-        ///   Looks up a localized string similar to 显示同频率玩家数量.
+        ///   Looks up a localized string similar to Show Tuned Client Count.
         /// </summary>
         public static string SrvTunedClientCount {
             get {
@@ -2816,7 +3035,7 @@ namespace SRS.Client.WPF.Properties {
         }
         
         /// <summary>
-        ///   Looks up a localized string similar to 最小化启动.
+        ///   Looks up a localized string similar to Start Minimised.
         /// </summary>
         public static string Startminimised {
             get {
@@ -2825,7 +3044,7 @@ namespace SRS.Client.WPF.Properties {
         }
         
         /// <summary>
-        ///   Looks up a localized string similar to 连接服务器.
+        ///   Looks up a localized string similar to Connect.
         /// </summary>
         public static string StartStop {
             get {
@@ -2834,7 +3053,7 @@ namespace SRS.Client.WPF.Properties {
         }
         
         /// <summary>
-        ///   Looks up a localized string similar to 连接中....
+        ///   Looks up a localized string similar to Connecting....
         /// </summary>
         public static string StartStopConnecting {
             get {
@@ -2843,7 +3062,7 @@ namespace SRS.Client.WPF.Properties {
         }
         
         /// <summary>
-        ///   Looks up a localized string similar to 断开连接.
+        ///   Looks up a localized string similar to Disconnect.
         /// </summary>
         public static string StartStopDisconnect {
             get {
@@ -2852,47 +3071,16 @@ namespace SRS.Client.WPF.Properties {
         }
         
         /// <summary>
-        ///   Looks up a localized resource of type System.Drawing.Bitmap.
+        ///   Looks up a localized string similar to Stop.
         /// </summary>
-        public static System.Drawing.Bitmap status_connected {
+        public static string StopInstructorMode {
             get {
-                object obj = ResourceManager.GetObject("status_connected", resourceCulture);
-                return ((System.Drawing.Bitmap)(obj));
+                return ResourceManager.GetString("StopInstructorMode", resourceCulture);
             }
         }
         
         /// <summary>
-        ///   Looks up a localized resource of type System.Drawing.Bitmap.
-        /// </summary>
-        public static System.Drawing.Bitmap status_disconnected {
-            get {
-                object obj = ResourceManager.GetObject("status_disconnected", resourceCulture);
-                return ((System.Drawing.Bitmap)(obj));
-            }
-        }
-        
-        /// <summary>
-        ///   Looks up a localized resource of type System.Drawing.Bitmap.
-        /// </summary>
-        public static System.Drawing.Bitmap status_disconnected_error {
-            get {
-                object obj = ResourceManager.GetObject("status_disconnected_error", resourceCulture);
-                return ((System.Drawing.Bitmap)(obj));
-            }
-        }
-        
-        /// <summary>
-        ///   Looks up a localized resource of type System.Drawing.Bitmap.
-        /// </summary>
-        public static System.Drawing.Bitmap status_disconnected_game {
-            get {
-                object obj = ResourceManager.GetObject("status_disconnected_game", resourceCulture);
-                return ((System.Drawing.Bitmap)(obj));
-            }
-        }
-        
-        /// <summary>
-        ///   Looks up a localized string similar to 模板.
+        ///   Looks up a localized string similar to Template.
         /// </summary>
         public static string TemplateHeader {
             get {
@@ -2901,7 +3089,7 @@ namespace SRS.Client.WPF.Properties {
         }
         
         /// <summary>
-        ///   Looks up a localized string similar to 服务器设置.
+        ///   Looks up a localized string similar to Show Server Settings.
         /// </summary>
         public static string ToggleServerSettings {
             get {
@@ -2910,7 +3098,7 @@ namespace SRS.Client.WPF.Properties {
         }
         
         /// <summary>
-        ///   Looks up a localized string similar to 外部预警机模式.
+        ///   Looks up a localized string similar to External AWACS Mode.
         /// </summary>
         public static string ToolTipEAMButton {
             get {
@@ -2919,7 +3107,7 @@ namespace SRS.Client.WPF.Properties {
         }
         
         /// <summary>
-        ///   Looks up a localized string similar to 外部预警机模式 (EAM) 可以让你在不启动DCS的情况下使用SRS的预警机功能.
+        ///   Looks up a localized string similar to External AWACS Mode (EAM) allows you to use the AWACS functionality of SRS without having to run DCS..
         /// </summary>
         public static string ToolTipEAMButtonL1 {
             get {
@@ -2928,7 +3116,7 @@ namespace SRS.Client.WPF.Properties {
         }
         
         /// <summary>
-        ///   Looks up a localized string similar to 输入SRS服务器管理员提供的阵营密码来确认阵营选择.
+        ///   Looks up a localized string similar to Enter the side password provided to you by the SRS server admin to confirm a side selection..
         /// </summary>
         public static string ToolTipEAMButtonL2 {
             get {
@@ -2937,7 +3125,7 @@ namespace SRS.Client.WPF.Properties {
         }
         
         /// <summary>
-        ///   Looks up a localized string similar to 外部预警机名称.
+        ///   Looks up a localized string similar to External AWACS Mode name.
         /// </summary>
         public static string ToolTipEAMName {
             get {
@@ -2946,7 +3134,7 @@ namespace SRS.Client.WPF.Properties {
         }
         
         /// <summary>
-        ///   Looks up a localized string similar to 选择你想显示的名称，用于服务器的客户端列表和导出功能.
+        ///   Looks up a localized string similar to Choose a name to display in the client list and export of the SRS server..
         /// </summary>
         public static string ToolTipEAMNameL1 {
             get {
@@ -2955,7 +3143,7 @@ namespace SRS.Client.WPF.Properties {
         }
         
         /// <summary>
-        ///   Looks up a localized string similar to 外部预警机阵营密码.
+        ///   Looks up a localized string similar to External AWACS Mode coalition password.
         /// </summary>
         public static string ToolTipEAMPassword {
             get {
@@ -2964,7 +3152,7 @@ namespace SRS.Client.WPF.Properties {
         }
         
         /// <summary>
-        ///   Looks up a localized string similar to SRS服务器管理员向你提供的阵营密码.
+        ///   Looks up a localized string similar to The coalition password is provided to you by the SRS server admin..
         /// </summary>
         public static string ToolTipEAMPasswordL1 {
             get {
@@ -2973,7 +3161,7 @@ namespace SRS.Client.WPF.Properties {
         }
         
         /// <summary>
-        ///   Looks up a localized string similar to 输入正确密码可以允许你接入该阵营的通讯.
+        ///   Looks up a localized string similar to Entering the correct password for a coalitions allows you to access that side&apos;s comms..
         /// </summary>
         public static string ToolTipEAMPasswordL2 {
             get {
@@ -2982,7 +3170,7 @@ namespace SRS.Client.WPF.Properties {
         }
         
         /// <summary>
-        ///   Looks up a localized string similar to 无麦克风可用.
+        ///   Looks up a localized string similar to No microphone available.
         /// </summary>
         public static string ToolTipNoMic {
             get {
@@ -2991,7 +3179,7 @@ namespace SRS.Client.WPF.Properties {
         }
         
         /// <summary>
-        ///   Looks up a localized string similar to 没有有效的麦克风，其他人将无法听到你说话.
+        ///   Looks up a localized string similar to No valid microphone is available - others will not be able to hear you..
         /// </summary>
         public static string ToolTipNoMicL1 {
             get {
@@ -3000,7 +3188,7 @@ namespace SRS.Client.WPF.Properties {
         }
         
         /// <summary>
-        ///   Looks up a localized string similar to 你依然可以用SRS接受无线电呼叫，但无法发送任何东西.
+        ///   Looks up a localized string similar to You can still use SRS to listen to radio calls, but will not be able to transmit anything yourself..
         /// </summary>
         public static string ToolTipNoMicL2 {
             get {
@@ -3009,7 +3197,7 @@ namespace SRS.Client.WPF.Properties {
         }
         
         /// <summary>
-        ///   Looks up a localized string similar to 窗口透明度.
+        ///   Looks up a localized string similar to Window Opacity.
         /// </summary>
         public static string ToolTipOpacity {
             get {
@@ -3018,7 +3206,7 @@ namespace SRS.Client.WPF.Properties {
         }
         
         /// <summary>
-        ///   Looks up a localized string similar to 只有当录制无线电传输设为关时，质量才能被设置.
+        ///   Looks up a localized string similar to Quality can only be set if Record Transmissions is set to off.
         /// </summary>
         public static string ToolTipRecordQuality {
             get {
@@ -3027,7 +3215,7 @@ namespace SRS.Client.WPF.Properties {
         }
         
         /// <summary>
-        ///   Looks up a localized string similar to 转发.
+        ///   Looks up a localized string similar to Retransmit.
         /// </summary>
         public static string ToolTipRetransmit {
             get {
@@ -3036,7 +3224,7 @@ namespace SRS.Client.WPF.Properties {
         }
         
         /// <summary>
-        ///   Looks up a localized string similar to 前往保存的地址页面.
+        ///   Looks up a localized string similar to Go to saved address tab.
         /// </summary>
         public static string ToolTipSavedAddressTab {
             get {
@@ -3045,7 +3233,7 @@ namespace SRS.Client.WPF.Properties {
         }
         
         /// <summary>
-        ///   Looks up a localized string similar to 选中的无线电.
+        ///   Looks up a localized string similar to Selected Radio.
         /// </summary>
         public static string ToolTipSelectedRadio {
             get {
@@ -3054,7 +3242,7 @@ namespace SRS.Client.WPF.Properties {
         }
         
         /// <summary>
-        ///   Looks up a localized string similar to 多频道发送.
+        ///   Looks up a localized string similar to Simultaneous Transmission.
         /// </summary>
         public static string ToolTipSimulTrans {
             get {
@@ -3063,7 +3251,7 @@ namespace SRS.Client.WPF.Properties {
         }
         
         /// <summary>
-        ///   Looks up a localized string similar to 开启/关闭应答机.
+        ///   Looks up a localized string similar to Activate / Deactivate Transponder.
         /// </summary>
         public static string ToolTipTransponder {
             get {
@@ -3072,7 +3260,16 @@ namespace SRS.Client.WPF.Properties {
         }
         
         /// <summary>
-        ///   Looks up a localized string similar to 模式 4.
+        ///   Looks up a localized string similar to Mode 2.
+        /// </summary>
+        public static string ToolTipTransponderMode2 {
+            get {
+                return ResourceManager.GetString("ToolTipTransponderMode2", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Mode 4.
         /// </summary>
         public static string ToolTipTransponderMode4 {
             get {
@@ -3081,7 +3278,7 @@ namespace SRS.Client.WPF.Properties {
         }
         
         /// <summary>
-        ///   Looks up a localized string similar to 当机内通讯常开时开启感应激活.
+        ///   Looks up a localized string similar to Enables Voice Detection if Hot Mic on intercom is used.
         /// </summary>
         public static string ToolTipVOXButton {
             get {
@@ -3090,7 +3287,7 @@ namespace SRS.Client.WPF.Properties {
         }
         
         /// <summary>
-        ///   Looks up a localized string similar to 灵敏度越高，说话的声音越容易被检测到，但也更容易接收到噪音.
+        ///   Looks up a localized string similar to The higher the sensitivity the less likely voice will be missed, but the higher the chance of a false positive.
         /// </summary>
         public static string ToolTipVOXSensitivity {
             get {
@@ -3099,7 +3296,7 @@ namespace SRS.Client.WPF.Properties {
         }
         
         /// <summary>
-        ///   Looks up a localized string similar to 允许VAICOM阻止发送.
+        ///   Looks up a localized string similar to Allow VAICOM TX Inhibit.
         /// </summary>
         public static string VAICOMTXInhibitEnabled {
             get {
@@ -3108,7 +3305,7 @@ namespace SRS.Client.WPF.Properties {
         }
         
         /// <summary>
-        ///   Looks up a localized string similar to 可用.
+        ///   Looks up a localized string similar to Available.
         /// </summary>
         public static string ValueAvailable {
             get {
@@ -3117,7 +3314,7 @@ namespace SRS.Client.WPF.Properties {
         }
         
         /// <summary>
-        ///   Looks up a localized string similar to 已禁用.
+        ///   Looks up a localized string similar to DISABLED.
         /// </summary>
         public static string ValueDISABLED {
             get {
@@ -3126,7 +3323,7 @@ namespace SRS.Client.WPF.Properties {
         }
         
         /// <summary>
-        ///   Looks up a localized string similar to 已启用.
+        ///   Looks up a localized string similar to ENABLED.
         /// </summary>
         public static string ValueENABLED {
             get {
@@ -3135,7 +3332,7 @@ namespace SRS.Client.WPF.Properties {
         }
         
         /// <summary>
-        ///   Looks up a localized string similar to 不可用.
+        ///   Looks up a localized string similar to Not Available.
         /// </summary>
         public static string ValueNotAvailable {
             get {
@@ -3144,7 +3341,7 @@ namespace SRS.Client.WPF.Properties {
         }
         
         /// <summary>
-        ///   Looks up a localized string similar to 关.
+        ///   Looks up a localized string similar to OFF.
         /// </summary>
         public static string ValueOFF {
             get {
@@ -3153,7 +3350,7 @@ namespace SRS.Client.WPF.Properties {
         }
         
         /// <summary>
-        ///   Looks up a localized string similar to 开.
+        ///   Looks up a localized string similar to ON.
         /// </summary>
         public static string ValueON {
             get {
@@ -3162,7 +3359,7 @@ namespace SRS.Client.WPF.Properties {
         }
         
         /// <summary>
-        ///   Looks up a localized string similar to 不可用.
+        ///   Looks up a localized string similar to Unavailable.
         /// </summary>
         public static string ValueUnavailable {
             get {
@@ -3171,7 +3368,7 @@ namespace SRS.Client.WPF.Properties {
         }
         
         /// <summary>
-        ///   Looks up a localized string similar to 未知.
+        ///   Looks up a localized string similar to Unknown.
         /// </summary>
         public static string ValueUnknown {
             get {
@@ -3180,7 +3377,7 @@ namespace SRS.Client.WPF.Properties {
         }
         
         /// <summary>
-        ///   Looks up a localized string similar to 语音.
+        ///   Looks up a localized string similar to VOIP.
         /// </summary>
         public static string VOIPConnectionStatusLabel {
             get {
@@ -3189,7 +3386,7 @@ namespace SRS.Client.WPF.Properties {
         }
         
         /// <summary>
-        ///   Looks up a localized string similar to 机内通讯常开时使用感应激活.
+        ///   Looks up a localized string similar to Use Voice Detection (VOX) on Intercom Hot Mic.
         /// </summary>
         public static string VOXEnabled {
             get {
@@ -3198,7 +3395,7 @@ namespace SRS.Client.WPF.Properties {
         }
         
         /// <summary>
-        ///   Looks up a localized string similar to 机内通讯感应激活.
+        ///   Looks up a localized string similar to Intercom Hot Mic Voice Detection.
         /// </summary>
         public static string VOXHeader {
             get {
@@ -3207,7 +3404,7 @@ namespace SRS.Client.WPF.Properties {
         }
         
         /// <summary>
-        ///   Looks up a localized string similar to 感应激活最短传输时间（毫秒）.
+        ///   Looks up a localized string similar to Voice Detection minimum transmission length (ms).
         /// </summary>
         public static string VOXMinimimumTXTime {
             get {
@@ -3243,7 +3440,7 @@ namespace SRS.Client.WPF.Properties {
         }
         
         /// <summary>
-        ///   Looks up a localized string similar to 感应激活阈值.
+        ///   Looks up a localized string similar to Voice Detection Threshold.
         /// </summary>
         public static string VOXMinimumRMS {
             get {
@@ -3252,7 +3449,7 @@ namespace SRS.Client.WPF.Properties {
         }
         
         /// <summary>
-        ///   Looks up a localized string similar to 更高.
+        ///   Looks up a localized string similar to Higher.
         /// </summary>
         public static string VOXMinimumRMSHigher {
             get {
@@ -3261,7 +3458,7 @@ namespace SRS.Client.WPF.Properties {
         }
         
         /// <summary>
-        ///   Looks up a localized string similar to 更低.
+        ///   Looks up a localized string similar to Lower.
         /// </summary>
         public static string VOXMinimumRMSLower {
             get {
@@ -3270,7 +3467,7 @@ namespace SRS.Client.WPF.Properties {
         }
         
         /// <summary>
-        ///   Looks up a localized string similar to 感应激活灵敏度.
+        ///   Looks up a localized string similar to Voice Detection Sensitivity.
         /// </summary>
         public static string VOXMode {
             get {
@@ -3279,7 +3476,7 @@ namespace SRS.Client.WPF.Properties {
         }
         
         /// <summary>
-        ///   Looks up a localized string similar to 更高.
+        ///   Looks up a localized string similar to Higher.
         /// </summary>
         public static string VOXModeHigher {
             get {
@@ -3288,7 +3485,7 @@ namespace SRS.Client.WPF.Properties {
         }
         
         /// <summary>
-        ///   Looks up a localized string similar to 更低.
+        ///   Looks up a localized string similar to Lower.
         /// </summary>
         public static string VOXModeLower {
             get {

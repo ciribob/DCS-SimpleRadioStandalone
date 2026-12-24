@@ -1,0 +1,197 @@
+<Window xmlns="https://github.com/avaloniaui"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:a="using:SRS.Client.Avalonia"
+        xmlns:vm="using:SRS.Client.ViewModels"
+        xmlns:p="using:SRS.Texts"
+        x:Class="SRS.Client.Avalonia.MainWindow"
+        x:DataType="vm:MainViewModel"
+        Classes="main"
+        Title="{x:Static p:ClientTexts.ClientWindowTitle}"
+        Width="600"
+        Height="710"
+        CanResize="False"
+        ExtendClientAreaChromeHints="NoChrome"
+        ExtendClientAreaTitleBarHeightHint="30"
+        ExtendClientAreaToDecorationsHint="True">
+    <Window.Resources>
+        <a:YesNoText x:Key="ConnectText" Yes="{x:Static p:ClientTexts.StartStopDisconnect}" No="{x:Static p:ClientTexts.StartStop}" />
+        <a:YesNoText x:Key="PreviewText" Yes="{x:Static p:ClientTexts.PreviewAudioStop}" No="{x:Static p:ClientTexts.PreviewAudio}" />
+        <a:YesNoText x:Key="ExternalAWACSText" Yes="{x:Static p:ClientTexts.DisconnectExternalAWACSMode}" No="{x:Static p:ClientTexts.ConnectExternalAWACSMode}" />
+        <!-- shown where a microphone is needed -->
+        <a:YesNoText x:Key="NoMicrophone" No="{x:Static p:ClientTexts.ToolTipNoMic}" />
+        <x:String x:Key="NotYet">Not in the Avalonia client yet: use the WPF client for this</x:String>
+    </Window.Resources>
+    <DockPanel>
+        <Panel Height="30" Background="{DynamicResource TitleBack}" DockPanel.Dock="Top" PointerPressed="Title_PointerPressed">
+            <TextBlock Name="TitleText" Margin="8,0" VerticalAlignment="Center" FontSize="14" Foreground="White" IsHitTestVisible="False" />
+            <StackPanel HorizontalAlignment="Right" Orientation="Horizontal">
+                <Button Classes="plain title" Click="Minimise_Click">
+                    <Path Data="M 0,5 h 10" Stroke="White" StrokeThickness="1" />
+                </Button>
+                <Button Classes="plain title" Click="Close_Click">
+                    <Path Data="M 0,0 L 10,10 M 10,0 L 0,10" Stroke="White" StrokeThickness="1" />
+                </Button>
+            </StackPanel>
+        </Panel>
+        <TabControl Name="TabControl">
+            <TabItem Header="{x:Static p:ClientTexts.GeneralTab}">
+                <Border BorderBrush="{StaticResource AccentLine}" BorderThickness="1">
+                    <DockPanel>
+                        <Border Background="{StaticResource Accent}" DockPanel.Dock="Top">
+                            <TextBlock Margin="5,5" Foreground="White" Text="{Binding Source={x:Static p:ClientTexts.SetupHeader}, Converter={x:Static a:MainWindowConverters.Capitals}}" />
+                        </Border>
+                        <ScrollViewer HorizontalScrollBarVisibility="Disabled">
+                            <StackPanel Margin="0,5">
+                                <TextBlock Classes="label" HorizontalAlignment="Center" Text="{x:Static p:ClientTexts.MicLabel}" />
+                                <ComboBox Name="Mic"
+                                          Width="250"
+                                          HorizontalAlignment="Center"
+                                          IsEnabled="{Binding Audio.CanChangeDevices}"
+                                          ItemsSource="{Binding Audio.Microphones}"
+                                          SelectedItem="{Binding Audio.Microphone}"
+                                          ToolTip.Tip="{Binding Audio.IsMicrophoneAvailable, Converter={StaticResource NoMicrophone}}" />
+                                <ProgressBar Name="Mic_VU" Margin="10,10,0,0" HorizontalAlignment="Center" Value="{Binding Audio.MicrophoneLevel, Mode=OneWay}" />
+                                <Button Name="Preview"
+                                        Margin="0,10,0,0"
+                                        HorizontalAlignment="Center"
+                                        Command="{Binding Audio.PreviewCommand}"
+                                        Content="{Binding Audio.IsPreviewing, Converter={StaticResource PreviewText}}"
+                                        IsEnabled="{Binding Audio.CanPreview}"
+                                        ToolTip.Tip="{Binding Audio.IsMicrophoneAvailable, Converter={StaticResource NoMicrophone}}" />
+
+                                <TextBlock Classes="label" HorizontalAlignment="Center" Text="{x:Static p:ClientTexts.SpeakerLabel}" />
+                                <StackPanel Classes="row" Spacing="10">
+                                    <ComboBox Name="Speakers" Width="200" IsEnabled="{Binding Audio.CanChangeDevices}" ItemsSource="{Binding Audio.Speakers}" SelectedItem="{Binding Audio.Speaker}" />
+                                    <ComboBox Name="MicOutput" Width="200" IsEnabled="{Binding Audio.CanChangeDevices}" ItemsSource="{Binding Audio.OwnVoiceOutputs}" SelectedItem="{Binding Audio.OwnVoiceOutput}" />
+                                </StackPanel>
+                                <StackPanel Margin="0,10,0,0" Classes="row" Spacing="10">
+                                    <Slider Name="SpeakerBoost" Width="150" Maximum="1" Minimum="0" Value="{Binding Audio.SpeakerBoost}" />
+                                    <ProgressBar Name="Speaker_VU" Value="{Binding Audio.SpeakerLevel, Mode=OneWay}" />
+                                </StackPanel>
+                                <StackPanel Classes="row">
+                                    <TextBlock Classes="label" Text="{x:Static p:ClientTexts.SpeakerBoost}" />
+                                    <TextBlock Name="SpeakerBoostLabel" Classes="label" Text="{Binding Audio.SpeakerBoostText}" />
+                                </StackPanel>
+
+                                <TextBlock Classes="label" HorizontalAlignment="Center" Text="{x:Static p:ClientTexts.Server}" />
+                                <StackPanel Margin="0,10,0,0" Classes="row" Spacing="5">
+                                    <TextBox Name="ServerIp" Width="180" IsEnabled="{Binding !Connection.IsConnected}" MaxLines="1" Text="{Binding Connection.ServerAddress}" />
+                                    <ComboBox Name="ServerAddressPicker"
+                                              Width="180"
+                                              DisplayMemberBinding="{Binding Name, DataType=vm:ServerAddress}"
+                                              ItemsSource="{Binding Favourites.Addresses}"
+                                              SelectedItem="{Binding SelectedFavourite}" />
+                                    <Button Width="24" Height="26" Classes="plain" IsEnabled="False" ToolTip.Tip="{StaticResource NotYet}">
+                                        <Path Data="F1 M 0,13.44C 1.28003,12.69 1.92004,11.61 1.92004,10.2C 1.92004,8.94998 1.28003,7.94998 0,7.19998C 0.184998,6.56003 0.45752,5.92001 0.817505,5.28C 2.00751,5.50998 3.09753,5.12253 4.08752,4.11752C 4.95251,3.24252 5.19,2.14499 4.80005,0.824982C 5.45502,0.464996 6.09503,0.190033 6.72003,3.05176e-005C 7.55505,1.28 8.68005,1.92001 10.095,1.92001C 11.47,1.92001 12.585,1.28 13.44,3.05176e-005C 14.065,0.190033 14.705,0.464996 15.36,0.824982C 14.97,2.14499 15.2001,3.24252 16.05,4.11752C 17.04,5.12253 18.1376,5.50998 19.3425,5.28C 19.6525,5.86002 19.9401,6.50003 20.205,7.19998C 18.895,7.95499 18.24,8.95627 18.24,10.2038C 18.24,11.4513 18.895,12.4525 20.205,13.2075C 19.955,13.9025 19.6675,14.54 19.3425,15.12C 18.1525,14.77 17.0551,15.09 16.05,16.08C 15.185,17.005 14.955,18.0925 15.36,19.3425C 14.705,19.7025 14.065,19.9775 13.44,20.1675C 12.605,18.8825 11.49,18.24 10.095,18.24C 8.68005,18.24 7.55505,18.8825 6.72003,20.1675C 6.09503,19.9775 5.45502,19.7025 4.80005,19.3425C 5.19,18.0925 4.95251,17.01 4.08752,16.095C 3.22253,15.24 2.13251,14.995 0.817505,15.36C 0.45752,14.72 0.184998,14.08 0,13.44 Z M 6.97504,7.04251C 6.16504,7.89749 5.76001,8.94998 5.76001,10.2C 5.76001,11.45 6.16626,12.4625 6.97876,13.2375C 7.79126,14.0125 8.83374,14.4 10.1063,14.4C 11.3788,14.4 12.4125,14.0125 13.2075,13.2375C 14.0025,12.4625 14.4,11.45 14.4,10.2C 14.4,8.94998 14.0025,7.89749 13.2075,7.04251C 12.4125,6.18753 11.3788,5.75998 10.1063,5.75998C 8.83374,5.75998 7.79004,6.18753 6.97504,7.04251 Z " Fill="{Binding $parent[Button].Foreground}" Stretch="Uniform" />
+                                    </Button>
+                                </StackPanel>
+                                <StackPanel Margin="0,10,0,0" Classes="row" Spacing="20">
+                                    <Button Name="StartStop"
+                                            Width="125"
+                                            Command="{Binding Connection.ToggleCommand}"
+                                            Content="{Binding Connection.IsConnected, Converter={StaticResource ConnectText}}"
+                                            IsEnabled="{Binding Connection.CanConnect}"
+                                            ToolTip.Tip="{Binding Audio.IsMicrophoneAvailable, Converter={StaticResource NoMicrophone}}" />
+                                    <Button Name="ToggleServerSettings" Width="125" Content="{x:Static p:ClientTexts.ToggleServerSettings}" IsEnabled="False" ToolTip.Tip="{StaticResource NotYet}" />
+                                </StackPanel>
+                                <StackPanel Margin="0,15,0,0" Classes="row" Spacing="20">
+                                    <Button Name="ShowRadioOverlay" Width="135" Command="{Binding ToggleRadioOverlayCommand}" Content="{x:Static p:ClientTexts.ShowOverlay}" />
+                                    <Button Name="ShowAwacsOverlay" Width="135" Content="{x:Static p:ClientTexts.ShowAwacsOverlay}" IsEnabled="False" ToolTip.Tip="{StaticResource NotYet}" />
+                                    <Button Name="ShowClientList" Width="135" Content="{x:Static p:ClientTexts.ShowClientList}" IsEnabled="False" ToolTip.Tip="{StaticResource NotYet}" />
+                                </StackPanel>
+                                <StackPanel Margin="0,15,0,0" Classes="row">
+                                    <TextBlock Name="PresetsFolderLabel" Width="205" Classes="label" Text="{Binding PresetsFolderName, TargetNullValue='(default)'}" ToolTip.Tip="{Binding PresetsFolder}" />
+                                    <StackPanel IsEnabled="{Binding !ExternalAWACS.IsConnected}" Orientation="Horizontal" Spacing="10">
+                                        <Button Name="PresetsFolderBrowseButton" Command="{Binding ChoosePresetsFolderCommand}" Content="{x:Static p:ClientTexts.PresetsFolderBrowseButton}" />
+                                        <Button Name="PresetsFolderResetButton" Command="{Binding ResetPresetsFolderCommand}" Content="{x:Static p:ClientTexts.PresetsFolderResetButton}" />
+                                    </StackPanel>
+                                </StackPanel>
+
+                                <Expander Name="EAMExpander" Margin="0,15,0,0" HorizontalAlignment="Center" Header="{x:Static p:ClientTexts.EAMExpanderHeader}">
+                                    <StackPanel>
+                                        <StackPanel Classes="row" IsEnabled="{Binding !ExternalAWACS.IsConnected}" Spacing="10">
+                                            <StackPanel>
+                                                <TextBlock Classes="label" HorizontalAlignment="Center" Text="{x:Static p:ClientTexts.ExternalAWACSModePasswordLabel}" />
+                                                <TextBox Name="ExternalAWACSModePassword" Width="200" Text="{Binding ExternalAWACS.Password}" />
+                                            </StackPanel>
+                                            <StackPanel>
+                                                <TextBlock Classes="label" HorizontalAlignment="Center" Text="{x:Static p:ClientTexts.ExternalAWACSModeNameLabel}" />
+                                                <TextBox Name="ExternalAWACSModeName" Width="200" MaxLines="1" Text="{Binding ExternalAWACS.Name}" />
+                                            </StackPanel>
+                                        </StackPanel>
+                                        <Button Name="ConnectExternalAWACSMode"
+                                                Width="220"
+                                                Margin="0,10,0,0"
+                                                HorizontalAlignment="Center"
+                                                Command="{Binding ExternalAWACS.ToggleCommand}"
+                                                Content="{Binding ExternalAWACS.IsConnected, Converter={StaticResource ExternalAWACSText}}"
+                                                IsEnabled="{Binding ExternalAWACS.IsAvailable}" />
+                                    </StackPanel>
+                                </Expander>
+
+                                <StackPanel Classes="row">
+                                    <TextBlock Classes="label" Text="{x:Static p:ClientTexts.CurrentProfile}" />
+                                    <TextBlock Name="CurrentProfile" Classes="label" Text="{Binding Profile}" />
+                                    <TextBlock Classes="label" Text="{x:Static p:ClientTexts.CurrentUnitLabel}" />
+                                    <TextBlock Name="CurrentUnit" Classes="label" Text="{Binding Unit}" />
+                                </StackPanel>
+                                <StackPanel Classes="row">
+                                    <TextBlock Classes="label" Text="{x:Static p:ClientTexts.ConnectedClientsLabel}" />
+                                    <TextBlock Name="ClientCount" Classes="label" Text="{Binding PlayerCount}" />
+                                    <TextBlock Classes="label" Text="{x:Static p:ClientTexts.CurrentPositionLabel}" />
+                                    <TextBlock Name="CurrentPosition" Classes="label" PointerPressed="Position_PointerPressed" Text="{Binding Position}" />
+                                </StackPanel>
+                                <StackPanel Classes="row">
+                                <TextBlock Classes="label" Text="{x:Static p:ClientTexts.ServerConnectionStatusLabel}" />
+                                <Image Name="ServerConnectionStatus" Height="26" Margin="0,0,5,0">
+                                    <Image.Source>
+                                        <MultiBinding Converter="{x:Static a:MainWindowConverters.Status}">
+                                            <Binding Path="Connection.IsConnected" />
+                                            <Binding Path="Connection.HasFailed" />
+                                        </MultiBinding>
+                                    </Image.Source>
+                                </Image>
+                                <Border Classes="line" />
+                                <TextBlock Classes="label" Text="{x:Static p:ClientTexts.VOIPConnectionStatusLabel}" />
+                                <Image Name="VOIPConnectionStatus" Height="26" Margin="0,0,5,0">
+                                    <Image.Source>
+                                        <MultiBinding Converter="{x:Static a:MainWindowConverters.Status}">
+                                            <Binding Path="Connection.IsVoiceConnected" />
+                                            <Binding Path="Connection.HasFailed" />
+                                        </MultiBinding>
+                                    </Image.Source>
+                                </Image>
+                                <Border Classes="line" />
+                                <TextBlock Classes="label" Text="{x:Static p:ClientTexts.GameConnectionStatusLabel}" />
+                                <Image Name="GameConnectionStatus" Height="26" Margin="0,0,5,0">
+                                    <Image.Source>
+                                        <MultiBinding Converter="{x:Static a:MainWindowConverters.Status}">
+                                            <Binding Path="Status.IsGameConnected" />
+                                            <Binding Path="Connection.HasFailed" />
+                                        </MultiBinding>
+                                    </Image.Source>
+                                </Image>
+                                <Border Classes="line" />
+                                <TextBlock Classes="label" Text="{Binding Status.ControllerToolName, TargetNullValue=LotATC}" />
+                                <Image Name="LotATCConnectionStatus" Height="26" Margin="0,0,5,0">
+                                    <Image.Source>
+                                        <MultiBinding Converter="{x:Static a:MainWindowConverters.Status}">
+                                            <Binding Path="Status.IsControllerToolConnected" />
+                                            <Binding Path="Connection.HasFailed" />
+                                        </MultiBinding>
+                                    </Image.Source>
+                                </Image>
+                                </StackPanel>
+                                <Button Width="220" Margin="0,5,0,0" HorizontalAlignment="Center" Classes="plain accent" Command="{Binding DonateCommand}" Content="{x:Static p:ClientTexts.Donate_OnClick}" />
+                            </StackPanel>
+                        </ScrollViewer>
+                    </DockPanel>
+                </Border>
+            </TabItem>
+            <TabItem Header="{x:Static p:ClientTexts.ControlsTab}" IsEnabled="False" ToolTip.Tip="{StaticResource NotYet}" />
+            <TabItem Header="{x:Static p:ClientTexts.FavouritesSeversTab}" IsEnabled="False" ToolTip.Tip="{StaticResource NotYet}" />
+            <TabItem Header="{x:Static p:ClientTexts.SettingsTab}" IsEnabled="False" ToolTip.Tip="{StaticResource NotYet}" />
+            <TabItem Header="{x:Static p:ClientTexts.HelpTab}" IsEnabled="False" ToolTip.Tip="{StaticResource NotYet}" />
+        </TabControl>
+    </DockPanel>
+</Window>

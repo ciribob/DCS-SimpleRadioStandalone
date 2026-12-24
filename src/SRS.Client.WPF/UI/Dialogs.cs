@@ -7,7 +7,7 @@ using System.Windows.Forms;
 using Microsoft.Win32;
 using NLog;
 using SRS.Client.ViewModels;
-using SRS.Client.WPF.Properties;
+using SRS.Texts;
 using SRS.Client.WPF.UI.ClientWindow.InputProfileWindow;
 using SRS.Client.WPF.UI.ClientWindow.RadioOverlayWindow;
 using SRS.Protocol;
@@ -50,9 +50,9 @@ public sealed class Dialogs : IClientDialogs
         WindowHelper.BringProcessToFront(Process.GetCurrentProcess());
         var answer = await TaskDialog.ShowDialogAsync(WindowHelper.GetForegroundWindow(), new TaskDialogPage
         {
-            Caption = Resources.MsgBoxAutoConnect,
-            Heading = Resources.MsgBoxAutoConnect,
-            Text = $"{Resources.MsgBoxAutoConnectText} {address}?",
+            Caption = ClientTexts.MsgBoxAutoConnect,
+            Heading = ClientTexts.MsgBoxAutoConnect,
+            Text = $"{ClientTexts.MsgBoxAutoConnectText} {address}?",
             Icon = TaskDialogIcon.Information,
             Buttons = [TaskDialogButton.Yes, TaskDialogButton.No],
             SizeToContent = true
@@ -65,10 +65,10 @@ public sealed class Dialogs : IClientDialogs
         WindowHelper.BringProcessToFront(Process.GetCurrentProcess());
         var answer = await TaskDialog.ShowDialogAsync(WindowHelper.GetForegroundWindow(), new TaskDialogPage
         {
-            Caption = Resources.MsgBoxMismatch,
-            Heading = Resources.MsgBoxMismatchText4,
-            Text = $"{Resources.MsgBoxMismatchText1} {advertised}\n{Resources.MsgBoxMismatchText2} {current}\n" +
-                   Resources.MsgBoxMismatchText3,
+            Caption = ClientTexts.MsgBoxMismatch,
+            Heading = ClientTexts.MsgBoxMismatchText4,
+            Text = $"{ClientTexts.MsgBoxMismatchText1} {advertised}\n{ClientTexts.MsgBoxMismatchText2} {current}\n" +
+                   ClientTexts.MsgBoxMismatchText3,
             Icon = TaskDialogIcon.Warning,
             Buttons = [TaskDialogButton.Yes, TaskDialogButton.No],
             SizeToContent = true
@@ -78,17 +78,17 @@ public sealed class Dialogs : IClientDialogs
 
     public Task ShowRestartForControlsAsync()
     {
-        return ShowRestart(Resources.MsgBoxRestartExpandText);
+        return ShowRestart(ClientTexts.MsgBoxRestartExpandText);
     }
 
     public Task ShowRestartForControllersAsync()
     {
-        return ShowRestart(Resources.MsgBoxRestartXInputText);
+        return ShowRestart(ClientTexts.MsgBoxRestartXInputText);
     }
 
     public Task<bool> AskToRequireAdminAsync()
     {
-        return Task.FromResult(Show(Resources.MsgBoxAdmin, Resources.MsgBoxAdminText, MessageBoxButton.YesNo,
+        return Task.FromResult(Show(ClientTexts.MsgBoxAdmin, ClientTexts.MsgBoxAdminText, MessageBoxButton.YesNo,
             MessageBoxImage.Stop, MessageBoxResult.None) == MessageBoxResult.Yes);
     }
 
@@ -111,14 +111,14 @@ public sealed class Dialogs : IClientDialogs
     {
         var folder = Directory.GetParent(Directory.GetCurrentDirectory());
         Registry.SetValue(@"HKEY_CURRENT_USER\SOFTWARE\DCS-SR-Standalone", "SRPathStandalone", folder?.FullName ?? "");
-        Show(Resources.MsgBoxSetSRSPath, Resources.MsgBoxSetSRSPathText + folder, MessageBoxButton.OK,
+        Show(ClientTexts.MsgBoxSetSRSPath, ClientTexts.MsgBoxSetSRSPathText + folder, MessageBoxButton.OK,
             MessageBoxImage.Information, MessageBoxResult.OK);
         return Task.CompletedTask;
     }
 
     public Task ShowRescanAsync()
     {
-        Show(Resources.MsgBoxRescan, Resources.MsgBoxRescanText, MessageBoxButton.OK, MessageBoxImage.Information,
+        Show(ClientTexts.MsgBoxRescan, ClientTexts.MsgBoxRescanText, MessageBoxButton.OK, MessageBoxImage.Information,
             MessageBoxResult.OK);
         return Task.CompletedTask;
     }
@@ -182,7 +182,7 @@ public sealed class Dialogs : IClientDialogs
 
     private static Task ShowRestart(string text)
     {
-        Show(Resources.MsgBoxRestart, text, MessageBoxButton.OK, MessageBoxImage.Warning, MessageBoxResult.OK);
+        Show(ClientTexts.MsgBoxRestart, text, MessageBoxButton.OK, MessageBoxImage.Warning, MessageBoxResult.OK);
         return Task.CompletedTask;
     }
 

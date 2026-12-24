@@ -1,0 +1,171 @@
+using System;
+using System.Diagnostics;
+using System.Linq;
+using System.Threading.Tasks;
+using Avalonia.Controls;
+using Avalonia.Platform.Storage;
+using NLog;
+using SRS.Client.ViewModels;
+using SRS.Protocol;
+using SRS.Texts;
+using SRS.Updates;
+using Shared = SRS.Texts.Properties.Resources;
+
+namespace SRS.Client.Avalonia;
+
+public sealed class Dialogs : IClientDialogs
+{
+    private const string Yes = "Yes";
+    private const string No = "No";
+    private static readonly Logger Logger = LogManager.GetCurrentClassLogger();
+
+    /// <summary>The main window, once it is there.</summary>
+    public Window? Owner { get; set; }
+
+    public Task ShowErrorAsync(string title, string text)
+    {
+        return ShowAsync(title, null, text, "OK");
+    }
+
+    public async Task<bool> AskAsync(string title, string text)
+    {
+        return await ShowAsync(title, null, text, Yes, No) == Yes;
+    }
+
+    public void Open(string target)
+    {
+        try
+        {
+            Process.Start(new ProcessStartInfo(target) { UseShellExecute = true });
+        }
+        catch (Exception ex)
+        {
+            Logger.Warn(ex, $"Could not open {target}");
+        }
+    }
+
+    public async Task<bool> AskToConnectAsync(string address)
+    {
+        Owner?.Activate();
+        return await ShowAsync(ClientTexts.MsgBoxAutoConnect, ClientTexts.MsgBoxAutoConnect,
+            $"{ClientTexts.MsgBoxAutoConnectText} {address}?", Yes, No) == Yes;
+    }
+
+    public async Task<bool> AskToSwitchServerAsync(string advertised, string current)
+    {
+        Owner?.Activate();
+        return await ShowAsync(ClientTexts.MsgBoxMismatch, ClientTexts.MsgBoxMismatchText4,
+            $"{ClientTexts.MsgBoxMismatchText1} {advertised}\n{ClientTexts.MsgBoxMismatchText2} {current}\n" +
+            ClientTexts.MsgBoxMismatchText3, Yes, No) == Yes;
+    }
+
+    public Task ShowInvalidAddressAsync()
+    {
+        return ShowAsync("Host Name Error", "Invalid IP or Host Name!",
+            "Please check the IP address or host name you entered and try again.", "OK");
+    }
+
+    public Task ShowIncompatibleServerAsync(string? serverVersion)
+    {
+        return ShowAsync("SRS Server Incompatible",
+            "The SRS server you're connecting to is incompatible with this Client.",
+            "Make sure to always run the latest version of the SRS Server & Client\n\n" +
+            $"Client Version: {SRSVersion.Current}\nServer Version: {serverVersion ?? "unknown"}", "OK");
+    }
+
+    public Task ShowSameDeviceWarningAsync()
+    {
+        return ShowAsync("Mic Output and Speaker Output Matching", "Warning!",
+            "Mic Output and Speaker Output should not be set to the same device!\n\n" +
+            "Mic Output is just for recording and not for use as a sidetone. You will hear yourself with a small delay!\n\n" +
+            "Hit disconnect and change Mic Output / Passthrough", "OK");
+    }
+
+    public Task ShowAudioProblemAsync()
+    {
+        return ShowAsync("Audio Error", "Problem initialising Audio!",
+            "Try a different microphone or output device and check your privacy settings (make sure to allow apps to access " +
+            "your microphone)\n\nIf the problem persists, disable ALL other outputs and restart DCS SRS", "OK");
+    }
+
+    public async Task<string?> AskFolderAsync(string start)
+    {
+        if (Owner is not { } owner) return null;
+
+        var storage = owner.StorageProvider;
+        var chosen = await storage.OpenFolderPickerAsync(new FolderPickerOpenOptions
+            { SuggestedStartLocation = await storage.TryGetFolderFromPathAsync(start) });
+        return chosen.FirstOrDefault()?.TryGetLocalPath();
+    }
+
+    public async Task<UpdateAnswer> AskToUpdateAsync(Update update)
+    {
+        var heading = $"{Shared.MsgBoxUpdate1} {update.Branch} {Shared.MsgBoxUpdate2} {update.Branch} {Shared.MsgBoxUpdate3}";
+        return await ShowAsync(Shared.MsgBoxUpdateTitle, heading, Shared.MsgBoxUpdate4, Yes, No, "Cancel") switch
+        {
+            Yes => UpdateAnswer.Install,
+            No => UpdateAnswer.ShowPage,
+            _ => UpdateAnswer.Later
+        };
+    }
+
+    public Task ShowUpdateFailedAsync()
+    {
+        return ShowAsync(Shared.MsgBoxUpdateFailedTitle, Shared.MsgBoxUpdateFailed, null, "OK");
+    }
+
+    // --- only the settings and controls pages ask these, and this client doesn't have them yet
+
+    public Task ShowRestartForControlsAsync()
+    {
+        throw new NotSupportedException();
+    }
+
+    public Task ShowRestartForControllersAsync()
+    {
+        throw new NotSupportedException();
+    }
+
+    public Task<bool> AskToRequireAdminAsync()
+    {
+        throw new NotSupportedException();
+    }
+
+    public Task<bool> AskToDeleteProfileAsync(string name)
+    {
+        throw new NotSupportedException();
+    }
+
+    public Task<string?> AskProfileNameAsync(string? renaming, Func<string, bool> isTaken)
+    {
+        throw new NotSupportedException();
+    }
+
+    public Task SaveFolderAsync()
+    {
+        throw new NotSupportedException();
+    }
+
+    public Task ShowRescanAsync()
+    {
+        throw new NotSupportedException();
+    }
+
+    /// <returns>The answer, or null when the user closed the window.</returns>
+    private async Task<string?> ShowAsync(string title, string? heading, string? text, params string[] answers)
+    {
+        var window = new MessageWindow(title, heading, text, answers);
+        if (Owner is { IsVisible: true } owner)
+        {
+            await window.ShowDialog(owner);
+            return window.Answer;
+        }
+
+        var closed = new TaskCompletionSource();
+        window.Closed += (_, _) => closed.SetResult();
+        window.WindowStartupLocation = WindowStartupLocation.CenterScreen;
+        window.Show();
+        await closed.Task;
+        return window.Answer;
+    }
+}

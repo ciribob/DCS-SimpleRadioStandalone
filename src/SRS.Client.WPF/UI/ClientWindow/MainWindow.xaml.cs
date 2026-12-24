@@ -16,6 +16,7 @@ using SRS.Client.WPF.Audio.Managers;
 using SRS.Client.WPF.Utils;
 using SRS.Protocol;
 using SRS.Settings;
+using SRS.Texts;
 using SRS.Updates;
 
 namespace SRS.Client.WPF.UI.ClientWindow;
@@ -164,8 +165,8 @@ public partial class MainWindow : MetroWindow
         if (!mainWindowVisible)
         {
             MessageBox.Show(this,
-                Properties.Resources.MsgBoxNotVisibleText,
-                Properties.Resources.MsgBoxNotVisible,
+                ClientTexts.MsgBoxNotVisibleText,
+                ClientTexts.MsgBoxNotVisible,
                 MessageBoxButton.OK,
                 MessageBoxImage.Warning);
 
@@ -181,8 +182,8 @@ public partial class MainWindow : MetroWindow
         if (!radioWindowVisible)
         {
             MessageBox.Show(this,
-                Properties.Resources.MsgBoxNotVisibleText,
-                Properties.Resources.MsgBoxNotVisible,
+                ClientTexts.MsgBoxNotVisibleText,
+                ClientTexts.MsgBoxNotVisible,
                 MessageBoxButton.OK,
                 MessageBoxImage.Warning);
 
@@ -195,8 +196,8 @@ public partial class MainWindow : MetroWindow
         if (!awacsWindowVisible)
         {
             MessageBox.Show(this,
-                Properties.Resources.MsgBoxNotVisibleText,
-                Properties.Resources.MsgBoxNotVisible,
+                ClientTexts.MsgBoxNotVisibleText,
+                ClientTexts.MsgBoxNotVisible,
                 MessageBoxButton.OK,
                 MessageBoxImage.Warning);
 

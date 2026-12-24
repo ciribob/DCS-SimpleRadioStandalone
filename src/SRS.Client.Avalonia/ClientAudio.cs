@@ -1,0 +1,132 @@
+using System;
+using System.Collections.Generic;
+using System.IO;
+using System.Linq;
+using System.Runtime.InteropServices;
+using NLog;
+using SRS.Audio.Devices;
+using SRS.Client.Core.Voice;
+using SRS.Client.ViewModels;
+using SRS.Settings;
+using SRS.Texts;
+
+namespace SRS.Client.Avalonia;
+
+/// <summary>Connects the voice of a connection to the sound devices and keys the player has chosen.</summary>
+public sealed class ClientAudio : IClientAudio
+{
+    private static readonly Logger Logger = LogManager.GetCurrentClassLogger();
+    private readonly IAudioBackend _backend;
+    private readonly IClientDialogs _dialogs;
+    private readonly ClientKeys _keys;
+    private readonly ClientSettingsStore _settings;
+
+    private float _boost = 1;
+    private VoiceDevices? _devices;
+    private VoicePreview? _preview;
+    private VoiceClient? _voice;
+
+    public ClientAudio(IAudioBackend backend, ClientKeys keys, ClientSettingsStore settings, IClientDialogs dialogs)
+    {
+        _backend = backend;
+        _keys = keys;
+        _settings = settings;
+        _dialogs = dialogs;
+
+        var microphones = backend.Inputs();
+        Microphones = microphones.Count == 0 ? [] : Choices(ClientTexts.DefaultMicrophone, microphones);
+        var speakers = backend.Outputs();
+        Speakers = Choices(ClientTexts.DefaultSpeakers, speakers);
+        OwnVoiceOutputs = Choices(ClientTexts.DefaultNoPassthru, speakers);
+    }
+
+    public IReadOnlyList<SoundDevice> Microphones { get; }
+    public IReadOnlyList<SoundDevice> Speakers { get; }
+    public IReadOnlyList<SoundDevice> OwnVoiceOutputs { get; }
+    public bool IsPreviewing => _preview != null;
+    public float MicrophoneLevel => _preview?.MicrophoneLevel ?? _voice?.Microphone.Level ?? -100;
+    public float SpeakerLevel => _preview?.SpeakerLevel ?? _voice?.Mixer.Level ?? -100;
+
+    public float SpeakerBoost
+    {
+        set
+        {
+            _boost = value;
+            if (_voice is { } voice) voice.Mixer.Boost = value;
+            if (_preview is { } preview) preview.SpeakerBoost = value;
+        }
+    }
+
+    /// <summary>After an error here the view model ends the connection and tells the user.</summary>
+    public void Start(VoiceClient voice, ChosenDevices devices)
+    {
+        voice.Mixer.Boost = _boost;
+        _voice = voice;
+        _devices = new VoiceDevices(voice, _backend);
+        _devices.StartSpeakers(devices.Speakers);
+
+        // unlike the others, without a choice it is off
+        if (devices.OwnVoice is { } ownVoice) _devices.StartOwnVoice(ownVoice);
+        if (Microphones.Count > 0) _devices.StartMicrophone(devices.Microphone);
+        _keys.Start(voice);
+    }
+
+    public void Stop()
+    {
+        _keys.Stop();
+        _voice?.Stop();
+        _devices?.Dispose();
+        _devices = null;
+        _voice = null;
+    }
+
+    public void StartPreview(ChosenDevices devices)
+    {
+        _preview = new VoicePreview(_settings, _backend) { SpeakerBoost = _boost };
+        try
+        {
+            _preview.StartSpeakers(devices.Speakers);
+            _preview.StartMicrophone(devices.Microphone);
+        }
+        catch (Exception ex)
+        {
+            Logger.Error(ex, "Error starting the audio preview");
+            StopPreview();
+            _ = _dialogs.ShowAudioProblemAsync();
+        }
+    }
+
+    public void StopPreview()
+    {
+        _preview?.Dispose();
+        _preview = null;
+    }
+
+    public void PlayConnected()
+    {
+        Play("beep-connected.wav");
+    }
+
+    public void PlayDisconnected()
+    {
+        Play("beep-disconnected.wav");
+    }
+
+    private static List<SoundDevice> Choices(string none, IEnumerable<AudioDevice> devices)
+    {
+        return [new SoundDevice(null, none), .. devices.Select(device => new SoundDevice(device.Id, device.Name))];
+    }
+
+    /// <summary>On the default device, as the WPF client does.</summary>
+    private static void Play(string name)
+    {
+        const uint async = 0x1, noDefault = 0x2, isFile = 0x20000;
+        if (!OperatingSystem.IsWindows()) return;
+
+        if (!PlaySound(Path.Combine(AppContext.BaseDirectory, "AudioEffects", name), 0, async | noDefault | isFile))
+            Logger.Warn($"Failed to play {name}");
+    }
+
+    [DllImport("winmm.dll", EntryPoint = "PlaySoundW", CharSet = CharSet.Unicode)]
+    private static extern bool PlaySound(string file, nint module, uint flags);
+}

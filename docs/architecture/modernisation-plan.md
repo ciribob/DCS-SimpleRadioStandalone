@@ -484,6 +484,8 @@ What was moved in the phases above still had the shape and many of the names of 
 
 ### Phase 7: Avalonia (a separate plan)
 
+**Started on 24 December 2026** as a separate program beside the WPF client: [avalonia-client.md](avalonia-client.md) says what it has and what is missing.
+
 **Not before the codebase is modernised and the WPF client runs properly on top of it** (decided). WPF stays the shipping UI until then.
 By this point the UI consumes `ISRSClient` and view models only. The port means rewriting the XAML, converters and windowing (overlays); a CommunityToolkit.Mvvm view-model layer can be shared. It could run alongside WPF for a release or two.
 

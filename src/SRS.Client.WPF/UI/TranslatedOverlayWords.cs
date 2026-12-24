@@ -1,20 +1,20 @@
 ﻿using SRS.Client.ViewModels.Overlays;
-using SRS.Client.WPF.Properties;
+using SRS.Texts;
 
 namespace SRS.Client.WPF.UI;
 
-public static class TranslatedOverlayWords
+internal static class TranslatedOverlayWords
 {
     public static OverlayWords Get()
     {
         return new OverlayWords
         {
-            NoRadio = Resources.OverlayNoRadio, Unknown = Resources.ValueUnknown, Intercom = Resources.OverlayIntercom,
-            NoIntercom = Resources.OverlayNoIntercom, DataLink = Resources.OverlayMIDS, Off = Resources.ValueOFF,
-            HotasControls = Resources.OverlayHotasControls, CockpitControls = Resources.OverlayCockpitControls,
-            SimultaneousOn = Resources.OverlaySimulTransON, SimultaneousOff = Resources.OverlaySimulTransOFF,
-            AvailableInCockpit = Resources.OverlayAvailableCockpit, DisabledInSRS = Resources.OverlayDisabledSRS,
-            OverlayOnly = Resources.OverlayNotAvailable, NotAvailable = Resources.ValueNotAvailable
+            NoRadio = ClientTexts.OverlayNoRadio, Unknown = ClientTexts.ValueUnknown, Intercom = ClientTexts.OverlayIntercom,
+            NoIntercom = ClientTexts.OverlayNoIntercom, DataLink = ClientTexts.OverlayMIDS, Off = ClientTexts.ValueOFF,
+            HotasControls = ClientTexts.OverlayHotasControls, CockpitControls = ClientTexts.OverlayCockpitControls,
+            SimultaneousOn = ClientTexts.OverlaySimulTransON, SimultaneousOff = ClientTexts.OverlaySimulTransOFF,
+            AvailableInCockpit = ClientTexts.OverlayAvailableCockpit, DisabledInSRS = ClientTexts.OverlayDisabledSRS,
+            OverlayOnly = ClientTexts.OverlayNotAvailable, NotAvailable = ClientTexts.ValueNotAvailable
         };
     }
 }

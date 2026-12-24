@@ -4,7 +4,7 @@
     xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
     xmlns:clientWindow="clr-namespace:SRS.Client.WPF.UI.ClientWindow"
     xmlns:vc="clr-namespace:SRS.Client.WPF.Utils.ValueConverters"
-    xmlns:p="clr-namespace:SRS.Client.WPF.Properties"
+    xmlns:p="clr-namespace:SRS.Texts;assembly=SRS.Texts"
     xmlns:awacsRadioOverlayWindow="clr-namespace:SRS.Client.WPF.UI.ClientWindow.AWACSRadioOverlayWindow"
     x:Name="RadioOverlayWin"
     Title="DCS-SimpleRadio"
@@ -62,7 +62,7 @@
                        FontSize="13"
                        Foreground="#E7E7E7"
                        Padding="0"
-                       Text="{x:Static p:Resources.OverlayAwacsPanel}" />
+                       Text="{x:Static p:ClientTexts.OverlayAwacsPanel}" />
             <Button Height="15"
                     Margin="0,0,0,0"
                     VerticalAlignment="Center"
@@ -156,7 +156,7 @@
                 Maximum="1.0"
                 Minimum="0.05"
                 Style="{x:Null}"
-                ToolTip="{x:Static p:Resources.ToolTipOpacity}"
+                ToolTip="{x:Static p:ClientTexts.ToolTipOpacity}"
                 ValueChanged="Opacity_ValueChanged"
                 Value="1.0" />
 

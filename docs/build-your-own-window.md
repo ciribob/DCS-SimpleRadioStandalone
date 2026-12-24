@@ -2,7 +2,7 @@
 
 For a desktop client in Avalonia, WPF or another toolkit. What the windows show and do is in **SRS.Client.ViewModels**, which knows no toolkit. You write the views, and a few small classes for what differs between desktops. Read [Build your own SRS client](build-your-own-client.md) first if you only need voice.
 
-The example to compare with is the WPF client, in `src/SRS.Client.WPF`.
+The examples to compare with are the WPF client, in `src/SRS.Client.WPF`, and the smaller, unfinished Avalonia one, in `src/SRS.Client.Avalonia`.
 
 ## What there is
 

@@ -2,7 +2,7 @@
     x:Class="SRS.Client.WPF.UI.ClientWindow.InputSettingsControl.InputBindingControl"
     xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
     xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
-    xmlns:p="clr-namespace:SRS.Client.WPF.Properties"
+    xmlns:p="clr-namespace:SRS.Texts;assembly=SRS.Texts"
     xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
     xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
     d:DesignHeight="100"
@@ -32,22 +32,22 @@
                  Grid.Column="1"
                  TextAlignment="Center"
                  IsEnabled="False"
-                 Text="{Binding Key.Device, Mode=OneWay, TargetNullValue={x:Static p:Resources.InputTextNone}}" />
+                 Text="{Binding Key.Device, Mode=OneWay, TargetNullValue={x:Static p:ClientTexts.InputTextNone}}" />
         <TextBox Grid.Row="0"
                  Grid.Column="2"
                  IsEnabled="False"
-                 Text="{Binding Key.Button, Mode=OneWay, TargetNullValue={x:Static p:Resources.InputTextNone}}"
+                 Text="{Binding Key.Button, Mode=OneWay, TargetNullValue={x:Static p:ClientTexts.InputTextNone}}"
                  TextAlignment="Center" />
         <Button Grid.Row="0"
                 Grid.Column="3"
                 IsEnabled="{Binding Key.CanChange}"
                 Command="{Binding Key.SetCommand}"
-                Content="{x:Static p:Resources.DeviceSet}" />
+                Content="{x:Static p:ClientTexts.DeviceSet}" />
         <Button Grid.Row="0"
                 Grid.Column="4"
                 IsEnabled="{Binding Key.CanChange}"
                 Command="{Binding Key.ClearCommand}"
-                Content="{x:Static p:Resources.DeviceClear}" />
+                Content="{x:Static p:ClientTexts.DeviceClear}" />
 
         <Label Grid.Row="1"
                Grid.Column="0"
@@ -57,24 +57,24 @@
                  Grid.Column="1"
                  VerticalContentAlignment="Center"
                  IsEnabled="False"
-                 Text="{Binding Modifier.Device, Mode=OneWay, TargetNullValue={x:Static p:Resources.InputTextNone}}"
+                 Text="{Binding Modifier.Device, Mode=OneWay, TargetNullValue={x:Static p:ClientTexts.InputTextNone}}"
                  TextAlignment="Center" />
         <TextBox Grid.Row="1"
                  Grid.Column="2"
                  VerticalContentAlignment="Center"
                  IsEnabled="False"
-                 Text="{Binding Modifier.Button, Mode=OneWay, TargetNullValue={x:Static p:Resources.InputTextNone}}"
+                 Text="{Binding Modifier.Button, Mode=OneWay, TargetNullValue={x:Static p:ClientTexts.InputTextNone}}"
                  TextAlignment="Center" />
         <Button Grid.Row="1"
                 Grid.Column="3"
                 IsEnabled="{Binding Modifier.CanChange}"
                 Command="{Binding Modifier.SetCommand}"
-                Content="{x:Static p:Resources.DeviceSet}" />
+                Content="{x:Static p:ClientTexts.DeviceSet}" />
         <Button Grid.Row="1"
                 Grid.Column="4"
                 IsEnabled="{Binding Modifier.CanChange}"
                 Command="{Binding Modifier.ClearCommand}"
-                Content="{x:Static p:Resources.DeviceClear}" />
+                Content="{x:Static p:ClientTexts.DeviceClear}" />
 
     </Grid>
 

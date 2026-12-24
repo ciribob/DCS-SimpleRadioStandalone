@@ -4,16 +4,16 @@
     xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
     xmlns:controls="clr-namespace:MahApps.Metro.Controls;assembly=MahApps.Metro"
     xmlns:converters="clr-namespace:SRS.Client.WPF.Utils.ValueConverters"
-    xmlns:p="clr-namespace:SRS.Client.WPF.Properties"
+    xmlns:p="clr-namespace:SRS.Texts;assembly=SRS.Texts"
     xmlns:properties="clr-namespace:SRS.Texts.Properties;assembly=SRS.Texts"
-    Title="{x:Static p:Resources.ServerWindowTitle}"
+    Title="{x:Static p:ClientTexts.ServerWindowTitle}"
     Width="400"
     Height="300"
     ResizeMode="NoResize">
     <controls:MetroWindow.Resources>
-        <converters:BooleanTextConverter x:Key="OnOff" True="{x:Static p:Resources.ValueON}" False="{x:Static p:Resources.ValueOFF}" />
-        <converters:BooleanTextConverter x:Key="EnabledDisabled" True="{x:Static p:Resources.ValueENABLED}" False="{x:Static p:Resources.ValueDISABLED}" />
-        <converters:BooleanTextConverter x:Key="DisabledEnabled" True="{x:Static p:Resources.ValueDISABLED}" False="{x:Static p:Resources.ValueENABLED}" />
+        <converters:BooleanTextConverter x:Key="OnOff" True="{x:Static p:ClientTexts.ValueON}" False="{x:Static p:ClientTexts.ValueOFF}" />
+        <converters:BooleanTextConverter x:Key="EnabledDisabled" True="{x:Static p:ClientTexts.ValueENABLED}" False="{x:Static p:ClientTexts.ValueDISABLED}" />
+        <converters:BooleanTextConverter x:Key="DisabledEnabled" True="{x:Static p:ClientTexts.ValueDISABLED}" False="{x:Static p:ClientTexts.ValueENABLED}" />
     </controls:MetroWindow.Resources>
     <StackPanel Orientation="Vertical">
 
@@ -52,7 +52,7 @@
                        Grid.Column="0"
                        HorizontalContentAlignment="Center"
                        VerticalContentAlignment="Center"
-                       Content="{x:Static p:Resources.SrvCoalitionSecurity}" />
+                       Content="{x:Static p:ClientTexts.SrvCoalitionSecurity}" />
 
                 <Label Grid.Row="0"
                        Grid.Column="1"
@@ -64,7 +64,7 @@
                        Grid.Column="0"
                        HorizontalContentAlignment="Center"
                        VerticalContentAlignment="Center"
-                       Content="{x:Static p:Resources.SrvSpectatorAudio}" />
+                       Content="{x:Static p:ClientTexts.SrvSpectatorAudio}" />
 
                 <Label Grid.Row="1"
                        Grid.Column="1"
@@ -76,7 +76,7 @@
                        Grid.Column="0"
                        HorizontalContentAlignment="Center"
                        VerticalContentAlignment="Center"
-                       Content="{x:Static p:Resources.SrvLineOfSight}" />
+                       Content="{x:Static p:ClientTexts.SrvLineOfSight}" />
 
                 <Label Grid.Row="2"
                        Grid.Column="1"
@@ -88,7 +88,7 @@
                        Grid.Column="0"
                        HorizontalContentAlignment="Center"
                        VerticalContentAlignment="Center"
-                       Content="{x:Static p:Resources.SrvDistance}" />
+                       Content="{x:Static p:ClientTexts.SrvDistance}" />
 
                 <Label Grid.Row="3"
                        Grid.Column="1"
@@ -100,7 +100,7 @@
                        Grid.Column="0"
                        HorizontalContentAlignment="Center"
                        VerticalContentAlignment="Center"
-                       Content="{x:Static p:Resources.SrvRealRadio}" />
+                       Content="{x:Static p:ClientTexts.SrvRealRadio}" />
 
                 <Label Grid.Row="4"
                        Grid.Column="1"
@@ -112,7 +112,7 @@
                        Grid.Column="0"
                        HorizontalContentAlignment="Center"
                        VerticalContentAlignment="Center"
-                       Content="{x:Static p:Resources.SrvRadioRXInterference}" />
+                       Content="{x:Static p:ClientTexts.SrvRadioRXInterference}" />
 
 
                 <Label Grid.Row="5"
@@ -126,7 +126,7 @@
                        Grid.Column="0"
                        HorizontalContentAlignment="Center"
                        VerticalContentAlignment="Center"
-                       Content="{x:Static p:Resources.SrvRadioExpansion}" />
+                       Content="{x:Static p:ClientTexts.SrvRadioExpansion}" />
 
 
                 <Label Grid.Row="6"
@@ -139,7 +139,7 @@
                        Grid.Column="0"
                        HorizontalContentAlignment="Center"
                        VerticalContentAlignment="Center"
-                       Content="{x:Static p:Resources.SrvExternalAWACSMode}" />
+                       Content="{x:Static p:ClientTexts.SrvExternalAWACSMode}" />
 
                 <Label Grid.Row="7"
                        Grid.Column="1"
@@ -151,7 +151,7 @@
                        Grid.Column="0"
                        HorizontalContentAlignment="Center"
                        VerticalContentAlignment="Center"
-                       Content="{x:Static p:Resources.SrvAllowRadioEncryption}" />
+                       Content="{x:Static p:ClientTexts.SrvAllowRadioEncryption}" />
 
                 <Label Grid.Row="8"
                        Grid.Column="1"
@@ -163,7 +163,7 @@
                        Grid.Column="0"
                        HorizontalContentAlignment="Center"
                        VerticalContentAlignment="Center"
-                       Content="{x:Static p:Resources.SrvStrictRadioEncryption}" />
+                       Content="{x:Static p:ClientTexts.SrvStrictRadioEncryption}" />
 
                 <Label Grid.Row="9"
                        Grid.Column="1"
@@ -175,7 +175,7 @@
                        Grid.Column="0"
                        HorizontalContentAlignment="Center"
                        VerticalContentAlignment="Center"
-                       Content="{x:Static p:Resources.SrvTunedClientCount}" />
+                       Content="{x:Static p:ClientTexts.SrvTunedClientCount}" />
 
                 <Label Grid.Row="10"
                        Grid.Column="1"
@@ -187,7 +187,7 @@
                        Grid.Column="0"
                        HorizontalContentAlignment="Center"
                        VerticalContentAlignment="Center"
-                       Content="{x:Static p:Resources.SrvShowTransmitterName}" />
+                       Content="{x:Static p:ClientTexts.SrvShowTransmitterName}" />
 
                 <Label Grid.Row="11"
                        Grid.Column="1"
@@ -199,7 +199,7 @@
                        Grid.Column="0"
                        HorizontalContentAlignment="Center"
                        VerticalContentAlignment="Center"
-                       Content="{x:Static p:Resources.SrvPresetsEnabled}" />
+                       Content="{x:Static p:ClientTexts.SrvPresetsEnabled}" />
 
                 <Label Grid.Row="12"
                        Grid.Column="1"
@@ -211,7 +211,7 @@
                        Grid.Column="0"
                        HorizontalContentAlignment="Center"
                        VerticalContentAlignment="Center"
-                       Content="{x:Static p:Resources.SrvEAMRadioPresetEnabled}" />
+                       Content="{x:Static p:ClientTexts.SrvEAMRadioPresetEnabled}" />
                 <Label Grid.Row="13"
                        Grid.Column="1"
                        HorizontalContentAlignment="Center"
@@ -222,7 +222,7 @@
                        Grid.Column="0"
                        HorizontalContentAlignment="Center"
                        VerticalContentAlignment="Center"
-                       Content="{x:Static p:Resources.SrvServerVersion}" />
+                       Content="{x:Static p:ClientTexts.SrvServerVersion}" />
 
                 <Label Grid.Row="14"
                        Grid.Column="1"
@@ -234,7 +234,7 @@
                        Grid.Column="0"
                        HorizontalContentAlignment="Center"
                        VerticalContentAlignment="Center"
-                       Content="{x:Static p:Resources.SrvNodeLimit}" />
+                       Content="{x:Static p:ClientTexts.SrvNodeLimit}" />
 
                 <Label Grid.Row="15"
                        Grid.Column="1"
@@ -262,7 +262,7 @@
             Width="80"
             Margin="5,5,5,5"
             Click="CloseButton_OnClick"
-            Content="{x:Static p:Resources.BtnClose}"
+            Content="{x:Static p:ClientTexts.BtnClose}"
             HorizontalAlignment="Center" />
 
 

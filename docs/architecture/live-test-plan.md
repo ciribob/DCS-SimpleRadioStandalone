@@ -60,18 +60,22 @@ These are left, and need listening or trying first. Write yes or no:
 
 ## B. Alone, without DCS
 
+**Tried by a script on 24 December 2026** (build of `32ce110d`, two clients on one PC, sound through a virtual cable). Rows with
+"Script" in the last column passed. It measured whether there was sound and how loud, not whether it sounds right. Auto connect was
+tested with the message that DCS would send. Both recording checks at the end of this plan passed too.
+
 | | Do | Expect | # | OK |
 |---|---|---|---|---|
 | B1 | Start the client. Look at devices, profile, keys and favourites | All as in the installed client | | |
-| B2 | Audio Preview, then connect. In the server window turn on "External AWACS Mode (EAM)" and set a blue password. Connect the mode in the client, tune a radio to 251 AM and play the test voice | The voice is clear, with start and end tones | 87 | |
-| B3 | Hold push-to-talk on the keyboard, then on the joystick. Select radios and change frequencies with your keys. Press the overlay key | Everything reacts once per press, and the overlay opens and closes | 89, 116 | |
-| B4 | Drag and click the volume while the test voice speaks | It follows at once | 111 | |
+| B2 | Audio Preview, then connect. In the server window turn on "External AWACS Mode (EAM)" and set a blue password. Connect the mode in the client, tune a radio to 251 AM and play the test voice | The voice is clear, with start and end tones | 87 | Script |
+| B3 | Hold push-to-talk on the keyboard, then on the joystick. Select radios and change frequencies with your keys. Press the overlay key | Everything reacts once per press, and the overlay opens and closes | 89, 116 | Script: keyboard. Joystick to do |
+| B4 | Drag and click the volume while the test voice speaks | It follows at once | 111 | Script: drag |
 | B5 | Unplug the headset while the test voice speaks, then plug it in again. Do it once more while you hold the PTT | The default speakers take over in about 1 s, the headset again in about 2 s. No other microphone is live meanwhile, and the radio stops showing as sending | 76 | |
-| B6 | Assign a hat: hold it, click "Set", let go, then press it. Assign Insert. Then clear both | Letting go assigns nothing. Pressing does | 90, 94 | |
+| B6 | Assign a hat: hold it, click "Set", let go, then press it. Assign Insert. Then clear both | Letting go assigns nothing. Pressing does | 90, 94 | Script: Insert. Hat to do |
 | B7 | Unplug the joystick while connected, use push-to-talk on the keyboard, plug it in and rescan | The keyboard goes on working, and so does the joystick afterwards | 91, 95 | |
-| B8 | Move the overlay, "Reset Radio Overlay", open it again | It opens at its default place | 109 | |
-| B9 | Disconnect, then connect. Then stop the server while connected | The icons show an error only in the second case | 72 | |
-| B10 | Server window: click "Client Admin" twice. Mute and kick yourself | One list. Both work | 124 | |
+| B8 | Move the overlay, "Reset Radio Overlay", open it again | It opens at its default place | 109 | Script |
+| B9 | Disconnect, then connect. Then stop the server while connected | The icons show an error only in the second case | 72 | Script |
+| B10 | Server window: click "Client Admin" twice. Mute and kick yourself | One list. Both work | 124 | Script |
 | B11 | Close the client with the headset unplugged, start it, close it, plug the headset in and start it | The headset is chosen again | 79 | |
 
 ## C. Alone in DCS
@@ -82,7 +86,7 @@ controlled by the overlay.
 | | Do | Expect | # | OK |
 |---|---|---|---|---|
 | C1 | Join a server with auto connect on | SRS connects by itself, and the DCS icon turns green | | |
-| C1a | Settings: turn "Auto Connect Prompt" on, join a DCS server and answer. Then turn "Auto Connect" off and join again | SRS asks before connecting, then does nothing. Turn both back afterwards | 136 | |
+| C1a | Settings: turn "Auto Connect Prompt" on, join a DCS server and answer. Then turn "Auto Connect" off and join again | SRS asks before connecting, then does nothing. Turn both back afterwards | 136 | Script, without DCS |
 | C2 | Hornet or Huey: turn the frequency, volume, selected radio and power in the cockpit | The overlay follows, as in 2.4.1.0 | | |
 | C3 | Test voice on 251 AM, with a radio on 251 | You hear it. Muted or on another frequency you don't | | |
 | C4 | Turn on guard on an AM radio. Play `-f 243 -m AM`, then `-f 243 -m FM` | Only AM is heard | 10 | |

@@ -4,9 +4,11 @@ Files in this folder are for `win-x64` (`.dll`) and `linux-x64` (`.so`). Other p
 
 | | win-x64 | linux-x64 | linux-arm64 | osx-arm64 | osx-x64 |
 |---|---|---|---|---|---|
-| Opus (needed for any voice) | yes | yes | **missing** | **missing** | **missing** |
+| Opus (needed for any voice) | yes | **doesn't load** | **missing** | **missing** | **missing** |
 | SpeexDSP (noise suppression) | yes | yes | yes | yes | yes |
 | LAME (MP3 recordings) | yes | yes | **missing** | **missing** | **missing** |
+
+`opus.so` is a build for Android and doesn't load on Linux (#179 in `docs/architecture/known-bugs.md`).
 
 SpeexDSP for Linux and Mac comes unchanged from the NuGet package
 [DSharpPlus.Natives.Speex](https://www.nuget.org/packages/DSharpPlus.Natives.Speex/1.2.1.8) 1.2.1.8 (SHA-256 of the package:

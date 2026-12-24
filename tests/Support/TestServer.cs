@@ -71,10 +71,10 @@ public static class TestServer
     internal static int FreePort()
     {
         // TCP and UDP use the same port number, so find one free for both. Not from the ports the system gives to every
-        // new connection: another test would soon have it
+        // new connection, which start at 32768 on Linux: another test would soon have it
         for (var attempt = 0; attempt < 20; attempt++)
         {
-            var port = Random.Shared.Next(20000, 45000);
+            var port = Random.Shared.Next(20000, 32000);
             try
             {
                 var tcp = new TcpListener(IPAddress.Loopback, port);

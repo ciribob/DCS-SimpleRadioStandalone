@@ -28,6 +28,9 @@ public class ServerConnection
     // the server knows this client: before that, only the sync message may be sent
     private volatile bool _joined;
     private long _lastSent = -1;
+
+    // one message at a time: on Linux, two that are sent at once can get mixed up
+    private readonly SemaphoreSlim _sending = new(1, 1);
     private ClientData _playerUnitState;
     private readonly CancellationTokenSource _stop = new();
     private NetworkStream? _stream;
@@ -405,7 +408,15 @@ public class ServerConnection
                 Logger.Debug("Sending Radio Update To Server: " + json);
 
             var bytes = Encoding.UTF8.GetBytes(json);
-            await _stream!.WriteAsync(bytes);
+            await _sending.WaitAsync();
+            try
+            {
+                await _stream!.WriteAsync(bytes);
+            }
+            finally
+            {
+                _sending.Release();
+            }
         }
         catch (Exception ex)
         {

@@ -139,6 +139,7 @@ public class Options
             LotATCExportPort = LotATCExportPort ?? s.LotATCExportPort,
             LotATCExportAddress = Text(LotATCExportIP, s.LotATCExportAddress),
             TestFrequencies = Text(TestFrequencies, s.TestFrequencies),
+            GlobalLobbyFrequencies = Text(GlobalFrequencies, s.GlobalLobbyFrequencies),
             RetransmissionNodeLimit = RetransmissionNodeLimit ?? s.RetransmissionNodeLimit,
             TransmissionLogEnabled = TransmissionLogEnabled ?? s.TransmissionLogEnabled,
             RadioEffectOverride = RadioEffectOverride ?? s.RadioEffectOverride,
@@ -360,12 +361,14 @@ public class Options
             $"{nameof(RealRadioTX)}: {RealRadioTX}, \n" +
             $"{nameof(RealRadioRX)}: {RealRadioRX}, \n" +
             $"{nameof(RadioExpansion)}: {RadioExpansion}, \n" +
-            $"{nameof(EnableEAM)}: {EAMBluePassword}, \n" +
-            $"{nameof(EAMRedPassword)}: {ClientExportPath}, \n" +
+            $"{nameof(EnableEAM)}: {EnableEAM}, \n" +
+            $"{nameof(ClientExportPath)}: {ClientExportPath}, \n" +
+            $"{nameof(EAMRedPassword)}: {EAMRedPassword}, \n" +
             $"{nameof(CheckBETAUpdates)}: {CheckBETAUpdates}, \n" +
             $"{nameof(EAMBluePassword)}: {EAMBluePassword}, \n" +
             $"{nameof(AllowRadioEncryption)}: {AllowRadioEncryption}, \n" +
             $"{nameof(TestFrequencies)}: {TestFrequencies}, \n" +
+            $"{nameof(GlobalFrequencies)}: {GlobalFrequencies}, \n" +
             $"{nameof(ShowTunedCount)}: {ShowTunedCount}, \n" +
             $"{nameof(ShowTransmitterName)}: {ShowTransmitterName}, \n" +
             $"{nameof(LOTATCExport)}: {LOTATCExport}, \n" +

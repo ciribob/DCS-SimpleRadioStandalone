@@ -110,10 +110,10 @@ public class ServerSettingsStoreTests
         File.WriteAllText(_cfg, original);
 
         Open().Dispose();
-        Assert.AreEqual(original, File.ReadAllText(_cfg + ".pre-2.5.bak"));
+        Assert.AreEqual(original, File.ReadAllText(_cfg + ".old-format.bak"));
 
         using (var store = Open()) store.Update(s => s with { Port = 5011 });
-        Assert.AreEqual(original, File.ReadAllText(_cfg + ".pre-2.5.bak"));
+        Assert.AreEqual(original, File.ReadAllText(_cfg + ".old-format.bak"));
     }
 
     [TestMethod]

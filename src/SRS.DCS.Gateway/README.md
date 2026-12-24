@@ -67,5 +67,5 @@ Delete `bin-mt\webrtc_plugin.dll`, `bin-mt\srs-gateway\` and the hook script, th
 ## Inside
 
 - `Shim\`: `webrtc_plugin.dll`, the native part (C). See `Shim\README.md`.
-- `*.cs`: `srs-gateway.dll`, the SRS part (.NET, NativeAOT), built on SRS's `Common`.
+- `*.cs`: `srs-gateway.dll`, the SRS part (.NET, NativeAOT), built on `SRS.Client.Net`.
 - `Scripts\Hooks\`: the server hook (Lua).

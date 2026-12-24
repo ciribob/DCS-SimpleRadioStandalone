@@ -4,6 +4,7 @@ using System.Text;
 using Microsoft.VisualStudio.TestTools.UnitTesting;
 using SRS.Protocol;
 using SRS.Protocol.Player;
+using SRS.Server.Core;
 using SRS.Tests.Support;
 using static SRS.Protocol.NetworkMessage;
 
@@ -11,7 +12,6 @@ namespace SRS.Server.Tests;
 
 /// <summary>
 ///     The server's TCP sync protocol, driven over raw TCP so the tests send exactly what any client could.
-///     Tests tagged KnownBug pin today's (wrong) behaviour; see docs/architecture/known-bugs.md.
 /// </summary>
 [TestClass]
 [DoNotParallelize]
@@ -395,6 +395,37 @@ public class ServerSyncTests
         }
 
         TestServer.WaitFor(() => c.Closed, "the server to drop the connection");
+    }
+
+    [TestMethod]
+    public void ACompleteMessageCanBeTooLongAsWell() // issue 1051
+    {
+        using var c = new RawSRSConnection();
+        c.SendRaw("{\"Junk\":\"" + new string('x', ClientLimits.MessageBytes) + "\"}\n");
+        TestServer.WaitFor(() => c.Closed, "the server to drop the connection");
+    }
+
+    [TestMethod]
+    public void AClientThatNeverReadsIsDropped() // issue 1051
+    {
+        using var silent = new RawSRSConnection(read: false);
+        var client = RawSRSConnection.NewClient("Silent");
+        var sync = System.Text.Encoding.UTF8.GetBytes(
+            new NetworkMessage { MsgType = MessageType.SYNC, Client = client }.Encode());
+        silent.SendBytes(sync);
+        TestServer.WaitFor(() => TestServer.Clients.ContainsKey(client.ClientGuid), "it to join");
+
+        // each answer is a few KB, so this is far more than may wait
+        try
+        {
+            for (var i = 0; i < 40_000 && TestServer.Clients.ContainsKey(client.ClientGuid); i++) silent.SendBytes(sync);
+        }
+        catch (System.IO.IOException)
+        {
+            // dropped while we were still sending
+        }
+
+        TestServer.WaitFor(() => !TestServer.Clients.ContainsKey(client.ClientGuid), "the server to drop it");
     }
 
     [TestMethod]

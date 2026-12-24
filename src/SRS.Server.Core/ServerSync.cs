@@ -87,7 +87,7 @@ internal sealed class ServerSync : TcpServer, IClientConnections
         }
         catch (Exception ex)
         {
-            Logger.Error(ex, "Exception Handling Message " + ex.Message);
+            session.Failed(ex);
         }
     }
 

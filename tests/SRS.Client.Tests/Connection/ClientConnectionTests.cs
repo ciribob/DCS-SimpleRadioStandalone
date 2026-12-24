@@ -71,6 +71,7 @@ public class ClientConnectionTests
     [TestMethod]
     [DataRow(MessageType.VERSION_MISMATCH, "9.9.9.9")]
     [DataRow(MessageType.SYNC, "1.0.0.0")]
+    [DataRow(MessageType.SYNC, "abc")]
     public void AnIncompatibleServerIsReportedAndLeft(MessageType type, string version)
     {
         Connect();
@@ -80,6 +81,15 @@ public class ClientConnectionTests
         Assert.IsTrue(_client.ClosedByClient());
         Assert.AreEqual($"connected,wrong version {version},disconnected", string.Join(",", _client.Events));
         Assert.HasCount(0, _client.Clients);
+    }
+
+    [TestMethod]
+    public void AServerWithoutAVersionIsIncompatibleToo() // was known bug #174
+    {
+        Connect();
+        _client.SendRaw("{\"MsgType\":2,\"Clients\":[],\"ServerSettings\":{}}");
+        _client.WaitForEvent("disconnected");
+        Assert.AreEqual("connected,wrong version unknown,disconnected", string.Join(",", _client.Events));
     }
 
     [TestMethod]

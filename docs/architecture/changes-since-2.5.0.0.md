@@ -1,25 +1,26 @@
-# What behaves differently from 2.4.1.0
+# What behaves differently from 2.5.0.0
 
 Every change that users, server owners or other programs can notice on `modernisation/phase1-tests`, compared with release
-2.4.1.0 (`f7bdcd42`). It is the checklist for comparing both versions before a release, and raw material for its notes.
+2.5.0.0 (`f93bcef6`). It is the checklist for comparing both versions before a release, and raw material for its notes.
 
 [live-test-plan.md](live-test-plan.md) puts the rows that need a person in a sensible order.
 
 **Anything not listed here must behave the same. If it doesn't, that's a bug.** A commit that changes behaviour adds its row here.
 
 - **#** refers to [known-bugs.md](known-bugs.md).
-- **Kind:** *Agreed*: decided by Ciaran. *Fix*: 2.4.1.0 clearly did something wrong. *Review*: a choice made during the rewrite
+- **Kind:** *Agreed*: decided by Ciaran. *Fix*: 2.5.0.0 clearly did something wrong. *Review*: a choice made during the rewrite
   that people may be used to having otherwise; needs a yes or no.
 - **Checked:** fill in when both versions have been compared by hand. Automated tests don't count here.
 
-Changes from other branches since 2.4.1.0 (the DCS voice gateway, dark mode, a list of clients that is up to 720 high instead of 500, JF-17 datalink, `lua-srs.dll`, overlay keybinds, the radio export from GameGUI instead of `Export.lua` (pull request 1046),
-GitHub rate limits, F-104G) aren't listed: they need their own check.
+The list was made against 2.4.1.0 and moved to 2.5.0.0 on 24 December 2026. Between those two releases the C# code changed only in
+the update check, dark mode, the WebSocket listener and how JSON is read; the rows about those were compared again. Rows about
+the rest hold for both. What 2.5.0.0 itself brought (radio export from GameGUI, overlay keys, F-104G, dark mode) isn't listed.
 
-## Kept as in 2.4.1.0 on purpose
+## Kept as in 2.5.0.0 on purpose
 
 | What | # | How to compare |
 |---|---|---|
-| **Loudness of weak signals.** 2.4.1.0 applies range and terrain losses twice by accident, so the voice drops off much faster than the code meant: at 90% of the range it is at 1% (-40 dB), not 10% (-20 dB). The rewrite fixed that for a while, which made weak signals louder; it now has the same curve as 2.4.1.0, written down as `VoiceMath.VolumeAfterLoss`. `WeakSignalsAreAsLoudAsIn2410` compares it with the released code | 42 | Fly out to 80–100% of the range, and behind a ridge, with both versions. To change the drop-off, change that one function |
+| **Loudness of weak signals.** 2.5.0.0 applies range and terrain losses twice by accident, so the voice drops off much faster than the code meant: at 90% of the range it is at 1% (-40 dB), not 10% (-20 dB). The rewrite fixed that for a while, which made weak signals louder; it now has the same curve as 2.5.0.0, written down as `VoiceMath.VolumeAfterLoss`. `WeakSignalsAreAsLoudAsIn2410` compares it with the released code | 42 | Fly out to 80–100% of the range, and behind a ridge, with both versions. To change the drop-off, change that one function |
 | Fields meant to be left out of the messages to DCS are still sent | 58 | Decided: tools may use them by now |
 | `SERVER_IP` limits voice only, not TCP | 63 | Decided: not in this release |
 | The first automatic profile that fits an aircraft wins, not the longest: with `F-1` before `F-16`, an F-16 gets `F-1` | 121 | Decided |
@@ -31,16 +32,16 @@ GitHub rate limits, F-104G) aren't listed: they need their own check.
 - Compiled DIS Gateway builds 1.0.0.0 and 1.1.0.0 were run against the new server and work. (For 1.0.0.0, only DIS to SRS could be
   checked.) Its source needs changes to compile against this branch.
 - Existing `server.cfg`, `global.cfg` and profile files are read as they are. The first time a file from an older version is
-  changed, the original is kept next to it as `.pre-2.5.bak`. Older versions can read the new files, except for the few values
+  changed, the original is kept next to it as `.old-format.bak`. Older versions can read the new files, except for the few values
   they never handled (#17, #18).
 
 ## What players hear
 
-| 2.4.1.0 | Now | # | Kind | How to check | Checked |
+| 2.5.0.0 | Now | # | Kind | How to check | Checked |
 |---|---|---|---|---|---|
 | Audio settings apply after 3 to 5 s | At once | 15 | Fix | Change an effect while someone talks | |
 | Incoming MIDS calls start and end with normal radio tones, unless the player last transmitted on MIDS | No start tone and the MIDS end tone, as before August 2025 | 44 | Review | Receive a MIDS call without having transmitted | |
-| Guard hears any modulation, even while its radio is blocked | Only the modulation of its radio, and nothing while blocked. A HAVEQUICK radio no longer hears AM on 243. The server applies this too, so 2.4.1.0 clients notice it on a new server | 10 | Agreed | FM on 243 to an AM radio with guard | |
+| Guard hears any modulation, even while its radio is blocked | Only the modulation of its radio, and nothing while blocked. A HAVEQUICK radio no longer hears AM on 243. The server applies this too, so 2.5.0.0 clients notice it on a new server | 10 | Agreed | FM on 243 to an AM radio with guard | |
 | Realistic TX: a selected HAVEQUICK radio stops receiving while transmitting. MIDS is heard | HAVEQUICK keeps receiving. MIDS is heard as before; whether it should go silent is **to be discussed** (#169) | 29, 169 | Agreed | Transmit on each with realistic TX on, also with simultaneous transmission | |
 | Realistic TX: with no radio selected in the cockpit, holding PTT silences every incoming call | Calls are heard | 66 | Fix | A-10C with the radio panel off, realistic TX on, hold PTT while someone talks | |
 | Someone who talks right after joining may not be heard until the client knows them | They are heard, on servers without line of sight and distance limits | 69 | Fix | Hard to time by hand: covered by a test | |
@@ -48,7 +49,7 @@ GitHub rate limits, F-104G) aren't listed: they need their own check.
 | After disconnecting, the icon could show a failed connection | Only after a connection failed or was lost | 72 | Fix | Disconnect and look at the server and VOIP icons. Then stop the server while connected | |
 | Without a working microphone, Audio Preview and connecting showed slightly different messages | The same message | | Fix | Block the microphone in the privacy settings of Windows, then try both | |
 | Unplugging a headset while connected silenced it until reconnecting | The default speakers of Windows take over within about a second, and the headset again within about 2 seconds after plugging it in. A chosen microphone stays silent until it is back, so no other one is live The mic output never moves to another device | 76 | Fix | Choose the headset in SRS, connect, pull the plug, talk and listen, and plug it in again | |
-| Voice reached others 50 ms later than necessary | 30 ms earlier with noise suppression on, which is the default. 50 ms earlier if both sides have it off, and the incoming volume control too | 82 | Fix | Talk to someone next to you, or compare with 2.4.1.0 | |
+| Voice reached others 50 ms later than necessary | 30 ms earlier with noise suppression on, which is the default. 50 ms earlier if both sides have it off, and the incoming volume control too | 82 | Fix | Talk to someone next to you, or compare with 2.5.0.0 | |
 | Noise suppression needed about 3 seconds to remove a constant hum or tone | About 2 seconds. Voices sound the same: at most 0.4 dB off the original instead of 0.8 | 82 | Review | Talk with a fan or engine noise in the background, also for long without a pause | |
 | On uneven connections, words lost 40 ms now and then | Nothing is left out. The voice can stay a little later until the transmission ends | 86 | Fix | Listen to somebody with a bad connection | |
 | A lost packet moved the words around it together. Often it also played the end and start tones in the middle of a sentence | 40 ms of silence, faded in and out, and no tones | 85, 87, 126 | Fix | Listen to somebody on bad Wi-Fi, who was already talking before you joined | |
@@ -70,8 +71,11 @@ GitHub rate limits, F-104G) aren't listed: they need their own check.
 
 ## The client
 
-| 2.4.1.0 | Now | # | Kind | How to check | Checked |
+| 2.5.0.0 | Now | # | Kind | How to check | Checked |
 |---|---|---|---|---|---|
+| If GitHub refuses the update check (60 an hour for each internet address), neither window opens until it allows it again: 11 minutes when tried | The window opens at once, and the check gives up after a minute | 77, 133 | Fix | Start the client more than 60 times within an hour | Script |
+| Changing the slot while "switch server?" is open brings the question again for each change | It is asked once | 172 | Fix | On a server, join a DCS server with another SRS server, change slot before answering | |
+| A server that sends no version is left without a word | A message, like for one that is too old | 174 | Fix | Tests | |
 | Changing the PC's clock upsets DCS and LotATC status, PTT delays and receive lights | No effect | 1 | Fix | Change the clock by an hour while connected | |
 | A server's MIDS preset for channel 126 never reaches clients | It does | 146 | Fix | A server preset file `MIDS.txt` with `Last\|126` | |
 | Channel down from beyond the last preset does nothing | Goes to the last preset | 55 | Fix | Shorten a preset file, then channel down | |
@@ -107,7 +111,6 @@ GitHub rate limits, F-104G) aren't listed: they need their own check.
 | The buttons for 0.001 MHz in the AWACS overlay say 0.01 MHz | They say 0.001 MHz | | Fix | Point at them | |
 | Changing the profile always reads the preset files again and clears the chosen preset in the list | Only if "server presets" is different in the two profiles. "Reload" still does it | | Agreed | Change the profile with a preset chosen | |
 | "Auto Connect" and "Auto Connect Prompt" do nothing | With the first off, SRS ignores the server that DCS reports. The second asks before connecting. Nothing changes with the default settings | 136 | Agreed | Join a server with each of them changed | |
-| The question about an update is a plain Windows message | A Windows dialog with the same words and answers | | Fix | Only with a new release | |
 | If the presets folder is gone, or a preset file can't be read, radios that are tuned in the overlay stop every update from DCS | The radios work, without presets. The log says why | 134 | Fix | Choose a presets folder, rename it, and connect in an aircraft with such a radio | |
 | The last half second before leaving isn't in a recording | It is | 164 | Fix | Record, talk, and disconnect in the middle of a word | |
 | Without a `Recordings` folder that can be written to, connecting fails with a message about sound output | Connecting works, and the log says that nothing is recorded | 164 | Fix | Recording on, make a file called `Recordings` instead of the folder | |
@@ -116,7 +119,7 @@ GitHub rate limits, F-104G) aren't listed: they need their own check.
 
 ### External AWACS mode
 
-| 2.4.1.0 | Now | # | Kind | How to check | Checked |
+| 2.5.0.0 | Now | # | Kind | How to check | Checked |
 |---|---|---|---|---|---|
 | "Disconnect" doesn't tell the server, which keeps the player on that side until the next message from DCS or a reconnect | The side is given up at once | 65 | Agreed | Leave the mode without DCS running, look at the client list | |
 | A channel without a preset in the radio file stops all updates | It is ignored | 56 | Fix | Channel 0 in `awacs-radios-custom.json`, automatic presets off | |
@@ -125,7 +128,7 @@ GitHub rate limits, F-104G) aren't listed: they need their own check.
 
 ### Settings files and profiles
 
-| 2.4.1.0 | Now | # | Kind | How to check | Checked |
+| 2.5.0.0 | Now | # | Kind | How to check | Checked |
 |---|---|---|---|---|---|
 | Names, passwords and device names lose quotes, and `{x}` causes errors | Kept exactly | 17, 18, 19 | Fix | Use `{x}` and `"x"` as name and password, restart | |
 | A bad value counts as false or 0; an unreadable line resets the whole file | A bad value gets its default; other lines are kept | | Fix | Break one line by hand | |
@@ -140,8 +143,10 @@ GitHub rate limits, F-104G) aren't listed: they need their own check.
 
 ## Server owners
 
-| 2.4.1.0 | Now | # | Kind | How to check | Checked |
+| 2.5.0.0 | Now | # | Kind | How to check | Checked |
 |---|---|---|---|---|---|
+| No such program | The DCS voice gateway: people who use DCS voice chat are heard in SRS. Optional, in `DCS-Voice-Gateway` with its own README | | Agreed | See its README | |
+| `--globalLobbyFrequencies` does nothing | It sets the lobby frequencies | 138 | Fix | Start the command-line server with it | Script |
 | Clients get only the rules written in `server.cfg`, and use their own defaults for the rest | Always every rule | 14 | Agreed | New server without a `server.cfg` | |
 | `server.cfg` lists settings once used | Lists every setting from the start | 15 | Agreed | Start without a file and compare | |
 | Unknown keys in `[General Settings]` are passed on to clients | Kept in the file, not passed on | | Agreed | Does any tool rely on it? | |
@@ -165,20 +170,23 @@ GitHub rate limits, F-104G) aren't listed: they need their own check.
 
 ## Security
 
-| 2.4.1.0 | Now | # | Kind | How to check | Checked |
+| 2.5.0.0 | Now | # | Kind | How to check | Checked |
 |---|---|---|---|---|---|
 | Any connection can change, rename or remove any player | Only the player it joined as; a gateway only its own clients | 21, 22 | Agreed | Tests | |
 | Voice is accepted from any address | Only from the IP of the player's TCP connection. **Players whose voice and TCP leave from different addresses lose voice** unless the server allows it | 32 | Agreed | A client behind a VPN or a mobile network | |
 | A rejected client's messages still count | Ignored | 20, 37 | Fix | Tests | |
-| Messages can grow without limit | Dropped after 1 MB | 24 | Fix | Tests | |
+| Messages can grow without limit | A message over 64 KB closes the connection | 24, 173 | Fix | Tests | |
+| Names, lists of radios and the clients of a gateway can be as long as a program likes, and everybody gets them | 128 characters, 11 radios and 2000 clients | 173 | Fix | Tests | |
+| A program that never reads what it is sent makes the server use more and more memory | Disconnected when 10 MB are waiting | 173 | Fix | Tests | |
+| A program without a readable version fills the log with errors | Disconnected at once | 173 | Fix | Tests | |
 | Bad voice packets fill the log, and can decode wrongly | Dropped quietly | 9 | Fix | Tests | |
 | Two connections can use one ID at the same time | A reconnect from the same IP replaces the old one; from another IP it waits | 21, 34 | Agreed | Kill a client and start it again | |
 
 ## Other programs
 
-| 2.4.1.0 | Now | # | Kind | How to check | Checked |
+| 2.5.0.0 | Now | # | Kind | How to check | Checked |
 |---|---|---|---|---|---|
-| No such thing | Web pages can work the radios through a WebSocket on port 9041, if their address is in `CommandListenerWebSocketOrigins`. Off by default. From `master` (pull request 1038), adapted: a page that stops reading never holds up DCS, and one bad message doesn't end the connection | | Agreed | Enter an address, connect from that page | |
+| A web page that stops reading its WebSocket holds up what DCS and the overlay get, for up to half a second each time. A message that can't be read ends the connection | Neither: each page has a queue of its own, and a bad message is skipped | | Internal | Tests |  |
 | Missing modulations in a voice packet count as HAVEQUICK | As AM | 8 | Agreed | Tests | |
 | A gateway can't change its clients after registering them | It can change radios, name, side and seat | 31 | Agreed | Retune through a gateway | |
 | Names with accents or other alphabets are sometimes corrupted | They aren't | 23 | Fix | Several players with such names | |
@@ -190,7 +198,7 @@ GitHub rate limits, F-104G) aren't listed: they need their own check.
 | External Audio never ends if the file can't be read or voice is blocked | It says why, and ends with exit code 1. Not when text to speech fails (143) | 96 | Fix | Play a file that doesn't exist | |
 | External Audio ends with exit code 0 when there is no server | Exit code 1. Scripts that check it will notice | 97 | Fix | Run it without a server | |
 | The last moment of External Audio can be cut off | It leaves half a second later, so that others hear the end. The program takes that much longer | 99 | Fix | Play a file that ends abruptly | |
-| A program that joins without radios can't be heard: each of its updates fails | It gets empty radios until it sends some | 144 | Fix | Compared with the 2.4.1.0 server | |
+| A program that joins without radios can't be heard: each of its updates fails | It gets empty radios until it sends some | 144 | Fix | Compared with the 2.5.0.0 server | |
 | Another program that joins without a position can't change its name, side or position | It can | 147 | Fix | Automated | |
 | When a gateway gives somebody a new DIS entity id, others keep the old one until the next radio update | They get the new one at once | 148 | Fix | Automated: the server's messages are otherwise the same as before | |
 | After a failed ping, each voice packet can go out one packet late, and losing the network while connecting can close the client | Neither can happen: pings, sending and receiving no longer wait for each other. A failed ping is tried again after a second | 67, 149 | Fix | While connected and talking, turn the network off for a few seconds, then listen for the end of each transmission | |
@@ -198,8 +206,6 @@ GitHub rate limits, F-104G) aren't listed: they need their own check.
 | One faulty or hostile program can stop all voice, or keep others from joining | Its message is corrected or ignored | 151 | Fix | Automated | |
 | A gateway's client with fewer than 11 radios is refused | It is accepted | 141 | Fix | Only for other gateway programs | |
 | Names of classes in `clientlog.txt` and `serverlog.txt` start with `Ciribob.DCS.SimpleRadio.Standalone` | Those of the libraries start with `SRS.`. An own `NLog.config` with rules by name needs changing | | Internal | Read a log | |
-| If an update fails to start, the message has Yes, No and Cancel, which all do the same | Only OK, and in the client a warning sign | | Internal | Rename `SRS-AutoUpdater.exe`, accept an update | |
 | The message about a sound output error has a "Close" button | "OK" | | Internal | Choose an output that is in use | |
-| Settings and presets of the last server stay if a 2.4.1.0 server doesn't send its own | Every connection starts afresh | 142 | Fix | Leave a server with presets, join a 2.4.1.0 server without | |
+| Settings and presets of the last server stay if a older server doesn't send its own | Every connection starts afresh | 142 | Fix | Leave a server with presets, join a 2.5.0.0 server without | |
 | Two stations exactly north, south, east or west of each other count as no distance apart | The real distance counts | 157 | Fix | Only with typed positions, such as External Audio's | |
-| An overlay hotkey changed in `SRSConfig.lua` is used | It isn't: the key is set in the DCS controls (Ctrl+Shift+Esc until then). From the overlay keybinds branch | | Agreed | Mention it in the release notes | |

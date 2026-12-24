@@ -10,7 +10,6 @@ using SRS.Audio.Mixing;
 using SRS.Audio.ThirdParty.Opus;
 using SRS.Audio.ThirdParty.Opus.Core;
 using SRS.Client.ViewModels;
-using SRS.Settings;
 using SRS.Protocol;
 using SRS.Settings;
 using Application = SRS.Audio.ThirdParty.Opus.Application;

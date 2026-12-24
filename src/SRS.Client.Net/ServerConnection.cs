@@ -13,8 +13,10 @@ using SRS.Protocol.Player;
 
 namespace SRS.Client.Net;
 
-/// <summary>One client's connection to a server. Every event is awaited before the next message is read.</summary>
-/// <summary>One connection to a server, from connecting until it ends. It can't be used again.</summary>
+/// <summary>
+///     One connection to a server, from connecting until it ends. It can't be used again. Every event is awaited before
+///     the next message is read.
+/// </summary>
 public class ServerConnection
 {
     private static readonly Logger Logger = LogManager.GetCurrentClassLogger();
@@ -258,118 +260,7 @@ public class ServerConnection
                         var serverMessage = NetworkMessage.Decode(line)!;
                         decodeErrors = 0; //reset counter
                         Logger.Debug("Received " + serverMessage.MsgType);
-                        switch (serverMessage.MsgType)
-                        {
-                            case NetworkMessage.MessageType.PING:
-                                // Do nothing for now
-                                break;
-                            case NetworkMessage.MessageType.RADIO_UPDATE:
-                            case NetworkMessage.MessageType.UPDATE:
-
-                                if (serverMessage.ServerSettings != null)
-                                    _serverSettings.Decode(serverMessage.ServerSettings!);
-
-                                if (_clients.TryGetValue(serverMessage.Client!.ClientGuid, out var srClient))
-                                {
-                                    srClient.CopyMetadataFrom(serverMessage.Client);
-                                    if (serverMessage.MsgType == NetworkMessage.MessageType.RADIO_UPDATE)
-                                        srClient.RadioInfo = serverMessage.Client!.RadioInfo ?? srClient.RadioInfo;
-                                }
-                                else
-                                {
-                                    srClient = new RemoteClient(serverMessage.Client);
-                                    _clients[srClient.ClientGuid] = srClient;
-                                }
-
-                                await RaiseClientAsync(srClient, true);
-
-                                break;
-                            case NetworkMessage.MessageType.SYNC:
-                                // Logger.Info("Recevied: " + NetworkMessage.MessageType.SYNC);
-
-                                //check server version
-                                if (serverMessage.Version == null)
-                                {
-                                    Logger.Error("Disconnecting Unversioned Server");
-                                    await RequestDisconnectAsync();
-                                    break;
-                                }
-
-                                var serverVersion = Version.Parse(serverMessage.Version!);
-                                var protocolVersion = Version.Parse(SRSVersion.MinimumProtocol);
-
-                                _serverSettings.ServerVersion = serverMessage.Version;
-
-                                if (serverVersion < protocolVersion)
-                                {
-                                    Logger.Error(
-                                        $"Server version ({serverMessage.Version}) older than minimum procotol version ({SRSVersion.MinimumProtocol}) - disconnecting");
-
-                                    //TODO show warning
-                                    ShowVersionMistmatchWarning(serverMessage.Version!);
-
-                                    await RequestDisconnectAsync();
-                                    break;
-                                }
-
-                                if (serverMessage.Clients != null)
-                                    foreach (var client in serverMessage.Clients.Select(c => new RemoteClient(c)))
-                                    {
-                                        _clients[client.ClientGuid] = client;
-
-                                        await RaiseClientAsync(client, true);
-                                    }
-
-                                //add server settings
-                                if (serverMessage.ServerSettings != null)
-                                    _serverSettings.Decode(serverMessage.ServerSettings);
-                                await RaiseAsync(Synchronised, h => h());
-                                break;
-
-                            case NetworkMessage.MessageType.SERVER_SETTINGS:
-
-                                _serverSettings.Decode(serverMessage.ServerSettings!);
-                                _serverSettings.ServerVersion = serverMessage.Version;
-
-                                if (!_serverSettings.Current.ExternalAWACSMode)
-                                    await RaiseAsync(ExternalAWACSEnded, h => h());
-
-                                break;
-                            case NetworkMessage.MessageType.CLIENT_DISCONNECT:
-
-                                if (_clients.TryRemove(serverMessage.Client!.ClientGuid, out var outClient))
-                                    await RaiseClientAsync(outClient, false);
-
-                                break;
-                            case NetworkMessage.MessageType.VERSION_MISMATCH:
-                                Logger.Error(
-                                    $"Version Mismatch Between Client ({SRSVersion.Current}) & Server ({serverMessage.Version}) - Disconnecting");
-
-                                //TODO handle this on the client
-                                ShowVersionMistmatchWarning(serverMessage.Version!);
-
-                                await RequestDisconnectAsync();
-                                break;
-                            case NetworkMessage.MessageType.EXTERNAL_AWACS_MODE_PASSWORD:
-
-
-                                if (serverMessage.Client!.Coalition == 0)
-                                {
-                                    Logger.Info("External AWACS mode authentication failed");
-                                    //TODO handle this on the client
-                                    await RaiseAsync(ExternalAWACSEnded, h => h());
-                                }
-                                else
-                                {
-                                    //TODO handle this on the client
-                                    await RaiseAsync(ExternalAWACSGranted, h => h(serverMessage.Client!.Coalition));
-                                }
-
-                                break;
-                            default:
-                                Logger.Error($"Received unknown {line}");
-                                break;
-                        }
+                        await HandleAsync(serverMessage);
                     }
                     catch (Exception ex)
                     {
@@ -378,7 +269,7 @@ public class ServerConnection
 
                         if (decodeErrors > MAX_DECODE_ERRORS)
                         {
-                            ShowVersionMistmatchWarning("unknown");
+                            _ = RaiseAsync(IncompatibleServer, h => h("unknown"));
                             await RequestDisconnectAsync();
                             break;
                         }
@@ -398,9 +289,90 @@ public class ServerConnection
         _clients.Clear();
     }
 
-    private void ShowVersionMistmatchWarning(string serverVersion)
+    private async Task HandleAsync(NetworkMessage message)
     {
-        _ = RaiseAsync(IncompatibleServer, h => h(serverVersion));
+        switch (message.MsgType)
+        {
+            case NetworkMessage.MessageType.PING:
+                break;
+            case NetworkMessage.MessageType.RADIO_UPDATE:
+            case NetworkMessage.MessageType.UPDATE:
+                if (message.ServerSettings != null) _serverSettings.Decode(message.ServerSettings);
+                await RaiseClientAsync(Update(message), true);
+                break;
+            case NetworkMessage.MessageType.SYNC:
+                await SynchroniseAsync(message);
+                break;
+            case NetworkMessage.MessageType.SERVER_SETTINGS:
+                _serverSettings.Decode(message.ServerSettings!);
+                _serverSettings.ServerVersion = message.Version;
+                if (!_serverSettings.Current.ExternalAWACSMode) await RaiseAsync(ExternalAWACSEnded, h => h());
+                break;
+            case NetworkMessage.MessageType.CLIENT_DISCONNECT:
+                if (_clients.TryRemove(message.Client!.ClientGuid, out var gone)) await RaiseClientAsync(gone, false);
+                break;
+            case NetworkMessage.MessageType.VERSION_MISMATCH:
+                await RefuseServerAsync(message.Version);
+                break;
+            case NetworkMessage.MessageType.EXTERNAL_AWACS_MODE_PASSWORD:
+                var side = message.Client!.Coalition;
+                if (side == 0)
+                {
+                    Logger.Info("External AWACS mode authentication failed");
+                    await RaiseAsync(ExternalAWACSEnded, h => h());
+                }
+                else
+                {
+                    await RaiseAsync(ExternalAWACSGranted, h => h(side));
+                }
+
+                break;
+            default:
+                Logger.Error($"Received unknown message type {message.MsgType}");
+                break;
+        }
+    }
+
+    /// <summary>What the server says about one client, who may be new.</summary>
+    private RemoteClient Update(NetworkMessage message)
+    {
+        if (_clients.TryGetValue(message.Client!.ClientGuid, out var client))
+        {
+            client.CopyMetadataFrom(message.Client);
+            if (message.MsgType == NetworkMessage.MessageType.RADIO_UPDATE)
+                client.RadioInfo = message.Client.RadioInfo ?? client.RadioInfo;
+            return client;
+        }
+
+        return _clients[message.Client.ClientGuid] = new RemoteClient(message.Client);
+    }
+
+    /// <summary>The answer to our first message: everybody on the server, and its settings.</summary>
+    private async Task SynchroniseAsync(NetworkMessage message)
+    {
+        _serverSettings.ServerVersion = message.Version;
+        if (!Version.TryParse(message.Version, out var version) || version < Version.Parse(SRSVersion.MinimumProtocol))
+        {
+            await RefuseServerAsync(message.Version);
+            return;
+        }
+
+        foreach (var client in message.Clients ?? [])
+        {
+            var known = _clients[client.ClientGuid] = new RemoteClient(client);
+            await RaiseClientAsync(known, true);
+        }
+
+        if (message.ServerSettings != null) _serverSettings.Decode(message.ServerSettings);
+        await RaiseAsync(Synchronised, h => h());
+    }
+
+    private async Task RefuseServerAsync(string? serverVersion)
+    {
+        Logger.Error($"Server version {serverVersion ?? "unknown"} doesn't work with this client " +
+                     $"({SRSVersion.Current}, which needs {SRSVersion.MinimumProtocol}) - disconnecting");
+        _ = RaiseAsync(IncompatibleServer, h => h(serverVersion ?? "unknown"));
+        await RequestDisconnectAsync();
     }
 
     private Task RaiseStatusAsync(ConnectionStatus status)

@@ -116,14 +116,15 @@ public sealed class RawSRSConnection : IDisposable
 
     /// <param name="from">Local address to connect from; 127.0.0.2 looks like another machine to the server.</param>
     /// <param name="to">The server; the shared one if not given.</param>
-    public RawSRSConnection(string from = "127.0.0.1", IPEndPoint to = null)
+    /// <param name="read">False for a client that never reads what the server sends.</param>
+    public RawSRSConnection(string from = "127.0.0.1", IPEndPoint to = null, bool read = true)
     {
         if (to == null) TestServer.EnsureStarted();
         _tcp = new TcpClient(new IPEndPoint(IPAddress.Parse(from), 0));
         _tcp.Connect(to ?? TestServer.Endpoint);
         _stream = _tcp.GetStream();
         _reader = new Thread(Read) { IsBackground = true };
-        _reader.Start();
+        if (read) _reader.Start();
     }
 
     public bool Closed { get; private set; }

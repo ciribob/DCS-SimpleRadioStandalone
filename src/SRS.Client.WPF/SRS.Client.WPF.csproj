@@ -13,7 +13,7 @@
         <ApplicationManifest>Properties\app.manifest</ApplicationManifest>
     </PropertyGroup>
     <ItemGroup>
-        <None Update="NLog.config;awacs-radios.json;Presets\*;RadioModels\*;RadioModels\WW2_WIP\*" CopyToOutputDirectory="PreserveNewest" />
+        <None Update="NLog.config;awacs-radios.json;RadioModels\*;RadioModels\WW2_WIP\*" CopyToOutputDirectory="PreserveNewest" />
         <!-- not AudioEffects\Original, which has what they were made from -->
         <None Update="AudioEffects\*.wav;AudioEffects\Ambient\*.wav" CopyToOutputDirectory="PreserveNewest" />
     </ItemGroup>
@@ -58,9 +58,6 @@
         <EmbeddedResource Update="Properties\Resources.zh.resx">
           <Generator>PublicResXFileCodeGenerator</Generator>
           <DependentUpon>Resources.resx</DependentUpon>
-        </EmbeddedResource>
-        <EmbeddedResource Update="Properties\Resources.ru-RU.resx">
-          <Generator>PublicResXFileCodeGenerator</Generator>
         </EmbeddedResource>
     </ItemGroup>
 </Project>

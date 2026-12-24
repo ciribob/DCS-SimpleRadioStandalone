@@ -123,7 +123,7 @@ public sealed class SettingsFile : IDisposable
             try
             {
                 // so that going back to an older SRS loses nothing
-                if (_backUpFirst) Copy(FullPath + ".pre-2.5.bak", false);
+                if (_backUpFirst) Copy(FullPath + ".old-format.bak", false);
 
                 Write(text);
                 _saved = text;

@@ -11,13 +11,12 @@ namespace SRS.Programs.Tests.Audio;
 
 /// <summary>
 ///     The desktop client's receive decision: which of our radios hear a voice packet, and in which order.
-///     Tests tagged KnownBug pin today's behaviour; see docs/architecture/known-bugs.md.
 /// </summary>
 [TestClass]
 public class ReceiveDecisionTests
 {
-    private static readonly ReceiveSettings Open = new(new List<double>(), false, false, false, false);
-    private static readonly ReceiveSettings Realistic = new(new List<double>(), false, true, true, false);
+    private static readonly ReceiveSettings Open = new(new List<double>(), false, false, false);
+    private static readonly ReceiveSettings Realistic = new(new List<double>(), false, true, true);
 
     private static readonly LatLngPosition Batumi = new() { lat = 41.6, lng = 41.6, alt = 1000 };
     private static readonly LatLngPosition Kutaisi = new() { lat = 42.18, lng = 42.48, alt = 1000 }; // ~95 km

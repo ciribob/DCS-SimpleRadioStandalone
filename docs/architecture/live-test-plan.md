@@ -1,6 +1,6 @@
 # Live test plan
 
-One session in DCS that covers as much as possible of [changes-since-2.4.1.0.md](changes-since-2.4.1.0.md). That file stays the
+One session in DCS that covers as much as possible of [changes-since-2.5.0.0.md](changes-since-2.5.0.0.md). That file stays the
 full checklist: tick a row there once it is checked. Numbers such as #44 are bugs in [known-bugs.md](known-bugs.md).
 
 | Part | What | Needs | Time, roughly |
@@ -22,7 +22,7 @@ The test build is in `install-build-2`. It isn't in git. It was made on 23 Decem
 and reconnecting in flight (#166), so don't use it for this test. `publish.ps1` **deletes `install-build`** when it runs.
 
 1. Close every other SRS client **and** server: the installed ones and those from `install-build`. They all use the same ports.
-   They also all show 2.4.1.0, so check which one is running by its folder.
+   They also all show 2.5.0.0, so check which one is running by its folder.
 2. Start `install-build-2\Server\SRS-Server.exe`. It makes a new `server.cfg` with the default settings.
 3. Start `install-build-2\Client\SR-ClientRadio.exe` from its own folder. It has a copy of the settings and the default profile of
    the installed client, whose own files are not touched.
@@ -31,7 +31,7 @@ and reconnecting in flight (#166), so don't use it for this test. `publish.ps1` 
    `Installer.exe`, best after everything else. It replaces the installed SRS **programs** as well as the scripts and
    `lua-srs.dll` in DCS, and takes the old SRS line out of `Export.lua`.
 
-To go back: close both and start the installed ones. After using the new installer, install 2.4.1.0 again.
+To go back: close both and start the installed ones. After using the new installer, install 2.5.0.0 again.
 
 **A voice to listen to**, instead of a second person. In PowerShell, in `install-build-2\ExternalAudio`:
 
@@ -41,17 +41,17 @@ To go back: close both and start the installed ones. After using the new install
 
 Change `-f` and `-m` for other radios: `-f 243 -m FM` for guard, `-f 1030.1 -m MIDS` for data link channel 1 (0.1 MHz more for each channel). `-c` is the side: 1 red, 2 blue.
 
-**If something is wrong,** note the time and what you expected, and try the same in 2.4.1.0. Keep `clientlog.txt` and
+**If something is wrong,** note the time and what you expected, and try the same in 2.5.0.0. Keep `clientlog.txt` and
 `serverlog.txt` from the folders of the programs.
 
 ## A. Decisions
 
 Everything that could be decided by reading was decided on 23 December 2026. The rows in
-[changes-since-2.4.1.0.md](changes-since-2.4.1.0.md) and the bugs in [known-bugs.md](known-bugs.md) say how.
+[changes-since-2.5.0.0.md](changes-since-2.5.0.0.md) and the bugs in [known-bugs.md](known-bugs.md) say how.
 
 These are left, and need listening or trying first. Write yes or no:
 
-| # | Now | 2.4.1.0 | Where | Yes / no |
+| # | Now | 2.5.0.0 | Where | Yes / no |
 |---|---|---|---|---|
 | 111 | Overlay volumes change while dragging, and by clicking | When the handle is let go | B4 | |
 | 44 | MIDS calls: no start tone, and the MIDS end tone | Normal radio tones | C5 | |
@@ -90,7 +90,7 @@ controlled by the overlay.
 |---|---|---|---|---|
 | C1 | Join a server with auto connect on | SRS connects by itself, and the DCS icon turns green | | Script: Hornet, own server, message with the address. Icon not looked at |
 | C1a | Settings: turn "Auto Connect Prompt" on, join a DCS server and answer. Then turn "Auto Connect" off and join again | SRS asks before connecting, then does nothing. Turn both back afterwards | 136 | Script, without DCS |
-| C2 | Hornet or Huey: turn the frequency, volume, selected radio and power in the cockpit | The overlay follows, as in 2.4.1.0 | | Script: Hornet, Huey. Selected radio to do |
+| C2 | Hornet or Huey: turn the frequency, volume, selected radio and power in the cockpit | The overlay follows, as in 2.5.0.0 | | Script: Hornet, Huey. Selected radio to do |
 | C3 | Test voice on 251 AM, with a radio on 251 | You hear it. Muted or on another frequency you don't | | Script |
 | C4 | Turn on guard on an AM radio. Play `-f 243 -m AM`, then `-f 243 -m FM` | Only AM is heard | 10 | Script: Hornet |
 | C5 | In an aircraft with MIDS voice, on channel 1: `-f 1030.1 -m MIDS`. Never transmit on MIDS before | No start tone, and the MIDS end tone | 44 | Script: heard. The tones are yours to judge |
@@ -106,15 +106,15 @@ controlled by the overlay.
 
 ## D. With somebody else
 
-They can use this build or 2.4.1.0. Do D1 with both if you can, because both have to work together.
+They can use this build or 2.5.0.0. Do D1 with both if you can, because both have to work together.
 
 | | Do | Expect | # | OK |
 |---|---|---|---|---|
 | D1 | Talk normally for a few minutes, with short and long calls | Clear, no missing starts or ends, and the end tone sounds right | 87 | |
-| D2 | Talk with a fan or engine noise nearby | The voice sounds as in 2.4.1.0, and the hum fades | 82 | |
+| D2 | Talk with a fan or engine noise nearby | The voice sounds as in 2.5.0.0, and the hum fades | 82 | |
 | D3 | The other person is on Wi-Fi and talks for a minute without letting go, perhaps during a download | Pauses sound natural. No tones in the middle of a sentence. No words are cut. If a hiccup delays the voice, the next transmission is on time again | 85, 86, 87 | |
 | D4 | **Weak signals:** line of sight and distance limits on. Fly out to 80–100% of the range, then behind a ridge. Do it with both versions | The same loudness in both | 42 | |
-| D5 | Both talk at once on one frequency, then one on two radios together | As in 2.4.1.0 | | |
+| D5 | Both talk at once on one frequency, then one on two radios together | As in 2.5.0.0 | | |
 | D6 | The other person pulls the network cable | They leave the list after about 45 s, and can come back | 2, 34 | |
 | D7 | Encryption with the same key, then different keys | Clear, then noise | | |
 | D8 | Somebody joins through a VPN or a mobile network | They are heard. If not, `ALLOW_VOICE_FROM_OTHER_IPS=true` in `server.cfg` helps | 32 | |
@@ -123,7 +123,7 @@ They can use this build or 2.4.1.0. Do D1 with both if you can, because both hav
 
 | | Do | Expect | # | OK |
 |---|---|---|---|---|
-| E1 | Start the server with a copy of your real `server.cfg` | The same rules, and a `.pre-2.5.bak` after the first change | | |
+| E1 | Start the server with a copy of your real `server.cfg` | The same rules, and a `.old-format.bak` after the first change | | |
 | E2 | A router with UPnP | The ports open, and close when the server stops | 54 | |
 | E3 | `ServerCommandLine-Linux` on a Linux machine | It has never been run | | |
 | E4 | The DIS Gateway with real traffic | As before | | |

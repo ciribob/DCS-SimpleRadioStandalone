@@ -35,14 +35,14 @@ internal sealed class ClientRules(
         if (message.Client != null && message.MsgType is MessageType.UPDATE or MessageType.RADIO_UPDATE
                 or MessageType.GATEWAY_CLIENT_FULL_UPDATE or MessageType.GATEWAY_CLIENT_METADATA_UPDATE)
             message.Client.LatLngPosition ??= new LatLngPosition();
-        // every voice packet looks at them
-        if (message.Client?.RadioInfo is { radios: null } info) info.radios = new PlayerRadioData().radios;
+        if (message.Client != null) ClientLimits.Apply(message.Client);
 
         var forGatewayClient = message.MsgType is MessageType.GATEWAY_CLIENT_FULL_UPDATE
             or MessageType.GATEWAY_CLIENT_METADATA_UPDATE or MessageType.GATEWAY_CLIENT_DISCONNECT;
         if (!(forGatewayClient ? HasJoined(connection) : SpeaksForItself(connection, message)))
         {
-            Logger.Info($"Ignoring {message.MsgType} for {message.Client?.ClientGuid} from {connection.State.ClientGuid}");
+            // anybody can cause these, as often as they like
+            Logger.Debug($"Ignoring {message.MsgType} from {connection.State.ClientGuid}");
             return;
         }
 
@@ -125,7 +125,7 @@ internal sealed class ClientRules(
     private bool SpeaksForItself(IClientConnection connection, NetworkMessage message)
     {
         var client = message.Client;
-        if (string.IsNullOrEmpty(client?.ClientGuid)) return false; // a PING, or junk
+        if (!ClientLimits.HasUsableGuid(client)) return false; // a PING, or junk
 
         var state = connection.State;
         if (state.ClientGuid != null) return state.ClientGuid == client.ClientGuid && clients.ContainsKey(client.ClientGuid);
@@ -159,18 +159,17 @@ internal sealed class ClientRules(
 
     private static bool HasSupportedVersion(IClientConnection connection, string version)
     {
-        if (version == null)
+        if (!Version.TryParse(version, out var parsed))
         {
             Logger.Warn($"Disconnecting Unversioned Client - {connection.Address}");
             connection.Disconnect();
             return false;
         }
 
-        if (Version.Parse(version) >= OldestVersion) return true;
+        if (parsed >= OldestVersion) return true;
 
-        Logger.Warn($"Disconnecting Unsupported Client Version - Version {version} IP {connection.Address}");
-        connection.Send(new NetworkMessage { MsgType = MessageType.VERSION_MISMATCH }.Encode());
-        connection.Disconnect();
+        Logger.Warn($"Disconnecting Unsupported Client Version - Version {parsed} IP {connection.Address}");
+        connection.SendAndDisconnect(new NetworkMessage { MsgType = MessageType.VERSION_MISMATCH }.Encode());
         return false;
     }
 
@@ -292,9 +291,17 @@ internal sealed class ClientRules(
 
     private void UpdateGatewayClient(IClientConnection connection, ClientData update, bool full)
     {
+        if (!ClientLimits.HasUsableGuid(update)) return;
+
         var guid = update.ClientGuid;
         if (!clients.TryGetValue(guid, out var client))
         {
+            if (connection.State.GatewayClients.Count >= ClientLimits.GatewayClients)
+            {
+                Logger.Debug($"Ignoring a new client of {connection.State.ClientGuid}, which has too many");
+                return;
+            }
+
             client = new ServerClient(update, Guid.Empty, connection.Address);
             if (!clients.TryAdd(guid, client)) return; // someone else took the GUID just now
 
@@ -303,7 +310,7 @@ internal sealed class ClientRules(
         else if (!connection.State.GatewayClients.ContainsKey(guid))
         {
             // a real player, or another gateway's client
-            Logger.Warn($"Ignoring gateway update for {guid} - not created by {connection.State.ClientGuid}");
+            Logger.Debug($"Ignoring gateway update for {guid} - not created by {connection.State.ClientGuid}");
             return;
         }
 
@@ -318,10 +325,12 @@ internal sealed class ClientRules(
 
     private void RemoveGatewayClient(IClientConnection connection, ClientData client)
     {
+        if (!ClientLimits.HasUsableGuid(client)) return;
+
         var guid = client.ClientGuid;
         if (!connection.State.GatewayClients.TryRemove(guid, out _))
         {
-            Logger.Warn($"Ignoring gateway disconnect for {guid} - not created by {connection.State.ClientGuid}");
+            Logger.Debug($"Ignoring gateway disconnect for {guid} - not created by {connection.State.ClientGuid}");
             return;
         }
 

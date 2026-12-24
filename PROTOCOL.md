@@ -576,7 +576,7 @@ Frequency segment
     frequency is greater than 10 kHz, and `radio.modulation` equals the transmitted modulation;
   - **guard frequency**: `radio.secFreq` is within 500 Hz of the transmitted frequency and greater
     than 10 kHz. `radio.modulation` must equal the transmitted modulation here too.
-    Releases up to 2.4.1.0 do not compare it.
+    Releases up to 2.5.0.0 do not compare it.
 
   "Within 500 Hz" means the absolute difference is strictly less than 500 Hz. Radios with
   modulation `DISABLED` never match. Receivers MUST treat an unknown modulation value as unusable.
@@ -615,7 +615,7 @@ For a voice datagram, the server:
 1. Reads the trailing 22-byte sender GUID and looks up the client.
 2. Discards the datagram if the sender is unknown, or if it comes from another IP address than the
    sender's control connection. `ALLOW_VOICE_FROM_OTHER_IPS` turns the second check off. Releases up
-   to 2.4.1.0 do not have it.
+   to 2.5.0.0 do not have it.
 3. Refreshes the sender's voice endpoint unless the sender is a gateway client.
 4. Discards the datagram if the server has muted the sender, or if `SPECTATORS_AUDIO_DISABLED` is
    set and the sender's coalition is `0`.
@@ -721,7 +721,7 @@ A client is identified solely by the `ClientGuid` carried in control messages an
 bytes of voice datagrams. GUIDs are sent to every client, so they are no secret. The reference
 server therefore only accepts control messages about the session's own client, and about gateway
 clients that it created. It only accepts voice from the IP address of the client's control connection.
-Releases up to 2.4.1.0 check neither. An on-path attacker, or somebody behind the same IP address, can
+Releases up to 2.5.0.0 check neither. An on-path attacker, or somebody behind the same IP address, can
 still inject or modify traffic.
 
 The 22-byte ping is echoed to its source and is not an amplifier: the response is the same size as
@@ -806,7 +806,7 @@ and `RadioData.Name` are lower-cased, stripped of non-alphanumeric characters, a
   (default `5002`).
 - The server reads bytes into a buffer, extracts each `"\n"`-terminated message, trims
   it, and deserializes it. Invalid JSON is logged at trace level and dropped.
-  More than 1 MB without a line end closes the connection.
+  A message of more than 64 KB closes the connection. (Up to 2.5.0.0 there is no limit.)
 - TCP keepalive is enabled on both sides. The client sets a 10-second connect timeout and a
   90-second send timeout.
 - The client checks its idle timeout every 30 seconds; the default is 600 seconds, from
@@ -815,7 +815,9 @@ and `RadioData.Name` are lower-cased, stripped of non-alphanumeric characters, a
 - The server considers a full radio update stale after `180 - 5 = 175` seconds and sends one even
   if the client sent only metadata.
 - A client connecting from a banned address is disconnected immediately.
-- A server session with more than 50 MB of pending send data is disconnected as too slow.
+- A server session with more than 10 MB of pending send data is disconnected as too slow.
+- The server keeps at most 11 radios and 128 characters for each name of a client. It ignores a GUID of more than 64
+  characters, and more than 2000 clients from one gateway. Releases up to 2.5.0.0 limit none of these.
 - A client that re-sends `SYNC` receives a fresh snapshot and its state is re-announced.
 - When distance and line-of-sight are both disabled, the client transmits a zeroed
   `LatLngPosition`.

@@ -10,23 +10,20 @@ public readonly record struct ReceiveSettings(
     IReadOnlyCollection<double> GlobalFrequencies,
     bool StrictEncryption,
     bool LineOfSightEnabled,
-    bool DistanceEnabled,
-    bool IrlRadioTx);
+    bool DistanceEnabled);
 
 /// <summary>Where a voice comes from.</summary>
 /// <param name="LineOfSightLoss">0 is a full line of sight, 1 none.</param>
 public sealed record Transmitter(LatLngPosition Position, float LineOfSightLoss);
 
 /// <summary>
-///     Which of our radios hear an incoming voice packet, in playback priority order. Kept separate from
-///     VoiceReceiver so it can be tested without sockets, audio or singletons.
-///     Remaining quirks are listed in docs/architecture/known-bugs.md.
+///     Which of our radios hear an incoming voice packet, in playback priority order. Knows nothing of sockets or sound.
 /// </summary>
 public static class ReceiveDecision
 {
     /// <summary>
-    ///     Decides which radios receive <paramref name="packet" />. As before, encryption is cleared in the packet
-    ///     for any global frequency.
+    ///     Decides which radios receive <paramref name="packet" />. Clears the encryption in the packet for
+    ///     every global frequency.
     /// </summary>
     /// <param name="transmitter">Null if we don't know the sending client.</param>
     public static List<RadioReceivingPriority> Decide(UDPVoicePacket packet, PlayerRadios myRadios,
@@ -58,7 +55,7 @@ public static class ReceiveDecision
 
             if (radio != null && state != null)
                 if (radio.modulation == Modulation.INTERCOM
-                    || radio.modulation == Modulation.MIDS // ignore LOS and distance: assume a Link16 network. Skips blockedRadios too, see bug #169
+                    || radio.modulation == Modulation.MIDS // no LOS or distance: assume a Link16 network. Not blocked while transmitting either (#169)
                     || globalFrequency
                     || (HasLineOfSight(packet.Frequencies[i], (Modulation)packet.Modulations[i], myPosition,
                             transmitter, settings, out losLoss)
@@ -119,7 +116,7 @@ public static class ReceiveDecision
         return transmitting;
     }
 
-    /// <summary>Half-duplex radios. HAVEQUICK, SATCOM and intercom can receive while transmitting.</summary>
+    /// <summary>Radios that can't receive while transmitting. (MIDS is heard all the same, see #169.)</summary>
     private static bool BlocksWhileTransmitting(Modulation modulation)
     {
         return modulation is Modulation.AM or Modulation.FM or Modulation.SINCGARS or Modulation.MIDS;

@@ -13,7 +13,7 @@ public interface ISettingsDialogs : IDialogs
 
     /// <param name="renaming">The name now, or null for a new profile.</param>
     /// <param name="isTaken">Whether another profile has a name. The user has to choose another one then.</param>
-    /// <returns>A name from <see cref="Common.Settings.ProfileStore.CleanName" />, or null for none.</returns>
+    /// <returns>A name from <see cref="SRS.Settings.ProfileStore.CleanName" />, or null for none.</returns>
     Task<string> AskProfileNameAsync(string renaming, Func<string, bool> isTaken);
 
     /// <summary>Saves where this program is, for the scripts of the game, and says so.</summary>

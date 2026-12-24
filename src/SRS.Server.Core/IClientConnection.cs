@@ -12,6 +12,10 @@ internal interface IClientConnection
     IPAddress Address { get; }
     ConnectionState State { get; }
     void Send(string message);
+
+    /// <summary>For the last thing it is told.</summary>
+    void SendAndDisconnect(string message);
+
     void Disconnect();
 }
 

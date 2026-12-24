@@ -1,6 +1,35 @@
 # SRS modernisation and split plan
 
-Status, 23 December 2026: phases 1 to 6 are done for Windows, and so are the WPF clean-up and the structure rounds. Next is the live test, then Avalonia. Sound and keys on Linux are still to do. Everything is on `modernisation/phase1-tests`, and [overview.md](overview.md) shows what it looks like now. `changes-since-2.4.1.0.md` lists what behaves differently from the release. Bugs found on the way are in `known-bugs.md`.
+**This is the plan as it was made, kept for its reasons.** Names and details in it changed on the way: what the code looks like now
+is in [overview.md](overview.md). What is still to do is in the next section.
+
+Status, 24 December 2026: phases 1 to 6 are done for Windows, and so are the WPF clean-up and the structure rounds. Next is the live test, then Avalonia. Sound and keys on Linux are still to do. Everything is on `modernisation/phase1-tests`, and [overview.md](overview.md) shows what it looks like now. `changes-since-2.5.0.0.md` lists what behaves differently from the release. Bugs found on the way are in `known-bugs.md`.
+
+## What is left
+
+From the review of 24 December 2026, which compared everything with 2.5.0.0. The split itself holds: nothing should be merged or
+split further.
+
+**Before a release**
+
+- The live test, and the Linux server: it builds and is released, but was never run.
+- The open rows of [known-bugs.md](known-bugs.md), above all #176 and #177.
+
+**Before packages are published or Avalonia starts**
+
+1. **Take DCS and LotATC out of the core's state.** `PlayerState` has `GameGuiLastReceived`, `GameExportLastReceived` and
+   `LotATCLastReceived`, so an adapter for another game has to pretend to be both DCS scripts. `DependencyTests` only looks at
+   the names of classes and misses it.
+2. **Decide what is public.** Vendored code (LAME, Speex, `TcpServer`), buffers and messages of adapters are public only because
+   nobody said otherwise. After the first upload each removal breaks somebody.
+3. **Move what every client needs out of the WPF program:** the sounds, the radio models, `awacs-radios.json`, Audio Preview and
+   the choice of a profile for an aircraft.
+4. **One way to find files.** Radio models are looked up in the current folder, sounds in the program's folder.
+5. **Null checks** in `SRS.Client.Core` and `SRS.Server.Core`, then the rest.
+6. **Run the tests on Linux.** They all target Windows, although most don't need it.
+7. **A guide for building a window**, beside the one for a client without: which interfaces it implements, threads and timers.
+
+**Later:** split `RadioMixingProvider.Read` and its tones, and the voice router's loop. Both work and are hard to read.
 
 ## 1. Goals
 
@@ -202,7 +231,7 @@ SRS is used well beyond DCS, mostly in EAM mode (Arma, Star Citizen, and ATC and
    - **How:** a small in-house INI reader and writer (about 150 lines, no dependencies, AOT-friendly) with an explicit mapping table: model property ↔ section and key. The existing key names stay exactly as they are, e.g. `COALITION_AUDIO_SECURITY`. Comments and unknown keys are kept on save, so a file from a newer SRS version isn't damaged by an older one.
    - **Strings round-trip exactly.** SharpConfig mangles some values: anything in `{ }` becomes an array (an EAM password `{x}` throws when read back), and surrounding quotes are eaten (known-bugs #17–19). Values SharpConfig already kept intact are still written in exactly its form. The ones it lost are written as `\"…\"`, with anything unusual inside as `\uXXXX`. SharpConfig never wrote that form, so it can't be mistaken for an old value; plain escaping inside `"…"` could be. An older SRS can still open the file, but shows those few values differently. Arrays are stored with the same per-element quoting, and the empty-string-versus-empty-array case is kept. Every value in `SpecialCharacterSettingsTests` (names like `-=JTF=- Viper`, `{JTF}`, `Pilot "Maverick" Mitchell`, tabs, Unicode, `#`, `;`, `=`) plus FsCheck-generated strings must round-trip.
    - **Old files stay readable in place.** Values written by SharpConfig are read exactly as SharpConfig would read them, quirks included, so existing `server.cfg`, `global.cfg` and profile files keep the same meaning. The golden tests check this against files SharpConfig wrote. The fixes only apply to values the new code writes.
-   - **A copy of the old file is kept.** The first time the new code saves a file that an older SRS wrote, it first copies the original alongside, e.g. `server.cfg.pre-2.5.bak`. Anyone who goes back to an older SRS can restore it, and nothing is silently lost.
+   - **A copy of the old file is kept.** The first time the new code saves a file that an older SRS wrote, it first copies the original alongside, e.g. `server.cfg.old-format.bak`. Anyone who goes back to an older SRS can restore it, and nothing is silently lost.
    - **The client's files** (`global.cfg`, profile `.cfg`) use the same reader. JSON could come later, through a one-way migration, but isn't needed for the split.
 5. **The server also reads environment variables and the command line**, through `Microsoft.Extensions.Configuration` layered over `server.cfg`, e.g. `SRS_SERVER_PORT=5010` or `--Server:Port=5010`. That's what Docker and hosting panels expect. It replaces the hand-rolled `-cfg=` and per-option command-line code in `ServerCommandLine`, and the existing CLI options become aliases. Overrides apply at runtime only and aren't written back into `server.cfg`.
 6. **Validation on load, per setting.** An out-of-range or unreadable value is logged and falls back to that setting's default, instead of the whole file being reset. A file that can't be parsed at all is still backed up, but next to the original (fixes #12).

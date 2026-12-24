@@ -89,7 +89,6 @@ public class SRSMixingSampleProvider : ISampleProvider
 
                 outputSamples = Math.Max(samplesRead, outputSamples);
                 if (samplesRead < count) MixerInputEnded?.Invoke(this, new SampleProviderEventArgs(source));
-                //  sources.RemoveAt(index);
                 index--;
             }
         }
@@ -122,16 +121,6 @@ public class SRSMixingSampleProvider : ISampleProvider
 
         return outputSamples;
     }
-
-    // /// <summary>
-    // /// Adds a WaveProvider as a Mixer input.
-    // /// Must be PCM or IEEE float already
-    // /// </summary>
-    // /// <param name="mixerInput">IWaveProvider mixer input</param>
-    // public void AddMixerInput(IWaveProvider mixerInput)
-    // {
-    //     AddMixerInput(SampleProviderConverters.ConvertWaveProviderIntoSampleProvider(mixerInput));
-    // }
 
     /// <summary>
     ///     Adds a new mixer input

@@ -195,16 +195,20 @@ public sealed class SRSGateway
         Logger.Info("Gateway worker stopped");
     }
 
+    private Task<bool>? _work;
+
     private void WaitForWork(ChannelReader<GatewayEvent> reader, int timeoutMs)
     {
         try
         {
-            var wait = reader.WaitToReadAsync(_stop.Token).AsTask();
-            wait.Wait(timeoutMs);
+            // the same one until something comes: each new one would stay in memory until then
+            _work ??= reader.WaitToReadAsync(_stop.Token).AsTask();
+            if (_work.Wait(timeoutMs)) _work = null;
         }
         catch (Exception)
         {
             // cancelled or completed: the loop condition handles it
+            _work = null;
         }
     }
 

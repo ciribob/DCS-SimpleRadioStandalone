@@ -3,6 +3,8 @@ using System.Buffers;
 using System.Net;
 using System.Net.Sockets;
 using System.Text;
+using System.Threading;
+using System.Threading.Tasks;
 using NLog;
 using SRS.Protocol;
 using SRS.Server.Core.NetCoreServer;
@@ -16,13 +18,12 @@ internal sealed class SRSClientSession : TcpSession, IClientConnection
     private readonly BanList _bannedIps;
     private readonly ServerEvents _events;
 
-    // Far more than any real message; stops a connection that never sends a newline from using up the memory
-    private const int MaxMessageBytes = 1024 * 1024;
-
     // The start of a message whose end hasn't arrived yet
     private readonly ArrayBufferWriter<byte> _partialLine = new();
 
     private string _ip;
+    private int _tooSlow;
+    private bool _failedBefore;
     private int _port;
 
     public SRSClientSession(ServerSync server,
@@ -35,9 +36,37 @@ internal sealed class SRSClientSession : TcpSession, IClientConnection
     public ConnectionState State { get; } = new();
     public IPAddress Address => (Socket.RemoteEndPoint as IPEndPoint)?.Address;
 
+    // Never waits for the client: one that doesn't read would hold the thread
     void IClientConnection.Send(string message)
     {
+        SendAsync(message);
+    }
+
+    void IClientConnection.SendAndDisconnect(string message)
+    {
+        // it has to be on its way before the connection closes, but not at any price
+        Socket.SendTimeout = 1000;
         Send(message);
+        Disconnect();
+    }
+
+    /// <summary>
+    ///     Drops a client that doesn't read what it is sent, or everything would pile up here. Looked at before adding
+    ///     more, because nothing is ever reported as sent to a client that reads nothing at all.
+    /// </summary>
+    public override bool SendAsync(byte[] buffer, long offset, long size)
+    {
+        if (_tooSlow != 0) return false;
+        if (BytesPending + BytesSending <= ClientLimits.WaitingBytes) return base.SendAsync(buffer, offset, size);
+
+        if (Interlocked.Exchange(ref _tooSlow, 1) == 0)
+        {
+            Logger.Warn($"Disconnecting {_ip}:{_port} - it doesn't read what it is sent");
+            // elsewhere: leaving tells all the others, and this may be in the middle of sending to them
+            Task.Run(Disconnect);
+        }
+
+        return false;
     }
 
     void IClientConnection.Disconnect()
@@ -74,16 +103,6 @@ internal sealed class SRSClientSession : TcpSession, IClientConnection
         }
     }
 
-    protected override void OnSent(long sent, long pending)
-    {
-        // Disconnect slow client with 50MB send buffer
-        if (pending > 5e+7)
-        {
-            Logger.Error("Disconnecting - pending is too large");
-            Disconnect();
-        }
-    }
-
     protected override void OnDisconnected()
     {
         _events.RaiseConnection(new ConnectionEvent(false, $"{_ip}:{_port}", State.ClientGuid));
@@ -103,6 +122,7 @@ internal sealed class SRSClientSession : TcpSession, IClientConnection
         {
             var line = received[..newLine];
             received = received[(newLine + 1)..];
+            if (IsTooLong(line)) return;
 
             if (_partialLine.WrittenCount > 0)
             {
@@ -119,14 +139,23 @@ internal sealed class SRSClientSession : TcpSession, IClientConnection
             if (!IsConnected) return;
         }
 
-        if (_partialLine.WrittenCount + received.Length > MaxMessageBytes)
-        {
-            Logger.Warn($"Disconnecting {_ip}:{_port} - sent more than {MaxMessageBytes} bytes without ending a message");
-            Disconnect();
-            return;
-        }
+        if (!IsTooLong(received)) _partialLine.Write(received);
+    }
 
-        _partialLine.Write(received);
+    private bool IsTooLong(ReadOnlySpan<byte> more)
+    {
+        if (_partialLine.WrittenCount + more.Length <= ClientLimits.MessageBytes) return false;
+
+        Logger.Warn($"Disconnecting {_ip}:{_port} - sent a message of more than {ClientLimits.MessageBytes} bytes");
+        Disconnect();
+        return true;
+    }
+
+    /// <summary>A message that can't be handled: worth one error, but not one for each time it is sent.</summary>
+    public void Failed(Exception ex)
+    {
+        Logger.Log(_failedBefore ? LogLevel.Debug : LogLevel.Error, ex, $"Exception handling a message from {_ip}:{_port}");
+        _failedBefore = true;
     }
 
     private static NetworkMessage Decode(ReadOnlySpan<byte> line)
@@ -146,6 +175,7 @@ internal sealed class SRSClientSession : TcpSession, IClientConnection
             return null;
         }
     }
+
     protected override void OnTrySendException(Exception ex)
     {
         Logger.Error(ex, "Caught Client Session Exception");

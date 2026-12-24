@@ -15,7 +15,24 @@ public sealed class DCSAutoConnect : IDisposable
     /// <param name="serverFound">Called with its address and port.</param>
     public DCSAutoConnect(Func<int> port, Func<string, Task> serverFound)
     {
-        _listener = new UDPListener("DCS auto connect", port, message => serverFound(Address(message)));
+        _listener = new UDPListener("DCS auto connect", port, message =>
+        {
+            _ = TellAsync(serverFound, Address(message));
+            return Task.CompletedTask;
+        });
+    }
+
+    // not waited for: the user may be asked, and meanwhile DCS can move to another server
+    private static async Task TellAsync(Func<string, Task> serverFound, string address)
+    {
+        try
+        {
+            await serverFound(address);
+        }
+        catch (Exception ex)
+        {
+            Logger.Error(ex, $"Could not connect to {address}");
+        }
     }
 
     public void Dispose()

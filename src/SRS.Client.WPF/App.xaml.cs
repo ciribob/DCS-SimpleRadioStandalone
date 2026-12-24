@@ -37,19 +37,6 @@ public partial class App : Application
 
     public App()
     {
-#if false
-        // Useful to track down threading issues.
-        if (!ThreadPool.SetMinThreads(1, 1))
-        {
-            Debug.Assert(false, "Unable to set min threads!");
-        }
-
-        if (!ThreadPool.SetMaxThreads(1, 1))
-        {
-            Debug.Assert(false, "Unable to set max threads!");
-        }
-#endif
-
         System.Windows.Forms.Application.EnableVisualStyles();
 
         // Common ones to use are -lang:en-us , -lang:zh , -lang:zh-cn , -lang:fr
@@ -69,7 +56,6 @@ public partial class App : Application
         AppDomain.CurrentDomain.UnhandledException += UnhandledExceptionHandler;
 
         var location = AppDomain.CurrentDomain.BaseDirectory;
-        //var location = Assembly.GetExecutingAssembly().Location;
 
         var dllsToValidate = new[] { "opus.dll", "speexdsp.dll" };
         foreach (var dll in dllsToValidate)

@@ -163,7 +163,7 @@ internal sealed class ClientListExporter
             if (firstSeat != null)
             {
                 //F-14 has RIO IFF Control so use the second seat IFF
-                if (firstSeat.RadioInfo.unit.StartsWith("F-14"))
+                if (firstSeat.RadioInfo.unit?.StartsWith("F-14") == true)
                     //copy second to first
                     firstSeat.RadioInfo.iff = secondSeatPair.Value.RadioInfo.iff;
                 else

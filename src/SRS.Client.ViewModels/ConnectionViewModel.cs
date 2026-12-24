@@ -35,7 +35,8 @@ public sealed partial class ConnectionViewModel : ObservableObject
     [ObservableProperty] private bool _isVoiceConnected;
     private int _attempt;
     private Task _leaving = Task.CompletedTask;
-    private bool _asking;
+    private bool _handlingOffer;
+    private string _nextOffer;
     private int _preparing;
 
     /// <summary>Finds the addresses of a server name.</summary>
@@ -81,66 +82,76 @@ public sealed partial class ConnectionViewModel : ObservableObject
         }
     }
 
-    /// <summary>The game is on this server. Can be called on any thread, and is done when the user has answered.</summary>
+    /// <summary>
+    ///     The game is on this server. Can be called on any thread. The game says it again and again, also while the user
+    ///     is asked: one question is enough, and only the last server counts.
+    /// </summary>
     public Task OfferAsync(string address)
     {
         return _ui.RunAsync(async () =>
         {
-            if (!_settings.Current.AutoConnect)
-            {
-                Logger.Info($"Ignoring auto connect message for {address} - auto connect is off");
-                return;
-            }
+            _nextOffer = address;
+            if (_handlingOffer) return;
 
-            if (!IsConnected)
-            {
-                if (_settings.Current.AutoConnectPrompt && !await MayConnectAsync(address)) return;
-
-                Logger.Info($"Received auto connect message for {address} - Connecting");
-                ServerAddress = address;
-                await ConnectAsync();
-                return;
-            }
-
-            if (ServerAddress == address)
-            {
-                Logger.Info($"Ignoring auto connect message as we are already connected to the server {address}");
-                return;
-            }
-
-            if (_settings.Current.AutoConnectMismatchPrompt &&
-                !await _dialogs.AskToSwitchServerAsync(address, ServerAddress)) return;
-
-            Logger.Info($"Switching from {ServerAddress} to {address}");
-            ServerAddress = address;
-            _preparing++;
-            CanConnect = false;
+            _handlingOffer = true;
             try
             {
-                Leave();
-                await Task.Delay(SwitchDelay);
-                await PrepareAsync();
+                string handled = null;
+                while (_nextOffer is { } next)
+                {
+                    _nextOffer = null;
+                    if (next != handled) await HandleOfferAsync(next);
+                    handled = next;
+                }
             }
             finally
             {
-                CanConnect = --_preparing == 0;
+                _handlingOffer = false;
             }
         });
     }
 
-    private async Task<bool> MayConnectAsync(string address)
+    private async Task HandleOfferAsync(string address)
     {
-        if (_asking) return false; // DCS can say it again before there is an answer
+        if (!_settings.Current.AutoConnect)
+        {
+            Logger.Info($"Ignoring auto connect message for {address} - auto connect is off");
+            return;
+        }
 
-        _asking = true;
+        if (!IsConnected)
+        {
+            if (_settings.Current.AutoConnectPrompt && !await _dialogs.AskToConnectAsync(address)) return;
+            if (IsConnected) return; // by the user, meanwhile
+
+            Logger.Info($"Received auto connect message for {address} - Connecting");
+            ServerAddress = address;
+            await ConnectAsync();
+            return;
+        }
+
+        if (ServerAddress == address)
+        {
+            Logger.Info($"Ignoring auto connect message as we are already connected to the server {address}");
+            return;
+        }
+
+        if (_settings.Current.AutoConnectMismatchPrompt &&
+            !await _dialogs.AskToSwitchServerAsync(address, ServerAddress)) return;
+
+        Logger.Info($"Switching from {ServerAddress} to {address}");
+        ServerAddress = address;
+        _preparing++;
+        CanConnect = false;
         try
         {
-            // the user may have connected meanwhile
-            return await _dialogs.AskToConnectAsync(address) && !IsConnected;
+            Leave();
+            await Task.Delay(SwitchDelay);
+            await PrepareAsync();
         }
         finally
         {
-            _asking = false;
+            CanConnect = --_preparing == 0;
         }
     }
 

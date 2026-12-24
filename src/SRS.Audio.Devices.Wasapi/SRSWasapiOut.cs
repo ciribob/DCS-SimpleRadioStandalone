@@ -433,9 +433,7 @@ internal class SRSWasapiOut : IWavePlayer, IWavePosition
         get => 1;
         set
         {
-            // if (value < 0) throw new ArgumentOutOfRangeException("value", "Volume must be between 0.0 and 1.0");
-            // if (value > 1) throw new ArgumentOutOfRangeException("value", "Volume must be between 0.0 and 1.0");
-            // mmDevice.AudioEndpointVolume.MasterVolumeLevelScalar = value;
+            // the volume is applied while mixing
         }
     }
 

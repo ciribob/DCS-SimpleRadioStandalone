@@ -27,7 +27,6 @@ public class ClientAudioProvider : AudioProvider
     private readonly IClientAudioContext _context;
     private readonly SpeexPreprocessorProvider _preprocessProvider = new SpeexPreprocessorProvider();
 
-    //   private readonly WaveFileWriter waveWriter;
     /// <param name="own">For our own voice, which has no lost packets.</param>
     public ClientAudioProvider(IClientAudioContext context, bool own = false)
     {
@@ -42,7 +41,6 @@ public class ClientAudioProvider : AudioProvider
         for (var i = 0; i < radios; i++)
             VoiceJitterBuffer[i] =
                 new VoiceJitterBuffer(new WaveFormat(Constants.OUTPUT_SAMPLE_RATE, 1)) { NeverLoses = own };
-        //    waveWriter = new NAudio.Wave.WaveFileWriter($@"C:\\temp\\output{RandomFloat()}.wav", new WaveFormat(Constants.OUTPUT_SAMPLE_RATE, 1));
 
 
         _ambientEffectProgress = new Dictionary<string, int>[radios];
@@ -55,8 +53,6 @@ public class ClientAudioProvider : AudioProvider
     public override int AddClientAudioSamples(ClientAudio audio)
     {
         //sort out volume
-        //            var timer = new Stopwatch();
-        //            timer.Start();
 
         var newTransmission = LikelyNewTransmission();
 
@@ -78,10 +74,6 @@ public class ClientAudioProvider : AudioProvider
             return 0;
         }
 
-        //convert the byte buffer to a wave buffer
-        //   var waveBuffer = new WaveBuffer(tmp);
-
-        // waveWriter.WriteSamples(tmp,0,tmp.Length);
         var
             decrytable =
                 audio.Decryptable /* || (audio.Encryption == 0) <--- this test has already been performed by all callers and would require another call to check for STRICT_AUDIO_ENCRYPTION */;
@@ -129,12 +121,6 @@ public class ClientAudioProvider : AudioProvider
                                          || modulation == Modulation.MIDS)
             return;
 
-        // ambient = new Ambient()
-        // {
-        //     abType = "uh1",
-        //     vol = 100f
-        // };
-        //
         var abType = ambient?.abType;
 
         if (string.IsNullOrEmpty(abType)) return;

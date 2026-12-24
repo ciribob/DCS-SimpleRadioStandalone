@@ -79,7 +79,7 @@ Good to know:
 - **Radios:** `client.Session.Controls` tunes and selects them, `client.Session.Player` has their state. Radio 0 is the intercom, so `OwnRadios` starts at radio 1.
 - **Who is talking:** `client.Session.Player.Receiving[radio]` says whether something is received and from whom. There is no event for it: read it on a timer, 20 times a second is plenty.
 - **Threads:** events come on background threads. A user interface has to switch to its own.
-- **Without sound devices:** feed 16 kHz mono sound to `client.Voice.Microphone.Add`, and read 48 kHz stereo from `client.Voice.Mixer.Output`. [SRS.Sample.Headless](https://github.com/ciribob/DCS-SimpleRadioStandalone/tree/master/SRS.Sample.Headless) does that.
+- **Without sound devices:** feed 16 kHz mono sound to `client.Voice.Microphone.Add`, and read 48 kHz stereo from `client.Voice.Mixer.Output`. [SRS.Sample.Headless](https://github.com/ciribob/DCS-SimpleRadioStandalone/tree/master/tools/SRS.Sample.Headless) does that.
 - **Without a game:** `OwnRadios` as above, or the External AWACS mode of the server with `StartExternalAWACSAsync`.
 - **Your own game:** implement `IGameAdapter` and call `session.UpdateRadiosAsync` about once a second. After 10 seconds without it, the radios count as gone.
 
@@ -137,7 +137,7 @@ await client.Ended;
 
 ## Speak for others
 
-`GatewayClient` keeps one connection for many people, and makes it again when it is lost. It has no thread of its own: call `Update` and `Set` for everyone about once a second, always from the same thread. Set `GatewayClient = true` and a GUID of its own for each person. The [DCS voice gateway](https://github.com/ciribob/DCS-SimpleRadioStandalone/tree/master/DCS-SR-Gateway) is a complete example.
+`GatewayClient` keeps one connection for many people, and makes it again when it is lost. It has no thread of its own: call `Update` and `Set` for everyone about once a second, always from the same thread. Set `GatewayClient = true` and a GUID of its own for each person. The [DCS voice gateway](https://github.com/ciribob/DCS-SimpleRadioStandalone/tree/master/src/SRS.DCS.Gateway) is a complete example.
 
 ## Versions
 

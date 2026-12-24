@@ -34,32 +34,6 @@ public partial class SettingsToggleControl : UserControl
          *
          */
 
-        // DataTrigger tg = new DataTrigger()
-        // {
-        //     Binding = new Binding("IsChecked"),
-        //     Value = true
-        // };
-        //
-        // tg.Setters.Add(new Setter()
-        // {
-        //     Property = ToggleButton.ContentProperty,
-        //     Value = "ON"
-        // });
-        //
-        // DataTrigger tg2 = new DataTrigger()
-        // {
-        //     Binding = new Binding("IsChecked"),
-        //     Value = false
-        // };
-        //
-        // tg2.Setters.Add(new Setter()
-        // {
-        //     Property = ToggleButton.ContentProperty,
-        //     Value = "OFF"
-        // });
-        //
-        // Toggle.Style.Triggers.Add(tg);
-
         InitializeComponent();
 
         Toggle.Toggled += (sender, args) =>

@@ -183,6 +183,62 @@ public class ClientRulesTests : IClientConnections
         Assert.ThrowsExactly<JsonException>(() => NetworkMessage.Decode(endless));
     }
 
+    [TestMethod]
+    public void AClientCannotMakeItsDescriptionAsBigAsItLikes() // issue 1051
+    {
+        var (connection, client) = Join("Anna");
+        client.Name = new string('n', 127) + "\U0001F600" + new string('n', 50_000);
+        client.RadioInfo.unit = new string('u', 50_000);
+        client.RadioInfo.ambient.abType = null;
+        client.RadioInfo.radios = Enumerable.Range(0, 5000).Select(i => i == 3 ? null : new RadioData { freq = i }).ToArray();
+
+        _toAll.Clear();
+        Handle(connection, MessageType.RADIO_UPDATE, client);
+        foreach (var known in new[] { _clients[client.ClientGuid], _toAll.Single().Message.Client })
+        {
+            Assert.AreEqual(new string('n', 127), known.Name);
+            Assert.AreEqual(128, known.RadioInfo.unit.Length);
+            Assert.AreEqual("", known.RadioInfo.ambient.abType);
+            Assert.HasCount(Constants.MAX_RADIOS, known.RadioInfo.radios);
+            Assert.AreEqual(Modulation.DISABLED, known.RadioInfo.radios[3].modulation);
+            Assert.AreEqual(4, known.RadioInfo.radios[4].freq);
+        }
+    }
+
+    [TestMethod]
+    public void AGatewayCannotSpeakForEndlessPeople() // issue 1051
+    {
+        var (gateway, _) = Join("Gate");
+        for (var i = 0; i < ClientLimits.GatewayClients + 5; i++)
+            _rules.Handle(gateway, new NetworkMessage
+                { MsgType = MessageType.GATEWAY_CLIENT_FULL_UPDATE, Client = RawSRSConnection.NewClient("Ben") });
+        Assert.HasCount(ClientLimits.GatewayClients + 1, _clients);
+    }
+
+    [TestMethod]
+    [DataRow(null)]
+    [DataRow("abc")]
+    [DataRow("99999999999.0")]
+    public void WithoutAReadableVersionAClientHasToGo(string version) // issue 1051
+    {
+        var connection = Connect();
+        _rules.Handle(connection, new NetworkMessage
+            { MsgType = MessageType.SYNC, Client = RawSRSConnection.NewClient("Anna"), Version = version });
+        Assert.IsFalse(connection.Open);
+        Assert.IsEmpty(_clients);
+    }
+
+    [TestMethod]
+    public void AnAbsurdGuidIsNobody() // issue 1051
+    {
+        var client = RawSRSConnection.NewClient("Anna");
+        client.ClientGuid = new string('g', 1000);
+        Handle(Connect(), MessageType.SYNC, client);
+        var (gateway, _) = Join("Gate");
+        Handle(gateway, MessageType.GATEWAY_CLIENT_FULL_UPDATE, client);
+        Assert.HasCount(1, _clients);
+    }
+
     private string Announced()
     {
         return string.Join(' ', _toAll.Select(sent => sent.Message.MsgType));
@@ -220,6 +276,12 @@ public class ClientRulesTests : IClientConnections
         public void Send(string message)
         {
             Sent.Add(NetworkMessage.Decode(message));
+        }
+
+        public void SendAndDisconnect(string message)
+        {
+            Send(message);
+            Disconnect();
         }
 
         public void Disconnect()

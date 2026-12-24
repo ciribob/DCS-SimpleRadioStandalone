@@ -1,10 +1,10 @@
 # How SRS is built
 
-An overview of the code on `modernisation/phase1-tests`. The reasons are in [modernisation-plan.md](modernisation-plan.md), and what users notice is in [changes-since-2.4.1.0.md](changes-since-2.4.1.0.md).
+An overview of the code on `modernisation/phase1-tests`. The reasons are in [modernisation-plan.md](modernisation-plan.md), and what users notice is in [changes-since-2.5.0.0.md](changes-since-2.5.0.0.md).
 
 ![The layers of SRS](overview.svg)
 
-**In short:** the client and the server are complete without a window. A window, a game or a sound device is something you plug in. In 2.4.1.0 most of this was in the WPF client and one library, `Common`, held together by globals.
+**In short:** the client and the server are complete without a window. A window, a game or a sound device is something you plug in. In 2.5.0.0 most of this was in the WPF client and one library, `Common`, held together by globals.
 
 ## The rules
 

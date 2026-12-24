@@ -82,7 +82,7 @@ public sealed class VoiceReceiver(
             transmitter == null ? null : new Transmitter(transmitter.LatLngPosition, transmitter.LineOfSightLoss),
             ReceiveDecision.BlockedRadios(radios, ptt.Radio, server.RealisticRadioTx),
             new ReceiveSettings(globalFrequencies, server.StrictRadioEncryption, server.LineOfSightEnabled,
-                server.DistanceLimitEnabled, server.RealisticRadioTx));
+                server.DistanceLimitEnabled));
         if (receiving.Count == 0) return;
 
         if (transmitter is not { Muted: true })

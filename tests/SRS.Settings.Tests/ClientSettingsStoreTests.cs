@@ -111,7 +111,7 @@ public class ClientSettingsStoreTests
 
         Golden.AssertText("existing_global_after_save.cfg", Read("global.cfg"));
         Golden.AssertText("existing_hornet_profile_after_load.cfg", Read("Hornet.cfg"));
-        Assert.AreEqual(Golden.ReadText("existing_hornet_profile.cfg"), Read("Hornet.cfg.pre-2.5.bak"));
+        Assert.AreEqual(Golden.ReadText("existing_hornet_profile.cfg"), Read("Hornet.cfg.old-format.bak"));
     }
 
     [TestMethod]

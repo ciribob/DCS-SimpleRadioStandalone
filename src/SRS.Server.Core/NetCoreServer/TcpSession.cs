@@ -83,6 +83,7 @@ public class TcpSession : IDisposable
     internal void Connect(Socket socket)
     {
         Socket = socket;
+        _disconnecting = 0;
 
         // Update the session socket disposed flag
         IsSocketDisposed = false;
@@ -139,7 +140,8 @@ public class TcpSession : IDisposable
     /// <returns>'true' if the section was successfully disconnected, 'false' if the section is already disconnected</returns>
     public virtual bool Disconnect()
     {
-        if (!IsConnected)
+        // SRS: two threads can get here at once, and only one may go on
+        if (!IsConnected || Interlocked.Exchange(ref _disconnecting, 1) != 0)
             return false;
 
         // Reset event args
@@ -213,6 +215,7 @@ public class TcpSession : IDisposable
     private Buffer _sendBufferFlush;
     private SocketAsyncEventArgs _sendEventArg;
     private long _sendBufferFlushOffset;
+    private int _disconnecting;
 
     /// <summary>
     ///     Send data to the client (synchronous)
@@ -558,7 +561,8 @@ public class TcpSession : IDisposable
             OnReceived(_receiveBuffer.Data, 0, size);
 
             // If the receive buffer is full increase its size
-            if (_receiveBuffer.Capacity == size)
+            // (SRS: up to a limit, so that a client can't decide how much memory it gets)
+            if (_receiveBuffer.Capacity == size && size < 64 * 1024)
                 _receiveBuffer.Reserve(2 * size);
         }
 

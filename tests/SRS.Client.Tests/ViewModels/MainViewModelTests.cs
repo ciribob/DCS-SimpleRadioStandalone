@@ -225,6 +225,29 @@ public class MainViewModelTests
     }
 
     [TestMethod]
+    public async Task OnlyTheLastServerCountsWhileTheUserIsAsked() // was known bug #172
+    {
+        await Connection.ConnectAsync();
+        await _client.RaiseConnected();
+        _desktop.Log.Clear();
+        _desktop.SwitchAnswer = new TaskCompletionSource<bool>();
+        var asked = Connection.OfferAsync("127.0.0.1:7000");
+        await Connection.OfferAsync("127.0.0.1:7000"); // a change of slot
+        await Connection.OfferAsync("127.0.0.1:7000");
+        _desktop.Answer = false;
+        _desktop.SwitchAnswer.SetResult(false);
+        await asked;
+        Assert.HasCount(1, _desktop.Log, "asked again after the answer");
+
+        _desktop.SwitchAnswer = new TaskCompletionSource<bool>();
+        asked = Connection.OfferAsync("127.0.0.1:7000");
+        await Connection.OfferAsync("127.0.0.1:8000"); // another server
+        _desktop.SwitchAnswer.SetResult(false);
+        await asked;
+        StringAssert.EndsWith(_desktop.Log.Last(), "to 127.0.0.1:8000");
+    }
+
+    [TestMethod]
     public async Task TheGameCanChooseAnotherServerDuringTheNameLookup() // was known bug #128
     {
         var slow = new TaskCompletionSource<IPAddress[]>();
@@ -592,6 +615,7 @@ public class MainViewModelTests
         }
 
         public TaskCompletionSource<bool> ConnectAnswer { get; set; }
+        public TaskCompletionSource<bool> SwitchAnswer { get; set; }
 
         public Task<bool> AskToConnectAsync(string address)
         {
@@ -602,7 +626,7 @@ public class MainViewModelTests
         public Task<bool> AskToSwitchServerAsync(string advertised, string current)
         {
             Log.Enqueue($"switch from {current} to {advertised}");
-            return Task.FromResult(Answer);
+            return SwitchAnswer?.Task ?? Task.FromResult(Answer);
         }
 
         public Task ShowInvalidAddressAsync()

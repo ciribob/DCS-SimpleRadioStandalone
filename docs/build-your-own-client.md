@@ -154,6 +154,6 @@ await client.Ended;
 | Microphone and speakers | Yes | Not yet |
 | Keys and joysticks | Yes | Not yet |
 
-On Mac and on Linux with an ARM processor there is no voice yet: only the noise suppression library is included, not Opus.
+Opus and the noise suppression are also included for Linux with an ARM processor and for Mac, but nobody has tried them there. MP3 recordings don't work on those.
 
 The sounds of aircraft cockpits (`AudioEffects\Ambient`) are not in the packages because of their size. Without them you hear everything else. To have them, copy the folder from an SRS installation to your program.

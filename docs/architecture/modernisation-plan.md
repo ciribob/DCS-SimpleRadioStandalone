@@ -12,10 +12,10 @@ split further.
 
 **Before a release**
 
-- The live test, and the Linux server: it builds and is released, but was never run.
+- The live test, and the Linux server as released: its library passes the tests on Linux, but the program was never started there.
 - The open rows of [known-bugs.md](known-bugs.md), above all #176 and #177.
 
-**Before packages are published or Avalonia starts** (done, except for Opus on Linux, see 6)
+**Before packages are published or Avalonia starts** (done)
 
 1. **No state of DCS or LotATC in the core** (`5031c86e`). `PlayerState` knows a source for radios, identity and position, whatever
    the game is. `DependencyTests` now also looks at members.
@@ -28,8 +28,8 @@ split further.
 5. **Null checks in every library** (`12246b60`, `c3b7d0b1`), except `SRS.Audio`: its effects and mixing code changes as little as
    possible, because it has to sound the same.
 6. **The tests run on Linux** (`ee2b067e`, `1517eddb`): the job "Tests (Linux)" in `.github/workflows/build.yml` runs five of the six
-   projects, and `SRS.Programs.Tests` stays with Windows. Its first run found #179 and #180. Until #179 has another Opus file, what
-   uses voice fails there.
+   projects, and `SRS.Programs.Tests` stays with Windows. Its first run found #179 and #180. All
+   pass since both were fixed, except the 12 that need Windows sound or input devices and are skipped.
 7. **The guide for building a window** is [build-your-own-window.md](../build-your-own-window.md). Its code was compiled and
    connected to a server.
 
@@ -91,7 +91,7 @@ There's also a stale `Server/Server_s3vspq0t_wpftmp.csproj` (net4.6.1), which is
   - **A `kernel32` P/Invoke** in `DejitterBuffer`.
   - **`ntdll`** in `WineDetector`.
   - **`speexdsp.dll`**: Windows-only, and it sits in the client project.
-  - **`opus` and `lame`**, which have Linux `.so` builds but none for macOS.
+  - **`opus` and `lame`**, which have Linux `.so` builds but none for macOS (Opus has them now).
   - **`WebRtcVadSharp`** for voice detection.
 - **Logging is NLog** called statically (`LogManager.GetCurrentClassLogger`) everywhere.
 - **Tests:** almost none (10 tests), so moving code is risky until characterisation tests exist.

@@ -297,7 +297,7 @@ Package natives per runtime identifier inside the `SRS.Audio` NuGet: `runtimes/{
 
 **miniaudio** becomes the cross-platform audio backend, as `SRS.Audio.Devices.MiniAudio`.
 
-> **Removed for now** (decided on 22 December 2026): it works on Windows and passes the shared tests, but isn't clearly faster than the WASAPI code there, and no program used it. When work on a client for Linux starts, take it back from commit `713a0703`.
+> **Removed for now** (decided on 22 December 2026): it works on Windows and passes the shared tests, but isn't clearly faster than the WASAPI code there, and no program used it. When work on a client for Linux starts, take it back from commit `713a0703`. **It is back since 24 December 2026,** in `src/SRS.Audio.Devices.MiniAudio`, for the Linux version of the Avalonia client.
 
 **The key requirement is low latency, for both capture and playback.** Concretely:
 - Use miniaudio's low-latency performance profile, with small periods (10–20 ms, aligned with the 20 ms and 40 ms Opus frames), and on Windows try WASAPI exclusive mode as an option.

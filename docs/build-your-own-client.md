@@ -21,6 +21,7 @@ Add these for real devices and games:
 | Package | For |
 |---|---|
 | SRS.Audio.Devices.Wasapi | Microphone and speakers on Windows |
+| SRS.Audio.Devices.MiniAudio | Microphone and speakers on Linux and Windows. Not tried on Linux yet |
 | SRS.Input.DirectInput | Keyboard, mouse and joysticks on Windows |
 | SRS.Adapters.DCS, with LotATC and VAICOM | Radios and position from these programs |
 

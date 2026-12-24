@@ -53,8 +53,20 @@ What isn't there is greyed out and says so.
 texts, colours, what is shown or disabled, and what changes in the radios. `AvaloniaOverlayTests` checks what the recording
 doesn't see: scaling, saved place and size, and real clicks.
 
+## Linux
+
+Started on 24 December 2026. The client builds for Linux (`dotnet publish -r linux-x64`), but has never run there.
+
+| | |
+|---|---|
+| Sound | `SRS.Audio.Devices.MiniAudio`: PulseAudio, PipeWire or ALSA. Its Linux file, `native/linux-x64/srs_miniaudio.so`, still has to be built with `native/build.sh`. Without it the client starts without sound |
+| Keys | `WindowKeys`: the keyboard, only while a window of SRS has the focus. Keys have the same numbers as on Windows, so a profile works on both |
+| Not there | Joysticks and mouse buttons, keys while a game has the focus, voice activation, and giving the focus back to DCS |
+
+Windows still uses WASAPI and DirectInput.
+
 ## Known problem
 
 Avalonia 11.2.7 brings `Tmds.DBus.Protocol` 0.20.0, which has a
 [known security problem](https://github.com/advisories/GHSA-xrw6-gwf8-vvr9) (NU1903). It is only used on Linux, where this client
-doesn't run yet. A newer Avalonia should replace it before there is a Linux version or a release.
+doesn't run yet. Avalonia 11.3.24 brings the repaired 0.21.3, and should replace it before anyone uses this on Linux.

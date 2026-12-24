@@ -42,7 +42,7 @@ public class AudioRecordingManager
     private int MaxSamples => SampleRate * MAX_BUFFER_SECONDS;
 
     private AudioRecordingWriterBase _audioRecordingWriter;
-    private string _clientGuid; //player guid
+    private Guid _clientGuid; //player guid
     private bool _processThreadDone;
 
     private bool _stop;
@@ -203,7 +203,7 @@ public class AudioRecordingManager
             return new AudioRecordingOpusWriter(streams, sampleRate, maxSamples);
     }
 
-    public void Start(string clientGuid)
+    public void Start(Guid clientGuid)
     {
         _clientGuid = clientGuid;
         if (!GlobalSettingsStore.Instance.GetClientSettingBool(GlobalSettingsKeys.RecordAudio))
@@ -291,7 +291,7 @@ public class AudioRecordingManager
             _playerRawQueues[radioId]?.Write(transmission, 0, length);
     }
 
-    internal void AppendClientAudio(int radioId, IReadOnlyList<TransmissionSegment> segments)
+    public void AppendClientAudio(int radioId, IReadOnlyList<TransmissionSegment> segments)
     {
         if (_stop || GlobalSettingsStore.Instance.GetClientSettingBool(GlobalSettingsKeys.RecordAudio) == false)
             return;

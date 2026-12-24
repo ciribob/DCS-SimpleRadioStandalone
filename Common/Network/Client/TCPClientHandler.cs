@@ -352,7 +352,7 @@ public class TCPClientHandler : IHandle<DisconnectRequestMessage>, IHandle<UnitU
                                     connectedClient.LineOfSightLoss = 0.0f;
                                     //0.0 is NO LOSS therefore full Line of sight
 
-                                    _clients[serverMessage.Client.ClientGuid] = connectedClient;
+                                    _clients[ShortGuid.Decode(serverMessage.Client.ClientGuid)] = connectedClient;
 
                                     srClient = connectedClient;
 
@@ -400,7 +400,7 @@ public class TCPClientHandler : IHandle<DisconnectRequestMessage>, IHandle<UnitU
                                         //LOS isnt working
                                         client.LineOfSightLoss = 0.0f;
                                         //0.0 is NO LOSS therefore full Line of sight
-                                        _clients[client.ClientGuid] = client;
+                                        _clients[ShortGuid.Decode(client.ClientGuid)] = client;
 
                                         await EventBus.Instance.PublishOnBackgroundThreadAsync(
                                             new SRClientUpdateMessage(client));

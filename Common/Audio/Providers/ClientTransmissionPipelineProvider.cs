@@ -25,7 +25,7 @@ using System.Threading.Tasks;
 namespace Ciribob.DCS.SimpleRadio.Standalone.Common.Audio.Providers
 {
     // #TODO: ISampleProvider?
-    internal class ClientTransmissionPipelineProvider
+    public class ClientTransmissionPipelineProvider
     {
         public ClientTransmissionPipelineProvider()
         {
@@ -243,13 +243,13 @@ namespace Ciribob.DCS.SimpleRadio.Standalone.Common.Audio.Providers
 
             SRClientBase sender = null;
             var guid = transmission.Guid;
-            if (guid == null)
+            if (guid == Guid.Empty)
             {
                 guid = transmission.OriginalClientGuid;
             }
 
             var candidateModel = string.Empty;
-            if (PerRadioModelEffect && guid != null && ConnectedClientsSingleton.Instance.Clients.TryGetValue(guid, out sender))
+            if (PerRadioModelEffect && guid != Guid.Empty && ConnectedClientsSingleton.Instance.Clients.TryGetValue(guid, out sender))
             {
                 if (sender != null && sender.RadioInfo != null && sender.RadioInfo.radios != null)
                 {

@@ -1,4 +1,6 @@
-﻿using Ciribob.DCS.SimpleRadio.Standalone.Common.Audio.Models;
+﻿using Ciribob.DCS.SimpleRadio.Standalone.Common;
+using Ciribob.DCS.SimpleRadio.Standalone.Common.Audio.Models;
+using Ciribob.DCS.SimpleRadio.Standalone.Common.Audio.Providers;
 using Ciribob.DCS.SimpleRadio.Standalone.Common.Audio.Recording;
 using Ciribob.DCS.SimpleRadio.Standalone.Common.Helpers;
 using Ciribob.DCS.SimpleRadio.Standalone.Common.Models.Player;
@@ -9,13 +11,14 @@ using System;
 using System.Collections.Generic;
 using System.Runtime.InteropServices;
 
-namespace Ciribob.DCS.SimpleRadio.Standalone.Common.Audio.Providers;
+namespace Ciribob.DCS.SimpleRadio.Standalone.Client.Audio.Providers;
 
 public class RadioMixingProvider : ISampleProvider
 {
     private static readonly Logger logger = LogManager.GetCurrentClassLogger();
     private readonly AudioRecordingManager _audioRecordingManager = AudioRecordingManager.Instance;
 
+    private readonly RadioToneProvider _toneProvider = new();
     private readonly CachedAudioEffectProvider _cachedAudioEffectsProvider;
     private readonly BufferedWaveProvider effectsBuffer;
     private readonly ISampleProvider effectsProvider;
@@ -30,7 +33,6 @@ public class RadioMixingProvider : ISampleProvider
     private readonly List<ClientAudioProvider> sources;
 
     private Modulation lastModulation = Modulation.DISABLED;
-    private bool IsReceiving { get; set; } = false;
 
     private float[] mixBuffer;
     private int availableInBuffer = 0;
@@ -72,20 +74,15 @@ public class RadioMixingProvider : ISampleProvider
     /// <returns>Number of samples read</returns>
     public int Read(Span<float> buffer)
     {
-        // Accumulate in local mono buffer before switching to stereo.
-        //ask for count/2 as the source is MONO but the request for this is STEREO
-        var monoBufferLength = buffer.Length / 2; // Array pool can give us an array that is larger.
-        using var monoBuffer = new PooledArray<float>(monoBufferLength);
-        monoBuffer.Span.Clear();
-
+        var totalRequestedSamples = buffer.Length;
         // Read effects.
-        var monoOffset = ReadEffects(monoBuffer.Span);
+        buffer = buffer.Slice(ReadEffects(buffer));
 
         // Read any available audio that we have queued up.
-        monoOffset += ReadMixBuffer(monoBuffer.Span.Slice(monoOffset));
+        buffer = buffer.Slice(ReadMixBuffer(buffer));
 
         // Are we starved? Rehydrate.
-        if (monoOffset < monoBufferLength)
+        if (!buffer.IsEmpty)
         {
             List<TransmissionSegment> segments = null; 
 
@@ -98,7 +95,7 @@ public class RadioMixingProvider : ISampleProvider
                 {
                     segments = new(sources.Count);
                     var index = sources.Count - 1;
-                    var desired = monoBufferLength - monoOffset;
+                    var desired = buffer.Length;
                     while (index >= 0)
                     {
                         var source = sources[index];
@@ -141,7 +138,8 @@ public class RadioMixingProvider : ISampleProvider
             }
 
             // #FIXME: Should copy into mixBuffer, and use that throughout as our primary mixdown here.
-            monoOffset += HandleStartEndTones(hasIncomingAudio || availableInBuffer > 0, ky58Tone, monoBuffer.Span.Slice(monoOffset));
+            _toneProvider.Update(hasIncomingAudio || availableInBuffer > 0, ky58Tone, lastModulation);
+            buffer = buffer.Slice(_toneProvider.Read(MemoryMarshal.AsBytes(buffer)) / 4);
 
             // Queue new audio (if any).
             if (hasIncomingAudio)
@@ -167,7 +165,7 @@ public class RadioMixingProvider : ISampleProvider
                     availableInBuffer += targetSpan.Length;
 
                     // Drain newly queued audio.
-                    monoOffset += ReadMixBuffer(monoBuffer.Span.Slice(monoOffset));
+                    buffer = buffer.Slice(ReadMixBuffer(buffer));
                 }
                 catch (Exception e)
                 {
@@ -185,14 +183,10 @@ public class RadioMixingProvider : ISampleProvider
             }
         }
 
+        // zero out any remaining samples.
+        buffer.Clear();
 
-        if (monoOffset > 0)
-        {
-             // We have available data, make it stereo and copy to target.
-            SeparateAudio(monoBuffer.Span.Slice(0, monoOffset), buffer, radioId);
-        }
-
-        return monoOffset * 2; // double because of mono -> stereo.
+        return totalRequestedSamples;
     }
 
     /// <summary>
@@ -228,32 +222,6 @@ public class RadioMixingProvider : ISampleProvider
         }
     }
 
-    private int HandleStartEndTones(bool isActive, bool encryption, Span<float> buffer)
-    {
-        if (isActive ^ IsReceiving)
-        {
-            // State change.
-            if (isActive)
-            {
-                // Start
-                effectsBuffer.ClearBuffer(); // In case we were playing the end tone, cut it short.
-                PlaySoundEffectStartReceive(encryption, lastModulation);
-                IsReceiving = true;
-            }
-            else
-            {
-                IsReceiving = false;
-                // end.
-                //TODO not sure about simultaneous
-                //We used to have this logic https://github.com/ciribob/DCS-SimpleRadioStandalone/blob/cd8fcbf7e2b2fafcf30875fc958276e3083e0ebb/DCS-SR-Client/Network/UDPVoiceHandler.cs#L135
-                //if (!radioReceivingState.IsSimultaneous)
-                PlaySoundEffectEndReceive(lastModulation);
-            }
-        }
-
-        return ReadEffects(buffer);
-    }
-
     private int ReadEffects(Span<float> buffer)
     {
         //read
@@ -272,65 +240,6 @@ public class RadioMixingProvider : ISampleProvider
         }
 
         return samplesRead;
-    }
-
-    private void PlaySoundEffectEndReceive(Modulation modulation)
-    {
-        if (!profileSettings.GetClientSettingBool(ProfileSettingsKeys.RadioRxEffects_End)) return;
-
-        var midsTone = profileSettings.GetClientSettingBool(ProfileSettingsKeys.MIDSRadioEffect);
-
-        CachedAudioEffect effect = null;
-        if (radioId == 0)
-        {
-            effect = _cachedAudioEffectsProvider.SelectedIntercomTransmissionEndEffect;
-        }
-        else if (modulation == Modulation.MIDS && midsTone)
-        {
-            //end receive tone for MIDS
-            effect = _cachedAudioEffectsProvider.MIDSEndTone;
-        }
-        else
-        {
-            effect = _cachedAudioEffectsProvider.SelectedRadioTransmissionEndEffect;
-        }
-
-        if (effect != null && effect.Loaded)
-        {
-            effectsBuffer.AddSamples(MemoryMarshal.AsBytes(effect.AudioEffectFloat));
-        }
-    }
-
-    public void PlaySoundEffectStartReceive(bool encrypted, Modulation modulation)
-    {
-        if (!profileSettings.GetClientSettingBool(ProfileSettingsKeys.RadioRxEffects_Start)) return;
-
-        var midsTone = profileSettings.GetClientSettingBool(ProfileSettingsKeys.MIDSRadioEffect);
-
-        if (modulation == Modulation.MIDS && midsTone)
-            //no tone for MIDS
-            return;
-
-        CachedAudioEffect effect = null;
-        if (radioId == 0)
-        {
-            effect = _cachedAudioEffectsProvider.SelectedIntercomTransmissionStartEffect;
-        }
-        else if (encrypted &&
-                 profileSettings.GetClientSettingBool(ProfileSettingsKeys
-                     .RadioEncryptionEffects))
-        {
-            effect = _cachedAudioEffectsProvider.KY58EncryptionEndTone;
-        }
-        else
-        {
-            effect = _cachedAudioEffectsProvider.SelectedRadioTransmissionStartEffect;
-        }
-        
-        if (effect != null && effect.Loaded)
-        {
-            effectsBuffer.AddSamples(MemoryMarshal.AsBytes(effect.AudioEffectFloat));
-        }
     }
 
     public void PlaySoundEffectStartTransmit(bool encrypted, float volume, Modulation modulation)
@@ -390,78 +299,6 @@ public class RadioMixingProvider : ISampleProvider
         if (effect != null && effect.Loaded)
         {
             effectsBuffer.AddSamples(MemoryMarshal.AsBytes(effect.AudioEffectFloat));
-        }
-    }
-
-
-    public void SeparateAudio(ReadOnlySpan<float> srcFloat, Span<float> dstFloat,
-        int radioId)
-    {
-        ProfileSettingsKeys? settingType = null;
-        switch (radioId)
-        {
-            case 0:
-                settingType = ProfileSettingsKeys.IntercomChannel;
-                break;
-            case 1:
-                settingType = ProfileSettingsKeys.Radio1Channel;
-                break;
-            case 2:
-                settingType = ProfileSettingsKeys.Radio2Channel;
-                break;
-            case 3:
-                settingType = ProfileSettingsKeys.Radio3Channel;
-                break;
-            case 4:
-                settingType = ProfileSettingsKeys.Radio4Channel;
-                break;
-            case 5:
-                settingType = ProfileSettingsKeys.Radio5Channel;
-                break;
-            case 6:
-                settingType = ProfileSettingsKeys.Radio6Channel;
-                break;
-            case 7:
-                settingType = ProfileSettingsKeys.Radio7Channel;
-                break;
-            case 8:
-                settingType = ProfileSettingsKeys.Radio8Channel;
-                break;
-            case 9:
-                settingType = ProfileSettingsKeys.Radio9Channel;
-                break;
-            case 10:
-                settingType = ProfileSettingsKeys.Radio10Channel;
-                break;
-        };
-
-        float balance = 0f;
-        if (settingType.HasValue)
-        {
-            try
-            {
-                balance = profileSettings.GetClientSettingFloat(settingType.Value);
-            }
-            catch (Exception)
-            {
-                //ignore
-            }
-        }
-
-        CreateBalancedMix(srcFloat, dstFloat, balance);
-    }
-
-    public static void CreateBalancedMix(ReadOnlySpan<float> srcFloat, Span<float> dstFloat, float balance)
-    {
-        balance = Math.Clamp(balance, -1f, 1f);
-        var left = (1.0f - balance) / 2.0f;
-        var right = 1.0f - left;
-
-        //temp set of mono floats
-        for (var i = 0; i < srcFloat.Length; ++i)
-        {
-            dstFloat[2 * i] = srcFloat[i] * left;
-            dstFloat[2 * i + 1] = srcFloat[i] * right;
         }
     }
 }

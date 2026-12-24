@@ -27,19 +27,18 @@ public class UDPVoiceHandler
     });
 
     public ChannelWriter<byte[]> Outgoing => _outgoing.Writer;
-    private readonly string _guid;
     private readonly byte[] _guidAsciiBytes;
 
-    public string Guid => _guid;
+    public Guid Guid { get; private init; }
     public byte[] GuidAsAsciiBytes => _guidAsciiBytes;
     private CancellationTokenSource _stopRequest;
     private readonly IPEndPoint _serverEndpoint;
     private bool _started;
 
-    public UDPVoiceHandler(string guid, IPEndPoint endPoint)
+    public UDPVoiceHandler(Guid guid, IPEndPoint endPoint)
     {
-        _guid = guid;
-        _guidAsciiBytes = Encoding.ASCII.GetBytes(guid);
+        Guid = guid;
+        _guidAsciiBytes = Encoding.ASCII.GetBytes(ShortGuid.Encode(guid));
 
         _serverEndpoint = endPoint;
 

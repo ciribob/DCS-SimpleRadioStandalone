@@ -707,7 +707,7 @@ public class MainWindowViewModel : PropertyChangedBaseClass, IHandle<TCPClientSt
         {
             try
             {
-                _audioManager.StartEncoding(ClientState.ShortGUID, InputManager, endPoint);
+                _audioManager.StartEncoding(ClientState.Guid, InputManager, endPoint);
             }
             catch (Exception ex)
             {

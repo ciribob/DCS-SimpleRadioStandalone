@@ -24,7 +24,7 @@ public class ExternalAudioClient : IHandle<TCPClientStatusMessage>
     private Modulation[] modulation;
     private byte[] modulationBytes;
 
-    private readonly string Guid = ShortGuid.NewGuid();
+    private readonly ShortGuid Guid = ShortGuid.NewGuid();
 
     private TaskCompletionSource completedTCS = new();
     private CancellationTokenSource finished;

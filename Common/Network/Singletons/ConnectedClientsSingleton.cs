@@ -20,10 +20,10 @@ public sealed class ConnectedClientsSingleton : PropertyChangedBaseClass
 
     }
 
-    public ConcurrentDictionary<string, SRClientBase> Clients { get; } = new();
+    public ConcurrentDictionary<Guid, SRClientBase> Clients { get; } = new();
 
     public static ConnectedClientsSingleton Instance { get; } = new();
-    public SRClientBase this[string key]
+    public SRClientBase this[Guid key]
     {
         get => Clients[key];
         set
@@ -43,7 +43,7 @@ public sealed class ConnectedClientsSingleton : PropertyChangedBaseClass
         NotifyPropertyChanged(nameof(Total));
     }
 
-    public bool TryRemove(string key, out SRClientBase value)
+    public bool TryRemove(Guid key, out SRClientBase value)
     {
         var result = Clients.TryRemove(key, out value);
         if (result) NotifyPropertyChanged(nameof(Total));
@@ -56,13 +56,22 @@ public sealed class ConnectedClientsSingleton : PropertyChangedBaseClass
         NotifyPropertyChanged(nameof(Total));
     }
 
-    public bool TryGetValue(string key, out SRClientBase value)
-    {
-        return Clients.TryGetValue(key, out value);
-    }
+    
 
     public bool TryGetValue(Guid guid, out SRClientBase value)
     {
-        return Clients.TryGetValue(ShortGuid.Encode(guid), out value);
+        return Clients.TryGetValue(guid, out value);
     }
+
+    #region Legacy string-based
+    public bool TryGetValue(string key, out SRClientBase value)
+    {
+        return TryGetValue(ShortGuid.Decode(key), out value);
+    }
+
+    public bool TryRemove(string key, out SRClientBase value)
+    {
+        return TryRemove(ShortGuid.Decode(key), out value);
+    }
+    #endregion Legacy string-based
 }

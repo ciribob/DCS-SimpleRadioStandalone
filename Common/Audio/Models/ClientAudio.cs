@@ -1,12 +1,13 @@
 ﻿using Ciribob.DCS.SimpleRadio.Standalone.Common.Models;
 using Ciribob.DCS.SimpleRadio.Standalone.Common.Models.Player;
+using System;
 
 namespace Ciribob.DCS.SimpleRadio.Standalone.Common.Audio.Models;
 
 public class ClientAudio
 {
     public byte[] EncodedAudio { get; set; }
-    public string ClientGuid { get; set; }
+    public Guid ClientGuid { get; set; }
     public long ReceiveTime { get; set; }
     public int ReceivedRadio { get; set; }
     public double Frequency { get; set; }
@@ -19,7 +20,7 @@ public class ClientAudio
     public double RecevingPower { get; set; }
     public float LineOfSightLoss { get; set; }
     public ulong PacketNumber { get; set; }
-    public string OriginalClientGuid { get; set; }
+    public Guid OriginalClientGuid { get; set; }
     public bool IsSecondary { get; set; }
     public bool NoAudioEffects { get; set; }
     public Ambient Ambient { get; set; }

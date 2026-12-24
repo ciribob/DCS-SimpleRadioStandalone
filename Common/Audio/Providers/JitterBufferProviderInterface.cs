@@ -8,7 +8,7 @@ using System.Threading;
 
 namespace Ciribob.DCS.SimpleRadio.Standalone.Common.Audio.Providers;
 
-internal class JitterBufferProviderInterface
+public class JitterBufferProviderInterface
 {
     public static readonly TimeSpan JITTER_MS = TimeSpan.FromMilliseconds(400);
 
@@ -22,7 +22,7 @@ internal class JitterBufferProviderInterface
 
     private DeJitteredTransmission lastTransmission;
 
-    internal JitterBufferProviderInterface(WaveFormat waveFormat)
+    public JitterBufferProviderInterface(WaveFormat waveFormat)
     {
         WaveFormat = waveFormat;
     }
@@ -139,7 +139,7 @@ internal class JitterBufferProviderInterface
         return read;
     }
 
-    internal ref DeJitteredTransmission Read(int count)
+    public ref DeJitteredTransmission Read(int count)
     {
         var pcmBuffer = PCMPool.Rent(count);
         var pcmSpan = pcmBuffer.AsSpan(0, count);
@@ -178,7 +178,7 @@ internal class JitterBufferProviderInterface
         return ref lastTransmission;
     }
 
-    internal void AddSamples(JitterBufferAudio jitterBufferAudio)
+    public void AddSamples(JitterBufferAudio jitterBufferAudio)
     {
         // External tools (like DCS radio) may send data at their own rhythm.
         // Assuming it's constant (at least), we should be able to honor them just fine.
@@ -192,7 +192,7 @@ internal class JitterBufferProviderInterface
         });
     }
 
-    internal void Dispose(ref DeJitteredTransmission transmission)
+    public void Dispose(ref DeJitteredTransmission transmission)
     {
         if (transmission.PCMMonoAudio != null)
         {

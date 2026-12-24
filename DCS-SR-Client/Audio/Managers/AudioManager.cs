@@ -1,4 +1,5 @@
 ﻿using Caliburn.Micro;
+using Ciribob.DCS.SimpleRadio.Standalone.Client.Audio.Providers;
 using Ciribob.DCS.SimpleRadio.Standalone.Client.Singletons;
 using Ciribob.DCS.SimpleRadio.Standalone.Common;
 using Ciribob.DCS.SimpleRadio.Standalone.Common.Audio.Models;
@@ -7,6 +8,7 @@ using Ciribob.DCS.SimpleRadio.Standalone.Common.Audio.Providers;
 using Ciribob.DCS.SimpleRadio.Standalone.Common.Audio.Recording;
 using Ciribob.DCS.SimpleRadio.Standalone.Common.Audio.Utility;
 using Ciribob.DCS.SimpleRadio.Standalone.Common.Helpers;
+using Ciribob.DCS.SimpleRadio.Standalone.Common.Models;
 using Ciribob.DCS.SimpleRadio.Standalone.Common.Models.EventMessages;
 using Ciribob.DCS.SimpleRadio.Standalone.Common.Models.Player;
 using Ciribob.DCS.SimpleRadio.Standalone.Common.Network.Client;
@@ -43,7 +45,7 @@ public class AudioManager : IHandle<SRClientUpdateMessage>
 
     private readonly AudioRecordingManager _audioRecordingManager = AudioRecordingManager.Instance;
 
-    private readonly ConcurrentDictionary<string, ClientAudioProvider> _clientsBufferedAudio = new();
+    private readonly ConcurrentDictionary<Guid, ClientAudioProvider> _clientsBufferedAudio = new();
 
     private readonly ClientStateSingleton _clientStateSingleton = ClientStateSingleton.Instance;
     private readonly ConnectedClientsSingleton _clients = ConnectedClientsSingleton.Instance;
@@ -74,6 +76,7 @@ public class AudioManager : IHandle<SRClientUpdateMessage>
     //private Stopwatch _stopwatch = new();
 
     private UDPClientAudioProcessor _udpClientAudioProcessor;
+    private IncomingVoicePacketManager _incomingVoiceManager;
     private VolumeSampleProviderWithPeak _volumeSampleProvider;
 
     private VoiceActivityDetector _voxDetection = new(Constants.MIC_SAMPLE_RATE, Constants.MIC_INPUT_AUDIO_LENGTH_MS);
@@ -247,7 +250,7 @@ public class AudioManager : IHandle<SRClientUpdateMessage>
         Task.Run(OnAudioPacketAvailableAsync);
     }
 
-    public void StartEncoding(string guid, InputDeviceManager inputManager,
+    public void StartEncoding(Guid guid, InputDeviceManager inputManager,
         IPEndPoint endPoint)
     {
         InitEncoders();
@@ -297,10 +300,11 @@ public class AudioManager : IHandle<SRClientUpdateMessage>
 
         //Start UDP handler
         _udpClientAudioProcessor = new UDPClientAudioProcessor(new UDPVoiceHandler(guid, endPoint), this);
+        _incomingVoiceManager = new(_clients, _clientStateSingleton, _serverSettings, _globalSettings, _udpClientAudioProcessor, this);
 
         EventBus.Instance.SubscribeOnBackgroundThread(this);
 
-        AudioRecordingManager.Instance.Start(ClientStateSingleton.Instance.ShortGUID);
+        AudioRecordingManager.Instance.Start(ClientStateSingleton.Instance.Guid);
     }
 
     private float GetRadioPanning(int radioId)
@@ -549,7 +553,7 @@ public class AudioManager : IHandle<SRClientUpdateMessage>
         _radioMixers = new(_clientStateSingleton.DcsPlayerRadioInfo.radios.Length);
         for (var i = 0; i < _clientStateSingleton.DcsPlayerRadioInfo.radios.Length; i++)
         {
-            var radioMixer = new RadioMixingProvider(stereoWaveFormat, i);
+            var radioMixer = new RadioMixingProvider(Constants.OutputWaveFormat, i);
             var pannedRadio = new PanningSampleProvider(radioMixer)
             {
                 Pan = GetRadioPanning(i),
@@ -569,6 +573,7 @@ public class AudioManager : IHandle<SRClientUpdateMessage>
     {
         lock (lockObj)
         {
+            _incomingVoiceManager = null;
             //Stop input handler
             _capture?.Dispose();
             _capture = null;
@@ -643,7 +648,7 @@ public class AudioManager : IHandle<SRClientUpdateMessage>
     {
         //TODO test this
         ClientAudioProvider clientAudio = null;
-        _clientsBufferedAudio.TryRemove(srClient.ClientGuid, out clientAudio);
+        _clientsBufferedAudio.TryRemove(ShortGuid.Decode(srClient.ClientGuid), out clientAudio);
 
         if (clientAudio == null) return;
 

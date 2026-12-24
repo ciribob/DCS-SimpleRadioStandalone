@@ -1,4 +1,5 @@
 ﻿using Ciribob.DCS.SimpleRadio.Standalone.Common.Models.Player;
+using System;
 
 namespace Ciribob.DCS.SimpleRadio.Standalone.Common.Audio.Models;
 
@@ -22,9 +23,9 @@ public struct DeJitteredTransmission
     public int PCMAudioLength { get; set; }
     public bool NoAudioEffects { get; internal init; }
 
-    public string Guid { get; internal init; }
+    public Guid Guid { get; internal init; }
 
-    public string OriginalClientGuid { get; internal init; }
+    public Guid OriginalClientGuid { get; internal init; }
     public double ReceivingPower { get; internal init; }
     public float LineOfSightLoss { get; internal init; }
     public Ambient Ambient { get; internal init; }

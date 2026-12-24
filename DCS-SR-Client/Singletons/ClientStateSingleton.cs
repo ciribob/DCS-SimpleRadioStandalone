@@ -49,7 +49,7 @@ public sealed class ClientStateSingleton : PropertyChangedBaseClass, IHandle<TCP
     {
         RadioSendingState = new RadioSendingState();
 
-        ShortGUID = ShortGuid.NewGuid();
+        _shortGuid = ShortGuid.NewGuid();
         DcsPlayerRadioInfo = new DCSPlayerRadioInfo();
         PlayerCoaltionLocationMetadata = new DCSPlayerSideInfo();
 
@@ -131,7 +131,9 @@ public sealed class ClientStateSingleton : PropertyChangedBaseClass, IHandle<TCP
         }
     }
 
-    public string ShortGUID { get; }
+    private ShortGuid _shortGuid;
+    public string ShortGUID => _shortGuid.Value;
+    public Guid Guid => _shortGuid.Guid;
 
     public bool IsConnectionErrored
     {
@@ -187,7 +189,7 @@ public sealed class ClientStateSingleton : PropertyChangedBaseClass, IHandle<TCP
 
     public int IntercomOffset { get; set; }
 
-    public Task HandleAsync(TCPClientStatusMessage message, CancellationToken cancellationToken)
+    public async Task HandleAsync(TCPClientStatusMessage message, CancellationToken cancellationToken)
     {
         IsConnected = message.Connected;
 
@@ -198,9 +200,8 @@ public sealed class ClientStateSingleton : PropertyChangedBaseClass, IHandle<TCP
         else
         {
             IsConnectionErrored = false;
-        }
 
-        return Task.CompletedTask;
+        }
     }
 
     public bool ShouldUseLotATCPosition()
@@ -240,7 +241,7 @@ public sealed class ClientStateSingleton : PropertyChangedBaseClass, IHandle<TCP
         var count = 0;
 
         foreach (var client in ConnectedClientsSingleton.Instance.Clients)
-            if (!client.Key.Equals(ShortGUID))
+            if (!client.Key.Equals(Guid))
                 // check that either coalition radio security is disabled OR the coalitions match
                 if (global || !coalitionSecurity || client.Value.Coalition == currentClientPos.side)
                 {

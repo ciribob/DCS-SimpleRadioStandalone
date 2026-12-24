@@ -6,26 +6,26 @@ namespace Ciribob.DCS.SimpleRadio.Standalone.Common.Audio.Models;
 
 public class JitterBufferAudio
 {
-    public float[] Audio { get; internal init; }
+    public float[] Audio { get; init; }
 
-    public ulong PacketNumber { get; internal init; }
+    public ulong PacketNumber { get; init; }
 
-    public int ReceivedRadio { get; internal init; }
+    public int ReceivedRadio { get; init; }
 
-    public Modulation Modulation { get; internal init; }
+    public Modulation Modulation { get; init; }
 
-    public bool Decryptable { get; internal init; }
+    public bool Decryptable { get; init; }
 
-    public float Volume { get; internal init; }
-    public bool IsSecondary { get; internal init; }
+    public float Volume { get; init; }
+    public bool IsSecondary { get; init; }
 
-    public double Frequency { get; internal init; }
-    public bool NoAudioEffects { get; internal init; }
+    public double Frequency { get; init; }
+    public bool NoAudioEffects { get; init; }
 
-    public string Guid { get; internal init; }
-    public string OriginalClientGuid { get; internal init; }
-    public short Encryption { get; internal init; }
-    public double ReceivingPower { get; internal init; }
-    public float LineOfSightLoss { get; internal init; }
-    public Ambient Ambient { get; internal init; }
+    public Guid Guid { get; init; }
+    public Guid OriginalClientGuid { get; init; }
+    public short Encryption { get; init; }
+    public double ReceivingPower { get; init; }
+    public float LineOfSightLoss { get; init; }
+    public Ambient Ambient { get; init; }
 }

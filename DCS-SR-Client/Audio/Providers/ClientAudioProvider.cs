@@ -10,8 +10,11 @@ using System.Runtime.InteropServices;
 using Ciribob.DCS.SimpleRadio.Standalone.Common.Audio.Utility;
 using Ciribob.DCS.SimpleRadio.Standalone.Common.Helpers;
 using NAudio.Effects;
+using Ciribob.DCS.SimpleRadio.Standalone.Common.Audio.Providers;
+using Ciribob.DCS.SimpleRadio.Standalone.Common;
+using Ciribob.DCS.SimpleRadio.Standalone.Client.Singletons;
 
-namespace Ciribob.DCS.SimpleRadio.Standalone.Common.Audio.Providers;
+namespace Ciribob.DCS.SimpleRadio.Standalone.Client.Audio.Providers;
 
 public class ClientAudioProvider : AudioProvider
 {
@@ -320,7 +323,14 @@ public class ClientAudioProvider : AudioProvider
 
         var transmission = JitterBufferProviderInterface[radioId].Read(desired);
         if (transmission.PCMAudioLength == 0)
+        {
+            ClientStateSingleton.Instance.DcsPlayerRadioInfo.radios[radioId].ReceivedFrom = Guid.Empty;
+            ClientStateSingleton.Instance.DcsPlayerRadioInfo.radios[radioId].IsReceiving = false;
             return null;
+        }
+
+        ClientStateSingleton.Instance.DcsPlayerRadioInfo.radios[radioId].ReceivedFrom = transmission.Guid;
+        ClientStateSingleton.Instance.DcsPlayerRadioInfo.radios[radioId].IsReceiving = true;
 
         var pcmSpan = transmission.PCMMonoAudio.AsSpan(0, transmission.PCMAudioLength);
         AutomaticGainControls[radioId].Process(pcmSpan);

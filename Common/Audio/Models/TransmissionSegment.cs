@@ -15,8 +15,8 @@ namespace Ciribob.DCS.SimpleRadio.Standalone.Common.Audio.Models
         public float[] Audio { get; }
         public bool HasEncryption { get; }
         public bool Decryptable { get; }
-        public string OriginalClientGuid { get; }
-        public string ClientGuid { get; }
+        public Guid OriginalClientGuid { get; }
+        public Guid ClientGuid { get; }
         public bool IsSecondary {  get; }
         public Modulation Modulation { get; }
         public double ReceivingPower { get; }

@@ -297,7 +297,7 @@ public class ServerSync : TcpServer, IHandle<ServerSettingsChangedMessage>
             return true;
         }
 
-        // without it, anybody who knows a client's GUID can connect and say they are that client
+        // CHECK_CLIENT_ADDRESS: a connected client is only taken from the address it connected from
         if (CheckClientAddress() && _clients.TryGetValue(guid, out var owner) && owner.ClientSession != state.Id &&
             !GatewayPolicy.SameMachine(owner.ConnectionAddress, state.RemoteEndPoint?.Address))
         {

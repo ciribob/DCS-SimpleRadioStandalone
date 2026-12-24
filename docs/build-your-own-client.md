@@ -149,8 +149,8 @@ await client.Ended;
 
 | | Windows x64 | Linux x64 |
 |---|---|---|
-| Connection, radios, mixing | Yes | Should work, not tested yet |
-| Noise suppression | Yes | Included, not tested yet |
+| Connection, voice, radios, mixing | Yes | Yes |
+| Noise suppression | Yes | Yes |
 | Microphone and speakers | Yes | Not yet |
 | Keys and joysticks | Yes | Not yet |
 

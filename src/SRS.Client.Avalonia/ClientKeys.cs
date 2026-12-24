@@ -27,8 +27,10 @@ public sealed class ClientKeys : IKeys
     {
         _input = new Lazy<(InputDevices, KeyListener)>(() =>
         {
-            var devices = new InputDevices(new DirectInputBackend(window.TryGetPlatformHandle()?.Handle ?? 0,
-                () => session.Settings.Current, Environment.CurrentDirectory));
+            var devices = new InputDevices(OperatingSystem.IsWindows()
+                ? new DirectInputBackend(window.TryGetPlatformHandle()?.Handle ?? 0,
+                    () => session.Settings.Current, Environment.CurrentDirectory)
+                : new WindowKeys());
             devices.Failed += device =>
             {
                 // without keys on it there is nothing to miss
@@ -69,7 +71,7 @@ public sealed class ClientKeys : IKeys
 
     public void Start(VoiceClient voice)
     {
-        if (OperatingSystem.IsWindows()) _input.Value.Listener.Start(voice);
+        _input.Value.Listener.Start(voice);
     }
 
     public void Stop()

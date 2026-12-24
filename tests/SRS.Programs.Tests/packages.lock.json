@@ -475,6 +475,7 @@
           "Avalonia.Themes.Simple": "[11.2.7, )",
           "NLog": "[6.2.1, )",
           "SRS.Adapters.DCS": "[1.0.0, )",
+          "SRS.Audio.Devices.MiniAudio": "[1.0.0, )",
           "SRS.Audio.Devices.Wasapi": "[1.0.0, )",
           "SRS.Client.Core": "[1.0.0, )",
           "SRS.Client.Net": "[1.0.0, )",
@@ -530,6 +531,14 @@
         "dependencies": {
           "NAudio.Core": "[2.4.0, )",
           "NLog": "[6.2.1, )"
+        }
+      },
+      "srs.audio.devices.miniaudio": {
+        "type": "Project",
+        "dependencies": {
+          "NAudio.Core": "[2.4.0, )",
+          "NLog": "[6.2.1, )",
+          "SRS.Audio.Devices": "[1.0.0, )"
         }
       },
       "srs.audio.devices.wasapi": {

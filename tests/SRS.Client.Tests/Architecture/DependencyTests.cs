@@ -5,6 +5,7 @@ using Microsoft.VisualStudio.TestTools.UnitTesting;
 using SRS.Adapters.DCS;
 using SRS.Audio;
 using SRS.Audio.Devices;
+using SRS.Audio.Devices.MiniAudio;
 using SRS.Audio.Devices.Wasapi;
 using SRS.Client.Core;
 using SRS.Client.Net;
@@ -28,7 +29,7 @@ public class DependencyTests
     private static readonly Type[] Libraries =
     [
         typeof(UDPVoicePacket), typeof(ClientSettingsStore), typeof(IClientAudioContext), typeof(IAudioBackend),
-        typeof(WasapiBackend), typeof(IInputDevice), typeof(DirectInputBackend),
+        typeof(WasapiBackend), typeof(MiniAudioBackend), typeof(IInputDevice), typeof(DirectInputBackend),
         typeof(PlayerState),
         typeof(ServerConnection), typeof(ClientSession), typeof(ClientListViewModel), typeof(SRSServer),
         typeof(ServerViewModel),
@@ -61,6 +62,8 @@ public class DependencyTests
         AssertDependsOnlyOn(typeof(IAudioBackend), "SRS.Audio.Devices", "NAudio.Core", "NLog");
         AssertDependsOnlyOn(typeof(WasapiBackend), "SRS.Audio.Devices.Wasapi", "SRS.Audio.Devices",
             "NAudio.Core", "NAudio.Wasapi", "NLog");
+        AssertDependsOnlyOn(typeof(MiniAudioBackend), "SRS.Audio.Devices.MiniAudio", "SRS.Audio.Devices", "NAudio.Core",
+            "NLog");
     }
 
     [TestMethod]

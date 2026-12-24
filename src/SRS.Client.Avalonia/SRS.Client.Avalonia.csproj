@@ -4,8 +4,8 @@
         <TargetFramework>net10.0</TargetFramework>
         <OutputType>WinExe</OutputType>
         <AssemblyName>SR-ClientRadio-Avalonia</AssemblyName>
-        <RuntimeIdentifiers>win-x64</RuntimeIdentifiers>
-        <RuntimeIdentifier>win-x64</RuntimeIdentifier>
+        <RuntimeIdentifiers>win-x64;linux-x64</RuntimeIdentifiers>
+        <RuntimeIdentifier Condition="'$(RuntimeIdentifier)' == ''">win-x64</RuntimeIdentifier>
         <SelfContained>false</SelfContained>
         <Nullable>enable</Nullable>
         <ApplicationIcon>..\SRS.Client.WPF\audio-headset.ico</ApplicationIcon>
@@ -34,6 +34,7 @@
     <ItemGroup>
         <ProjectReference Include="..\SharedAudio\SharedAudio.csproj" />
         <ProjectReference Include="..\SRS.Adapters.DCS\SRS.Adapters.DCS.csproj" />
+        <ProjectReference Include="..\SRS.Audio.Devices.MiniAudio\SRS.Audio.Devices.MiniAudio.csproj" />
         <ProjectReference Include="..\SRS.Audio.Devices.Wasapi\SRS.Audio.Devices.Wasapi.csproj" />
         <ProjectReference Include="..\SRS.Client.Core\SRS.Client.Core.csproj" />
         <ProjectReference Include="..\SRS.Client.Net\SRS.Client.Net.csproj" />

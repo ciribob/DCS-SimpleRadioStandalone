@@ -3,6 +3,8 @@ using System.Collections.Generic;
 using System.IO;
 using System.Linq;
 using System.Runtime.InteropServices;
+using System.Threading.Tasks;
+using NAudio.Wave;
 using NLog;
 using SRS.Audio.Devices;
 using SRS.Client.Core.Voice;
@@ -118,13 +120,33 @@ public sealed class ClientAudio : IClientAudio
     }
 
     /// <summary>On the default device, as the WPF client does.</summary>
-    private static void Play(string name)
+    private void Play(string name)
     {
         const uint async = 0x1, noDefault = 0x2, isFile = 0x20000;
-        if (!OperatingSystem.IsWindows()) return;
+        var file = Path.Combine(AppContext.BaseDirectory, "AudioEffects", name);
+        if (!OperatingSystem.IsWindows())
+        {
+            _ = PlayAsync(file);
+            return;
+        }
 
-        if (!PlaySound(Path.Combine(AppContext.BaseDirectory, "AudioEffects", name), 0, async | noDefault | isFile))
+        if (!PlaySound(file, 0, async | noDefault | isFile))
             Logger.Warn($"Failed to play {name}");
+    }
+
+    private async Task PlayAsync(string file)
+    {
+        try
+        {
+            await using var sound = new WaveFileReader(file);
+            using var speakers = _backend.OpenOutput(null, sound.ToSampleProvider(), TimeSpan.FromMilliseconds(80));
+            speakers.Start();
+            await Task.Delay(sound.TotalTime + TimeSpan.FromMilliseconds(200)).ConfigureAwait(false);
+        }
+        catch (Exception ex)
+        {
+            Logger.Warn(ex, $"Failed to play {file}");
+        }
     }
 
     [DllImport("winmm.dll", EntryPoint = "PlaySoundW", CharSet = CharSet.Unicode)]

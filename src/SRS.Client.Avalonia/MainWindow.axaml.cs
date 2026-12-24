@@ -10,6 +10,7 @@ using Avalonia.Threading;
 using NLog;
 using SRS.Adapters.DCS;
 using SRS.Audio.Devices;
+using SRS.Audio.Devices.MiniAudio;
 using SRS.Audio.Devices.Wasapi;
 using SRS.Client.Core;
 using SRS.Client.ViewModels;
@@ -41,7 +42,7 @@ public partial class MainWindow : Window
         _windows = new ClientWindows(session);
         var keys = new ClientKeys(this, session, dialogs);
         keys.Pressed += _windows.Press;
-        IAudioBackend devices = OperatingSystem.IsWindows() ? new WasapiBackend() : new NullAudioBackend();
+        var devices = OpenSoundSystem();
 
         // it doesn't look for updates: a release has no Avalonia client yet, so it would install the other one
         _main = new MainViewModel(client, new ClientAudio(devices, keys, session.Settings, dialogs), dialogs, _windows,
@@ -113,6 +114,21 @@ public partial class MainWindow : Window
             });
 
         Position = ToPixels(_settings.Current.ClientX, _settings.Current.ClientY);
+    }
+
+    private static IAudioBackend OpenSoundSystem()
+    {
+        if (OperatingSystem.IsWindows()) return new WasapiBackend();
+
+        try
+        {
+            return new MiniAudioBackend();
+        }
+        catch (Exception ex)
+        {
+            Logger.Error(ex, "There is no sound: neither PulseAudio, PipeWire nor ALSA can be used");
+            return new NullAudioBackend();
+        }
     }
 
     private bool IsOnScreen(double x, double y)

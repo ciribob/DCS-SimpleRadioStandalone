@@ -209,6 +209,9 @@ internal class Program : IHandle<SRSClientStatus>
         if (options.EamCoalitionFromPasswordOnly != null && options.EamCoalitionFromPasswordOnly.HasValue)
             ServerSettingsStore.Instance.SetGeneralSetting(ServerSettingsKeys.EAM_COALITION_FROM_PASSWORD_ONLY,
                 options.EamCoalitionFromPasswordOnly.Value);
+        if (options.CheckClientAddress != null && options.CheckClientAddress.HasValue)
+            ServerSettingsStore.Instance.SetGeneralSetting(ServerSettingsKeys.CHECK_CLIENT_ADDRESS,
+                options.CheckClientAddress.Value);
         if (options.HttpServerEnabled != null && options.HttpServerEnabled.HasValue)
             ServerSettingsStore.Instance.SetServerSetting(ServerSettingsKeys.HTTP_SERVER_ENABLED,
                 options.HttpServerEnabled.Value);
@@ -455,6 +458,12 @@ public class Options
         Required = false)]
     public bool? EamCoalitionFromPasswordOnly { get; set; }
 
+    [Option("checkClientAddress",
+        HelpText =
+            "A client's UDP voice is only accepted from the address of its TCP connection, and another address cannot connect with the GUID of a connected client. Leave off if players can reach the server from two addresses (some carriers, VPNs and proxies). Default is false.",
+        Required = false)]
+    public bool? CheckClientAddress { get; set; }
+
     private static string Hidden(string password)
     {
         return string.IsNullOrEmpty(password) ? password : "********";
@@ -492,6 +501,7 @@ public class Options
             $"{nameof(AllowInstructorMode)}: {AllowInstructorMode}, \n" +
             $"{nameof(GatewayLocalOnly)}: {GatewayLocalOnly}, \n" +
             $"{nameof(EamCoalitionFromPasswordOnly)}: {EamCoalitionFromPasswordOnly}, \n" +
+            $"{nameof(CheckClientAddress)}: {CheckClientAddress}, \n" +
             $"{nameof(HttpServerEnabled)}: {HttpServerEnabled}, \n" +
             $"{nameof(HttpServerPort)}: {HttpServerPort}, \n" +
             $"{nameof(ServerBindIP)}: {ServerBindIP}";

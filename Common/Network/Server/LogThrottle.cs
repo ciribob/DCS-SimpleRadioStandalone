@@ -57,6 +57,7 @@ internal enum LogKind
     RemoteGateway,
     HandlingError,
     InvalidClient,
+    OtherAddress,
     OversizedMessage,
     SendError,
     SlowClient,

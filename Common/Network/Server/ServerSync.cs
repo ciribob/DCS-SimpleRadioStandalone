@@ -298,10 +298,26 @@ public class ServerSync : TcpServer, IHandle<ServerSettingsChangedMessage>
             return true;
         }
 
+        // without it, anybody who knows a client's GUID can connect and say they are that client
+        if (CheckClientAddress() && _clients.TryGetValue(guid, out var owner) && owner.ClientSession != state.Id &&
+            !GatewayPolicy.SameMachine(owner.ConnectionAddress, state.RemoteEndPoint?.Address))
+        {
+            Refuse(state, LogKind.OtherAddress,
+                "Disconnecting: the GUID belongs to a client connected from another address");
+            // closed rather than ignored, so that a player whose address has changed sees it and can act
+            state.Disconnect();
+            return false;
+        }
+
         state.BoundGuid ??= guid;
 
         return string.Equals(state.BoundGuid, guid, StringComparison.Ordinal) ||
                Refuse(state, LogKind.ForeignGuid, "Ignoring a message about another client's GUID");
+    }
+
+    private bool CheckClientAddress()
+    {
+        return _serverSettings.GetGeneralSetting(ServerSettingsKeys.CHECK_CLIENT_ADDRESS).BoolValue;
     }
 
     private bool Refuse(SRSClientSession state, LogKind kind, string what)
@@ -376,6 +392,8 @@ public class ServerSync : TcpServer, IHandle<ServerSettingsChangedMessage>
         if (!_clients.TryGetValue(message.Client.ClientGuid, out client))
         {
             client = message.Client.DeepClone();
+            // the voice of a unit comes from the gateway that carries it
+            client.ConnectionAddress = state.RemoteEndPoint?.Address;
             _clients[message.Client.ClientGuid] = client;
 
             // closed from another thread meanwhile: its units may have been removed before this one was there
@@ -481,6 +499,7 @@ public class ServerSync : TcpServer, IHandle<ServerSettingsChangedMessage>
             }
 
             //add to proper list
+            srClient.ConnectionAddress = clientIp?.Address;
             _clients[srClient.ClientGuid] = srClient;
 
             state.SRSGuid = srClient.ClientGuid;

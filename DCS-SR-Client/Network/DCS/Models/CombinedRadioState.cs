@@ -10,8 +10,6 @@ public struct CombinedRadioState
 
     public RadioSendingState RadioSendingState;
 
-    public RadioReceivingState[] RadioReceivingState;
-
     public int ClientCountConnected;
 
     public int[] TunedClients;

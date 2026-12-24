@@ -2,9 +2,7 @@
 using Ciribob.DCS.SimpleRadio.Standalone.Common.Audio.Effects;
 using Ciribob.DCS.SimpleRadio.Standalone.Common.Audio.Models.Dto;
 using Ciribob.DCS.SimpleRadio.Standalone.Common.Audio.Providers;
-using NAudio.Utils;
 using NAudio.Wave;
-using NAudio.Wave.SampleProviders;
 using NLog;
 using System;
 using System.Collections.Frozen;
@@ -21,11 +19,11 @@ namespace Ciribob.DCS.SimpleRadio.Standalone.Common.Audio.Models
 
         internal abstract class IFilter
         {
-            public required float Frequency { get; set; }
+            public required int Frequency { get; set; }
             public abstract Dsp.IFilter ToFilter();
         };
 
-        internal class FirstOrderLowPassFilter : IFilter
+        internal sealed class FirstOrderLowPassFilter : IFilter
         {
             public override Dsp.IFilter ToFilter()
             {
@@ -33,7 +31,7 @@ namespace Ciribob.DCS.SimpleRadio.Standalone.Common.Audio.Models
             }
         }
 
-        internal class FirstOrderHighPassFilter : IFilter
+        internal sealed class FirstOrderHighPassFilter : IFilter
         {
             public override Dsp.IFilter ToFilter()
             {
@@ -46,7 +44,7 @@ namespace Ciribob.DCS.SimpleRadio.Standalone.Common.Audio.Models
             public required float Q { get; set; }
         }
 
-        internal class BiQuadHighPassFilter : IBiQuadFilter
+        internal sealed class BiQuadHighPassFilter : IBiQuadFilter
         {
             public override Dsp.IFilter ToFilter()
             {
@@ -59,7 +57,7 @@ namespace Ciribob.DCS.SimpleRadio.Standalone.Common.Audio.Models
 
         
 
-        internal class BiQuadLowPassFilter : IBiQuadFilter
+        internal sealed class BiQuadLowPassFilter : IBiQuadFilter
         {
             public override Dsp.IFilter ToFilter()
             {
@@ -70,7 +68,7 @@ namespace Ciribob.DCS.SimpleRadio.Standalone.Common.Audio.Models
             }
         };
 
-        internal class BiQuadPeakingEQFilter : IBiQuadFilter
+        internal sealed class BiQuadPeakingEQFilter : IBiQuadFilter
         {
             public required float Gain { get; set; }
 
@@ -82,6 +80,27 @@ namespace Ciribob.DCS.SimpleRadio.Standalone.Common.Audio.Models
                 };
             }
         };
+
+        internal abstract class BiQuadNOrderFilter : IFilter
+        {
+            public required int Order { get; set; }
+        }
+
+        internal sealed class BiQuadNOrderLowPassFilter : BiQuadNOrderFilter
+        {
+            public override Dsp.IFilter ToFilter()
+            {
+                return Dsp.BiQuadNOrderFilter.LowPass(Constants.OUTPUT_SAMPLE_RATE, Order, Frequency);
+            }
+        }
+
+        internal sealed class BiQuadNOrderHighPassFilter : BiQuadNOrderFilter
+        {
+            public override Dsp.IFilter ToFilter()
+            {
+                return Dsp.BiQuadNOrderFilter.HighPass(Constants.OUTPUT_SAMPLE_RATE, Order, Frequency);
+            }
+        }
 
         [JsonDerivedType(typeof(ChainEffect), typeDiscriminator: "chain")]
         [JsonDerivedType(typeof(FiltersEffect), typeDiscriminator: "filters")]
@@ -167,9 +186,9 @@ namespace Ciribob.DCS.SimpleRadio.Standalone.Common.Audio.Models
             {
                 return new NAudio.Effects.CompressorEffect()
                 {
-                    AttackMs = Attack * 1000,
+                    AttackMs = (float)TimeSpan.FromSeconds(Attack).TotalMilliseconds,
                     MakeUpGainDb = MakeUp,
-                    ReleaseMs = Release * 1000,
+                    ReleaseMs = (float)TimeSpan.FromSeconds(Release).TotalMilliseconds,
                     ThresholdDb = Threshold,
                     Ratio = Ratio,
                 };
@@ -187,15 +206,17 @@ namespace Ciribob.DCS.SimpleRadio.Standalone.Common.Audio.Models
 
             public override NAudio.Effects.IAudioEffect ToAudioEffect()
             {
-                return new SidechainCompressorProvider
+                return new Effects.SidechainCompressorEffect
                 {
-                    Compressor = new Dsp.SidechainCompressor(Attack * 1000, Release * 1000, Constants.OUTPUT_SAMPLE_RATE)
+                    Compressor = new NAudio.Effects.CompressorEffect
                     {
-                        MakeUpGain = MakeUp,
-                        Threshold = Threshold,
+                        AttackMs = (float)TimeSpan.FromSeconds(Attack).TotalMilliseconds,
+                        MakeUpGainDb = MakeUp,
+                        ReleaseMs = (float)TimeSpan.FromSeconds(Release).TotalMilliseconds,
+                        ThresholdDb = Threshold,
                         Ratio = Ratio,
                     },
-                    SidechainProvider = SidechainEffect.ToAudioEffect()
+                    Sidechain = SidechainEffect.ToAudioEffect()
                 };
             }
         }
@@ -225,13 +246,11 @@ namespace Ciribob.DCS.SimpleRadio.Standalone.Common.Audio.Models
     }
 
 
-    internal class TxRadioModel
+    public class TxRadioModel
     {
-        public RadioEffect TxEffectProvider { get; init; }
+        public RadioEffect TxEffectProvider { get; }
 
-        public float NoiseGain { get; init; }
-
-        public TxRadioModel(Models.Dto.RadioModel dtoPreset)
+        internal TxRadioModel(Models.Dto.RadioModel dtoPreset)
         {
             TxEffectProvider = new()
             {
@@ -241,15 +260,16 @@ namespace Ciribob.DCS.SimpleRadio.Standalone.Common.Audio.Models
 
             TxEffectProvider.Configure(WaveFormat.CreateIeeeFloatWaveFormat(Constants.OUTPUT_SAMPLE_RATE, 1));
 
-            NoiseGain = dtoPreset.NoiseGain;
         }
     }
 
-    internal class RxRadioModel
+    public class RxRadioModel
     {
-        public RadioEffect RxEffectProvider { get; init; }
+        public RadioEffect RxEffectProvider { get; }
 
-        public RxRadioModel(Models.Dto.RadioModel dtoPreset)
+        public float NoiseGain { get; }
+
+        internal RxRadioModel(Models.Dto.RadioModel dtoPreset)
         {
             RxEffectProvider = new()
             {
@@ -257,10 +277,12 @@ namespace Ciribob.DCS.SimpleRadio.Standalone.Common.Audio.Models
             };
 
             RxEffectProvider.Configure(WaveFormat.CreateIeeeFloatWaveFormat(Constants.OUTPUT_SAMPLE_RATE, 1));
+
+            NoiseGain = dtoPreset.NoiseGain;
         }
     }
 
-    internal class RadioModelFactory
+    public class RadioModelFactory
     {
         private static readonly Logger Logger = LogManager.GetCurrentClassLogger();
         private IReadOnlyDictionary<string, RadioModel> RadioModelTemplates { get; set; }
@@ -280,7 +302,7 @@ namespace Ciribob.DCS.SimpleRadio.Standalone.Common.Audio.Models
             }
         }
 
-        public static RadioModelFactory Instance = new();
+        public static RadioModelFactory Instance { get; } = new();
 
         private RadioModelFactory()
         {
@@ -361,6 +383,14 @@ namespace Ciribob.DCS.SimpleRadio.Standalone.Common.Audio.Models
             return model;
         }
 
+        public TxRadioModel LoadTxOrDefault(string name, bool intercom)
+        {
+            if (!intercom)
+                return LoadTxOrDefaultRadio(name);
+
+            return LoadTxOrDefaultIntercom(name);
+        }
+
         public RxRadioModel LoadRxRadio(string name)
         {
             if (RadioModelTemplates.TryGetValue(name, out var template))
@@ -377,6 +407,17 @@ namespace Ciribob.DCS.SimpleRadio.Standalone.Common.Audio.Models
             if (model == null)
             {
                 model = new(DefaultRadioModels.BuildIntercom());
+            }
+
+            return model;
+        }
+
+        public RxRadioModel LoadRxOrDefaultRadio(string name)
+        {
+            var model = LoadRxRadio(name);
+            if (model == null)
+            {
+                model = new(DefaultRadioModels.BuildArc210());
             }
 
             return model;
@@ -421,13 +462,13 @@ namespace Ciribob.DCS.SimpleRadio.Standalone.Common.Audio.Models
                         Threshold = -23,
                     },
 
-                    new SidechainCompressorEffect()
+                    new Dto.SidechainCompressorEffect()
                     {
                         Attack = 0.01f,
                         MakeUp = 6,
                         Release = 0.2f,
                         Threshold = -33,
-                        Ratio = 1.18f,
+                        Ratio = 0.85f,
                         SidechainEffect = new FiltersEffect
                         {
                             Filters = new[]
@@ -468,13 +509,15 @@ namespace Ciribob.DCS.SimpleRadio.Standalone.Common.Audio.Models
             {
                 Filters = new Dto.IFilter[]
                 {
-                    new FirstOrderHighPassFilter
+                    new BiQuadHighPassFilter
                     {
                         Frequency = 270,
+                        Q = 0.707f
                     },
-                    new FirstOrderLowPassFilter
+                    new BiQuadNOrderLowPassFilter
                     {
-                        Frequency = 4500
+                        Frequency = 4500,
+                        Order = 12
                     }
                 },
             },
@@ -510,10 +553,6 @@ namespace Ciribob.DCS.SimpleRadio.Standalone.Common.Audio.Models
                             {
                                 Frequency = 6036,
                                 Q = 0.4f
-                            },
-                            new FirstOrderLowPassFilter
-                            {
-                                Frequency = 5538
                             }
                         },
                     },
@@ -524,13 +563,13 @@ namespace Ciribob.DCS.SimpleRadio.Standalone.Common.Audio.Models
                         Threshold = -33,
                     },
 
-                    new SidechainCompressorEffect
+                    new Dto.SidechainCompressorEffect
                     {
                         Attack = 0.01f,
                         MakeUp = -1,
                         Release = 0.2f,
                         Threshold = -17,
-                        Ratio = 1.18f,
+                        Ratio = 0.85f,
                         SidechainEffect = new FiltersEffect
                         {
                             Filters = new Dto.IFilter[]
@@ -569,17 +608,7 @@ namespace Ciribob.DCS.SimpleRadio.Standalone.Common.Audio.Models
 
             RxEffect = new FiltersEffect()
             {
-                Filters = new Dto.IFilter[]
-                {
-                    new FirstOrderHighPassFilter
-                    {
-                        Frequency = 270,
-                    },
-                    new FirstOrderLowPassFilter
-                    {
-                        Frequency = 4500
-                    }
-                },
+                Filters = [],
             },
 
             NoiseGain = -60,

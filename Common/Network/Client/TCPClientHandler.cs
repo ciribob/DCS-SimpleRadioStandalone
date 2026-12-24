@@ -562,7 +562,7 @@ public class TCPClientHandler : IHandle<DisconnectRequestMessage>, IHandle<UnitU
         var cts = _cts;
         if (cts != null)
         {
-            await cts.CancelAsync();
+            await cts.CancelAsync().ConfigureAwait(false);
         }
         
     }

@@ -5,7 +5,7 @@ using System;
 
 namespace Ciribob.DCS.SimpleRadio.Standalone.Common.Audio.Effects
 {
-    internal sealed class RadioEffect : AudioEffect
+    public sealed class RadioEffect : AudioEffect
     {
         public IAudioEffect TransmissionEffect { private get; init; }
         public IAudioEffect EncryptionEffect { private get; init; }

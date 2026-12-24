@@ -11,3 +11,9 @@ public enum Modulation
     MIDS = 6,
     SINCGARS = 7
 }
+
+public static class ModulationExtensions
+{
+    // Values valid on the UDP voice wire. DISABLED and internal PASSTHROUGH are not.
+    public static bool IsTransmittable(this Modulation modulation) => Modulation.AM <= modulation && modulation <= Modulation.SINCGARS && modulation != Modulation.DISABLED;
+}

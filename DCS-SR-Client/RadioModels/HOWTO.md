@@ -33,6 +33,8 @@ Applies a set of DSP filters on the source.
 Available DSP filters are lowpass, highpass, and peak (think narrow bandpass).
 If no q factor are specified, it's a first order pass.
 
+Higher order are available by passing an order field, with the desired order - gives sharper cutoff.
+
 ```json
 {
     "$type": "filters",
@@ -41,6 +43,11 @@ If no q factor are specified, it's a first order pass.
             "$type": "lowpass",
             "frequency": 1234,
             "q": 0.2
+        },
+        {
+            "$type": "highpass",
+            "frequency": 4321,
+            "order" 12
         }
     ]
 }

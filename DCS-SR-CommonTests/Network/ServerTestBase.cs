@@ -167,6 +167,13 @@ public abstract class ServerTestBase
             OnReceived(bytes, 0, bytes.Length);
         }
 
+        /// <summary>A line as it is, readable or not.</summary>
+        public void ReceiveLine(string line)
+        {
+            var bytes = Encoding.UTF8.GetBytes(line + "\n");
+            OnReceived(bytes, 0, bytes.Length);
+        }
+
         public NetworkMessage Last(NetworkMessage.MessageType type)
         {
             return Received.LastOrDefault(m => m.MsgType == type);

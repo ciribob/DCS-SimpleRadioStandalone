@@ -179,11 +179,8 @@ public class SRSClientSession : TcpSession
         catch (Exception ex)
         {
             // Can be extremely noisy, use only for debugging!
-            // We conditionally check the trace to avoid building a string with a potentially really long message.
-            if (Logger.IsTraceEnabled)
-            {
-                Logger.Trace(ex, $"Unable to process JSON: \n {line}");
-            }
+            // never the line itself: it may be a password message
+            Logger.Trace(ex, "Unable to process JSON: {0} characters", line.Length);
 
             return null;
         }

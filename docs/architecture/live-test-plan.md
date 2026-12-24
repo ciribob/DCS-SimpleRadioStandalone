@@ -15,8 +15,8 @@ full checklist: tick a row there once it is checked. Numbers such as #44 are bug
 
 ## Setup
 
-The test build is in `install-build-2`. It isn't in git. It was made on 24 December 2026 from commit `772ade5a`, with
-`publish.ps1 -NoSign -NoRedist`. It has everything of 2.5.0.0, what was decided in part A, and the limits of issue 1051.
+The test build is in `install-build-2`. It isn't in git. It was made on 24 December 2026 from commit `2d8ee8f0`, with
+`publish.ps1 -NoSign -NoRedist`. It has everything of 2.5.0.0, what was decided in part A, the limits of issue 1051 and the clean-up of the core.
 
 `install-build` has an older build, from `4aac2f48`. It lacks the two structure rounds and those fixes, such as recordings (#164)
 and reconnecting in flight (#166), so don't use it for this test. `publish.ps1` **deletes `install-build`** when it runs.

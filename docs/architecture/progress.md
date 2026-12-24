@@ -15,9 +15,9 @@ voice, and a few decisions are open. Old and new clients and servers work togeth
 - **No singletons.** The program makes one client and hands it to the windows, so a program can also run several.
 - **New settings code.** Existing settings files are read as they are, including special characters that used to break.
 - **The DCS voice gateway** is new. It passes DCS voice chat on to SRS from the DCS server.
-- **Tests.** 557 run on Windows for every push, and five of the six test projects also run on Linux.
+- **Tests.** 561 run on Windows for every push, and five of the six test projects also run on Linux.
 
-181 bugs are listed in [known-bugs.md](known-bugs.md), most of them older than the rebuild, and about 160 are fixed. The most
+182 bugs are listed in [known-bugs.md](known-bugs.md), most of them older than the rebuild, and about 160 are fixed. The most
 serious let any program remove or rename other players, or silence everyone. What users will notice is in
 [changes-since-2.5.0.0.md](changes-since-2.5.0.0.md).
 
@@ -51,11 +51,14 @@ These tests were run by scripts, so nobody has judged the sound by ear yet.
 - **#169:** whether MIDS should go silent while transmitting with realistic TX. It doesn't now, as in 2.5.0.0.
 - By ear or eye: MIDS tones (#44), how fast a hum fades (#82), the later end tone (#87) and the volume while dragging (#111).
 
-## In progress
+## Done last
 
-- **Done today:** typing a frequency is no longer interrupted by a call (#137), and two unreliable tests are repaired.
-- **Under way, not in the branch yet:** `SRS.Audio` gets only the values it needs instead of all settings, hides its internals, and
-  External Audio shares its resampler with the client. After that, memory use on the voice path is measured.
+- Typing a frequency is no longer interrupted by a call (#137), and two unreliable tests are repaired.
+- `SRS.Audio` gets only the values it needs instead of all settings, and hides its internals. External Audio shares its resampler
+  with the client, with exactly the same sound.
+- Memory use on the voice path was measured ([optimisations.md](optimisations.md)). The server now sends without allocating. The rest
+  is small and stays as it is.
+- Measuring found one more old bug: the server's log filled up when a player's program was gone (#182).
 
 ## After that
 

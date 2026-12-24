@@ -91,6 +91,16 @@ internal class UDPVoiceRouter
             {
                 // ignored
             }
+
+            try
+            {
+                // SIO_UDP_CONNRESET: without this, every packet to a player whose program is gone ends a receive with an error
+                listener.Client.IOControl(unchecked((int)0x9800000C), [0, 0, 0, 0], null);
+            }
+            catch
+            {
+                // ignored: it only keeps the log clean
+            }
         }
         
         listener.ExclusiveAddressUse = true;
@@ -115,26 +125,18 @@ internal class UDPVoiceRouter
         _transmissionLoggingQueue = null;
     }
 
-    private async Task DispatchOutgoingPacketsAsync(UdpClient listener, OutgoingUDPPackets outgoingUDPPacket)
+    private async Task SendAsync(UdpClient listener, OutgoingUDPPackets voice)
     {
-        var recipients = new List<Task>(outgoingUDPPacket.OutgoingEndPoints.Count);
-        foreach (var outgoingEndPoint in outgoingUDPPacket.OutgoingEndPoints)
-        {
+        foreach (var recipient in voice.OutgoingEndPoints)
             try
             {
-                recipients.Add(listener.SendAsync(outgoingUDPPacket.ReceivedPacket, outgoingEndPoint, _stopCancellationToken.Token).AsTask());
-            }
-            catch (OperationCanceledException)
-            {
-                // Expected termination.
+                // one after the other: it only hands the packet to the system, so there is nothing to wait for
+                await listener.SendAsync(voice.ReceivedPacket, recipient, _stopCancellationToken.Token);
             }
             catch (Exception)
             {
-                // Deliberately ignored, can be spammy.
+                // Deliberately ignored, can be spammy. The others still get it
             }
-        }
-
-        await Task.WhenAll(recipients);
     }
 
     private async Task ProcessIncomingPacketsAsync(UdpClient listener)
@@ -178,7 +180,7 @@ internal class UDPVoiceRouter
                 }
                 else if (rawBytes?.Length > 22)
                 {
-                    var forwarded = Task.Run(async () => await ProcessPendingPacketAsync(listener, new PendingPacket
+                    var forwarded = Task.Run(() => ProcessPendingPacketAsync(listener, new PendingPacket
                     {
                         RawBytes = rawBytes,
                         ReceivedFrom = receivedFromEP
@@ -284,7 +286,7 @@ internal class UDPVoiceRouter
                         if (outgoingVoice != null)
                         {
                             //Add to the processing queue
-                            await DispatchOutgoingPacketsAsync(listener, outgoingVoice);
+                            await SendAsync(listener, outgoingVoice);
 
                             //mark as transmitting for the UI
                             var mainFrequency = udpVoicePacket.Frequencies.FirstOrDefault();
@@ -399,7 +401,7 @@ internal class UDPVoiceRouter
         if (outgoingList.Count > 0)
             return new OutgoingUDPPackets
             {
-                OutgoingEndPoints = outgoingList.ToList(),
+                OutgoingEndPoints = outgoingList,
                 ReceivedPacket = pendingPacket.RawBytes
             };
 

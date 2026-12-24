@@ -2,11 +2,15 @@
 using System.Collections.Generic;
 using System.Diagnostics;
 using System.IO;
+using System.Linq;
 using System.Net;
 using System.Net.Sockets;
 using System.Text;
 using System.Threading;
 using Microsoft.VisualStudio.TestTools.UnitTesting;
+using NLog;
+using NLog.Config;
+using NLog.Targets;
 using SRS.Client.Net;
 using SRS.Protocol;
 using SRS.Protocol.Player;
@@ -113,6 +117,33 @@ public class ServerRoutingTests
                 OriginalClientGuidBytes = Encoding.ASCII.GetBytes(guid),
             });
             Thread.Sleep(40);
+        }
+    }
+
+    [TestMethod]
+    public void AListenerWhoseProgramIsGoneCausesNoErrors() // was known bug #182
+    {
+        var (sender, senderUDP) = Join("StillTalking", 2, 255e6, Modulation.AM, 141);
+        var (_, goneUDP) = Join("Gone", 2, 255e6, Modulation.AM, 142);
+        var (_, otherUDP) = Join("StillThere", 2, 255e6, Modulation.AM, 143);
+        goneUDP.RequestStop(); // closes its port, while the server still counts it as here
+        Thread.Sleep(300);
+        Drain(otherUDP);
+
+        var errors = new MemoryTarget { Layout = "${message} ${exception}" };
+        var before = LogManager.Configuration;
+        var configuration = new LoggingConfiguration();
+        configuration.AddRule(LogLevel.Error, LogLevel.Fatal, errors, "*UDPVoiceRouter");
+        LogManager.Configuration = configuration;
+        try
+        {
+            Transmit(sender, senderUDP, 255e6, Modulation.AM, 141, 10);
+            Assert.AreEqual(10, VoicePacketsFrom(otherUDP, sender, 1000));
+            Assert.AreEqual(0, errors.Logs.Count, errors.Logs.FirstOrDefault());
+        }
+        finally
+        {
+            LogManager.Configuration = before;
         }
     }
 

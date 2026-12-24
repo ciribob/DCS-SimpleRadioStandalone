@@ -92,6 +92,7 @@ the rest hold for both. What 2.5.0.0 itself brought (radio export from GameGUI, 
 | Volumes in the overlays change when the handle is let go. A click beside it does nothing | They change at once, also by clicking or with the arrow keys | 111 | Review | Drag and click the volume while someone talks | |
 | Clicking in a frequency of the AWACS overlay and out again drops the preset channel | Only a change tunes the radio | 112 | Fix | Choose a preset, click in the frequency, press Enter | |
 | Typing in the AWACS overlay is disturbed on receive-only radios and data links that are off. Details of satellite radios keep growing | They are left alone | 113 | Fix | Type a data link channel while it shows OFF | |
+| A call that comes in while typing a frequency in the AWACS overlay ends the typing, and the radio tunes to what was typed so far (when the server shows who is talking) | The name of who is talking waits until typing is done | 137 | Fix | Type slowly while somebody talks on that radio | |
 | The M2 light stays on without a transponder, and the channel tab stays open without a radio | They go away | 114, 115 | Fix | Leave the aircraft with the channel tab open | |
 | The list of keys doesn't follow a change of profile | It does | 117 | Fix | Change the profile with the controls tab open | |
 | An overlay sometimes leaves a radio on encryption key 0 | It always gets key 1 | 118 | Fix | Tests | |
@@ -145,6 +146,7 @@ the rest hold for both. What 2.5.0.0 itself brought (radio export from GameGUI, 
 
 | 2.5.0.0 | Now | # | Kind | How to check | Checked |
 |---|---|---|---|---|---|
+| On Windows, `serverlog.txt` gets an error for nearly every voice packet to a player whose program is gone, until they are dropped | Nothing is logged | 182 | Fix | End a client in Task Manager while others talk on its frequency | |
 | No such program | The DCS voice gateway: people who use DCS voice chat are heard in SRS. Optional, in `DCS-Voice-Gateway` with its own README | | Agreed | See its README | |
 | `--globalLobbyFrequencies` does nothing | It sets the lobby frequencies | 138 | Fix | Start the command-line server with it | Script |
 | Clients get only the rules written in `server.cfg`, and use their own defaults for the rest | Always every rule | 14 | Agreed | New server without a `server.cfg` | |

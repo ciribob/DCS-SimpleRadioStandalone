@@ -161,7 +161,16 @@ public class ServerSync : TcpServer, IHandle<ServerSettingsChangedMessage>
             {
                 Logger.Info("Removed Disconnected Client " + state.SRSGuid);
 
-                HandleClientDisconnect(state, client);
+                // this runs on whichever thread closed the connection: nothing above would catch it
+                try
+                {
+                    HandleClientDisconnect(state, client);
+                }
+                catch (Exception ex)
+                {
+                    LogRepeated(LogKind.HandlingError, text => Logger.Error(ex, text),
+                        "Exception telling the others that a client has gone");
+                }
             }
 
             try

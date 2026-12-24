@@ -21,18 +21,50 @@ internal static class ClientLimits
         return !string.IsNullOrEmpty(client?.ClientGuid) && client.ClientGuid.Length <= MaxGuidLength;
     }
 
-    /// <summary>Cuts long texts and radios beyond <see cref="Constants.MAX_RADIOS" />; fewer radios stay as they are.</summary>
+    /// <summary>
+    ///     Cuts long texts and radios beyond <see cref="Constants.MAX_RADIOS" />; fewer radios stay as they are.
+    ///     Numbers that are not finite ("1e999" reads as infinity) become 0: they can be read but not written, so
+    ///     every message with that client in it would fail.
+    /// </summary>
     public static void Trim(SRClientBase client)
     {
         client.Name = Cut(client.Name);
+
+        var position = client.LatLngPosition;
+        if (position != null)
+        {
+            position.lat = Finite(position.lat);
+            position.lng = Finite(position.lng);
+            position.alt = Finite(position.alt);
+        }
 
         var info = client.RadioInfo;
         if (info == null) return;
 
         info.unit = Cut(info.unit);
-        if (info.ambient != null) info.ambient.abType = Cut(info.ambient.abType);
-        if (info.radios != null && info.radios.Length > Constants.MAX_RADIOS)
+        if (info.ambient != null)
+        {
+            info.ambient.abType = Cut(info.ambient.abType);
+            if (!float.IsFinite(info.ambient.vol)) info.ambient.vol = 0;
+        }
+
+        if (info.radios == null) return;
+
+        if (info.radios.Length > Constants.MAX_RADIOS)
             Array.Resize(ref info.radios, Constants.MAX_RADIOS);
+
+        foreach (var radio in info.radios)
+        {
+            if (radio == null) continue;
+
+            radio.freq = Finite(radio.freq);
+            radio.secFreq = Finite(radio.secFreq);
+        }
+    }
+
+    private static double Finite(double number)
+    {
+        return double.IsFinite(number) ? number : 0;
     }
 
     private static string Cut(string text)

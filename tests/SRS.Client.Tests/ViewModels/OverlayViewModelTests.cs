@@ -93,6 +93,25 @@ public class OverlayViewModelTests
     }
 
     [TestMethod]
+    public void ACallDoesNotInterruptTyping() // was known bug #137
+    {
+        var radio = AWACS(1);
+        radio.BeginEdit();
+        radio.Frequency = "13";
+
+        var call = RadioReceivingState.Now(1, false);
+        call.SentBy = "Anna";
+        _session.Player.Receiving[1] = call;
+        radio.Refresh();
+        Assert.AreEqual("", radio.Sender, "It hides the text box, which ends typing");
+
+        radio.Frequency = "133";
+        radio.EndEdit();
+        Assert.AreEqual(133e6, Radios.radios[1].freq);
+        Assert.AreEqual("Anna", radio.Sender);
+    }
+
+    [TestMethod]
     public void ADataLinkThatIsOffCanBeTunedByTyping() // was known bug #113
     {
         Radios.radios[1].modulation = Modulation.MIDS;

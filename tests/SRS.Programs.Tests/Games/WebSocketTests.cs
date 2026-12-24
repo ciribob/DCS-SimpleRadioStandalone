@@ -33,9 +33,15 @@ public class WebSocketTests
     {
         using var game = New("https://other.example, " + Page);
         using var page = await ConnectAsync(Page);
-        game.Export(Hornet, () => game.Sent.Count > 0);
+        // DCS sends all the time. A page misses what comes before the client has noticed it
+        var receiving = ReceiveAsync(page);
+        for (var i = 0; i < 40 && !receiving.IsCompleted; i++)
+        {
+            game.Export(Hornet, () => game.Sent.Count > 0);
+            await Task.WhenAny(receiving, Task.Delay(100));
+        }
 
-        using var state = JsonDocument.Parse(await ReceiveAsync(page));
+        using var state = JsonDocument.Parse(await receiving);
         Assert.AreEqual(251000000,
             state.RootElement.GetProperty("RadioInfo").GetProperty("radios")[1].GetProperty("freq").GetDouble());
 

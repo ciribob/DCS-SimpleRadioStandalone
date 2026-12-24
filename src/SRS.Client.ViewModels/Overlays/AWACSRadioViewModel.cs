@@ -102,7 +102,8 @@ public sealed partial class AWACSRadioViewModel : RadioViewModel
 
     protected override void ShowSender(string sender)
     {
-        Sender = sender;
+        // it would hide the text box, and leaving that tunes to what was typed so far
+        Sender = _isEditing ? "" : sender;
     }
 
     private void RefreshInstructorMode()

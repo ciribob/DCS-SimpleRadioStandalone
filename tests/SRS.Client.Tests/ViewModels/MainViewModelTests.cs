@@ -457,7 +457,8 @@ public class MainViewModelTests
             TestServer.WaitFor(() => Refreshed().ExternalAWACS.IsAvailable, "the server's settings");
             TestServer.WaitFor(() => main.Connection.IsVoiceConnected, "voice");
             Assert.Contains("audio", _desktop.Log.ToList());
-            Assert.AreEqual(client.Session.Clients.Total, main.PlayerCount);
+            TestServer.WaitFor(() => client.Session.Clients.Total > 0 && Refreshed().PlayerCount == client.Session.Clients.Total,
+                "the number of players");
 
             main.ExternalAWACS.Name = "Overlord";
             main.ExternalAWACS.Password = "secret";

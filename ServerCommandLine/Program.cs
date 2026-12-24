@@ -203,6 +203,15 @@ internal class Program : IHandle<SRSClientStatus>
         if (options.AllowInstructorMode != null && options.AllowInstructorMode.HasValue)
             ServerSettingsStore.Instance.SetGeneralSetting(ServerSettingsKeys.ALLOW_INSTRUCTOR_MODE,
                 options.AllowInstructorMode.Value);
+        if (options.GatewayLocalOnly != null && options.GatewayLocalOnly.HasValue)
+            ServerSettingsStore.Instance.SetGeneralSetting(ServerSettingsKeys.GATEWAY_LOCAL_ONLY,
+                options.GatewayLocalOnly.Value);
+        if (options.EamCoalitionFromPasswordOnly != null && options.EamCoalitionFromPasswordOnly.HasValue)
+            ServerSettingsStore.Instance.SetGeneralSetting(ServerSettingsKeys.EAM_COALITION_FROM_PASSWORD_ONLY,
+                options.EamCoalitionFromPasswordOnly.Value);
+        if (options.CheckClientAddress != null && options.CheckClientAddress.HasValue)
+            ServerSettingsStore.Instance.SetGeneralSetting(ServerSettingsKeys.CHECK_CLIENT_ADDRESS,
+                options.CheckClientAddress.Value);
         if (options.HttpServerEnabled != null && options.HttpServerEnabled.HasValue)
             ServerSettingsStore.Instance.SetServerSetting(ServerSettingsKeys.HTTP_SERVER_ENABLED,
                 options.HttpServerEnabled.Value);
@@ -437,6 +446,29 @@ public class Options
         Required = false)]
     public bool? AllowInstructorMode { get; set; }
 
+    [Option("gatewayLocalOnly",
+        HelpText =
+            "Gateway clients and gateway messages are only accepted from the server's own machine (loopback). Leave off if a gateway connects from somewhere else, including a container or a virtual machine. Default is false.",
+        Required = false)]
+    public bool? GatewayLocalOnly { get; set; }
+
+    [Option("eamCoalitionFromPasswordOnly",
+        HelpText =
+            "With External AWACS Mode on, a client is in the coalition its EAM password gives, and in none until it sends one. For EAM only servers: clients that get their coalition from the game end up in none. Gateway units are not affected, see gatewayLocalOnly. Default is false.",
+        Required = false)]
+    public bool? EamCoalitionFromPasswordOnly { get; set; }
+
+    [Option("checkClientAddress",
+        HelpText =
+            "A client's UDP voice is only accepted from the address of its TCP connection, and another address cannot connect with the GUID of a connected client. Leave off if players can reach the server from two addresses (some carriers, VPNs and proxies). Default is false.",
+        Required = false)]
+    public bool? CheckClientAddress { get; set; }
+
+    private static string Hidden(string password)
+    {
+        return string.IsNullOrEmpty(password) ? password : "********";
+    }
+
     public override string ToString()
     {
         return
@@ -449,10 +481,10 @@ public class Options
             $"{nameof(RealRadioTX)}: {RealRadioTX}, \n" +
             $"{nameof(RealRadioRX)}: {RealRadioRX}, \n" +
             $"{nameof(RadioExpansion)}: {RadioExpansion}, \n" +
-            $"{nameof(EnableEAM)}: {EAMBluePassword}, \n" +
-            $"{nameof(EAMRedPassword)}: {ClientExportPath}, \n" +
+            $"{nameof(EnableEAM)}: {EnableEAM}, \n" +
+            $"{nameof(EAMRedPassword)}: {Hidden(EAMRedPassword)}, \n" +
             $"{nameof(CheckBETAUpdates)}: {CheckBETAUpdates}, \n" +
-            $"{nameof(EAMBluePassword)}: {EAMBluePassword}, \n" +
+            $"{nameof(EAMBluePassword)}: {Hidden(EAMBluePassword)}, \n" +
             $"{nameof(AllowRadioEncryption)}: {AllowRadioEncryption}, \n" +
             $"{nameof(TestFrequencies)}: {TestFrequencies}, \n" +
             $"{nameof(ShowTunedCount)}: {ShowTunedCount}, \n" +
@@ -467,6 +499,9 @@ public class Options
             $"{nameof(ServerPresetChannelsEnabled)}: {ServerPresetChannelsEnabled}, \n" +
             $"{nameof(ServerEAMRadioPresetEnabled)}: {ServerEAMRadioPresetEnabled}, \n" +
             $"{nameof(AllowInstructorMode)}: {AllowInstructorMode}, \n" +
+            $"{nameof(GatewayLocalOnly)}: {GatewayLocalOnly}, \n" +
+            $"{nameof(EamCoalitionFromPasswordOnly)}: {EamCoalitionFromPasswordOnly}, \n" +
+            $"{nameof(CheckClientAddress)}: {CheckClientAddress}, \n" +
             $"{nameof(HttpServerEnabled)}: {HttpServerEnabled}, \n" +
             $"{nameof(HttpServerPort)}: {HttpServerPort}, \n" +
             $"{nameof(ServerBindIP)}: {ServerBindIP}";

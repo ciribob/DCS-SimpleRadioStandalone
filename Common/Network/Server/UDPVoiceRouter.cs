@@ -32,6 +32,7 @@ internal class UDPVoiceRouter : IHandle<ServerFrequenciesChanged>, IHandle<Serve
 
     private readonly ConcurrentDictionary<string, SRClientBase> _clientsList;
     private readonly IEventAggregator _eventAggregator;
+    private readonly LogThrottle _otherAddressWarnings = new(60_000);
 
     private CancellationTokenSource _stopCancellationToken;
 
@@ -192,18 +193,11 @@ internal class UDPVoiceRouter : IHandle<ServerFrequenciesChanged>, IHandle<Serve
                     {
                         try
                         {
-                            //lookup guid here
-                            //22 bytes are guid!
-                            var guid = Encoding.ASCII.GetString(
-                                rawBytes, 0, 22);
-
-                            if (_clientsList.TryGetValue(guid, out var client))
+                            if (HandlePing(rawBytes, receivedFromEP))
                             {
-                                client.VoipPort = receivedFromEP;
+                                //send back ping UDP, don't care much about the result.
+                                var pong = Task.Run(async Task () => await listener.SendAsync(rawBytes, rawBytes.Length, receivedFromEP), _stopCancellationToken.Token);
                             }
-                            //send back ping UDP, don't care much about the result.
-                            var pong = Task.Run(async Task () => await listener.SendAsync(rawBytes, rawBytes.Length, receivedFromEP), _stopCancellationToken.Token);
-                           
                         }
                         catch (Exception e)
                         {
@@ -242,15 +236,10 @@ internal class UDPVoiceRouter : IHandle<ServerFrequenciesChanged>, IHandle<Serve
 
         try
         {
-            //last 22 bytes are guid!
-            var guid = Encoding.ASCII.GetString(
-                udpPacket.RawBytes, udpPacket.RawBytes.Length - 22, 22);
+            var client = ResolveSender(udpPacket);
 
-            if (_clientsList.TryGetValue(guid, out var client))
+            if (client != null)
             {
-                if(!client.GatewayClient)
-                    client.VoipPort = udpPacket.ReceivedFrom;
-
                 var spectatorAudioDisabled =
                     _serverSettings.GetGeneralSetting(ServerSettingsKeys.SPECTATORS_AUDIO_DISABLED).BoolValue;
 
@@ -305,6 +294,59 @@ internal class UDPVoiceRouter : IHandle<ServerFrequenciesChanged>, IHandle<Serve
         {
             //Hide for now, slows down too much....
         }
+    }
+
+    /// <summary>
+    ///     A 22-byte packet, just the GUID: it says where to send that client's audio. False if it is not to be
+    ///     answered, so that a client refused because of its address shows that it has no voice.
+    /// </summary>
+    internal bool HandlePing(byte[] rawBytes, IPEndPoint receivedFrom)
+    {
+        //22 bytes are guid!
+        var guid = Encoding.ASCII.GetString(rawBytes, 0, 22);
+
+        // a GUID the server does not know yet is answered as always: UDP can get here before the client is added
+        if (!_clientsList.TryGetValue(guid, out var client)) return true;
+
+        if (!AcceptsSource(client, receivedFrom)) return false;
+
+        client.VoipPort = receivedFrom;
+        return true;
+    }
+
+    /// <summary>
+    ///     The client a voice packet says it comes from, or null if the server does not take the packet as that
+    ///     client's. Also where the client's audio is sent from now on.
+    /// </summary>
+    internal SRClientBase ResolveSender(PendingPacket udpPacket)
+    {
+        //last 22 bytes are guid!
+        var guid = Encoding.ASCII.GetString(
+            udpPacket.RawBytes, udpPacket.RawBytes.Length - 22, 22);
+
+        if (!_clientsList.TryGetValue(guid, out var client)) return null;
+
+        if (!AcceptsSource(client, udpPacket.ReceivedFrom)) return null;
+
+        if (!client.GatewayClient)
+            client.VoipPort = udpPacket.ReceivedFrom;
+
+        return client;
+    }
+
+    /// <summary>
+    ///     CHECK_CLIENT_ADDRESS: a UDP packet only counts for a client when it comes from the address of that client's
+    ///     TCP connection. Ports are not compared: behind NAT they differ between TCP and UDP.
+    /// </summary>
+    private bool AcceptsSource(SRClientBase client, IPEndPoint from)
+    {
+        if (!_serverSettings.GetGeneralSetting(ServerSettingsKeys.CHECK_CLIENT_ADDRESS).BoolValue ||
+            GatewayPolicy.SameMachine(client.ConnectionAddress, from?.Address))
+            return true;
+
+        _otherAddressWarnings.Write(Logger.Warn,
+            $"Ignoring UDP packets with a client's GUID from another address than its connection - IP {from?.Address}");
+        return false;
     }
 
     private OutgoingUDPPackets GenerateOutgoingPacket(UDPVoicePacket udpVoice, PendingPacket pendingPacket,

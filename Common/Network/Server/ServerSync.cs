@@ -31,6 +31,46 @@ public class ServerSync : TcpServer, IHandle<ServerSettingsChangedMessage>
 
     private readonly ServerSettingsStore _serverSettings;
 
+    // one line a minute of each kind for what a client can make happen as often as it likes
+    private readonly ConcurrentDictionary<LogKind, LogThrottle> _repeated = new();
+
+    internal void LogRepeated(LogKind kind, Action<string> log, string message)
+    {
+        _repeated.GetOrAdd(kind, _ => new LogThrottle(60_000)).Write(log, message);
+    }
+
+    /// <summary>
+    ///     Most that can wait to be sent to all clients together: the limit on each one does not bound the total, as
+    ///     there is no limit on how many connect. Past it, the ones with the most waiting are disconnected.
+    /// </summary>
+    internal const long MaxTotalQueuedBytes = 128 * 1024 * 1024;
+
+    private long _nextQueueCheck;
+
+    /// <summary>Called when data is added behind data that is still waiting; looks at the total ten times a second.</summary>
+    internal void CheckTotalQueued()
+    {
+        var now = Environment.TickCount64;
+        var next = Interlocked.Read(ref _nextQueueCheck);
+        if (now < next || Interlocked.CompareExchange(ref _nextQueueCheck, now + 100, next) != next) return;
+
+        CutSlowestClients(Sessions.Values.OfType<SRSClientSession>(), MaxTotalQueuedBytes);
+    }
+
+    internal static void CutSlowestClients(IEnumerable<SRSClientSession> sessions, long maxTotal)
+    {
+        var queues = sessions.Select(session => (session, bytes: session.QueuedBytes)).Where(q => q.bytes > 0).ToList();
+        var total = queues.Sum(q => q.bytes);
+        if (total <= maxTotal) return;
+
+        foreach (var (session, bytes) in queues.OrderByDescending(q => q.bytes))
+        {
+            session.DisconnectSlowClient();
+            total -= bytes;
+            if (total <= maxTotal) return;
+        }
+    }
+
     public ServerSync(ConcurrentDictionary<string, SRClientBase> connectedClients, HashSet<IPAddress> _bannedIps,
         IEventAggregator eventAggregator) : base(IPAddress.Any,
         ServerSettingsStore.Instance.GetServerPort())
@@ -70,7 +110,7 @@ public class ServerSync : TcpServer, IHandle<ServerSettingsChangedMessage>
 
     protected override void OnError(SocketError error)
     {
-        Logger.Error($"TCP SERVER ERROR: {error} ");
+        LogRepeated(LogKind.AcceptError, Logger.Error, $"TCP SERVER ERROR: {error}");
     }
 
     public async Task StartListeningAsync()
@@ -109,10 +149,10 @@ public class ServerSync : TcpServer, IHandle<ServerSettingsChangedMessage>
 
     public void HandleDisconnect(SRSClientSession state)
     {
-        Logger.Info("Disconnecting Client");
-
         if (state != null && state.SRSGuid != null)
         {
+            Logger.Info("Disconnecting Client");
+
             //removed
             SRClientBase client;
             _clients.TryRemove(state.SRSGuid, out client);
@@ -121,7 +161,16 @@ public class ServerSync : TcpServer, IHandle<ServerSettingsChangedMessage>
             {
                 Logger.Info("Removed Disconnected Client " + state.SRSGuid);
 
-                HandleClientDisconnect(state, client);
+                // this runs on whichever thread closed the connection: nothing above would catch it
+                try
+                {
+                    HandleClientDisconnect(state, client);
+                }
+                catch (Exception ex)
+                {
+                    LogRepeated(LogKind.HandlingError, text => Logger.Error(ex, text),
+                        "Exception telling the others that a client has gone");
+                }
             }
 
             try
@@ -136,7 +185,7 @@ public class ServerSync : TcpServer, IHandle<ServerSettingsChangedMessage>
         }
         else
         {
-            Logger.Info("Removed Disconnected Unknown Client");
+            LogRepeated(LogKind.UnknownClientGone, Logger.Info, "Removed Disconnected Unknown Client");
         }
     }
 
@@ -147,11 +196,34 @@ public class ServerSync : TcpServer, IHandle<ServerSettingsChangedMessage>
         {
             Logger.Debug($"Received:  Msg - {message.MsgType} from {state.SRSGuid}");
 
-            if (message.MsgType != NetworkMessage.MessageType.GATEWAY_CLIENT_FULL_UPDATE &&
-                message.MsgType != NetworkMessage.MessageType.GATEWAY_CLIENT_METADATA_UPDATE)
+            // Everything from here on goes by the GUID in the message: one without it (or with an absurd one) is not
+            // about anybody.
+            if (!ClientLimits.HasUsableGuid(message.Client))
+            {
+                if (message.MsgType != NetworkMessage.MessageType.PING)
+                    Logger.Debug($"Ignoring a message that names no client - {message.MsgType}");
+
+                return;
+            }
+
+            ClientLimits.Trim(message.Client);
+
+            if (!ApplyGatewayOption(state, message)) return;
+
+            if (!MaySpeakFor(state, message.MsgType, message.Client.ClientGuid)) return;
+
+            // on the message itself, before anything reads it: what is stored and what the others are told
+            if (!IsGatewayMessage(message.MsgType) && CoalitionFromPasswordOnly())
+                message.Client.Coalition = state.EamCoalition ?? 0;
+
+            if (!IsGatewayMessage(message.MsgType))
             {
                 if (!HandleConnectedClient(state, message))
-                    Logger.Info($"Invalid Client - disconnecting {state.SRSGuid}");
+                {
+                    LogRepeated(LogKind.InvalidClient, Logger.Info, $"Invalid Client - disconnecting {state.SRSGuid}");
+                    // it was not registered: nothing it asked for is done, or the others would be told about it
+                    return;
+                }
             }
 
             switch (message.MsgType)
@@ -184,20 +256,106 @@ public class ServerSync : TcpServer, IHandle<ServerSettingsChangedMessage>
                 case NetworkMessage.MessageType.GATEWAY_CLIENT_FULL_UPDATE:
                 case NetworkMessage.MessageType.GATEWAY_CLIENT_METADATA_UPDATE:
                     //Update Metadata data and send metadata update
-                    HandleGatewayClientUpdate(message);
+                    HandleGatewayClientUpdate(state, message);
                     break;
                 case NetworkMessage.MessageType.GATEWAY_CLIENT_DISCONNECT:
                     HandleGatewayClientDisconnect(state, message.Client);
                     break;
                 default:
-                    Logger.Warn("Recevied unknown message type");
+                    LogRepeated(LogKind.UnknownType, Logger.Warn, "Recevied unknown message type");
                     break;
             }
         }
         catch (Exception ex)
         {
-            Logger.Error(ex, "Exception Handling Message " + ex.Message);
+            LogRepeated(LogKind.HandlingError, text => Logger.Error(ex, text), "Exception Handling Message " + ex.Message);
         }
+    }
+
+    private static bool IsGatewayMessage(NetworkMessage.MessageType type)
+    {
+        return type is NetworkMessage.MessageType.GATEWAY_CLIENT_FULL_UPDATE
+            or NetworkMessage.MessageType.GATEWAY_CLIENT_METADATA_UPDATE
+            or NetworkMessage.MessageType.GATEWAY_CLIENT_DISCONNECT;
+    }
+
+    /// <summary>
+    ///     The handlers act on the GUID written in the message, and every client is told everybody else's. So a
+    ///     connection speaks for one client only, and a gateway never for a client that has a connection of its own.
+    /// </summary>
+    private bool MaySpeakFor(SRSClientSession state, NetworkMessage.MessageType type, string guid)
+    {
+        if (IsGatewayMessage(type))
+        {
+            if (_clients.TryGetValue(guid, out var held) && held.ClientSession != Guid.Empty)
+                return Refuse(state, LogKind.ForeignGuid, "Ignoring a gateway message about a connected client");
+
+            // what a gateway carries is removed when its connection closes
+            if (type != NetworkMessage.MessageType.GATEWAY_CLIENT_DISCONNECT)
+                state.GatewayClients[guid] = guid;
+
+            return true;
+        }
+
+        // CHECK_CLIENT_ADDRESS: a connected client is only taken from the address it connected from
+        if (CheckClientAddress() && _clients.TryGetValue(guid, out var owner) && owner.ClientSession != state.Id &&
+            !GatewayPolicy.SameMachine(owner.ConnectionAddress, state.RemoteEndPoint?.Address))
+        {
+            Refuse(state, LogKind.OtherAddress,
+                "Disconnecting: the GUID belongs to a client connected from another address");
+            // closed rather than ignored, so that a player whose address has changed sees it and can act
+            state.Disconnect();
+            return false;
+        }
+
+        state.BoundGuid ??= guid;
+
+        return string.Equals(state.BoundGuid, guid, StringComparison.Ordinal) ||
+               Refuse(state, LogKind.ForeignGuid, "Ignoring a message about another client's GUID");
+    }
+
+    private bool CheckClientAddress()
+    {
+        return _serverSettings.GetGeneralSetting(ServerSettingsKeys.CHECK_CLIENT_ADDRESS).BoolValue;
+    }
+
+    private bool Refuse(SRSClientSession state, LogKind kind, string what)
+    {
+        LogRepeated(kind, Logger.Warn, $"{what} - IP {state.RemoteEndPoint?.Address}");
+        return false;
+    }
+
+    /// <summary>
+    ///     GATEWAY_LOCAL_ONLY: gateways are programs on the server's own machine. A client that says "Gateway" is sent
+    ///     every transmission, so from another machine the flag is cleared and gateway messages are ignored. False if
+    ///     the message is not to be handled.
+    /// </summary>
+    private bool ApplyGatewayOption(SRSClientSession state, NetworkMessage message)
+    {
+        if (!_serverSettings.GetGeneralSetting(ServerSettingsKeys.GATEWAY_LOCAL_ONLY).BoolValue ||
+            GatewayPolicy.IsLoopback(state.RemoteEndPoint?.Address))
+            return true;
+
+        if (IsGatewayMessage(message.MsgType))
+            return Refuse(state, LogKind.RemoteGateway, "Ignoring a gateway message from another machine");
+
+        if (message.Client.Gateway)
+        {
+            message.Client.Gateway = false;
+            Refuse(state, LogKind.RemoteGateway, "Ignoring the Gateway flag of a client on another machine");
+        }
+
+        return true;
+    }
+
+    /// <summary>
+    ///     EAM_COALITION_FROM_PASSWORD_ONLY, which only means something while External AWACS Mode is on: a client is in
+    ///     the coalition its password gave it, and in none (0) without one, whatever it says.
+    /// </summary>
+    private bool CoalitionFromPasswordOnly()
+    {
+        return _serverSettings.GetGeneralSetting(ServerSettingsKeys.EXTERNAL_AWACS_MODE).BoolValue &&
+               _serverSettings.GetGeneralSetting(ServerSettingsKeys.EAM_COALITION_FROM_PASSWORD_ONLY).BoolValue;
     }
 
     private void HandleGatewayClientDisconnect(SRSClientSession state, SRClientBase disconnectedClient)
@@ -227,13 +385,23 @@ public class ServerSync : TcpServer, IHandle<ServerSettingsChangedMessage>
         }
     }
 
-    private void HandleGatewayClientUpdate(NetworkMessage message)
+    private void HandleGatewayClientUpdate(SRSClientSession state, NetworkMessage message)
     {
         SRClientBase client;
         if (!_clients.TryGetValue(message.Client.ClientGuid, out client))
         {
             client = message.Client.DeepClone();
+            // the voice of a unit comes from the gateway that carries it
+            client.ConnectionAddress = state.RemoteEndPoint?.Address;
             _clients[message.Client.ClientGuid] = client;
+
+            // closed from another thread meanwhile: its units may have been removed before this one was there
+            Interlocked.MemoryBarrier();
+            if (state.IsClosed)
+            {
+                _clients.TryRemove(new KeyValuePair<string, SRClientBase>(message.Client.ClientGuid, client));
+                return;
+            }
         }
 
         if (message.Client.LatLngPosition == null) message.Client.LatLngPosition = new LatLngPosition();
@@ -306,21 +474,20 @@ public class ServerSync : TcpServer, IHandle<ServerSettingsChangedMessage>
         var srClient = message.Client;
         if (!_clients.ContainsKey(srClient.ClientGuid))
         {
-            var clientIp = (IPEndPoint)state.Socket.RemoteEndPoint;
-            if (message.Version == null)
+            var clientIp = state.RemoteEndPoint;
+            if (!Version.TryParse(message.Version, out var clientVersion))
             {
-                Logger.Warn("Disconnecting Unversioned Client -  " + clientIp.Address + " " +
-                            clientIp.Port);
+                LogRepeated(LogKind.Unversioned, Logger.Warn,
+                    "Disconnecting Unversioned Client -  " + clientIp.Address + " " + clientIp.Port);
                 state.Disconnect();
                 return false;
             }
 
-            var clientVersion = Version.Parse(message.Version);
             var protocolVersion = Version.Parse(UpdaterChecker.MINIMUM_PROTOCOL_VERSION);
 
             if (clientVersion < protocolVersion)
             {
-                Logger.Warn(
+                LogRepeated(LogKind.UnsupportedVersion, Logger.Warn,
                     $"Disconnecting Unsupported  Client Version - Version {clientVersion} IP {clientIp.Address} Port {clientIp.Port}");
                 HandleVersionMismatch(state);
 
@@ -331,10 +498,20 @@ public class ServerSync : TcpServer, IHandle<ServerSettingsChangedMessage>
             }
 
             //add to proper list
+            srClient.ConnectionAddress = clientIp?.Address;
+            // set before anyone can see the entry: it is what says this client has a connection of its own
+            srClient.ClientSession = state.Id;
             _clients[srClient.ClientGuid] = srClient;
 
             state.SRSGuid = srClient.ClientGuid;
-            srClient.ClientSession = state.Id;
+
+            // closed from another thread meanwhile: HandleDisconnect may have run before there was anything to remove
+            Interlocked.MemoryBarrier();
+            if (state.IsClosed)
+            {
+                _clients.TryRemove(new KeyValuePair<string, SRClientBase>(srClient.ClientGuid, srClient));
+                return false;
+            }
 
 
             _eventAggregator.PublishOnUIThreadAsync(new ServerStateMessage(true,
@@ -363,6 +540,7 @@ public class ServerSync : TcpServer, IHandle<ServerSettingsChangedMessage>
         {
             MsgType = NetworkMessage.MessageType.VERSION_MISMATCH
         };
+        if (session.Socket != null) session.Socket.SendTimeout = 1000;
         session.Send(replyMessage.Encode());
     }
 
@@ -525,7 +703,7 @@ public class ServerSync : TcpServer, IHandle<ServerSettingsChangedMessage>
             Version = UpdaterChecker.VERSION
         };
 
-        session.Send(replyMessage.Encode());
+        session.SendAsync(replyMessage.Encode());
 
         //send update to everyone
         var update = new NetworkMessage
@@ -562,6 +740,8 @@ public class ServerSync : TcpServer, IHandle<ServerSettingsChangedMessage>
                          .StringValue == password) clientCoalition = 1;
         }
 
+        session.EamCoalition = clientCoalition;
+
         if (_clients.ContainsKey(client.ClientGuid))
         {
             _clients[client.ClientGuid].Coalition = clientCoalition;
@@ -580,7 +760,7 @@ public class ServerSync : TcpServer, IHandle<ServerSettingsChangedMessage>
             MsgType = NetworkMessage.MessageType.EXTERNAL_AWACS_MODE_PASSWORD
         };
 
-        session.Send(replyMessage.Encode());
+        session.SendAsync(replyMessage.Encode());
 
         var message = new NetworkMessage
         {
@@ -603,6 +783,10 @@ public class ServerSync : TcpServer, IHandle<ServerSettingsChangedMessage>
 
     private void HandleExternalAWACSModeDisconnect(SRSClientSession session, SRClientBase client)
     {
+        session.EamCoalition = null;
+        // the message was given the coalition the client is now leaving
+        if (CoalitionFromPasswordOnly()) client.Coalition = 0;
+
         if (_clients.ContainsKey(client.ClientGuid))
         {
             _clients[client.ClientGuid].Coalition = 0;

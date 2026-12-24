@@ -20,6 +20,9 @@ using System.Runtime.InteropServices;
 
 [assembly: ComVisible(false)]
 
+// The tests drive the server code directly, without sockets
+[assembly: System.Runtime.CompilerServices.InternalsVisibleTo("DCS-SR-CommonTests")]
+
 // The following GUID is for the ID of the typelib if this project is exposed to COM
 
 [assembly: Guid("cf8da5c1-0105-4486-9e28-cb2321d8f122")]

@@ -98,6 +98,12 @@ re-learning the endpoint (Section 5.1).
 A server MAY serve multiple clients concurrently. Control and voice state for a client is keyed by
 `ClientGuid` and persists for the lifetime of its control connection.
 
+A control connection speaks for one client. A server SHOULD take the `ClientGuid` of the first
+message on a connection that is not a gateway message, and ignore later such messages that carry
+another one. A server configured with `CHECK_CLIENT_ADDRESS` also requires a client to use one
+address: it takes voice datagrams for a client only from the address of the control connection
+that registered it, and closes a connection from another address that uses its `ClientGuid`.
+
 ### 2.3 Transport Security
 
 The protocol provides no transport confidentiality, integrity, or peer authentication. See
@@ -353,6 +359,11 @@ The following keys affect protocol behavior:
 | `RADIO_EFFECT_OVERRIDE` | Clients apply radio audio effects. |
 | `SERVER_PRESETS_ENABLED` | The `SERVER_PRESETS` document contains channel presets. |
 | `SERVER_EAM_RADIO_PRESET_ENABLED` | The `SERVER_EAM_RADIO_PRESET` document contains custom EAM radios. |
+| `GATEWAY_LOCAL_ONLY` | The server accepts gateways only over loopback (Section 4.11). |
+| `EAM_COALITION_FROM_PASSWORD_ONLY` | The server takes the coalition from the EAM password only (Section 4.10). |
+| `CHECK_CLIENT_ADDRESS` | The server requires voice and control from one address (Section 2.2). |
+
+The last three are `false` by default and only change what the server does.
 
 ### 4.8 Session Establishment
 
@@ -409,6 +420,9 @@ being driven by DCS.
    server broadcasts a `RADIO_UPDATE` with an empty radio state to the other clients; the
    requesting client is excluded.
 
+With `EAM_COALITION_FROM_PASSWORD_ONLY` and EAM enabled, the server ignores the `Coalition` a
+client sends: it is the one the client's password gave it, and `0` without one.
+
 The password is sent in clear text; see Section 7.
 
 ### 4.11 Gateway Clients
@@ -424,6 +438,9 @@ A connected client MAY act as a gateway for other clients, for example a relay o
   proxied and broadcasts `CLIENT_DISCONNECT` for each.
 - A gateway client has no control connection of its own and does not receive UDP voice.
 - A client with `Gateway = true` receives all voice the server forwards.
+- A gateway message MUST NOT change or remove a client that has a control connection of its own.
+- With `GATEWAY_LOCAL_ONLY`, a server ignores gateway messages that do not arrive over loopback and
+  clears the `Gateway` flag of those clients.
 
 ### 4.12 Error Handling
 
@@ -445,11 +462,13 @@ A **ping datagram** is exactly 22 bytes of ASCII `ClientGuid` and contains nothi
 
 - A client MUST send a ping datagram when its voice socket starts and at least every
   **15 seconds**.
-- A server MUST treat every exactly-22-byte datagram as a ping and MUST echo the same 22 bytes to
-  the source endpoint.
+- A server MUST treat every exactly-22-byte datagram as a ping and, except as noted below for
+  `CHECK_CLIENT_ADDRESS`, MUST echo the same 22 bytes to the source endpoint.
 - If the `ClientGuid` belongs to a registered client, the server SHOULD record the datagram's
   source endpoint as that client's voice endpoint. For an unknown GUID, the server MAY still echo
   the datagram but MUST NOT create client state.
+- With `CHECK_CLIENT_ADDRESS`, a ping that carries a registered `ClientGuid` from another address
+  than that client's control connection is neither recorded nor echoed.
 - A client becomes **ready** when it receives a 22-byte datagram from the server. A client MUST
   NOT send voice datagrams before it is ready.
 - If a client receives no datagram for **42 seconds**, it SHOULD consider the path dead and
@@ -606,7 +625,8 @@ a client that exceeds it.
 For a voice datagram, the server:
 
 1. Reads the trailing 22-byte sender GUID and looks up the client.
-2. Discards the datagram if the sender is unknown.
+2. Discards the datagram if the sender is unknown, or, with `CHECK_CLIENT_ADDRESS`, if it comes
+   from another address than the sender's control connection.
 3. Refreshes the sender's voice endpoint unless the sender is a gateway client.
 4. Discards the datagram if the server has muted the sender, or if `SPECTATORS_AUDIO_DISABLED` is
    set and the sender's coalition is `0`.
@@ -709,7 +729,8 @@ authenticate a client's identity, and they do not protect subsequent traffic.
 
 A client is identified solely by the `ClientGuid` carried in control messages and in the trailing
 bytes of voice datagrams. A sender can spoof another client's GUID, and an on-path attacker can
-inject or modify control and voice traffic.
+inject or modify control and voice traffic. `CHECK_CLIENT_ADDRESS` limits the use of a connected
+client's GUID to senders at that client's address; it does not stop forged source addresses.
 
 The 22-byte ping is echoed to its source and is not an amplifier: the response is the same size as
 the request. Voice datagrams are forwarded only to endpoints that the server has learned from
@@ -790,8 +811,14 @@ and `RadioBase.Name` are lower-cased, stripped of non-alphanumeric characters, a
 
 - The server binds the TCP listener to `IPAddress.Any` and the port from `SERVER_PORT`
   (default `5002`).
-- The server reads bytes into a `StringBuilder`, extracts each `"\n"`-terminated message, trims
-  it, and deserializes it. Invalid JSON is logged at trace level and dropped.
+- The server splits the received bytes into `"\n"`-terminated messages and handles them one at a
+  time: each is trimmed and deserialized. Invalid JSON is logged at trace level and dropped.
+- The server closes a connection that sends a message longer than 64 KiB, not counting the `LF`.
+- The server ignores a message without a `ClientGuid`, or with one longer than 64 characters.
+- The server keeps at most 11 radios per client, and 128 characters of `Name`, `unit` and
+  `abType`. Numbers that are not finite are stored as `0`. A radio list sent as `null`, or a
+  `null` entry in it, is stored as disabled radios.
+- A first message whose `Version` is missing or cannot be read closes the connection.
 - TCP keepalive is enabled on both sides. The client sets a 10-second connect timeout and a
   90-second send timeout.
 - The client checks its idle timeout every 30 seconds; the default is 600 seconds, from
@@ -800,7 +827,9 @@ and `RadioBase.Name` are lower-cased, stripped of non-alphanumeric characters, a
 - The server considers a full radio update stale after `180 - 5 = 175` seconds and sends one even
   if the client sent only metadata.
 - A client connecting from a banned address is disconnected immediately.
-- A server session with more than 50 MB of pending send data is disconnected as too slow.
+- A server session is disconnected as too slow when more than 5 MB would be waiting to be sent
+  to it. If more than 128 MB is waiting for all sessions together, those with the most waiting
+  are disconnected.
 - A client that re-sends `SYNC` receives a fresh snapshot and its state is re-announced.
 - When distance and line-of-sight are both disabled, the client transmits a zeroed
   `LatLngPosition`.

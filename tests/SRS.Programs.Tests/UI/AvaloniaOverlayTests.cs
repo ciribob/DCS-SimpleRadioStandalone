@@ -142,8 +142,8 @@ public class AvaloniaOverlayTests
         WithAWACSOverlay((overlay, _) =>
         {
             var before = SizeOnScreen(overlay, "radio10", "RadioFrequency");
-            overlay.PullGrip(805, 0);
-            Assert.AreEqual(2, overlay.Window.Scale, 0.05);
+            overlay.PullGrip(161, 0); // Windows makes no window wider than the screens, which are 1024 pixels on GitHub
+            Assert.AreEqual(1.2, overlay.Window.Scale, 0.02);
             Assert.AreEqual(overlay.Window.Width / 805 * 220, overlay.Window.Height, 1, "it lost its shape");
             Assert.AreEqual(before.Width * overlay.Window.Scale, SizeOnScreen(overlay, "radio10", "RadioFrequency").Width, 0.5);
             foreach (var name in overlay.Groups)

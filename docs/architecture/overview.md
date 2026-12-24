@@ -1,6 +1,6 @@
 # How SRS is built
 
-An overview of the code on `modernisation/phase1-tests`. The reasons are in [modernisation-plan.md](modernisation-plan.md), and what users notice is in [changes-since-2.5.0.0.md](changes-since-2.5.0.0.md).
+An overview of the code on `modernisation/phase1-tests`. How far it is: [progress.md](progress.md). The reasons are in [modernisation-plan.md](modernisation-plan.md), and what users notice is in [changes-since-2.5.0.0.md](changes-since-2.5.0.0.md).
 
 ![The layers of SRS](overview.svg)
 

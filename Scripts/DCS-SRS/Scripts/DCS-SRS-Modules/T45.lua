@@ -1,28 +1,28 @@
-function exportRadioT45(_data, SR)
+local function exportRadioT45(_data, SR)
 
     _data.capabilities = { dcsPtt = true, dcsIFF = false, dcsRadioSwitch = true, intercomHotMic = true, desc = "" }
 
-    local radio1Device = GetDevice(1)
-    local radio2Device = GetDevice(2)
+    local radio1Device = Export.GetDevice(1)
+    local radio2Device = Export.GetDevice(2)
     local mainFreq1 = 0
     local guardFreq1 = 0
     local mainFreq2 = 0
     local guardFreq2 = 0
     
-    local comm1Switch = GetDevice(0):get_argument_value(191) 
-    local comm2Switch = GetDevice(0):get_argument_value(192) 
-    local comm1PTT = GetDevice(0):get_argument_value(294)
-    local comm2PTT = GetDevice(0):get_argument_value(294) 
-    local intercomPTT = GetDevice(0):get_argument_value(295)    
-    local ICSMicSwitch = GetDevice(0):get_argument_value(196) --0 cold, 1 hot
+    local comm1Switch = Export.GetDevice(0):get_argument_value(191) 
+    local comm2Switch = Export.GetDevice(0):get_argument_value(192) 
+    local comm1PTT = Export.GetDevice(0):get_argument_value(294)
+    local comm2PTT = Export.GetDevice(0):get_argument_value(294) 
+    local intercomPTT = Export.GetDevice(0):get_argument_value(295)    
+    local ICSMicSwitch = Export.GetDevice(0):get_argument_value(196) --0 cold, 1 hot
     
     _data.radios[1].name = "Intercom"
     _data.radios[1].freq = 100.0
     _data.radios[1].modulation = 2 --Special intercom modulation
-    _data.radios[1].volume = GetDevice(0):get_argument_value(198)
+    _data.radios[1].volume = Export.GetDevice(0):get_argument_value(198)
     _data.radios[1].model = SR.RadioModels.Intercom
     
-    local modeSelector1 = GetDevice(0):get_argument_value(256) -- 0:off, 0.25:T/R, 0.5:T/R+G
+    local modeSelector1 = Export.GetDevice(0):get_argument_value(256) -- 0:off, 0.25:T/R, 0.5:T/R+G
     if modeSelector1 == 0.5 and comm1Switch == 1 then
         mainFreq1 = SR.round(radio1Device:get_frequency(), 5000)
         if mainFreq1 > 225000000 then
@@ -47,10 +47,10 @@ function exportRadioT45(_data, SR)
     arc182.modulation = radio1Device:get_modulation()  
     arc182.freqMin = 30.000e6
     arc182.freqMax = 399.975e6
-    arc182.volume = GetDevice(0):get_argument_value(246)
+    arc182.volume = Export.GetDevice(0):get_argument_value(246)
     arc182.model = SR.RadioModels.AN_ARC182
 
-    local modeSelector2 = GetDevice(0):get_argument_value(280) -- 0:off, 0.25:T/R, 0.5:T/R+G
+    local modeSelector2 = Export.GetDevice(0):get_argument_value(280) -- 0:off, 0.25:T/R, 0.5:T/R+G
     if modeSelector2 == 0.5 and comm2Switch == 1 then
         mainFreq2 = SR.round(radio2Device:get_frequency(), 5000)
         if mainFreq2 > 225000000 then
@@ -75,7 +75,7 @@ function exportRadioT45(_data, SR)
     arc182_2.modulation = radio2Device:get_modulation()  
     arc182_2.freqMin = 30.000e6
     arc182_2.freqMax = 399.975e6
-    arc182_2.volume = GetDevice(0):get_argument_value(270)
+    arc182_2.volume = Export.GetDevice(0):get_argument_value(270)
     arc182_2.model = SR.RadioModels.AN_ARC182
 
     if comm1PTT == 1 then

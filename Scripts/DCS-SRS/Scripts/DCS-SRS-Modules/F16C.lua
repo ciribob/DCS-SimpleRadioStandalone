@@ -2,7 +2,7 @@ local _f16 = {}
 _f16.radio1 = {}
 _f16.radio1.guard = 0
 
-function exportRadioF16C(_data, SR)
+local function exportRadioF16C(_data, SR)
 
     _data.capabilities = { dcsPtt = false, dcsIFF = true, dcsRadioSwitch = false, intercomHotMic = false, desc = "" }
     -- UHF

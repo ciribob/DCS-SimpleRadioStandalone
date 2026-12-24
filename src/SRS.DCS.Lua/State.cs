@@ -100,7 +100,7 @@ internal struct State
     {
         if (value != null)
         {
-            Native.lua_pushlstring(Handle, value, (UIntPtr)value.Length);
+            Native.lua_pushlstring(Handle, value, (UIntPtr)Encoding.UTF8.GetByteCount(value));
         }
         else
         {

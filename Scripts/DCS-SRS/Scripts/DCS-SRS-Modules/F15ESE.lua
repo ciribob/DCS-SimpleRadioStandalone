@@ -1,4 +1,4 @@
-function exportRadioF15ESE(_data, SR)
+local function exportRadioF15ESE(_data, SR)
 
 
     _data.capabilities = { dcsPtt = false, dcsIFF = true, dcsRadioSwitch = false, intercomHotMic = true, desc = "" }
@@ -22,7 +22,7 @@ function exportRadioF15ESE(_data, SR)
     _data.radios[3].model = SR.RadioModels.AN_ARC164
 
     -- TODO check
-    local _seat = SR.lastKnownSeat --get_param_handle("SEAT"):get()
+    local _seat = SR.lastKnownSeat
 
     -- {"UFC_CC_01":"","UFC_CC_02":"","UFC_CC_03":"","UFC_CC_04":"","UFC_DISPLAY":"","UFC_SC_01":"LAW 250'","UFC_SC_02":"TCN OFF","UFC_SC_03":"IFF 4","UFC_SC_04":"TF OFF","UFC_SC_05":"*U243000G","UFC_SC_05A":".","UFC_SC_06":" G","UFC_SC_07":"GV ","UFC_SC_08":"U133000*","UFC_SC_08A":".","UFC_SC_09":"N-F OFF","UFC_SC_10":"A4/E4","UFC_SC_11":"A/P OFF","UFC_SC_12":"STR B"}
 
@@ -90,7 +90,7 @@ function exportRadioF15ESE(_data, SR)
       -- HANDLE TRANSPONDER
     _data.iff = {status=0,mode1=0,mode2=-1,mode3=0,mode4=false,control=0,expansion=false}
 
-    local _iffDevice = GetDevice(68)
+    local _iffDevice = Export.GetDevice(68)
 
     if _iffDevice:hasPower() then
         _data.iff.status = 1 -- NORMAL

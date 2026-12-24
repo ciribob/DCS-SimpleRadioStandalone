@@ -1,4 +1,4 @@
-function exportRadioUH1H(_data, SR)
+local function exportRadioUH1H(_data, SR)
 
     local intercomOn =  SR.getButtonPosition(27)
     _data.radios[1].name = "Intercom"
@@ -62,11 +62,11 @@ function exportRadioUH1H(_data, SR)
     --_device:get_argument_value(_arg)
 
     -- TODO check it works
-    local _seat = SR.lastKnownSeat --get_param_handle("SEAT"):get()
+    local _seat = SR.lastKnownSeat
 
     if _seat == 0 then
 
-         local _panel = GetDevice(0)
+         local _panel = Export.GetDevice(0)
 
         local switch = _panel:get_argument_value(30)
 

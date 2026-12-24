@@ -1,6 +1,5 @@
 -- SRS overlay controls for joysticks. No default buttons: players bind their own.
--- The action numbers are negative so the sim can never mistake them for its own commands.
--- DCS-SRS-OverlayGameGUI.lua reads these bindings and acts on them; keep the numbers in step with it.
+-- The down numbers are our own command numbers: DCS-SRS-ControlsGameGUI.lua says what each one does.
 return {
 keyCommands = {
 {                                                          down = -9101, name = _("Overlay: cycle mode"),            category = _("SRS Overlay")},

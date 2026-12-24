@@ -1,8 +1,8 @@
-function exportRadioKA50(_data, SR)
+local function exportRadioKA50(_data, SR)
 
     _data.capabilities = { dcsPtt = false, dcsIFF = false, dcsRadioSwitch = true, intercomHotMic = false, desc = "" }
 
-    local _panel = GetDevice(0)
+    local _panel = Export.GetDevice(0)
 
     _data.radios[2].name = "R-800L14 V/UHF"
     _data.radios[2].freq = SR.getRadioFrequency(48)

@@ -58,7 +58,8 @@ public class AudioGenerator
         {
             TextToSpeechClientBuilder builder = new TextToSpeechClientBuilder
             {
-                GoogleCredential = CredentialFactory.FromFile<GoogleCredential>(_opts.GoogleCredentials)
+                GoogleCredential = CredentialFactory.FromFile<ServiceAccountCredential>(_opts.GoogleCredentials)
+                    .ToGoogleCredential()
             };
 
             TextToSpeechClient client = builder.Build();

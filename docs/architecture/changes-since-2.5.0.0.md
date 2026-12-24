@@ -148,6 +148,7 @@ the rest hold for both. What 2.5.0.0 itself brought (radio export from GameGUI, 
 |---|---|---|---|---|---|
 | Someone who joins at the instant another player changes radios or leaves can see the old radios, or a player who has gone | They always see the latest state | 184 | Fix | Too rare to try by hand; a test forces it | |
 | On Windows, `serverlog.txt` gets an error for nearly every voice packet to a player whose program is gone, until they are dropped | Nothing is logged | 182 | Fix | End a client in Task Manager while others talk on its frequency | |
+| If DCS started SRS, terrain stops blocking radio from the next mission on | It keeps working | 185 | Fix | Turn "Auto Launch SRS" on, let DCS start SRS, change the mission, and look for "line of sight" in `dcs.log` | |
 | No such program | The DCS voice gateway: people who use DCS voice chat are heard in SRS. Optional, in `DCS-Voice-Gateway` with its own README | | Agreed | See its README | |
 | `--globalLobbyFrequencies` does nothing | It sets the lobby frequencies | 138 | Fix | Start the command-line server with it | Script |
 | Clients get only the rules written in `server.cfg`, and use their own defaults for the rest | Always every rule | 14 | Agreed | New server without a `server.cfg` | |

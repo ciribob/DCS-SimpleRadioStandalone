@@ -17,7 +17,7 @@ voice, and a few decisions are open. Old and new clients and servers work togeth
 - **The DCS voice gateway** is new. It passes DCS voice chat on to SRS from the DCS server.
 - **Tests.** 628 run on Windows for every push, and five of the six test projects also run on Linux.
 
-184 bugs are listed in [known-bugs.md](known-bugs.md), most of them older than the rebuild, and about 160 are fixed. The most
+186 bugs are listed in [known-bugs.md](known-bugs.md), most of them older than the rebuild, and about 160 are fixed. The most
 serious let any program remove or rename other players, or silence everyone. What users will notice is in
 [changes-since-2.5.0.0.md](changes-since-2.5.0.0.md).
 
@@ -28,6 +28,7 @@ serious let any program remove or rename other players, or silence everyone. Wha
 | Old client on the new server, new client on the old server | Connects, and voice is heard |
 | DIS Gateway, two older compiled versions | Its tests pass |
 | In DCS: Hornet, Huey, F-15C, A-10C II | Auto connect, cockpit radios, guard, MIDS, push-to-talk and reconnecting work |
+| The Avalonia client in DCS, same four aircraft | Works, also the overlays above DCS and giving the focus back |
 | Without DCS: overlays, keys, server window, recordings, External AWACS | Work |
 | Linux | The libraries pass their tests. A build of the command line server and the Avalonia client ran in an Ubuntu container. The released server package has never been started |
 
@@ -63,5 +64,5 @@ These tests were run by scripts, so nobody has judged the sound by ear yet.
 ## After that
 
 1. The voice test with two people, so sound problems aren't confused with a new user interface.
-2. The rest of the Avalonia client: the update check, starting as administrator and giving the focus back to DCS. All windows are done, see [avalonia-client.md](avalonia-client.md).
+2. The rest of the Avalonia client: the update check and starting as administrator. All windows are done, see [avalonia-client.md](avalonia-client.md).
 3. On Linux: a try on a real desktop with a real joystick and headset. Sound, joysticks and keys in the background work in a container, except keys on Wayland (see [avalonia-client.md](avalonia-client.md)).

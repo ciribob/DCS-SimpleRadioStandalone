@@ -88,19 +88,8 @@ public sealed class SRS
 
             var path = Path.Combine([GetSRSPath(), "Client"]);
             Logger.Info("Launching SRS at {path}", path);
-            using var proc = Process.Start(new ProcessStartInfo
-            {
-                WorkingDirectory = path,
-                FileName = Path.Combine([path, "SR-ClientRadio"]),
-                Arguments = $"-host={host}"
-            });
-
-            if (proc == null)
-            {
-                throw new Exception("Unable to get proc object.");
-            }
-
-            lua.Push(proc.StartTime.Ticks > 0);
+            Launcher.Start(Path.Combine(path, "SR-ClientRadio.exe"), $"-host={host}", path);
+            lua.Push(true);
         }
         catch (Exception e)
         {
@@ -114,7 +103,12 @@ public sealed class SRS
 
     static bool IsRunning()
     {
-        var instances = Process.GetProcessesByName("sr-clientradio");
+        return IsRunning("sr-clientradio") || IsRunning("sr-clientradio-avalonia");
+    }
+
+    static bool IsRunning(string program)
+    {
+        var instances = Process.GetProcessesByName(program);
         // Immediately dispose or we leak
         // https://github.com/mono/mono/issues/10143
         foreach (var instance in instances)

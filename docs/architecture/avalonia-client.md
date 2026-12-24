@@ -33,8 +33,7 @@ Its log is `clientlog-avalonia.txt`.
 
 ## What is missing
 
-- The check for updates, starting as administrator, and giving the focus back to DCS. Their settings are on the page for the WPF client, and say so.
-- An always-on-top test above DCS itself.
+- The check for updates and starting as administrator. Their settings are on the page for the WPF client, and say so.
 
 ## What differs from WPF on purpose
 
@@ -57,6 +56,12 @@ texts, colours, what is shown or disabled, and what changes in the radios. `Aval
 doesn't see: scaling, saved place and size, and real clicks. `AvaloniaPagesTests` checks that
 opening the Settings page changes nothing, even with odd values in the files, and that each of its controls saves its own
 setting and no other.
+
+**Tried in DCS by script on 24 December 2026 (`b2bf8259`):** auto connect, the cockpit's radios and knobs, AM guard and MIDS in the Hornet; push-to-talk and the
+overlay key while DCS has the keyboard; a second client received the voice; an AM call goes silent while talking with realistic TX and a MIDS call
+stays audible (#169); reconnecting; hearing in the Huey and A-10C II; tuning the F-15C in the overlay. Both overlays stay above DCS in a
+window, and DCS gets the keyboard back about 2 seconds after the overlay was used. That run found #185 and #186. **Not tried:** DCS in full screen,
+VR, instructor mode in a real aircraft and automatic profiles.
 
 ## Linux
 

@@ -35,7 +35,7 @@
                             <HeaderedContentControl Classes="setting" Header="{x:Static p:ClientTexts.RadioOverlayTaskbarItem}">
                                 <ToggleSwitch IsChecked="{Binding RadioOverlayTaskbarItem}" />
                             </HeaderedContentControl>
-                            <HeaderedContentControl Classes="setting" Header="{x:Static p:ClientTexts.RefocusDCS}" IsEnabled="{x:Static a:SettingsPage.IsWindows}" ToolTip.Tip="{StaticResource OnlyWPF}">
+                            <HeaderedContentControl Classes="setting" Header="{x:Static p:ClientTexts.RefocusDCS}" IsEnabled="{x:Static a:SettingsPage.IsWindows}">
                                 <ToggleSwitch IsChecked="{Binding RefocusDCS}" />
                             </HeaderedContentControl>
                             <HeaderedContentControl Classes="setting" Header="{x:Static p:ClientTexts.Minimisetotray}">

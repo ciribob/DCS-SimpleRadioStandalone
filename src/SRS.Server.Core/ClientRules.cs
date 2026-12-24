@@ -1,6 +1,7 @@
 using System;
 using System.Collections.Concurrent;
 using System.Linq;
+using System.Threading;
 using NLog;
 using SRS.Protocol;
 using SRS.Protocol.Player;
@@ -24,6 +25,10 @@ internal sealed class ClientRules(
 {
     private static readonly Logger Logger = LogManager.GetCurrentClassLogger();
     private static readonly Version OldestVersion = Version.Parse(SRSVersion.MinimumProtocol);
+
+    // Held while something is written and handed over. Otherwise someone who joins could get a change first, and then an
+    // older list that undoes it
+    private readonly Lock _order = new();
 
     // Everyone is told about a client again after this time, even if nothing changed
     private static readonly long RepeatAfter =
@@ -348,12 +353,15 @@ internal sealed class ClientRules(
     /// <summary>All clients and settings, for a connection that has just joined.</summary>
     private void SendEverything(IClientConnection connection)
     {
-        connection.Send(new NetworkMessage
+        lock (_order)
         {
-            MsgType = MessageType.SYNC,
-            Clients = clients.Values.ToList<ClientData>(),
-            ServerSettings = settings.ToClientSettings()
-        }.Encode());
+            connection.Send(new NetworkMessage
+            {
+                MsgType = MessageType.SYNC,
+                Clients = clients.Values.ToList<ClientData>(),
+                ServerSettings = settings.ToClientSettings()
+            }.Encode());
+        }
     }
 
     private void Announce(MessageType type, ClientData client, PlayerRadioData? radios, Guid? except = null)
@@ -370,6 +378,9 @@ internal sealed class ClientRules(
 
     private void SendToAll(NetworkMessage message, Guid? except = null)
     {
-        connections.SendToAll(message.Encode(), except);
+        lock (_order)
+        {
+            connections.SendToAll(message.Encode(), except);
+        }
     }
 }

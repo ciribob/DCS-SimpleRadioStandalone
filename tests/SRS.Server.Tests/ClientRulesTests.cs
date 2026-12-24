@@ -5,6 +5,8 @@ using System.IO;
 using System.Linq;
 using System.Net;
 using System.Text.Json;
+using System.Threading;
+using System.Threading.Tasks;
 using Microsoft.VisualStudio.TestTools.UnitTesting;
 using SRS.Protocol;
 using SRS.Protocol.Player;
@@ -239,6 +241,36 @@ public class ClientRulesTests : IClientConnections
         Assert.HasCount(1, _clients);
     }
 
+    [TestMethod]
+    [DataRow(false)]
+    [DataRow(true)]
+    public void SomeoneWhoJoinsIsNotToldOldNewsLast(bool leaves) // was known bug #184
+    {
+        var (anna, client) = Join("Anna");
+        client.RadioInfo = new PlayerRadioData { unit = "UH-1H" };
+
+        // Anna's news comes from another thread, when the list for Ben is written but not sent
+        var ben = Connect();
+        var order = new ConcurrentQueue<string>();
+        Task news = null;
+        ben.BeforeSent = () =>
+        {
+            _toAll.Clear();
+            news = Task.Run(() =>
+            {
+                if (leaves) anna.Disconnect();
+                else Handle(anna, MessageType.RADIO_UPDATE, client);
+            });
+            Thread.Sleep(200);
+            order.Enqueue(_toAll.Count == 0 ? "list first" : "news first");
+        };
+        Handle(ben, MessageType.SYNC, RawSRSConnection.NewClient("Ben"));
+        Assert.IsTrue(news.Wait(5000));
+
+        Assert.AreEqual("list first", order.Single());
+        Assert.IsTrue(_toAll.Exists(sent => sent.Message.Client.ClientGuid == client.ClientGuid));
+    }
+
     private string Announced()
     {
         return string.Join(' ', _toAll.Select(sent => sent.Message.MsgType));
@@ -269,12 +301,14 @@ public class ClientRulesTests : IClientConnections
     {
         public bool Open { get; private set; } = true;
         public List<NetworkMessage> Sent { get; } = [];
+        public Action BeforeSent { get; set; }
         public Guid Id { get; } = Guid.NewGuid();
         public IPAddress Address => address;
         public ConnectionState State { get; } = new();
 
         public void Send(string message)
         {
+            BeforeSent?.Invoke();
             Sent.Add(NetworkMessage.Decode(message));
         }
 

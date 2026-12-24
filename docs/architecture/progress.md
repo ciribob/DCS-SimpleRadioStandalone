@@ -15,9 +15,9 @@ voice, and a few decisions are open. Old and new clients and servers work togeth
 - **No singletons.** The program makes one client and hands it to the windows, so a program can also run several.
 - **New settings code.** Existing settings files are read as they are, including special characters that used to break.
 - **The DCS voice gateway** is new. It passes DCS voice chat on to SRS from the DCS server.
-- **Tests.** 570 run on Windows for every push, and five of the six test projects also run on Linux.
+- **Tests.** 592 run on Windows for every push, and five of the six test projects also run on Linux.
 
-183 bugs are listed in [known-bugs.md](known-bugs.md), most of them older than the rebuild, and about 160 are fixed. The most
+184 bugs are listed in [known-bugs.md](known-bugs.md), most of them older than the rebuild, and about 160 are fixed. The most
 serious let any program remove or rename other players, or silence everyone. What users will notice is in
 [changes-since-2.5.0.0.md](changes-since-2.5.0.0.md).
 

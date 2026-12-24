@@ -15,19 +15,22 @@ split further.
 - The live test, and the Linux server: it builds and is released, but was never run.
 - The open rows of [known-bugs.md](known-bugs.md), above all #176 and #177.
 
-**Before packages are published or Avalonia starts**
+**Before packages are published or Avalonia starts** (done, except for the last step of 6)
 
-1. **Take DCS and LotATC out of the core's state.** `PlayerState` has `GameGuiLastReceived`, `GameExportLastReceived` and
-   `LotATCLastReceived`, so an adapter for another game has to pretend to be both DCS scripts. `DependencyTests` only looks at
-   the names of classes and misses it.
-2. **Decide what is public.** Vendored code (LAME, Speex, `TcpServer`), buffers and messages of adapters are public only because
-   nobody said otherwise. After the first upload each removal breaks somebody.
-3. **Move what every client needs out of the WPF program:** the sounds, the radio models, `awacs-radios.json`, Audio Preview and
-   the choice of a profile for an aircraft.
-4. **One way to find files.** Radio models are looked up in the current folder, sounds in the program's folder.
-5. **Null checks** in `SRS.Client.Core` and `SRS.Server.Core`, then the rest.
-6. **Run the tests on Linux.** They all target Windows, although most don't need it.
-7. **A guide for building a window**, beside the one for a client without: which interfaces it implements, threads and timers.
+1. **No state of DCS or LotATC in the core** (`5031c86e`). `PlayerState` knows a source for radios, identity and position, whatever
+   the game is. `DependencyTests` now also looks at members.
+2. **What is public is decided** (`12246b60`). `public_types.txt` lists every public type of the libraries, and a test compares it.
+   Anything new in it is a promise to other programs, so think before adding to it.
+3. **What every client needs is out of the WPF program** (`f6019d7e`): sounds, radio models, `awacs-radios.json`, Audio Preview
+   (`VoicePreview`) and the choice of a profile for an aircraft.
+4. **One way to find files** (`f6019d7e`): what comes with SRS is beside the program, what belongs to the user is in the current
+   folder.
+5. **Null checks in every library** (`12246b60`, `c3b7d0b1`), except `SRS.Audio`: its effects and mixing code changes as little as
+   possible, because it has to sound the same.
+6. **The tests can run on Linux** (`ee2b067e`): five of the six projects build for it, and `SRS.Programs.Tests` stays with Windows.
+   Nobody has run them there yet. That needs a Linux job in `.github/workflows/build.yml`.
+7. **The guide for building a window** is [build-your-own-window.md](../build-your-own-window.md). Its code was compiled and
+   connected to a server.
 
 **Later:** split `RadioMixingProvider.Read` and its tones, and the voice router's loop. Both work and are hard to read.
 

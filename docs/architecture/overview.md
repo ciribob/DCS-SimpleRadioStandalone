@@ -60,7 +60,8 @@ LotATC, VAICOM and commands from other programs come in the same way. Without a 
 | change a window | the view model first, with a test, then the XAML |
 | send something new | `SRS.Protocol`, `PROTOCOL.md`, and `wire_names.txt` with its reason |
 | write another client or bot | [build-your-own-client.md](../build-your-own-client.md) |
+| write windows in another toolkit | [build-your-own-window.md](../build-your-own-window.md) |
 
 ## Tests
 
-Each library has its tests in `tests/<library>.Tests`, or in the one that covers its layer. `SRS.Programs.Tests` has the windows, game links, gateway and External Audio. Many compare with recordings made from the old code, so a change in behaviour shows up as a difference in a file.
+Each library has its tests in `tests/<library>.Tests`, or in the one that covers its layer. `SRS.Programs.Tests` has the windows, game links, gateway and External Audio, and is the only one that needs Windows. Many compare with recordings made from the old code, so a change in behaviour shows up as a difference in a file.

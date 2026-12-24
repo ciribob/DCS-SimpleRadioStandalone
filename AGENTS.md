@@ -88,7 +88,7 @@ Libraries and programs are in `src/`, their tests in `tests/`, everything else t
 - Audio constants live in `src/SRS.Protocol/Constants.cs`: 16 kHz mic, 48 kHz output, 40 ms frames,
   50 ms jitter buffer, max 11 radios.
 - WPF apps use MahApps.Metro, NLog and Sentry. Their view models use CommunityToolkit.Mvvm and live in libraries
-  that must not know a UI framework (`DependencyTests` checks this). Null checks are on in the libraries up to `SRS.Client.Net`, the Lua bridge and the gateway, where a warning about null fails the build.
+  that must not know a UI framework (`DependencyTests` checks this). Null checks are on in every library except `SRS.Audio`, in the Lua bridge and in the gateway, where a warning about null fails the build. `public_types.txt` in `SRS.Client.Tests` lists what the libraries promise to others: keep new types internal unless other programs need them.
 - Radio models are JSON under `src/SRS.Audio/Files/RadioModels/`,
   selected by the `model` name in Lua. See `src/SRS.Audio/Files/RadioModels/HOWTO.md`.
 
@@ -104,7 +104,7 @@ noticeable change since 2.5.0.0 in `changes-since-2.5.0.0.md`, both in the same 
 - Keep CRLF for `.cs`, `.xaml`, `.xml`, `.lua`, and `.sln` (see `.gitattributes`).
 - Do not edit generated files or build output: `*.Designer.cs`, `bin/`, `obj/`, `TestResults/`,
   `install-build/`, `*_wpftmp.csproj`.
-- Tests use MSTest (`[TestClass]` / `[TestMethod]`) in the project of the library, with what they share in `tests/Support`.
+- Tests use MSTest (`[TestClass]` / `[TestMethod]`) in the project of the library, with what they share in `tests/Support`. Only `SRS.Programs.Tests` may need Windows.
 - Lua is formatted with StyLua 2.1.0 (`.stylua.toml`: 4 spaces, double quotes). CI formats
   `Scripts/` after merges; run `stylua .` before submitting Lua changes.
 - Do not commit local config (`default.cfg`, `global.cfg`) or anything under `install-build/`.

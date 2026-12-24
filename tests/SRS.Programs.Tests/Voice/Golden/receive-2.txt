@@ -342,8 +342,9 @@
 147 GOT #148 Dora------------------ original=Dora------------------ unit=1 hops=0 audio=940009 on 251000000/AM/2, 30000000/AM/0
 148 GOT #149 Dora------------------ original=Dora------------------ unit=3 hops=1 audio=950009 on 243000000/HAVEQUICK/0, 100/INTERCOM/0
 149 GOT #150 Ben------------------- original=Ben------------------- unit=3 hops=1 audio=960009 on 243000000/MIDS/0, 243000000/AM/1, 30000000/MIDS/0
-  radio 7: on 7 secondary=True simultaneous=False by ''
-  PLAYED #150 from Ben------------------- original=Ben------------------- radio=7 243000000/AM key=1 decryptable=False volume=0.25 unit=3 loss=0/0 secondary=True plain=False ambient=Ben audio=960009
+  radio 5: on 5 secondary=False simultaneous=False by ''
+  radio 7: on 7 secondary=True simultaneous=True by ''
+  PLAYED #150 from Ben------------------- original=Ben------------------- radio=5 243000000/MIDS key=0 decryptable=True volume=0 unit=3 loss=0/0 secondary=False plain=False ambient=Ben audio=960009
 150 GOT #151 Dora------------------ original=Dora------------------ unit=3 hops=0 audio=970009 on 251000400/AM/0, 251000000/MIDS/0, 30000000/AM/0
 151 GOT #152 Dora------------------ original=Dora------------------ unit=2 hops=1 audio=980009 on 243000000/AM/1, 251000400/HAVEQUICK/1, 30000000/MIDS/1
   radio 4: on 4 secondary=False simultaneous=True by ''

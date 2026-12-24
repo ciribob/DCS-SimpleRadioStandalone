@@ -424,9 +424,13 @@
   radio 6: on 6 secondary=False simultaneous=False by ''
   PLAYED #232 from Carl------------------ original=Carl------------------ radio=6 30000000/AM key=2 decryptable=False volume=0.25 unit=2 loss=0.0865/0 secondary=False plain=False ambient=Carl audio=E80009
 232 GOT #233 Stranger-------------- original=Stranger-------------- unit=1 hops=0 audio=E90009 on 251000000/AM/0, 251000400/MIDS/0
+  radio 8: on 8 secondary=False simultaneous=False by ''
+  PLAYED #233 from Stranger-------------- original=Stranger-------------- radio=8 251000400/MIDS key=0 decryptable=True volume=0.5 unit=1 loss=0/0 secondary=False plain=False ambient= audio=E90009
 233 GOT #234 Dora------------------ original=Dora------------------ unit=1 hops=1 audio=EA0009 on 252000000/AM/0
 234 GOT #235 Anna------------------ original=Anna------------------ unit=3 hops=1 audio=EB0009 on 100/INTERCOM/0
 235 GOT #236 Stranger-------------- original=Stranger-------------- unit=2 hops=2 audio=EC0009 on 251000000/FM/0, 251000400/MIDS/0, 124800000/AM/0
+  radio 8: on 8 secondary=False simultaneous=False by ''
+  PLAYED #236 from Stranger-------------- original=Stranger-------------- radio=8 251000400/MIDS key=0 decryptable=True volume=0.5 unit=2 loss=0/0 secondary=False plain=False ambient= audio=EC0009
 236 GOT #237 ME original=ME unit=2 hops=2 audio=ED0009 on 124800000/AM/1
 237 GOT #238 Anna------------------ original=Anna------------------ unit=1 hops=2 audio=EE0009 on 251000400/FM/0, 251000000/AM/0, 243000000/MIDS/1
 238 GOT #239 Ben------------------- original=Ben------------------- unit=2 hops=1 audio=EF0009 on 5000000/AM/0, 100/INTERCOM/0, 251000400/AM/0

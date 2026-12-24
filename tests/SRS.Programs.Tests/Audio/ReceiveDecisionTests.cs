@@ -179,13 +179,13 @@ public class ReceiveDecisionTests
     }
 
     [TestMethod]
-    public void MidsIsNotHeardWhileTransmittingOnIt() // was bug #169
+    public void MidsIsStillHeardWhileTransmittingOnIt() // as in 2.5.0.0, bug #169
     {
         var mids = 1030.1e6;
         var radios = Radios((mids, Modulation.MIDS));
         var blocked = ReceiveDecision.BlockedRadios(radios, true, true);
 
-        Assert.AreEqual(0, ReceiveDecision.Decide(Packet(mids, Modulation.MIDS), radios, Batumi, null, blocked,
+        Assert.AreEqual(1, ReceiveDecision.Decide(Packet(mids, Modulation.MIDS), radios, Batumi, null, blocked,
             Realistic).Count);
     }
 

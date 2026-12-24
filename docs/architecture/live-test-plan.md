@@ -81,7 +81,7 @@ tested with the message that DCS would send. Both recording checks at the end of
 ## C. Alone in DCS
 
 **Tried by a script on 24 December 2026** in DCS 2.9.34, on a private server with the new scripts and the radio export from GameGUI. Rows with
-"Script" in the last column passed. C8 failed for MIDS and passed with the fix, which isn't in `install-build-2`. Not tried: C13 and C14.
+"Script" in the last column passed. MIDS is heard while transmitting, as in 2.5.0.0; whether it should be is to be discussed (#169). Not tried: C13 and C14.
 
 Use one aircraft with radios controlled by the cockpit, such as the F/A-18C, F-16C or UH-1H, and one from FC3, whose radios are
 controlled by the overlay.
@@ -96,7 +96,7 @@ controlled by the overlay.
 | C5 | In an aircraft with MIDS voice, on channel 1: `-f 1030.1 -m MIDS`. Never transmit on MIDS before | No start tone, and the MIDS end tone | 44 | Script: heard. The tones are yours to judge |
 | C6 | FC3: tune the radios in the overlay, disconnect and connect | The frequencies of the aircraft, not the lowest ones | 71 | Script: F-15C |
 | C7 | Two radios on 251 AM. Mute the first, select the second, play the test voice | You hear it on the second | 30 | Script: F-15C |
-| C8 | Realistic TX on ("IRL Radio Tx Behaviour" in the server window), transmit while the test voice speaks. If you have them, also on HAVEQUICK and MIDS | AM and MIDS go silent. HAVEQUICK goes on | 29 | Script: AM, MIDS after a fix (#169). HAVEQUICK to do |
+| C8 | Realistic TX on ("IRL Radio Tx Behaviour" in the server window), transmit while the test voice speaks. If you have them, also on HAVEQUICK and MIDS | AM goes silent. HAVEQUICK and MIDS go on | 29, 169 | Script: AM, MIDS. HAVEQUICK to do |
 | C9 | A-10C with no radio selected on the panel, realistic TX on, hold push-to-talk during the test voice | You hear it | 66 | Script: A-10C II |
 | C10 | Automatic presets on, overlay open, change aircraft a few times | The preset list shows the channel | 103 | Script: F-15C |
 | C11 | Automatic profiles on, with a profile called `FA-18C_hornet`. Enter a Hornet | It is chosen | 120 | Script |

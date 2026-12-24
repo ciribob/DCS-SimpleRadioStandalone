@@ -3,6 +3,7 @@ using System.Collections.Concurrent;
 using System.Collections.Generic;
 using System.Net;
 using System.Net.Sockets;
+using System.Threading;
 using Ciribob.DCS.SimpleRadio.Standalone.Common.Models;
 using Ciribob.DCS.SimpleRadio.Standalone.Common.Models.EventMessages;
 using Ciribob.DCS.SimpleRadio.Standalone.Common.NetCoreServer;
@@ -16,6 +17,14 @@ public class SRSClientSession : TcpSession
     private static readonly Logger Logger = LogManager.GetCurrentClassLogger();
     private readonly HashSet<IPAddress> _bannedIps;
 
+    /// <summary>
+    ///     Most that can wait to be sent to one client. A SYNC reply takes about 2 KB per connected client, so this is
+    ///     room for over 2000 of them; a single message larger than this still goes out when nothing else waits.
+    /// </summary>
+    internal const int MaxQueuedBytes = 5 * 1024 * 1024;
+
+    private int _cutForNotReading;
+
     // What has been received and not yet made into messages
     private readonly IncomingLineBuffer _receiveBuffer = new();
 
@@ -25,6 +34,11 @@ public class SRSClientSession : TcpSession
 
     // Set once the server has decided to close this connection: nothing the client sends from then on is processed
     private volatile bool _closing;
+
+    // Set when the connection has closed, before what the server keeps of it is removed
+    private volatile bool _closed;
+
+    internal bool IsClosed => _closed;
 
     public ConcurrentDictionary<string, string> GatewayClients { get; set; } = new();
 
@@ -79,14 +93,50 @@ public class SRSClientSession : TcpSession
         }
     }
 
-    protected override void OnSent(long sent, long pending)
+    /// <summary>What waits to be sent to this client.</summary>
+    internal virtual long QueuedBytes => BytesPending + BytesSending;
+
+    /// <summary>
+    ///     A client that does not read lets what is sent to it pile up, so the queue has a limit, for each client and
+    ///     for all of them together (ServerSync). It is looked at before adding to it.
+    /// </summary>
+    public override bool SendAsync(byte[] buffer, long offset, long size)
     {
-        // Disconnect slow client with 50MB send buffer
-        if (pending > 5e+7)
+        if (_cutForNotReading != 0) return false;
+
+        var queued = QueuedBytes;
+        if (queued > 0)
         {
-            Logger.Error("Disconnecting - pending is too large");
-            Disconnect();
+            if (queued + size > MaxQueuedBytes)
+            {
+                DisconnectSlowClient();
+                return false;
+            }
+
+            ((ServerSync)Server).CheckTotalQueued();
         }
+
+        return Enqueue(buffer, offset, size);
+    }
+
+    /// <summary>Puts the data in the queue. Virtual so the tests can see the limits without a socket.</summary>
+    protected virtual bool Enqueue(byte[] buffer, long offset, long size)
+    {
+        return base.SendAsync(buffer, offset, size);
+    }
+
+    /// <summary>
+    ///     Closes the connection of a client that is not reading. Done on another thread: the caller may be going
+    ///     through all the sessions, and closing one sends to all the others.
+    /// </summary>
+    internal void DisconnectSlowClient()
+    {
+        if (Interlocked.Exchange(ref _cutForNotReading, 1) != 0) return;
+
+        _closing = true;
+        ((ServerSync)Server).SlowClientWarnings.Write(Logger.Warn,
+            $"Disconnecting client: too much waiting to be sent to it - IP {_ip}");
+        ThreadPool.UnsafeQueueUserWorkItem(session => session.Disconnect(), this, false);
     }
 
     protected override void OnDisconnected()
@@ -98,6 +148,7 @@ public class SRSClientSession : TcpSession
             ClientIP = $"{_ip}:{_port}"
         });
 
+        _closed = true;
         _receiveBuffer.Reset();
         ((ServerSync)Server).HandleDisconnect(this);
     }

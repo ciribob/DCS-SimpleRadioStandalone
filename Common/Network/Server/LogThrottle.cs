@@ -1,3 +1,5 @@
+using System;
+
 namespace Ciribob.DCS.SimpleRadio.Standalone.Common.Network.Server;
 
 /// <summary>
@@ -36,5 +38,12 @@ internal sealed class LogThrottle
             _heldBack = 0;
             return true;
         }
+    }
+
+    /// <summary>Writes the message unless it is held back, saying how many were since the previous one.</summary>
+    public void Write(Action<string> log, string message)
+    {
+        if (TryTake(Environment.TickCount64, out var heldBack))
+            log(heldBack > 0 ? $"{message} ({heldBack} more since the last warning)" : message);
     }
 }

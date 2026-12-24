@@ -34,6 +34,41 @@ public class ServerSync : TcpServer, IHandle<ServerSettingsChangedMessage>
     /// <summary>One warning a minute for all the clients cut off for sending too long a message.</summary>
     internal LogThrottle OversizedMessageWarnings { get; } = new(60_000);
 
+    /// <summary>One warning a minute for all the clients cut off for not reading what they are sent.</summary>
+    internal LogThrottle SlowClientWarnings { get; } = new(60_000);
+
+    /// <summary>
+    ///     Most that can wait to be sent to all clients together: the limit on each one does not bound the total, as
+    ///     there is no limit on how many connect. Past it, the ones with the most waiting are disconnected.
+    /// </summary>
+    internal const long MaxTotalQueuedBytes = 128 * 1024 * 1024;
+
+    private long _nextQueueCheck;
+
+    /// <summary>Called when data is added behind data that is still waiting; looks at the total ten times a second.</summary>
+    internal void CheckTotalQueued()
+    {
+        var now = Environment.TickCount64;
+        var next = Interlocked.Read(ref _nextQueueCheck);
+        if (now < next || Interlocked.CompareExchange(ref _nextQueueCheck, now + 100, next) != next) return;
+
+        CutSlowestClients(Sessions.Values.OfType<SRSClientSession>(), MaxTotalQueuedBytes);
+    }
+
+    internal static void CutSlowestClients(IEnumerable<SRSClientSession> sessions, long maxTotal)
+    {
+        var queues = sessions.Select(session => (session, bytes: session.QueuedBytes)).Where(q => q.bytes > 0).ToList();
+        var total = queues.Sum(q => q.bytes);
+        if (total <= maxTotal) return;
+
+        foreach (var (session, bytes) in queues.OrderByDescending(q => q.bytes))
+        {
+            session.DisconnectSlowClient();
+            total -= bytes;
+            if (total <= maxTotal) return;
+        }
+    }
+
     public ServerSync(ConcurrentDictionary<string, SRClientBase> connectedClients, HashSet<IPAddress> _bannedIps,
         IEventAggregator eventAggregator) : base(IPAddress.Any,
         ServerSettingsStore.Instance.GetServerPort())
@@ -351,6 +386,14 @@ public class ServerSync : TcpServer, IHandle<ServerSettingsChangedMessage>
             state.SRSGuid = srClient.ClientGuid;
             srClient.ClientSession = state.Id;
 
+            // closed from another thread meanwhile: HandleDisconnect may have run before there was anything to remove
+            Interlocked.MemoryBarrier();
+            if (state.IsClosed)
+            {
+                _clients.TryRemove(new KeyValuePair<string, SRClientBase>(srClient.ClientGuid, srClient));
+                return false;
+            }
+
 
             _eventAggregator.PublishOnUIThreadAsync(new ServerStateMessage(true,
                 new List<SRClientBase>(_clients.Values)));
@@ -378,6 +421,7 @@ public class ServerSync : TcpServer, IHandle<ServerSettingsChangedMessage>
         {
             MsgType = NetworkMessage.MessageType.VERSION_MISMATCH
         };
+        if (session.Socket != null) session.Socket.SendTimeout = 1000;
         session.Send(replyMessage.Encode());
     }
 
@@ -540,7 +584,7 @@ public class ServerSync : TcpServer, IHandle<ServerSettingsChangedMessage>
             Version = UpdaterChecker.VERSION
         };
 
-        session.Send(replyMessage.Encode());
+        session.SendAsync(replyMessage.Encode());
 
         //send update to everyone
         var update = new NetworkMessage
@@ -595,7 +639,7 @@ public class ServerSync : TcpServer, IHandle<ServerSettingsChangedMessage>
             MsgType = NetworkMessage.MessageType.EXTERNAL_AWACS_MODE_PASSWORD
         };
 
-        session.Send(replyMessage.Encode());
+        session.SendAsync(replyMessage.Encode());
 
         var message = new NetworkMessage
         {

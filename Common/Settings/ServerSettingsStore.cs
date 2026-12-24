@@ -237,11 +237,14 @@ public class ServerSettingsStore
 
         if (GetGeneralSetting(ServerSettingsKeys.SERVER_PRESETS_ENABLED).BoolValue)
         {
-            //load presets
-            if (_serverChannelPresetHelper == null)
+            lock (_lock)
             {
-                _serverChannelPresetHelper = new ServerChannelPresetHelper(Path.GetDirectoryName(CFG_FILE_NAME));
-                _serverChannelPresetHelper.LoadPresets();
+                //load presets
+                if (_serverChannelPresetHelper == null)
+                {
+                    _serverChannelPresetHelper = new ServerChannelPresetHelper(Path.GetDirectoryName(CFG_FILE_NAME));
+                    _serverChannelPresetHelper.LoadPresets();
+                }
             }
 
             //I apologise to the programming gods - but this keeps it backwards compatible :/
@@ -262,45 +265,48 @@ public class ServerSettingsStore
         
         if (GetGeneralSetting(ServerSettingsKeys.SERVER_EAM_RADIO_PRESET_ENABLED).BoolValue)
         {
-            //lazy init
-            if (_customRadios == null)
+            lock (_lock)
             {
-                _customRadios = new List<DCSRadioCustom>();
-
-                try
-                {
-                    var path = Path.Combine(Path.Combine(Path.GetDirectoryName(CFG_FILE_NAME), "Presets", AWACS_RADIOS_CUSTOM_FILE));
-
-                    if (File.Exists(path))
-                    {
-                        var customRadioText = File.ReadAllText(path);
-               
-                        _customRadios  = JsonSerializer.Deserialize<List<DCSRadioCustom>>(customRadioText,
-                            new JsonSerializerOptions()
-                            {
-                                AllowTrailingCommas = true,
-                                PropertyNameCaseInsensitive = true,
-                                ReadCommentHandling = JsonCommentHandling.Skip,
-                                IncludeFields = true,
-                            });
-
-                        if (_customRadios.Count != Constants.MAX_RADIOS)
-                        {
-                            _customRadios =  new List<DCSRadioCustom>();
-                            _logger.Error($"Custom Radios has {_customRadios.Count} custom radios and needs exactly {Constants.MAX_RADIOS}");
-                        }
-                    }
-                    else
-                    {
-                        _logger.Error($"Custom Radios file not found at {path}");
-                    }
-                }
-                catch (Exception ex)
+                //lazy init
+                if (_customRadios == null)
                 {
                     _customRadios = new List<DCSRadioCustom>();
-                    _logger.Error($"Unable to parse custom radio file. Error: {ex.Message}");
-                }
+
+                    try
+                    {
+                        var path = Path.Combine(Path.Combine(Path.GetDirectoryName(CFG_FILE_NAME), "Presets", AWACS_RADIOS_CUSTOM_FILE));
+
+                        if (File.Exists(path))
+                        {
+                            var customRadioText = File.ReadAllText(path);
                
+                            _customRadios  = JsonSerializer.Deserialize<List<DCSRadioCustom>>(customRadioText,
+                                new JsonSerializerOptions()
+                                {
+                                    AllowTrailingCommas = true,
+                                    PropertyNameCaseInsensitive = true,
+                                    ReadCommentHandling = JsonCommentHandling.Skip,
+                                    IncludeFields = true,
+                                });
+
+                            if (_customRadios.Count != Constants.MAX_RADIOS)
+                            {
+                                _customRadios =  new List<DCSRadioCustom>();
+                                _logger.Error($"Custom Radios has {_customRadios.Count} custom radios and needs exactly {Constants.MAX_RADIOS}");
+                            }
+                        }
+                        else
+                        {
+                            _logger.Error($"Custom Radios file not found at {path}");
+                        }
+                    }
+                    catch (Exception ex)
+                    {
+                        _customRadios = new List<DCSRadioCustom>();
+                        _logger.Error($"Unable to parse custom radio file. Error: {ex.Message}");
+                    }
+               
+                }
             }
             
             //I apologise to the programming gods - but this keeps it backwards compatible :/

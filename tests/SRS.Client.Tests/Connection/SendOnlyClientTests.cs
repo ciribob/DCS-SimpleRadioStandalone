@@ -182,6 +182,7 @@ public class SendOnlyClientTests
             gateway.Set(person);
             Assert.IsTrue(gateway.Contains(person.ClientGuid));
 
+            TestServer.WaitFor(() => Registrations() == 1, "the person");
             server.DropEveryone();
             TestServer.WaitFor(() => gateway.Update() && !gateway.IsConnected, "the loss");
             Assert.IsFalse(gateway.Contains(person.ClientGuid), "the server has forgotten them");

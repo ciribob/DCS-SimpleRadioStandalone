@@ -7,7 +7,7 @@ namespace SRS.Audio.ThirdParty.NAudioLame;
 /// <summary>
 ///     Holds configuration for the LAME engine, applied when the encoder instance is initialised.
 /// </summary>
-public class LameConfig
+internal class LameConfig
 {
     #region ID3
 

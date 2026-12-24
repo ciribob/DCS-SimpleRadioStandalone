@@ -5,6 +5,9 @@
         <Description>Asks GitHub whether there is a newer SRS.</Description>
     </PropertyGroup>
     <ItemGroup>
+        <InternalsVisibleTo Include="SRS.Client.Tests" />
+    </ItemGroup>
+    <ItemGroup>
         <PackageReference Include="NLog" />
         <PackageReference Include="Octokit" />
     </ItemGroup>

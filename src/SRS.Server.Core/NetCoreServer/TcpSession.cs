@@ -10,7 +10,7 @@ namespace SRS.Server.Core.NetCoreServer;
 ///     TCP session is used to read and write data from the connected TCP client
 /// </summary>
 /// <remarks>Thread-safe</remarks>
-public class TcpSession : IDisposable
+internal class TcpSession : IDisposable
 {
     /// <summary>
     ///     Initialize the session with a given server

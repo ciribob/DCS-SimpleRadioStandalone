@@ -46,7 +46,7 @@ using size_t = System.UInt64;
 namespace SRS.Audio.ThirdParty.LameWrapper;
 
 /// <summary>Assembler optimizations</summary>
-public enum ASMOptimizations : uint
+internal enum ASMOptimizations : uint
 {
     /// <summary>Use MMX instructions</summary>
     MMX = 1,

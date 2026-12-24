@@ -15,11 +15,11 @@ public sealed class VoiceDevices(VoiceClient voice, IAudioBackend devices) : IDi
     /// <summary>How much sound the speakers have ready ahead of time. That much later the player hears everything.</summary>
     public static readonly TimeSpan OutputBuffer = TimeSpan.FromMilliseconds(40);
 
-    private IAudioStream _microphone;
-    private IAudioStream _ownVoice;
+    private IAudioStream? _microphone;
+    private IAudioStream? _ownVoice;
     private byte[] _ownVoiceBytes = [];
-    private BufferedWaveProvider _ownVoiceSound;
-    private IAudioStream _speakers;
+    private BufferedWaveProvider? _ownVoiceSound;
+    private IAudioStream? _speakers;
 
     /// <summary>Stops them all. The voice itself goes on.</summary>
     public void Dispose()
@@ -38,17 +38,17 @@ public sealed class VoiceDevices(VoiceClient voice, IAudioBackend devices) : IDi
     ///     A device stopped by itself, for example because it was unplugged. The default speakers take over until the chosen
     ///     ones are back. For a chosen microphone nothing takes over: the player is silent until it is back.
     /// </summary>
-    public event Action<Exception> Failed;
+    public event Action<Exception>? Failed;
 
     /// <param name="deviceId">Null for the default.</param>
-    public void StartSpeakers(string deviceId = null)
+    public void StartSpeakers(string? deviceId = null)
     {
         _speakers = Start(new SteadyAudioStream(devices, deviceId,
             id => devices.OpenOutput(id, voice.Mixer.Output, OutputBuffer)), _speakers);
     }
 
     /// <param name="deviceId">Null for the default.</param>
-    public void StartMicrophone(string deviceId = null)
+    public void StartMicrophone(string? deviceId = null)
     {
         // nobody expects another microphone, such as that of a webcam, to be live
         var opened = new SteadyAudioStream(devices, deviceId,
@@ -59,7 +59,7 @@ public sealed class VoiceDevices(VoiceClient voice, IAudioBackend devices) : IDi
 
     /// <summary>Plays the player's own transmissions on another device, usually for recording.</summary>
     /// <param name="deviceId">Null for the default.</param>
-    public void StartOwnVoice(string deviceId = null)
+    public void StartOwnVoice(string? deviceId = null)
     {
         var sound = new BufferedWaveProvider(WaveFormat.CreateIeeeFloatWaveFormat(Constants.OUTPUT_SAMPLE_RATE, 1))
         {
@@ -76,7 +76,7 @@ public sealed class VoiceDevices(VoiceClient voice, IAudioBackend devices) : IDi
         voice.Microphone.Sent += PlayOwnVoice;
     }
 
-    private IAudioStream Start(IAudioStream opened, IAudioStream previous)
+    private IAudioStream Start(IAudioStream opened, IAudioStream? previous)
     {
         previous?.Dispose();
         try
@@ -94,9 +94,10 @@ public sealed class VoiceDevices(VoiceClient voice, IAudioBackend devices) : IDi
 
     private void PlayOwnVoice(float[] samples)
     {
+        if (_ownVoiceSound is not { } sound) return;
         var bytes = MemoryMarshal.AsBytes(samples.AsSpan());
         if (_ownVoiceBytes.Length < bytes.Length) _ownVoiceBytes = new byte[bytes.Length];
         bytes.CopyTo(_ownVoiceBytes);
-        _ownVoiceSound.AddSamples(_ownVoiceBytes, 0, bytes.Length);
+        sound.AddSamples(_ownVoiceBytes, 0, bytes.Length);
     }
 }

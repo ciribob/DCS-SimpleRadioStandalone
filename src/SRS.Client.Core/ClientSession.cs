@@ -30,8 +30,8 @@ public sealed class ClientSession
     ///     The presets of a radio (1 is the first), for programs that show them. Without it they are only used by the controls.
     /// </param>
     /// <param name="sounds">To share them with another session.</param>
-    public ClientSession(ClientSettingsStore settings, Func<ClientSession, int, IRadioPresets> presets = null,
-        RadioSounds sounds = null)
+    public ClientSession(ClientSettingsStore settings, Func<ClientSession, int, IRadioPresets>? presets = null,
+        RadioSounds? sounds = null)
     {
         Settings = settings;
         Sounds = sounds ?? new RadioSounds();
@@ -77,16 +77,16 @@ public sealed class ClientSession
     ///     The player has a different aircraft or seat. Its profile is already selected, if the user wants that done for them.
     ///     Raised before its radios are set up, so that another one selected here still applies to them.
     /// </summary>
-    public event Func<PlayerRadios, Task> NewAircraft;
+    public event Func<PlayerRadios, Task>? NewAircraft;
 
     /// <summary>A game or External AWACS mode has updated the radios, whether or not anything changed.</summary>
-    public event Func<Task> RadiosUpdated;
+    public event Func<Task>? RadiosUpdated;
 
     /// <summary>Something the server should know. The second argument says whether it includes the radios.</summary>
-    public event Func<ClientData, bool, Task> PlayerChanged;
+    public event Func<ClientData, bool, Task>? PlayerChanged;
 
     /// <summary>What flight panels and LotATC are sent, for others who want it too. Handlers must not wait.</summary>
-    public event Action<byte[]> SentToPrograms;
+    public event Action<byte[]>? SentToPrograms;
 
     /// <summary>Takes over what a game reports, and tells the server if anything changed.</summary>
     public async Task UpdateRadiosAsync(PlayerRadios message)
@@ -161,7 +161,7 @@ public sealed class ClientSession
         return RaiseAsync(PlayerChanged, handler => handler(client, radios));
     }
 
-    private static async Task RaiseAsync<T>(T handlers, Func<T, Task> call) where T : Delegate
+    private static async Task RaiseAsync<T>(T? handlers, Func<T, Task> call) where T : Delegate
     {
         if (handlers == null) return;
         foreach (var handler in handlers.GetInvocationList()) await call((T)handler);

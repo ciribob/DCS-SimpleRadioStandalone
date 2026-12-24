@@ -17,8 +17,8 @@ public sealed class ExternalAWACSMode
     private readonly object _lock = new();
     private readonly ClientSession _session;
     private Task _loop = Task.CompletedTask;
-    private Radio[] _radios;
-    private CancellationTokenSource _stop;
+    private Radio[] _radios = [];
+    private CancellationTokenSource? _stop;
 
     internal ExternalAWACSMode(ClientSession session)
     {
@@ -26,10 +26,10 @@ public sealed class ExternalAWACSMode
     }
 
     /// <summary>It was on, and is not any more. Also when the connection ends.</summary>
-    public event Action Stopped;
+    public event Action? Stopped;
 
     /// <summary>To tell the server that it ends, while there is a connection.</summary>
-    internal event Func<Task> Ending;
+    internal event Func<Task>? Ending;
 
     /// <summary>The server has accepted the password of this side.</summary>
     public void Start(int coalition)

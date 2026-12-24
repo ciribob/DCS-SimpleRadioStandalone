@@ -41,7 +41,7 @@
 namespace SRS.Audio.ThirdParty.LameWrapper;
 
 /// <summary>MPEG channel mode</summary>
-public enum MPEGMode : uint
+internal enum MPEGMode : uint
 {
     /// <summary>Stereo</summary>
     Stereo = 0,

@@ -7,7 +7,7 @@ namespace SRS.Server.Core.NetCoreServer;
 /// <summary>
 ///     Dynamic byte buffer
 /// </summary>
-public class Buffer
+internal class Buffer
 {
     /// <summary>
     ///     Initialize a new expandable buffer with zero capacity

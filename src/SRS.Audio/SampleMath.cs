@@ -5,7 +5,7 @@ using System.Runtime.InteropServices;
 
 namespace SRS.Audio;
 
-public static class SampleMath
+internal static class SampleMath
 {
     public static short[] MixSamplesClipped(short[] pcmAudioOne, short[] pcmAudioTwo, int samplesLength)
     {

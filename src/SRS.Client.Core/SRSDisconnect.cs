@@ -18,7 +18,7 @@ public enum SRSDisconnectReason
 }
 
 /// <param name="ServerVersion">Of an incompatible server, if it is known.</param>
-public sealed record SRSDisconnect(SRSDisconnectReason Reason, string ServerVersion = null);
+public sealed record SRSDisconnect(SRSDisconnectReason Reason, string? ServerVersion = null);
 
 public sealed class SRSConnectionException(SRSDisconnect disconnect) : Exception(disconnect.Reason switch
 {

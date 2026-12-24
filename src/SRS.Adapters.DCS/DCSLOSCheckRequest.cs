@@ -1,7 +1,7 @@
 ﻿using System.Text.Json.Serialization;
 namespace SRS.Adapters.DCS;
 
-public struct DCSLOSCheckRequest
+internal struct DCSLOSCheckRequest
 {
     [JsonPropertyName("id")] public string id;
     [JsonPropertyName("lat")] public double lat;

@@ -4,15 +4,15 @@ using NLog;
 namespace SRS.Server.Core;
 
 /// <summary>A connection made or lost. A client that has only just connected has no GUID yet.</summary>
-public sealed record ConnectionEvent(bool Connected, string Address, string ClientGuid);
+public sealed record ConnectionEvent(bool Connected, string Address, string? ClientGuid);
 
 /// <summary>What the parts of a server report to whoever runs it. Raised on network threads.</summary>
 internal sealed class ServerEvents
 {
     private static readonly Logger Logger = LogManager.GetCurrentClassLogger();
 
-    public event Action Changed;
-    public event Action<ConnectionEvent> ConnectionChanged;
+    public event Action? Changed;
+    public event Action<ConnectionEvent>? ConnectionChanged;
 
     public void RaiseChanged()
     {

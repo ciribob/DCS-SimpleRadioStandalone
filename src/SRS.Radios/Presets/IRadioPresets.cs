@@ -6,7 +6,7 @@ namespace SRS.Radios.Presets;
 public interface IRadioPresets
 {
     IReadOnlyList<PresetChannel> Channels { get; }
-    PresetChannel SelectedPresetChannel { get; set; }
+    PresetChannel? SelectedPresetChannel { get; set; }
 
     /// <summary>Loads the presets for the radio's current name, within its limits.</summary>
     void Load(double min, double max);

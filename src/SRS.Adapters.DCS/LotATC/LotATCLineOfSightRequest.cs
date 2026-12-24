@@ -1,7 +1,7 @@
 ﻿using System.Text.Json.Serialization;
 namespace SRS.Adapters.DCS.LotATC;
 
-public struct LotATCLineOfSightRequest
+internal struct LotATCLineOfSightRequest
 {
     //{ "long1": 39.00, "lat1": 42.00, "alt1": 10, "long2": 40.00, "lat2": 44.00, "alt2": 1600, "clientId":"SOME_ID" }
     [JsonPropertyName("long1")] public double long1;

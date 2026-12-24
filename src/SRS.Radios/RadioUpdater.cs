@@ -222,8 +222,9 @@ public sealed class RadioUpdater
         else if (_player.ExternalAWACSConnected && channel > 0 && channel <= presets.Channels.Count)
         {
             // the channel from the External AWACS radio file
-            presets.SelectedPresetChannel = presets.Channels[channel - 1];
-            _controls.SelectRadioChannel(presets.SelectedPresetChannel, radioId);
+            var selected = presets.Channels[channel - 1];
+            presets.SelectedPresetChannel = selected;
+            _controls.SelectRadioChannel(selected, radioId);
         }
     }
 

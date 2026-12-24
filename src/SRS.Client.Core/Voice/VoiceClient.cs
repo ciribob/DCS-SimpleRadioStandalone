@@ -21,7 +21,7 @@ public sealed class VoiceClient : IDisposable
     private readonly VoiceTransmitter _transmitter;
 
     /// <param name="detector">For voice activation (VOX). Without it, every sound counts as speech.</param>
-    public VoiceClient(ClientSession session, IPEndPoint server, IVoiceDetector detector = null)
+    public VoiceClient(ClientSession session, IPEndPoint server, IVoiceDetector? detector = null)
     {
         _session = session;
         var context = new SessionAudioContext(session);

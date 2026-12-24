@@ -9,7 +9,8 @@ namespace SRS.Server.Core;
 internal interface IClientConnection
 {
     Guid Id { get; }
-    IPAddress Address { get; }
+    /// <summary>Null once it is closed.</summary>
+    IPAddress? Address { get; }
     ConnectionState State { get; }
     void Send(string message);
 
@@ -23,7 +24,7 @@ internal interface IClientConnection
 internal interface IClientConnections
 {
     /// <summary>Null if it has gone.</summary>
-    IClientConnection Find(Guid id);
+    IClientConnection? Find(Guid id);
 
     void SendToAll(string message, Guid? except = null);
 }
@@ -32,10 +33,10 @@ internal interface IClientConnections
 internal sealed class ConnectionState
 {
     /// <summary>The client it joined as. It can't speak for any other, except for those in <see cref="GatewayClients" />.</summary>
-    public string ClientGuid { get; set; }
+    public string? ClientGuid { get; set; }
 
     /// <summary>Set when it tried to join with a GUID that another connection still holds.</summary>
-    public ClientData PendingClient { get; set; }
+    public ClientData? PendingClient { get; set; }
 
     /// <summary>The clients that this connection created as a gateway. Only it may update or remove them.</summary>
     public ConcurrentDictionary<string, bool> GatewayClients { get; } = new();

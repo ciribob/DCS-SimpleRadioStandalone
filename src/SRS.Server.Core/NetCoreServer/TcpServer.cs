@@ -12,7 +12,7 @@ namespace SRS.Server.Core.NetCoreServer;
 ///     TCP server is used to connect, disconnect and manage TCP sessions
 /// </summary>
 /// <remarks>Thread-safe</remarks>
-public class TcpServer : IDisposable
+internal class TcpServer : IDisposable
 {
     /// <summary>
     ///     Initialize TCP server with a given IP address and port number

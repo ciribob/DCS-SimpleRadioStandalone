@@ -16,16 +16,16 @@ namespace SRS.Audio.ThirdParty.NAudioLame;
 ///     Output from the LAME library is very limited.  At this stage only a few direct calls will result in output. No
 ///     output is normally generated during encoding.
 /// </remarks>
-public delegate void OutputHandler(string text);
+internal delegate void OutputHandler(string text);
 
 /// <summary>Delegate for progress feedback from encoder</summary>
 /// <param name="writer"><see cref="LameMP3FileWriter" /> instance that the progress update is for</param>
 /// <param name="inputBytes">Total number of bytes passed to encoder</param>
 /// <param name="outputBytes">Total number of bytes written to output</param>
 /// <param name="finished">True if encoding process is completed</param>
-public delegate void ProgressHandler(object writer, long inputBytes, long outputBytes, bool finished);
+internal delegate void ProgressHandler(object writer, long inputBytes, long outputBytes, bool finished);
 
-public class LameMP3FileWriter : Stream
+internal class LameMP3FileWriter : Stream
 {
     #region Progress
 

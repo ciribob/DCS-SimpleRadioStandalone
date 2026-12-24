@@ -5,7 +5,7 @@ using SRS.Radios.State;
 namespace SRS.Adapters.DCS;
 
 /// <summary>One radio, as the DCS export script and flight panel programs know it.</summary>
-public sealed class DCSRadio
+internal sealed class DCSRadio
 {
     [JsonPropertyName("IntercomUnitId")] public uint IntercomUnitId { get; set; }
 

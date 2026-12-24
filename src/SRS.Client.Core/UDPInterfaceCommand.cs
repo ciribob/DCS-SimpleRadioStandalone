@@ -1,9 +1,9 @@
 ﻿using System.Text.Json.Serialization;
 namespace SRS.Client.Core;
 
-public class UDPInterfaceCommand
+internal class UDPInterfaceCommand
 {
-    public enum UDPCommandType
+    internal enum UDPCommandType
     {
         FREQUENCY_DELTA = 0,
         ACTIVE_RADIO = 1,

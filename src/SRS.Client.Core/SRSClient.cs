@@ -19,7 +19,7 @@ public sealed class SRSClient : ISRSClient
     private readonly IReadOnlyList<Func<ClientSession, IGameAdapter>> _games;
     private readonly object _lock = new();
 
-    private Connection _connection;
+    private Connection? _connection;
     private bool _disposed;
 
     /// <param name="games">What supplies the radios. Each is made for every connection, and ends with it.</param>
@@ -30,17 +30,17 @@ public sealed class SRSClient : ISRSClient
     }
 
     /// <summary>For voice activation (VOX). Made for every connection. Without it, every sound counts as speech.</summary>
-    public Func<IVoiceDetector> VoiceDetector { get; init; }
+    public Func<IVoiceDetector>? VoiceDetector { get; init; }
 
     public ClientSession Session { get; }
     public bool IsConnected => Session.Player.IsConnected;
-    public VoiceClient Voice { get; private set; }
+    public VoiceClient? Voice { get; private set; }
 
-    public event Func<IPEndPoint, Task> Connected;
-    public event Func<SRSDisconnect, Task> Disconnected;
-    public event Func<ClientData, bool, Task> ClientChanged;
-    public event Func<int, Task> ExternalAWACSGranted;
-    public event Func<Task> ExternalAWACSEnded;
+    public event Func<IPEndPoint, Task>? Connected;
+    public event Func<SRSDisconnect, Task>? Disconnected;
+    public event Func<ClientData, bool, Task>? ClientChanged;
+    public event Func<int, Task>? ExternalAWACSGranted;
+    public event Func<Task>? ExternalAWACSEnded;
 
     public async Task ConnectAsync(IPEndPoint server, CancellationToken cancellationToken = default)
     {
@@ -74,7 +74,7 @@ public sealed class SRSClient : ISRSClient
 
     public Task DisconnectAsync()
     {
-        Connection connection;
+        Connection? connection;
         lock (_lock)
         {
             connection = _connection;
@@ -83,9 +83,9 @@ public sealed class SRSClient : ISRSClient
         return connection == null ? Task.CompletedTask : connection.LeaveAsync();
     }
 
-    public async Task<bool> StartExternalAWACSAsync(string password, string name = null)
+    public async Task<bool> StartExternalAWACSAsync(string password, string? name = null)
     {
-        Connection connection;
+        Connection? connection;
         lock (_lock)
         {
             connection = _connection;
@@ -115,7 +115,7 @@ public sealed class SRSClient : ISRSClient
         return new ValueTask(DisconnectAsync());
     }
 
-    private static async Task RaiseAsync<T>(T handlers, Func<T, Task> call) where T : Delegate
+    private static async Task RaiseAsync<T>(T? handlers, Func<T, Task> call) where T : Delegate
     {
         foreach (var handler in Delegate.EnumerateInvocationList(handlers))
             try
@@ -135,7 +135,7 @@ public sealed class SRSClient : ISRSClient
         private readonly SRSClient _client;
         private readonly TaskCompletionSource _finished = new(TaskCreationOptions.RunContinuationsAsynchronously);
 
-        private readonly TaskCompletionSource<SRSDisconnect> _joined =
+        private readonly TaskCompletionSource<SRSDisconnect?> _joined =
             new(TaskCreationOptions.RunContinuationsAsynchronously);
 
         private readonly TaskCompletionSource _over = new(TaskCreationOptions.RunContinuationsAsynchronously);
@@ -143,13 +143,13 @@ public sealed class SRSClient : ISRSClient
         private readonly ClientSession _session;
         private readonly ServerConnection _tcp;
 
-        private TaskCompletionSource<bool> _awacs;
-        private IVoiceDetector _detector;
+        private TaskCompletionSource<bool>? _awacs;
+        private IVoiceDetector? _detector;
         private int _ended;
-        private GameLinks _games;
-        private SRSDisconnect _incompatible;
+        private GameLinks? _games;
+        private SRSDisconnect? _incompatible;
         private volatile bool _leaving;
-        private VoiceClient _voice;
+        private VoiceClient? _voice;
         private volatile bool _wasConnected;
 
         public Connection(SRSClient client, IPEndPoint server)
@@ -188,7 +188,7 @@ public sealed class SRSClient : ISRSClient
         public bool Leaving => _leaving;
 
         /// <summary>Null, or why it didn't work.</summary>
-        public Task<SRSDisconnect> Joined => _joined.Task;
+        public Task<SRSDisconnect?> Joined => _joined.Task;
 
         /// <summary>Another connection can be made.</summary>
         public Task Over => _over.Task;

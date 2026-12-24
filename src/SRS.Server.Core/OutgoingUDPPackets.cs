@@ -3,8 +3,8 @@ using System.Net;
 
 namespace SRS.Server.Core;
 
-public class OutgoingUDPPackets
+internal class OutgoingUDPPackets
 {
-    public List<IPEndPoint> OutgoingEndPoints { get; set; }
-    public byte[] ReceivedPacket { get; set; }
+    public required List<IPEndPoint> OutgoingEndPoints { get; set; }
+    public required byte[] ReceivedPacket { get; set; }
 }

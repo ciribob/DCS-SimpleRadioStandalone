@@ -51,7 +51,7 @@ namespace SRS.Audio.ThirdParty.LameWrapper;
 
 /// <summary>Delegate for receiving output messages</summary>
 /// <param name="text">Text to output</param>
-public delegate void ReportFunction(string text);
+internal delegate void ReportFunction(string text);
 
 /// <summary>Delegate for receiving ID3 genres from dll.</summary>
 /// <param name="index">Genre Index.</param>
@@ -59,7 +59,7 @@ public delegate void ReportFunction(string text);
 internal delegate void GenreCallback(int index, string genre);
 
 /// <summary>LAME interface class</summary>
-public class LibMp3Lame : IDisposable
+internal class LibMp3Lame : IDisposable
 {
     /// <summary>Constructor</summary>
     public LibMp3Lame()

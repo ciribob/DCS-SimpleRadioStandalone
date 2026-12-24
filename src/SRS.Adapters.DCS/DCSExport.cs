@@ -16,7 +16,7 @@ namespace SRS.Adapters.DCS;
 ///     Takes the aircraft's radios from the DCS export script, and reports their state back to the overlay in DCS and to
 ///     flight panel programs.
 /// </summary>
-public sealed class DCSExport : IGameAdapter
+internal sealed class DCSExport : IGameAdapter
 {
     private static readonly Logger Logger = LogManager.GetCurrentClassLogger();
     private static readonly JsonSerializerOptions Json = new() { IncludeFields = true };

@@ -46,35 +46,37 @@ internal sealed class ClientRules(
             return;
         }
 
+        // SpeaksForItself is only true with a client
+        var client = message.Client ?? new ClientData { ClientGuid = "" };
         switch (message.MsgType)
         {
             case MessageType.PING:
                 break;
             case MessageType.UPDATE:
-                UpdateMetadata(connection, message.Client);
+                UpdateMetadata(connection, client);
                 break;
             case MessageType.RADIO_UPDATE:
-                UpdateRadios(connection, message.Client);
+                UpdateRadios(connection, client);
                 break;
             case MessageType.SYNC:
                 SendEverything(connection);
-                Announce(MessageType.RADIO_UPDATE, message.Client, message.Client.RadioInfo);
+                Announce(MessageType.RADIO_UPDATE, client, client.RadioInfo);
                 break;
             case MessageType.SERVER_SETTINGS:
                 SendSettings();
                 break;
             case MessageType.EXTERNAL_AWACS_MODE_PASSWORD:
-                StartExternalAWACS(connection, message.Client, message.ExternalAWACSModePassword);
+                StartExternalAWACS(connection, client, message.ExternalAWACSModePassword);
                 break;
             case MessageType.EXTERNAL_AWACS_MODE_DISCONNECT:
-                EndExternalAWACS(connection, message.Client);
+                EndExternalAWACS(connection, client);
                 break;
             case MessageType.GATEWAY_CLIENT_FULL_UPDATE:
             case MessageType.GATEWAY_CLIENT_METADATA_UPDATE:
-                UpdateGatewayClient(connection, message.Client, message.MsgType == MessageType.GATEWAY_CLIENT_FULL_UPDATE);
+                UpdateGatewayClient(connection, client, message.MsgType == MessageType.GATEWAY_CLIENT_FULL_UPDATE);
                 break;
             case MessageType.GATEWAY_CLIENT_DISCONNECT:
-                RemoveGatewayClient(connection, message.Client);
+                RemoveGatewayClient(connection, client);
                 break;
             default:
                 Logger.Warn($"Received unknown message type {message.MsgType}");
@@ -157,7 +159,7 @@ internal sealed class ClientRules(
         return state.ClientGuid != null;
     }
 
-    private static bool HasSupportedVersion(IClientConnection connection, string version)
+    private static bool HasSupportedVersion(IClientConnection connection, string? version)
     {
         if (!Version.TryParse(version, out var parsed))
         {
@@ -208,7 +210,7 @@ internal sealed class ClientRules(
 
     private void UpdateMetadata(IClientConnection connection, ClientData update)
     {
-        if (!clients.TryGetValue(connection.State.ClientGuid, out var client)) return;
+        if (!clients.TryGetValue(update.ClientGuid, out var client)) return;
 
         var changed = !client.MetaDataEquals(update, true);
         client.CopyMetadataFrom(update);
@@ -225,9 +227,9 @@ internal sealed class ClientRules(
 
     private void UpdateRadios(IClientConnection connection, ClientData update)
     {
-        if (!clients.TryGetValue(connection.State.ClientGuid, out var client)) return;
+        if (!clients.TryGetValue(update.ClientGuid, out var client)) return;
 
-        var changed = !client.MetaDataEquals(update, true) || !client.RadioInfo.Equals(update.RadioInfo);
+        var changed = !client.MetaDataEquals(update, true) || !Equals(client.RadioInfo, update.RadioInfo);
         client.CopyMetadataFrom(update);
         client.RadioInfo = update.RadioInfo ?? new PlayerRadioData();
 
@@ -248,7 +250,7 @@ internal sealed class ClientRules(
 
     // ---- external AWACS mode ----
 
-    private void StartExternalAWACS(IClientConnection connection, ClientData client, string password)
+    private void StartExternalAWACS(IClientConnection connection, ClientData client, string? password)
     {
         var coalition = CoalitionFor(password);
         if (clients.TryGetValue(client.ClientGuid, out var known))
@@ -268,7 +270,7 @@ internal sealed class ClientRules(
     }
 
     /// <summary>0 when the password is wrong or the mode is off.</summary>
-    private int CoalitionFor(string password)
+    private int CoalitionFor(string? password)
     {
         var current = settings.Current;
         if (!current.ExternalAWACSMode || string.IsNullOrWhiteSpace(password)) return 0;
@@ -354,7 +356,7 @@ internal sealed class ClientRules(
         }.Encode());
     }
 
-    private void Announce(MessageType type, ClientData client, PlayerRadioData radios, Guid? except = null)
+    private void Announce(MessageType type, ClientData client, PlayerRadioData? radios, Guid? except = null)
     {
         var copy = new ClientData { ClientGuid = client.ClientGuid, Gateway = client.Gateway, RadioInfo = radios };
         copy.CopyMetadataFrom(client);

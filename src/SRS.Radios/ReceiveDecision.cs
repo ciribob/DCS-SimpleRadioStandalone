@@ -14,7 +14,7 @@ public readonly record struct ReceiveSettings(
 
 /// <summary>Where a voice comes from.</summary>
 /// <param name="LineOfSightLoss">0 is a full line of sight, 1 none.</param>
-public sealed record Transmitter(LatLngPosition Position, float LineOfSightLoss);
+public sealed record Transmitter(LatLngPosition? Position, float LineOfSightLoss);
 
 /// <summary>
 ///     Which of our radios hear an incoming voice packet, in playback priority order. Knows nothing of sockets or sound.
@@ -27,7 +27,7 @@ public static class ReceiveDecision
     /// </summary>
     /// <param name="transmitter">Null if we don't know the sending client.</param>
     public static List<RadioReceivingPriority> Decide(UDPVoicePacket packet, PlayerRadios myRadios,
-        LatLngPosition myPosition, Transmitter transmitter, List<int> blockedRadios, ReceiveSettings settings)
+        LatLngPosition myPosition, Transmitter? transmitter, List<int> blockedRadios, ReceiveSettings settings)
     {
         var frequencyCount = packet.Frequencies.Length;
         var priorities = new List<RadioReceivingPriority>(frequencyCount);
@@ -147,7 +147,7 @@ public static class ReceiveDecision
     }
 
     public static bool HasLineOfSight(double frequency, Modulation modulation, LatLngPosition myPosition,
-        Transmitter transmitter,
+        Transmitter? transmitter,
         ReceiveSettings settings, out float losLoss)
     {
         losLoss = 0; //0 is NO LOSS
@@ -172,7 +172,7 @@ public static class ReceiveDecision
         return false;
     }
 
-    public static bool InRange(double frequency, LatLngPosition myPosition, Transmitter transmitter,
+    public static bool InRange(double frequency, LatLngPosition myPosition, Transmitter? transmitter,
         ReceiveSettings settings, out double signalStrength)
     {
         signalStrength = 0;

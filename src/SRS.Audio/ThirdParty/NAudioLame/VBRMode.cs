@@ -2,7 +2,7 @@
 namespace SRS.Audio.ThirdParty.NAudioLame;
 
 /// <summary>Variable Bit Rate Mode</summary>
-public enum VBRMode : uint
+internal enum VBRMode : uint
 {
     /// <summary>No VBR (Constant Bitrate)</summary>
     Off = 0,

@@ -5,7 +5,7 @@ using SRS.Radios.State;
 namespace SRS.Adapters.DCS;
 
 /// <summary>What the overlay in DCS, flight panels and other programs on this PC are told.</summary>
-public sealed class DCSState
+internal sealed class DCSState
 {
     [JsonPropertyName("RadioInfo")] public DCSRadios Radios { get; init; }
 

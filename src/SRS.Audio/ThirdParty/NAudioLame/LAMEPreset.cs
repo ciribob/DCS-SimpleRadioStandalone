@@ -1,7 +1,7 @@
 ﻿using SRS.Audio.ThirdParty.NAudioLame;
 namespace SRS.Audio.ThirdParty.NAudioLame;
 
-public enum LAMEPreset
+internal enum LAMEPreset
 {
     /*values from 8 to 320 should be reserved for abr bitrates*/
     /*for abr I'd suggest to directly use the targeted bitrate as a value*/

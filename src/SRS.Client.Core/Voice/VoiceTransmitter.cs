@@ -25,7 +25,7 @@ public sealed class VoiceTransmitter(
     /// <param name="opus">The frame, encoded. The packet keeps it.</param>
     /// <param name="speech">Whether somebody speaks. Always true without voice detection.</param>
     /// <returns>What was sent, or null.</returns>
-    public ClientAudio Send(byte[] opus, bool speech)
+    public ClientAudio? Send(byte[] opus, bool speech)
     {
         // without a game or External AWACS mode there are no radios to send on
         if (connection.Ready && session.Player.Radios.IsCurrent())

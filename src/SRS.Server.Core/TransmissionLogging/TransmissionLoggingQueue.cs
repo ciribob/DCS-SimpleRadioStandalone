@@ -1,6 +1,7 @@
 ﻿using System.Collections.Concurrent;
 using System.Threading;
 using NLog;
+using NLog.Config;
 using NLog.Targets;
 using NLog.Targets.Wrappers;
 using SRS.Protocol.Player;
@@ -12,7 +13,7 @@ internal class TransmissionLoggingQueue
 {
     private static readonly Logger Logger = LogManager.GetCurrentClassLogger();
     private readonly ISettingsStore<ServerSettings> _serverSettings;
-    private FileTarget _fileTarget;
+    private FileTarget? _fileTarget;
     private bool _log;
     private bool _stop;
 
@@ -68,21 +69,21 @@ internal class TransmissionLoggingQueue
                 if (_serverSettings.Current.TransmissionLogEnabled
                     && _fileTarget == null) // require initialization of transmission logging filetarget and rule
                 {
-                    var config = LogManager.Configuration;
+                    var config = LogManager.Configuration ?? new LoggingConfiguration(); // a program without a log of its own
 
                     config = TransmissionLogFile.GenerateTransmissionLoggingConfig(config,
                         _serverSettings.Current.TransmissionLogRetention);
 
                     LogManager.Configuration = config;
 
-                    var b = (WrapperTargetBase)LogManager.Configuration.FindTargetByName("asyncTransmissionFileTarget");
-                    _fileTarget = (FileTarget)b.WrappedTarget;
+                    var wrapper = config.FindTargetByName<WrapperTargetBase>("asyncTransmissionFileTarget");
+                    _fileTarget = wrapper?.WrappedTarget as FileTarget;
                 }
 
                 Logger.Info($"EVENT, {newSetting}");
             }
 
-            if (_serverSettings.Current.TransmissionLogEnabled &&
+            if (_serverSettings.Current.TransmissionLogEnabled && _fileTarget != null &&
                 _fileTarget.MaxArchiveFiles != _serverSettings.Current.TransmissionLogRetention)
             {
                 _fileTarget.MaxArchiveFiles = _serverSettings.Current.TransmissionLogRetention;

@@ -45,7 +45,7 @@ internal class API
     internal static extern int opus_decoder_ctl(IntPtr st, int val);
 }
 
-public enum Ctl
+internal enum Ctl
 {
     SetBitrateRequest = 4002,
     GetBitrateRequest = 4003,
@@ -74,7 +74,7 @@ public enum Application
     Restricted_LowLatency = 2051
 }
 
-public enum Errors
+internal enum Errors
 {
     /// <summary>
     ///     No error.

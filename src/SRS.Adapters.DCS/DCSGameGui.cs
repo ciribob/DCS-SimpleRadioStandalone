@@ -7,7 +7,7 @@ using SRS.Radios.State;
 namespace SRS.Adapters.DCS;
 
 /// <summary>Takes the player's name, side and seat from the multiplayer script, also when they have no aircraft.</summary>
-public sealed class DCSGameGui : IGameAdapter
+internal sealed class DCSGameGui : IGameAdapter
 {
     private static readonly JsonSerializerOptions Json = new() { IncludeFields = true };
     private readonly UDPListener _listener;

@@ -48,7 +48,7 @@ using size_t = System.UInt64;
 namespace SRS.Audio.ThirdParty.LameWrapper;
 
 [StructLayout(LayoutKind.Sequential)]
-public struct mp3data
+internal struct mp3data
 {
     /// <summary>1 if header was parsed and following data was computed</summary>
     [MarshalAs(UnmanagedType.Bool)] public bool header_parsed;

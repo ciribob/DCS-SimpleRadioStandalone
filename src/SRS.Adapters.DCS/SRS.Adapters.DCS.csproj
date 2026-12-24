@@ -4,6 +4,10 @@
         <Description>Links an SRS client to DCS World, LotATC and VAICOM.</Description>
     </PropertyGroup>
     <ItemGroup>
+        <InternalsVisibleTo Include="SRS.Programs.Tests" />
+        <InternalsVisibleTo Include="SRS.Protocol.Tests" />
+    </ItemGroup>
+    <ItemGroup>
         <PackageReference Include="NLog" />
     </ItemGroup>
     <ItemGroup>

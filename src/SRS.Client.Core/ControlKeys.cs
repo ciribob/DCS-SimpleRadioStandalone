@@ -12,7 +12,7 @@ public sealed class ControlKeys(ClientSession session)
     private HashSet<InputBinding> _down = [];
 
     /// <summary>A key was pressed, also one that isn't for the radios, such as those for windows.</summary>
-    public event Action<InputBinding> Pressed;
+    public event Action<InputBinding>? Pressed;
 
     /// <param name="pressed">Everything that is down.</param>
     public void Update(IReadOnlyCollection<InputBinding> pressed)

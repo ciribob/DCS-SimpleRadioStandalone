@@ -51,7 +51,7 @@ namespace SRS.Audio.ThirdParty.LameWrapper;
 
 /// <summary>LAME DLL version information</summary>
 [StructLayout(LayoutKind.Sequential)]
-public class LAMEVersion
+internal class LAMEVersion
 {
     /* generic LAME version */
     /// <summary>LAME library major version</summary>

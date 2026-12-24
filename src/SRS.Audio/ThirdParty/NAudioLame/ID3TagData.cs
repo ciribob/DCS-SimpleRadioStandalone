@@ -5,7 +5,7 @@ using System.Linq;
 namespace SRS.Audio.ThirdParty.NAudioLame;
 
 /// <summary>ID3 tag content</summary>
-public class ID3TagData
+internal class ID3TagData
 {
     /// <summary>Album (TALB)</summary>
     public string Album;

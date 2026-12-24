@@ -16,19 +16,19 @@ namespace SRS.Client.Core.Voice;
 public sealed class Microphone : IDisposable
 {
     private static readonly Logger Logger = LogManager.GetCurrentClassLogger();
-    private readonly IVoiceDetector _detector;
+    private readonly IVoiceDetector? _detector;
     private readonly VoiceEncoder _encoder = new();
     private readonly short[] _frame = new short[Constants.MIC_SEGMENT_FRAMES];
     private readonly ClientAudioProvider _own;
     private readonly AudioRecordingManager _recording;
-    private readonly Func<byte[], bool, ClientAudio> _send;
+    private readonly Func<byte[], bool, ClientAudio?> _send;
     private readonly ClientSession _session;
     private readonly SpeexProcessor _speex;
     private int _errors;
     private int _filled;
 
     internal Microphone(ClientSession session, SessionAudioContext context, AudioRecordingManager recording,
-        IVoiceDetector detector, Func<byte[], bool, ClientAudio> send)
+        IVoiceDetector? detector, Func<byte[], bool, ClientAudio?> send)
     {
         _session = session;
         _recording = recording;
@@ -48,7 +48,7 @@ public sealed class Microphone : IDisposable
     }
 
     /// <summary>The player's own voice as others get it, 48 kHz mono. Raised on the thread that calls <see cref="Add" />.</summary>
-    public event Action<float[]> Sent;
+    public event Action<float[]>? Sent;
 
     /// <summary>Takes any amount of sound, 16 kHz mono. Always call it from the same thread.</summary>
     public void Add(ReadOnlySpan<short> samples)
@@ -86,7 +86,7 @@ public sealed class Microphone : IDisposable
     private void SendFrame()
     {
         // before the noise suppression changes it
-        var speech = !_session.Settings.Current.VOX || _detector == null || HasSpeech();
+        var speech = !_session.Settings.Current.VOX || _detector == null || HasSpeech(_detector);
 
         _speex.Process(new ArraySegment<short>(_frame));
         Level = (float)Decibels.CalculateRMS(_frame);
@@ -108,13 +108,13 @@ public sealed class Microphone : IDisposable
         _recording.AppendPlayerAudio(own.Audio, own.Audio.Length, sent.ReceivedRadio);
     }
 
-    private bool HasSpeech()
+    private bool HasSpeech(IVoiceDetector detector)
     {
         // the detector ignores background hum well, but not loud or distant voices
         var settings = _session.Settings.Current;
         var half = _frame.Length / 2;
-        return (_detector.HasSpeech(_frame.AsSpan(0, half), settings.VOXMode) ||
-                _detector.HasSpeech(_frame.AsSpan(half), settings.VOXMode))
+        return (detector.HasSpeech(_frame.AsSpan(0, half), settings.VOXMode) ||
+                detector.HasSpeech(_frame.AsSpan(half), settings.VOXMode))
                && Decibels.CalculateRMS(_frame) > settings.VOXMinimumDb;
     }
 }

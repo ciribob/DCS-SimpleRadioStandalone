@@ -27,7 +27,7 @@ public static class ExternalAWACSRadios
 
     /// <param name="folder">Where the user's radio files are.</param>
     /// <param name="serverRadios">The server's, or null not to use them.</param>
-    public static Radio[] Load(string folder, IReadOnlyList<AWACSRadioPreset> serverRadios)
+    public static Radio[] Load(string folder, IReadOnlyList<AWACSRadioPreset>? serverRadios)
     {
         var radios = FromServer(serverRadios) ?? FromFile(Path.Combine(folder, CustomFile)) ??
             FromFile(Path.Combine(folder, DefaultFile)) ??
@@ -72,7 +72,7 @@ public static class ExternalAWACSRadios
         return null;
     }
 
-    private static Radio[]? FromServer(IReadOnlyList<AWACSRadioPreset> radios)
+    private static Radio[]? FromServer(IReadOnlyList<AWACSRadioPreset>? radios)
     {
         if (radios?.Count != Constants.MAX_RADIOS || radios.Any(r => r == null)) return null;
 

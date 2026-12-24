@@ -26,7 +26,7 @@ public interface ISRSClient : IAsyncDisposable, IDisposable
     ///     Takes sound from a microphone, supplies it for speakers, and takes push-to-talk. Null while not connected, and
     ///     another one for each connection.
     /// </summary>
-    VoiceClient Voice { get; }
+    VoiceClient? Voice { get; }
 
     /// <summary>There is a connection to this server. Its settings and clients arrive right after this.</summary>
     event Func<IPEndPoint, Task> Connected;
@@ -57,5 +57,5 @@ public interface ISRSClient : IAsyncDisposable, IDisposable
     /// </summary>
     /// <param name="name">What to be called. Null keeps the name of the session.</param>
     /// <returns>Whether the server accepted the password.</returns>
-    Task<bool> StartExternalAWACSAsync(string password, string name = null);
+    Task<bool> StartExternalAWACSAsync(string password, string? name = null);
 }

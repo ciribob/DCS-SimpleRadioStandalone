@@ -23,13 +23,13 @@ public sealed class WebSocketCommandListener : IGameAdapter
     private static readonly Logger Logger = LogManager.GetCurrentClassLogger();
     private static readonly TimeSpan SendTimeout = TimeSpan.FromMilliseconds(500);
     private readonly ConcurrentDictionary<WebSocket, Channel<byte[]>> _clients = new();
-    private readonly Func<ClientSession, JsonObject, int?> _portFor;
+    private readonly Func<ClientSession, JsonObject, int?>? _portFor;
     private readonly ClientSession _session;
     private readonly CancellationTokenSource _stop = new();
-    private HttpListener _listener;
+    private HttpListener? _listener;
 
     /// <param name="portFor">The port of another program that a message is for, or null if it is a command.</param>
-    public WebSocketCommandListener(ClientSession session, Func<ClientSession, JsonObject, int?> portFor = null)
+    public WebSocketCommandListener(ClientSession session, Func<ClientSession, JsonObject, int?>? portFor = null)
     {
         _session = session;
         _portFor = portFor;
@@ -42,9 +42,10 @@ public sealed class WebSocketCommandListener : IGameAdapter
             .Split(',', StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries);
         if (origins.Length == 0) return;
 
+        HttpListener listener;
         try
         {
-            _listener = new HttpListener();
+            listener = _listener = new HttpListener();
             _listener.Prefixes.Add($"http://localhost:{settings.CommandListenerWebSocketPort}/");
             _listener.Start();
         }
@@ -56,7 +57,7 @@ public sealed class WebSocketCommandListener : IGameAdapter
         }
 
         _session.SentToPrograms += Send;
-        Task.Run(() => AcceptAsync(origins));
+        Task.Run(() => AcceptAsync(listener, origins));
     }
 
     public void Dispose()
@@ -73,12 +74,12 @@ public sealed class WebSocketCommandListener : IGameAdapter
         foreach (var queue in _clients.Values) queue.Writer.TryWrite(message);
     }
 
-    private async Task AcceptAsync(string[] origins)
+    private async Task AcceptAsync(HttpListener listener, string[] origins)
     {
         while (!_stop.IsCancellationRequested)
             try
             {
-                var context = await _listener.GetContextAsync();
+                var context = await listener.GetContextAsync();
                 if (!context.Request.IsWebSocketRequest || !context.Request.IsLocal ||
                     !origins.Contains(context.Request.Headers["Origin"]))
                 {

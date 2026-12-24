@@ -6,7 +6,7 @@ namespace SRS.Audio.ThirdParty.Speex;
 /// <summary>
 ///     A preprocessor for microphone input which performs denoising and automatic gain control
 /// </summary>
-public sealed class Preprocessor
+internal sealed class Preprocessor
     : IDisposable
 {
     public Preprocessor(int frameSize, int sampleRate)

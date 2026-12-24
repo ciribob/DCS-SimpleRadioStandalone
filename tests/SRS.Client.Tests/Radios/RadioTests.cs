@@ -96,7 +96,7 @@ public class RadioTests
         Assert.AreEqual("srs", Name(null));
         File.WriteAllText(Path.Combine(_dir, ExternalAWACSRadios.DefaultFile), "null");
         Assert.HasCount(11, ExternalAWACSRadios.Load(_dir, null));
-        Assert.AreEqual("No Radio", Name(null));
+        Assert.AreEqual("UHF Guard", Name(null)); // the file beside the program
 
         void Write(string file, string name) =>
             File.WriteAllText(Path.Combine(_dir, file), $"[{{}}, {{\"name\": \"{name}\"}},]");

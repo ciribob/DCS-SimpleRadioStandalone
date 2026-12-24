@@ -46,7 +46,7 @@ using size_t = System.UInt64;
 namespace SRS.Audio.ThirdParty.LameWrapper;
 
 /// <summary>MPEG wrapper version</summary>
-public enum MPEGVersion
+internal enum MPEGVersion
 {
     /// <summary>MPEG 2</summary>
     MPEG2 = 0,

@@ -19,7 +19,7 @@ public sealed class RadioPresets : IRadioPresets
     }
 
     public IReadOnlyList<PresetChannel> Channels { get; private set; } = [];
-    public PresetChannel SelectedPresetChannel { get; set; }
+    public PresetChannel? SelectedPresetChannel { get; set; }
 
     public void Load(double min, double max)
     {

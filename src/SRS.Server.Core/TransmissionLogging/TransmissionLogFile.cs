@@ -27,7 +27,7 @@ public static class TransmissionLogFile
 
 
         var transmissionRule = new LoggingRule(
-            typeof(TransmissionLoggingQueue).FullName,
+            typeof(TransmissionLoggingQueue).FullName!,
             LogLevel.Info,
             transmissionWrapper
         );

@@ -21,7 +21,7 @@ internal class HttpServer
     private readonly string _authentication;
     private readonly string _address;
 
-    private HttpListener _listener;
+    private HttpListener? _listener;
     
     private static readonly string CLIENT_BAN_GUID = "/client/ban/guid";
     private static readonly string CLIENT_BAN_NAME = "/client/ban/name";
@@ -123,17 +123,17 @@ internal class HttpServer
     }
 
     /// <summary>What follows the command in the path, with or without a slash in between.</summary>
-    private static string Argument(HttpListenerContext context, string command)
+    private static string Argument(Uri url, string command)
     {
-        return Uri.UnescapeDataString(context.Request.Url.AbsolutePath[command.Length..]).TrimStart('/').Trim();
+        return Uri.UnescapeDataString(url.AbsolutePath[command.Length..]).TrimStart('/').Trim();
     }
 
     private void HandleRequest(HttpListenerContext context)
     {
         Logger.Info(
-            $"HTTP Request {context?.Request?.Url} {context?.Request?.HttpMethod} from {context?.Request?.RemoteEndPoint}");
+            $"HTTP Request {context.Request.Url} {context.Request.HttpMethod} from {context.Request.RemoteEndPoint}");
 
-        if (context.Request.Url == null)
+        if (context.Request.Url is not { } url)
             return;
 
         if (context.Request.Headers.Get(API_HEADER) != _authentication)
@@ -143,8 +143,8 @@ internal class HttpServer
             return;
         }
         
-        if (context.Request.HttpMethod == "GET" && context.Request.Url != null &&
-            context.Request.Url.AbsolutePath == CLIENTS_LIST)
+        if (context.Request.HttpMethod == "GET" &&
+            url.AbsolutePath == CLIENTS_LIST)
         {
             var data = new ClientListExport
                 { Clients = _connectedClients.Values.ToList<ClientData>(), ServerVersion = SRSVersion.Current };
@@ -162,18 +162,18 @@ internal class HttpServer
         }
         else if (context.Request.HttpMethod == "POST")
         {
-            if (context.Request.Url.AbsolutePath.StartsWith(CLIENT_BAN_GUID))
+            if (url.AbsolutePath.StartsWith(CLIENT_BAN_GUID))
             {
-                var clientGuid = Argument(context, CLIENT_BAN_GUID);
+                var clientGuid = Argument(url, CLIENT_BAN_GUID);
 
                 if (_connectedClients.TryGetValue(clientGuid, out var client))
                     _server.Ban(client);
                 else
                     context.Response.StatusCode = 404;
             }
-            else if (context.Request.Url.AbsolutePath.StartsWith(CLIENT_BAN_NAME))
+            else if (url.AbsolutePath.StartsWith(CLIENT_BAN_NAME))
             {
-                var clientName = Argument(context, CLIENT_BAN_NAME).ToLowerInvariant();
+                var clientName = Argument(url, CLIENT_BAN_NAME).ToLowerInvariant();
 
                 foreach (var client in _connectedClients)
                     if (client.Value.Name?.Trim().ToLowerInvariant() == clientName)
@@ -185,9 +185,9 @@ internal class HttpServer
 
                 context.Response.StatusCode = 404;
             }
-            else if (context.Request.Url.AbsolutePath.StartsWith(CLIENT_KICK_GUID))
+            else if (url.AbsolutePath.StartsWith(CLIENT_KICK_GUID))
             {
-                var clientGuid = Argument(context, CLIENT_KICK_GUID);
+                var clientGuid = Argument(url, CLIENT_KICK_GUID);
 
                 if (_connectedClients.TryGetValue(clientGuid, out var client))
                 {
@@ -199,9 +199,9 @@ internal class HttpServer
                     context.Response.StatusCode = 404;
                 }
             }
-            else if (context.Request.Url.AbsolutePath.StartsWith(CLIENT_KICK_NAME))
+            else if (url.AbsolutePath.StartsWith(CLIENT_KICK_NAME))
             {
-                var clientName = Argument(context, CLIENT_KICK_NAME).ToLowerInvariant();
+                var clientName = Argument(url, CLIENT_KICK_NAME).ToLowerInvariant();
 
                 foreach (var client in _connectedClients)
                     if (client.Value.Name?.Trim().ToLowerInvariant() == clientName)

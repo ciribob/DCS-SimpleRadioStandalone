@@ -21,7 +21,7 @@ public sealed class UDPListener : IDisposable
     private readonly Func<string, Task> _receive;
     private readonly CancellationTokenSource _stop = new();
     private bool _reported;
-    private UdpClient _socket;
+    private UdpClient? _socket;
 
     /// <param name="name">Who sends the messages, for the log.</param>
     public UDPListener(string name, Func<int> port, Func<string, Task> receive)
@@ -55,7 +55,7 @@ public sealed class UDPListener : IDisposable
         while (!_stop.IsCancellationRequested)
             try
             {
-                var message = await _socket.ReceiveAsync(_stop.Token);
+                var message = await _socket!.ReceiveAsync(_stop.Token);
                 await _receive(Encoding.UTF8.GetString(message.Buffer));
             }
             catch (Exception) when (_stop.IsCancellationRequested)

@@ -6,7 +6,7 @@ namespace SRS.Audio;
 /// <summary>
 ///     A very basic circular buffer implementation based off NAudio's Buffer
 /// </summary>
-public class CircularFloatBuffer
+internal class CircularFloatBuffer
 {
     private readonly float[] _buffer;
     private readonly object _lockObject;

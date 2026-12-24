@@ -16,6 +16,7 @@ using SRS.Radios.State;
 using SRS.Server.Core;
 using SRS.Server.ViewModels;
 using SRS.Settings;
+using SRS.Tests.Support;
 using SRS.Updates;
 
 namespace SRS.Client.Tests.Architecture;
@@ -148,6 +149,18 @@ public class DependencyTests
             .Where(member => games.Any(game => member.Name.Contains(game, StringComparison.OrdinalIgnoreCase)))
             .Select(member => $"{member.DeclaringType}.{member.Name}").ToList();
         Assert.IsEmpty(names, string.Join(", ", names));
+    }
+
+    /// <summary>
+    ///     What is public is a promise to everyone who builds on the packages. Record a wanted change with
+    ///     SRS_UPDATE_GOLDEN=1.
+    /// </summary>
+    [TestMethod]
+    public void PublicTypesAreThoseThatWerePromised()
+    {
+        var types = Libraries.Append(typeof(DCSAdapter)).SelectMany(type => type.Assembly.GetExportedTypes())
+            .Select(type => type.FullName).Order(StringComparer.Ordinal);
+        Golden.AssertText("public_types.txt", string.Join("\n", types) + "\n");
     }
 
     [TestMethod]

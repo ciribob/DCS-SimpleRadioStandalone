@@ -1,7 +1,7 @@
 ﻿using System.Text.Json.Serialization;
 namespace SRS.Adapters.DCS;
 
-public struct DCSLOSCheckResult
+internal struct DCSLOSCheckResult
 {
     [JsonPropertyName("id")] public string id;
     [JsonPropertyName("los")] public float los;

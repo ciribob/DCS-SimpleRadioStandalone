@@ -53,7 +53,7 @@ internal sealed class ClientListExporter
         path = Path.GetFullPath(path).TrimEnd(Path.DirectorySeparatorChar, Path.AltDirectorySeparatorChar);
 
         var directory = Path.GetDirectoryName(path);
-        if (Directory.Exists(directory)) return path;
+        if (directory == null || Directory.Exists(directory)) return path; // or a whole drive
 
         Logger.Warn($"Client export directory \"{directory}\" does not exist, trying to create it");
         try
@@ -115,25 +115,26 @@ internal sealed class ClientListExporter
         var data = new ClientListExport
             { ServerVersion = SRSVersion.Current, Clients = new List<ClientData>() };
 
-        var firstSeatDict = new Dictionary<uint, ClientData>();
-        var secondSeatDict = new Dictionary<uint, ClientData>();
+        var firstSeatDict = new Dictionary<uint, PlayerRadioData>();
+        var secondSeatDict = new Dictionary<uint, PlayerRadioData>();
 
         foreach (var srClient in _clients.Values)
             if (srClient.RadioInfo?.iff != null)
             {
+                var radios = new PlayerRadioData
+                {
+                    radios = null!, // nobody needs them here
+                    unitId = srClient.RadioInfo.unitId,
+                    iff = srClient.RadioInfo.iff.Copy(),
+                    unit = srClient.RadioInfo.unit
+                };
                 var newClient = new ClientData
                 {
                     ClientGuid = srClient.ClientGuid,
-                    RadioInfo = new PlayerRadioData
-                    {
-                        radios = null,
-                        unitId = srClient.RadioInfo.unitId,
-                        iff = srClient.RadioInfo.iff.Copy(),
-                        unit = srClient.RadioInfo.unit
-                    },
+                    RadioInfo = radios,
                     Coalition = srClient.Coalition,
                     Name = srClient.Name,
-                    LatLngPosition = srClient?.LatLngPosition,
+                    LatLngPosition = srClient.LatLngPosition,
                     Seat = srClient.Seat,
                     AllowRecord = srClient.AllowRecord,
                     Gateway = srClient.Gateway,
@@ -141,34 +142,30 @@ internal sealed class ClientListExporter
                 };
 
                 //reset and hide anything if the IFF is off
-                if (newClient.RadioInfo.iff.status == Transponder.IFFStatus.OFF)
-                    newClient.RadioInfo.iff = new Transponder();
+                if (radios.iff.status == Transponder.IFFStatus.OFF)
+                    radios.iff = new Transponder();
 
                 data.Clients.Add(newClient);
 
                 //will need to be expanded as more aircraft have more seats and transponder controls
                 if (newClient.Seat == 0)
-                    firstSeatDict[newClient.RadioInfo.unitId] = newClient;
+                    firstSeatDict[radios.unitId] = radios;
                 else
-                    secondSeatDict[newClient.RadioInfo.unitId] = newClient;
+                    secondSeatDict[radios.unitId] = radios;
             }
 
         //now look for other seats and handle the logic
         foreach (var secondSeatPair in secondSeatDict)
         {
-            ClientData firstSeat = null;
-
-            firstSeatDict.TryGetValue(secondSeatPair.Key, out firstSeat);
-            //copy second seat 
-            if (firstSeat != null)
+            if (firstSeatDict.TryGetValue(secondSeatPair.Key, out var firstSeat))
             {
                 //F-14 has RIO IFF Control so use the second seat IFF
-                if (firstSeat.RadioInfo.unit?.StartsWith("F-14") == true)
+                if (firstSeat.unit?.StartsWith("F-14") == true)
                     //copy second to first
-                    firstSeat.RadioInfo.iff = secondSeatPair.Value.RadioInfo.iff;
+                    firstSeat.iff = secondSeatPair.Value.iff;
                 else
                     //copy first to second
-                    secondSeatPair.Value.RadioInfo.iff = firstSeat.RadioInfo.iff;
+                    secondSeatPair.Value.iff = firstSeat.iff;
             }
         }
 

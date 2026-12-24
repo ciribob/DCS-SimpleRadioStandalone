@@ -2,8 +2,8 @@
 
 namespace SRS.Server.Core;
 
-public class PendingPacket
+internal class PendingPacket
 {
-    public IPEndPoint ReceivedFrom { get; set; }
-    public byte[] RawBytes { get; set; }
+    public required IPEndPoint ReceivedFrom { get; set; }
+    public required byte[] RawBytes { get; set; }
 }

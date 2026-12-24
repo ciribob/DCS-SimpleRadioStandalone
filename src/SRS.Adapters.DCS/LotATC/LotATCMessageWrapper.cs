@@ -2,7 +2,7 @@
 namespace SRS.Adapters.DCS.LotATC;
 
 // {"controller":{"altitude":34,"isFlying":false,"latitude":45.03800822794648,"longitude":39.18813534903283}}
-public class LotATCMessageWrapper
+internal class LotATCMessageWrapper
 {
     [JsonPropertyName("controller")] public LotATCPosition controller;
 

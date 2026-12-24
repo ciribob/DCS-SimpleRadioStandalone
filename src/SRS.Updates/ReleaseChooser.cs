@@ -5,10 +5,10 @@ using NLog;
 namespace SRS.Updates;
 
 /// <summary>A release as published, tagged with its version.</summary>
-public readonly record struct PublishedRelease(string Tag, bool Prerelease, string Url);
+internal readonly record struct PublishedRelease(string Tag, bool Prerelease, string Url);
 
 /// <summary>Decides whether any published release is newer than the running version.</summary>
-public static class ReleaseChooser
+internal static class ReleaseChooser
 {
     private static readonly Logger Logger = LogManager.GetCurrentClassLogger();
 

@@ -13,7 +13,7 @@ internal sealed class PortForwarding
     private readonly CancellationTokenSource _closed = new();
     private readonly Mapping _tcpMapping;
     private readonly Mapping _udpMapping;
-    private Task<INatDevice> _opening = Task.FromResult<INatDevice>(null);
+    private Task<INatDevice?> _opening = Task.FromResult<INatDevice?>(null);
 
     public PortForwarding(int port)
     {
@@ -36,9 +36,9 @@ internal sealed class PortForwarding
         Task.Run(CloseAsync).Wait(TimeSpan.FromSeconds(4));
     }
 
-    private async Task<INatDevice> OpenAsync()
+    private async Task<INatDevice?> OpenAsync()
     {
-        INatDevice device = null;
+        INatDevice? device = null;
         try
         {
             using var timeout = CancellationTokenSource.CreateLinkedTokenSource(_closed.Token);

@@ -19,7 +19,7 @@ using SRS.Protocol.Player;
 namespace SRS.Audio.Mixing;
 
 
-public class ClientEffectsPipeline
+internal class ClientEffectsPipeline
 {
     private readonly IClientAudioContext _context;
     private static readonly Logger Logger = LogManager.GetCurrentClassLogger();

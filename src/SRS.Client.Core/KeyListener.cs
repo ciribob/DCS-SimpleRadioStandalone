@@ -12,7 +12,7 @@ public sealed class KeyListener(ClientSession session, InputDevices devices) : I
     private static readonly TimeSpan Interval = TimeSpan.FromMilliseconds(40);
     private static readonly Logger Logger = LogManager.GetCurrentClassLogger();
     private readonly object _lock = new();
-    private CancellationTokenSource _running;
+    private CancellationTokenSource? _running;
 
     public ControlKeys Controls { get; } = new(session);
 

@@ -19,7 +19,7 @@ namespace SRS.Client.Core.Voice;
 ///     Plays received voice on the radios that hear it, and passes it on for radios that retransmit. Which radios those are
 ///     is up to <see cref="ReceiveDecision" />.
 /// </summary>
-public sealed class VoiceReceiver(
+internal sealed class VoiceReceiver(
     ClientSession session,
     PushToTalk ptt,
     VoiceConnection connection,
@@ -71,7 +71,7 @@ public sealed class VoiceReceiver(
         if (!radios.IsCurrent()) return;
 
         var packet = UDPVoicePacket.DecodeVoicePacket(bytes);
-        if (packet == null) return;
+        if (packet?.Guid == null) return;
 
         // the same settings for the whole packet
         var server = session.Server.Current;
@@ -111,7 +111,7 @@ public sealed class VoiceReceiver(
         Retransmit(packet, receiving, server.RetransmissionNodeLimit, globalFrequencies);
     }
 
-    private static ClientAudio Describe(UDPVoicePacket packet, RadioReceivingPriority on, ClientData transmitter)
+    private static ClientAudio Describe(UDPVoicePacket packet, RadioReceivingPriority on, ClientData? transmitter)
     {
         return new ClientAudio
         {

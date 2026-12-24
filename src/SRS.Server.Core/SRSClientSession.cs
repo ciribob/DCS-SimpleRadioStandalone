@@ -21,7 +21,7 @@ internal sealed class SRSClientSession : TcpSession, IClientConnection
     // The start of a message whose end hasn't arrived yet
     private readonly ArrayBufferWriter<byte> _partialLine = new();
 
-    private string _ip;
+    private string? _ip;
     private int _tooSlow;
     private bool _failedBefore;
     private int _port;
@@ -34,7 +34,7 @@ internal sealed class SRSClientSession : TcpSession, IClientConnection
     }
 
     public ConnectionState State { get; } = new();
-    public IPAddress Address => (Socket.RemoteEndPoint as IPEndPoint)?.Address;
+    public IPAddress? Address => (Socket.RemoteEndPoint as IPEndPoint)?.Address;
 
     // Never waits for the client: one that doesn't read would hold the thread
     void IClientConnection.Send(string message)
@@ -76,7 +76,7 @@ internal sealed class SRSClientSession : TcpSession, IClientConnection
 
     protected override void OnConnected()
     {
-        var clientIp = (IPEndPoint)Socket.RemoteEndPoint;
+        var clientIp = (IPEndPoint)Socket.RemoteEndPoint!;
 
         _events.RaiseConnection(new ConnectionEvent(true, clientIp.ToString(), State.ClientGuid));
 
@@ -158,7 +158,7 @@ internal sealed class SRSClientSession : TcpSession, IClientConnection
         _failedBefore = true;
     }
 
-    private static NetworkMessage Decode(ReadOnlySpan<byte> line)
+    private static NetworkMessage? Decode(ReadOnlySpan<byte> line)
     {
         var json = Encoding.UTF8.GetString(line).Trim();
         if (json.Length == 0) return null;

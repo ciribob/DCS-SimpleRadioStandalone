@@ -7,7 +7,7 @@ using NLog;
 namespace SRS.Client.Core;
 
 /// <summary>Everything that supplies a client while it is on a server. Made for each connection.</summary>
-public sealed class GameLinks : IDisposable
+internal sealed class GameLinks : IDisposable
 {
     private static readonly Logger Logger = LogManager.GetCurrentClassLogger();
     private readonly IReadOnlyList<IGameAdapter> _adapters;

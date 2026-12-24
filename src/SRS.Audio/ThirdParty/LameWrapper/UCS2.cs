@@ -6,7 +6,7 @@ namespace SRS.Audio.ThirdParty.LameWrapper;
 /// <summary>
 ///     Utility class for encoding/decoding UCS-2 strings with optional BOM and terminator
 /// </summary>
-public static class UCS2
+internal static class UCS2
 {
     private static readonly byte[] _terminator = { 0, 0 };
 

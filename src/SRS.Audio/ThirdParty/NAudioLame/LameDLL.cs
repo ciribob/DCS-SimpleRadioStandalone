@@ -3,7 +3,7 @@ using SRS.Audio.ThirdParty.LameWrapper;
 
 namespace SRS.Audio.ThirdParty.NAudioLame;
 
-public static class LameDLL
+internal static class LameDLL
 {
     /// <summary>Lame Version</summary>
     public static string LameVersion => LameDLLImpl.LameVersion;

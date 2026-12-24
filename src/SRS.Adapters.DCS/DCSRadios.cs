@@ -10,7 +10,7 @@ namespace SRS.Adapters.DCS;
 ///     The player's aircraft and its radios: what the DCS export script sends, and what goes back in
 ///     <see cref="DCSState" />.
 /// </summary>
-public sealed class DCSRadios
+internal sealed class DCSRadios
 {
     [JsonPropertyName("ambient")] public Ambient Ambient { get; set; } = new() { vol = 0.0f, abType = "" };
 

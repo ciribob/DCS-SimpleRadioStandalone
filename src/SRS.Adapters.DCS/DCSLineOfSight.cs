@@ -12,7 +12,7 @@ using SRS.Client.Core;
 namespace SRS.Adapters.DCS;
 
 /// <summary>Asks DCS how much terrain is between the player and everyone else.</summary>
-public sealed class DCSLineOfSight : IGameAdapter
+internal sealed class DCSLineOfSight : IGameAdapter
 {
     // keeps a message below the 8000 bytes or so that DCS can receive
     private const int ClientsPerMessage = 10;

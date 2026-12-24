@@ -46,7 +46,7 @@ using size_t = System.UInt64;
 namespace SRS.Audio.ThirdParty.LameWrapper;
 
 /// <summary>Variable BitRate Mode</summary>
-public enum VBRMode : uint
+internal enum VBRMode : uint
 {
     /// <summary>No VBR (Constant Bitrate)</summary>
     Off = 0,

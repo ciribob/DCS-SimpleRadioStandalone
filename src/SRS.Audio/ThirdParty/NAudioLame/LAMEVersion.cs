@@ -2,7 +2,7 @@
 namespace SRS.Audio.ThirdParty.NAudioLame;
 
 /// <summary>LAME DLL version information</summary>
-public class LAMEVersion
+internal class LAMEVersion
 {
 	/// <summary>Constructor, library-local, converts <see cref="LameWrapper.LAMEVersion" /></summary>
 	/// <param name="source"></param>

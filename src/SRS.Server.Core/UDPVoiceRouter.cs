@@ -36,7 +36,7 @@ internal class UDPVoiceRouter
     private readonly ConcurrentDictionary<(string guid, IPAddress address), (IPEndPoint From, long At)> _earlyPings = new();
 
     private readonly CancellationTokenSource _stopCancellationToken = new();
-    private UdpClient _listener;
+    private UdpClient? _listener;
 
     private readonly ISettingsStore<ServerSettings> _serverSettings;
     private List<double> _globalFrequencies = new();
@@ -44,7 +44,7 @@ internal class UDPVoiceRouter
     // private AudioRecordingManager _recordingManager;
     private List<double> _testFrequencies = new();
 
-    private TransmissionLoggingQueue _transmissionLoggingQueue;
+    private TransmissionLoggingQueue? _transmissionLoggingQueue;
 
     public UDPVoiceRouter(ConcurrentDictionary<string, ServerClient> clientsList,
         ISettingsStore<ServerSettings> serverSettings)
@@ -168,7 +168,7 @@ internal class UDPVoiceRouter
                         }
 
                         //send back ping UDP, don't care much about the result.
-                        var pong = Task.Run(async Task () => await listener.SendAsync(rawBytes, rawBytes.Length, receivedFromEP), _stopCancellationToken.Token);
+                        var pong = Task.Run(async () => await listener.SendAsync(rawBytes, rawBytes.Length, receivedFromEP), _stopCancellationToken.Token);
                        
                     }
                     catch (Exception e)
@@ -178,7 +178,7 @@ internal class UDPVoiceRouter
                 }
                 else if (rawBytes?.Length > 22)
                 {
-                    var forwarded = Task.Run(async Task () => await ProcessPendingPacketAsync(listener, new PendingPacket
+                    var forwarded = Task.Run(async () => await ProcessPendingPacketAsync(listener, new PendingPacket
                     {
                         RawBytes = rawBytes,
                         ReceivedFrom = receivedFromEP
@@ -221,7 +221,7 @@ internal class UDPVoiceRouter
         _earlyPings[(guid, from.Address)] = (from, now);
     }
 
-    private IPEndPoint UseEarlyPing(ServerClient client)
+    private IPEndPoint? UseEarlyPing(ServerClient client)
     {
         if (_earlyPings.IsEmpty || client.SessionAddress == null
                                 || !_earlyPings.TryRemove((client.ClientGuid, client.SessionAddress), out var ping)
@@ -252,11 +252,6 @@ internal class UDPVoiceRouter
 
     private async Task ProcessPendingPacketAsync(UdpClient listener, PendingPacket udpPacket)
     {
-        if (udpPacket == null)
-        {
-            return;
-        }
-
         try
         {
             //last 22 bytes are guid!
@@ -324,7 +319,7 @@ internal class UDPVoiceRouter
         }
     }
 
-    private OutgoingUDPPackets GenerateOutgoingPacket(UDPVoicePacket udpVoice, PendingPacket pendingPacket,
+    private OutgoingUDPPackets? GenerateOutgoingPacket(UDPVoicePacket udpVoice, PendingPacket pendingPacket,
         string sendingClientGuid, int sendingClientCoalition)
     {
         var nodeHopCount =
@@ -371,14 +366,13 @@ internal class UDPVoiceRouter
                     if (radioInfo != null)
                         for (var i = 0; i < udpVoice.Frequencies.Length; i++)
                         {
-                            RadioReceivingState radioReceivingState = null;
                             var receivingRadio = radioInfo.CanHearTransmission(udpVoice.Frequencies[i],
                                 (Modulation)udpVoice.Modulations[i],
                                 udpVoice.Encryptions[i],
                                 strictEncryption,
                                 udpVoice.UnitId,
                                 _emptyBlockedRadios,
-                                out radioReceivingState,
+                                out _,
                                 out _);
 
                             //only send if we can hear!

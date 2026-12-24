@@ -18,7 +18,7 @@ internal sealed class ServerSync : TcpServer, IClientConnections
     private readonly BanList _bans;
     private readonly ConcurrentDictionary<string, ServerClient> _clients;
     private readonly ServerEvents _events;
-    private readonly PortForwarding _natHandler;
+    private readonly PortForwarding? _natHandler;
     private readonly ClientRules _rules;
     private readonly ServerSettingsStore _settings;
 
@@ -36,7 +36,7 @@ internal sealed class ServerSync : TcpServer, IClientConnections
         if (settings.Current.UpnpEnabled) _natHandler = new PortForwarding(settings.Current.Port);
     }
 
-    IClientConnection IClientConnections.Find(Guid id)
+    IClientConnection? IClientConnections.Find(Guid id)
     {
         return FindSession(id) as IClientConnection;
     }

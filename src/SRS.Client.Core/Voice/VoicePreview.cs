@@ -26,15 +26,15 @@ public sealed class VoicePreview(ClientSettingsStore settings, IAudioBackend dev
     private readonly object _lock = new();
     private readonly byte[] _pcm = new byte[Constants.MIC_SEGMENT_FRAMES * 2];
 
-    private OpusDecoder _decoder;
-    private OpusEncoder _encoder;
+    private OpusDecoder? _decoder;
+    private OpusEncoder? _encoder;
     private int _filled;
-    private IAudioStream _microphone;
-    private BufferedWaveProvider _sound;
+    private IAudioStream? _microphone;
+    private BufferedWaveProvider? _sound;
     private float _speakerBoost = 1.0f;
-    private IAudioStream _speakers;
-    private SpeexProcessor _speex;
-    private VolumeSampleProviderWithPeak _volume;
+    private IAudioStream? _speakers;
+    private SpeexProcessor? _speex;
+    private VolumeSampleProviderWithPeak? _volume;
 
     /// <summary>What the volume is multiplied with.</summary>
     public float SpeakerBoost
@@ -53,7 +53,7 @@ public sealed class VoicePreview(ClientSettingsStore settings, IAudioBackend dev
     public float SpeakerLevel { get; private set; } = -100;
 
     /// <param name="deviceId">Null for the default.</param>
-    public void StartSpeakers(string deviceId = null)
+    public void StartSpeakers(string? deviceId = null)
     {
         _sound = new BufferedWaveProvider(new WaveFormat(Constants.OUTPUT_SAMPLE_RATE, 16, 1))
         {
@@ -70,7 +70,7 @@ public sealed class VoicePreview(ClientSettingsStore settings, IAudioBackend dev
     }
 
     /// <param name="deviceId">Null for the default.</param>
-    public void StartMicrophone(string deviceId = null)
+    public void StartMicrophone(string? deviceId = null)
     {
         _speex = new SpeexProcessor(settings, Constants.MIC_SAMPLE_RATE);
         _encoder = OpusEncoder.Create(Constants.MIC_SAMPLE_RATE, 1, Application.Voip);
@@ -107,6 +107,8 @@ public sealed class VoicePreview(ClientSettingsStore settings, IAudioBackend dev
 
     private void PlayFrame()
     {
+        if (_speex == null || _encoder == null || _decoder == null || _sound == null) return;
+
         _speex.Process(new ArraySegment<short>(_frame));
         MicrophoneLevel = (float)Decibels.CalculateRMS(_frame);
 

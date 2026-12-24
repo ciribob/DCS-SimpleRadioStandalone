@@ -4,7 +4,7 @@ using SRS.Protocol.Player;
 
 namespace SRS.Audio.Receiving;
 
-public class JitterBufferAudio
+internal class JitterBufferAudio
 {
     public float[] Audio { get; internal init; }
 

@@ -4,7 +4,7 @@ using SRS.Radios.State;
 namespace SRS.Adapters.DCS;
 
 /// <summary>What the export script can read in the aircraft's cockpit.</summary>
-public struct DCSCapabilities
+internal struct DCSCapabilities
 {
     [JsonPropertyName("dcsPtt")] public bool PTT { get; set; }
     [JsonPropertyName("dcsIFF")] public bool IFF { get; set; }

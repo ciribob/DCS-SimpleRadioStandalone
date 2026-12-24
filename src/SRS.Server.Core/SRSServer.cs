@@ -20,14 +20,14 @@ public sealed class SRSServer : IDisposable
     private readonly ServerEvents _events = new();
     private readonly object _lock = new();
     private readonly ServerSettingsStore _settings;
-    private HttpServer _httpServer;
-    private CancellationTokenSource _running;
-    private volatile ServerSync _serverSync;
-    private UDPVoiceRouter _voiceRouter;
+    private HttpServer? _httpServer;
+    private CancellationTokenSource? _running;
+    private volatile ServerSync? _serverSync;
+    private UDPVoiceRouter? _voiceRouter;
 
     /// <param name="settings">Read while running; a new port or address counts from the next start.</param>
     /// <param name="directory">Where banned.txt is and relative paths start. The program's own if not given.</param>
-    public SRSServer(ServerSettingsStore settings, string directory = null)
+    public SRSServer(ServerSettingsStore settings, string? directory = null)
     {
         _settings = settings;
         _directory = directory ?? AppContext.BaseDirectory;
@@ -100,10 +100,10 @@ public sealed class SRSServer : IDisposable
         {
             if (!IsRunning) return;
 
-            _running.Cancel();
-            _httpServer.Stop();
-            _voiceRouter.RequestStop();
-            _serverSync.RequestStop();
+            _running?.Cancel();
+            _httpServer?.Stop();
+            _voiceRouter?.RequestStop();
+            _serverSync?.RequestStop();
             _serverSync = null;
         }
 

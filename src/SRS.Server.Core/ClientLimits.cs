@@ -1,4 +1,4 @@
-#nullable enable
+using System.Diagnostics.CodeAnalysis;
 using System;
 using SRS.Protocol;
 using SRS.Protocol.Player;
@@ -26,7 +26,7 @@ internal static class ClientLimits
     /// <summary>Names of players, aircraft and cockpit sounds. The client's own box for a name stops at 32.</summary>
     private const int TextLength = 128;
 
-    public static bool HasUsableGuid(ClientData? client)
+    public static bool HasUsableGuid([NotNullWhen(true)] ClientData? client)
     {
         return !string.IsNullOrEmpty(client?.ClientGuid) && client.ClientGuid.Length <= GuidLength;
     }

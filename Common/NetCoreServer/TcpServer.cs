@@ -401,6 +401,12 @@ public class TcpServer : IDisposable
         {
             // the server stopped meanwhile
         }
+        catch (SocketException ex)
+        {
+            // thrown here it would be lost, and no connection would be accepted again
+            SendError(ex.SocketErrorCode);
+            RetryAccept(e);
+        }
     }
 
     /// <summary>

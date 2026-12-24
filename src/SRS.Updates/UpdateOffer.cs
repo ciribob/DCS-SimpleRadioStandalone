@@ -6,7 +6,8 @@ namespace SRS.Updates;
 
 /// <param name="Branch">"stable" or "beta".</param>
 /// <param name="Page">The address where users can download it themselves.</param>
-public sealed record Update(string Branch, string Page);
+/// <param name="CanInstall">Whether <see cref="IUpdates.Install" /> can work here. Without it there is only the page.</param>
+public sealed record Update(string Branch, string Page, bool CanInstall = true);
 
 public enum UpdateAnswer
 {

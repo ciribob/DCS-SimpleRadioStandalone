@@ -54,23 +54,24 @@ public static class UpdaterChecker
         return false;
     }
 
+    /// <summary>It comes with a release, for Windows only.</summary>
+    /// <returns>Null when there is none.</returns>
+    internal static string? FindUpdater()
+    {
+        if (!OperatingSystem.IsWindows()) return null;
+
+        var location = AppDomain.CurrentDomain.BaseDirectory;
+        string[] places = [Path.Combine(location, "../SRS-AutoUpdater.exe"), Path.Combine(location, "SRS-AutoUpdater.exe")];
+        return places.FirstOrDefault(File.Exists);
+    }
+
     public static bool LaunchUpdater(bool beta)
     {
         if (!OperatingSystem.IsWindows())
             return false;
 
         var location = AppDomain.CurrentDomain.BaseDirectory;
-        var autoUpdatePath = "";
-
-        if (File.Exists(Path.Combine(location, "../SRS-AutoUpdater.exe")))
-        {
-            autoUpdatePath = Path.Combine(location, "../SRS-AutoUpdater.exe");
-        }
-        else if (File.Exists(Path.Combine(location, "SRS-AutoUpdater.exe")))
-        {
-            autoUpdatePath = Path.Combine(location, "SRS-AutoUpdater.exe");
-        }
-        else
+        if (FindUpdater() is not { } autoUpdatePath)
         {
             _logger.Error("Unable to find SRS-AutoUpdater.exe");
             return false;

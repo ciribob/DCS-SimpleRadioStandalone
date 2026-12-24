@@ -31,9 +31,11 @@ Its log is `clientlog-avalonia.txt`.
 - **The AWACS overlay,** with typing frequencies and instructor mode, **the client list and the server's settings.**
 - **The Favourites, Settings and Help pages.** Everything on the Settings page is saved as in the WPF client.
 
+- **The check for updates and starting as administrator,** both also with the settings of the WPF client.
+
 ## What is missing
 
-- The check for updates and starting as administrator. Their settings are on the page for the WPF client, and say so.
+Nothing that the WPF client has on Windows, as far as we know. It isn't in `publish.ps1` or the installer, so no release has it.
 
 ## What differs from WPF on purpose
 
@@ -48,8 +50,14 @@ Its log is `clientlog-avalonia.txt`.
 | Favourites are always editable, and are moved by the handle at their left | Edited after a double click, and moved by the whole row |
 | A profile name that is taken is refused in the window itself | In a message above it |
 | No ticks along the sliders of the settings | Ticks |
+| Without `SRS-AutoUpdater.exe` (on Linux, or a build of your own) an update is only offered as a page to download it from | Offers to install it, and then says that it can't |
+| Restarting as administrator happens before any window or port is opened | Beside it, so for a moment there are two clients |
 
 ## How it is tested
+
+The update question was tried with a build that calls itself 2.4.0.0 and the real list of releases, on Windows and in the
+Linux container. The restart as administrator was tried on a Windows that doesn't ask, with a stand-in as the program that starts;
+the question of Windows itself, the auto updater and the client running as administrator were not tried.
 
 `OverlayRecordingTests` runs the same random steps on the overlays of both clients, small and AWACS, and they must match the same recordings, made with WPF:
 texts, colours, what is shown or disabled, and what changes in the radios. `AvaloniaOverlayTests` checks what the recording

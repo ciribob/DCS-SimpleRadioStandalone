@@ -45,7 +45,6 @@ public partial class MainWindow : Window
         keys.Pressed += _windows.Press;
         var devices = OpenSoundSystem();
 
-        // it doesn't look for updates: a release has no Avalonia client yet, so it would install the other one
         _main = new MainViewModel(client, new ClientAudio(devices, keys, session.Settings, dialogs), dialogs, _windows,
             new CsvFavouriteServerStore(Environment.CurrentDirectory), keys, new GitHubUpdates());
         DataContext = _main;
@@ -56,6 +55,7 @@ public partial class MainWindow : Window
             _main.Connection.OfferAsync);
         _autoConnect.Start();
         MoveToSavedPlace();
+        _ = _main.CheckForUpdateAsync();
 
         if (args.FirstOrDefault(arg => arg.StartsWith("-host=", StringComparison.Ordinal)) is { } host)
             _ = ConnectLaterAsync(host[6..]);

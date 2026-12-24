@@ -8,7 +8,7 @@ public sealed class GitHubUpdates : IUpdates
     public async Task<Update?> FindAsync(bool betaAllowed)
     {
         var found = await Task.Run(() => UpdaterChecker.CheckForUpdateAsync(betaAllowed));
-        return found.UpdateAvailable ? new Update(found.Branch, found.Url!) : null;
+        return found.UpdateAvailable ? new Update(found.Branch, found.Url!, UpdaterChecker.FindUpdater() != null) : null;
     }
 
     public bool Install(Update update)

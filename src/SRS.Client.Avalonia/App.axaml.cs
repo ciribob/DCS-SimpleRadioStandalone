@@ -47,6 +47,15 @@ public partial class App : Application
             return;
         }
 
+        // before anything is opened that the other one needs, such as the ports for DCS
+        var needsAdministrator = Administrator.IsMissing(app.RequireAdmin);
+        if (needsAdministrator && Administrator.TryRestart(args))
+        {
+            settings.Dispose();
+            LogManager.Shutdown();
+            Environment.Exit(0);
+        }
+
         desktop.ShutdownMode = ShutdownMode.OnExplicitShutdown;
         var dialogs = new Dialogs();
         var window = new MainWindow(ClientFactory.Create(settings, dialogs), dialogs, args);
@@ -59,6 +68,7 @@ public partial class App : Application
         };
         ShowTrayIcon(window);
         if (!app.StartMinimised) window.Show();
+        if (needsAdministrator) _ = dialogs.ShowNotAdministratorAsync();
     }
 
     internal static void UseDarkTheme(bool dark)

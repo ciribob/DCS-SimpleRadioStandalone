@@ -103,6 +103,11 @@ public sealed class Dialogs : IClientDialogs
     public async Task<UpdateAnswer> AskToUpdateAsync(Update update)
     {
         var heading = $"{Shared.MsgBoxUpdate1} {update.Branch} {Shared.MsgBoxUpdate2} {update.Branch} {Shared.MsgBoxUpdate3}";
+        if (!update.CanInstall)
+            return await ShowAsync(Shared.MsgBoxUpdateTitle, heading, "Open the page to download it?", Yes, No) == Yes
+                ? UpdateAnswer.ShowPage
+                : UpdateAnswer.Later;
+
         return await ShowAsync(Shared.MsgBoxUpdateTitle, heading, Shared.MsgBoxUpdate4, Yes, No, "Cancel") switch
         {
             Yes => UpdateAnswer.Install,
@@ -114,6 +119,13 @@ public sealed class Dialogs : IClientDialogs
     public Task ShowUpdateFailedAsync()
     {
         return ShowAsync(Shared.MsgBoxUpdateFailedTitle, Shared.MsgBoxUpdateFailed, null, "OK");
+    }
+
+    /// <summary>The user or Windows refused it. This one goes on without.</summary>
+    public Task ShowNotAdministratorAsync()
+    {
+        return ShowAsync("UAC Error", "SRS could not restart with elevated privileges.",
+            "Unless you have a very specific need you should disable the Require Admin option in the settings.", "OK");
     }
 
     public Task ShowRescanAsync()

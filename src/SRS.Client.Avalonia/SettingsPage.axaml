@@ -8,7 +8,6 @@
     <UserControl.Resources>
         <!-- the colour of the switches and sliders in the WPF client -->
         <SolidColorBrush x:Key="ThemeAccentBrush" Color="#0078D7" />
-        <x:String x:Key="OnlyWPF">Only the WPF client does this so far. Both use the same settings</x:String>
     </UserControl.Resources>
     <ScrollViewer VerticalScrollBarVisibility="Visible">
         <StackPanel>
@@ -118,13 +117,13 @@
                             <HeaderedContentControl Classes="setting" Header="{x:Static p:ClientTexts.AutoSelectInputProfile}">
                                 <ToggleSwitch IsChecked="{Binding AutoSelectInputProfile}" />
                             </HeaderedContentControl>
-                            <HeaderedContentControl Classes="setting" Header="{x:Static p:ClientTexts.CheckForBetaUpdates}" ToolTip.Tip="{StaticResource OnlyWPF}">
+                            <HeaderedContentControl Classes="setting" Header="{x:Static p:ClientTexts.CheckForBetaUpdates}">
                                 <ToggleSwitch IsChecked="{Binding CheckForBetaUpdates}" />
                             </HeaderedContentControl>
                             <HeaderedContentControl Classes="setting" Header="{x:Static p:ClientTexts.SetSRSPath}" IsEnabled="{x:Static a:SettingsPage.IsWindows}" ToolTip.Tip="{x:Static a:SettingsPage.OnlyWindows}">
                                 <Button Command="{Binding SetSRSPathCommand}" Content="{x:Static p:ClientTexts.SetSRSPathBtn}" />
                             </HeaderedContentControl>
-                            <HeaderedContentControl Classes="setting" Header="{x:Static p:ClientTexts.RequireAdminToggle}" IsEnabled="{x:Static a:SettingsPage.IsWindows}" ToolTip.Tip="{StaticResource OnlyWPF}">
+                            <HeaderedContentControl Classes="setting" Header="{x:Static p:ClientTexts.RequireAdminToggle}" IsEnabled="{x:Static a:SettingsPage.IsWindows}" ToolTip.Tip="{x:Static a:SettingsPage.OnlyWindows}">
                                 <ToggleSwitch IsChecked="{Binding RequireAdminToggle}" />
                             </HeaderedContentControl>
                             <HeaderedContentControl Classes="setting" Header="{x:Static p:ClientTexts.VAICOMTXInhibitEnabled}">

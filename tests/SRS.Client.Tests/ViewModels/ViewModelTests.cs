@@ -150,7 +150,7 @@ public class ViewModelTests
         Add("c", "Nobody", 2, 0, "");
         Add(_session.Guid, "Me", 2, 7, "EAM");
         _session.ExternalAWACS.Start(2);
-        await WaitAsync(() => Radio1.freq > 0);
+        await WaitAsync(() => Radio1.freq > 1); // 1 is a radio that isn't there
         var before = Radio1.freq;
 
         var instructor = new InstructorModeViewModel(_session, 1);
@@ -180,7 +180,7 @@ public class ViewModelTests
         AllowInstructorMode(true);
         Add("a", "Anna", 2, 100, "FA-18C");
         _session.ExternalAWACS.Start(2);
-        await WaitAsync(() => Radio1.freq > 0);
+        await WaitAsync(() => Radio1.freq > 1); // 1 is a radio that isn't there
         var instructor = new InstructorModeViewModel(_session, 1);
         instructor.Selected = instructor.Aircraft[1];
         instructor.ApplyCommand.Execute(null);

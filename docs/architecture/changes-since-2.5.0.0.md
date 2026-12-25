@@ -74,6 +74,7 @@ the rest hold for both. What 2.5.0.0 itself brought (radio export from GameGUI, 
 | 2.5.0.0 | Now | # | Kind | How to check | Checked |
 |---|---|---|---|---|---|
 | If GitHub refuses the update check (60 an hour for each internet address), neither window opens until it allows it again: 11 minutes when tried | The window opens at once, and the check gives up after a minute | 77, 133 | Fix | Start the client more than 60 times within an hour | Script |
+| "Require admin" restarts SRS in its own folder, so settings elsewhere aren't found, and a `-cfg=` that ends in `\` breaks it. The first client opens its window meanwhile | The same folder and arguments, and nothing is opened before | 207 | Fix | Turn it on in a client with `-cfg=`, start it without administrator rights |
 | Changing the slot while "switch server?" is open brings the question again for each change | It is asked once | 172 | Fix | On a server, join a DCS server with another SRS server, change slot before answering | |
 | A server that sends no version is left without a word | A message, like for one that is too old | 174 | Fix | Tests | |
 | Changing the PC's clock upsets DCS and LotATC status, PTT delays and receive lights | No effect | 1 | Fix | Change the clock by an hour while connected | |
@@ -105,6 +106,7 @@ the rest hold for both. What 2.5.0.0 itself brought (radio export from GameGUI, 
 | Server window: every click on "Client Admin" opens another list | It brings the open list to the front | 124 | Fix | Click it twice | |
 | Server window: what is typed just before closing is lost | It is saved | 125 | Fix | Type an EAM password, close at once, start again | |
 | The client list jumps back to the top every 3 seconds | Only when somebody joins, leaves, or moves in the list after a new name or side | | Fix | Scroll down in a long list | |
+| Expansion radios that only the aircraft's own profile allows start on their lowest frequency | They start as the aircraft has them | 209 | Fix | Automatic profiles, with "disable expansion radios" in the default one only |
 | Radios stay encrypted when the server forbids it, and can't be switched off | Encryption ends and the key is cleared | 59 | Fix | Turn off encryption on the server while it is on | |
 | The TX end effect switch changes the RX end effect | It changes the TX one. Whoever turned it off in 2.5.0.0 sees TX end on and RX end off after updating; the sound is the same | 40 | Fix | Toggle it, look at the profile file | |
 | The settings window keeps some values of the previous profile | Shows all of the new one's | 41 | Fix | Switch between two different profiles | |

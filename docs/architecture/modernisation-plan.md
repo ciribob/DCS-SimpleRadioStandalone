@@ -166,7 +166,7 @@ The programs that people have don't notice any of this: files in a release, sett
 | 2.4.1.0 | Now |
 | --- | --- |
 | `Common/` | `src/SRS.Protocol`, `SRS.Settings`, `SRS.Radios`, `SRS.Audio`, `SRS.Client.Net`, `SRS.Server.Core` |
-| `DCS-SR-Client/` | `src/SRS.Client.WPF`, with most of it in `SRS.Client.Core`, `SRS.Client.ViewModels`, `SRS.Adapters.DCS`, `SRS.Input*` and `SRS.Audio.Devices*` |
+| `DCS-SR-Client/` | `src/SRS.Client.WPF`, with most of it in `SRS.Client.Core`, `SRS.Client.ViewModels`, `SRS.Client.Desktop`, `SRS.Adapters.DCS`, `SRS.Input*` and `SRS.Audio.Devices*` |
 | `Server/`, `ServerCommandLine/` | `src/SRS.Server.WPF`, `src/SRS.Server.CommandLine` |
 | `DCS-SR-ExternalAudio/`, `DCS-SR-Lua/` | `src/SRS.ExternalAudio`, `src/SRS.DCS.Lua` |
 | `Installer/`, `AutoUpdater/` | `tools/` |

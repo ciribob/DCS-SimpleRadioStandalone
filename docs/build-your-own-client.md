@@ -93,7 +93,7 @@ using System.Collections.Generic;
 using System.Net;
 using System.Threading;
 using System.Threading.Tasks;
-using SRS.Audio.Opus;
+using SRS.Audio.Codecs;
 using SRS.Client.Net;
 using SRS.Protocol;
 using SRS.Protocol.Player;
@@ -153,7 +153,7 @@ await client.Ended;
 |---|---|---|
 | Connection, voice, radios, mixing | Yes | Yes |
 | Noise suppression | Yes | Yes |
-| Microphone and speakers | Yes | Not yet |
+| Microphone and speakers | Yes | Yes, with **SRS.Audio.Devices.MiniAudio** |
 | Keys and joysticks | Yes | Yes, but on Wayland keys only while an X11 program has the focus |
 
 Opus and the noise suppression are also included for Linux with an ARM processor and for Mac, but nobody has tried them there. MP3 recordings don't work on those.

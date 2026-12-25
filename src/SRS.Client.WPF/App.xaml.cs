@@ -1,13 +1,6 @@
 ﻿using System;
-using System.ComponentModel;
-using System.Diagnostics;
-using System.Globalization;
 using System.IO;
 using System.Linq;
-using System.Security.Principal;
-using System.Text;
-using System.Threading;
-using System.Threading.Tasks;
 using System.Windows;
 using System.Windows.Forms;
 using NLog;
@@ -28,81 +21,40 @@ public partial class App : Application
 {
     private static readonly Logger Logger = LogManager.GetCurrentClassLogger();
     private readonly ISettingsStore<AppSettings> _appSettings;
-    private NotifyIcon _notifyIcon;
+    private readonly string[] _args = Environment.GetCommandLineArgs().Skip(1).ToArray();
+    private readonly StartArguments _arguments;
+    private readonly bool _loggingReady;
     private readonly ClientSettingsStore _settings;
-    private readonly string _host;
-    private bool _loggingReady;
-    private readonly bool _needsAdministrator;
+    private NotifyIcon _notifyIcon;
 
+    // no dialogs in here: while one is open OnStartup would run, before the styles are loaded
     public App()
     {
         System.Windows.Forms.Application.EnableVisualStyles();
-
-        // Common ones to use are -lang:en-us , -lang:zh , -lang:zh-cn , -lang:fr
-        var args = Environment.GetCommandLineArgs().Skip(1).ToArray();
-        var arguments = StartArguments.Parse(args);
-        _host = arguments.Host;
-
         SentrySdk.Init("https://1b22a96cbcc34ee4b9db85c7fa3fe4e3@o414743.ingest.sentry.io/5304752");
         AppDomain.CurrentDomain.UnhandledException += UnhandledExceptionHandler;
 
-        var location = AppDomain.CurrentDomain.BaseDirectory;
-
-        var dllsToValidate = new[] { "opus.dll", "speexdsp.dll" };
-        foreach (var dll in dllsToValidate)
-        {
-            if (!File.Exists(location + "\\" + dll))
-            {
-                TaskDialog.ShowDialog(new TaskDialogPage
-                {
-                    Caption = $"Installation Error!",
-                    Heading = $"You are missing the {dll}",
-                    Text = $"Reinstall using the Installer and don't move the client from the installation directory!",
-                    Icon = TaskDialogIcon.Error,
-                    Buttons = { TaskDialogButton.OK }
-                });
-
-                Environment.Exit(1);
-            }
-        }
-
-        ClientLog.Start("clientlog", args);
+        ClientLog.Start("clientlog", _args);
         _loggingReady = true;
-        arguments.UseLanguage();
+
+        // Common ones to use are -lang:en-us , -lang:zh , -lang:zh-cn , -lang:fr
+        _arguments = StartArguments.Parse(_args);
+        _arguments.UseLanguage();
 
         // after the log is ready: they report lines they can't use
-        _settings = new ClientSettingsStore(arguments.SettingsFolder);
+        _settings = new ClientSettingsStore(_arguments.SettingsFolder);
         _appSettings = AppSettings.In(_settings);
+    }
 
-#if !DEBUG
-            if (!OnlyClient.Claim())
-            {
-                if (_appSettings.Current.AllowMultipleInstances || arguments.AllowMultiple)
-                {
-                    Logger.Warn("Another SRS instance is already running, allowing multiple instances due to config setting");
-                }
-                else
-                {
-                    Logger.Warn("Another SRS instance is already running, preventing second instance startup");
-
-                    TaskDialog.ShowDialog(new TaskDialogPage
-                    {
-                        Caption = "Multiple SimpleRadio clients started!",
-                        Heading = "Another instance of the SimpleRadio client is already running!",
-                        Text = $"This one will now quit. Check your system tray for the SRS Icon",
-                        Icon = TaskDialogIcon.Error,
-                        Buttons = { TaskDialogButton.OK }
-                    });
-
-                    Environment.Exit(0);
-                    return;
-                }
-            }
-#endif
+    protected override void OnStartup(StartupEventArgs e)
+    {
+        base.OnStartup(e);
+        CheckLibraries();
+        CheckOnlyClient();
 
         // before anything is opened that the other one needs, such as the ports for DCS
-        _needsAdministrator = Administrator.IsMissing(_appSettings.Current.RequireAdmin);
-        if (_needsAdministrator && Administrator.TryRestart(args))
+        var needsAdministrator = Administrator.IsMissing(_appSettings.Current.RequireAdmin);
+        if (needsAdministrator && Administrator.TryRestart(_args))
         {
             _settings.Dispose();
             LogManager.Shutdown();
@@ -110,6 +62,61 @@ public partial class App : Application
         }
 
         InitNotificationIcon();
+        ThemeHelper.ApplyTheme(_appSettings.Current.DarkMode);
+
+        var window = new MainWindow(ClientFactory.Create(_settings), _arguments.Host);
+        if (!_appSettings.Current.StartMinimised) window.Show();
+        if (needsAdministrator)
+            _ = TaskDialog.ShowDialogAsync(new TaskDialogPage
+            {
+                Caption = "UAC Error",
+                Heading = "SRS could not restart with elevated privileges.",
+                Text = "Unless you have a very specific need you should disable the Require Admin option in the settings.",
+                Icon = TaskDialogIcon.Warning,
+                Buttons = { TaskDialogButton.OK }
+            });
+    }
+
+    private static void CheckLibraries()
+    {
+        foreach (var dll in new[] { "opus.dll", "speexdsp.dll" })
+        {
+            if (File.Exists(Path.Combine(AppContext.BaseDirectory, dll))) continue;
+
+            TaskDialog.ShowDialog(new TaskDialogPage
+            {
+                Caption = "Installation Error!",
+                Heading = $"You are missing the {dll}",
+                Text = "Reinstall using the Installer and don't move the client from the installation directory!",
+                Icon = TaskDialogIcon.Error,
+                Buttons = { TaskDialogButton.OK }
+            });
+            Environment.Exit(1);
+        }
+    }
+
+    private void CheckOnlyClient()
+    {
+#if !DEBUG
+        if (OnlyClient.Claim()) return;
+
+        if (_appSettings.Current.AllowMultipleInstances || _arguments.AllowMultiple)
+        {
+            Logger.Warn("Another SRS instance is already running, allowing multiple instances due to config setting");
+            return;
+        }
+
+        Logger.Warn("Another SRS instance is already running, preventing second instance startup");
+        TaskDialog.ShowDialog(new TaskDialogPage
+        {
+            Caption = "Multiple SimpleRadio clients started!",
+            Heading = "Another instance of the SimpleRadio client is already running!",
+            Text = "This one will now quit. Check your system tray for the SRS Icon",
+            Icon = TaskDialogIcon.Error,
+            Buttons = { TaskDialogButton.OK }
+        });
+        Environment.Exit(0);
+#endif
     }
 
     private void InitNotificationIcon()
@@ -151,23 +158,6 @@ public partial class App : Application
     private void NotifyIcon_Quit(object sender, EventArgs args)
     {
         MainWindow?.Close();
-    }
-    protected override void OnStartup(StartupEventArgs e)
-    {
-        ThemeHelper.ApplyTheme(_appSettings.Current.DarkMode);
-        base.OnStartup(e);
-
-        var window = new MainWindow(ClientFactory.Create(_settings), _host);
-        if (!_appSettings.Current.StartMinimised) window.Show();
-        if (_needsAdministrator)
-            _ = TaskDialog.ShowDialogAsync(new TaskDialogPage
-            {
-                Caption = "UAC Error",
-                Heading = "SRS could not restart with elevated privileges.",
-                Text = "Unless you have a very specific need you should disable the Require Admin option in the settings.",
-                Icon = TaskDialogIcon.Warning,
-                Buttons = { TaskDialogButton.OK }
-            });
     }
 
     protected override void OnExit(ExitEventArgs e)

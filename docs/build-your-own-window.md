@@ -34,7 +34,7 @@ A server has the same in **SRS.Server.ViewModels**: `ServerViewModel`, refreshed
 | `IKeys` | Names of keys and actions, waiting for a press | `InputDevices` does the work for any `IInputBackend` |
 | `OverlayWords` | The few words in the overlays | English if you leave it out |
 
-`IAudioBackend` and `IInputBackend` are what differs between systems. There are ones for Windows only: `WasapiBackend` and `DirectInputBackend`. `NullAudioBackend` has no devices and is handy for tests.
+`IAudioBackend` and `IInputBackend` are what differs between systems. For Windows there are `WasapiBackend` and `DirectInputBackend`, for Linux `MiniAudioBackend` and `LinuxInputBackend`. `NullAudioBackend` has no devices and is handy for tests.
 
 ## Threads
 
@@ -200,4 +200,4 @@ Make an `InputDevices` with your `IInputBackend`, and a `KeyListener` with the s
 
 ## What isn't in the libraries
 
-The WPF client has these itself, because they belong to Windows or to one program: the tray icon, allowing only one instance, running as administrator, the log file, bringing DCS to the front, checking that windows are on a screen, and WebRTC voice detection (`SRSClient.VoiceDetector`).
+In this repository, `SRS.Client.Desktop` has what the WPF and the Avalonia client share and isn't a package: sound and keys as above, which window is open, allowing only one instance, running as administrator, the arguments, the log file, bringing DCS to the front, checking that windows are on a screen, and WebRTC voice detection (`SRSClient.VoiceDetector`). Copy what you need. The tray icon is each program's own.

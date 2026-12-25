@@ -14,5 +14,7 @@
     </ItemGroup>
     <ItemGroup>
         <None Include="native\win-x64\*.dll;native\linux-x64\*.so" Link="%(Filename)%(Extension)" CopyToOutputDirectory="PreserveNewest" />
+        <None Update="native\win-x64\*.dll" Pack="true" PackagePath="runtimes/win-x64/native/" />
+        <None Update="native\linux-x64\*.so" Pack="true" PackagePath="runtimes/linux-x64/native/" />
     </ItemGroup>
 </Project>

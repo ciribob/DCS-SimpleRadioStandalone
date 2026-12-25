@@ -1,4 +1,5 @@
-﻿using System.Collections.Generic;
+﻿using System;
+using System.Collections.Generic;
 using System.Linq;
 using System.Threading.Tasks;
 using CommunityToolkit.Mvvm.ComponentModel;
@@ -182,7 +183,7 @@ public sealed partial class AudioViewModel : ObservableObject
         {
             _audio.StartPreview(Chosen);
         }
-        catch (SoundDeviceException ex)
+        catch (Exception ex)
         {
             Logger.Error(ex, "Error starting the audio preview");
             StopPreview();

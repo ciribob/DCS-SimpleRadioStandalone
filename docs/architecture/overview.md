@@ -13,7 +13,7 @@ An overview of the code on `modernisation/phase1-tests`. How far it is: [progres
 1. A library only uses what is below it, and the client and the server never use each other.
 2. Nothing in the core knows a game, WPF or Windows.
 3. A namespace is the project and its folder, such as `SRS.Client.Core.Voice`.
-4. There are no globals. `App` makes one client with `ClientFactory` and hands it to the windows, so a program can also run two.
+4. There are no globals. `App` makes one client with `ClientFactory` (in `SRS.Client.Desktop`) and hands it to the windows, so a program can also run two.
 5. What is sent keeps the names of 2.4.1.0. Each is written on its property, and `WireNamesTests` compares them all.
 
 ## Who does what
@@ -28,6 +28,7 @@ An overview of the code on `modernisation/phase1-tests`. How far it is: [progres
 | `SRS.Client.Net` | `ServerConnection`, `VoiceConnection`; `SendOnlyClient`, `GatewayClient` | Protocol, Settings |
 | `SRS.Client.Core` | `ISRSClient`, `SRSClient`, `ClientSession`, `Voice/VoiceClient` | all of the above |
 | `SRS.Adapters.DCS` | `DCSAdapter`; `DCSRadios` (from DCS), `DCSState` (to DCS) | Client.Core |
+| `SRS.Client.Desktop` | `DesktopAudio`, `DesktopKeys`, `OpenWindows`, `StartArguments`; for both desktop clients | Client.ViewModels, Adapters.DCS |
 | `SRS.Client.ViewModels` | `MainViewModel`, `Overlays/`, `SettingsViewModel` | Client.Core, Updates |
 | `SRS.Server.Core` | `SRSServer`, `ClientRules`, `UDPVoiceRouter` | Protocol, Settings |
 | `SRS.Server.ViewModels` | the server window without WPF | Server.Core, Updates |

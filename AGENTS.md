@@ -61,6 +61,7 @@ Libraries and programs are in `src/`, their tests in `tests/`, everything else t
 | `src/SRS.Input/`, `src/SRS.Input.DirectInput/`, `src/SRS.Input.Linux/` | Keys and bindings; the Windows and Linux devices |
 | `src/SRS.Server.Core/` | The server without a window |
 | `src/SRS.Client.ViewModels/`, `src/SRS.Server.ViewModels/` | What the windows show and do, without WPF |
+| `src/SRS.Client.Desktop/` | What the WPF and Avalonia clients share besides view models: start, sound, keys, which window is open |
 | `src/SRS.Updates/` | Check for new releases |
 | `src/SRS.Texts/` | Translated texts that the client and server windows share |
 | `src/SharedAudio/` | The native libraries of `SRS.Audio`: Opus, SpeexDSP and LAME. No code. What each platform has is in its `README.md` |

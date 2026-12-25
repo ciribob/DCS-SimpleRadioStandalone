@@ -197,7 +197,7 @@ public class RadioMixingProvider : ISampleProvider
 
 
                     // #TODO: pass receiving radio model name.
-                    pipeline.ProcessSegments(targetSpan, segments, null);
+                    pipeline.ProcessSegments(targetSpan, segments, Radio?.model);
 
                     foreach (var segment in segments)
                     {

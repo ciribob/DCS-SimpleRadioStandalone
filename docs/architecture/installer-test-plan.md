@@ -9,7 +9,7 @@ This tests the update from 2.5.0.0, and the way back. Read on 25 December 2026 i
 
 | What | How |
 |---|---|
-| Running programs | Ends every `SR-Client*`. A running `SRS-Server.exe` is not ended and blocks its files (#215). Stops if DCS runs |
+| Running programs | Ends every `SR-Client*`. Also a server and External Audio that run from the folder it updates, since #215. Stops if DCS runs |
 | DCS profiles | **Every** folder under the scripts path whose path has `DCS.` or ends in `DCS` (or `MCS`), with `Config\options.lua` or `network.vault`, except those with "server" or "dedicated" in the name. There is no choice between them |
 | In each profile | Deletes `Mods\Services\DCS-SRS` with all that is in it, and copies its own. Replaces `Scripts\Hooks\DCS-SRS-hook.lua`. Takes SRS lines and, if there are any, empty lines out of `Scripts\Export.lua` |
 | Program folder | Deletes and copies the programs, `awacs-radios.json`, radio models, ambient sounds, scripts and logs. **Keeps** `*.cfg`, `*.csv`, presets (`*.txt`), recordings, `server.cfg` and the ban list |
@@ -41,7 +41,7 @@ Nothing installed is touched: the installer lets you type both paths.
 | I4 | The server profile | Not touched |
 | I5 | Client and server from the copy | Start with the old settings: server address, devices, keys, window positions |
 | I6 | Back to 2.5.0.0 | Installs, starts, and has the settings, also those changed in the new version |
-| I7 | A server running during the update | Known fault (#215): see what the user is told |
+| I7 | A server running during the update | It is closed, and the update succeeds |
 | I8 | Run it twice | The second time gives the same result |
 
 ### Results of 25 December 2026
@@ -54,7 +54,7 @@ Nothing installed is touched: the installer lets you type both paths.
 | I4 | **Passed** |
 | I5 | **Passed.** The first start adds the new settings and keeps an `.old-format.bak` of each file. The client connected with the old window position, sound devices and address. With "Require admin" on it restarts itself with the same settings (#207) |
 | I6 | **Passed.** All files are those of 2.5.0.0, and its client reads the settings of the new one, also the changed address. The 2.5.0.0 server wasn't started. `SR-ClientRadio-Avalonia.exe` and its three libraries stay behind, if a package has them |
-| I7 | **Failed**, as in 2.5.0.0 (#215): "Error with installation", after the client and other programs were deleted. Tried with a lock on `SRS-Server.exe` instead of a running server. Installing again repairs it |
+| I7 | **Failed**, as in 2.5.0.0 (#215): "Error with installation", after the client and other programs were deleted. Tried with a lock on `SRS-Server.exe` instead of a running server. Installing again repairs it. **Fixed since,** and tried with three running servers: the two in the folder were closed, the one elsewhere kept running |
 | I8 | **Passed** |
 
 The client and server were started from an identical copy elsewhere, with the settings of the test folder.

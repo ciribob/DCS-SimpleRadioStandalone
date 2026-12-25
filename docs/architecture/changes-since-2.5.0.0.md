@@ -101,6 +101,7 @@ the rest hold for both. What 2.5.0.0 itself brought (radio export from GameGUI, 
 | A sound device that isn't plugged in when the client starts is replaced by the default, for good | The default is used, but the choice stays saved. With the device plugged in at the next start it is used again | 79 | Fix | Choose a headset, close, unplug it, start and close, plug it in, start | |
 | A saved sound device that isn't plugged in shows as "Default" | It says that the saved device isn't connected | 197 | Fix | Unplug the saved headset and start |
 | "Yes" to an update does nothing if `SRS-AutoUpdater.exe` is missing | A message, then the download page | 122 | Fix | Tests | |
+| A running SRS server breaks the update of its folder, after the old programs were deleted | The installer closes it first. Servers in other folders keep running | 215 | Fix | Tried | |
 | The presets folder label is empty for a whole drive | It shows the drive | 123 | Fix | Choose `D:\` | |
 | Server window: every click on "Client Admin" opens another list | It brings the open list to the front | 124 | Fix | Click it twice | |
 | Server window: what is typed just before closing is lost | It is saved | 125 | Fix | Type an EAM password, close at once, start again | |

@@ -355,7 +355,7 @@ namespace Installer
         {
             try
             {
-                QuitSimpleRadio();
+                QuitSimpleRadio(srPath);
 
                 var paths = new List<string>();
                 if (dcsScriptsPath != null)
@@ -656,24 +656,54 @@ namespace Installer
             }
         }
 
-        private void QuitSimpleRadio()
+        private void QuitSimpleRadio(string srPath)
         {
             Logger.Info($"Closing SRS Client & Server");
 #if !DEBUG
             foreach (var clsProcess in Process.GetProcesses())
             {
-                if (clsProcess.ProcessName.ToLower().Trim().StartsWith("sr-server") ||
-                    clsProcess.ProcessName.ToLower().Trim().StartsWith("sr-client"))
+                var name = clsProcess.ProcessName.ToLower().Trim();
+
+                if (name.StartsWith("sr-server") || name.StartsWith("sr-client"))
                 {
                     Logger.Info($"Found & Terminating {clsProcess.ProcessName}");
                     clsProcess.Kill();
                     clsProcess.WaitForExit(5000);
                     clsProcess.Dispose();
                 }
+                else if ((name.StartsWith("srs-server") || name.StartsWith("dcs-sr-externalaudio")) &&
+                         IsInFolder(clsProcess, srPath))
+                {
+                    // They would block their files. Servers in other folders aren't updated, so they keep running
+                    Logger.Info($"Found & Closing {clsProcess.ProcessName}");
+
+                    if (!clsProcess.CloseMainWindow() || !clsProcess.WaitForExit(5000))
+                    {
+                        clsProcess.Kill();
+                        clsProcess.WaitForExit(5000);
+                    }
+
+                    clsProcess.Dispose();
+                }
             }
 
             Logger.Info($"Closed SRS Client & Server");
 #endif
+        }
+
+        private static bool IsInFolder(Process process, string folder)
+        {
+            try
+            {
+                var fullFolder = Path.TrimEndingDirectorySeparator(Path.GetFullPath(folder)) + Path.DirectorySeparatorChar;
+
+                return process.MainModule?.FileName.StartsWith(fullFolder, StringComparison.OrdinalIgnoreCase) == true;
+            }
+            catch (Exception ex)
+            {
+                Logger.Warn(ex, $"Unable to see where {process.ProcessName} runs from");
+                return false;
+            }
         }
 
         private bool IsDCSRunning()
@@ -1082,7 +1112,7 @@ namespace Installer
         {
             try
             {
-                QuitSimpleRadio();
+                QuitSimpleRadio(srPath);
                 Application.Current.Dispatcher.Invoke(() =>
                     {
                         InstallButton.IsEnabled = false;

@@ -333,13 +333,8 @@ public class ClientAudioProvider : AudioProvider
         var transmission = JitterBufferProviderInterface[radioId].Read(desired);
         if (transmission.PCMAudioLength == 0)
         {
-            ClientStateSingleton.Instance.DcsPlayerRadioInfo.radios[radioId].ReceivedFrom = Guid.Empty;
-            ClientStateSingleton.Instance.DcsPlayerRadioInfo.radios[radioId].IsReceiving = false;
             return null;
         }
-
-        ClientStateSingleton.Instance.DcsPlayerRadioInfo.radios[radioId].ReceivedFrom = transmission.Guid;
-        ClientStateSingleton.Instance.DcsPlayerRadioInfo.radios[radioId].IsReceiving = true;
 
         var pcmSpan = transmission.PCMMonoAudio.AsSpan(0, transmission.PCMAudioLength);
         AutomaticGainControls[radioId].Process(pcmSpan);

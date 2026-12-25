@@ -1,7 +1,6 @@
 ﻿using Caliburn.Micro;
 using Ciribob.DCS.SimpleRadio.Standalone.Client.Network.DCS;
 using Ciribob.DCS.SimpleRadio.Standalone.Client.Network.DCS.Models.DCSState;
-using Ciribob.DCS.SimpleRadio.Standalone.Client.Network.Models;
 using Ciribob.DCS.SimpleRadio.Standalone.Client.Network.VAICOM.Models;
 using Ciribob.DCS.SimpleRadio.Standalone.Client.Settings.RadioChannels;
 using Ciribob.DCS.SimpleRadio.Standalone.Client.UI.ClientWindow.RadioOverlayWindow.PresetChannels;
@@ -47,8 +46,6 @@ public sealed class ClientStateSingleton : PropertyChangedBaseClass, IHandle<TCP
 
     private ClientStateSingleton()
     {
-        RadioSendingState = new RadioSendingState();
-
         _shortGuid = ShortGuid.NewGuid();
         DcsPlayerRadioInfo = new DCSPlayerRadioInfo();
         PlayerCoaltionLocationMetadata = new DCSPlayerSideInfo();
@@ -90,6 +87,21 @@ public sealed class ClientStateSingleton : PropertyChangedBaseClass, IHandle<TCP
         _dcsAutoConnectHandler = new DCSAutoConnectHandler();
     }
 
+    public int SelectedRadioIndex => DcsPlayerRadioInfo.selected;
+    public DCSRadio SelectedRadio
+    {
+        get
+        {
+            var selected = SelectedRadioIndex;
+            if (0 <= selected && selected < DcsPlayerRadioInfo.radios.Length)
+            {
+                return DcsPlayerRadioInfo.radios[selected];
+            }
+
+            return null;
+        }
+    }
+
     public DCSPlayerRadioInfo DcsPlayerRadioInfo { get; }
     public DCSPlayerSideInfo PlayerCoaltionLocationMetadata { get; set; }
 
@@ -108,9 +120,6 @@ public sealed class ClientStateSingleton : PropertyChangedBaseClass, IHandle<TCP
     public long LastSent { get; set; }
 
     public long LastPostionCoalitionSent { get; set; }
-
-    public RadioSendingState RadioSendingState { get; set; }
-
     public bool IsConnected
     {
         get => isConnected;
@@ -348,7 +357,7 @@ public sealed class ClientStateSingleton : PropertyChangedBaseClass, IHandle<TCP
         InputDeviceManager.Instance.StopListening();
         _ptt = false;
         _intercomPtt = false;
-        RadioSendingState.IsSending = false;
+        DcsPlayerRadioInfo.UpdatePTT(_ptt, _intercomPtt);
     }
 
     //TODO add support for HotMic and Intercom PTT
@@ -388,6 +397,7 @@ public sealed class ClientStateSingleton : PropertyChangedBaseClass, IHandle<TCP
                     //voice is always true is voice detection is disabled
                     //now check for lastHotmicVoice
                     _lastVOXSend = DateTime.Now.Ticks;
+                    radioInfo.IntercomVOX = true;
                     return intercom;
                 }
 
@@ -398,6 +408,7 @@ public sealed class ClientStateSingleton : PropertyChangedBaseClass, IHandle<TCP
                         GlobalSettingsStore.Instance.GetClientSettingInt(GlobalSettingsKeys.VOXMinimumTime)) return intercom;
 
                     //VOX no longer detected
+                    radioInfo.IntercomVOX = false;
                     return new List<DCSRadio>();
                 }
 
@@ -586,6 +597,7 @@ public sealed class ClientStateSingleton : PropertyChangedBaseClass, IHandle<TCP
 
         //inhibit for up to 5 seconds since the last message from VAICOM if active.
         var pttActive = !InhibitTX.InhibitTX || (TimeSpan.FromTicks(DateTime.Now.Ticks - InhibitTX.LastReceivedAt) >= TimeSpan.FromSeconds(5));
+
         DcsPlayerRadioInfo.UpdatePTT(pttActive && _ptt, pttActive && _intercomPtt);
     }
     #endregion

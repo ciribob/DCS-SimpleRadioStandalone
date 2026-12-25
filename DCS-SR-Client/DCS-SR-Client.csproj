@@ -553,4 +553,7 @@
           <Generator>PublicResXFileCodeGenerator</Generator>
         </EmbeddedResource>
     </ItemGroup>
+    <ItemGroup>
+      <Folder Include="Network\Models\" />
+    </ItemGroup>
 </Project>

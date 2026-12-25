@@ -1,8 +1,9 @@
-﻿using Ciribob.DCS.SimpleRadio.Standalone.Common;
+﻿using Ciribob.DCS.SimpleRadio.Standalone.Client.Network.DCS.Models.DCSState;
+using Ciribob.DCS.SimpleRadio.Standalone.Client.Singletons;
+using Ciribob.DCS.SimpleRadio.Standalone.Common;
 using Ciribob.DCS.SimpleRadio.Standalone.Common.Audio.Models;
 using Ciribob.DCS.SimpleRadio.Standalone.Common.Audio.Providers;
 using Ciribob.DCS.SimpleRadio.Standalone.Common.Audio.Recording;
-using Ciribob.DCS.SimpleRadio.Standalone.Common.Helpers;
 using Ciribob.DCS.SimpleRadio.Standalone.Common.Models.Player;
 using Ciribob.DCS.SimpleRadio.Standalone.Common.Settings;
 using NAudio.Wave;
@@ -65,6 +66,10 @@ public class RadioMixingProvider : ISampleProvider
     /// </summary>
     public WaveFormat WaveFormat { get; }
 
+    private DCSRadio Radio => ClientStateSingleton.Instance.DcsPlayerRadioInfo.radios[radioId];
+
+    private bool transmitting = false;
+
     /// <summary>
     ///     Reads samples from this sample provider
     /// </summary>
@@ -75,6 +80,30 @@ public class RadioMixingProvider : ISampleProvider
     public int Read(Span<float> buffer)
     {
         var totalRequestedSamples = buffer.Length;
+
+        // Check for transmission edge (rising or falling).
+        var wasSending = transmitting;
+        var sending = Radio.IsSending;
+
+        if (sending ^ wasSending)
+        {
+            if (radioId == ClientStateSingleton.Instance.SelectedRadioIndex || (radioId == 0 && Radio.modulation == Modulation.INTERCOM))
+            {
+                if (sending)
+                {
+                    // Rising
+                    PlaySoundEffectStartTransmit(Radio.enc, Radio.volume, Radio.modulation);
+                }
+                else
+                {
+                    // Falling
+                    PlaySoundEffectEndTransmit(Radio.volume, Radio.modulation);
+                }
+            }
+
+            transmitting = sending;
+        }
+
         // Read effects.
         buffer = buffer.Slice(ReadEffects(buffer));
 
@@ -110,9 +139,20 @@ public class RadioMixingProvider : ISampleProvider
                             {
                                 segments.Add(segment);
                                 longestSegmentLength = Math.Max(longestSegmentLength, segment.Audio.Length);
-                                if (segment.Decryptable && segment.HasEncryption)
+                                if (segment.Decryptable)
                                 {
-                                    ky58Tone = true;
+                                    ky58Tone = segment.HasEncryption;
+
+                                    if (!segment.IsSecondary)
+                                    {
+                                        ClientStateSingleton.Instance.DcsPlayerRadioInfo.radios[radioId].IsReceiving = true;
+                                        ClientStateSingleton.Instance.DcsPlayerRadioInfo.radios[radioId].ReceivedFrom = segment.ClientGuid;
+                                    }
+                                    else
+                                    {
+                                        ClientStateSingleton.Instance.DcsPlayerRadioInfo.radios[radioId].IsReceivingSecondary = true;
+                                        ClientStateSingleton.Instance.DcsPlayerRadioInfo.radios[radioId].ReceivedSecondaryFrom = segment.ClientGuid;
+                                    }
                                 }
                             }
                         }
@@ -125,7 +165,6 @@ public class RadioMixingProvider : ISampleProvider
                         index--;
                     }
                 }
-                
             }
 
             var hasIncomingAudio = segments?.Count > 0;
@@ -186,6 +225,15 @@ public class RadioMixingProvider : ISampleProvider
         // zero out any remaining samples.
         buffer.Clear();
 
+        if (buffer.Length == totalRequestedSamples)
+        {
+            // Completely dried up, clear the receiving state.
+            ClientStateSingleton.Instance.DcsPlayerRadioInfo.radios[radioId].IsReceiving = false;
+            ClientStateSingleton.Instance.DcsPlayerRadioInfo.radios[radioId].IsReceivingSecondary = false;
+            ClientStateSingleton.Instance.DcsPlayerRadioInfo.radios[radioId].ReceivedFrom = Guid.Empty;
+            ClientStateSingleton.Instance.DcsPlayerRadioInfo.radios[radioId].ReceivedSecondaryFrom = Guid.Empty;
+        }
+
         return totalRequestedSamples;
     }
 
@@ -242,7 +290,7 @@ public class RadioMixingProvider : ISampleProvider
         return samplesRead;
     }
 
-    public void PlaySoundEffectStartTransmit(bool encrypted, float volume, Modulation modulation)
+    private void PlaySoundEffectStartTransmit(bool encrypted, float volume, Modulation modulation)
     {
         lastModulation = modulation;
 
@@ -274,7 +322,7 @@ public class RadioMixingProvider : ISampleProvider
         }
     }
 
-    public void PlaySoundEffectEndTransmit(float volume, Modulation modulation)
+    private void PlaySoundEffectEndTransmit(float volume, Modulation modulation)
     {
         lastModulation = modulation;
 

@@ -2,6 +2,7 @@
 using Ciribob.DCS.SimpleRadio.Standalone.Common.Helpers;
 using Ciribob.DCS.SimpleRadio.Standalone.Common.Models.Player;
 using System;
+using System.Text.Json.Serialization;
 using System.Threading;
 
 namespace Ciribob.DCS.SimpleRadio.Standalone.Client.Network.DCS.Models.DCSState;
@@ -93,7 +94,6 @@ public class DCSRadio
     public uint IntercomUnitId { get; set; } = 0;
 
     [JsonNetworkIgnoreSerialization]
-    [JsonDCSIgnoreSerialization]
     public bool IsReceiving
     {
         get
@@ -126,11 +126,9 @@ public class DCSRadio
     }
 
     [JsonNetworkIgnoreSerialization]
-    [JsonDCSIgnoreSerialization]
     public Guid ReceivedFrom { get; internal set; }
 
     [JsonNetworkIgnoreSerialization]
-    [JsonDCSIgnoreSerialization]
     public bool IsSending
     {
         get
@@ -150,8 +148,18 @@ public class DCSRadio
         }
     }
 
+    [JsonIgnore]
+    public bool CanTransmit
+    {
+        get
+        {
+            return modulation != Modulation.DISABLED
+                    && (freq > 100 || modulation == Modulation.INTERCOM)
+                    && !rxOnly;
+        }
+    }
+
     [JsonNetworkIgnoreSerialization]
-    [JsonDCSIgnoreSerialization]
     public bool IsReceivingSecondary
     {
         get
@@ -171,7 +179,6 @@ public class DCSRadio
         }
     }
     [JsonNetworkIgnoreSerialization]
-    [JsonDCSIgnoreSerialization]
     public Guid ReceivedSecondaryFrom { get; internal set; }
 
     [JsonNetworkIgnoreSerialization] [JsonDCSIgnoreSerialization]

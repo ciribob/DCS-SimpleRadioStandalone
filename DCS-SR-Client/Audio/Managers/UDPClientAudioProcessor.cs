@@ -4,10 +4,8 @@ using System.Threading;
 using System.Threading.Channels;
 using System.Threading.Tasks;
 using Ciribob.DCS.SimpleRadio.Standalone.Client.Network.DCS.Models.DCSState;
-using Ciribob.DCS.SimpleRadio.Standalone.Client.Network.Models;
 using Ciribob.DCS.SimpleRadio.Standalone.Client.Singletons;
 using Ciribob.DCS.SimpleRadio.Standalone.Common.Audio.Models;
-using Ciribob.DCS.SimpleRadio.Standalone.Common.Audio.Utility;
 using Ciribob.DCS.SimpleRadio.Standalone.Common.Models;
 using Ciribob.DCS.SimpleRadio.Standalone.Common.Models.Player;
 using Ciribob.DCS.SimpleRadio.Standalone.Common.Network.Client;
@@ -148,22 +146,6 @@ public sealed class UDPClientAudioProcessor
 
                     var currentlySelectedRadio = _clientStateSingleton.DcsPlayerRadioInfo.radios[sendingOn];
 
-                    //not sending or really quickly switched sending
-                    if (currentlySelectedRadio != null &&
-                        (!_clientStateSingleton.RadioSendingState.IsSending ||
-                         _clientStateSingleton.RadioSendingState.SendingOn != sendingOn))
-                        _audioManager.PlaySoundEffectStartTransmit(sendingOn,
-                            currentlySelectedRadio.enc && currentlySelectedRadio.encKey > 0,
-                            currentlySelectedRadio.volume, currentlySelectedRadio.modulation);
-
-                    //set radio overlay state
-                    _clientStateSingleton.RadioSendingState = new RadioSendingState
-                    {
-                        IsSending = true,
-                        LastSentAt = DateTime.Now.Ticks,
-                        SendingOn = sendingOn
-                    };
-
                     var send = new ClientAudio
                     {
                         Frequency = frequencies[0], Modulation = modulations[0],
@@ -186,22 +168,6 @@ public sealed class UDPClientAudioProcessor
             catch (Exception e)
             {
                 Logger.Error(e, "Exception Sending Audio Message " + e.Message);
-            }
-        }
-        else
-        {
-            if (_clientStateSingleton.RadioSendingState.IsSending)
-            {
-                _clientStateSingleton.RadioSendingState.IsSending = false;
-
-                if (_clientStateSingleton.RadioSendingState.SendingOn >= 0)
-                {
-                    var radio = _clientStateSingleton.DcsPlayerRadioInfo.radios[
-                        _clientStateSingleton.RadioSendingState.SendingOn];
-
-                    _audioManager.PlaySoundEffectEndTransmit(_clientStateSingleton.RadioSendingState.SendingOn,
-                        VolumeConversionHelper.ConvertRadioVolumeSlider(radio.volume), radio.modulation);
-                }
             }
         }
 

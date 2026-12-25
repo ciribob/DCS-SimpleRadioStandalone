@@ -675,14 +675,4 @@ public class AudioManager : IHandle<SRClientUpdateMessage>
 
         return _voxDetection.IsVoiceActive;
     }
-
-    public void PlaySoundEffectStartTransmit(int sendingOn, bool enc, float volume, Modulation modulation)
-    {
-        _radioMixers[sendingOn]?.PlaySoundEffectStartTransmit(enc, volume, modulation);
-    }
-
-    public void PlaySoundEffectEndTransmit(int sendingOn, float radioVolume, Modulation radioModulation)
-    {
-        _radioMixers[sendingOn]?.PlaySoundEffectEndTransmit(radioVolume, radioModulation);
-    }
 }

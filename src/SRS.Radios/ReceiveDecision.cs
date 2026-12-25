@@ -90,14 +90,12 @@ public static class ReceiveDecision
     }
 
     /// <summary>Our radios that can't receive because we're transmitting on them (IRL_RADIO_TX).</summary>
-    public static List<int> BlockedRadios(PlayerRadios myRadios, bool pttPressed, bool irlRadioTx)
+    /// <param name="talking">By key or in the cockpit.</param>
+    public static List<int> BlockedRadios(PlayerRadios myRadios, bool talking, bool irlRadioTx)
     {
         var transmitting = new List<int>();
-        if (!irlRadioTx) return transmitting;
+        if (!irlRadioTx || !talking) return transmitting;
 
-        if (!pttPressed && !myRadios.ptt) return transmitting;
-
-        //Currently transmitting - PTT must be true - figure out if we can hear on those radios
         // -1: some aircraft report that no radio is selected
         var selected = myRadios.selected;
         if (selected >= 0 && selected < myRadios.radios.Length &&

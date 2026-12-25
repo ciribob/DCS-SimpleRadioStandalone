@@ -127,6 +127,7 @@ $projects = @(
     , @{ csproj = "./tools/AutoUpdater/AutoUpdater.csproj"; outputSlug = ""; publishParams = $frameworkDependentExecutableParams }
     , @{ csproj = "./src/SRS.DCS.Lua/SRS.DCS.Lua.csproj"; outputSlug = "/Scripts/DCS-SRS/bin"; publishParams = $sharedParams + @("--runtime", "win-x64", "--self-contained") }
     , @{ csproj = "./tools/Installer/Installer.csproj"; outputSlug = ""; publishParams = $frameworkDependentExecutableParams }
+    , @{ csproj = "./src/SRS.DCS.Gateway/SRS.DCS.Gateway.csproj"; outputSlug = "/DCS-Voice-Gateway/bin-mt/srs-gateway"; publishParams = $sharedParams + @("/p:DebugType=None", "/p:DebugSymbols=false") }
 )
 
 foreach ($project in $projects)
@@ -159,6 +160,15 @@ Remove-Item "$outputPath\ExternalAudio\*.so"  -Recurse -ErrorAction SilentlyCont
 # SRS Lua .NET
 # Strip pdb if it was copied.
 Remove-Item -Path "$outputPath/Scripts/DCS-SRS/bin/lua-srs.pdb" -ErrorAction SilentlyContinue
+
+# DCS voice gateway (server only): laid out like the DCS server's bin-mt folder -
+# bin-mt\webrtc_plugin.dll (the native shim), bin-mt\srs-gateway\ (srs-gateway.dll, opus.dll, srs-gateway.json)
+# and Saved Games\Scripts\Hooks\ (the server hook, for the server's Saved Games profile)
+Move-Item "$outputPath\DCS-Voice-Gateway\bin-mt\srs-gateway\webrtc_plugin.dll" -Destination "$outputPath\DCS-Voice-Gateway\bin-mt" -Force -ErrorAction SilentlyContinue
+Remove-Item "$outputPath\DCS-Voice-Gateway\bin-mt\srs-gateway\*.pdb" -ErrorAction SilentlyContinue
+Copy-Item "./src/SRS.DCS.Gateway/README.md" -Destination "$outputPath\DCS-Voice-Gateway\README.md" -ErrorAction SilentlyContinue
+New-Item -ItemType Directory -Force "$outputPath\DCS-Voice-Gateway\Saved Games\Scripts\Hooks" | Out-Null
+Copy-Item "./src/SRS.DCS.Gateway/Scripts/Hooks/*.lua" -Destination "$outputPath\DCS-Voice-Gateway\Saved Games\Scripts\Hooks"
 
 if ($null -ne $redistDownloadJob) {
     Write-Host "Waiting on redist download..."

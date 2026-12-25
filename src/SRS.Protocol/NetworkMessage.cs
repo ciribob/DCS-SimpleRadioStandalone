@@ -26,7 +26,7 @@ public class NetworkMessage
         GATEWAY_CLIENT_DISCONNECT
     }
 
-    // generated at build time, because reflection doesn't work under NativeAOT (lua-srs)
+    // generated at build time, because reflection doesn't work under NativeAOT (the DCS gateway and lua-srs)
     private static readonly JsonSerializerOptions JsonSerializerSettings = new()
     {
         TypeInfoResolver = NetworkMessageJsonContext.Default,

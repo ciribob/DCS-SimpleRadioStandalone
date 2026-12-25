@@ -70,7 +70,8 @@ Libraries and programs are in `src/`, their tests in `tests/`, everything else t
 | `src/SRS.Server.CommandLine/` | Headless server (`SRS-Server-Commandline`); publishes win-x64 and linux-x64 |
 | `src/SRS.ExternalAudio/` | External audio client/relay (`DCS-SR-ExternalAudio.exe`) |
 | `src/SRS.DCS.Lua/` | Native Lua <-> .NET bridge (`lua-srs.dll`) |
-| `tests/SRS.*.Tests/` | MSTest tests. `SRS.Programs.Tests` has the windows, game links and External Audio |
+| `src/SRS.DCS.Gateway/` | DCS voice gateway: native DLL (`srs-gateway.dll`) and shim for the DCS server |
+| `tests/SRS.*.Tests/` | MSTest tests. `SRS.Programs.Tests` has the windows, game links, gateway and External Audio |
 | `tools/AutoUpdater/`, `tools/Installer/` | Update and packaging executables |
 | `tools/SRS.Sample.Headless/`, `tools/SRS.Tools.AudioLatency/` | A sample client, and a measurement of the voice delay |
 | `Scripts/` | Lua shipped into DCS (`DCS-SRS/` mod, `Hooks/`) |
@@ -88,7 +89,7 @@ Libraries and programs are in `src/`, their tests in `tests/`, everything else t
 - Audio constants live in `src/SRS.Protocol/Constants.cs`: 16 kHz mic, 48 kHz output, 40 ms frames,
   50 ms jitter buffer, max 11 radios.
 - WPF apps use MahApps.Metro, NLog and Sentry. Their view models use CommunityToolkit.Mvvm and live in libraries
-  that must not know a UI framework (`DependencyTests` checks this). Null checks are on in every library except `SRS.Audio` and in the Lua bridge, where a warning about null fails the build. `public_types.txt` in `SRS.Client.Tests` lists what the libraries promise to others: keep new types internal unless other programs need them.
+  that must not know a UI framework (`DependencyTests` checks this). Null checks are on in every library except `SRS.Audio`, in the Lua bridge and in the gateway, where a warning about null fails the build. `public_types.txt` in `SRS.Client.Tests` lists what the libraries promise to others: keep new types internal unless other programs need them.
 - Radio models are JSON under `src/SRS.Audio/Files/RadioModels/`,
   selected by the `model` name in Lua. See `src/SRS.Audio/Files/RadioModels/HOWTO.md`.
 

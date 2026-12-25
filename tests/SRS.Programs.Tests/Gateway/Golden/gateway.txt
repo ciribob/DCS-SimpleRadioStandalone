@@ -1,0 +1,22 @@
+SYNC 'DCS Voice Gateway' side 0 seat 0 gateway True/False record False unit 0 '' 
+GATEWAY_CLIENT_FULL_UPDATE '[DCS] Viper' side 2 seat 0 gateway False/True record False unit 16777474 'UH-1H' 1:251000000AM 2:30000000FM
+GATEWAY_CLIENT_FULL_UPDATE '[DCS] Öko' side 1 seat 1 gateway False/True record False unit 16777475 'DCS' 
+GATEWAY_CLIENT_FULL_UPDATE '[DCS] Viper' side 2 seat 0 gateway False/True record False unit 16777474 'UH-1H' 1:118010000AM 2:30000000FM
+GATEWAY_CLIENT_DISCONNECT '[DCS] Öko' side 1 seat 1 gateway False/True record False
+GATEWAY_CLIENT_DISCONNECT '[DCS] Viper' side 2 seat 0 gateway False/True record False
+[DCS] Viper 1 on 251000000,30000000 0,1 key 0,0 unit 16777474 hops 0 6A7B6733
+[DCS] Viper 2 on 251000000,30000000 0,1 key 0,0 unit 16777474 hops 0 C546081C
+[DCS] Viper 3 on 251000000,30000000 0,1 key 0,0 unit 16777474 hops 0 A8564AB8
+[DCS] Viper 4 on 251000000,30000000 0,1 key 0,0 unit 16777474 hops 0 FA092F30
+[DCS] Viper 5 on 251000000,30000000 0,1 key 0,0 unit 16777474 hops 0 0B2EC95E
+[DCS] Viper 6 on 251000000,30000000 0,1 key 0,0 unit 16777474 hops 0 5CF66A74
+[DCS] Viper 7 on 251000000,30000000 0,1 key 0,0 unit 16777474 hops 0 6905B302
+[DCS] Viper 8 on 251000000,30000000 0,1 key 0,0 unit 16777474 hops 0 4A95BAC4
+[DCS] Viper 9 on 251000000,30000000 0,1 key 0,0 unit 16777474 hops 0 6A890770
+[DCS] Viper 10 on 251000000,30000000 0,1 key 0,0 unit 16777474 hops 0 F0081C21
+[DCS] Viper 11 on 251000000,30000000 0,1 key 0,0 unit 16777474 hops 0 3B8C63AE
+[DCS] Viper 12 on 30000000 1 key 3 unit 16777474 hops 0 766F7051
+[DCS] Viper 13 on 30000000 1 key 3 unit 16777474 hops 0 8CD7A3FB
+[DCS] Viper 14 on 30000000 1 key 3 unit 16777474 hops 0 9E7B7F2C
+[DCS] Viper 15 on 30000000 1 key 3 unit 16777474 hops 0 6D39C989
+[DCS] Viper 16 on 30000000 1 key 3 unit 16777474 hops 0 CFE1F73D

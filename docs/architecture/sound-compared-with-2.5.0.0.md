@@ -20,7 +20,7 @@ catch up (#86).
 | **C. Noise suppression of the microphone** (#82) | Frames of 40 ms, which also delay the voice when it is off | Frames of 10 ms, as Speex is made for. The voice arrives 30 to 40 ms earlier. The remaining noise can sound a little different | Keep, after comparing with a real headset |
 | **D. Incoming volume control and noise suppression** (#81) | Works on whatever the sound device asks for, so some devices click | Works on whole packets. 10 ms less delay when both are off | Keep |
 | **E. After a time without speakers** (#76, #196) | Silence until reconnecting | The default speakers take over, and old sound is dropped | Keep |
-| **F. MIDS tones** (#44) | Those of a normal radio, unless the player last sent on MIDS | No start tone and the MIDS end tone, as before August 2025 | Keep, or ask the MIDS users |
+| **F. MIDS tones** (#44) | Those of a normal radio, unless the player last sent on MIDS | No start tone and the MIDS end tone, as before August 2025 | Decided: keep |
 | **G. Two FM callers with interference** (#158) | The farther one is heard | The nearer one | Decided |
 | **H. Which radio plays a call that two receive** (#30) | The lowest numbered, even if it is muted | The selected one, then an audible one | Decided |
 | **I. HAVEQUICK with realistic TX** (#29) | Deaf while sending | Hears while sending | Decided |

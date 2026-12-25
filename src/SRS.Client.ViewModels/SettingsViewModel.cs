@@ -280,7 +280,11 @@ public sealed partial class SettingsViewModel : ObservableObject
     private async Task CopyProfile()
     {
         var current = SelectedProfile;
-        if (await AskForNameAsync() is { } name) ChangeProfiles(profiles => profiles.Copy(current, name));
+        if (await AskForNameAsync() is not { } name) return;
+
+        var copied = true;
+        ChangeProfiles(profiles => copied = profiles.Copy(current, name));
+        if (!copied) await _dialogs.ShowErrorAsync("Error", "The profile could not be copied. The log says why.");
     }
 
     [RelayCommand]

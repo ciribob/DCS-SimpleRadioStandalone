@@ -42,8 +42,7 @@ A beta goes to people who asked for betas, so it can come before everything belo
 2. **DCS once more** with the current code: done by a script on 25 December 2026 (C1 to C5, C8). Presets and the overlay above a full screen DCS weren't part of it.
 3. **A real headset and joystick**, unplugged while connected (B5, B7).
 4. **The installer, over an installed 2.5.0.0,** and back again. Done on copies on 25 December 2026, both ways. The real one is still to do: [installer test plan](installer-test-plan.md).
-5. **Release files:** add the licence texts (#216).
-6. **Release notes:** Auto Connect obeys its switch now (#136), voice only from the address of the connection (#32), and going back: 2.5.0.0 can read the new settings files.
+5. **Release notes:** Auto Connect obeys its switch now (#136), voice only from the address of the connection (#32), bindings to the centre of a hat (#90), exit codes of External Audio (#97), an empty API key (D13), and going back: 2.5.0.0 can read the new settings files.
 
 ## What is left before a release
 

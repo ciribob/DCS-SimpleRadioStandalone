@@ -21,3 +21,5 @@ SpeexDSP for Linux and Mac comes unchanged from the NuGet package
 [DSharpPlus.Natives.Speex](https://www.nuget.org/packages/DSharpPlus.Natives.Speex/1.2.1.8) 1.2.1.8 (SHA-256 of the package:
 `20722b858902500955e6e9f84ae5bc221db0e141654e9cce2cf61261d8de40df`). Its licence is in `speexdsp-license.txt`. The Linux files
 need glibc, so they don't work on Alpine. The Windows file is older (1.2rc3) and wasn't changed.
+
+LAME is used under the GNU LGPL, see `lame-license.txt`. `publish.ps1` puts all three licences and that of SRS in the `Licenses` folder of a release.

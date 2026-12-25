@@ -12,7 +12,7 @@ This tests the update from 2.5.0.0, and the way back. Read on 25 December 2026 i
 | Running programs | Ends every `SR-Client*`. Also a server and External Audio that run from the folder it updates, since #215. Stops if DCS runs |
 | DCS profiles | **Every** folder under the scripts path whose path has `DCS.` or ends in `DCS` (or `MCS`), with `Config\options.lua` or `network.vault`, except those with "server" or "dedicated" in the name. There is no choice between them |
 | In each profile | Deletes `Mods\Services\DCS-SRS` with all that is in it, and copies its own. Replaces `Scripts\Hooks\DCS-SRS-hook.lua`. Takes SRS lines and, if there are any, empty lines out of `Scripts\Export.lua` |
-| Program folder | Deletes and copies the programs, `awacs-radios.json`, radio models, ambient sounds, scripts and logs. **Keeps** `*.cfg`, `*.csv`, presets (`*.txt`), recordings, `server.cfg` and the ban list |
+| Program folder | Deletes and copies the programs, licences, `awacs-radios.json`, radio models, ambient sounds, scripts and logs. **Keeps** `*.cfg`, `*.csv`, presets (`*.txt`), recordings, `server.cfg` and the ban list |
 | Registry | `SRPathStandalone` and `ScriptsPath` in `HKCU\SOFTWARE\DCS-SR-Standalone` |
 | Start menu | `DCS-SRS Client.lnk` for all users, if ticked |
 | Visual C++ | Runs `VC_redist.x64.exe` from its own folder, last. **If the file is missing it says the installation failed and opens Discord, although everything was installed** (#221). A build made with `-NoRedist` doesn't have it |

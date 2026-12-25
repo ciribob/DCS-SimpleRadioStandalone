@@ -43,7 +43,7 @@ public sealed partial class ExternalAWACSViewModel : ObservableObject
     {
         var session = _client.Session;
         IsAvailable = session.Player.IsConnected && session.Server.Current.ExternalAWACSMode;
-        IsConnected = session.Player.ExternalAWACSConnected;
+        IsConnected = IsAvailable && session.Player.ExternalAWACSSelected; // also while a game has radios
         SetProperty(ref _name, session.Name, nameof(Name));
     }
 
@@ -51,7 +51,7 @@ public sealed partial class ExternalAWACSViewModel : ObservableObject
     private void Toggle()
     {
         // the answer of the server shows with the next refresh
-        if (_client.Session.Player.ExternalAWACSConnected) _client.Session.ExternalAWACS.Stop();
+        if (_client.Session.Player.ExternalAWACSSelected) _client.Session.ExternalAWACS.Stop();
         else _ = _client.StartExternalAWACSAsync(Password, Name);
         Refresh();
     }

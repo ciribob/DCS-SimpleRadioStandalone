@@ -213,6 +213,48 @@ public class ViewTests
     }
 
     [TestMethod]
+    public void TheOverlayIsAsWideWithAnyNumberOfRadios() // was known bug #183 and #211
+    {
+        TestClient.App.Update(s => s with { RadioX = -5000, RadioWidth = 340, RadioHeight = 710 });
+        WPFThread.Run(() =>
+        {
+            var high = 0.0;
+            foreach (var radios in new[] { 3, 5, 5, 3, 5, 3 })
+            {
+                SetRadios(radios);
+                var overlay = new RadioOverlayWindow(Session, new FakeDesktop());
+                Show(overlay, false);
+                Check(overlay, radios);
+
+                // and while it is open
+                SetRadios(8 - radios);
+                overlay.Refresh();
+                Pump();
+                Check(overlay, 8 - radios);
+                overlay.Close();
+            }
+
+            void Check(Window overlay, int radios)
+            {
+                Assert.AreEqual(340, overlay.ActualWidth, 0.01, $"{radios} radios");
+                if (radios == 3) Assert.AreEqual(710, overlay.ActualHeight, 0.01);
+                else if (high == 0) high = overlay.ActualHeight;
+                else Assert.AreEqual(high, overlay.ActualHeight, 0.01);
+            }
+        });
+        Assert.AreEqual((340.0, 710.0), (TestClient.App.Current.RadioWidth, TestClient.App.Current.RadioHeight));
+        TestClient.App.Update(s => s with { RadioWidth = 122, RadioHeight = 270 });
+
+        void SetRadios(int count)
+        {
+            Session.Player.Radios.Reset();
+            Session.Player.Radios.LastUpdate = MonotonicClock.Ticks;
+            for (var i = 1; i <= count; i++)
+                Session.Player.Radios.radios[i] = new Radio { name = $"R{i}", modulation = Modulation.AM, freq = 251e6 };
+        }
+    }
+
+    [TestMethod]
     public void ATabThatGoesAwayIsNotLeftOpen() // was known bug #115
     {
         WPFThread.Run(() =>

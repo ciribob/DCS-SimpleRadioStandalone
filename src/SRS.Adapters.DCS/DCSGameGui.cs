@@ -39,10 +39,14 @@ internal sealed class DCSGameGui : IGameAdapter
 
         // not the position: this script doesn't know it
         var player = _session.Player;
-        player.Side.name = message.name;
-        player.Side.side = message.side;
-        player.Side.seat = message.seat;
-        _session.Name = message.name;
+        if (!player.ExternalAWACSSelected) // that has a side and name of its own
+        {
+            player.Side.name = message.name;
+            player.Side.side = message.side;
+            player.Side.seat = message.seat;
+            _session.Name = message.name;
+        }
+
         player.ClearPositionIfExpired();
 
         await _session.SendPlayerAsync(); // only goes out if it changed

@@ -160,6 +160,13 @@ Remove-Item "$outputPath\ExternalAudio\*.so"  -Recurse -ErrorAction SilentlyCont
 # Strip pdb if it was copied.
 Remove-Item -Path "$outputPath/Scripts/DCS-SRS/bin/lua-srs.pdb" -ErrorAction SilentlyContinue
 
+# Licences of SRS and of the native libraries that come with it
+New-Item -ItemType Directory -Force "$outputPath\Licenses" | Out-Null
+Copy-Item "./LICENSE" -Destination "$outputPath\Licenses\SRS.txt"
+Copy-Item "./src/SharedAudio/opus-license.txt" -Destination "$outputPath\Licenses\Opus.txt"
+Copy-Item "./src/SharedAudio/speexdsp-license.txt" -Destination "$outputPath\Licenses\SpeexDSP.txt"
+Copy-Item "./src/SharedAudio/lame-license.txt" -Destination "$outputPath\Licenses\LAME.txt"
+
 if ($null -ne $redistDownloadJob) {
     Write-Host "Waiting on redist download..."
     Wait-Job -Job $redistDownloadJob

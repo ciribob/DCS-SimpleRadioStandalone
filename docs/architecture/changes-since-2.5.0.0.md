@@ -40,7 +40,7 @@ the rest hold for both. What 2.5.0.0 itself brought (radio export from GameGUI, 
 | 2.5.0.0 | Now | # | Kind | How to check | Checked |
 |---|---|---|---|---|---|
 | Audio settings apply after 3 to 5 s | At once | 15 | Fix | Change an effect while someone talks | |
-| Incoming MIDS calls start and end with normal radio tones, unless the player last transmitted on MIDS | No start tone and the MIDS end tone, as before August 2025 | 44 | Review | Receive a MIDS call without having transmitted | |
+| Incoming MIDS calls start and end with normal radio tones, unless the player last transmitted on MIDS | No start tone and the MIDS end tone, as before August 2025 | 44 | Agreed | Receive a MIDS call without having transmitted | |
 | Guard hears any modulation, even while its radio is blocked | Only the modulation of its radio, and nothing while blocked. A HAVEQUICK radio hears AM there, but not FM. The server applies this too, so 2.5.0.0 clients notice it on a new server | 10 | Agreed | FM on 243 to an AM radio with guard. AM on 243 to an A-10C in HAVEQUICK with the knob on BOTH | |
 | Realistic TX: a selected HAVEQUICK radio stops receiving while transmitting. MIDS is heard | HAVEQUICK keeps receiving. MIDS is heard as before; whether it should go silent is **to be discussed** (#169) | 29, 169 | Agreed | Transmit on each with realistic TX on, also with simultaneous transmission | |
 | Realistic TX: with no radio selected in the cockpit, holding PTT silences every incoming call | Calls are heard | 66 | Fix | A-10C with the radio panel off, realistic TX on, hold PTT while someone talks | |
@@ -51,7 +51,7 @@ the rest hold for both. What 2.5.0.0 itself brought (radio export from GameGUI, 
 | A sound device that can't be used closes SRS, when connecting or in Audio Preview | SRS disconnects and says which device and why | 205 | Agreed | Give another program sole use of the headset, then connect |
 | Unplugging a headset while connected silenced it until reconnecting | The default speakers of Windows take over within about a second, and the headset again within about 2 seconds after plugging it in. A chosen microphone stays silent until it is back, so no other one is live The mic output never moves to another device | 76 | Fix | Choose the headset in SRS, connect, pull the plug, talk and listen, and plug it in again | |
 | Voice reached others 50 ms later than necessary | 30 ms earlier with noise suppression on, which is the default. 50 ms earlier if both sides have it off, and the incoming volume control too | 82 | Fix | Talk to someone next to you, or compare with 2.5.0.0 | |
-| Noise suppression needed about 3 seconds to remove a constant hum or tone | About 2 seconds. Voices sound the same: at most 0.4 dB off the original instead of 0.8 | 82 | Review | Talk with a fan or engine noise in the background, also for long without a pause | |
+| Noise suppression needed about 3 seconds to remove a constant hum or tone | About 2 seconds. Voices sound the same: at most 0.4 dB off the original instead of 0.8 | 82 | Agreed | Talk with a fan or engine noise in the background, also for long without a pause | |
 | Packets that wait to be sent can go out newest first | In order | | Fix | Tests only |
 | With realistic RX interference and the distance limit, the farther of two FM callers on a frequency was heard | The nearer one is. A station without a position, such as External Audio without coordinates, counts as the nearest | 158 | Agreed | Two people at different distances call on FM at the same time | |
 | "Transponder Power" did nothing when pressed | It turns the transponder on and off | 88 | Fix | Assign it, connect, press it in an aircraft with IFF controlled by the overlay | |
@@ -89,7 +89,7 @@ the rest hold for both. What 2.5.0.0 itself brought (radio export from GameGUI, 
 | "Connect" can be pressed while changing to the server DCS is on, which ends in a disconnect | It is greyed out until the change is made | 108 | Fix | Auto connect to another server | |
 | "Reset radio overlay" does nothing while the overlay is open | It closes the overlay, which opens at the default place and size next time | 109 | Fix | Move the overlay, reset it, open it again | |
 | In the AWACS overlay the lights of other radios freeze while transmitting | They keep up | 110 | Fix | Hold PTT and select another radio | |
-| Volumes in the overlays change when the handle is let go. A click beside it does nothing | They change at once, also by clicking or with the arrow keys | 111 | Review | Drag and click the volume while someone talks | |
+| Volumes in the overlays change when the handle is let go. A click beside it does nothing | They change at once, also by clicking or with the arrow keys | 111 | Agreed | Drag and click the volume while someone talks | |
 | Clicking in a frequency of the AWACS overlay and out again drops the preset channel | Only a change tunes the radio | 112 | Fix | Choose a preset, click in the frequency, press Enter | |
 | Typing in the AWACS overlay is disturbed on receive-only radios and data links that are off. Details of satellite radios keep growing | They are left alone | 113 | Fix | Type a data link channel while it shows OFF | |
 | A call that comes in while typing a frequency in the AWACS overlay ends the typing, and the radio tunes to what was typed so far (when the server shows who is talking) | The name of who is talking waits until typing is done | 137 | Fix | Type slowly while somebody talks on that radio | |
@@ -124,6 +124,10 @@ the rest hold for both. What 2.5.0.0 itself brought (radio export from GameGUI, 
 | A profile can be called `CON` or the like, which Windows reserves for itself | It gets " 1" added | 26 | Fix | Add a profile called `CON` |
 | A renamed profile can move in the list | It keeps its place | | Internal | Rename one of several |
 | With each change of aircraft the overlay shrinks to three radios and grows again, and a minimised one comes back | Only when the number of radios changes | | Fix | Change between two aircraft with five radios |
+| The radio overlay gets wider or narrower when the number of radios changes, and grows by a pixel each time it is opened with five | It stays as wide, and only gets higher or lower | 183, 211 | Agreed | Change between an aircraft with three and one with five radios, also with the overlay closed in between | |
+| After choosing a favourite while connected, SRS asks to switch to the server it is already on, or reconnects. The same if only one of two addresses has `:5002` | It knows which server it is on | 206 | Agreed | Connect, choose another favourite, and wait for DCS to report its server | |
+| An error while copying a profile closes SRS | A message, and nothing changes | 212 | Agreed | Automated | |
+| A tone file without sound hangs the sound, and then the window | That tone is off | 214 | Agreed | Put an empty `.wav` in `AudioEffects` | |
 | Wrong text in the mode 3 box empties mode 1 for a moment | It doesn't | | Fix | Type letters in mode 3 |
 | DCS and LotATC icons follow within a second | Within 0.1 s | | Internal | |
 
@@ -132,6 +136,7 @@ the rest hold for both. What 2.5.0.0 itself brought (radio export from GameGUI, 
 | 2.5.0.0 | Now | # | Kind | How to check | Checked |
 |---|---|---|---|---|---|
 | "Disconnect" doesn't tell the server, which keeps the player on that side until the next message from DCS or a reconnect | The side is given up at once | 65 | Agreed | Leave the mode without DCS running, look at the client list | |
+| A spectator on a DCS server loses the side and name of the mode every 5 seconds. While DCS exports radios, the button can't end the mode | The mode keeps its side and name, and the button ends it | 208 | Agreed | Join a DCS server as spectator, start the mode, and look at the client list for a minute | |
 | A channel without a preset in the radio file stops all updates | It is ignored | 56 | Fix | Channel 0 in `awacs-radios-custom.json`, automatic presets off | |
 | The radio file is read once, until SRS restarts | Read at every connection | 57 | Fix | Edit it, disconnect and connect the mode | |
 | A presets folder without `awacs-radios.json` gives eleven "No Radio" | The radios that come with SRS are used | | Fix | Choose an empty presets folder, start the mode |
@@ -173,6 +178,7 @@ the rest hold for both. What 2.5.0.0 itself brought (radio export from GameGUI, 
 | No such setting | `ALLOW_VOICE_FROM_OTHER_IPS`, off by default | 32 | Agreed | See Security | |
 | Nobody can connect until UPnP has finished; ports can stay open after exit | Clients connect at once; stopping waits up to 4 s to close the ports | 54 | Agreed | A router with UPnP | |
 | A port in use ends the program silently with code 0, or leaves it without voice | The window shows why; the command line exits with code 1 | 51 | Fix | Start two servers | |
+| The release has no licence texts | They are in `Licenses` | 216 | Agreed | Look | |
 | A relative client list path stops the server from starting | It works | 52 | Fix | Set one | |
 | Quick restarts leave old exports running | They end with their run | 48 | Fix | Stop and start several times | |
 | The server window uses more and more memory | It doesn't | 53 | Fix | Leave it running with players for hours | |

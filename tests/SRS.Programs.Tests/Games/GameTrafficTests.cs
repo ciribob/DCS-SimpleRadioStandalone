@@ -85,8 +85,23 @@ public class GameTrafficTests
 
         Thread.Sleep(100);
         Assert.IsEmpty(game.Sent);
-        Assert.AreEqual("Viper 1", game.Name);
+        Assert.AreEqual("Me", game.Name);
         Assert.AreNotEqual(251000000, game.Player.Radios.radios[1].freq);
+    }
+
+    [TestMethod]
+    public void ExternalAWACSModeKeepsItsSideAndName() // was known bug #208
+    {
+        using var game = new GameDriver();
+        game.Player.ExternalAWACSSelected = true;
+        game.Player.Side.side = 2;
+        game.GameGui("""{"name":"Spectator","side":0,"seat":0}""", () => game.Player.IdentitySource.IsConnected);
+        Assert.AreEqual(2, game.Player.Side.side);
+        Assert.AreEqual("Me", game.Name);
+
+        game.Player.ExternalAWACSSelected = false;
+        game.GameGui("""{"name":"Spectator","side":0,"seat":0}""", () => game.Name == "Spectator");
+        Assert.AreEqual(0, game.Player.Side.side);
     }
 
     [TestMethod]

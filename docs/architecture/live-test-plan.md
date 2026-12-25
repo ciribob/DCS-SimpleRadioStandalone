@@ -87,7 +87,8 @@ tested with the message that DCS would send. Both recording checks at the end of
 
 ## C. Alone in DCS
 
-**Tried by a script on 24 December 2026** in DCS 2.9.34, on a private server with the new scripts and the radio export from GameGUI. Rows with
+**Tried by a script on 25 December 2026** with the packaged WPF client of `f193df7a` in DCS 2.9.34, on a private server: C1 to C5, C8, tuning in the
+F-15C and reconnecting, in the Hornet, Huey, F-15C and A-10C II. The rest was last tried on 24 December, with the radio export from GameGUI. Rows with
 "Script" in the last column passed. MIDS is heard while transmitting, as in 2.5.0.0; whether it should be is to be discussed (#169). Not tried: C13 and C14.
 
 Use one aircraft with radios controlled by the cockpit, such as the F/A-18C, F-16C or UH-1H, and one from FC3, whose radios are
@@ -99,7 +100,7 @@ controlled by the overlay.
 | C1a | Settings: turn "Auto Connect Prompt" on, join a DCS server and answer. Then turn "Auto Connect" off and join again | SRS asks before connecting, then does nothing. Turn both back afterwards | 136 | Script, without DCS |
 | C2 | Hornet or Huey: turn the frequency, volume, selected radio and power in the cockpit | The overlay follows, as in 2.5.0.0 | | Script: Hornet, Huey. Selected radio to do |
 | C3 | Test voice on 251 AM, with a radio on 251 | You hear it. Muted or on another frequency you don't | | Script |
-| C4 | Turn on guard on an AM radio. Play `-f 243 -m AM`, then `-f 243 -m FM` | Only AM is heard | 10 | Script: Hornet |
+| C4 | Turn on guard on an AM radio. Play `-f 243 -m AM`, then `-f 243 -m FM` | Only AM is heard. A radio on HAVEQUICK hears AM on guard too, and no FM | 10 | Script: Hornet, Huey, and the A-10C II's UHF radio on HAVEQUICK |
 | C5 | In an aircraft with MIDS voice, on channel 1: `-f 1030.1 -m MIDS`. Never transmit on MIDS before | No start tone, and the MIDS end tone | 44 | Script: heard. The tones are yours to judge |
 | C6 | FC3: tune the radios in the overlay, disconnect and connect | The frequencies of the aircraft, not the lowest ones | 71 | Script: F-15C |
 | C7 | Two radios on 251 AM. Mute the first, select the second, play the test voice | You hear it on the second | 30 | Script: F-15C |

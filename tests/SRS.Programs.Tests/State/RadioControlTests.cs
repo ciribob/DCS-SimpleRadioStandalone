@@ -79,7 +79,9 @@ public class RadioControlTests
         WriteAWACSRadios("UHF", channel);
 
         _player.ConnectEAM(2);
-        WaitFor(() => _player.Radios.radios[2].name == "UHF 2", "the second radio");
+        // the names come first, then the presets are read, then the server is told
+        WaitFor(() => _player.Sent.Count > 0, "the first update");
+        Assert.AreEqual("UHF 2", _player.Radios.radios[2].name);
         Assert.AreEqual(expected, _player.Radios.radios[1].channel);
 
         // still being updated

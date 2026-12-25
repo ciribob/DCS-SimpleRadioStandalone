@@ -529,8 +529,6 @@ internal sealed class JitterBuffer<T>
     long _UpdateDelay()
     {
         var opt = ComputeOptDelay();
-        if (opt > 0 && !MayShorten) return 0;
-
         if (opt != 0)
         {
             ShiftTimings(-opt);
@@ -580,9 +578,6 @@ internal sealed class JitterBuffer<T>
             return next == long.MaxValue ? 0 : Math.Max(0, next - from);
         }
     }
-
-    /// <summary>Whether it may leave out sound when more is waiting than necessary. It doesn't look at what it leaves out.</summary>
-    public bool MayShorten { get; set; } = true;
 
     public void Tick()
     {

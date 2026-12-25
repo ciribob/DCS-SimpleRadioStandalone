@@ -34,10 +34,11 @@ public sealed class VoiceMixer : IVoiceOutput
 
         _volume = new VolumeSampleProviderWithPeak(_mix,
             peak => Level = (float)Decibels.ConvertFloatToDB(peak));
+        Output = new CurrentSound(_volume, DropOldSound);
     }
 
     /// <summary>The sound for the speakers, 48 kHz stereo. It never ends: without voice it is silence.</summary>
-    public ISampleProvider Output => _volume;
+    public ISampleProvider Output { get; }
 
     /// <summary>The volume of everything together, 1 is unchanged.</summary>
     public float Boost
@@ -91,5 +92,31 @@ public sealed class VoiceMixer : IVoiceOutput
         foreach (var radio in _radios) radio.RemoveAllMixerInputs();
         _mix.RemoveAllMixerInputs();
         _senders.Clear();
+    }
+
+    private void DropOldSound()
+    {
+        foreach (var sender in _senders.Values) sender.Clear();
+        foreach (var radio in _radios) radio.Clear();
+    }
+
+    /// <summary>
+    ///     After a time without speakers, what was said meanwhile must not play: it would also keep everything behind it
+    ///     that late.
+    /// </summary>
+    private sealed class CurrentSound(ISampleProvider source, Action dropOld) : ISampleProvider
+    {
+        private static readonly TimeSpan Break = TimeSpan.FromSeconds(1);
+        private long _lastRead;
+
+        public WaveFormat WaveFormat => source.WaveFormat;
+
+        public int Read(float[] buffer, int offset, int count)
+        {
+            var now = MonotonicClock.Ticks;
+            if (_lastRead != 0 && now - _lastRead > Break.Ticks) dropOld();
+            _lastRead = now;
+            return source.Read(buffer, offset, count);
+        }
     }
 }

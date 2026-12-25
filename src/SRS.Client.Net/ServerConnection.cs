@@ -360,14 +360,21 @@ public class ServerConnection
             return;
         }
 
-        foreach (var client in message.Clients ?? [])
+        try
         {
-            var known = _clients[client.ClientGuid] = new RemoteClient(client);
-            await RaiseClientAsync(known, true);
-        }
+            foreach (var client in message.Clients ?? [])
+            {
+                var known = _clients[client.ClientGuid] = new RemoteClient(client);
+                await RaiseClientAsync(known, true);
+            }
 
-        if (message.ServerSettings != null) _serverSettings.Decode(message.ServerSettings);
-        await RaiseAsync(Synchronised, h => h());
+            if (message.ServerSettings != null) _serverSettings.Decode(message.ServerSettings);
+        }
+        finally
+        {
+            // the links to games wait for this. Something odd in the answer must not keep them from starting
+            await RaiseAsync(Synchronised, h => h());
+        }
     }
 
     private async Task RefuseServerAsync(string? serverVersion)

@@ -245,9 +245,16 @@ public class Program
         if (modulation.Count != freqDouble.Count)
         {
             Console.WriteLine($"Number of frequencies ({freqDouble.Count}) does not match number of modulations ({modulation.Count}) - They must match!" +
-                              $"\n\nFor example: --freq=251.0,252.0 --modulations=AM,AM ");
-            Console.WriteLine("QUITTING!");
-            return 1;
+                              $"\n\nFor example: --freqs=251.0,252.0 --modulations=AM,AM ");
+            if (modulation.Count == 0)
+            {
+                Console.WriteLine("QUITTING!");
+                return 1;
+            }
+
+            // scripts with this mistake have always been heard
+            Console.WriteLine("Using AM for the frequencies without a modulation");
+            modulation = freqDouble.Select((_, i) => i < modulation.Count ? modulation[i] : Modulation.AM).ToList();
         }
 
         ExternalAudioClient client = new ExternalAudioClient(freqDouble.ToArray(), modulation.ToArray(), opts);

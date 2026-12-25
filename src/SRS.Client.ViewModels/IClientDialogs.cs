@@ -20,7 +20,7 @@ public interface IClientDialogs : ISettingsDialogs, IUpdateDialogs
     /// <summary>The own voice goes to the speakers: users will hear themselves with a delay.</summary>
     Task ShowSameDeviceWarningAsync();
 
-    Task ShowAudioProblemAsync();
+    Task ShowAudioProblemAsync(SoundProblem problem);
 
     /// <returns>Null when the user gives up.</returns>
     Task<string?> AskFolderAsync(string start);

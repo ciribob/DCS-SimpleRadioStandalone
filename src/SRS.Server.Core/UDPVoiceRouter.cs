@@ -32,7 +32,8 @@ internal class UDPVoiceRouter
 
     // Pings from GUIDs the TCP side doesn't know yet, by GUID and IP
     private const int MaxEarlyPings = 1000;
-    private static readonly long EarlyPingLifetime = TimeSpan.FromSeconds(30).Ticks;
+    private static readonly long EarlyPingLifetime = TimeSpan.FromSeconds(15).Ticks; // then the client sends the next one
+    private long _earlyPingsCleared;
     private readonly ConcurrentDictionary<(string guid, IPAddress address), (IPEndPoint From, long At)> _earlyPings = new();
 
     private readonly CancellationTokenSource _stopCancellationToken = new();
@@ -213,6 +214,10 @@ internal class UDPVoiceRouter
         var now = MonotonicClock.Ticks;
         if (_earlyPings.Count >= MaxEarlyPings)
         {
+            // not for every packet: this thread also receives all voice
+            if (now - _earlyPingsCleared < TimeSpan.TicksPerSecond) return;
+            _earlyPingsCleared = now;
+
             foreach (var ping in _earlyPings)
                 if (now - ping.Value.At > EarlyPingLifetime)
                     _earlyPings.TryRemove(ping);

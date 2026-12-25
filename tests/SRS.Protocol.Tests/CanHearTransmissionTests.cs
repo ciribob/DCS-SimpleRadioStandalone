@@ -107,6 +107,17 @@ public class CanHearTransmissionTests
     }
 
     [TestMethod]
+    public void AHaveQuickRadioHearsAMOnGuard() // as the A-10C, A-10C II, F-5E and JF-17 report it
+    {
+        var rx = Receiver();
+        rx.radios[1].modulation = Modulation.HAVEQUICK;
+        Assert.IsTrue(Hear(rx, 243e6, Modulation.AM).state.IsSecondary);
+        Assert.IsTrue(Hear(rx, 243e6, Modulation.HAVEQUICK).state.IsSecondary);
+        Assert.IsNull(Hear(rx, 243e6, Modulation.FM).radio);
+        Assert.IsNull(Hear(rx, 251e6, Modulation.AM).radio, "only on guard");
+    }
+
+    [TestMethod]
     public void BlockedRadioOnGuardIsOnlyABestMatch() // was known bug #10
     {
         var rx = Receiver();

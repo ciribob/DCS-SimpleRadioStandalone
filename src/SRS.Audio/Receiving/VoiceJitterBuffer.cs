@@ -15,12 +15,9 @@ internal class VoiceJitterBuffer
     private static readonly Logger Logger = LogManager.GetCurrentClassLogger();
 
     private JitterBuffer<JitterBufferAudio>.Packet _packet = null;
-    private readonly JitterBuffer<JitterBufferAudio> _jitter = new(Constants.OUTPUT_SEGMENT_FRAMES)
-    {
-        MayShorten = false // it would do that in the middle of words
-    };
+    private readonly JitterBuffer<JitterBufferAudio> _jitter = new(Constants.OUTPUT_SEGMENT_FRAMES);
 
-    private readonly MissingPackets _missing = new();
+    private MissingPackets _missing = new();
 
     private readonly Lock _lock = new();
 
@@ -229,6 +226,17 @@ internal class VoiceJitterBuffer
             timestamp = (long)timestamp,
             span = jitterBufferAudio.Audio.Length,
         });
+    }
+
+    /// <summary>Forgets what hasn't been played. Only for the thread that reads.</summary>
+    internal void Clear()
+    {
+        using (_lock.EnterScope())
+        {
+            _packet = null;
+            _jitter.Reset();
+            _missing = new MissingPackets();
+        }
     }
 
     internal void Dispose(ref DeJitteredTransmission transmission)

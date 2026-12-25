@@ -19,7 +19,6 @@ public sealed class ClientAudio : IClientAudio
 {
     private static readonly Logger Logger = LogManager.GetCurrentClassLogger();
     private readonly IAudioBackend _backend;
-    private readonly IClientDialogs _dialogs;
     private readonly ClientKeys _keys;
     private readonly ClientSettingsStore _settings;
 
@@ -28,12 +27,11 @@ public sealed class ClientAudio : IClientAudio
     private VoicePreview? _preview;
     private VoiceClient? _voice;
 
-    public ClientAudio(IAudioBackend backend, ClientKeys keys, ClientSettingsStore settings, IClientDialogs dialogs)
+    public ClientAudio(IAudioBackend backend, ClientKeys keys, ClientSettingsStore settings)
     {
         _backend = backend;
         _keys = keys;
         _settings = settings;
-        _dialogs = dialogs;
 
         var microphones = backend.Inputs();
         Microphones = microphones.Count == 0 ? [] : Choices(ClientTexts.DefaultMicrophone, microphones);
@@ -65,11 +63,13 @@ public sealed class ClientAudio : IClientAudio
         voice.Mixer.Boost = _boost;
         _voice = voice;
         _devices = new VoiceDevices(voice, _backend);
-        _devices.StartSpeakers(devices.Speakers);
+        Open(SoundDeviceKind.Speakers, devices.Speakers, Speakers, _devices.StartSpeakers);
 
         // unlike the others, without a choice it is off
-        if (devices.OwnVoice is { } ownVoice) _devices.StartOwnVoice(ownVoice);
-        if (Microphones.Count > 0) _devices.StartMicrophone(devices.Microphone);
+        if (devices.OwnVoice != null)
+            Open(SoundDeviceKind.OwnVoiceOutput, devices.OwnVoice, OwnVoiceOutputs, _devices.StartOwnVoice);
+        if (Microphones.Count > 0)
+            Open(SoundDeviceKind.Microphone, devices.Microphone, Microphones, _devices.StartMicrophone);
         _keys.Start(voice);
     }
 
@@ -85,17 +85,8 @@ public sealed class ClientAudio : IClientAudio
     public void StartPreview(ChosenDevices devices)
     {
         _preview = new VoicePreview(_settings, _backend) { SpeakerBoost = _boost };
-        try
-        {
-            _preview.StartSpeakers(devices.Speakers);
-            _preview.StartMicrophone(devices.Microphone);
-        }
-        catch (Exception ex)
-        {
-            Logger.Error(ex, "Error starting the audio preview");
-            StopPreview();
-            _ = _dialogs.ShowAudioProblemAsync();
-        }
+        Open(SoundDeviceKind.Speakers, devices.Speakers, Speakers, _preview.StartSpeakers);
+        Open(SoundDeviceKind.Microphone, devices.Microphone, Microphones, _preview.StartMicrophone);
     }
 
     public void StopPreview()
@@ -112,6 +103,18 @@ public sealed class ClientAudio : IClientAudio
     public void PlayDisconnected()
     {
         Play("beep-disconnected.wav");
+    }
+
+    private static void Open(SoundDeviceKind kind, string? id, IReadOnlyList<SoundDevice> devices, Action<string?> open)
+    {
+        try
+        {
+            open(id);
+        }
+        catch (Exception ex)
+        {
+            throw new SoundDeviceException(kind, devices.FirstOrDefault(device => device.Id == id)?.Name ?? id ?? "", ex);
+        }
     }
 
     private static List<SoundDevice> Choices(string none, IEnumerable<AudioDevice> devices)

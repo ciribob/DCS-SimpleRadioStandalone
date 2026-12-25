@@ -300,6 +300,26 @@ public class SRSClientTests
         await Assert.ThrowsAsync<ObjectDisposedException>(() => client.ConnectAsync(TestServer.Endpoint));
     }
 
+    [TestMethod]
+    [Timeout(30000)]
+    public async Task OldSoundIsNotPlayedAfterATimeWithoutSpeakers() // was known bug #196
+    {
+        await using var anna = Client("Anna", 251e6);
+        await using var ben = Client("Ben", 251e6);
+        await anna.ConnectAsync(TestServer.Endpoint);
+        await ben.ConnectAsync(TestServer.Endpoint);
+        TestServer.WaitFor(() => anna.Voice.Ready && ben.Voice.Ready &&
+                                 ben.Session.CountListeners(251e6, Modulation.AM) == 1, "both");
+        Hears(ben); // his speakers work, and are pulled out
+        Talk(anna);
+        TestServer.WaitFor(() => ben.Session.Player.Receiving[1] != null, "her voice");
+        await Task.Delay(1200);
+
+        Assert.IsFalse(Hears(ben));
+        Talk(anna);
+        TestServer.WaitFor(() => Hears(ben), "what she says now");
+    }
+
     private static void Talk(ISRSClient client)
     {
         var sound = Enumerable.Range(0, 16000)

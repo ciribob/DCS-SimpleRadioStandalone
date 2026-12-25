@@ -231,6 +231,13 @@ internal class RadioMixingProvider : ISampleProvider
         }
     }
 
+    /// <summary>Forgets what hasn't been played. Only for the thread that reads.</summary>
+    public void Clear()
+    {
+        _effectsBuffer.Reset();
+        _availableInBuffer = 0;
+    }
+
     private int HandleStartEndTones(bool isActive, bool encryption, float[] buffer, int offset, int count)
     {
         if (isActive ^ IsReceiving)

@@ -62,40 +62,12 @@ public sealed class WindowsAudio : IClientAudio
         var devices = new VoiceDevices(voice, AudioDevices.Backend);
         _devices = devices;
 
-        try
-        {
-            devices.StartSpeakers(chosen.Speakers);
-        }
-        catch (Exception ex)
-        {
-            Logger.Error(ex, "Error starting audio Output - Quitting! " + ex.Message);
-            AudioErrorDialogs.ShowOutput("Problem Initialising Audio Output!");
-            Environment.Exit(1);
-        }
-
-        try
-        {
-            // unlike the others, without a choice it is off
-            if (chosen.OwnVoice is { } ownVoice) devices.StartOwnVoice(ownVoice);
-        }
-        catch (Exception ex)
-        {
-            Logger.Error(ex, "Error starting mic audio Output - Quitting! " + ex.Message);
-            AudioErrorDialogs.ShowOutput("Problem Initialising Mic Audio Output!");
-            Environment.Exit(1);
-        }
-
+        Open(SoundDeviceKind.Speakers, chosen.Speakers, Speakers, devices.StartSpeakers);
+        // unlike the others, without a choice it is off
+        if (chosen.OwnVoice != null)
+            Open(SoundDeviceKind.OwnVoiceOutput, chosen.OwnVoice, OwnVoiceOutputs, devices.StartOwnVoice);
         if (Microphones.Count > 0)
-            try
-            {
-                devices.StartMicrophone(chosen.Microphone);
-            }
-            catch (Exception ex)
-            {
-                Logger.Error(ex, "Error starting audio Input - Quitting! " + ex.Message);
-                AudioErrorDialogs.ShowInput();
-                Environment.Exit(1);
-            }
+            Open(SoundDeviceKind.Microphone, chosen.Microphone, Microphones, devices.StartMicrophone);
 
         _input.Start(voice);
     }
@@ -103,27 +75,8 @@ public sealed class WindowsAudio : IClientAudio
     public void StartPreview(ChosenDevices chosen)
     {
         _preview = new VoicePreview(_settings, AudioDevices.Backend) { SpeakerBoost = _speakerBoost };
-        try
-        {
-            _preview.StartSpeakers(chosen.Speakers);
-        }
-        catch (Exception ex)
-        {
-            Logger.Error(ex, "Error starting audio Output - Quitting! " + ex.Message);
-            AudioErrorDialogs.ShowOutput("Problem Initialising Audio Output!");
-            Environment.Exit(1);
-        }
-
-        try
-        {
-            _preview.StartMicrophone(chosen.Microphone);
-        }
-        catch (Exception ex)
-        {
-            Logger.Error(ex, "Error starting audio Input - Quitting! " + ex.Message);
-            AudioErrorDialogs.ShowInput();
-            Environment.Exit(1);
-        }
+        Open(SoundDeviceKind.Speakers, chosen.Speakers, Speakers, _preview.StartSpeakers);
+        Open(SoundDeviceKind.Microphone, chosen.Microphone, Microphones, _preview.StartMicrophone);
     }
 
     public void StopPreview()
@@ -153,6 +106,18 @@ public sealed class WindowsAudio : IClientAudio
             _devices = null;
 
             _voice = null;
+        }
+    }
+
+    private static void Open(SoundDeviceKind kind, string id, IReadOnlyList<SoundDevice> devices, Action<string> open)
+    {
+        try
+        {
+            open(id);
+        }
+        catch (Exception ex)
+        {
+            throw new SoundDeviceException(kind, devices.FirstOrDefault(device => device.Id == id)?.Name ?? id, ex);
         }
     }
 

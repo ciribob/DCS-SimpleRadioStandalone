@@ -575,7 +575,8 @@ Frequency segment
   - **primary frequency**: `radio.freq` is within 500 Hz of the transmitted frequency, the radio
     frequency is greater than 10 kHz, and `radio.modulation` equals the transmitted modulation;
   - **guard frequency**: `radio.secFreq` is within 500 Hz of the transmitted frequency and greater
-    than 10 kHz. `radio.modulation` must equal the transmitted modulation here too.
+    than 10 kHz. `radio.modulation` must equal the transmitted modulation here too, except that a
+    `HAVEQUICK` radio also hears `AM` on guard.
     Releases up to 2.5.0.0 do not compare it.
 
   "Within 500 Hz" means the absolute difference is strictly less than 500 Hz. Radios with

@@ -149,6 +149,15 @@ public class ServerSettingsStoreTests
     }
 
     [TestMethod]
+    public void ASwitchWithoutAValueIsOff() // was known bug #193
+    {
+        File.WriteAllText(_cfg, "[Server Settings]\nUPNP_ENABLED=\nSERVER_PORT=\n");
+        using var store = Open();
+        Assert.IsFalse(store.Current.UpnpEnabled);
+        Assert.AreEqual(5002, store.Current.Port);
+    }
+
+    [TestMethod]
     public void TheOldPortSettingIsMigrated()
     {
         File.WriteAllText(_cfg, "[Server Settings]\nport = 5020\n");

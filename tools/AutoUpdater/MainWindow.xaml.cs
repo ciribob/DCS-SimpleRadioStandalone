@@ -337,6 +337,11 @@ public partial class MainWindow : Window
                 _progressCheckTimer.Start();
             }
         }
+        catch (InvalidOperationException) when (ServerInstall())
+        {
+            // no release to download, and nobody there to read about it
+            Environment.Exit(0);
+        }
         catch (Exception exception)
         {
             ShowError();

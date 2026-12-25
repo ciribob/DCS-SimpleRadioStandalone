@@ -42,7 +42,8 @@ public partial class RadioControlGroup : UserControl
 
     private void LeaveFrequency()
     {
-        RadioVolume.Focus(); // or the text box gets the focus back with the window
+        // or the text box gets the focus back with the window, or can't get it again
+        FocusManager.SetFocusedElement(FocusManager.GetFocusScope(this), null);
         Keyboard.ClearFocus();
     }
 

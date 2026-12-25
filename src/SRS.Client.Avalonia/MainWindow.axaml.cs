@@ -45,7 +45,7 @@ public partial class MainWindow : Window
         keys.Pressed += _windows.Press;
         var devices = OpenSoundSystem();
 
-        _main = new MainViewModel(client, new ClientAudio(devices, keys, session.Settings, dialogs), dialogs, _windows,
+        _main = new MainViewModel(client, new ClientAudio(devices, keys, session.Settings), dialogs, _windows,
             new CsvFavouriteServerStore(Environment.CurrentDirectory), keys, new GitHubUpdates());
         DataContext = _main;
         _timer.Tick += (_, _) => _main.Refresh();

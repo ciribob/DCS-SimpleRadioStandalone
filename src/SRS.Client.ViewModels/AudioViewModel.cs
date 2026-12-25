@@ -39,12 +39,9 @@ public sealed partial class AudioViewModel : ObservableObject
         audio.SpeakerBoost = Scale;
 
         var saved = settings.Current;
-        Microphones = audio.Microphones;
-        Speakers = audio.Speakers;
-        OwnVoiceOutputs = audio.OwnVoiceOutputs;
-        _microphone = Saved("microphone", Microphones, saved.AudioInputDeviceId);
-        _speaker = Saved("speakers", Speakers, saved.AudioOutputDeviceId);
-        _ownVoiceOutput = Saved("mic output", OwnVoiceOutputs, saved.MicOutputDeviceId);
+        (Microphones, _microphone) = WithSaved("microphone", audio.Microphones, saved.AudioInputDeviceId);
+        (Speakers, _speaker) = WithSaved("speakers", audio.Speakers, saved.AudioOutputDeviceId);
+        (OwnVoiceOutputs, _ownVoiceOutput) = WithSaved("mic output", audio.OwnVoiceOutputs, saved.MicOutputDeviceId);
     }
 
     public IReadOnlyList<SoundDevice> Microphones { get; }
@@ -102,16 +99,29 @@ public sealed partial class AudioViewModel : ObservableObject
 
     public string SpeakerBoostText => Decibels.ConvertLinearDiffToDB(Scale);
     private float Scale => Decibels.ConvertVolumeSliderToScale((float)SpeakerBoost);
-    private ChosenDevices Chosen => new(Microphone?.Id, Speaker?.Id, OwnVoiceOutput?.Id);
+    private ChosenDevices Chosen => new(Available(Microphone, _audio.Microphones), Available(Speaker, _audio.Speakers),
+        Available(OwnVoiceOutput, _audio.OwnVoiceOutputs));
 
-    /// <summary>A device that isn't there now keeps its place in the settings, for when it is back.</summary>
-    private static SoundDevice? Saved(string what, IReadOnlyList<SoundDevice> devices, string id)
+    /// <summary>
+    ///     A device that isn't there now keeps its place in the settings, for when it is back. Until then it is in the list
+    ///     as what is used instead, so that the user can still choose the default for good.
+    /// </summary>
+    private static (IReadOnlyList<SoundDevice>, SoundDevice?) WithSaved(string what, IReadOnlyList<SoundDevice> devices,
+        string id)
     {
         id = id.Trim();
         var used = devices.FirstOrDefault(device => device.Id != null && device.Id.Trim() == id) ??
                    devices.FirstOrDefault();
         Logger.Info($"Saved {what}: '{id}', using {used?.Name ?? "none"}");
-        return used;
+        if (used is not { Id: null } || id is "" or "default") return (devices, used);
+
+        var missing = new SoundDevice(id, $"{used.Name} - saved device not connected");
+        return ([.. devices, missing], missing);
+    }
+
+    private static string? Available(SoundDevice? chosen, IReadOnlyList<SoundDevice> devices)
+    {
+        return devices.Any(device => device.Id == chosen?.Id) ? chosen?.Id : null;
     }
 
     public void Refresh()
@@ -168,7 +178,17 @@ public sealed partial class AudioViewModel : ObservableObject
         await WarnAboutSameDeviceAsync();
         if (IsConnected) return;
 
-        _audio.StartPreview(Chosen);
+        try
+        {
+            _audio.StartPreview(Chosen);
+        }
+        catch (SoundDeviceException ex)
+        {
+            Logger.Error(ex, "Error starting the audio preview");
+            StopPreview();
+            await _dialogs.ShowAudioProblemAsync(SoundProblem.From(ex, false));
+        }
+
         IsPreviewing = _audio.IsPreviewing;
     }
 }

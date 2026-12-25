@@ -125,7 +125,7 @@ public sealed class SettingsMap<T> where T : class
         return text.Trim().ToLowerInvariant() switch
         {
             "true" or "yes" or "on" or "y" or "1" => (true, true),
-            "false" or "no" or "off" or "n" or "0" => (true, false),
+            "false" or "no" or "off" or "n" or "0" or "" => (true, false),
             _ => default
         };
     }

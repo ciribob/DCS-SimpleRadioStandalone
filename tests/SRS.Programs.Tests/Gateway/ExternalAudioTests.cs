@@ -44,6 +44,23 @@ public class ExternalAudioTests
         Assert.IsFalse(await RunAsync(port));
     }
 
+    [TestMethod]
+    [DataRow("251.0", "FM,AM")]
+    [DataRow("251.0,252.0", "FM")]
+    public async Task AWrongNumberOfModulationsIsStillSent(string frequencies, string modulations) // was known bug #189
+    {
+        using var server = new RecordingServer();
+        // the file isn't there, so it ends with an error, but only after joining
+        Assert.AreEqual(1, await MainAsync($"--file=nosuchfile.mp3 --freqs={frequencies} --modulations={modulations} " +
+                                           $"--coalition=1 --port={server.Endpoint.Port}"));
+        Assert.AreEqual(Modulation.FM, server.Messages[0].Client.RadioInfo.radios[1].modulation);
+    }
+
+    private static Task<int> MainAsync(string args)
+    {
+        return Program.Main(args.Split(' ')).WaitAsync(TimeSpan.FromSeconds(15));
+    }
+
     private static Task<bool> RunAsync(int port)
     {
         return new ExternalAudioClient([251e6, 30e6], [Modulation.FM, Modulation.AM], new Program.Options

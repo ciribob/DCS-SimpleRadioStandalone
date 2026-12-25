@@ -200,7 +200,8 @@ public sealed partial class ConnectionViewModel : ObservableObject
         }
 
         IsConnected = _audio.IsConnected = false;
-        await _dialogs.ShowInvalidAddressAsync();
+        // not awaited: while it is open the game may choose a server
+        _ = _dialogs.ShowInvalidAddressAsync();
     }
 
     private async Task JoinAsync(IPEndPoint server)
@@ -238,11 +239,11 @@ public sealed partial class ConnectionViewModel : ObservableObject
         }
         catch (Exception ex)
         {
-            Logger.Error(ex, "Unable to get audio device - likely output device error - Pick another");
+            Logger.Error(ex, "Unable to get audio device - Disconnecting");
             Leave();
 
             // not awaited: the connection ends after this handler
-            _ = _dialogs.ShowAudioProblemAsync();
+            _ = _dialogs.ShowAudioProblemAsync(SoundProblem.From(ex, true));
         }
 
         return Task.CompletedTask;

@@ -136,7 +136,7 @@ public sealed class ClientAudio(IAudioBackend backend, ClientSettingsStore setti
         }
     }
 
-    // an error here ends the connection, and ShowAudioProblemAsync tells the user
+    // throw a SoundDeviceException when one can't be used: the connection ends, and ShowAudioProblemAsync tells the user
     public void Start(VoiceClient voice, ChosenDevices chosen)
     {
         _voice = voice;

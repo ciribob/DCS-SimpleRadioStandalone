@@ -26,11 +26,13 @@ public interface IClientAudio
     float SpeakerBoost { set; }
 
     /// <summary>Connects the devices to the voice of a connection.</summary>
+    /// <exception cref="SoundDeviceException">One can't be used. The connection ends then, and the user is told.</exception>
     void Start(VoiceClient voice, ChosenDevices devices);
 
     void Stop();
 
     /// <summary>Lets users hear their own microphone.</summary>
+    /// <exception cref="SoundDeviceException">One can't be used.</exception>
     void StartPreview(ChosenDevices devices);
 
     void StopPreview();

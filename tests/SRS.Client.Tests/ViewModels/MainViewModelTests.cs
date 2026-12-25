@@ -327,7 +327,7 @@ public class MainViewModelTests
 
     /// <summary>Bug #79.</summary>
     [TestMethod]
-    public void AnUnpluggedDeviceStaysTheChoice()
+    public async Task AnUnpluggedDeviceStaysTheChoice()
     {
         var gone = new ChosenDevices("headset", "headset out", "cable");
         _settings.Update(s => s with
@@ -335,7 +335,16 @@ public class MainViewModelTests
             AudioInputDeviceId = gone.Microphone, AudioOutputDeviceId = gone.Speakers, MicOutputDeviceId = gone.OwnVoice
         });
         var audio = New(_client).Audio;
-        Assert.AreEqual("default, default, none", $"{audio.Microphone}, {audio.Speaker}, {audio.OwnVoiceOutput}");
+        Assert.AreEqual("default, default, none",
+            $"{audio.Microphone}, {audio.Speaker}, {audio.OwnVoiceOutput}".Replace(" - saved device not connected", ""));
+        Assert.AreEqual(gone, Saved());
+        await audio.PreviewCommand.ExecuteAsync(null);
+        Assert.AreEqual(new ChosenDevices(null, null, null), _desktop.Chosen, "the default takes its place");
+        audio.StopPreview();
+
+        audio.Speaker = audio.Speakers[0]; // was known bug #197
+        Assert.AreEqual("default", Saved().Speakers);
+        audio.Speaker = audio.Speakers.Last();
         Assert.AreEqual(gone, Saved());
 
         _desktop.Microphones = [];
@@ -343,6 +352,32 @@ public class MainViewModelTests
         Assert.IsNull(audio.Microphone);
         Assert.IsFalse(audio.IsMicrophoneAvailable || audio.CanPreview);
         Assert.AreEqual(gone, Saved());
+    }
+
+    [TestMethod]
+    public async Task ASoundDeviceThatCannotBeUsedIsExplained() // was known bug #205
+    {
+        _desktop.SoundError = new SoundDeviceException(SoundDeviceKind.Microphone, "Headset",
+            new UnauthorizedAccessException());
+        await _main.Audio.PreviewCommand.ExecuteAsync(null);
+        StringAssert.Contains(Log, "Microphone: Headset\nWindows doesn't let SRS use it");
+        Assert.IsFalse(Log.Contains("disconnected"));
+        Assert.IsFalse(_main.Audio.IsPreviewing);
+
+        var problem = SoundProblem.From(new SoundDeviceException(SoundDeviceKind.Speakers, "TV", new IOException("odd")), true);
+        StringAssert.StartsWith(problem.Text, "SRS has disconnected from the server.\n\nSpeakers: TV\nodd (0x");
+    }
+
+    [TestMethod]
+    public async Task TheGameCanChooseAServerWhileAnErrorIsOpen() // was known bug #190
+    {
+        _desktop.InvalidAddressRead = new TaskCompletionSource();
+        Connection.ServerAddress = "no such host";
+        await Connection.ConnectAsync().WaitAsync(TimeSpan.FromSeconds(10));
+        await Connection.OfferAsync("127.0.0.1:7000");
+        Assert.AreEqual("127.0.0.1:7000", _client.Servers.Single().ToString());
+        _desktop.InvalidAddressRead.SetResult();
+        Assert.IsTrue(Connection is { IsConnected: true, CanConnect: true });
     }
 
     [TestMethod]
@@ -572,6 +607,7 @@ public class MainViewModelTests
     {
         public ChosenDevices Chosen { get; private set; }
         public string Folder { get; set; }
+        public SoundDeviceException SoundError { get; set; }
         public Update Update { get; set; }
         public UpdateAnswer UpdateAnswer { get; set; }
         public Func<bool> Installing { get; set; } = () => true;
@@ -597,6 +633,7 @@ public class MainViewModelTests
         public void StartPreview(ChosenDevices devices)
         {
             Chosen = devices;
+            if (SoundError != null) throw SoundError;
             IsPreviewing = true;
         }
 
@@ -617,6 +654,7 @@ public class MainViewModelTests
 
         public TaskCompletionSource<bool> ConnectAnswer { get; set; }
         public TaskCompletionSource<bool> SwitchAnswer { get; set; }
+        public TaskCompletionSource InvalidAddressRead { get; set; }
 
         public Task<bool> AskToConnectAsync(string address)
         {
@@ -632,7 +670,8 @@ public class MainViewModelTests
 
         public Task ShowInvalidAddressAsync()
         {
-            return Add("invalid address");
+            _ = Add("invalid address");
+            return InvalidAddressRead?.Task ?? Task.CompletedTask;
         }
 
         public Task ShowIncompatibleServerAsync(string serverVersion)
@@ -645,9 +684,9 @@ public class MainViewModelTests
             return Add("same device");
         }
 
-        public Task ShowAudioProblemAsync()
+        public Task ShowAudioProblemAsync(SoundProblem problem)
         {
-            return Add("audio problem");
+            return Add(problem.Heading + " " + problem.Text);
         }
 
         public Task<string> AskFolderAsync(string start)

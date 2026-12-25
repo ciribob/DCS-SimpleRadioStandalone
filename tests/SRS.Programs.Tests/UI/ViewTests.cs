@@ -163,6 +163,33 @@ public class ViewTests
     }
 
     [TestMethod]
+    public void AFrequencyClickedTooEarlyCanBeTypedInLater() // was known bug #191
+    {
+        WPFThread.Run(() =>
+        {
+            Session.Player.Radios.Reset();
+            var overlay = new AwaRadioOverlayWindow(Session) { ShowActivated = false, ShowInTaskbar = false, Left = -5000 };
+            overlay.Show();
+            var group = (FrameworkElement)overlay.FindName("radio1");
+            var box = (TextBox)group.FindName("RadioFrequency");
+            System.Windows.Input.FocusManager.SetFocusedElement(overlay, box);
+            Assert.IsFalse(box.IsFocused, "there is nothing to type into");
+
+            Session.Player.IsConnected = true;
+            Session.Player.Radios.radios[1] = new Radio
+                { name = "UHF", modulation = Modulation.AM, freq = 251e6, freqMode = Radio.FreqMode.OVERLAY };
+            Session.Player.Radios.LastUpdate = MonotonicClock.Ticks;
+            overlay.Refresh();
+            System.Windows.Input.FocusManager.SetFocusedElement(overlay, box);
+            box.Text = "26";
+            overlay.Refresh();
+            Assert.AreEqual("26", box.Text);
+            overlay.Close();
+            Session.Player.IsConnected = false;
+        });
+    }
+
+    [TestMethod]
     public void AKeyOpensTheOverlayAndResettingClosesIt() // was known bug #109 and #116
     {
         TestClient.App.Update(s => s with { RadioX = -5000, RadioWidth = 400, RadioHeight = 800 });

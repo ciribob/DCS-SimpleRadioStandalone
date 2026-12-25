@@ -93,6 +93,9 @@ SRS.Client.ViewModels.ServerAddress
 SRS.Client.ViewModels.ServerSettingsViewModel
 SRS.Client.ViewModels.SettingsViewModel
 SRS.Client.ViewModels.SoundDevice
+SRS.Client.ViewModels.SoundDeviceException
+SRS.Client.ViewModels.SoundDeviceKind
+SRS.Client.ViewModels.SoundProblem
 SRS.Input.DirectInput.DirectInputBackend
 SRS.Input.DirectInput.DirectInputKeys
 SRS.Input.IInputBackend

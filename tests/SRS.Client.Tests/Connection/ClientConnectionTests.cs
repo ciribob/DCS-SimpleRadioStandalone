@@ -107,6 +107,14 @@ public class ClientConnectionTests
     }
 
     [TestMethod]
+    public void AnOddAnswerDoesNotKeepTheGamesOut() // was known bug #195
+    {
+        var radios = string.Join(',', Enumerable.Repeat("{}", 10));
+        Join(new Dictionary<string, string> { ["SERVER_EAM_RADIO_PRESET"] = $"[null,{radios}]" }, Player("a", "Anna"));
+        Assert.AreEqual("connected,client Anna,settings", string.Join(",", _client.Events));
+    }
+
+    [TestMethod]
     public void NoServerIsReportedAsDisconnected()
     {
         _client.ConnectToNothing();

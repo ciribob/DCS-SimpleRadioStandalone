@@ -69,7 +69,8 @@ public class SyncedServerSettings
         if (encoded.TryGetValue("SERVER_EAM_RADIO_PRESET", out var json))
         {
             var radios = DecodeJson<List<AWACSRadioPreset>>(json);
-            var valid = radios.Count == 11 && radios[0].modulation is (Modulation.DISABLED or Modulation.INTERCOM);
+            var valid = radios.Count == 11 && radios.TrueForAll(radio => radio != null) &&
+                        radios[0].modulation is (Modulation.DISABLED or Modulation.INTERCOM);
             CustomEAMRadios = valid ? radios : new List<AWACSRadioPreset>();
         }
 

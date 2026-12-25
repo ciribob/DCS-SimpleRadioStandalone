@@ -26,7 +26,12 @@ public readonly record struct Reception(bool OnGuard, bool Decryptable, bool Usa
     /// <returns>Null when the radio doesn't receive it.</returns>
     public static Reception? Of(in Signal signal, in Tuning radio, uint ownUnitId, bool blocked, bool strictEncryption)
     {
-        if (signal.Modulation != radio.Modulation || signal.Modulation == Modulation.DISABLED) return null;
+        if (signal.Modulation == Modulation.DISABLED) return null;
+
+        // guard is a receiver of its own, and stays on AM while the radio hops
+        var same = signal.Modulation == radio.Modulation;
+        var onGuard = same || (radio.Modulation == Modulation.HAVEQUICK && signal.Modulation == Modulation.AM);
+        if (!onGuard) return null;
 
         if (signal.Modulation == Modulation.INTERCOM)
         {
@@ -34,7 +39,7 @@ public readonly record struct Reception(bool OnGuard, bool Decryptable, bool Usa
             return sameUnit ? new Reception(false, true, true) : null;
         }
 
-        var main = IsTunedTo(radio.Frequency, signal.Frequency);
+        var main = same && IsTunedTo(radio.Frequency, signal.Frequency);
         var guard = IsTunedTo(radio.GuardFrequency, signal.Frequency);
         if (!main && !guard) return null;
 

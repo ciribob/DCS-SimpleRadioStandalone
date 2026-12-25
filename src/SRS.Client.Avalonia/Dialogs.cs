@@ -83,11 +83,15 @@ public sealed class Dialogs : IClientDialogs
             "Hit disconnect and change Mic Output / Passthrough", "OK");
     }
 
-    public Task ShowAudioProblemAsync()
+    public async Task ShowAudioProblemAsync(SoundProblem problem)
     {
-        return ShowAsync("Audio Error", "Problem initialising Audio!",
-            "Try a different microphone or output device and check your privacy settings (make sure to allow apps to access " +
-            "your microphone)\n\nIf the problem persists, disable ALL other outputs and restart DCS SRS", "OK");
+        const string privacy = "Privacy settings", discord = "Discord server", close = "Close";
+        string[] answers = problem.IsMicrophone && OperatingSystem.IsWindows()
+            ? [privacy, discord, close]
+            : [discord, close];
+        var answer = await ShowAsync(problem.Title, problem.Heading, problem.Text, answers);
+        if (answer == privacy) Open("ms-settings:privacy-microphone");
+        else if (answer == discord) Open("https://discord.gg/baw7g3t");
     }
 
     public async Task<string?> AskFolderAsync(string start)

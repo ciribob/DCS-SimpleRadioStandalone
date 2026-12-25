@@ -163,6 +163,11 @@ internal class ClientAudioProvider : AudioProvider
         return f;
     }
 
+    public void Clear()
+    {
+        foreach (var buffer in VoiceJitterBuffer) buffer.Clear();
+    }
+
     public TransmissionSegment Read(int radioId, int desired)
     {
         if (desired == 0)

@@ -21,9 +21,7 @@ Add these for real devices and games:
 | Package | For |
 |---|---|
 | SRS.Audio.Devices.Wasapi | Microphone and speakers on Windows |
-| SRS.Audio.Devices.MiniAudio | Microphone and speakers on Linux and Windows. On Linux tried with virtual devices only |
 | SRS.Input.DirectInput | Keyboard, mouse and joysticks on Windows |
-| SRS.Input.Linux | Keyboard and mouse through X11, and joysticks, on Linux |
 | SRS.Adapters.DCS, with LotATC and VAICOM | Radios and position from these programs |
 
 ## Talk and listen
@@ -139,7 +137,7 @@ await client.Ended;
 
 ## Speak for others
 
-`GatewayClient` keeps one connection for many people, and makes it again when it is lost. It has no thread of its own: call `Update` and `Set` for everyone about once a second, always from the same thread. Set `GatewayClient = true` and a GUID of its own for each person. The [DCS voice gateway](https://github.com/ciribob/DCS-SimpleRadioStandalone/tree/master/src/SRS.DCS.Gateway) is a complete example.
+`GatewayClient` keeps one connection for many people, and makes it again when it is lost. It has no thread of its own: call `Update` and `Set` for everyone about once a second, always from the same thread. Set `GatewayClient = true` and a GUID of its own for each person. The [DCS voice gateway](dcs-voice-gateway.md) is a complete example, with its code on a branch of its own.
 
 ## Versions
 
@@ -153,7 +151,7 @@ await client.Ended;
 |---|---|---|
 | Connection, voice, radios, mixing | Yes | Yes |
 | Noise suppression | Yes | Yes |
-| Microphone and speakers | Yes | Yes, with **SRS.Audio.Devices.MiniAudio** |
+| Microphone and speakers | Yes | With `SRS.Audio.Devices.MiniAudio` from the branch `modernisation/avalonia-client` |
 | Keys and joysticks | Yes | Yes, but on Wayland keys only while an X11 program has the focus |
 
 Opus and the noise suppression are also included for Linux with an ARM processor and for Mac, but nobody has tried them there. MP3 recordings don't work on those.

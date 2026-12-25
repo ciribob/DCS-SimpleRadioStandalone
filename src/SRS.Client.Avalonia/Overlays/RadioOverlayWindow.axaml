@@ -1,0 +1,64 @@
+<o:OverlayWindow xmlns="https://github.com/avaloniaui"
+                 xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+                 xmlns:o="using:SRS.Client.Avalonia.Overlays"
+                 xmlns:vm="using:SRS.Client.ViewModels.Overlays"
+                 xmlns:p="using:SRS.Texts"
+                 x:Class="SRS.Client.Avalonia.Overlays.RadioOverlayWindow"
+                 x:Name="Self"
+                 x:DataType="vm:RadioOverlayViewModel"
+                 Title="DCS-SimpleRadio (Avalonia)">
+    <Border Background="#444444" Opacity="{Binding #Self.SeeThrough}" PointerPressed="Content_PointerPressed">
+        <Panel>
+            <LayoutTransformControl HorizontalAlignment="Left" VerticalAlignment="Top">
+                <LayoutTransformControl.LayoutTransform>
+                    <ScaleTransform ScaleX="{Binding #Self.Scale}" ScaleY="{Binding #Self.Scale}" />
+                </LayoutTransformControl.LayoutTransform>
+                <StackPanel Width="170">
+                    <StackPanel Height="14" Orientation="Horizontal">
+                        <TextBlock Name="ControlText" Width="118" Margin="5,0,0,0" FontSize="10" Foreground="#E7E7E7" Text="{Binding Controls}" />
+                        <Button Classes="window" Click="About_Click">
+                            <TextBlock FontSize="10" FontWeight="Bold" Text="?" />
+                        </Button>
+                        <Button Classes="window" Click="Minimise_Click">
+                            <Path Data="M 0,6 L 7,6" Stroke="#EFEFEF" StrokeThickness="1.5" />
+                        </Button>
+                        <Button Margin="2,0,0,0" Classes="window" Click="Close_Click">
+                            <Path Data="M 0,0 L 7,7 M 7,0 L 0,7" Stroke="#EFEFEF" StrokeThickness="1.5" />
+                        </Button>
+                    </StackPanel>
+
+                    <o:RadioControlGroup x:Name="Radio1" DataContext="{Binding Radios[0]}" />
+                    <o:RadioControlGroup x:Name="Radio2" DataContext="{Binding Radios[1]}" />
+                    <o:RadioControlGroup x:Name="Radio3" DataContext="{Binding Radios[2]}" />
+                    <o:RadioControlGroup x:Name="Radio4" DataContext="{Binding Radios[3]}" IsVisible="False" />
+                    <o:RadioControlGroup x:Name="Radio5" DataContext="{Binding Radios[4]}" IsVisible="False" />
+                    <o:IntercomControlGroup x:Name="Intercom" DataContext="{Binding Intercom}" />
+                    <Border Height="1" Margin="0,2" Background="#A0A0A0" />
+                    <o:TransponderPanel x:Name="TransponderPanel" DataContext="{Binding Transponder}" />
+                    <Border Height="1" Margin="0,2" Background="#A0A0A0" />
+                    <Slider Name="WindowOpacitySlider"
+                            Width="130"
+                            Margin="10,2,0,0"
+                            HorizontalAlignment="Left"
+                            Maximum="1"
+                            Minimum="0.05"
+                            ToolTip.Tip="{x:Static p:ClientTexts.ToolTipOpacity}"
+                            Value="{Binding #Self.SeeThrough, Mode=TwoWay}" />
+                </StackPanel>
+            </LayoutTransformControl>
+            <Panel Name="Grip"
+                   Width="16"
+                   Height="16"
+                   HorizontalAlignment="Right"
+                   VerticalAlignment="Bottom"
+                   Background="Transparent"
+                   Cursor="BottomRightCorner"
+                   PointerMoved="Grip_PointerMoved"
+                   PointerPressed="Grip_PointerPressed"
+                   PointerReleased="Grip_PointerReleased">
+                <Path Data="M 13,3 h 2 v 2 h -2 z M 9,7 h 2 v 2 h -2 z M 13,7 h 2 v 2 h -2 z M 5,11 h 2 v 2 h -2 z M 9,11 h 2 v 2 h -2 z M 13,11 h 2 v 2 h -2 z"
+                      Fill="#B0B0B0" />
+            </Panel>
+        </Panel>
+    </Border>
+</o:OverlayWindow>

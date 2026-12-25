@@ -9,6 +9,7 @@ SRS.Audio.Devices.AudioCaptured
 SRS.Audio.Devices.AudioDevice
 SRS.Audio.Devices.IAudioBackend
 SRS.Audio.Devices.IAudioStream
+SRS.Audio.Devices.MiniAudio.MiniAudioBackend
 SRS.Audio.Devices.NullAudioBackend
 SRS.Audio.Devices.SteadyAudioStream
 SRS.Audio.Devices.Wasapi.WasapiBackend
@@ -100,6 +101,7 @@ SRS.Input.IInputBackend
 SRS.Input.IInputDevice
 SRS.Input.InputDevices
 SRS.Input.InputState
+SRS.Input.Linux.LinuxInputBackend
 SRS.Input.Press
 SRS.Protocol.ClientListExport
 SRS.Protocol.Constants

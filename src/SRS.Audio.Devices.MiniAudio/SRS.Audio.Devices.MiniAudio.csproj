@@ -1,0 +1,20 @@
+<Project Sdk="Microsoft.NET.Sdk">
+    <!--
+        Microphones and speakers through miniaudio (native/miniaudio.h, public domain or MIT-0). For Linux: on Windows the
+        programs use WASAPI. native/build.sh and native/build.bat build the library.
+    -->
+    <PropertyGroup>
+        <Description>Microphones and speakers for SRS through miniaudio, on Linux and Windows.</Description>
+        <AllowUnsafeBlocks>true</AllowUnsafeBlocks>
+    </PropertyGroup>
+    <ItemGroup>
+        <PackageReference Include="NAudio.Core" />
+        <PackageReference Include="NLog" />
+        <ProjectReference Include="..\SRS.Audio.Devices\SRS.Audio.Devices.csproj" />
+    </ItemGroup>
+    <ItemGroup>
+        <None Include="native\win-x64\*.dll;native\linux-x64\*.so" Link="%(Filename)%(Extension)" CopyToOutputDirectory="PreserveNewest" />
+        <None Update="native\win-x64\*.dll" Pack="true" PackagePath="runtimes/win-x64/native/" />
+        <None Update="native\linux-x64\*.so" Pack="true" PackagePath="runtimes/linux-x64/native/" />
+    </ItemGroup>
+</Project>

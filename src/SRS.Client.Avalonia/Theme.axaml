@@ -1,0 +1,216 @@
+<Styles xmlns="https://github.com/avaloniaui"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:a="using:SRS.Client.Avalonia">
+    <!-- The colours and sizes of the WPF client's MahApps theme, for the normal windows -->
+    <Styles.Resources>
+        <ResourceDictionary>
+            <ResourceDictionary.ThemeDictionaries>
+                <ResourceDictionary x:Key="Light">
+                    <SolidColorBrush x:Key="WindowBack" Color="White" />
+                    <SolidColorBrush x:Key="Text" Color="Black" />
+                    <SolidColorBrush x:Key="TitleBack" Color="#808080" />
+                    <SolidColorBrush x:Key="ButtonBack" Color="#F7F7F7" />
+                    <SolidColorBrush x:Key="ButtonHover" Color="#DADADA" />
+                    <SolidColorBrush x:Key="ButtonLine" Color="#CCCCCC" />
+                    <SolidColorBrush x:Key="MeterBack" Color="#B9B9B9" />
+                </ResourceDictionary>
+                <ResourceDictionary x:Key="Dark">
+                    <SolidColorBrush x:Key="WindowBack" Color="#252525" />
+                    <SolidColorBrush x:Key="Text" Color="White" />
+                    <SolidColorBrush x:Key="TitleBack" Color="#3B3B3B" />
+                    <SolidColorBrush x:Key="ButtonBack" Color="#333333" />
+                    <SolidColorBrush x:Key="ButtonHover" Color="#4A4A4A" />
+                    <SolidColorBrush x:Key="ButtonLine" Color="#5E5E5E" />
+                    <SolidColorBrush x:Key="MeterBack" Color="#5E5E5E" />
+                </ResourceDictionary>
+            </ResourceDictionary.ThemeDictionaries>
+            <SolidColorBrush x:Key="Accent" Color="#3393DF" />
+            <SolidColorBrush x:Key="AccentLine" Color="#59A6E7" />
+        </ResourceDictionary>
+    </Styles.Resources>
+
+    <Style Selector="Window">
+        <Setter Property="Background" Value="{DynamicResource WindowBack}" />
+        <!-- the others are about as wide, for Linux -->
+        <Setter Property="FontFamily" Value="Segoe UI,Inter,Noto Sans,Ubuntu,Cantarell,Liberation Sans,$Default" />
+        <Setter Property="FontSize" Value="12" />
+        <Setter Property="Icon" Value="/Assets/audio-headset.ico" />
+    </Style>
+
+    <Style Selector="Window.main Button, Window.message Button">
+        <Setter Property="MinHeight" Value="26" />
+        <Setter Property="Padding" Value="5,3" />
+        <Setter Property="Background" Value="{DynamicResource ButtonBack}" />
+        <Setter Property="BorderBrush" Value="{DynamicResource ButtonLine}" />
+        <Setter Property="BorderThickness" Value="1" />
+        <Setter Property="CornerRadius" Value="3" />
+        <Setter Property="FontSize" Value="10" />
+        <Setter Property="FontWeight" Value="Bold" />
+    </Style>
+    <Style Selector="Window.main Button:not(.plain), Window.message Button">
+        <Setter Property="ContentTemplate">
+            <DataTemplate x:DataType="x:Object">
+                <TextBlock Text="{Binding Converter={x:Static a:MainWindowConverters.Capitals}}" />
+            </DataTemplate>
+        </Setter>
+    </Style>
+    <Style Selector="Window.main Button:pointerover /template/ ContentPresenter, Window.message Button:pointerover /template/ ContentPresenter">
+        <Setter Property="Background" Value="{DynamicResource ButtonHover}" />
+    </Style>
+    <Style Selector="Window.main Button.accent">
+        <Setter Property="Background" Value="{StaticResource Accent}" />
+        <Setter Property="BorderBrush" Value="Black" />
+        <Setter Property="BorderThickness" Value="2" />
+        <Setter Property="CornerRadius" Value="0" />
+        <Setter Property="FontSize" Value="12" />
+        <Setter Property="Foreground" Value="White" />
+    </Style>
+    <Style Selector="Window.main Button.title">
+        <Setter Property="Width" Value="46" />
+        <Setter Property="Height" Value="30" />
+        <Setter Property="Background" Value="Transparent" />
+        <Setter Property="BorderThickness" Value="0" />
+        <Setter Property="CornerRadius" Value="0" />
+    </Style>
+
+    <Style Selector="Window.main TabControl">
+        <Setter Property="Padding" Value="1,0,1,4" />
+    </Style>
+    <Style Selector="Window.main TabItem">
+        <Setter Property="Background" Value="Transparent" />
+        <Setter Property="BorderThickness" Value="0" />
+        <Setter Property="Padding" Value="6,2" />
+        <Setter Property="FontSize" Value="26" />
+        <Setter Property="Foreground" Value="#B9B9B9" />
+        <Setter Property="ToolTip.ShowOnDisabled" Value="True" />
+    </Style>
+    <Style Selector="Window.main TabItem:selected">
+        <Setter Property="Background" Value="Transparent" />
+        <Setter Property="Foreground" Value="{StaticResource Accent}" />
+    </Style>
+    <Style Selector="Window.main TabItem:selected /template/ ContentPresenter, Window.main TabItem:pointerover /template/ ContentPresenter">
+        <Setter Property="Background" Value="Transparent" />
+    </Style>
+    <Style Selector="Window.main TabItem:pointerover">
+        <Setter Property="Background" Value="Transparent" />
+        <Setter Property="Foreground" Value="{StaticResource AccentLine}" />
+    </Style>
+    <Style Selector="Window.main Expander">
+        <Setter Property="HeaderTemplate">
+            <DataTemplate x:DataType="x:Object">
+                <Border Padding="6,4" Background="{StaticResource Accent}">
+                    <TextBlock Foreground="White" Text="{Binding Converter={x:Static a:MainWindowConverters.Capitals}}" />
+                </Border>
+            </DataTemplate>
+        </Setter>
+    </Style>
+    <Style Selector="Window.main ProgressBar">
+        <Setter Property="Width" Value="150" />
+        <Setter Property="Height" Value="20" />
+        <Setter Property="MinHeight" Value="0" />
+        <Setter Property="MinWidth" Value="0" />
+        <Setter Property="Maximum" Value="18" />
+        <Setter Property="Minimum" Value="-100" />
+        <Setter Property="Background" Value="{DynamicResource MeterBack}" />
+        <Setter Property="Foreground" Value="{StaticResource Accent}" />
+        <Setter Property="BorderThickness" Value="0" />
+    </Style>
+    <Style Selector="Window.main ComboBox, Window.main TextBox">
+        <Setter Property="Height" Value="26" />
+        <Setter Property="Padding" Value="4,3" />
+        <Setter Property="BorderBrush" Value="{DynamicResource ButtonLine}" />
+    </Style>
+    <Style Selector="Window.main TextBlock.label">
+        <Setter Property="Margin" Value="5" />
+        <Setter Property="VerticalAlignment" Value="Center" />
+    </Style>
+    <Style Selector="Window.main StackPanel.row">
+        <Setter Property="Orientation" Value="Horizontal" />
+        <Setter Property="HorizontalAlignment" Value="Center" />
+    </Style>
+    <Style Selector="Window.main Border.line">
+        <Setter Property="Width" Value="1" />
+        <Setter Property="Margin" Value="3,2" />
+        <Setter Property="Background" Value="#A0A0A0" />
+    </Style>
+    <Style Selector="Window.main Button:disabled, Window.main ComboBox:disabled">
+        <Setter Property="ToolTip.ShowOnDisabled" Value="True" />
+    </Style>
+
+    <!-- a group of settings, or a whole page: a coloured title and a border -->
+    <Style Selector="HeaderedContentControl.group, HeaderedContentControl.page">
+        <Setter Property="Template">
+            <ControlTemplate>
+                <Border BorderBrush="{StaticResource AccentLine}" BorderThickness="1">
+                    <DockPanel>
+                        <Border Background="{StaticResource Accent}" DockPanel.Dock="Top">
+                            <TextBlock Margin="5,5" Foreground="White" Text="{Binding Header, RelativeSource={RelativeSource TemplatedParent}, Converter={x:Static a:MainWindowConverters.Capitals}}" />
+                        </Border>
+                        <ContentPresenter Name="PART_ContentPresenter" Content="{TemplateBinding Content}" ContentTemplate="{TemplateBinding ContentTemplate}" />
+                    </DockPanel>
+                </Border>
+            </ControlTemplate>
+        </Setter>
+    </Style>
+    <Style Selector="HeaderedContentControl.group">
+        <Setter Property="Margin" Value="5" />
+        <Setter Property="ToolTip.ShowOnDisabled" Value="True" />
+    </Style>
+    <Style Selector="HeaderedContentControl.setting">
+        <Setter Property="ToolTip.ShowOnDisabled" Value="True" />
+        <Setter Property="Template">
+            <ControlTemplate>
+                <!-- the background lets the whole row show the tooltip -->
+                <Grid MinHeight="34" Background="Transparent" ColumnDefinitions="*,*">
+                    <TextBlock Margin="5" HorizontalAlignment="Center" VerticalAlignment="Center" Text="{Binding Header, RelativeSource={RelativeSource TemplatedParent}}" TextAlignment="Center" TextWrapping="Wrap" />
+                    <ContentPresenter Name="PART_ContentPresenter" Grid.Column="1" VerticalAlignment="Center" Content="{TemplateBinding Content}" />
+                </Grid>
+            </ControlTemplate>
+        </Setter>
+    </Style>
+    <Style Selector="HeaderedContentControl.value">
+        <Setter Property="Template">
+            <ControlTemplate>
+                <Grid MinHeight="26" ColumnDefinitions="*,*">
+                    <TextBlock Margin="4,2" HorizontalAlignment="Center" VerticalAlignment="Center" Text="{Binding Header, RelativeSource={RelativeSource TemplatedParent}}" TextAlignment="Center" TextWrapping="Wrap" />
+                    <ContentPresenter Name="PART_ContentPresenter" Grid.Column="1" HorizontalAlignment="Center" VerticalAlignment="Center" Content="{TemplateBinding Content}" />
+                </Grid>
+            </ControlTemplate>
+        </Setter>
+    </Style>
+    <Style Selector="HeaderedContentControl.setting:disabled">
+        <Setter Property="Opacity" Value="0.5" />
+    </Style>
+    <Style Selector="HeaderedContentControl.setting > ComboBox">
+        <Setter Property="HorizontalAlignment" Value="Center" />
+    </Style>
+    <Style Selector="HeaderedContentControl.setting > Button">
+        <Setter Property="HorizontalAlignment" Value="Stretch" />
+        <Setter Property="Margin" Value="5,0" />
+    </Style>
+    <Style Selector="HeaderedContentControl.setting ToggleSwitch">
+        <Setter Property="HorizontalAlignment" Value="Center" />
+        <Setter Property="OnContent" Value="ON" />
+        <Setter Property="OffContent" Value="Off" />
+    </Style>
+    <Style Selector="Window.main ListBox.servers">
+        <Setter Property="BorderThickness" Value="0" />
+        <Setter Property="Background" Value="Transparent" />
+    </Style>
+    <Style Selector="Window.main ListBox.servers ListBoxItem">
+        <Setter Property="Padding" Value="0,1" />
+    </Style>
+    <Style Selector="Window.main ListBox.servers ListBoxItem TextBox">
+        <Setter Property="Background" Value="Transparent" />
+        <Setter Property="BorderThickness" Value="0" />
+    </Style>
+    <Style Selector="Window.main Button.link">
+        <Setter Property="MinHeight" Value="0" />
+        <Setter Property="Padding" Value="0" />
+        <Setter Property="Background" Value="Transparent" />
+        <Setter Property="BorderThickness" Value="0" />
+        <Setter Property="Cursor" Value="Hand" />
+        <Setter Property="FontWeight" Value="Normal" />
+        <Setter Property="Foreground" Value="{StaticResource Accent}" />
+    </Style>
+</Styles>

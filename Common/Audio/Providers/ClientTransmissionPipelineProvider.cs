@@ -177,7 +177,7 @@ namespace Ciribob.DCS.SimpleRadio.Standalone.Common.Audio.Providers
             ISampleProvider noiseProvider = null;
             if (descriptor.Frequency > hfNoiseFrequencyCutoff)
             {
-                new EffectSampleProvider(new GaussianWhiteNoise(), new NAudio.Effects.GainEffect()
+                noiseProvider = new EffectSampleProvider(new GaussianWhiteNoise(), new NAudio.Effects.GainEffect()
                 {
                     GainDb = (float)noiseGeneratorGainDB
                 });

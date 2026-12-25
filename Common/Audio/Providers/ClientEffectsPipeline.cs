@@ -65,7 +65,7 @@ namespace Ciribob.DCS.SimpleRadio.Standalone.Common.Audio.Providers
             switch (e.Key)
             {
                 case ServerSettingsKeys.IRL_RADIO_RX_INTERFERENCE:
-                    irlRadioRXInterference = (bool)e.Value;
+                    irlRadioRXInterference = Convert.ToBoolean(e.Value);
                     break;
             }
         }

@@ -15,10 +15,10 @@ full checklist: tick a row there once it is checked. Numbers such as #44 are bug
 
 ## Setup
 
-The test build is in `install-build-2`. It isn't in git. It was made on 25 December 2026 from commit `f193df7a`, with
-`publish.ps1 -NoSign -NoRedist`, and has the Avalonia client in its `Client` folder, which is no longer part of this branch. It has the fixes of the
-[review](review-2026-12-25.md) and the four structure changes, and its voice path is that of 2.5.0.0 except for
-[these differences](sound-compared-with-2.5.0.0.md). The packaged programs were started, a call was heard, and it has been in DCS, see part C.
+The test build is in `install-build-2`. It isn't in git. It was made on 25 December 2026 from commit `0c18b537`, with
+`publish.ps1 -NoSign -NoRedist`. It is what a release would have, without the Avalonia client and the DCS gateway. Its voice path is that of
+2.5.0.0 except for [these differences](sound-compared-with-2.5.0.0.md). The packaged WPF client was started and heard a call. The build before it,
+from `f193df7a`, was in DCS (see part C). New since then: the bugs [agreed for the beta](decisions-before-beta.md), which are in the overlay, auto connect and External AWACS mode.
 
 `install-build` has an older build, from `4aac2f48`. It lacks the two structure rounds and those fixes, such as recordings (#164)
 and reconnecting in flight (#166), so don't use it for this test. `publish.ps1` **deletes `install-build`** when it runs.
@@ -28,7 +28,6 @@ and reconnecting in flight (#166), so don't use it for this test. `publish.ps1` 
 2. Start `install-build-2\Server\SRS-Server.exe`. It makes a new `server.cfg` with the default settings.
 3. Start `install-build-2\Client\SR-ClientRadio.exe` from its own folder. It has a copy of the settings and the default profile of
    the installed client, whose own files are not touched.
-   `SR-ClientRadio-Avalonia.exe` beside it is the same client with other windows. Both use these settings, and only one can run at a time.
 4. The DCS scripts of 2.5.0.0 are the same as those of this build, except `lua-srs.dll`. Nothing needs to be installed in DCS,
    except to test #185 and #186 (DCS starting SRS): copy `Scripts\DCS-SRS\bin\lua-srs.dll` over the one in `Saved Games\DCS\Mods\Services\DCS-SRS\bin`.
    This build's `Installer.exe` replaces the installed SRS **programs** as well, and the scripts in every DCS profile, so leave it until last: see the [installer test plan](installer-test-plan.md).

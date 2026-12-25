@@ -4,7 +4,7 @@ using Avalonia.Interactivity;
 using Avalonia.Threading;
 using SRS.Client.Core;
 using SRS.Client.ViewModels.Overlays;
-using SRS.Client.WPF.UI;
+using SRS.Client.Desktop;
 
 namespace SRS.Client.Avalonia.Overlays;
 

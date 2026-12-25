@@ -4,11 +4,9 @@ using Avalonia;
 using Avalonia.Controls;
 using Avalonia.Interactivity;
 using SRS.Client.Core;
+using SRS.Client.Desktop;
 using SRS.Client.ViewModels;
 using SRS.Client.ViewModels.Overlays;
-using SRS.Client.WPF.UI;
-using SRS.Client.WPF.UI.ClientWindow.RadioOverlayWindow;
-using SRS.Protocol;
 
 namespace SRS.Client.Avalonia.Overlays;
 
@@ -16,12 +14,11 @@ namespace SRS.Client.Avalonia.Overlays;
 public partial class RadioOverlayWindow : OverlayWindow
 {
     private const double RadioHeight = 75;
-    private static readonly TimeSpan RefocusAfter = TimeSpan.FromSeconds(2);
     private static readonly Size ThreeRadios = new(170, 355);
     private readonly RadioOverlayViewModel _radios;
     private readonly ClientSession _session;
     private RadioCapabilitiesWindow? _capabilities;
-    private long _lastUse;
+    private readonly GameFocus _focus = new();
 
     public RadioOverlayWindow(ClientSession session, IDialogs dialogs) : base(AppSettings.In(session.Settings))
     {
@@ -35,7 +32,7 @@ public partial class RadioOverlayWindow : OverlayWindow
         Scale = saved.RadioWidth / ThreeRadios.Width;
         SeeThrough = saved.RadioOpacity;
         MoveTo(saved.RadioX, saved.RadioY);
-        PositionChanged += (_, _) => _lastUse = MonotonicClock.Ticks; // or DCS would come to the front during a drag
+        PositionChanged += (_, _) => _focus.Used(); // or DCS would come to the front during a drag
         Refresh();
     }
 
@@ -45,7 +42,7 @@ public partial class RadioOverlayWindow : OverlayWindow
         Radio4.IsVisible = _radios.RadioCount >= 4;
         Radio5.IsVisible = _radios.RadioCount >= 5;
         Design = ThreeRadios.WithHeight(ThreeRadios.Height + RadioHeight * (_radios.RadioCount - 3));
-        RefocusDCS();
+        if (Settings.Current.RefocusDCS) _focus.Return(TryGetPlatformHandle()?.Handle ?? 0, IsPointerOver);
     }
 
     protected override void OnClosing(WindowClosingEventArgs e)
@@ -57,22 +54,6 @@ public partial class RadioOverlayWindow : OverlayWindow
             RadioWidth = Design.Width * Scale, RadioHeight = Design.Height * Scale, RadioOpacity = SeeThrough,
             RadioX = Position.X / unit, RadioY = Position.Y / unit
         });
-    }
-
-    /// <summary>A click on the overlay takes the keyboard away from DCS. It gets it back when the overlay is left alone.</summary>
-    private void RefocusDCS()
-    {
-        if (!Settings.Current.RefocusDCS || !OperatingSystem.IsWindows()) return;
-
-        if (IsPointerOver || WindowHelper.GetForegroundWindow() != TryGetPlatformHandle()?.Handle)
-        {
-            _lastUse = MonotonicClock.Ticks;
-            return;
-        }
-
-        if (TimeSpan.FromTicks(MonotonicClock.Ticks - _lastUse) <= RefocusAfter) return;
-
-        if (Process.GetProcessesByName("dcs") is [var game, ..]) WindowHelper.BringProcessToFront(game);
     }
 
     private void About_Click(object? sender, RoutedEventArgs e)

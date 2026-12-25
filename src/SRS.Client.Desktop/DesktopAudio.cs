@@ -12,14 +12,14 @@ using SRS.Client.ViewModels;
 using SRS.Settings;
 using SRS.Texts;
 
-namespace SRS.Client.Avalonia;
+namespace SRS.Client.Desktop;
 
 /// <summary>Connects the voice of a connection to the sound devices and keys the player has chosen.</summary>
-public sealed class ClientAudio : IClientAudio
+public sealed class DesktopAudio : IClientAudio
 {
     private static readonly Logger Logger = LogManager.GetCurrentClassLogger();
     private readonly IAudioBackend _backend;
-    private readonly ClientKeys _keys;
+    private readonly DesktopKeys _keys;
     private readonly ClientSettingsStore _settings;
 
     private float _boost = 1;
@@ -27,7 +27,7 @@ public sealed class ClientAudio : IClientAudio
     private VoicePreview? _preview;
     private VoiceClient? _voice;
 
-    public ClientAudio(IAudioBackend backend, ClientKeys keys, ClientSettingsStore settings)
+    public DesktopAudio(IAudioBackend backend, DesktopKeys keys, ClientSettingsStore settings)
     {
         _backend = backend;
         _keys = keys;
@@ -97,12 +97,12 @@ public sealed class ClientAudio : IClientAudio
 
     public void PlayConnected()
     {
-        Play("beep-connected.wav");
+        Play("beep-connected.wav"); // from https://freesound.org/people/pan14/sounds/263124/ @ 2018-10-03
     }
 
     public void PlayDisconnected()
     {
-        Play("beep-disconnected.wav");
+        Play("beep-disconnected.wav"); // from https://freesound.org/people/pan14/sounds/263123/ @ 2018-10-03
     }
 
     private static void Open(SoundDeviceKind kind, string? id, IReadOnlyList<SoundDevice> devices, Action<string?> open)
@@ -122,7 +122,7 @@ public sealed class ClientAudio : IClientAudio
         return [new SoundDevice(null, none), .. devices.Select(device => new SoundDevice(device.Id, device.Name))];
     }
 
-    /// <summary>On the default device, as the WPF client does.</summary>
+    /// <summary>On the default device.</summary>
     private void Play(string name)
     {
         const uint async = 0x1, noDefault = 0x2, isFile = 0x20000;

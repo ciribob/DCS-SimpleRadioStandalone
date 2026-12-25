@@ -5,6 +5,7 @@ using System.Windows.Threading;
 using MahApps.Metro.Controls;
 using SRS.Client.ViewModels.Overlays;
 using SRS.Client.Core;
+using SRS.Client.Desktop;
 
 namespace SRS.Client.WPF.UI.ClientWindow.RadioOverlayWindow;
 

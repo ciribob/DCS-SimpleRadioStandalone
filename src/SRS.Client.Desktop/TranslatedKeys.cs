@@ -3,10 +3,10 @@ using SRS.Client.ViewModels;
 using SRS.Settings.Input;
 using SRS.Texts;
 
-namespace SRS.Client.WPF.UI;
+namespace SRS.Client.Desktop;
 
 /// <summary>Everything that can get a key, in the order of the controls page.</summary>
-internal static class TranslatedKeys
+public static class TranslatedKeys
 {
     public static IReadOnlyList<KeyAction> Get()
     {

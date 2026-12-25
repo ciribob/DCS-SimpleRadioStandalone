@@ -7,6 +7,7 @@ using Avalonia.Markup.Xaml;
 using Avalonia.Platform;
 using Avalonia.Styling;
 using NLog;
+using SRS.Client.Desktop;
 using SRS.Client.ViewModels;
 using SRS.Settings;
 
@@ -33,11 +34,13 @@ public partial class App : Application
     private void Start(IClassicDesktopStyleApplicationLifetime desktop)
     {
         var args = desktop.Args ?? [];
-        var settings = new ClientSettingsStore(Program.SettingsFolder(args));
+        var arguments = StartArguments.Parse(args);
+        arguments.UseLanguage();
+        var settings = new ClientSettingsStore(arguments.SettingsFolder);
         var app = AppSettings.In(settings).Current;
         UseDarkTheme(app.DarkMode);
 
-        if (!IsOnlyOne() && !app.AllowMultipleInstances && !Array.Exists(args, arg => arg.Contains("-allowMultiple")))
+        if (!OnlyClient.Claim() && !app.AllowMultipleInstances && !arguments.AllowMultiple)
         {
             Logger.Warn("Another SRS instance is already running, preventing second instance startup");
             desktop.MainWindow = new MessageWindow("Multiple SimpleRadio clients started!",
@@ -58,7 +61,7 @@ public partial class App : Application
 
         desktop.ShutdownMode = ShutdownMode.OnExplicitShutdown;
         var dialogs = new Dialogs();
-        var window = new MainWindow(ClientFactory.Create(settings), dialogs, args);
+        var window = new MainWindow(ClientFactory.Create(settings), dialogs, arguments.Host);
         dialogs.Owner = window;
         window.Closed += (_, _) =>
         {
@@ -74,13 +77,6 @@ public partial class App : Application
     internal static void UseDarkTheme(bool dark)
     {
         Current!.RequestedThemeVariant = dark ? ThemeVariant.Dark : ThemeVariant.Light;
-    }
-
-    /// <summary>The WPF client has the same mutex.</summary>
-    private bool IsOnlyOne()
-    {
-        _onlyOne = new Mutex(true, "DCS-SimpleRadioStandalone", out var created);
-        return created;
     }
 
     private void ShowTrayIcon(MainWindow window)

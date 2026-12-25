@@ -3,7 +3,7 @@ using Avalonia.Controls;
 using SRS.Client.Core;
 using SRS.Client.ViewModels;
 using SRS.Client.ViewModels.Overlays;
-using SRS.Client.WPF.UI;
+using SRS.Client.Desktop;
 
 namespace SRS.Client.Avalonia.Overlays;
 

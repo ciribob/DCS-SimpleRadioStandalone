@@ -18,18 +18,12 @@
         <AvaloniaResource Include="..\SRS.Client.WPF\audio-headset.ico" Link="Assets\audio-headset.ico" />
         <AvaloniaResource Include="..\SRS.Client.WPF\status-*.png" Link="Assets\%(Filename)%(Extension)" />
     </ItemGroup>
-    <!-- no WPF in these, so both clients have them -->
-    <ItemGroup>
-        <Compile Include="..\SRS.Client.WPF\Audio\Utility\WebRtcVoiceDetector.cs" Link="Shared\WebRtcVoiceDetector.cs" />
-        <Compile Include="..\SRS.Client.WPF\UI\ClientWindow\RadioOverlayWindow\WindowHelper.cs" Link="Shared\WindowHelper.cs" />
-        <Compile Include="..\SRS.Client.WPF\UI\TranslatedKeys.cs" Link="Shared\TranslatedKeys.cs" />
-        <Compile Include="..\SRS.Client.WPF\UI\TranslatedOverlayWords.cs" Link="Shared\TranslatedOverlayWords.cs" />
-    </ItemGroup>
     <ItemGroup>
         <PackageReference Include="Avalonia" />
         <PackageReference Include="Avalonia.Desktop" />
         <PackageReference Include="Avalonia.Themes.Simple" />
         <PackageReference Include="NLog" />
+        <!-- its native library only reaches projects that reference it themselves -->
         <PackageReference Include="WebRtcVadSharp" />
     </ItemGroup>
     <ItemGroup>
@@ -38,6 +32,7 @@
         <ProjectReference Include="..\SRS.Audio.Devices.MiniAudio\SRS.Audio.Devices.MiniAudio.csproj" />
         <ProjectReference Include="..\SRS.Audio.Devices.Wasapi\SRS.Audio.Devices.Wasapi.csproj" />
         <ProjectReference Include="..\SRS.Client.Core\SRS.Client.Core.csproj" />
+        <ProjectReference Include="..\SRS.Client.Desktop\SRS.Client.Desktop.csproj" />
         <ProjectReference Include="..\SRS.Client.Net\SRS.Client.Net.csproj" />
         <ProjectReference Include="..\SRS.Client.ViewModels\SRS.Client.ViewModels.csproj" />
         <ProjectReference Include="..\SRS.Input.DirectInput\SRS.Input.DirectInput.csproj" />

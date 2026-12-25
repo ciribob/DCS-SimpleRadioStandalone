@@ -5,12 +5,12 @@ using System.IO;
 using System.Linq;
 using NLog;
 
-namespace SRS.Client.Avalonia;
+namespace SRS.Client.Desktop;
 
 /// <summary>Starts this program again as administrator, for users who asked for it in the settings. Only on Windows.</summary>
 public static class Administrator
 {
-    private const string AllowMultiple = "-allowMultiple";
+    internal const string AllowMultiple = "-allowMultiple";
     private static readonly Logger Logger = LogManager.GetCurrentClassLogger();
 
     public static bool IsMissing(bool required)
@@ -47,7 +47,7 @@ public static class Administrator
             WorkingDirectory = Environment.CurrentDirectory
         };
 
-        // "dotnet SR-ClientRadio-Avalonia.dll"
+        // "dotnet SR-ClientRadio.dll"
         if (Path.GetFileNameWithoutExtension(program).Equals("dotnet", StringComparison.OrdinalIgnoreCase))
             info.ArgumentList.Add(Environment.GetCommandLineArgs()[0]);
 

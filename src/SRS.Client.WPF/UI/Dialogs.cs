@@ -6,10 +6,10 @@ using System.Windows;
 using System.Windows.Forms;
 using Microsoft.Win32;
 using NLog;
+using SRS.Client.Desktop;
 using SRS.Client.ViewModels;
 using SRS.Texts;
 using SRS.Client.WPF.UI.ClientWindow.InputProfileWindow;
-using SRS.Client.WPF.UI.ClientWindow.RadioOverlayWindow;
 using SRS.Protocol;
 using SRS.Updates;
 using Application = System.Windows.Application;
@@ -47,8 +47,8 @@ public sealed class Dialogs : IClientDialogs
 
     public async Task<bool> AskToConnectAsync(string address)
     {
-        WindowHelper.BringProcessToFront(Process.GetCurrentProcess());
-        var answer = await TaskDialog.ShowDialogAsync(WindowHelper.GetForegroundWindow(), new TaskDialogPage
+        ForegroundWindow.Set(Process.GetCurrentProcess());
+        var answer = await TaskDialog.ShowDialogAsync(ForegroundWindow.Get(), new TaskDialogPage
         {
             Caption = ClientTexts.MsgBoxAutoConnect,
             Heading = ClientTexts.MsgBoxAutoConnect,
@@ -62,8 +62,8 @@ public sealed class Dialogs : IClientDialogs
 
     public async Task<bool> AskToSwitchServerAsync(string advertised, string current)
     {
-        WindowHelper.BringProcessToFront(Process.GetCurrentProcess());
-        var answer = await TaskDialog.ShowDialogAsync(WindowHelper.GetForegroundWindow(), new TaskDialogPage
+        ForegroundWindow.Set(Process.GetCurrentProcess());
+        var answer = await TaskDialog.ShowDialogAsync(ForegroundWindow.Get(), new TaskDialogPage
         {
             Caption = ClientTexts.MsgBoxMismatch,
             Heading = ClientTexts.MsgBoxMismatchText4,

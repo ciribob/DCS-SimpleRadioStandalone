@@ -48,7 +48,7 @@ internal static class WPFThread
                 var application = new Application { ShutdownMode = ShutdownMode.OnExplicitShutdown };
                 application.Resources.MergedDictionaries.Add(new ResourceDictionary
                 {
-                    Source = new Uri("pack://application:,,,/" + typeof(ClientFactory).Assembly.GetName().Name +
+                    Source = new Uri("pack://application:,,,/" + typeof(App).Assembly.GetName().Name +
                                      ";component/Themes/Styles.xaml")
                 });
                 started.SetResult(application.Dispatcher);

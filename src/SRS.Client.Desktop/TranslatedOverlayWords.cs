@@ -1,9 +1,9 @@
 ﻿using SRS.Client.ViewModels.Overlays;
 using SRS.Texts;
 
-namespace SRS.Client.WPF.UI;
+namespace SRS.Client.Desktop;
 
-internal static class TranslatedOverlayWords
+public static class TranslatedOverlayWords
 {
     public static OverlayWords Get()
     {

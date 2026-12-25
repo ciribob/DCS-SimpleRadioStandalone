@@ -3,6 +3,7 @@
     <ItemGroup>
         <Compile Include="../Support/FakeAudioBackend.cs" Link="Support/FakeAudioBackend.cs" />
         <Compile Include="../Support/FakeDesktop.cs" Link="Support/FakeDesktop.cs" />
+        <Compile Include="../Support/MemorySettings.cs" Link="Support/MemorySettings.cs" />
         <Compile Include="../Support/RecordingServer.cs" Link="Support/RecordingServer.cs" />
         <Compile Include="../Support/TestServer.cs" Link="Support/TestServer.cs" />
     </ItemGroup>
@@ -10,6 +11,7 @@
         <ProjectReference Include="../../src/SRS.Adapters.DCS/SRS.Adapters.DCS.csproj" />
         <ProjectReference Include="../../src/SRS.Audio.Devices.MiniAudio/SRS.Audio.Devices.MiniAudio.csproj" />
         <ProjectReference Include="../../src/SRS.Audio.Devices.Wasapi/SRS.Audio.Devices.Wasapi.csproj" />
+        <ProjectReference Include="../../src/SRS.Client.Desktop/SRS.Client.Desktop.csproj" />
         <ProjectReference Include="../../src/SRS.Client.ViewModels/SRS.Client.ViewModels.csproj" />
         <ProjectReference Include="../../src/SRS.Input.DirectInput/SRS.Input.DirectInput.csproj" />
         <ProjectReference Include="../../src/SRS.Input.Linux/SRS.Input.Linux.csproj" />

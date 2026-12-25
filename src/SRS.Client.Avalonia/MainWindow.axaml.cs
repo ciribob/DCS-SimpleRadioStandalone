@@ -13,7 +13,11 @@ using SRS.Audio.Devices;
 using SRS.Audio.Devices.MiniAudio;
 using SRS.Audio.Devices.Wasapi;
 using SRS.Client.Core;
+using SRS.Client.Desktop;
 using SRS.Client.ViewModels;
+using SRS.Input;
+using SRS.Input.DirectInput;
+using SRS.Input.Linux;
 using SRS.Protocol;
 using SRS.Settings;
 using SRS.Updates;
@@ -30,7 +34,7 @@ public partial class MainWindow : Window
     private readonly DispatcherTimer _timer = new() { Interval = TimeSpan.FromMilliseconds(100) };
     private readonly ClientWindows _windows;
 
-    public MainWindow(ISRSClient client, IClientDialogs dialogs, string[] args)
+    public MainWindow(ISRSClient client, IClientDialogs dialogs, string? host)
     {
         var session = client.Session;
         _settings = AppSettings.In(session.Settings);
@@ -41,11 +45,11 @@ public partial class MainWindow : Window
         if (!OperatingSystem.IsWindows()) UseTitleBarOfTheSystem();
 
         _windows = new ClientWindows(this, session, dialogs);
-        var keys = new ClientKeys(this, session, dialogs);
+        var keys = new DesktopKeys(() => OpenKeys(session.Settings), session, dialogs);
         keys.Pressed += _windows.Press;
         var devices = OpenSoundSystem();
 
-        _main = new MainViewModel(client, new ClientAudio(devices, keys, session.Settings), dialogs, _windows,
+        _main = new MainViewModel(client, new DesktopAudio(devices, keys, session.Settings), dialogs, _windows,
             new CsvFavouriteServerStore(Environment.CurrentDirectory), keys, new GitHubUpdates());
         DataContext = _main;
         _timer.Tick += (_, _) => _main.Refresh();
@@ -57,8 +61,7 @@ public partial class MainWindow : Window
         MoveToSavedPlace();
         _ = _main.CheckForUpdateAsync();
 
-        if (args.FirstOrDefault(arg => arg.StartsWith("-host=", StringComparison.Ordinal)) is { } host)
-            _ = ConnectLaterAsync(host[6..]);
+        if (host != null) _ = ConnectLaterAsync(host);
     }
 
     /// <summary>Elsewhere it can't be replaced, so there would be two.</summary>
@@ -113,18 +116,16 @@ public partial class MainWindow : Window
     private void MoveToSavedPlace()
     {
         WindowStartupLocation = WindowStartupLocation.Manual;
-        if (!_settings.Current.DisableWindowVisibilityCheck)
-            _settings.Update(s => s with
-            {
-                ClientX = IsOnScreen(s.ClientX, s.ClientY) ? s.ClientX : 50,
-                ClientY = IsOnScreen(s.ClientX, s.ClientY) ? s.ClientY : 50,
-                RadioX = IsOnScreen(s.RadioX, s.RadioY) ? s.RadioX : 100,
-                RadioY = IsOnScreen(s.RadioX, s.RadioY) ? s.RadioY : 100,
-                AWACSX = IsOnScreen(s.AWACSX, s.AWACSY) ? s.AWACSX : 100,
-                AWACSY = IsOnScreen(s.AWACSX, s.AWACSY) ? s.AWACSY : 100
-            });
-
+        SavedPlaces.Check(_settings, IsOnScreen, 0, 0);
         Position = ToPixels(_settings.Current.ClientX, _settings.Current.ClientY);
+    }
+
+    private IInputBackend OpenKeys(ClientSettingsStore settings)
+    {
+        if (OperatingSystem.IsWindows())
+            return new DirectInputBackend(TryGetPlatformHandle()?.Handle ?? 0, () => settings.Current,
+                Environment.CurrentDirectory);
+        return OperatingSystem.IsLinux() ? new LinuxInputBackend() : new WindowKeys();
     }
 
     private static IAudioBackend OpenSoundSystem()

@@ -10,6 +10,7 @@ using System.Windows.Controls;
 using Microsoft.VisualStudio.TestTools.UnitTesting;
 using SRS.Audio;
 using SRS.Client.Core;
+using SRS.Client.Desktop;
 using SRS.Client.Net;
 using SRS.Client.ViewModels;
 using SRS.Client.ViewModels.Overlays;
@@ -240,7 +241,7 @@ public class ViewTests
     {
         WPFThread.Run(() =>
         {
-            var actions = new WindowsInput(new Window(), Session).Actions;
+            var actions = new DesktopKeys(() => throw new InvalidOperationException(), Session, new FakeDesktop()).Actions;
             CollectionAssert.AreEquivalent(Enum.GetValues<InputBinding>(),
                 actions.Select(a => a.Binding).Concat(actions.Select(a => a.Modifier)).ToList());
             Assert.IsTrue(actions.All(a => a.Name != "" && a.ModifierName.StartsWith(a.Name)));

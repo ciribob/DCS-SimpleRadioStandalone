@@ -6,14 +6,17 @@ using System.Runtime;
 using System.Threading.Tasks;
 using System.Windows;
 using System.Windows.Documents;
+using System.Windows.Interop;
 using System.Windows.Threading;
 using MahApps.Metro.Controls;
 using NLog;
 using SRS.Adapters.DCS;
+using SRS.Audio.Devices.Wasapi;
 using SRS.Client.Core;
+using SRS.Client.Desktop;
 using SRS.Client.ViewModels;
-using SRS.Client.WPF.Audio.Managers;
 using SRS.Client.WPF.Utils;
+using SRS.Input.DirectInput;
 using SRS.Protocol;
 using SRS.Settings;
 using SRS.Texts;
@@ -33,7 +36,8 @@ public partial class MainWindow : MetroWindow
     private readonly DispatcherTimer _timer = new() { Interval = TimeSpan.FromMilliseconds(100) };
     private readonly ClientWindows _windows;
 
-    public MainWindow(ISRSClient client)
+    /// <param name="host">A server to connect to, or null.</param>
+    public MainWindow(ISRSClient client, string host)
     {
         var session = client.Session;
         _settings = AppSettings.In(session.Settings);
@@ -43,9 +47,6 @@ public partial class MainWindow : MetroWindow
 
         // Initialize images/icons
         Images.Init();
-
-        // Initialise sounds
-        Sounds.Init();
 
         WindowStartupLocation = WindowStartupLocation.Manual;
         Left = _settings.Current.ClientX;
@@ -67,10 +68,11 @@ public partial class MainWindow : MetroWindow
 
         var dialogs = new Dialogs();
         _windows = new ClientWindows(this, session, dialogs);
-        var input = new WindowsInput(this, session);
-        input.Pressed += _windows.Press;
-        _main = new MainViewModel(client, new WindowsAudio(input, session.Settings), dialogs, _windows,
-            new CsvFavouriteServerStore(Environment.CurrentDirectory), input, new GitHubUpdates());
+        var keys = new DesktopKeys(() => new DirectInputBackend(new WindowInteropHelper(this).Handle,
+            () => session.Settings.Current, Environment.CurrentDirectory), session, dialogs);
+        keys.Pressed += _windows.Press;
+        _main = new MainViewModel(client, new DesktopAudio(new WasapiBackend(), keys, session.Settings), dialogs, _windows,
+            new CsvFavouriteServerStore(Environment.CurrentDirectory), keys, new GitHubUpdates());
         DataContext = _main;
 
         _timer.Tick += (_, _) => _main.Refresh();
@@ -87,126 +89,35 @@ public partial class MainWindow : MetroWindow
         CheckWindowVisibility();
 
 
-        var args = Environment.GetCommandLineArgs();
+        if (host != null) _ = ConnectLaterAsync(host);
+    }
 
-        foreach (var arg in args)
-            if (arg.StartsWith("-host="))
-            {
-                var address = arg.Replace("-host=", "");
-                Application.Current.Dispatcher.InvokeAsync(async Task () =>
-                {
-                    await Task.Delay(2000);
+    private async Task ConnectLaterAsync(string address)
+    {
+        await Task.Delay(2000);
+        Logger.Info($"Received -host={address} argument, connecting to {address}");
+        if (_main.Connection.IsConnected)
+        {
+            Logger.Info("Already connected, ignoring it");
+            return;
+        }
 
-                    try
-                    {
-                        Logger.Info($"Received -host={address} argument, connecting to {address}");
-                        if (_main.Connection.IsConnected)
-                        {
-                            Logger.Info("Already connected, ignoring it");
-                            return;
-                        }
-
-                        _main.Connection.ServerAddress = address;
-                        await _main.Connection.ConnectAsync();
-                    }
-                    catch (Exception)
-                    {
-                        // ignored
-                    }
-                });
-
-                return;
-            }
+        _main.Connection.ServerAddress = address;
+        await _main.Connection.ConnectAsync();
     }
 
     private void CheckWindowVisibility()
     {
-        if (_settings.Current.DisableWindowVisibilityCheck)
-        {
-            Logger.Info("Window visibility check is disabled, skipping");
-            return;
-        }
+        // in the same units as the saved places, whatever the scale of the screens
+        var screens = new Rect(SystemParameters.VirtualScreenLeft, SystemParameters.VirtualScreenTop,
+            SystemParameters.VirtualScreenWidth, SystemParameters.VirtualScreenHeight);
+        var moved = SavedPlaces.Check(_settings, (x, y) => screens.Contains((int)x, (int)y), screens.Left, screens.Top);
+        Left = _settings.Current.ClientX;
+        Top = _settings.Current.ClientY;
 
-        var mainWindowX = (int)_settings.Current.ClientX;
-        var mainWindowY = (int)_settings.Current.ClientY;
-        var radioWindowX = (int)_settings.Current.RadioX;
-        var radioWindowY = (int)_settings.Current.RadioY;
-        var awacsWindowX = (int)_settings.Current.AWACSX;
-        var awacsWindowY = (int)_settings.Current.AWACSY;
-
-        Logger.Info($"Checking window visibility for main client window {{X={mainWindowX},Y={mainWindowY}}}");
-        Logger.Info($"Checking window visibility for radio overlay {{X={radioWindowX},Y={radioWindowY}}}");
-        Logger.Info($"Checking window visibility for AWACS overlay {{X={awacsWindowX},Y={awacsWindowY}}}");
-
-        // Use WPF's virtual screen bounds so that the check runs in the same
-        // DPI-independent coordinate space as the stored window positions.
-        var virtualLeft = SystemParameters.VirtualScreenLeft;
-        var virtualTop = SystemParameters.VirtualScreenTop;
-        var virtualRight = virtualLeft + SystemParameters.VirtualScreenWidth;
-        var virtualBottom = virtualTop + SystemParameters.VirtualScreenHeight;
-
-        Logger.Info(
-            $"VirtualScreen bounds for visibility check: Left={virtualLeft}, Top={virtualTop}, Right={virtualRight}, Bottom={virtualBottom}");
-
-        bool mainWindowVisible = mainWindowX >= virtualLeft && mainWindowX <= virtualRight &&
-                                 mainWindowY >= virtualTop && mainWindowY <= virtualBottom;
-
-        bool radioWindowVisible = radioWindowX >= virtualLeft && radioWindowX <= virtualRight &&
-                                  radioWindowY >= virtualTop && radioWindowY <= virtualBottom;
-
-        bool awacsWindowVisible = awacsWindowX >= virtualLeft && awacsWindowX <= virtualRight &&
-                                  awacsWindowY >= virtualTop && awacsWindowY <= virtualBottom;
-
-        // Use DPI-independent default positions based on virtual screen origin
-        var defaultMainX = (int)(virtualLeft + 50);
-        var defaultMainY = (int)(virtualTop + 50);
-        var defaultOverlayX = (int)(virtualLeft + 100);
-        var defaultOverlayY = (int)(virtualTop + 100);
-
-        if (!mainWindowVisible)
-        {
-            MessageBox.Show(this,
-                ClientTexts.MsgBoxNotVisibleText,
-                ClientTexts.MsgBoxNotVisible,
-                MessageBoxButton.OK,
+        foreach (var _ in moved)
+            MessageBox.Show(this, ClientTexts.MsgBoxNotVisibleText, ClientTexts.MsgBoxNotVisible, MessageBoxButton.OK,
                 MessageBoxImage.Warning);
-
-            Logger.Warn(
-                $"Main client window outside visible area of monitors, resetting position ({mainWindowX},{mainWindowY}) to defaults");
-
-            _settings.Update(s => s with { ClientX = defaultMainX, ClientY = defaultMainY });
-
-            Left = defaultMainX;
-            Top = defaultMainY;
-        }
-
-        if (!radioWindowVisible)
-        {
-            MessageBox.Show(this,
-                ClientTexts.MsgBoxNotVisibleText,
-                ClientTexts.MsgBoxNotVisible,
-                MessageBoxButton.OK,
-                MessageBoxImage.Warning);
-
-            Logger.Warn(
-                $"Radio overlay window outside visible area of monitors, resetting position ({radioWindowX},{radioWindowY}) to defaults");
-
-            _settings.Update(s => s with { RadioX = defaultOverlayX, RadioY = defaultOverlayY });
-        }
-
-        if (!awacsWindowVisible)
-        {
-            MessageBox.Show(this,
-                ClientTexts.MsgBoxNotVisibleText,
-                ClientTexts.MsgBoxNotVisible,
-                MessageBoxButton.OK,
-                MessageBoxImage.Warning);
-
-            Logger.Warn(
-                $"AWACS overlay window outside visible area of monitors, resetting position ({awacsWindowX},{awacsWindowY}) to defaults");
-
-            _settings.Update(s => s with { AWACSX = defaultOverlayX, AWACSY = defaultOverlayY });
-        }
     }
 
     protected override void OnClosing(CancelEventArgs e)

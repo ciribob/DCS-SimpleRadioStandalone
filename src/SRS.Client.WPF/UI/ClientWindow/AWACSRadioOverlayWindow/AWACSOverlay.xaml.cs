@@ -2,6 +2,7 @@
 using System.ComponentModel;
 using SRS.Client.ViewModels.Overlays;
 using SRS.Client.Core;
+using SRS.Client.Desktop;
 using SRS.Client.ViewModels;
 
 namespace SRS.Client.WPF.UI.ClientWindow.AWACSRadioOverlayWindow;

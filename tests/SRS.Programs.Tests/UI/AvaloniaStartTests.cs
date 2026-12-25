@@ -7,6 +7,7 @@ using Avalonia.Interactivity;
 using Avalonia.VisualTree;
 using Microsoft.VisualStudio.TestTools.UnitTesting;
 using SRS.Client.Avalonia;
+using SRS.Client.Desktop;
 using SRS.Updates;
 
 namespace SRS.Programs.Tests.UI;

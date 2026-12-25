@@ -1,6 +1,7 @@
 using System.Collections.Generic;
 using SRS.Client.Core;
 using SRS.Client.ViewModels;
+using SRS.Client.Desktop;
 using SRS.Client.WPF;
 using SRS.Radios.Presets;
 using SRS.Settings;

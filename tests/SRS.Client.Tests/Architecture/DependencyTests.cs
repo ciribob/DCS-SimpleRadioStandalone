@@ -8,6 +8,7 @@ using SRS.Audio.Devices;
 using SRS.Audio.Devices.MiniAudio;
 using SRS.Audio.Devices.Wasapi;
 using SRS.Client.Core;
+using SRS.Client.Desktop;
 using SRS.Client.Net;
 using SRS.Client.ViewModels;
 using SRS.Input;
@@ -119,6 +120,14 @@ public class DependencyTests
             "SRS.Protocol", "SRS.Radios", "SRS.Settings", "SRS.Audio", "SRS.Updates", "CommunityToolkit.Mvvm", "NLog");
         AssertDependsOnlyOn(typeof(ServerViewModel), "SRS.Server.ViewModels", "SRS.Server.Core", "SRS.Protocol",
             "SRS.Settings", "SRS.Updates", "CommunityToolkit.Mvvm", "NLog");
+    }
+
+    [TestMethod]
+    public void WhatDesktopClientsShareKnowsNoUserInterface()
+    {
+        AssertDependsOnlyOn(typeof(ClientFactory), "SRS.Client.Desktop", "SRS.Client.ViewModels", "SRS.Client.Core",
+            "SRS.Adapters.DCS", "SRS.Audio", "SRS.Audio.Devices", "SRS.Input", "SRS.Input.DirectInput", "SRS.Protocol", "SRS.Radios",
+            "SRS.Settings", "SRS.Texts", "NAudio.Core", "NLog", "WebRtcVadSharp");
     }
 
     [TestMethod]

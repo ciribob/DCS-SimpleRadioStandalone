@@ -1,40 +1,42 @@
-﻿using System;
+using System;
 using System.Collections.Generic;
 using System.Linq;
 using System.Threading;
 using System.Threading.Tasks;
-using System.Windows;
-using System.Windows.Interop;
 using SRS.Client.Core;
 using SRS.Client.Core.Voice;
 using SRS.Client.ViewModels;
-using SRS.Client.WPF.UI;
 using SRS.Input;
 using SRS.Input.DirectInput;
 using SRS.Settings.Input;
 
-namespace SRS.Client.WPF;
+namespace SRS.Client.Desktop;
 
 /// <summary>
-///     The keyboard, mouse and joysticks of this program, and what their keys do. The devices are only opened when they
-///     are needed for the first time.
+///     The keyboard, mouse and joysticks, and what their keys do. The devices are only opened when they are needed for the first time.
 /// </summary>
-public sealed class WindowsInput : IKeys
+public sealed class DesktopKeys : IKeys
 {
     private readonly Lazy<(InputDevices Devices, KeyListener Listener)> _input;
 
-    /// <param name="window">The devices belong to it.</param>
-    public WindowsInput(Window window, ClientSession session)
+    private readonly SynchronizationContext _ui = SynchronizationContext.Current ?? new SynchronizationContext();
+
+    /// <summary>Make it on the thread of the windows.</summary>
+    /// <param name="backend">Called when the devices are needed.</param>
+    public DesktopKeys(Func<IInputBackend> backend, ClientSession session, IDialogs dialogs)
     {
         _input = new Lazy<(InputDevices, KeyListener)>(() =>
         {
-            var devices = new InputDevices(new DirectInputBackend(new WindowInteropHelper(window).Handle,
-                () => session.Settings.Current, Environment.CurrentDirectory));
+            var devices = new InputDevices(backend());
             devices.Failed += device =>
             {
                 // without keys on it there is nothing to miss
                 if (session.Settings.Profiles.Bindings.Values.Any(key => key.InstanceGuid == device.Id))
-                    window.Dispatcher.BeginInvoke(() => ShowError(device));
+                    _ui.Post(_ => dialogs.ShowErrorAsync("Input device error",
+                        $"An error occurred while querying your {device.Name} input device.\nThis could for example be caused by unplugging " +
+                        $"your joystick or disabling it in the {(OperatingSystem.IsWindows() ? "Windows settings" : "settings of the system")}.\n\n" +
+                        "All controls bound to this input device will not work anymore until you press 'Rescan Controller Input' " +
+                        "in the SRS controls section or restart SRS"), null);
             };
 
             var listener = new KeyListener(session, devices);
@@ -63,7 +65,7 @@ public sealed class WindowsInput : IKeys
     }
 
     /// <summary>A key went down while connected. Raised on the thread that reads the devices.</summary>
-    public event Action<InputBinding> Pressed;
+    public event Action<InputBinding>? Pressed;
 
     public void Start(VoiceClient voice)
     {
@@ -73,15 +75,5 @@ public sealed class WindowsInput : IKeys
     public void Stop()
     {
         if (_input.IsValueCreated) _input.Value.Listener.Stop();
-    }
-
-    private static void ShowError(IInputDevice device)
-    {
-        MessageBox.Show(
-            $"An error occurred while querying your {device.Name} input device.\nThis could for example be caused by unplugging " +
-            "your joystick or disabling it in the Windows settings.\n\nAll controls bound to this input device will not work anymore until your press 'Rescan Controller Input' in the SRS controls section or restart SRS",
-            "Input device error",
-            MessageBoxButton.OK,
-            MessageBoxImage.Error);
     }
 }

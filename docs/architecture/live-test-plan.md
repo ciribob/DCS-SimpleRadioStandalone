@@ -15,9 +15,10 @@ full checklist: tick a row there once it is checked. Numbers such as #44 are bug
 
 ## Setup
 
-The test build is in `install-build-2`. It isn't in git. It was made on 24 December 2026 from commit `68c41a55`, with
-`publish.ps1 -NoSign -NoRedist`, and the Avalonia client was added to its `Client` folder by hand. It has everything of 2.5.0.0, what was decided in part A, the limits of issue 1051, the clean-up of the core, and
-the fixes of #137, #181, #182, #184, #185 and #186. The packaged programs were started and a call was heard; the build before it was tried in DCS by script, see below.
+The test build is in `install-build-2`. It isn't in git. It was made on 25 December 2026 from commit `f193df7a`, with
+`publish.ps1 -NoSign -NoRedist`, and the Avalonia client was added to its `Client` folder by hand. It has the fixes of the
+[review](review-2026-12-25.md) and the four structure changes, and its voice path is that of 2.5.0.0 except for
+[these differences](sound-compared-with-2.5.0.0.md). The packaged programs were started and a call was heard. **It hasn't been in DCS yet:** the builds before it were, see below.
 
 `install-build` has an older build, from `4aac2f48`. It lacks the two structure rounds and those fixes, such as recordings (#164)
 and reconnecting in flight (#166), so don't use it for this test. `publish.ps1` **deletes `install-build`** when it runs.

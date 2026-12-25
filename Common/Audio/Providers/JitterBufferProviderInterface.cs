@@ -35,12 +35,9 @@ public class JitterBufferProviderInterface
     /// Highest received timestamp.
     /// Used to infer when the stream has most likely terminated.
     /// </summary>
-    private double LastAvailableTimestamp;
-
+    private double _lastAvailableTimestamp;
 
     private readonly Lock _lock = new();
-
-    private DeJitteredTransmission lastTransmission;
 
     public JitterBufferProviderInterface(WaveFormat waveFormat)
     {
@@ -63,7 +60,7 @@ public class JitterBufferProviderInterface
 
     void Put(ClientAudioJitter.Packet packet)
     {
-        LastAvailableTimestamp = Math.Max(LastAvailableTimestamp, packet.timestamp);
+        _lastAvailableTimestamp = Math.Max(_lastAvailableTimestamp, packet.timestamp);
         lock (_lock)
         {
             _jitter.Put(packet);
@@ -174,7 +171,7 @@ public class JitterBufferProviderInterface
                         // Starving if we are processing missed packets in the future.
                         // TODO: We should account for network stability and predictability here as well.
                         // For instance, if packets constantly arrive out of order we may want to give a better chance.
-                        wantStop = availableSamples == 0 || packet.timestamp > LastAvailableTimestamp; // Actual starvation, nothing we can send.
+                        wantStop = availableSamples == 0 || packet.timestamp > _lastAvailableTimestamp; // Actual starvation, nothing we can send.
                         if (!wantStop)
                         {
                             // Proper missing packet - need to tell the decoder.
@@ -237,7 +234,7 @@ public class JitterBufferProviderInterface
         return totalDecoded;
     }
 
-    public DeJitteredTransmission Read(int count)
+    public TransmissionSegment Read(int count)
     {
         var pcmBuffer = new Helpers.PooledArray<float>(count);
         var decoded = Read(pcmBuffer.Span);
@@ -246,7 +243,7 @@ public class JitterBufferProviderInterface
         return new()
         {
             Descriptor = _descriptor with { },
-            PCMMonoAudio = pcmBuffer
+            Audio = pcmBuffer
         };
     }
 

@@ -1,23 +1,15 @@
-﻿using Ciribob.DCS.SimpleRadio.Standalone.Common.Audio.Effects;
-using Ciribob.DCS.SimpleRadio.Standalone.Common.Audio.Models;
+﻿using Ciribob.DCS.SimpleRadio.Standalone.Common.Audio.Models;
 using Ciribob.DCS.SimpleRadio.Standalone.Common.Helpers;
 using Ciribob.DCS.SimpleRadio.Standalone.Common.Models.Player;
 using Ciribob.DCS.SimpleRadio.Standalone.Common.Network.Singletons;
 using Ciribob.DCS.SimpleRadio.Standalone.Common.Settings;
 using Ciribob.DCS.SimpleRadio.Standalone.Common.Settings.Setting;
-using NAudio.Effects;
 using NAudio.Wave;
-using NAudio.Wave.SampleProviders;
 using NLog;
 using System;
-using System.Buffers;
-using System.Collections.Frozen;
 using System.Collections.Generic;
 using System.IO;
-using System.Numerics;
 using System.Numerics.Tensors;
-using System.Runtime.InteropServices;
-using System.Text.Json;
 
 
 namespace Ciribob.DCS.SimpleRadio.Standalone.Common.Audio.Providers
@@ -34,22 +26,6 @@ namespace Ciribob.DCS.SimpleRadio.Standalone.Common.Audio.Providers
         private long lastRefresh = 0; //last refresh of settings
 
         private bool irlRadioRXInterference = false;
-
-        private string ModelsFolder
-        {
-            get
-            {
-                return Path.Combine(Directory.GetCurrentDirectory(), "RadioModels");
-            }
-        }
-
-        private string ModelsCustomFolder
-        {
-            get
-            {
-                return Path.Combine(Directory.GetCurrentDirectory(), "RadioModelsCustom");
-            }
-        }
 
         public ClientEffectsPipeline()
         {
@@ -85,10 +61,10 @@ namespace Ciribob.DCS.SimpleRadio.Standalone.Common.Audio.Providers
             TransmissionSegment capturedFMSegment = null;
             foreach (var segment in segments)
             {
-                if (irlRadioRXInterference && !segment.NoAudioEffects && segment.Modulation == Modulation.FM)
+                if (irlRadioRXInterference && !segment.Descriptor.NoAudioEffects && segment.Descriptor.Modulation == Modulation.FM)
                 {
                     // FM Capture effect: sort out the segments and try to see if we latched
-                    if (capturedFMSegment == null || capturedFMSegment.ReceivingPower < segment.ReceivingPower)
+                    if (capturedFMSegment == null || capturedFMSegment.Descriptor.ReceivingPower < segment.Descriptor.ReceivingPower)
                     {
                         capturedFMSegment = segment;
                     }
@@ -97,14 +73,14 @@ namespace Ciribob.DCS.SimpleRadio.Standalone.Common.Audio.Providers
                 {
                     // Everything, just mix.
                     // Accumulate in destination buffer.
-                    Mix(drySpan, segment.Audio.AsSpan());
+                    Mix(drySpan, segment.Audio.Span);
                 }
             }
 
             if (capturedFMSegment != null)
             {
                 // Use the last one (highest power).
-                Mix(drySpan, capturedFMSegment.Audio.AsSpan());
+                Mix(drySpan, capturedFMSegment.Audio.Span);
             }
 
             

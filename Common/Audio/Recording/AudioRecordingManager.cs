@@ -1,17 +1,12 @@
 ﻿using System;
-using System.Buffers;
-using System.Collections.Frozen;
 using System.Collections.Generic;
 using System.Diagnostics;
 using System.Threading;
 using Ciribob.DCS.SimpleRadio.Standalone.Common.Audio.Models;
-using Ciribob.DCS.SimpleRadio.Standalone.Common.Audio.Providers;
 using Ciribob.DCS.SimpleRadio.Standalone.Common.Audio.Utility;
+using Ciribob.DCS.SimpleRadio.Standalone.Common.Helpers;
 using Ciribob.DCS.SimpleRadio.Standalone.Common.Network.Singletons;
 using Ciribob.DCS.SimpleRadio.Standalone.Common.Settings;
-using NAudio.SoundFile;
-using NAudio.Wave;
-using NAudio.Wave.SampleProviders;
 using NLog;
 
 namespace Ciribob.DCS.SimpleRadio.Standalone.Common.Audio.Recording;
@@ -23,8 +18,6 @@ public class AudioRecordingManager
     // TODO: should this be something more dynamic or in a more global scope?
     private const int MAX_RADIOS = 11;
     private static readonly Logger _logger = LogManager.GetCurrentClassLogger();
-    private static volatile AudioRecordingManager _instance = new();
-    private static readonly object _lock = new();
 
     // full queues carry per-radio hydrated audio samples reconstructed from the raw data.
     private readonly List<AudioRecordingStreamHydrated> _clientFullQueues;
@@ -131,10 +124,10 @@ public class AudioRecordingManager
                 tickTime = timer.ElapsedMilliseconds;
                 for (var i = 0; i < MAX_RADIOS; i++)
                 {
-                    var playerAudioLength = _playerRawQueues[i].Read(playerBuffer, 0, playerBuffer.Length);
+                    var playerAudioLength = _playerRawQueues[i].Read(playerBuffer);
                     _playerFullQueues[i].WriteRawSamples(tickTime, playerBuffer, playerAudioLength);
 
-                    var clientAudioLength = _clientRawQueues[i].Read(clientBuffer, 0, clientBuffer.Length);
+                    var clientAudioLength = _clientRawQueues[i].Read(clientBuffer);
                     _clientFullQueues[i].WriteRawSamples(tickTime, clientBuffer, clientAudioLength);
                 }
 
@@ -284,11 +277,11 @@ public class AudioRecordingManager
         }
     }
 
-    public void AppendPlayerAudio(float[] transmission, int length, int radioId)
+    public void AppendPlayerAudio(ReadOnlySpan<float> audio, int radioId)
     {
         //only record if we need too
         if (!_stop && GlobalSettingsStore.Instance.GetClientSettingBool(GlobalSettingsKeys.RecordAudio))
-            _playerRawQueues[radioId]?.Write(transmission, 0, length);
+            _playerRawQueues[radioId]?.Write(audio);
     }
 
     public void AppendClientAudio(int radioId, IReadOnlyList<TransmissionSegment> segments)
@@ -297,48 +290,50 @@ public class AudioRecordingManager
             return;
         
         // Audio is preprocessed, all we need to do is run the filtering and mixdown.
-        var floatPool = ArrayPool<float>.Shared;
-
-        var mixLength = 0;
-        float[] mixBuffer = null;
+        PooledArray<float> mixBuffer = null;
         var disallowedTone = GlobalSettingsStore.Instance.GetClientSettingBool(GlobalSettingsKeys.DisallowedAudioTone);
         foreach (var segment in segments)
         {
-            if (_connectedClientsSingleton.TryGetValue(segment.OriginalClientGuid, out var client))
+            if (_connectedClientsSingleton.TryGetValue(segment.Descriptor.OriginalClientGuid, out var client))
             {
-                var segmentSpan = segment.Audio.AsSpan();
-                if (mixLength < segmentSpan.Length)
+                var segmentSpan = segment.Audio.Span;
+                if (mixBuffer == null || mixBuffer.Length < segmentSpan.Length)
                 {
-                    var resizedBuffer = floatPool.Rent(segmentSpan.Length);
+                    var previousLength = 0;
+                    var resizedBuffer = new PooledArray<float>(segmentSpan.Length);
                     if (mixBuffer != null)
                     {
-                        mixBuffer.AsSpan(0, mixLength).CopyTo(resizedBuffer);
-                        floatPool.Return(mixBuffer);
+                        previousLength = mixBuffer.Length;
+                        using (mixBuffer)
+                        {
+                            mixBuffer.Span.CopyTo(resizedBuffer.Span);
+                        }
                     }
 
                     // Make sure the newly allocated area is clear.
-                    resizedBuffer.AsSpan(mixLength, segmentSpan.Length - mixLength).Clear();
+                    resizedBuffer.Span.Slice(previousLength, segmentSpan.Length - previousLength).Clear();
                     mixBuffer = resizedBuffer;
-                    mixLength = segmentSpan.Length;
                 }
 
                 if (client.AllowRecord
-                    || segment.OriginalClientGuid == _clientGuid) // Assume that client intends to record their outgoing transmissions
+                    || segment.Descriptor.OriginalClientGuid == _clientGuid) // Assume that client intends to record their outgoing transmissions
                 {
-                    AudioManipulationHelper.MixArraysClipped(mixBuffer.AsSpan(0, segmentSpan.Length), segmentSpan);
+                    AudioManipulationHelper.MixArraysClipped(mixBuffer.Span.Slice(0, segmentSpan.Length), segmentSpan);
                 }
                 else if (disallowedTone)
                 {
                     var audioTone = AudioManipulationHelper.SineWaveOut(segmentSpan.Length, SampleRate, 0.25);
-                    AudioManipulationHelper.MixArraysClipped(mixBuffer.AsSpan(0, segmentSpan.Length), audioTone.AsSpan(0, audioTone.Length));
+                    AudioManipulationHelper.MixArraysClipped(mixBuffer.Span.Slice(0, segmentSpan.Length), audioTone.AsSpan(0, audioTone.Length));
                 }
             }
         }
 
-        if (mixLength > 0)
+        if (mixBuffer != null)
         {
-            _clientRawQueues[radioId].Write(mixBuffer, 0, mixLength);
-            floatPool.Return(mixBuffer);
+            using (mixBuffer)
+            {
+                _clientRawQueues[radioId].Write(mixBuffer.Span);
+            }
         }
     }
 }

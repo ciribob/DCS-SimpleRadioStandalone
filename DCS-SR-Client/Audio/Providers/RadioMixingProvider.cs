@@ -139,19 +139,19 @@ public class RadioMixingProvider : ISampleProvider
                             {
                                 segments.Add(segment);
                                 longestSegmentLength = Math.Max(longestSegmentLength, segment.Audio.Length);
-                                if (segment.Decryptable)
+                                if (segment.Descriptor.Decryptable)
                                 {
-                                    ky58Tone = segment.HasEncryption;
+                                    ky58Tone = segment.Descriptor.Encryption > 0;
 
-                                    if (!segment.IsSecondary)
+                                    if (!segment.Descriptor.IsSecondary)
                                     {
                                         ClientStateSingleton.Instance.DcsPlayerRadioInfo.radios[radioId].IsReceiving = true;
-                                        ClientStateSingleton.Instance.DcsPlayerRadioInfo.radios[radioId].ReceivedFrom = segment.ClientGuid;
+                                        ClientStateSingleton.Instance.DcsPlayerRadioInfo.radios[radioId].ReceivedFrom = segment.Descriptor.Guid;
                                     }
                                     else
                                     {
                                         ClientStateSingleton.Instance.DcsPlayerRadioInfo.radios[radioId].IsReceivingSecondary = true;
-                                        ClientStateSingleton.Instance.DcsPlayerRadioInfo.radios[radioId].ReceivedSecondaryFrom = segment.ClientGuid;
+                                        ClientStateSingleton.Instance.DcsPlayerRadioInfo.radios[radioId].ReceivedSecondaryFrom = segment.Descriptor.Guid;
                                     }
                                 }
                             }
@@ -198,6 +198,15 @@ public class RadioMixingProvider : ISampleProvider
 
                     // #TODO: pass receiving radio model name.
                     pipeline.ProcessSegments(targetSpan, segments, null);
+
+                    foreach (var segment in segments)
+                    {
+                        using (segment)
+                        {
+                            // Dispose it.
+                        }
+                    }
+                    segments.Clear();
 
                     //now clip all mixing
                     AudioManipulationHelper.ClipArray(targetSpan);

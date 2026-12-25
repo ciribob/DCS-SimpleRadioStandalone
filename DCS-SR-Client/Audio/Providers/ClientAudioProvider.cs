@@ -273,30 +273,30 @@ public class ClientAudioProvider : AudioProvider
         if (desired == 0)
             return null;
 
-        using var transmission = JitterBufferProviderInterface[radioId].Read(desired);
-        if (transmission.PCMMonoAudio.Length == 0)
+        var segment = JitterBufferProviderInterface[radioId].Read(desired);
+        if (segment.Audio.Length == 0)
         {
+            segment.Dispose();
             return null;
         }
 
-        AutomaticGainControls[radioId].Process(transmission.PCMMonoAudio.Span);
+        var segmentAudio = segment.Audio.Span;
+        AutomaticGainControls[radioId].Process(segmentAudio);
         
-
-        var segment = new TransmissionSegment(transmission);
-        var segmentAudio = segment.Audio.AsSpan();
-        if (transmission.Descriptor.Decryptable)
+        
+        if (segment.Descriptor.Decryptable)
         {
             
             //adjust for LOS + Distance + Volume
-            AdjustVolumeForLoss(transmission.Descriptor.Modulation, transmission.Descriptor.ReceivingPower, transmission.Descriptor.LineOfSightLoss, segmentAudio);
-            AddCockpitAmbientAudio(transmission.Descriptor.ReceivedRadio, transmission.Descriptor.Modulation, transmission.Descriptor.Ambient, segmentAudio);
+            AdjustVolumeForLoss(segment.Descriptor.Modulation, segment.Descriptor.ReceivingPower, segment.Descriptor.LineOfSightLoss, segmentAudio);
+            AddCockpitAmbientAudio(segment.Descriptor.ReceivedRadio, segment.Descriptor.Modulation, segment.Descriptor.Ambient, segmentAudio);
         }
         else
         {
             AddEncryptionFailureEffect(segmentAudio);
         }
 
-        Pipelines[radioId].Process(transmission.Descriptor, segmentAudio);
+        Pipelines[radioId].Process(segment.Descriptor, segmentAudio);
         return segment;
     }
 }

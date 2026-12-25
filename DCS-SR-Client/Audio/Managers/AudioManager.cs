@@ -405,11 +405,11 @@ public class AudioManager : IHandle<SRClientUpdateMessage>
                     //as its passthrough it comes out as PCM 16
                     _passThroughAudioProvider?.AddClientAudioSamples(clientAudio);
 
-                    var segment = _passThroughAudioProvider?.Read(clientAudio.ReceivedRadio, frame.Span.Length);
+                    using var segment = _passThroughAudioProvider?.Read(clientAudio.ReceivedRadio, frame.Span.Length);
 
                     if (segment != null)
                     {
-                        var audioSpan = segment.Audio.AsSpan();
+                        var audioSpan = segment.Audio.Span;
                         // passthrough, run without transforms.
                         if (_micWaveOutBuffer != null && _micWasapiPlayer != null)
                         {
@@ -426,7 +426,7 @@ public class AudioManager : IHandle<SRClientUpdateMessage>
                         //TODO fix this as we're only recording our own audio if passthrough is enabled?
                         if (recordAudio)
                         {
-                            _audioRecordingManager.AppendPlayerAudio(segment.Audio, audioSpan.Length, clientAudio.ReceivedRadio);
+                            _audioRecordingManager.AppendPlayerAudio(audioSpan, clientAudio.ReceivedRadio);
                         }
                     }
                 }

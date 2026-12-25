@@ -17,8 +17,6 @@ internal class VoiceJitterBuffer
     private JitterBuffer<JitterBufferAudio>.Packet _packet = null;
     private readonly JitterBuffer<JitterBufferAudio> _jitter = new(Constants.OUTPUT_SEGMENT_FRAMES);
 
-    private MissingPackets _missing = new();
-
     private readonly Lock _lock = new();
 
     private DeJitteredTransmission _lastTransmission;
@@ -46,7 +44,6 @@ internal class VoiceJitterBuffer
         // #TODO: lock (_lock) with C# 13
         using (_lock.EnterScope())
         {
-            _missing.Arrived(packet.timestamp, packet.timestamp + packet.span);
             _jitter.Put(packet);
         }
     }
@@ -70,19 +67,6 @@ internal class VoiceJitterBuffer
         }
     }
 
-    /// <summary>For our own voice: nothing gets lost, and a gap only means that we talked on another radio.</summary>
-    internal bool NeverLoses { get; init; }
-
-    int Fill()
-    {
-        if (NeverLoses) return 0;
-
-        using (_lock.EnterScope())
-        {
-            return _missing.Fill(_jitter.Gap);
-        }
-    }
-
     bool Available()
     {
         using (_lock.EnterScope())
@@ -96,13 +80,6 @@ internal class VoiceJitterBuffer
         // Hydrate the packet from the jitter buffer.
         while (_packet == null && Available())
         {
-            var fill = Fill();
-            if (fill > 0)
-            {
-                _packet = new JitterBuffer<JitterBufferAudio>.Packet { span = fill };
-                break;
-            }
-
             var status = Get(Constants.OUTPUT_SEGMENT_FRAMES, out _packet);
             switch (status)
             {
@@ -150,7 +127,6 @@ internal class VoiceJitterBuffer
                     // Want to read <fromBuffer> bytes from packet.
                     var startIndex = (int)(_packet.Data.Audio.Length - _packet.span);
                     var source = _packet.Data.Audio.AsSpan().Slice(startIndex, fromBuffer);
-                    _missing.Played(source);
                     source.CopyTo(buffer);
                     _packet.span -= source.Length;
                     read += source.Length;
@@ -158,7 +134,6 @@ internal class VoiceJitterBuffer
                 else
                 {
                     // 'fake' packet (insertion case).
-                    _missing.PlaySilence(buffer[..fromBuffer]);
                     _packet.span -= fromBuffer;
                     read += fromBuffer;
                 }
@@ -193,7 +168,6 @@ internal class VoiceJitterBuffer
             }
         }
 
-        if (read < count && _missing.PlayEnd(pcmSpan[read..])) read = count;
         Tick();
 
 
@@ -235,7 +209,6 @@ internal class VoiceJitterBuffer
         {
             _packet = null;
             _jitter.Reset();
-            _missing = new MissingPackets();
         }
     }
 

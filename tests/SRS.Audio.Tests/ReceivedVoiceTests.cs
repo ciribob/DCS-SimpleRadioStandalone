@@ -155,7 +155,7 @@ public class ReceivedVoiceTests
     [TestMethod]
     public void OurOwnVoiceIsNotLateAfterTalkingOnAnotherRadio() // was known bug #127
     {
-        using var client = new Listener(Plain, own: true);
+        using var client = new Listener(Plain);
         for (var packet = 0; packet < 40; packet++)
         {
             var other = packet is >= 20 and < 23;
@@ -165,12 +165,11 @@ public class ReceivedVoiceTests
     }
 
     [TestMethod]
-    public void ALostPacketIsNotTheEndOfATransmission() // was known bug #87
+    public void ALostPacketPlaysTheTones() // known bug #87, as in 2.5.0.0 until it is improved
     {
-        // the tone would play in the middle
         var without = Talk(Plain);
         var with = Talk(Plain with { RadioRxEndEffect = true });
-        CollectionAssert.AreEqual(without, with);
+        CollectionAssert.AreNotEqual(without, with);
         return;
 
         List<float> Talk(RadioEffectOptions profile)
@@ -206,12 +205,12 @@ public class ReceivedVoiceTests
         private readonly RadioMixingProvider _radio;
         private readonly ClientAudioProvider _voice;
 
-        public Listener(RadioEffectOptions profile, bool clean = false, bool own = false)
+        public Listener(RadioEffectOptions profile, bool clean = false)
         {
             Context = new TestAudioContext(profile);
             Context.Voices = new ReceivedVoiceOptions { IncomingAudioAGC = clean, IncomingAudioDenoise = clean };
             Recording = new AudioRecordingManager(Context);
-            _voice = new ClientAudioProvider(Context, own);
+            _voice = new ClientAudioProvider(Context);
             _radio = new RadioMixingProvider(WaveFormat.CreateIeeeFloatWaveFormat(Constants.OUTPUT_SAMPLE_RATE, 2),
                 Radio, Context, Recording);
             _radio.AddMixerInput(_voice);

@@ -16,7 +16,7 @@ voice, and a few decisions are open. Old and new clients and servers work togeth
 - **No singletons.** The program makes one client and hands it to the windows, so a program can also run several.
 - **New settings code.** Existing settings files are read as they are, including special characters that used to break.
 - **The DCS voice gateway** is new. It passes DCS voice chat on to SRS from the DCS server.
-- **Tests.** 656 run on Windows for every push, and five of the six test projects also run on Linux.
+- **Tests.** 653 run on Windows for every push, and five of the six test projects also run on Linux.
 
 220 bugs are listed in [known-bugs.md](known-bugs.md), many of them older than the rebuild, and about 175 are fixed. The most
 serious let any program remove or rename other players, or silence everyone. What users will notice is in
@@ -35,6 +35,19 @@ serious let any program remove or rename other players, or silence everyone. Wha
 
 These tests were run by scripts, so nobody has judged the sound by ear yet.
 
+## What is left before a beta
+
+A beta goes to people who asked for betas, so it can come before everything below is done. It needs:
+
+1. **Two people talking** for half an hour, with 2.5.0.0 on one side for part of it (D1 to D4 and D9 of the [test plan](live-test-plan.md)). Nobody has listened to the rebuild yet.
+2. **DCS once more** with the current code (C1 to C6): the radios' lock, presets and start-up have changed since the last run.
+3. **A real headset and joystick**, unplugged while connected (B5, B7).
+4. **The installer, over an installed 2.5.0.0,** and back again. It has only been read, never run.
+5. **Release files:** decide about the DCS voice gateway (#177: its DLLs aren't signed) and add the licence texts (#216).
+6. **Release notes:** Auto Connect obeys its switch now (#136), voice only from the address of the connection (#32), and going back: 2.5.0.0 can read the new settings files.
+
+The WPF client only. The Avalonia client has open faults (#199 to #201).
+
 ## What is left before a release
 
 **To test** ([live-test-plan.md](live-test-plan.md))
@@ -51,7 +64,7 @@ These tests were run by scripts, so nobody has judged the sound by ear yet.
 - **#177:** signing and scanning the two DLLs of the DCS voice gateway.
 - **#178:** GitHub shows a build as failed when VirusTotal is slow.
 - **#169:** whether MIDS should go silent while transmitting with realistic TX. It doesn't now, as in 2.5.0.0.
-- By ear or eye: MIDS tones (#44), how fast a hum fades (#82), the later end tone (#87) and the volume while dragging (#111).
+- By ear or eye: MIDS tones (#44), how fast a hum fades (#82) and the volume while dragging (#111).
 
 ## Done last
 

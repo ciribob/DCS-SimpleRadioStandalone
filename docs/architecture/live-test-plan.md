@@ -62,7 +62,6 @@ These are left, and need listening or trying first. Write yes or no:
 |---|---|---|---|---|
 | 111 | Overlay volumes change while dragging, and by clicking | When the handle is let go | B4 | |
 | 44 | MIDS calls: no start tone, and the MIDS end tone | Normal radio tones | C5 | |
-| 87 | The end tone comes 80 ms later | At once | B2, D1 | |
 | 82 | A constant hum fades in 2 s | 3 s | D2 | |
 
 ## B. Alone, without DCS
@@ -74,7 +73,7 @@ tested with the message that DCS would send. Both recording checks at the end of
 | | Do | Expect | # | OK |
 |---|---|---|---|---|
 | B1 | Start the client. Look at devices, profile, keys and favourites | All as in the installed client | | |
-| B2 | Audio Preview, then connect. In the server window turn on "External AWACS Mode (EAM)" and set a blue password. Connect the mode in the client, tune a radio to 251 AM and play the test voice | The voice is clear, with start and end tones | 87 | Script |
+| B2 | Audio Preview, then connect. In the server window turn on "External AWACS Mode (EAM)" and set a blue password. Connect the mode in the client, tune a radio to 251 AM and play the test voice | The voice is clear, with start and end tones | | Script |
 | B3 | Hold push-to-talk on the keyboard, then on the joystick. Select radios and change frequencies with your keys. Press the overlay key | Everything reacts once per press, and the overlay opens and closes | 89, 116 | Script: keyboard. Joystick to do |
 | B4 | Drag and click the volume while the test voice speaks | It follows at once | 111 | Script: drag |
 | B5 | Unplug the headset while the test voice speaks, then plug it in again. Do it once more while you hold the PTT | The default speakers take over in about 1 s, the headset again in about 2 s. No other microphone is live meanwhile, and the radio stops showing as sending | 76 | |
@@ -117,9 +116,10 @@ They can use this build or 2.5.0.0. Do D1 with both if you can, because both hav
 
 | | Do | Expect | # | OK |
 |---|---|---|---|---|
-| D1 | Talk normally for a few minutes, with short and long calls | Clear, no missing starts or ends, and the end tone sounds right | 87 | |
+| D1 | Talk normally for a few minutes, with short and long calls | Clear, no missing starts or ends, and the end tone sounds right | | |
 | D2 | Talk with a fan or engine noise nearby | The voice sounds as in 2.5.0.0, and the hum fades | 82 | |
-| D3 | The other person is on Wi-Fi and talks for a minute without letting go, perhaps during a download | Pauses sound natural. No tones in the middle of a sentence. No words are cut. If a hiccup delays the voice, the next transmission is on time again | 85, 86, 87 | |
+| D3 | The other person is on Wi-Fi and talks for a minute without letting go, perhaps during a download. Do it with both versions | As in 2.5.0.0: it can cut words and play tones in the middle of a sentence, but not more often. If a hiccup delays the voice, the next transmission is on time again | 85, 86, 87 | |
+| D9 | Hot mic without voice activation in a Huey or Apache, for half an hour | The voice is as late at the end as at the start | 188 | |
 | D4 | **Weak signals:** line of sight and distance limits on. Fly out to 80–100% of the range, then behind a ridge. Do it with both versions | The same loudness in both | 42 | |
 | D5 | Both talk at once on one frequency, then one on two radios together | As in 2.5.0.0 | | |
 | D6 | The other person pulls the network cable | They leave the list after about 45 s, and can come back | 2, 34 | |

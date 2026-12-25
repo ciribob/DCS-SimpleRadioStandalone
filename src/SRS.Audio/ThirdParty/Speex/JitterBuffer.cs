@@ -562,23 +562,6 @@ internal sealed class JitterBuffer<T>
         }
     }
 
-    /// <summary>How much is missing between what was fetched last and the next packet that is there.</summary>
-    public long Gap
-    {
-        get
-        {
-            if (reset_state) return 0;
-
-            // an insertion comes first, and moves the pointer back to where it was
-            var from = pointer_timestamp + interp_requested;
-            var next = long.MaxValue;
-            foreach (var packet in packets)
-                if (packet != null && packet.timestamp + packet.span > from)
-                    next = Math.Min(next, packet.timestamp);
-            return next == long.MaxValue ? 0 : Math.Max(0, next - from);
-        }
-    }
-
     public void Tick()
     {
         // Automatically adjust the buffering delay if requested

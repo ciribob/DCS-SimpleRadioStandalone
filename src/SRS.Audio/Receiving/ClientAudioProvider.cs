@@ -27,8 +27,7 @@ internal class ClientAudioProvider : AudioProvider
     private readonly IClientAudioContext _context;
     private readonly SpeexPreprocessorProvider _preprocessProvider = new SpeexPreprocessorProvider();
 
-    /// <param name="own">For our own voice, which has no lost packets.</param>
-    public ClientAudioProvider(IClientAudioContext context, bool own = false)
+    public ClientAudioProvider(IClientAudioContext context)
     {
         _context = context;
         _audioEffectProvider = context.Sounds.Effects;
@@ -40,7 +39,7 @@ internal class ClientAudioProvider : AudioProvider
 
         for (var i = 0; i < radios; i++)
             VoiceJitterBuffer[i] =
-                new VoiceJitterBuffer(new WaveFormat(Constants.OUTPUT_SAMPLE_RATE, 1)) { NeverLoses = own };
+                new VoiceJitterBuffer(new WaveFormat(Constants.OUTPUT_SAMPLE_RATE, 1));
 
 
         _ambientEffectProgress = new Dictionary<string, int>[radios];

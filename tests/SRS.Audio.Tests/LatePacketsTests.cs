@@ -49,7 +49,7 @@ public class LatePacketsTests
     }
 
     [TestMethod]
-    public void UnevenPacketsHardlyLoseSpeech() // known bug #86
+    public void UnevenPacketsLoseSpeech() // known bugs #85 and #86, as in 2.5.0.0 until they are improved
     {
         var words = Words();
         var holes = 0;
@@ -63,31 +63,26 @@ public class LatePacketsTests
             lost += words.Take(played.End).Count(IsLoud) - played.Sound.Count(IsLoud);
         }
 
-        // 251 in 2.4.1.0
-        Assert.IsLessThan(2, holes);
-        // about 34 ms each time, where the jitter buffer has more in reserve than it needs. As in 2.5.0.0
-        Assert.IsLessThan(10 * 48 * 45, lost);
+        // as many as in 2.4.1.0 and 2.5.0.0. Known bug #85
+        Assert.AreEqual(251, holes);
+        // about 0.6 s of each half minute
+        Assert.AreEqual(0.58, lost / 48000.0 / 10, 0.02);
     }
 
+    /// <summary>
+    ///     As in 2.5.0.0, until it is improved: docs/architecture/sound-compared-with-2.5.0.0.md. The next packet plays at
+    ///     once, so what follows comes earlier and nothing is left for packets that come late.
+    /// </summary>
     [TestMethod]
-    [DataRow(0, 1, 0, DisplayName = "nothing in reserve")]
-    [DataRow(60, 1, 0, DisplayName = "something in reserve")]
-    [DataRow(60, 5000, 0, DisplayName = "somebody who has talked before")] // was known bug #126
-    [DataRow(0, 5000, 300, DisplayName = "after an encryption tone")]
-    public void ALostPacketLeavesItsPlaceEmpty(int reserve, int first, int tone) // was known bug #85
+    public void ALostPacketUsesUpWhatIsWaiting() // known bug #85
     {
         var sound = Enumerable.Range(0, Packets * Frame).Select(Tone).ToArray();
-        var played = Play(sound, packet => Hiccup(packet - 5, reserve), 10,
-            packet => packet >= 100 && packet % 50 == 0, first: first, pause: tone);
+        bool Lost(int packet) => packet >= 100 && packet % 50 == 0;
 
-        var caughtUp = reserve > 0 ? 40 : 0;
-        Assert.AreEqual(played.Delay(3) - caughtUp, played.Delay(27), 1, "it stays as late as it was");
-        Assert.AreEqual(0, played.Holes, "the transmission goes on");
-        // the tone itself has 0.012, and the start of the transmission 0.3
-        Assert.IsLessThan(0.03f,
-            played.Sound.Skip(48000).Zip(played.Sound.Skip(48001), (a, b) => Math.Abs(a - b)).Max(), "no clicks");
-        var empty = played.Sound.Skip(48000).Count(sample => sample == 0) / 48;
-        Assert.AreEqual(13 * 30, empty, 13 * 5, "40 ms, of which 10 fade out");
+        var reserve = Play(sound, packet => Hiccup(packet - 5, 200), 10, Lost);
+        Assert.IsGreaterThan(reserve.Delay(27) + 100, reserve.Delay(3));
+        var none = Play(sound, _ => 0, 10, Lost);
+        Assert.AreEqual(13, none.Holes, "and with nothing waiting there is a hole each time");
     }
 
     [TestMethod]
@@ -137,7 +132,7 @@ public class LatePacketsTests
     }
 
     private static Played Play(float[] sound, Func<int, double> late, int read, Func<int, bool> lost = null,
-        int numbers = 1, int first = 1, int pause = 0, int packets = Packets)
+        int numbers = 1, int packets = Packets)
     {
         var buffer = new VoiceJitterBuffer(new WaveFormat(48000, 1));
         var arrivals = Enumerable.Range(0, packets).Where(packet => lost?.Invoke(packet) != true)
@@ -157,17 +152,9 @@ public class LatePacketsTests
                 newest = Math.Max(newest, packet);
                 buffer.AddSamples(new JitterBufferAudio
                 {
-                    PacketNumber = (ulong)(packet * numbers + first),
+                    PacketNumber = (ulong)(packet * numbers + 1),
                     Audio = sound[(packet % Packets * Frame)..((packet % Packets + 1) * Frame)]
                 });
-            }
-
-            // the radio plays a tone first, and reads nothing
-            if (now is > 0 && now <= pause)
-            {
-                heard.AddRange(new float[48 * read]);
-                delays.Add(0);
-                continue;
             }
 
             var count = 48 * read;

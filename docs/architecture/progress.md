@@ -28,6 +28,7 @@ serious let any program remove or rename other players, or silence everyone. Wha
 |---|---|
 | Old client on the new server, new client on the old server | Connects, and voice is heard |
 | DIS Gateway, two older compiled versions | Its tests pass |
+| Both clients side by side with the same input: 100 aircraft types, 1,743 comparisons, and sound in about 100 situations | The same, apart from decided changes: [side-by-side.md](side-by-side.md) |
 | In DCS: Hornet, Huey, F-15C, A-10C II | Auto connect, cockpit radios, guard, MIDS, push-to-talk and reconnecting work |
 | Without DCS: overlays, keys, server window, recordings, External AWACS | Work |
 | Linux | The libraries pass their tests. A build of the command line server ran in an Ubuntu container. The released server package has never been started |

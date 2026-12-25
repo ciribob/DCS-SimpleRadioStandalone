@@ -2,7 +2,7 @@ using System.Threading;
 
 namespace SRS.Client.Desktop;
 
-/// <summary>Two clients would listen to the same game. The WPF and the Avalonia client look for each other as well.</summary>
+/// <summary>Two clients would listen to the same game.</summary>
 public static class OnlyClient
 {
     private static Mutex? _held;

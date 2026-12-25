@@ -2,7 +2,7 @@
 
 For a desktop client in Avalonia, WPF or another toolkit. What the windows show and do is in **SRS.Client.ViewModels**, which knows no toolkit. You write the views, and a few small classes for what differs between desktops. Read [Build your own SRS client](build-your-own-client.md) first if you only need voice.
 
-The examples to compare with are the WPF client, in `src/SRS.Client.WPF`, and the smaller, unfinished Avalonia one, in `src/SRS.Client.Avalonia`.
+The examples to compare with are the WPF client, in `src/SRS.Client.WPF`, and the smaller, unfinished Avalonia one, in `src/SRS.Client.Avalonia` on the branch [`modernisation/avalonia-client`](https://github.com/ciribob/DCS-SimpleRadioStandalone/tree/modernisation/avalonia-client).
 
 ## What there is
 
@@ -34,7 +34,7 @@ A server has the same in **SRS.Server.ViewModels**: `ServerViewModel`, refreshed
 | `IKeys` | Names of keys and actions, waiting for a press | `InputDevices` does the work for any `IInputBackend` |
 | `OverlayWords` | The few words in the overlays | English if you leave it out |
 
-`IAudioBackend` and `IInputBackend` are what differs between systems. For Windows there are `WasapiBackend` and `DirectInputBackend`, for Linux `MiniAudioBackend` and `LinuxInputBackend`. `NullAudioBackend` has no devices and is handy for tests.
+`IAudioBackend` and `IInputBackend` are what differs between systems. For Windows there are `WasapiBackend` and `DirectInputBackend`, for Linux `MiniAudioBackend` and `LinuxInputBackend`, on the same branch. `NullAudioBackend` has no devices and is handy for tests.
 
 ## Threads
 
@@ -200,4 +200,4 @@ Make an `InputDevices` with your `IInputBackend`, and a `KeyListener` with the s
 
 ## What isn't in the libraries
 
-In this repository, `SRS.Client.Desktop` has what the WPF and the Avalonia client share and isn't a package: sound and keys as above, which window is open, allowing only one instance, running as administrator, the arguments, the log file, bringing DCS to the front, checking that windows are on a screen, and WebRTC voice detection (`SRSClient.VoiceDetector`). Copy what you need. The tray icon is each program's own.
+In this repository, `SRS.Client.Desktop` has what a desktop client needs besides its windows and isn't a package: sound and keys as above, which window is open, allowing only one instance, running as administrator, the arguments, the log file, bringing DCS to the front, checking that windows are on a screen, and WebRTC voice detection (`SRSClient.VoiceDetector`). Copy what you need. The tray icon is each program's own.

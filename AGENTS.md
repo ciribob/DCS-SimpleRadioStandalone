@@ -58,15 +58,14 @@ Libraries and programs are in `src/`, their tests in `tests/`, everything else t
 | `src/SRS.Audio/`, `src/SRS.Audio.Devices*/` | Receiving, effects, mixing, recording; sound devices per platform |
 | `src/SRS.Client.Net/`, `src/SRS.Client.Core/` | Connections, and a complete client without windows |
 | `src/SRS.Adapters.*/` | Links to games. DCS has LotATC and VAICOM with it |
-| `src/SRS.Input/`, `src/SRS.Input.DirectInput/`, `src/SRS.Input.Linux/` | Keys and bindings; the Windows and Linux devices |
+| `src/SRS.Input/`, `src/SRS.Input.DirectInput/` | Keys and bindings; the Windows devices |
 | `src/SRS.Server.Core/` | The server without a window |
 | `src/SRS.Client.ViewModels/`, `src/SRS.Server.ViewModels/` | What the windows show and do, without WPF |
-| `src/SRS.Client.Desktop/` | What the WPF and Avalonia clients share besides view models: start, sound, keys, which window is open |
+| `src/SRS.Client.Desktop/` | What a desktop client needs besides view models: start, sound, keys, which window is open |
 | `src/SRS.Updates/` | Check for new releases |
 | `src/SRS.Texts/` | Translated texts that the client and server windows share |
 | `src/SharedAudio/` | The native libraries of `SRS.Audio`: Opus, SpeexDSP and LAME. No code. What each platform has is in its `README.md` |
 | `src/SRS.Client.WPF/` | WPF client and radio overlay (`SR-ClientRadio.exe`) |
-| `src/SRS.Client.Avalonia/` | The same client in Avalonia (`SR-ClientRadio-Avalonia.exe`), for comparison. Unfinished and not released, see `docs/architecture/avalonia-client.md` |
 | `src/SRS.Server.WPF/` | WPF server GUI (`SRS-Server.exe`) |
 | `src/SRS.Server.CommandLine/` | Headless server (`SRS-Server-Commandline`); publishes win-x64 and linux-x64 |
 | `src/SRS.ExternalAudio/` | External audio client/relay (`DCS-SR-ExternalAudio.exe`) |
@@ -94,7 +93,7 @@ Libraries and programs are in `src/`, their tests in `tests/`, everything else t
   selected by the `model` name in Lua. See `src/SRS.Audio/Files/RadioModels/HOWTO.md`.
 
 A diagram and a tour are in `docs/architecture/overview.md`, the design and its reasons in `modernisation-plan.md` beside it. Log bugs in `known-bugs.md` and every
-noticeable change since 2.5.0.0 in `changes-since-2.5.0.0.md`, both in the same folder.
+noticeable change since 2.5.0.0 in `changes-since-2.5.0.0.md`, both in the same folder. **Behaviour stays that of 2.5.0.0 unless the maintainer decides otherwise.**
 
 ## Conventions
 

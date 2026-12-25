@@ -16,7 +16,7 @@ full checklist: tick a row there once it is checked. Numbers such as #44 are bug
 ## Setup
 
 The test build is in `install-build-2`. It isn't in git. It was made on 25 December 2026 from commit `f193df7a`, with
-`publish.ps1 -NoSign -NoRedist`, and the Avalonia client was added to its `Client` folder by hand. It has the fixes of the
+`publish.ps1 -NoSign -NoRedist`, and has the Avalonia client in its `Client` folder, which is no longer part of this branch. It has the fixes of the
 [review](review-2026-12-25.md) and the four structure changes, and its voice path is that of 2.5.0.0 except for
 [these differences](sound-compared-with-2.5.0.0.md). The packaged programs were started, a call was heard, and it has been in DCS, see part C.
 

@@ -15,8 +15,6 @@ using SRS.Protocol;
 using SRS.Protocol.Player;
 using SRS.Radios.State;
 using SRS.Tests.Support;
-using AvaloniaAWACSOverlay = SRS.Client.Avalonia.Overlays.AWACSOverlayWindow;
-using AvaloniaRadioOverlay = SRS.Client.Avalonia.Overlays.RadioOverlayWindow;
 
 namespace SRS.Programs.Tests.UI;
 
@@ -57,23 +55,6 @@ public class OverlayRecordingTests
             using var driver = new WPFOverlayDriver(overlay == "radio"
                 ? new RadioOverlayWindow(Session, new FakeDesktop())
                 : new AwaRadioOverlayWindow(Session, new FakeDesktop()));
-            Golden.AssertText($"overlay-{overlay}-{seed}.txt", Record(driver, player, new Random(seed)));
-        }));
-    }
-
-    /// <summary>The same recordings: both clients must show the same and do the same.</summary>
-    [TestMethod]
-    [DataRow("radio", 1)]
-    [DataRow("radio", 2)]
-    [DataRow("awacs", 1)]
-    [DataRow("awacs", 2)]
-    public void TheAvaloniaOverlayGoesAsTheWPFOne(string overlay, int seed)
-    {
-        WithPlayer(player => AvaloniaThread.Run(() =>
-        {
-            using var driver = new AvaloniaOverlayDriver(overlay == "radio"
-                ? new AvaloniaRadioOverlay(Session, new FakeDesktop())
-                : new AvaloniaAWACSOverlay(Session, new FakeDesktop()));
             Golden.AssertText($"overlay-{overlay}-{seed}.txt", Record(driver, player, new Random(seed)));
         }));
     }

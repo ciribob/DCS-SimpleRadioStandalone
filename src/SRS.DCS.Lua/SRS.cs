@@ -103,7 +103,7 @@ public sealed class SRS
 
     static bool IsRunning()
     {
-        return IsRunning("sr-clientradio") || IsRunning("sr-clientradio-avalonia");
+        return IsRunning("sr-clientradio");
     }
 
     static bool IsRunning(string program)

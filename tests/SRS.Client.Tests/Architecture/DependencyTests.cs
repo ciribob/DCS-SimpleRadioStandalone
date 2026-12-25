@@ -5,7 +5,6 @@ using Microsoft.VisualStudio.TestTools.UnitTesting;
 using SRS.Adapters.DCS;
 using SRS.Audio;
 using SRS.Audio.Devices;
-using SRS.Audio.Devices.MiniAudio;
 using SRS.Audio.Devices.Wasapi;
 using SRS.Client.Core;
 using SRS.Client.Desktop;
@@ -13,7 +12,6 @@ using SRS.Client.Net;
 using SRS.Client.ViewModels;
 using SRS.Input;
 using SRS.Input.DirectInput;
-using SRS.Input.Linux;
 using SRS.Protocol;
 using SRS.Radios.State;
 using SRS.Server.Core;
@@ -31,8 +29,7 @@ public class DependencyTests
     private static readonly Type[] Libraries =
     [
         typeof(UDPVoicePacket), typeof(ClientSettingsStore), typeof(IClientAudioContext), typeof(IAudioBackend),
-        typeof(WasapiBackend), typeof(MiniAudioBackend), typeof(IInputDevice), typeof(DirectInputBackend),
-        typeof(LinuxInputBackend),
+        typeof(WasapiBackend), typeof(IInputDevice), typeof(DirectInputBackend),
         typeof(PlayerState),
         typeof(ServerConnection), typeof(ClientSession), typeof(ClientListViewModel), typeof(SRSServer),
         typeof(ServerViewModel),
@@ -65,8 +62,6 @@ public class DependencyTests
         AssertDependsOnlyOn(typeof(IAudioBackend), "SRS.Audio.Devices", "NAudio.Core", "NLog");
         AssertDependsOnlyOn(typeof(WasapiBackend), "SRS.Audio.Devices.Wasapi", "SRS.Audio.Devices",
             "NAudio.Core", "NAudio.Wasapi", "NLog");
-        AssertDependsOnlyOn(typeof(MiniAudioBackend), "SRS.Audio.Devices.MiniAudio", "SRS.Audio.Devices", "NAudio.Core",
-            "NLog");
     }
 
     [TestMethod]
@@ -75,8 +70,6 @@ public class DependencyTests
         AssertDependsOnlyOn(typeof(IInputDevice), "SRS.Input", "SRS.Settings", "NLog");
         AssertDependsOnlyOn(typeof(DirectInputBackend), "SRS.Input.DirectInput", "SRS.Input", "SRS.Settings", "SharpDX",
             "SharpDX.DirectInput", "SharpDX.XInput", "NLog");
-        AssertDependsOnlyOn(typeof(LinuxInputBackend), "SRS.Input.Linux", "SRS.Input", "SRS.Input.DirectInput",
-            "SRS.Settings", "SharpDX.DirectInput", "NLog");
     }
 
     [TestMethod]

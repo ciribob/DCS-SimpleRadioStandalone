@@ -5,7 +5,6 @@ using System.Threading;
 using Microsoft.VisualStudio.TestTools.UnitTesting;
 using NAudio.Wave;
 using SRS.Audio.Devices;
-using SRS.Audio.Devices.MiniAudio;
 using SRS.Audio.Devices.Wasapi;
 using SRS.Tests.Support;
 
@@ -148,8 +147,7 @@ public class NullAudioBackendTests : AudioBackendTests
 
 /// <summary>
 ///     Only on computers with a virtual cable, so that nobody hears the tests and they don't listen to anybody: VB-Audio
-///     Virtual Cable (vb-audio.com/Cable) on Windows, and on Linux
-///     <c>pactl load-module module-null-sink sink_name=srs_test_cable norewinds=1</c> (without the last part it works in steps of up to 2 seconds).
+///     Virtual Cable (vb-audio.com/Cable).
 /// </summary>
 public abstract class CableBackendTests : AudioBackendTests
 {
@@ -158,17 +156,10 @@ public abstract class CableBackendTests : AudioBackendTests
     protected override (IAudioBackend Backend, string Input, string Output) Open()
     {
         var backend = Create();
-        var input = backend.Inputs().FirstOrDefault(device => IsCable(device, "CABLE Output"));
-        var output = backend.Outputs().FirstOrDefault(device => IsCable(device, "CABLE Input"));
+        var input = backend.Inputs().FirstOrDefault(device => device.Name.StartsWith("CABLE Output"));
+        var output = backend.Outputs().FirstOrDefault(device => device.Name.StartsWith("CABLE Input"));
         if (input == null || output == null) Assert.Inconclusive("Needs a virtual cable");
         return (backend, input.Id, output.Id);
-    }
-
-    private static bool IsCable(AudioDevice device, string windowsName)
-    {
-        return OperatingSystem.IsWindows()
-            ? device.Name.StartsWith(windowsName)
-            : device.Id.StartsWith("srs_test_cable");
     }
 
     [TestMethod]
@@ -210,33 +201,5 @@ public class WasapiBackendTests : CableBackendTests
     {
         if (!OperatingSystem.IsWindows()) Assert.Inconclusive("Windows only");
         return new WasapiBackend();
-    }
-}
-
-[TestClass]
-[DoNotParallelize]
-[TestCategory("Devices")]
-public class MiniAudioBackendTests : CableBackendTests
-{
-    protected override IAudioBackend Create()
-    {
-        try
-        {
-            return new MiniAudioBackend();
-        }
-        catch (InvalidOperationException) when (!OperatingSystem.IsWindows())
-        {
-            Assert.Inconclusive("Needs PulseAudio, PipeWire or ALSA");
-            return null;
-        }
-    }
-
-    [TestMethod]
-    public void DevicesHaveTheSameIdsAsInTheOtherWindowsBackend()
-    {
-        if (!OperatingSystem.IsWindows()) Assert.Inconclusive("Windows only");
-        var windows = new WasapiBackend();
-        CollectionAssert.AreEquivalent(windows.Inputs().ToList(), Backend.Inputs().ToList());
-        CollectionAssert.AreEquivalent(windows.Outputs().ToList(), Backend.Outputs().ToList());
     }
 }

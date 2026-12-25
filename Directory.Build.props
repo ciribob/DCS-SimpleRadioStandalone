@@ -12,7 +12,7 @@
         <!-- What starts with SRS. is a library, except tests and these programs. By folder: WPF also compiles under another project name. -->
         <ProjectFolder>$([System.IO.Path]::GetFileName($(MSBuildProjectDirectory)))</ProjectFolder>
         <IsLibrary Condition="$(ProjectFolder.StartsWith('SRS.')) And !$(ProjectFolder.EndsWith('.Tests'))">true</IsLibrary>
-        <IsLibrary Condition="$([System.String]::new(';SRS.Client.WPF;SRS.Client.Avalonia;SRS.Server.WPF;SRS.Server.CommandLine;SRS.ExternalAudio;SRS.DCS.Lua;').Contains(';$(ProjectFolder);'))">false</IsLibrary>
+        <IsLibrary Condition="$([System.String]::new(';SRS.Client.WPF;SRS.Server.WPF;SRS.Server.CommandLine;SRS.ExternalAudio;SRS.DCS.Lua;').Contains(';$(ProjectFolder);'))">false</IsLibrary>
     </PropertyGroup>
     <!-- Programs. Releases have no debug symbols; those of the tests say where one failed. -->
     <PropertyGroup Condition="'$(MSBuildProjectName)' != 'DCS-SRS-Mobile' And '$(IsLibrary)' != 'true'">

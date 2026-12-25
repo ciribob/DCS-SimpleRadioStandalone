@@ -1,7 +1,0 @@
-build/
-*.obj
-*.lib
-*.exp
-*.dll
-*.log
-.vs/

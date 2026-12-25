@@ -140,7 +140,7 @@ They can use this build or 2.5.0.0. Do D1 with both if you can, because both hav
 | E6 | An Xbox controller | Buttons can be assigned and used | 90 | |
 | E7 | Windows set to German | The map link and lobby frequencies work | 38, 105 | |
 
-**Not in this plan:** the DCS voice gateway, dark mode, JF-17 data link, `lua-srs.dll`, the radio export from GameGUI and the new key bindings in DCS. They came
+**Not in this plan:** dark mode, JF-17 data link, `lua-srs.dll`, the radio export from GameGUI and the new key bindings in DCS. They came
 from other branches and need their own check. The rows of the checklist marked "Tests" need nothing by hand.
 
 **Recording (#155), alone, 2 min.** Turn on recording in the settings, connect, talk on a radio, and close the window while

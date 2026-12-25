@@ -66,4 +66,4 @@ LotATC, VAICOM and commands from other programs come in the same way. Without a 
 
 ## Tests
 
-Each library has its tests in `tests/<library>.Tests`, or in the one that covers its layer. `SRS.Programs.Tests` has the windows, game links, gateway and External Audio, and is the only one that needs Windows. Many compare with recordings made from the old code, so a change in behaviour shows up as a difference in a file.
+Each library has its tests in `tests/<library>.Tests`, or in the one that covers its layer. `SRS.Programs.Tests` has the windows, game links and External Audio, and is the only one that needs Windows. Many compare with recordings made from the old code, so a change in behaviour shows up as a difference in a file.

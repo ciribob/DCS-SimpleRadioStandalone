@@ -482,13 +482,6 @@
           "WebRtcVadSharp": "[1.3.2, )"
         }
       },
-      "srs-gateway": {
-        "type": "Project",
-        "dependencies": {
-          "SRS.Audio": "[1.0.0, )",
-          "SRS.Client.Net": "[1.0.0, )"
-        }
-      },
       "SRS-Server": {
         "type": "Project",
         "dependencies": {

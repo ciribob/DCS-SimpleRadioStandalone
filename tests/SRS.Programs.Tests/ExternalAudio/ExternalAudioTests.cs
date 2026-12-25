@@ -6,7 +6,7 @@ using SRS.Protocol;
 using SRS.Protocol.Player;
 using SRS.Tests.Support;
 
-namespace SRS.Programs.Tests.Gateway;
+namespace SRS.Programs.Tests.ExternalAudio;
 
 /// <summary>External Audio is started by scripts, so it has to end whatever happens.</summary>
 [TestClass]

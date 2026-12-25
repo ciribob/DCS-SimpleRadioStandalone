@@ -17,7 +17,6 @@
     <ItemGroup>
         <ProjectReference Include="..\..\src\SRS.Client.Avalonia\SRS.Client.Avalonia.csproj" />
         <ProjectReference Include="..\..\src\SRS.Client.WPF\SRS.Client.WPF.csproj" />
-        <ProjectReference Include="..\..\src\SRS.DCS.Gateway\SRS.DCS.Gateway.csproj" />
         <ProjectReference Include="..\..\src\SRS.ExternalAudio\SRS.ExternalAudio.csproj" />
         <ProjectReference Include="..\..\src\SRS.Server.WPF\SRS.Server.WPF.csproj" />
     </ItemGroup>

@@ -1,8 +1,0 @@
-{
-  "SRSHost": "127.0.0.1",
-  "SRSPort": 5002,
-  "GatewayName": "DCS Voice Gateway",
-  "DummyNamePrefix": "[DCS] ",
-  "FrequencyRoundingHz": 5000,
-  "WithdrawForRealSRSClients": true
-}

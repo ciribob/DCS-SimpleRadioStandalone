@@ -15,7 +15,7 @@ voice, and a few decisions are open. Old and new clients and servers work togeth
 - **What both desktop clients do without windows** is in `SRS.Client.Desktop`.
 - **No singletons.** The program makes one client and hands it to the windows, so a program can also run several.
 - **New settings code.** Existing settings files are read as they are, including special characters that used to break.
-- **The DCS voice gateway** is new. It passes DCS voice chat on to SRS from the DCS server.
+- **The DCS voice gateway**, which passes DCS voice chat on to SRS, isn't part of this. It is on the branch `modernisation/dcs-gateway`.
 - **Tests.** 653 run on Windows for every push, and five of the six test projects also run on Linux.
 
 220 bugs are listed in [known-bugs.md](known-bugs.md), many of them older than the rebuild, and about 175 are fixed. The most
@@ -43,7 +43,7 @@ A beta goes to people who asked for betas, so it can come before everything belo
 2. **DCS once more** with the current code: done by a script on 25 December 2026 (C1 to C5, C8). Presets and the overlay above a full screen DCS weren't part of it.
 3. **A real headset and joystick**, unplugged while connected (B5, B7).
 4. **The installer, over an installed 2.5.0.0,** and back again. Done on copies on 25 December 2026, both ways. The real one is still to do: [installer test plan](installer-test-plan.md).
-5. **Release files:** decide about the DCS voice gateway (#177: its DLLs aren't signed) and add the licence texts (#216).
+5. **Release files:** add the licence texts (#216).
 6. **Release notes:** Auto Connect obeys its switch now (#136), voice only from the address of the connection (#32), and going back: 2.5.0.0 can read the new settings files.
 
 The WPF client only. The Avalonia client has open faults (#199 to #201).
@@ -61,7 +61,6 @@ The WPF client only. The Avalonia client has open faults (#199 to #201).
 
 - **#176:** limits on connections, External AWACS password attempts and frequencies per packet. Any program can also claim to be
   a gateway and hear every side. 2.5.0.0 is the same.
-- **#177:** signing and scanning the two DLLs of the DCS voice gateway.
 - **#178:** GitHub shows a build as failed when VirusTotal is slow.
 - **#169:** whether MIDS should go silent while transmitting with realistic TX. It doesn't now, as in 2.5.0.0.
 - By ear or eye: MIDS tones (#44), how fast a hum fades (#82) and the volume while dragging (#111).

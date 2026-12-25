@@ -17,7 +17,7 @@ This tests the update from 2.5.0.0, and the way back. Read on 25 December 2026 i
 | Start menu | `DCS-SRS Client.lnk` for all users, if ticked |
 | Visual C++ | Runs `VC_redist.x64.exe` from its own folder, last. **If the file is missing it says the installation failed and opens Discord, although everything was installed** (#221). A build made with `-NoRedist` doesn't have it |
 
-Changes of your own to `awacs-radios.json` are lost, as in 2.5.0.0. The DCS voice gateway is not installed.
+Changes of your own to `awacs-radios.json` are lost, as in 2.5.0.0.
 
 ## Part 1. Rehearsal on copies
 

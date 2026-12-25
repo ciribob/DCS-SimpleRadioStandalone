@@ -1,6 +1,8 @@
 # Installer test plan
 
-The new installer has been read, but never run. Its code is that of 2.5.0.0 apart from the order of two `using` lines; what it installs is new.
+**Part 1 was done on 25 December 2026** with the build of `f193df7a` and the released 2.5.0.0, see the results below. Part 2 is still to do.
+
+The installer's code is that of 2.5.0.0 apart from the order of two `using` lines; what it installs is new.
 This tests the update from 2.5.0.0, and the way back. Read on 25 December 2026 in `tools/Installer/MainWindow.xaml.cs`.
 
 ## What the installer changes
@@ -41,6 +43,21 @@ Nothing installed is touched: the installer lets you type both paths.
 | I6 | Back to 2.5.0.0 | Installs, starts, and has the settings, also those changed in the new version |
 | I7 | A server running during the update | Known fault (#215): see what the user is told |
 | I8 | Run it twice | The second time gives the same result |
+
+### Results of 25 December 2026
+
+| | Result |
+|---|---|
+| I1 | **Passed.** All 193 files are those of the package. `sni.dll` goes, which nothing uses. One sound file keeps the capitals of its old name, which Windows ignores |
+| I2 | **Passed.** Nothing changed |
+| I3 | **Passed.** Scripts of another version were in one profile, and nothing of them is left. Lines of other mods stay |
+| I4 | **Passed** |
+| I5 | **Passed.** The first start adds the new settings and keeps an `.old-format.bak` of each file. The client connected with the old window position, sound devices and address. With "Require admin" on it restarts itself with the same settings (#207) |
+| I6 | **Passed.** All files are those of 2.5.0.0, and its client reads the settings of the new one, also the changed address. The 2.5.0.0 server wasn't started. `SR-ClientRadio-Avalonia.exe` and its three libraries stay behind, if a package has them |
+| I7 | **Failed**, as in 2.5.0.0 (#215): "Error with installation", after the client and other programs were deleted. Tried with a lock on `SRS-Server.exe` instead of a running server. Installing again repairs it |
+| I8 | **Passed** |
+
+The client and server were started from an identical copy elsewhere, with the settings of the test folder.
 
 ## Part 2. The real update
 

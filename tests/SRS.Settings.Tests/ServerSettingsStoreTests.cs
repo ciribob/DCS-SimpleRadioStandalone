@@ -37,7 +37,7 @@ public class ServerSettingsStoreTests
     [TestMethod]
     public void DefaultValues()
     {
-        var all = ServerSettings.Map.ToDictionary(new ServerSettings(), ServerSettings.Map.Keys.ToHashSet());
+        var all = ServerSettings.Map.ToDictionary(new ServerSettings());
         Golden.AssertText("server_defaults.txt", MaskApiKey(Lines(all)));
     }
 

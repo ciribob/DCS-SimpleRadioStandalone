@@ -77,7 +77,7 @@ public sealed class ServerSettingsStore : FileSettingsStore<ServerSettings>, IDi
     public Dictionary<string, string> ToClientSettings()
     {
         var current = Current;
-        var settings = ServerSettings.Map.ToDictionary(current, ServerSettings.SentToClients);
+        var settings = ServerRules.RulesMap.ToDictionary(current);
         settings["SERVER_PRESETS"] = current.PresetsEnabled ? _channels.Value : "{}";
         settings["SERVER_EAM_RADIO_PRESET"] = current.ExternalAWACSRadioPresetEnabled ? _awacsRadios.Value : "[]";
         return settings;

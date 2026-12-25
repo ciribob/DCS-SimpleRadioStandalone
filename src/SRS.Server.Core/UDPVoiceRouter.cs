@@ -69,8 +69,8 @@ internal class UDPVoiceRouter
 
     private void UpdateFrequencies(ServerSettings settings)
     {
-        _testFrequencies = ServerSettings.ParseFrequencies(settings.TestFrequencies);
-        _globalFrequencies = ServerSettings.ParseFrequencies(settings.GlobalLobbyFrequencies);
+        _testFrequencies = ServerRules.ParseFrequencies(settings.TestFrequencies);
+        _globalFrequencies = ServerRules.ParseFrequencies(settings.GlobalLobbyFrequencies);
         Logger.Info($"Test frequencies: {string.Join(", ", _testFrequencies)} Hz, " +
                     $"global frequencies: {string.Join(", ", _globalFrequencies)} Hz");
     }

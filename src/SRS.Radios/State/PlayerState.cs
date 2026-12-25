@@ -10,10 +10,10 @@ namespace SRS.Radios.State;
 /// <summary>One player: their radios, side and position, and which programs supply them. Knows no user interface.</summary>
 public sealed class PlayerState
 {
-    private readonly Func<ServerSettings> _server;
+    private readonly Func<ServerRules> _server;
 
     /// <param name="server">The settings of the server the player is connected to.</param>
-    public PlayerState(Func<ServerSettings> server)
+    public PlayerState(Func<ServerRules> server)
     {
         _server = server;
     }

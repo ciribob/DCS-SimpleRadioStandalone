@@ -51,7 +51,7 @@ internal sealed class SessionAudioContext(ClientSession session) : IClientAudioC
         return known;
     }
 
-    internal static RadioEffectOptions EffectsOf(ProfileSettings profile, ServerSettings server)
+    internal static RadioEffectOptions EffectsOf(ProfileSettings profile, ServerRules server)
     {
         return new RadioEffectOptions
         {
@@ -108,7 +108,7 @@ internal sealed class SessionAudioContext(ClientSession session) : IClientAudioC
         };
     }
 
-    private sealed record FromProfile(ProfileSettings Profile, ServerSettings Server, RadioEffectOptions Effects);
+    private sealed record FromProfile(ProfileSettings Profile, ServerRules Server, RadioEffectOptions Effects);
 
     private sealed record FromSettings(ClientSettings Settings, ReceivedVoiceOptions Voices, RecordingOptions Recording);
 }

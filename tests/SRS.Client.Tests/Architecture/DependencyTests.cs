@@ -150,7 +150,7 @@ public class DependencyTests
             typeof(NetworkMessage), typeof(ProfileSettings), typeof(IClientAudioContext), typeof(IInputDevice),
             typeof(PlayerState), typeof(ServerConnection), typeof(ClientSession)
         ];
-        var names = core.SelectMany(type => type.Assembly.GetTypes()).Where(type => type != typeof(ServerSettings))
+        var names = core.SelectMany(type => type.Assembly.GetTypes()).Where(type => type != typeof(ServerRules))
             .SelectMany(type => type.GetMembers(BindingFlags.Public | BindingFlags.Instance | BindingFlags.Static |
                                                 BindingFlags.DeclaredOnly))
             .Where(member => games.Any(game => member.Name.Contains(game, StringComparison.OrdinalIgnoreCase)))

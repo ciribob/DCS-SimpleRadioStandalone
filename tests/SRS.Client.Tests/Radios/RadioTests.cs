@@ -108,7 +108,7 @@ public class RadioTests
     [TestMethod]
     public async Task EncryptionEndsOnAServerThatForbidsIt() // was known bug #59
     {
-        var server = new ServerSettings { RadioEncryptionAllowed = true };
+        var server = new ServerRules { RadioEncryptionAllowed = true };
         var player = new PlayerState(() => server);
         var presets = new ClientSession(_settings).Presets;
         var controls = new RadioControls(player, _settings.Profiles, presets);

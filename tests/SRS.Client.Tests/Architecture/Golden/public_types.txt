@@ -178,6 +178,7 @@ SRS.Settings.PresetFile
 SRS.Settings.ProfileSettings
 SRS.Settings.ProfileStore
 SRS.Settings.ServerPresetConfiguration
+SRS.Settings.ServerRules
 SRS.Settings.ServerSettings
 SRS.Settings.ServerSettingsStore
 SRS.Updates.GitHubUpdater

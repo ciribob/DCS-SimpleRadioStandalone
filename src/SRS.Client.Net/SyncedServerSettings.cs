@@ -19,13 +19,13 @@ public class SyncedServerSettings
     };
 
     private static readonly Logger Logger = LogManager.GetCurrentClassLogger();
-    private volatile ServerSettings _current = new();
+    private volatile ServerRules _current = new();
 
     /// <summary>The server sent its settings.</summary>
     public event Action? Updated;
 
     /// <summary>Never null: the defaults until a server has sent its own, and for what an older one doesn't send.</summary>
-    public ServerSettings Current => _current;
+    public ServerRules Current => _current;
 
     public List<double> GlobalFrequencies { get; private set; } = new();
 
@@ -47,7 +47,7 @@ public class SyncedServerSettings
     /// <summary>For the next server, which may not send everything the last one did.</summary>
     internal void Reset()
     {
-        _current = new ServerSettings();
+        _current = new ServerRules();
         GlobalFrequencies = new List<double>();
         ServerPresetChannels = new Dictionary<string, List<ServerPresetChannel>>();
         CustomEAMRadios = new List<AWACSRadioPreset>();
@@ -55,11 +55,11 @@ public class SyncedServerSettings
 
     public void Decode(Dictionary<string, string> encoded)
     {
-        _current = ServerSettings.Map.Apply(_current, encoded, ServerSettings.SentToClients);
+        _current = ServerRules.RulesMap.Apply(_current, encoded);
 
         if (encoded.ContainsKey("GLOBAL_LOBBY_FREQUENCIES"))
         {
-            GlobalFrequencies = ServerSettings.ParseFrequencies(_current.GlobalLobbyFrequencies);
+            GlobalFrequencies = ServerRules.ParseFrequencies(_current.GlobalLobbyFrequencies);
             Logger.Debug($"Server Global Frequencies: {string.Join(", ", GlobalFrequencies)}");
         }
 

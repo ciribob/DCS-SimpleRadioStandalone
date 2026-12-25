@@ -16,6 +16,14 @@ public sealed class SettingsMap<T> where T : class
 
     public IEnumerable<string> Keys => _entries.Select(e => e.Key);
 
+    /// <summary>All of a record that this one is based on.</summary>
+    /// <typeparam name="TBase">Its values have to be set with <c>with</c>, which keeps the type.</typeparam>
+    public void Include<TBase>(SettingsMap<TBase> map) where TBase : class
+    {
+        _entries.AddRange(map._entries.Select(entry => new BaseEntry<TBase>(entry)
+            { Section = entry.Section, Key = entry.Key }));
+    }
+
     public void Bool(string section, string key, Func<T, bool> get, Func<T, bool, T> set)
     {
         Add(section, key, get, set, v => v ? "true" : "false", ParseBool);
@@ -97,16 +105,16 @@ public sealed class SettingsMap<T> where T : class
     }
 
     /// <summary>The given settings as key and text, as the server sends them to clients.</summary>
-    public Dictionary<string, string> ToDictionary(T settings, IReadOnlySet<string> keys)
+    public Dictionary<string, string> ToDictionary(T settings)
     {
-        return _entries.Where(e => keys.Contains(e.Key)).ToDictionary(e => e.Key, e => e.Format(settings));
+        return _entries.ToDictionary(e => e.Key, e => e.Format(settings));
     }
 
     /// <summary>The reverse. Other keys, and values that make no sense, are ignored.</summary>
-    public T Apply(T settings, IReadOnlyDictionary<string, string> values, IReadOnlySet<string> keys)
+    public T Apply(T settings, IReadOnlyDictionary<string, string> values)
     {
         foreach (var entry in _entries)
-            if (keys.Contains(entry.Key) && values.TryGetValue(entry.Key, out var text) && text != null)
+            if (values.TryGetValue(entry.Key, out var text) && text != null)
                 entry.TryParse(text, ref settings);
 
         return settings;
@@ -147,6 +155,22 @@ public sealed class SettingsMap<T> where T : class
         public virtual void Save(ConfigFile file, T settings)
         {
             file.Set(Section, Key, Format(settings));
+        }
+    }
+
+    private sealed class BaseEntry<TBase>(SettingsMap<TBase>.Entry entry) : Entry where TBase : class
+    {
+        public override string Format(T settings)
+        {
+            return entry.Format((TBase)(object)settings);
+        }
+
+        public override bool TryParse(string text, ref T settings)
+        {
+            var based = (TBase)(object)settings;
+            var ok = entry.TryParse(text, ref based);
+            settings = (T)(object)based;
+            return ok;
         }
     }
 

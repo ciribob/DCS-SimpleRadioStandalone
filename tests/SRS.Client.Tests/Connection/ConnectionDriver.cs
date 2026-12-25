@@ -45,7 +45,7 @@ internal sealed class ConnectionDriver : IDisposable
     public ConcurrentQueue<string> Events { get; } = new();
 
     public ICollection<RemoteClient> Clients => _clients.Values;
-    public ServerSettings Settings => _settings.Current;
+    public ServerRules Settings => _settings.Current;
     public string ServerVersion => _settings.ServerVersion;
 
     public void Connect()

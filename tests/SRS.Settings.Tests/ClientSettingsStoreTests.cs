@@ -48,7 +48,7 @@ public class ClientSettingsStoreTests
 
     private static string Defaults<T>(SettingsMap<T> map, T settings) where T : class
     {
-        return string.Join("\n", map.ToDictionary(settings, map.Keys.ToHashSet())
+        return string.Join("\n", map.ToDictionary(settings)
             .OrderBy(kv => kv.Key, StringComparer.Ordinal).Select(kv => $"{kv.Key}={kv.Value}"));
     }
 

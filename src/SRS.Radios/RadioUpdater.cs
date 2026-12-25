@@ -20,11 +20,11 @@ public sealed class RadioUpdater
     private readonly PlayerState _player;
     private readonly IReadOnlyList<RadioPresets> _presets;
     private readonly ISettingsStore<ProfileSettings> _profile;
-    private readonly Func<ServerSettings> _server;
+    private readonly Func<ServerRules> _server;
     private long _identStart;
 
     public RadioUpdater(PlayerState player, RadioControls controls, IReadOnlyList<RadioPresets> presets,
-        ISettingsStore<ProfileSettings> profile, Func<ServerSettings> server)
+        ISettingsStore<ProfileSettings> profile, Func<ServerRules> server)
     {
         _player = player;
         _controls = controls;

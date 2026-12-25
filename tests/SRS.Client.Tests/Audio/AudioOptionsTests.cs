@@ -14,7 +14,7 @@ public class AudioOptionsTests
     [TestMethod]
     public void EveryEffectSettingIsPassedOn()
     {
-        AssertPassedOn(new ProfileSettings(), p => SessionAudioContext.EffectsOf(p, new ServerSettings()),
+        AssertPassedOn(new ProfileSettings(), p => SessionAudioContext.EffectsOf(p, new ServerRules()),
             nameof(RadioEffectOptions.Balances), nameof(RadioEffectOptions.RealisticRadioRxInterference));
     }
 
@@ -29,10 +29,10 @@ public class AudioOptionsTests
     public void BalancesAndTheServersRuleArePassedOn()
     {
         var options = SessionAudioContext.EffectsOf(new ProfileSettings().WithBalance(10, 0.5f).WithBalance(0, -1),
-            new ServerSettings { RealisticRadioRxInterference = true });
+            new ServerRules { RealisticRadioRxInterference = true });
         Assert.AreEqual((-1f, 0f, 0.5f, 0f), (options.Balance(0), options.Balance(1), options.Balance(10), options.Balance(11)));
         Assert.IsTrue(options.RealisticRadioRxInterference);
-        Assert.IsFalse(SessionAudioContext.EffectsOf(new ProfileSettings(), new ServerSettings()).RealisticRadioRxInterference);
+        Assert.IsFalse(SessionAudioContext.EffectsOf(new ProfileSettings(), new ServerRules()).RealisticRadioRxInterference);
     }
 
     private static void AssertPassedOn<TSettings, TOptions>(TSettings defaults, Func<TSettings, TOptions> make,

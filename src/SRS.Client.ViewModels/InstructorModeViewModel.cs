@@ -56,7 +56,7 @@ public sealed partial class InstructorModeViewModel : ObservableObject
     {
         lock (_lock)
         {
-            var radio = _session.Player.Radios.radios[_radioId].DeepClone();
+            var radio = _session.Player.Copy().radios[_radioId];
             if (_previous == null)
             {
                 _previous = radio.DeepClone();
@@ -91,7 +91,8 @@ public sealed partial class InstructorModeViewModel : ObservableObject
         {
             if (_previous == null) return;
 
-            _session.Player.Radios.radios[_radioId] = _previous.DeepClone();
+            var previous = _previous;
+            _session.Player.Change(radios => radios.radios[_radioId] = previous.DeepClone());
             _session.ExternalAWACS.ReplaceRadio(_radioId, _previous);
             Forget();
         }

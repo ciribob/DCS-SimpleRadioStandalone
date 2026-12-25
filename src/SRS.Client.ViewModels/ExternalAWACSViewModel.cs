@@ -22,7 +22,7 @@ public sealed partial class ExternalAWACSViewModel : ObservableObject
     {
         _client = client;
         _name = client.Session.Name;
-        client.Session.Player.Radios.name = _name;
+        client.Session.Player.Change(radios => radios.name = _name);
         Refresh();
     }
 

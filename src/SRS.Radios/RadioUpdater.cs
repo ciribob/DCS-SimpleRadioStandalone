@@ -42,8 +42,40 @@ public sealed class RadioUpdater
     /// <returns>Whether anything changed that the server should know.</returns>
     public async Task<bool> UpdateAsync(PlayerRadios message)
     {
+        // not while the radios are being changed: it can take a while
+        if (IsNewAircraft(message)) await NewAircraft(message);
+
+        var before = _player.Copy();
+        var newAircraft = Update(message);
+
+        // these read files, so others can change the radios meanwhile
+        if (newAircraft)
+            for (var i = 1; i < _player.Radios.radios.Length; i++)
+                if (_player.Radios.radios[i] is { modulation: not Modulation.DISABLED } radio)
+                    LoadPresets(i, radio);
+
+        using var _ = _player.Changing();
         var radios = _player.Radios;
-        var before = radios.DeepClone();
+        // PTT last
+        radios.ptt = _profile.Current.AllowGamePTT && message.ptt;
+
+        UpdateTransponder(radios, message.iff);
+        radios.LastUpdate = MonotonicClock.Ticks;
+        return !before.Equals(radios);
+    }
+
+    private bool IsNewAircraft(PlayerRadios message)
+    {
+        var radios = _player.Radios;
+        return radios.unitId != message.unitId || radios.seat != message.seat || radios.unit != message.unit ||
+               !radios.IsCurrent();
+    }
+
+    /// <returns>Whether it is another aircraft or seat than before.</returns>
+    private bool Update(PlayerRadios message)
+    {
+        using var _ = _player.Changing();
+        var radios = _player.Radios;
         var expansion = _server().RadioExpansion && !_profile.Current.DisableExpansionRadios;
 
         radios.name = message.name;
@@ -59,16 +91,12 @@ public sealed class RadioUpdater
         if (!_player.UsesPositionSource) _player.UpdatePosition(message.latLng);
 
         var newUnit = radios.unitId != message.unitId;
-        var newAircraft = newUnit || radios.seat != message.seat || radios.unit != message.unit || !radios.IsCurrent();
+        var newAircraft = IsNewAircraft(message);
         radios.unit = message.unit;
         radios.unitId = message.unitId;
         radios.seat = message.seat;
 
-        if (newAircraft)
-        {
-            await NewAircraft(message);
-            radios.iff = message.iff;
-        }
+        if (newAircraft) radios.iff = message.iff;
 
         if (newUnit || radios.control == PlayerRadios.RadioSwitchControls.IN_COCKPIT)
             radios.selected = message.selected;
@@ -86,17 +114,10 @@ public sealed class RadioUpdater
 
             simultaneous |= update.simul;
             UpdateRadio(radio, update, newAircraft, newUnit);
-            if (newAircraft && i > 0) LoadPresets(i, radio);
         }
 
         if (SimultaneousIsUpToGame(radios)) radios.simultaneousTransmission = simultaneous;
-
-        // PTT last
-        radios.ptt = _profile.Current.AllowGamePTT && message.ptt;
-
-        UpdateTransponder(radios, message.iff);
-        radios.LastUpdate = MonotonicClock.Ticks;
-        return !before.Equals(radios);
+        return newAircraft;
     }
 
     private static bool SimultaneousIsUpToGame(PlayerRadios radios)
@@ -212,6 +233,7 @@ public sealed class RadioUpdater
         }
 
         presets.Load(radio.freqMin, radio.freqMax);
+        using var _ = _player.Changing();
         var channel = radio.channel;
         radio.channel = -1;
 

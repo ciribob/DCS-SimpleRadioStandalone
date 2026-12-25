@@ -1,5 +1,6 @@
 ﻿using System;
 using System.Collections.Generic;
+using System.Threading;
 using System.Linq;
 using SRS.Protocol;
 using SRS.Protocol.Player;
@@ -10,6 +11,7 @@ namespace SRS.Radios.State;
 /// <summary>One player: their radios, side and position, and which programs supply them. Knows no user interface.</summary>
 public sealed class PlayerState
 {
+    private readonly Lock _changing = new();
     private readonly Func<ServerRules> _server;
 
     /// <param name="server">The settings of the server the player is connected to.</param>
@@ -18,6 +20,10 @@ public sealed class PlayerState
         _server = server;
     }
 
+    /// <summary>
+    ///     To look at. The user, the keys, games and other programs all change them, each on its own thread, so whoever
+    ///     changes anything does it with <see cref="Change" />.
+    /// </summary>
     public PlayerRadios Radios { get; } = new();
     public PlayerSideInfo Side { get; } = new();
     public RadioSendingState Sending { get; set; } = new();
@@ -49,6 +55,45 @@ public sealed class PlayerState
 
     /// <summary>When the radios were last sent to the server; 0 to have them sent with the next update.</summary>
     public long LastSent { get; set; }
+
+    /// <summary>One change at a time. It must be quick: no waiting, and no events.</summary>
+    public void Change(Action<PlayerRadios> change)
+    {
+        using var _ = Changing();
+        change(Radios);
+    }
+
+    /// <summary>Keeps others from changing the radios. The same thread can take it again.</summary>
+    internal Lock.Scope Changing()
+    {
+        return _changing.EnterScope();
+    }
+
+    /// <summary>The radios as they are between two changes.</summary>
+    public PlayerRadios Copy()
+    {
+        using var _ = Changing();
+        return Radios.DeepClone();
+    }
+
+    /// <summary>There is no player any more.</summary>
+    public void Reset()
+    {
+        using var _ = Changing();
+        Radios.Reset();
+        Side.Reset();
+    }
+
+    /// <summary>When nothing has updated the radios for a while.</summary>
+    /// <returns>Whether there was anything to reset.</returns>
+    public bool ResetIfStale()
+    {
+        using var _ = Changing();
+        if (Radios.IsCurrent() || Radios.LastUpdate <= 0) return false;
+
+        Reset();
+        return true;
+    }
 
     public void SendSoon()
     {

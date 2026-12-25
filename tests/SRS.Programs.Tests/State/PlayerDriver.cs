@@ -177,7 +177,12 @@ internal sealed class PlayerDriver : IDisposable
     public object SetIdent(bool on) => TestClient.Session.Transponder.SetIdent(on);
     public object TogglePower() => TestClient.Session.Transponder.TogglePower();
     public object SetPower(bool on) => TestClient.Session.Transponder.SetPower(on);
-    public object ToggleMode4() => TestClient.Session.Transponder.Mode4Toggle();
+    public object ToggleMode4()
+    {
+        TestClient.Session.Transponder.ToggleMode4();
+        return false; // what it said when this was recorded
+    }
+
     public object SetMode4(bool on) => TestClient.Session.Transponder.SetMode4(on);
     public object SetMode1(int code) => TestClient.Session.Transponder.SetMode1(code);
     public object SetMode2(int code) => TestClient.Session.Transponder.SetMode2(code);

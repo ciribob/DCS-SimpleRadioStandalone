@@ -2,6 +2,7 @@
 using System.Collections.Generic;
 using System.IO;
 using System.Linq;
+using System.Threading;
 using System.Threading.Tasks;
 using Microsoft.VisualStudio.TestTools.UnitTesting;
 using SRS.Client.Core;
@@ -123,6 +124,46 @@ public class RadioTests
         server = server with { RadioEncryptionAllowed = false };
         Assert.IsTrue(await updater.UpdateAsync(Aircraft()), "the server has to be told");
         Assert.IsFalse(player.Radios.radios[1].enc);
+    }
+
+    [TestMethod]
+    public async Task TheProfileOfTheNewAircraftDecidesAboutExpansionRadios() // was known bug #209
+    {
+        _settings.Profiles.Update(s => s with { DisableExpansionRadios = true });
+        var player = new PlayerState(() => new ServerRules { RadioExpansion = true });
+        var presets = new ClientSession(_settings).Presets;
+        var updater = new RadioUpdater(player, new RadioControls(player, _settings.Profiles, presets), presets,
+            _settings.Profiles, () => new ServerRules { RadioExpansion = true })
+        {
+            NewAircraft = _ =>
+            {
+                _settings.Profiles.Update(s => s with { DisableExpansionRadios = false });
+                return Task.CompletedTask;
+            }
+        };
+        var aircraft = Aircraft();
+        aircraft.radios[1].expansion = true;
+        await updater.UpdateAsync(aircraft);
+        Assert.AreEqual(251e6, player.Radios.radios[1].freq);
+    }
+
+    [TestMethod]
+    public async Task ChangesFromSeveralThreadsAllCount()
+    {
+        var session = new ClientSession(_settings);
+        await session.UpdateRadiosAsync(Aircraft());
+        using var stop = new CancellationTokenSource();
+        var game = Task.Run(async () =>
+        {
+            while (!stop.IsCancellationRequested) await session.UpdateRadiosAsync(Aircraft());
+        });
+        await Task.WhenAll(Enumerable.Range(0, 4).Select(_ => Task.Run(() =>
+        {
+            for (var i = 0; i < 2000; i++) session.Controls.UpdateRadioFrequency(0.001, 1);
+        })));
+        await stop.CancelAsync();
+        await game;
+        Assert.AreEqual(259e6, session.Player.Radios.radios[1].freq);
     }
 
     private static PlayerRadios Aircraft()

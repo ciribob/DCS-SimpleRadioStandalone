@@ -25,11 +25,13 @@ public sealed class RadioControls
 
     public void ToggleGuard(int radioId)
     {
+        using var _ = _player.Changing();
         if (GetRadio(radioId) is { } radio) SetGuard(radioId, radio.secFreq <= 0);
     }
 
     public void SetGuard(int radioId, bool enabled)
     {
+        using var _ = _player.Changing();
         if (radioId <= 0 || GetRadio(radioId) is not { } radio || radio.modulation == Modulation.MIDS ||
             (radio.freqMode != Radio.FreqMode.OVERLAY && radio.guardFreqMode != Radio.FreqMode.OVERLAY)) return;
 
@@ -39,6 +41,7 @@ public sealed class RadioControls
 
     public bool UpdateRadioFrequency(double requestedValue, int radioId, bool delta = true, bool inMHz = true)
     {
+        using var _ = _player.Changing();
         var inLimit = true;
 
         var frequency = requestedValue;
@@ -122,6 +125,7 @@ public sealed class RadioControls
     /// <summary>Only for radios that are switched from the overlay or with keys.</summary>
     public bool SelectRadio(int radioId)
     {
+        using var _ = _player.Changing();
         if (GetRadio(radioId) is not { } radio || radio.modulation == Modulation.DISABLED || !HasHotas) return false;
 
         _player.Radios.selected = (short)radioId;
@@ -137,6 +141,7 @@ public sealed class RadioControls
 
     public void SelectNextRadio()
     {
+        using var _ = _player.Changing();
         var radios = _player.Radios;
         if (!radios.IsCurrent() || !HasHotas) return;
 
@@ -159,6 +164,7 @@ public sealed class RadioControls
 
     public void SelectPreviousRadio()
     {
+        using var _ = _player.Changing();
         var radios = _player.Radios;
         if (!radios.IsCurrent() || !HasHotas) return;
 
@@ -181,6 +187,7 @@ public sealed class RadioControls
 
     public void ToggleEncryption(int radioId)
     {
+        using var _ = _player.Changing();
         if (radioId <= 0 || GetRadio(radioId) is not { encMode: Radio.EncryptionMode.ENCRYPTION_JUST_OVERLAY } radio ||
             radio.modulation is Modulation.DISABLED or Modulation.MIDS) return;
 
@@ -190,6 +197,7 @@ public sealed class RadioControls
 
     public void SetEncryptionKey(int radioId, int key)
     {
+        using var _ = _player.Changing();
         if (GetRadio(radioId) is not { } radio || radio.modulation is Modulation.DISABLED or Modulation.MIDS ||
             radio.encMode is not (Radio.EncryptionMode.ENCRYPTION_COCKPIT_TOGGLE_OVERLAY_CODE
                 or Radio.EncryptionMode.ENCRYPTION_JUST_OVERLAY)) return;
@@ -200,16 +208,19 @@ public sealed class RadioControls
 
     public void IncreaseEncryptionKey(int radioId)
     {
+        using var _ = _player.Changing();
         if (GetRadio(radioId) is { } radio) SetEncryptionKey(radioId, radio.encKey + 1);
     }
 
     public void DecreaseEncryptionKey(int radioId)
     {
+        using var _ = _player.Changing();
         if (GetRadio(radioId) is { } radio) SetEncryptionKey(radioId, radio.encKey - 1);
     }
 
     public void SelectRadioChannel(PresetChannel channel, int radioId)
     {
+        using var _ = _player.Changing();
         if (radioId <= 0 || GetRadio(radioId) is not { freqMode: Radio.FreqMode.OVERLAY } radio ||
             radio.modulation is Modulation.DISABLED or Modulation.INTERCOM) return;
 
@@ -232,6 +243,7 @@ public sealed class RadioControls
 
     private void StepChannel(int radioId, Func<int, int, int> next)
     {
+        using var _ = _player.Changing();
         if (radioId <= 0 || GetRadio(radioId) is not { } radio || radio.modulation == Modulation.DISABLED || !HasHotas)
             return;
 
@@ -245,27 +257,32 @@ public sealed class RadioControls
     /// <param name="volume">From 0 to 1.</param>
     public void SetRadioVolume(float volume, int radioId)
     {
+        using var _ = _player.Changing();
         if (GetRadio(radioId) is { volMode: Radio.VolumeMode.OVERLAY } radio && radio.modulation != Modulation.DISABLED)
             radio.volume = Math.Clamp(volume, 0f, 1f);
     }
 
     public void RadioVolumeUp(int radioId)
     {
+        using var _ = _player.Changing();
         if (GetRadio(radioId) is { } radio) SetRadioVolume(radio.volume + 0.1f, radioId);
     }
 
     public void RadioVolumeDown(int radioId)
     {
+        using var _ = _player.Changing();
         if (GetRadio(radioId) is { } radio) SetRadioVolume(radio.volume - 0.1f, radioId);
     }
 
     public void ToggleRetransmit(int radioId)
     {
+        using var _ = _player.Changing();
         if (GetRadio(radioId) is { } radio) SetRetransmit(radioId, !radio.retransmit);
     }
 
     public void SetRetransmit(int radioId, bool enabled)
     {
+        using var _ = _player.Changing();
         if (radioId <= 0 || GetRadio(radioId) is not { rtMode: Radio.RetransmitMode.OVERLAY } radio) return;
 
         radio.retransmit = enabled;
@@ -274,11 +291,13 @@ public sealed class RadioControls
 
     public void ToggleGlobalSimultaneousTransmission()
     {
+        using var _ = _player.Changing();
         SetGlobalSimultaneousTransmission(!_player.Radios.simultaneousTransmission);
     }
 
     public void SetGlobalSimultaneousTransmission(bool enabled)
     {
+        using var _ = _player.Changing();
         var radios = _player.Radios;
         radios.simultaneousTransmission = enabled;
         if (enabled) return;
@@ -288,11 +307,13 @@ public sealed class RadioControls
 
     public void ToggleSimultaneous(int radioId)
     {
+        using var _ = _player.Changing();
         if (GetRadio(radioId) is { } radio) SetSimultaneous(radioId, !radio.simul);
     }
 
     public void SetSimultaneous(int radioId, bool enabled)
     {
+        using var _ = _player.Changing();
         if (radioId <= 0 || !_player.Radios.simultaneousTransmission || GetRadio(radioId) is not { } radio) return;
 
         radio.simul = enabled;
@@ -301,6 +322,7 @@ public sealed class RadioControls
 
     public void SetIntercom(int chan)
     {
+        using var _ = _player.Changing();
         var radios = _player.Radios;
 
         if (radios.IsCurrent() &&

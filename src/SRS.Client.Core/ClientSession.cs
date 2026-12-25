@@ -126,10 +126,8 @@ public sealed class ClientSession
     /// <returns>Whether it did.</returns>
     public bool ResetIfStale()
     {
-        if (Player.Radios.IsCurrent() || Player.Radios.LastUpdate <= 0) return false;
+        if (!Player.ResetIfStale()) return false;
 
-        Player.Side.Reset();
-        Player.Radios.Reset();
         Player.SendSoon();
         return true;
     }
@@ -146,7 +144,7 @@ public sealed class ClientSession
         // a copy: the connection keeps it, and the player goes on changing
         var client = new ClientData
         {
-            RadioInfo = radios ? Player.Radios.ToData() : null,
+            RadioInfo = radios ? Player.Copy().ToData() : null,
             ClientGuid = Guid,
             Coalition = Player.Side.side,
             LatLngPosition = Player.Side.LngLngPosition,

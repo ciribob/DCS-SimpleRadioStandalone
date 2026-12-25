@@ -1,225 +1,92 @@
-﻿using System;
+using System;
 using SRS.Protocol.Player;
 using SRS.Radios.State;
 
 namespace SRS.Radios;
 
 /// <summary>What the user can do to the transponder, if the aircraft leaves it to SRS.</summary>
-public sealed class TransponderControls
+public sealed class TransponderControls(PlayerState player)
 {
-    private readonly PlayerState _player;
-
-    public TransponderControls(PlayerState player)
-    {
-        _player = player;
-    }
-
     public Transponder? GetTransponder(bool onlyIfOverlayControls = false)
     {
-        var radios = _player.Radios;
+        var radios = player.Radios;
+        if (!radios.IsCurrent() || radios.iff is not { control: not Transponder.IFFControlMode.DISABLED } transponder)
+            return null;
 
-        if (radios.IsCurrent() && radios.iff != null &&
-            radios.iff.control != Transponder.IFFControlMode.DISABLED)
-        {
-            if (onlyIfOverlayControls)
-            {
-                if (radios.iff.control == Transponder.IFFControlMode.OVERLAY) return radios.iff;
-            }
-            else
-            {
-                return radios.iff;
-            }
-        }
-
-        return null;
+        return !onlyIfOverlayControls || transponder.control == Transponder.IFFControlMode.OVERLAY ? transponder : null;
     }
 
     public bool ToggleIdent()
     {
-        _player.SendSoon();
-        var trans = GetTransponder(true);
-
-        if (trans != null && trans.status != Transponder.IFFStatus.OFF)
-        {
-            if (trans.status == Transponder.IFFStatus.NORMAL)
-            {
-                trans.status = Transponder.IFFStatus.IDENT;
-                return true;
-            }
-
-            trans.status = Transponder.IFFStatus.NORMAL;
-            return true;
-        }
-
-        return false;
-    }
-
-    public bool Mode4Toggle()
-    {
-        _player.SendSoon();
-        var trans = GetTransponder(true);
-
-        if (trans != null) trans.mode4 = !trans.mode4;
-
-        return false;
-    }
-
-    public bool SetMode3(int mode3)
-    {
-        _player.SendSoon();
-        var trans = GetTransponder(true);
-
-        if (trans != null)
-        {
-            if (mode3 < 0)
-            {
-                trans.mode3 = -1;
-            }
-            else
-            {
-                var numberStr = Math.Abs(mode3).ToString().ToCharArray();
-
-                for (var i = 0; i < numberStr.Length; i++)
-                    if (int.Parse(numberStr[i].ToString()) > 7)
-                        numberStr[i] = '7';
-
-                trans.mode3 = int.Parse(new string(numberStr));
-            }
-
-            return true;
-        }
-
-        return false;
-    }
-
-    public bool SetMode2(int mode2)
-    {
-        _player.SendSoon();
-        var trans = GetTransponder(true);
-
-        if (trans != null)
-        {
-            if (mode2 < 0)
-            {
-                trans.mode2 = -1;
-            }
-            else
-            {
-                var numberStr = Math.Abs(mode2).ToString().ToCharArray();
-
-                for (var i = 0; i < numberStr.Length; i++)
-                    if (int.Parse(numberStr[i].ToString()) > 7)
-                        numberStr[i] = '7';
-
-                trans.mode2 = int.Parse(new string(numberStr));
-            }
-
-            return true;
-        }
-
-        return false;
-    }
-
-    public bool SetMode1(int mode1)
-    {
-        _player.SendSoon();
-        var trans = GetTransponder(true);
-
-        if (trans != null)
-        {
-            if (mode1 < 0)
-            {
-                trans.mode1 = -1;
-            }
-            else
-            {
-                //first digit 0-7 inc
-                //second 0-3 inc
-
-                var first = mode1 / 10;
-
-                if (first > 7) first = 7;
-
-                if (first < 0) first = 0;
-
-                var second = mode1 % 10;
-
-                if (second > 3) second = 3;
-
-                trans.mode1 = first * 10 + second;
-            }
-
-            return true;
-        }
-
-        return false;
-    }
-
-    public bool TogglePower()
-    {
-        _player.SendSoon();
-        var trans = GetTransponder(true);
-
-        if (trans != null)
-        {
-            if (trans.status == Transponder.IFFStatus.OFF)
-                trans.status = Transponder.IFFStatus.NORMAL;
-            else
-                trans.status = Transponder.IFFStatus.OFF;
-
-            return true;
-        }
-
-        return false;
-    }
-
-    public bool SetPower(bool on)
-    {
-        _player.SendSoon();
-        var trans = GetTransponder(true);
-
-        if (trans != null)
-        {
-            if (on)
-                trans.status = Transponder.IFFStatus.NORMAL;
-            else
-                trans.status = Transponder.IFFStatus.OFF;
-
-            return true;
-        }
-
-        return false;
-    }
-
-    public bool SetMode4(bool on)
-    {
-        _player.SendSoon();
-        var trans = GetTransponder(true);
-
-        if (trans != null)
-        {
-            trans.mode4 = on;
-            return true;
-        }
-
-        return false;
+        return Change(transponder => transponder.status = transponder.status == Transponder.IFFStatus.NORMAL
+            ? Transponder.IFFStatus.IDENT
+            : Transponder.IFFStatus.NORMAL, true);
     }
 
     public bool SetIdent(bool on)
     {
-        _player.SendSoon();
-        var trans = GetTransponder(true);
+        return Change(transponder => transponder.status = on ? Transponder.IFFStatus.IDENT : Transponder.IFFStatus.NORMAL,
+            true);
+    }
 
-        if (trans != null && trans.status != Transponder.IFFStatus.OFF)
-        {
-            if (on)
-                trans.status = Transponder.IFFStatus.IDENT;
-            else
-                trans.status = Transponder.IFFStatus.NORMAL;
+    public bool TogglePower()
+    {
+        return Change(transponder => transponder.status = transponder.status == Transponder.IFFStatus.OFF
+            ? Transponder.IFFStatus.NORMAL
+            : Transponder.IFFStatus.OFF);
+    }
 
-            return true;
-        }
+    public bool SetPower(bool on)
+    {
+        return Change(transponder => transponder.status = on ? Transponder.IFFStatus.NORMAL : Transponder.IFFStatus.OFF);
+    }
 
-        return false;
+    /// <summary>The first digit is 0 to 7, the second 0 to 3. Below 0 is off.</summary>
+    public bool SetMode1(int code)
+    {
+        return Change(transponder => transponder.mode1 =
+            code < 0 ? -1 : Math.Min(code / 10, 7) * 10 + Math.Min(code % 10, 3));
+    }
+
+    public bool SetMode2(int code)
+    {
+        return Change(transponder => transponder.mode2 = Octal(code));
+    }
+
+    public bool SetMode3(int code)
+    {
+        return Change(transponder => transponder.mode3 = Octal(code));
+    }
+
+    public bool ToggleMode4()
+    {
+        return Change(transponder => transponder.mode4 = !transponder.mode4);
+    }
+
+    public bool SetMode4(bool on)
+    {
+        return Change(transponder => transponder.mode4 = on);
+    }
+
+    /// <summary>Digits above 7 become 7. Below 0 is off.</summary>
+    private static int Octal(int code)
+    {
+        if (code < 0) return -1;
+
+        var result = 0;
+        for (var place = 1; code > 0; place *= 10, code /= 10) result += Math.Min(code % 10, 7) * place;
+        return result;
+    }
+
+    /// <returns>False if the transponder isn't controlled here.</returns>
+    private bool Change(Action<Transponder> change, bool onlyWithPower = false)
+    {
+        using var _ = player.Changing();
+        player.SendSoon();
+        if (GetTransponder(true) is not { } transponder ||
+            (onlyWithPower && transponder.status == Transponder.IFFStatus.OFF)) return false;
+
+        change(transponder);
+        return true;
     }
 }

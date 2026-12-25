@@ -63,7 +63,7 @@ public sealed partial class TransponderViewModel : ObservableObject
     [RelayCommand]
     private void ToggleMode4()
     {
-        _session.Transponder.Mode4Toggle();
+        _session.Transponder.ToggleMode4();
         Refresh();
     }
 

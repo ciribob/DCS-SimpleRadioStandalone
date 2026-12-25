@@ -163,7 +163,7 @@ public sealed class SRSClient : ISRSClient
                 Name = _session.Name,
                 AllowRecord = _session.Settings.Current.AllowRecording,
                 LatLngPosition = new LatLngPosition(),
-                RadioInfo = _session.Player.Radios.ToData()
+                RadioInfo = _session.Player.Copy().ToData()
             }, _session.Clients, _session.Server)
             {
                 IdleTimeoutSeconds = () => _session.Settings.Current.IdleTimeoutSeconds
@@ -266,8 +266,7 @@ public sealed class SRSClient : ISRSClient
             _voice?.Stop();
             if (_games != null) _games.Dispose();
             else _session.ExternalAWACS.Stop();
-            _session.Player.Radios.Reset();
-            _session.Player.Side.Reset();
+            _session.Player.Reset();
 
             lock (_client._lock)
             {

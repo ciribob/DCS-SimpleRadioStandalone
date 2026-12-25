@@ -23,37 +23,57 @@ namespace Ciribob.DCS.SimpleRadio.Standalone.Common.Audio.Providers
         private bool perRadioModelEffect;
         private bool clippingEnabled;
 
-        private long lastRefresh = 0; //last refresh of settings
-
         private bool irlRadioRXInterference = false;
 
         public ClientEffectsPipeline()
         {
-            RefreshSettings();
+            var profileSettings = GlobalSettingsStore.Instance.ProfileSettingsStore;
+            profileSettings.OnSettingChanged += OnProfileSettingChanged;
+
+            var toggleSettings = new[] { ProfileSettingsKeys.PerRadioModelEffects, ProfileSettingsKeys.RadioEffectsClipping };
+            foreach (var toggleKey in toggleSettings)
+            {
+                OnProfileSettingChanged(profileSettings, new(toggleKey, profileSettings.GetClientSettingBool(toggleKey)));
+            }
+
+            OnProfileSettingChanged(profileSettings, new(ProfileSettingsKeys.RadioEffectsRatio, profileSettings.GetClientSettingFloat(ProfileSettingsKeys.RadioEffectsRatio)));
+
+            var serverSettings = SyncedServerSettings.Instance;
+            serverSettings.OnSettingChanged += OnServerSettingChanged;
+            OnServerSettingChanged(serverSettings, new(ServerSettingsKeys.IRL_RADIO_RX_INTERFERENCE, serverSettings.GetSettingAsBool(ServerSettingsKeys.IRL_RADIO_RX_INTERFERENCE)));
+            
         }
 
-        private IDictionary<string, RxRadioModel> RxRadioModels { get; } = new Dictionary<string, RxRadioModel>();
-        private void RefreshSettings()
+        private void OnProfileSettingChanged(object store, ProfileSettingsStore.SettingChangedEventArgs e)
         {
-            //only get settings every 3 seconds - and cache them - issues with performance
-            long now = DateTime.Now.Ticks;
-
-            if (TimeSpan.FromTicks(now - lastRefresh).TotalSeconds > 3) //3 seconds since last refresh
+            switch (e.Key)
             {
-                var profileSettings = GlobalSettingsStore.Instance.ProfileSettingsStore;
-                var serverSettings = SyncedServerSettings.Instance;
-                lastRefresh = now;
-
-                perRadioModelEffect = profileSettings.GetClientSettingBool(ProfileSettingsKeys.PerRadioModelEffects);
-                irlRadioRXInterference = serverSettings.GetSettingAsBool(ServerSettingsKeys.IRL_RADIO_RX_INTERFERENCE);
-                clippingEnabled = profileSettings.GetClientSettingBool(ProfileSettingsKeys.RadioEffectsClipping);
-                radioEffectRatio = Math.Clamp(profileSettings.GetClientSettingFloat(ProfileSettingsKeys.RadioEffectsRatio), 0f, 1f);
+                case ProfileSettingsKeys.PerRadioModelEffects:
+                    perRadioModelEffect = (bool)e.Value;
+                    break;
+                case ProfileSettingsKeys.RadioEffectsClipping:
+                    clippingEnabled = (bool)e.Value;
+                    break;
+                case ProfileSettingsKeys.RadioEffectsRatio:
+                    radioEffectRatio = Math.Clamp((float)e.Value, 0f, 1f);
+                    break;
             }
         }
 
+        private void OnServerSettingChanged(object store, SyncedServerSettings.SettingChangedEventArgs e)
+        {
+            switch (e.Key)
+            {
+                case ServerSettingsKeys.IRL_RADIO_RX_INTERFERENCE:
+                    irlRadioRXInterference = (bool)e.Value;
+                    break;
+            }
+        }
+
+        private IDictionary<string, RxRadioModel> RxRadioModels { get; } = new Dictionary<string, RxRadioModel>();
+
         public int ProcessSegments(Span<float> audioOut, IReadOnlyList<TransmissionSegment> segments, string modelName = null)
         {
-            RefreshSettings();
             using var drySourceBuffer = new PooledArray<float>(audioOut.Length);
             var drySpan = drySourceBuffer.Span;
             drySpan.Clear();

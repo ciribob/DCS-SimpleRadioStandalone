@@ -30,13 +30,39 @@ namespace Ciribob.DCS.SimpleRadio.Standalone.Common.Audio.Providers
         public ClientTransmissionPipelineProvider()
         {
             LoadTones();
-            RefreshSettings();
+
+            var profileStore = GlobalSettingsStore.Instance.ProfileSettingsStore;
+            profileStore.OnSettingChanged += OnProfileSettingChanged;
+
+            // Apply initial settings.
+            var toggleSettings = new[] {
+                ProfileSettingsKeys.PerRadioModelEffects
+                , ProfileSettingsKeys.RadioEncryptionEffects
+                , ProfileSettingsKeys.RadioEffectsClipping
+                , ProfileSettingsKeys.RadioBackgroundNoiseEffect
+                , ProfileSettingsKeys.NATOTone
+                , ProfileSettingsKeys.HAVEQUICKTone
+            };
+
+            foreach (var toggleKey in toggleSettings)
+            {
+                OnProfileSettingChanged(profileStore, new(toggleKey, profileStore.GetClientSettingBool(toggleKey)));
+            }
+
+            var floatSettings = new[]
+            {
+                ProfileSettingsKeys.RadioEffectsRatio, ProfileSettingsKeys.NATOToneVolume, ProfileSettingsKeys.HQToneVolume
+            };
+
+            foreach (var floatKey in floatSettings)
+            {
+                OnProfileSettingChanged(profileStore, new(floatKey, profileStore.GetClientSettingFloat(floatKey)));
+            }
         }
 
         public void Process(TransmissionDescriptor descriptor, Span<float> audioOut)
         {
-            // transmission here is only used for the settings - audioOut has the audio we want to process.
-            RefreshSettings();
+            // descriptor here is only used for the settings - audioOut has the audio we want to process.
             if (descriptor.NoAudioEffects)
                 return;
 
@@ -144,17 +170,17 @@ namespace Ciribob.DCS.SimpleRadio.Standalone.Common.Audio.Providers
             // Apply radio model noise attenuation/gain.
             //noiseGainDB += radioModel.NoiseGain;
 
-            var noiseGeneratorGainDB = !isHFNoise ? noiseGainDB : 0f;
+            var noiseGeneratorGainDB = !isHFNoise ? noiseGainDB : -60f;
 
             // #TODO: noise type should be part of the radio preset really.
             // Tube/HF noise (red/pink) vs transistor (white/AGWN)
             ISampleProvider noiseProvider = null;
             if (descriptor.Frequency > hfNoiseFrequencyCutoff)
             {
-                noiseProvider = new VolumeSampleProvider(new GaussianWhiteNoise())
+                new EffectSampleProvider(new GaussianWhiteNoise(), new NAudio.Effects.GainEffect()
                 {
-                    Volume = (float)Decibels.DecibelsToLinear(noiseGeneratorGainDB),
-                };
+                    GainDb = (float)noiseGeneratorGainDB
+                });
             }
             else
             {
@@ -269,38 +295,47 @@ namespace Ciribob.DCS.SimpleRadio.Standalone.Common.Audio.Providers
             return radioModel;
         }
 
-        private void RefreshSettings()
+        private void OnProfileSettingChanged(object store, ProfileSettingsStore.SettingChangedEventArgs e)
         {
-            long now = DateTime.Now.Ticks;
+            switch (e.Key)
+            {
+                case ProfileSettingsKeys.PerRadioModelEffects:
+                    PerRadioModelEffect = (bool)e.Value;
+                    break;
 
-            if (TimeSpan.FromTicks(now - LastRefresh).TotalSeconds <= 3)
-                return;
+                case ProfileSettingsKeys.RadioEffectsRatio:
+                    RadioEffectsRatio = Math.Clamp((float)e.Value, 0f, 1f);
+                    break;
 
-            //3 seconds since last refresh
-            LastRefresh = now;
-
-            var profileSettings = GlobalSettingsStore.Instance.ProfileSettingsStore;
-            PerRadioModelEffect = profileSettings.GetClientSettingBool(ProfileSettingsKeys.PerRadioModelEffects);
-
-            // Use RadioEffectsAmount as float (0..1), clamp for safety
-            RadioEffectsRatio = Math.Clamp(profileSettings.GetClientSettingFloat(ProfileSettingsKeys.RadioEffectsRatio), 0f, 1f);
-
-            RadioEncryptionEffect = profileSettings.GetClientSettingBool(ProfileSettingsKeys.RadioEncryptionEffects);
-            clippingEnabled = profileSettings.GetClientSettingBool(ProfileSettingsKeys.RadioEffectsClipping);
-            BackgroundNoiseEffect = profileSettings.GetClientSettingBool(ProfileSettingsKeys.RadioBackgroundNoiseEffect);
-
-            NoiseGainOffsetDB = profileSettings.GetClientSettingFloat(ProfileSettingsKeys.NoiseGainDB);
-            HFNoiseGainOffsetDB = profileSettings.GetClientSettingFloat(ProfileSettingsKeys.HFNoiseGainDB);
-
-            ToneProviders[CachedAudioEffect.AudioEffectTypes.NATO_TONE].Enabled = profileSettings.GetClientSettingBool(ProfileSettingsKeys.NATOTone);
-            ToneProviders[CachedAudioEffect.AudioEffectTypes.NATO_TONE].Volume = profileSettings.GetClientSettingFloat(ProfileSettingsKeys.NATOToneVolume);
-
-            ToneProviders[CachedAudioEffect.AudioEffectTypes.HAVEQUICK_TONE].Enabled = profileSettings.GetClientSettingBool(ProfileSettingsKeys.HAVEQUICKTone);
-            ToneProviders[CachedAudioEffect.AudioEffectTypes.HAVEQUICK_TONE].Volume = profileSettings.GetClientSettingFloat(ProfileSettingsKeys.HQToneVolume);
-
+                case ProfileSettingsKeys.RadioEncryptionEffects:
+                    RadioEncryptionEffect = (bool)e.Value;
+                    break;
+                case ProfileSettingsKeys.RadioEffectsClipping:
+                    clippingEnabled = (bool)e.Value;
+                    break;
+                case ProfileSettingsKeys.RadioBackgroundNoiseEffect:
+                    BackgroundNoiseEffect = (bool)e.Value;
+                    break;
+                case ProfileSettingsKeys.NoiseGainDB:
+                    NoiseGainOffsetDB = (float)e.Value;
+                    break;
+                case ProfileSettingsKeys.HFNoiseGainDB:
+                    HFNoiseGainOffsetDB = (float)e.Value;
+                    break;
+                case ProfileSettingsKeys.NATOTone:
+                    ToneProviders[CachedAudioEffect.AudioEffectTypes.NATO_TONE].Enabled = (bool)e.Value;
+                    break;
+                case ProfileSettingsKeys.NATOToneVolume:
+                    ToneProviders[CachedAudioEffect.AudioEffectTypes.NATO_TONE].Volume = (float)e.Value;
+                    break;
+                case ProfileSettingsKeys.HAVEQUICKTone:
+                    ToneProviders[CachedAudioEffect.AudioEffectTypes.HAVEQUICK_TONE].Enabled = (bool)e.Value;
+                    break;
+                case ProfileSettingsKeys.HQToneVolume:
+                    ToneProviders[CachedAudioEffect.AudioEffectTypes.HAVEQUICK_TONE].Volume = (float)e.Value;
+                    break;
+            }
         }
-
-        private long LastRefresh { get; set; }
 
         private bool PerRadioModelEffect { get; set; }
         private float RadioEffectsRatio { get; set; } = 1.0f;

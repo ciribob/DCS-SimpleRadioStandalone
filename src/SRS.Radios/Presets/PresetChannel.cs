@@ -3,7 +3,8 @@
 public class PresetChannel
 {
     public required string Text { get; set; }
-    public required object Value { get; set; }
+    /// <summary>The frequency in Hz.</summary>
+    public required double Value { get; set; }
     public int Channel { get; set; }
 
     public int MidsChannel { get; set; }

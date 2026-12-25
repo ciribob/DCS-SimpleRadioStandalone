@@ -17,6 +17,7 @@ public sealed class ClientWindows : IClientWindows
 {
     private static readonly TimeSpan KeyDebounce = TimeSpan.FromMilliseconds(500);
     private readonly Dispatcher _dispatcher = Dispatcher.CurrentDispatcher;
+    private readonly IDialogs _dialogs;
     private readonly Window _owner;
 
     private Window _awacsOverlay;
@@ -28,8 +29,9 @@ public sealed class ClientWindows : IClientWindows
     private readonly ClientSession _session;
     private readonly ISettingsStore<AppSettings> _settings;
 
-    public ClientWindows(Window owner, ClientSession session)
+    public ClientWindows(Window owner, ClientSession session, IDialogs dialogs)
     {
+        _dialogs = dialogs;
         _session = session;
         _settings = AppSettings.In(session.Settings);
         _owner = owner;
@@ -38,13 +40,13 @@ public sealed class ClientWindows : IClientWindows
     public void ToggleRadioOverlay()
     {
         if (_radioOverlay is null or { IsVisible: false }) Close(ref _awacsOverlay); // one overlay at a time
-        if (Toggle(ref _radioOverlay, () => new RadioOverlayWindow.RadioOverlayWindow(_session))) ShowOverlay(_radioOverlay);
+        if (Toggle(ref _radioOverlay, () => new RadioOverlayWindow.RadioOverlayWindow(_session, _dialogs))) ShowOverlay(_radioOverlay);
     }
 
     public void ToggleAWACSOverlay()
     {
         if (_awacsOverlay is null or { IsVisible: false }) Close(ref _radioOverlay);
-        if (Toggle(ref _awacsOverlay, () => new AwaRadioOverlayWindow(_session))) ShowOverlay(_awacsOverlay);
+        if (Toggle(ref _awacsOverlay, () => new AwaRadioOverlayWindow(_session, _dialogs))) ShowOverlay(_awacsOverlay);
     }
 
     public void ToggleServerSettings()

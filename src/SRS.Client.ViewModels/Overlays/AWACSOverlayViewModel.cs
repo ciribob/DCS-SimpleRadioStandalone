@@ -16,11 +16,11 @@ public sealed partial class AWACSOverlayViewModel : ObservableObject
     [ObservableProperty] private bool _isSimultaneous;
     [ObservableProperty] private string? _simultaneous;
 
-    public AWACSOverlayViewModel(ClientSession session, OverlayWords words)
+    public AWACSOverlayViewModel(ClientSession session, OverlayWords words, IDialogs dialogs)
     {
         _session = session;
         _words = words;
-        Radios = Enumerable.Range(1, 10).Select(id => new AWACSRadioViewModel(session, id, words)).ToList();
+        Radios = Enumerable.Range(1, 10).Select(id => new AWACSRadioViewModel(session, id, words, dialogs)).ToList();
         Intercom = new IntercomViewModel(session, words, true);
         Refresh();
     }

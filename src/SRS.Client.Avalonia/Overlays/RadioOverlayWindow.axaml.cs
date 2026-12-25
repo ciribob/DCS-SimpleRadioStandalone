@@ -23,10 +23,10 @@ public partial class RadioOverlayWindow : OverlayWindow
     private RadioCapabilitiesWindow? _capabilities;
     private long _lastUse;
 
-    public RadioOverlayWindow(ClientSession session) : base(AppSettings.In(session.Settings))
+    public RadioOverlayWindow(ClientSession session, IDialogs dialogs) : base(AppSettings.In(session.Settings))
     {
         _session = session;
-        _radios = new RadioOverlayViewModel(session, TranslatedOverlayWords.Get());
+        _radios = new RadioOverlayViewModel(session, TranslatedOverlayWords.Get(), dialogs);
         DataContext = _radios;
         InitializeComponent();
 

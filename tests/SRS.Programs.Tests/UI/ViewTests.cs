@@ -69,8 +69,8 @@ public class ViewTests
                 Show(new Window
                     { Content = new InstructorModeView { DataContext = new InstructorModeViewModel(Session, 1) } });
                 Session.Player.Radios.LastUpdate = MonotonicClock.Ticks;
-                Show(new RadioOverlayWindow(Session));
-                Show(new AwaRadioOverlayWindow(Session));
+                Show(new RadioOverlayWindow(Session, new FakeDesktop()));
+                Show(new AwaRadioOverlayWindow(Session, new FakeDesktop()));
                 Show(new RadioCapabilities(Session));
                 Show(new ClientListWindow(Session));
                 Show(new ServerSettingsWindow(Session));
@@ -137,9 +137,10 @@ public class ViewTests
                     var chosen = i % 3;
                     Task.Run(() =>
                     {
-                        presets.Load(1e6, 400e6);
-                        presets.SelectedPresetChannel = presets.Channels[chosen];
+                        Session.Presets[0].Load(1e6, 400e6);
+                        Session.Presets[0].Selected = Session.Presets[0].Channels[chosen];
                     }).Wait();
+                    presets.Refresh();
                     Pump();
                     Assert.AreEqual(3, list.Items.Count);
                     Assert.AreSame(presets.Channels[chosen], list.SelectedItem, $"Load {i}");
@@ -149,7 +150,8 @@ public class ViewTests
                 list.SelectedIndex = 0; // the user
                 Assert.AreSame(presets.Channels[0], presets.SelectedPresetChannel);
 
-                Task.Run(presets.Clear).Wait();
+                Task.Run(Session.Presets[0].Clear).Wait();
+                presets.Refresh();
                 Pump();
                 Assert.AreEqual(0, list.Items.Count);
                 Assert.IsNull(presets.SelectedPresetChannel);
@@ -168,7 +170,7 @@ public class ViewTests
         WPFThread.Run(() =>
         {
             Session.Player.Radios.Reset();
-            var overlay = new AwaRadioOverlayWindow(Session) { ShowActivated = false, ShowInTaskbar = false, Left = -5000 };
+            var overlay = new AwaRadioOverlayWindow(Session, new FakeDesktop()) { ShowActivated = false, ShowInTaskbar = false, Left = -5000 };
             overlay.Show();
             var group = (FrameworkElement)overlay.FindName("radio1");
             var box = (TextBox)group.FindName("RadioFrequency");
@@ -195,7 +197,7 @@ public class ViewTests
         TestClient.App.Update(s => s with { RadioX = -5000, RadioWidth = 400, RadioHeight = 800 });
         WPFThread.Run(() =>
         {
-            var windows = new ClientWindows(null, TestClient.Session);
+            var windows = new ClientWindows(null, TestClient.Session, new FakeDesktop());
             Task.Run(() => windows.Press(InputBinding.OverlayToggle)).Wait();
             Pump();
             var overlay = Application.Current.Windows.OfType<RadioOverlayWindow>().Single();
@@ -217,7 +219,7 @@ public class ViewTests
             Session.Player.Radios.LastUpdate = MonotonicClock.Ticks;
             Session.Player.Radios.radios[1] = new Radio
                 { name = "R1", modulation = Modulation.AM, freqMode = Radio.FreqMode.OVERLAY };
-            var radio = new OverlayRadioViewModel(Session, 1, new OverlayWords());
+            var radio = new OverlayRadioViewModel(Session, 1, new OverlayWords(), new FakeDesktop());
             var view = new Client.WPF.UI.ClientWindow.RadioOverlayWindow.RadioControlGroup { DataContext = radio };
             var window = new Window { Content = view };
             Show(window, false);
@@ -290,7 +292,7 @@ public class ViewTests
 
     private static PresetChannelsViewModel Presets()
     {
-        return new PresetChannelsViewModel(Session, 1, new FilePresetChannelsStore(Session.Settings), new Dialogs());
+        return new PresetChannelsViewModel(Session, 1, new Dialogs());
     }
 
     private static void Show(Window window, bool close = true)

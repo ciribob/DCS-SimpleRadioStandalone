@@ -12,7 +12,8 @@ public sealed partial class OverlayRadioViewModel : RadioViewModel
     /// <summary>How many others would hear the user. 0 when the server doesn't say.</summary>
     [ObservableProperty] private int _listeners;
 
-    public OverlayRadioViewModel(ClientSession session, int radioId, OverlayWords words) : base(session, radioId, words)
+    public OverlayRadioViewModel(ClientSession session, int radioId, OverlayWords words, IDialogs dialogs)
+        : base(session, radioId, words, dialogs)
     {
         Refresh();
     }

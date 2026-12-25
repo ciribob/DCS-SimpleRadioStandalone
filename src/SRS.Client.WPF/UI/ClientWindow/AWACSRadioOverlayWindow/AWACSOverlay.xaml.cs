@@ -13,10 +13,10 @@ public partial class AwaRadioOverlayWindow : OverlayWindow
 {
     private readonly AWACSOverlayViewModel _radios;
 
-    public AwaRadioOverlayWindow(ClientSession session)
+    public AwaRadioOverlayWindow(ClientSession session, IDialogs dialogs)
     {
         Settings = AppSettings.In(session.Settings);
-        _radios = new AWACSOverlayViewModel(session, TranslatedOverlayWords.Get());
+        _radios = new AWACSOverlayViewModel(session, TranslatedOverlayWords.Get(), dialogs);
         DataContext = _radios;
         InitializeComponent();
 

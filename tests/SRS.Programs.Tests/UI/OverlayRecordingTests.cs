@@ -5,6 +5,7 @@ using System.IO;
 using System.Linq;
 using System.Text;
 using Microsoft.VisualStudio.TestTools.UnitTesting;
+using SRS.Tests.Support;
 using SRS.Client.Core;
 using SRS.Client.Net;
 using SRS.Client.WPF.UI.ClientWindow.AWACSRadioOverlayWindow;
@@ -54,8 +55,8 @@ public class OverlayRecordingTests
         WithPlayer(player => WPFThread.Run(() =>
         {
             using var driver = new WPFOverlayDriver(overlay == "radio"
-                ? new RadioOverlayWindow(Session)
-                : new AwaRadioOverlayWindow(Session));
+                ? new RadioOverlayWindow(Session, new FakeDesktop())
+                : new AwaRadioOverlayWindow(Session, new FakeDesktop()));
             Golden.AssertText($"overlay-{overlay}-{seed}.txt", Record(driver, player, new Random(seed)));
         }));
     }
@@ -71,8 +72,8 @@ public class OverlayRecordingTests
         WithPlayer(player => AvaloniaThread.Run(() =>
         {
             using var driver = new AvaloniaOverlayDriver(overlay == "radio"
-                ? new AvaloniaRadioOverlay(Session)
-                : new AvaloniaAWACSOverlay(Session));
+                ? new AvaloniaRadioOverlay(Session, new FakeDesktop())
+                : new AvaloniaAWACSOverlay(Session, new FakeDesktop()));
             Golden.AssertText($"overlay-{overlay}-{seed}.txt", Record(driver, player, new Random(seed)));
         }));
     }

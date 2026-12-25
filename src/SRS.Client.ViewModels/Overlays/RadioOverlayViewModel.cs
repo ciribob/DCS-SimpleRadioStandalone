@@ -21,11 +21,12 @@ public sealed partial class RadioOverlayViewModel : ObservableObject
     /// <summary>How many radios to show. Three are always there.</summary>
     [ObservableProperty] private int _radioCount = LeastRadios;
 
-    public RadioOverlayViewModel(ClientSession session, OverlayWords words)
+    public RadioOverlayViewModel(ClientSession session, OverlayWords words, IDialogs dialogs)
     {
         _session = session;
         _words = words;
-        Radios = Enumerable.Range(1, MostRadios).Select(id => new OverlayRadioViewModel(session, id, words)).ToList();
+        Radios = Enumerable.Range(1, MostRadios)
+            .Select(id => new OverlayRadioViewModel(session, id, words, dialogs)).ToList();
         Intercom = new IntercomViewModel(session, words, false);
         Transponder = new TransponderViewModel(session);
         Refresh();

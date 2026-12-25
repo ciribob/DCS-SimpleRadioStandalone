@@ -12,7 +12,7 @@ public static class PresetList
         ServerPresetConfiguration use, FilePresetChannelsStore files, IEnumerable<ServerPresetChannel> serverPresets)
     {
         var mids = modulation == Modulation.MIDS;
-        var own = files.LoadFromStore(radioName, mids).Where(c => mids || InRange((double)c.Value)).ToList();
+        var own = files.LoadFromStore(radioName, mids).Where(c => mids || InRange(c.Value)).ToList();
         var server = serverPresets.Select(c => mids ? Mids(c) : Channel(c)).OfType<PresetChannel>().ToList();
 
         var channels = use switch

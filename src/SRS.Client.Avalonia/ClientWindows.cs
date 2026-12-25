@@ -11,7 +11,7 @@ using SRS.Settings.Input;
 namespace SRS.Client.Avalonia;
 
 /// <summary>Opens and closes the other windows, for the main window and for the keys of the overlays.</summary>
-public sealed class ClientWindows(Window owner, ClientSession session) : IClientWindows
+public sealed class ClientWindows(Window owner, ClientSession session, IDialogs dialogs) : IClientWindows
 {
     private static readonly TimeSpan KeyDebounce = TimeSpan.FromMilliseconds(500);
     private readonly ISettingsStore<AppSettings> _settings = AppSettings.In(session.Settings);
@@ -25,13 +25,13 @@ public sealed class ClientWindows(Window owner, ClientSession session) : IClient
     public void ToggleRadioOverlay()
     {
         if (!IsOpen(_radioOverlay)) Close(ref _awacsOverlay); // one overlay at a time
-        if (Toggle(ref _radioOverlay, () => new RadioOverlayWindow(session))) ShowOverlay(_radioOverlay!);
+        if (Toggle(ref _radioOverlay, () => new RadioOverlayWindow(session, dialogs))) ShowOverlay(_radioOverlay!);
     }
 
     public void ToggleAWACSOverlay()
     {
         if (!IsOpen(_awacsOverlay)) Close(ref _radioOverlay);
-        if (Toggle(ref _awacsOverlay, () => new AWACSOverlayWindow(session))) ShowOverlay(_awacsOverlay!);
+        if (Toggle(ref _awacsOverlay, () => new AWACSOverlayWindow(session, dialogs))) ShowOverlay(_awacsOverlay!);
     }
 
     public void ToggleServerSettings()

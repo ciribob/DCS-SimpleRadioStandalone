@@ -3,6 +3,7 @@ using System.Collections.Generic;
 using System.IO;
 using System.Linq;
 using Microsoft.VisualStudio.TestTools.UnitTesting;
+using SRS.Tests.Support;
 using SRS.Client.Core;
 using SRS.Client.ViewModels.Overlays;
 using SRS.Protocol;
@@ -142,7 +143,7 @@ public class OverlayViewModelTests
     {
         Radios.simultaneousTransmission = true;
         Radios.radios[3].simul = true;
-        var awacs = new AWACSOverlayViewModel(_session, Words);
+        var awacs = new AWACSOverlayViewModel(_session, Words, new FakeDesktop());
         Send(1);
         AssertLights(RadioLight.Active, RadioLight.Idle, RadioLight.ActiveSimultaneous);
         Radios.selected = 2;
@@ -161,7 +162,7 @@ public class OverlayViewModelTests
     [TestMethod]
     public void TheVolumeIsSetAtOnce() // was known bug #111
     {
-        var radio = new OverlayRadioViewModel(_session, 1, Words);
+        var radio = new OverlayRadioViewModel(_session, 1, Words, new FakeDesktop());
         Assert.AreEqual(50, radio.Volume);
         radio.Volume = 25;
         radio.Refresh();
@@ -193,7 +194,7 @@ public class OverlayViewModelTests
     {
         Radios.radios[1].encMode = Radio.EncryptionMode.ENCRYPTION_JUST_OVERLAY;
         Radios.radios[1].encKey = 7;
-        var radio = new OverlayRadioViewModel(_session, 1, Words) { EncryptionKey = null };
+        var radio = new OverlayRadioViewModel(_session, 1, Words, new FakeDesktop()) { EncryptionKey = null };
         Assert.AreEqual(7, radio.EncryptionKey);
         radio.EncryptionKey = 9;
         radio.ToggleEncryptionCommand.Execute(null);
@@ -257,7 +258,7 @@ public class OverlayViewModelTests
     {
         Radios.radios[0].modulation = Modulation.INTERCOM;
         for (var i = 1; i < 11; i++) Radios.radios[i].modulation = i <= radios ? Modulation.AM : Modulation.DISABLED;
-        var overlay = new RadioOverlayViewModel(_session, Words);
+        var overlay = new RadioOverlayViewModel(_session, Words, new FakeDesktop());
         Assert.AreEqual((shown, controls), (overlay.RadioCount, overlay.Controls));
 
         Radios.LastUpdate = 0;
@@ -286,7 +287,7 @@ public class OverlayViewModelTests
 
     private AWACSRadioViewModel AWACS(int radio)
     {
-        return new AWACSRadioViewModel(_session, radio, Words);
+        return new AWACSRadioViewModel(_session, radio, Words, new FakeDesktop());
     }
 
     private void Send(int radio)

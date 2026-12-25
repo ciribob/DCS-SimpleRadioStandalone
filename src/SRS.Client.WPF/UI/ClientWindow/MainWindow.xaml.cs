@@ -65,10 +65,11 @@ public partial class MainWindow : MetroWindow
             Logger.Info("Started DCS SRS Client " + SRSVersion.Current);
         }
 
-        _windows = new ClientWindows(this, session);
+        var dialogs = new Dialogs();
+        _windows = new ClientWindows(this, session, dialogs);
         var input = new WindowsInput(this, session);
         input.Pressed += _windows.Press;
-        _main = new MainViewModel(client, new WindowsAudio(input, session.Settings), new Dialogs(), _windows,
+        _main = new MainViewModel(client, new WindowsAudio(input, session.Settings), dialogs, _windows,
             new CsvFavouriteServerStore(Environment.CurrentDirectory), input, new GitHubUpdates());
         DataContext = _main;
 

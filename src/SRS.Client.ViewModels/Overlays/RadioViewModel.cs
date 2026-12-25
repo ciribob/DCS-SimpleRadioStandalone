@@ -5,7 +5,6 @@ using CommunityToolkit.Mvvm.Input;
 using SRS.Client.Core;
 using SRS.Protocol.Player;
 using SRS.Radios;
-using SRS.Radios.Presets;
 using SRS.Radios.State;
 
 namespace SRS.Client.ViewModels.Overlays;
@@ -35,16 +34,16 @@ public abstract partial class RadioViewModel : ObservableObject
     [ObservableProperty] private ReceiveLight _reception;
     private double _volume;
 
-    protected RadioViewModel(ClientSession session, int radioId, OverlayWords words)
+    protected RadioViewModel(ClientSession session, int radioId, OverlayWords words, IDialogs dialogs)
     {
         Session = session;
         RadioId = radioId;
         Words = words;
-        Presets = session.Presets[radioId - 1];
+        Presets = new PresetChannelsViewModel(session, radioId, dialogs);
     }
 
     public int RadioId { get; }
-    public IRadioPresets Presets { get; }
+    public PresetChannelsViewModel Presets { get; }
 
     /// <summary>In percent.</summary>
     public double Volume
@@ -79,6 +78,7 @@ public abstract partial class RadioViewModel : ObservableObject
     {
         RefreshEncryption();
         RefreshRetransmit();
+        Presets.Refresh();
         if (HasPlayer && Radio.modulation != Modulation.DISABLED) RefreshRadio();
         else ShowNoRadio();
         var receiving = Session.Player.Receiving[RadioId];

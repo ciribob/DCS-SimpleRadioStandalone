@@ -12,9 +12,9 @@ public partial class AWACSOverlayWindow : OverlayWindow
 {
     private readonly AWACSOverlayViewModel _radios;
 
-    public AWACSOverlayWindow(ClientSession session) : base(AppSettings.In(session.Settings))
+    public AWACSOverlayWindow(ClientSession session, IDialogs dialogs) : base(AppSettings.In(session.Settings))
     {
-        _radios = new AWACSOverlayViewModel(session, TranslatedOverlayWords.Get());
+        _radios = new AWACSOverlayViewModel(session, TranslatedOverlayWords.Get(), dialogs);
         DataContext = _radios;
         InitializeComponent();
         Design = new Size(805, 220);

@@ -11,12 +11,12 @@ namespace SRS.Radios;
 public sealed class RadioControls
 {
     private readonly PlayerState _player;
-    private readonly IReadOnlyList<IRadioPresets> _presets;
+    private readonly IReadOnlyList<RadioPresets> _presets;
     private readonly ISettingsStore<ProfileSettings> _profile;
 
     /// <param name="presets">One for each radio, starting with radio 1.</param>
     public RadioControls(PlayerState player, ISettingsStore<ProfileSettings> profile,
-        IReadOnlyList<IRadioPresets> presets)
+        IReadOnlyList<RadioPresets> presets)
     {
         _player = player;
         _profile = profile;
@@ -213,7 +213,7 @@ public sealed class RadioControls
         if (radioId <= 0 || GetRadio(radioId) is not { freqMode: Radio.FreqMode.OVERLAY } radio ||
             radio.modulation is Modulation.DISABLED or Modulation.INTERCOM) return;
 
-        radio.freq = (double)channel.Value;
+        radio.freq = channel.Value;
         radio.channel = channel.Channel;
         _player.SendSoon();
     }
@@ -239,7 +239,7 @@ public sealed class RadioControls
 
         var channel = channels[next(radio.channel, channels.Count) - 1];
         SelectRadioChannel(channel, radioId);
-        presets.SelectedPresetChannel = channel;
+        presets.Selected = channel;
     }
 
     /// <param name="volume">From 0 to 1.</param>

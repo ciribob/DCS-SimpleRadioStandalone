@@ -34,7 +34,8 @@ public sealed partial class AWACSRadioViewModel : RadioViewModel
 
     private string? _shownFrequency;
 
-    public AWACSRadioViewModel(ClientSession session, int radioId, OverlayWords words) : base(session, radioId, words)
+    public AWACSRadioViewModel(ClientSession session, int radioId, OverlayWords words, IDialogs dialogs)
+        : base(session, radioId, words, dialogs)
     {
         Instructor = new InstructorModeViewModel(session, radioId);
         Refresh();

@@ -1,8 +1,8 @@
 using System.Collections.Generic;
-using System.Linq;
 using SRS.Client.Core;
 using SRS.Client.ViewModels;
 using SRS.Client.WPF;
+using SRS.Radios.Presets;
 using SRS.Settings;
 
 namespace SRS.Programs.Tests;
@@ -15,6 +15,5 @@ internal static class TestClient
     public static ClientSession Session { get; } = ClientFactory.Create(Settings).Session;
 
     /// <summary>The presets of each radio, starting with radio 1.</summary>
-    public static IReadOnlyList<PresetChannelsViewModel> Presets { get; } =
-        Session.Presets.Cast<PresetChannelsViewModel>().ToList();
+    public static IReadOnlyList<RadioPresets> Presets => Session.Presets;
 }

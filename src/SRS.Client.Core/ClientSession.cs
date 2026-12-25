@@ -26,24 +26,20 @@ public sealed class ClientSession
     private readonly RadioUpdater _updater;
     private long _transmitInhibitedUntil;
 
-    /// <param name="presets">
-    ///     The presets of a radio (1 is the first), for programs that show them. Without it they are only used by the controls.
-    /// </param>
     /// <param name="sounds">To share them with another session.</param>
-    public ClientSession(ClientSettingsStore settings, Func<ClientSession, int, IRadioPresets>? presets = null,
-        RadioSounds? sounds = null)
+    public ClientSession(ClientSettingsStore settings, RadioSounds? sounds = null)
     {
         Settings = settings;
         Sounds = sounds ?? new RadioSounds();
         Player = new PlayerState(() => Server.Current) { ExternalAWACSSelected = false };
 
-        var all = new IRadioPresets[Constants.MAX_RADIOS - 1]; // not the intercom
-        Presets = all;
-        Controls = new RadioControls(Player, settings.Profiles, all);
+        var files = new FilePresetChannelsStore(settings);
+        Presets = Enumerable.Range(1, Constants.MAX_RADIOS - 1) // not the intercom
+            .Select(radio => new RadioPresets(Player, radio, settings.Profiles, files, Server.GetPresetChannels)).ToList();
+        Controls = new RadioControls(Player, settings.Profiles, Presets);
         Transponder = new TransponderControls(Player);
-        for (var i = 0; i < all.Length; i++) all[i] = presets?.Invoke(this, i + 1) ?? new RadioPresets(this, i + 1);
 
-        _updater = new RadioUpdater(Player, Controls, all, settings.Profiles, () => Server.Current)
+        _updater = new RadioUpdater(Player, Controls, Presets, settings.Profiles, () => Server.Current)
             { NewAircraft = OnNewAircraftAsync };
         ExternalAWACS = new ExternalAWACSMode(this);
     }
@@ -61,7 +57,8 @@ public sealed class ClientSession
     public PlayerState Player { get; }
     public RadioControls Controls { get; }
     public TransponderControls Transponder { get; }
-    public IReadOnlyList<IRadioPresets> Presets { get; }
+    /// <summary>One for each radio, starting with radio 1.</summary>
+    public IReadOnlyList<RadioPresets> Presets { get; }
     public ExternalAWACSMode ExternalAWACS { get; }
 
     public string Name

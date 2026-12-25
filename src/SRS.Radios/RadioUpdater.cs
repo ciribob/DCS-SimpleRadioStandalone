@@ -18,12 +18,12 @@ public sealed class RadioUpdater
     private static readonly TimeSpan IdentDuration = TimeSpan.FromSeconds(40);
     private readonly RadioControls _controls;
     private readonly PlayerState _player;
-    private readonly IReadOnlyList<IRadioPresets> _presets;
+    private readonly IReadOnlyList<RadioPresets> _presets;
     private readonly ISettingsStore<ProfileSettings> _profile;
     private readonly Func<ServerSettings> _server;
     private long _identStart;
 
-    public RadioUpdater(PlayerState player, RadioControls controls, IReadOnlyList<IRadioPresets> presets,
+    public RadioUpdater(PlayerState player, RadioControls controls, IReadOnlyList<RadioPresets> presets,
         ISettingsStore<ProfileSettings> profile, Func<ServerSettings> server)
     {
         _player = player;
@@ -223,7 +223,7 @@ public sealed class RadioUpdater
         {
             // the channel from the External AWACS radio file
             var selected = presets.Channels[channel - 1];
-            presets.SelectedPresetChannel = selected;
+            presets.Selected = selected;
             _controls.SelectRadioChannel(selected, radioId);
         }
     }

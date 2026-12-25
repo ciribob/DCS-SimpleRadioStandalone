@@ -113,8 +113,9 @@ public class ViewModelTests
         var radio = _session.Player.Radios.radios[1];
         (radio.name, radio.modulation, radio.freqMode) = ("ARC-210", Modulation.AM, Radio.FreqMode.OVERLAY);
         _session.Player.Radios.LastUpdate = MonotonicClock.Ticks;
-        var presets = new PresetChannelsViewModel(_session, 1, new FilePresetChannelsStore(_settings), _dialogs);
-        presets.Load(200e6, 300e6);
+        var presets = new PresetChannelsViewModel(_session, 1, _dialogs);
+        _session.Presets[0].Load(200e6, 300e6);
+        presets.Refresh();
         Assert.IsTrue(presets.CanCreate);
 
         _dialogs.Answer = true;
@@ -134,17 +135,16 @@ public class ViewModelTests
         presets.SelectedPresetChannel = null; // the list on the screen, when its channels are replaced
         Assert.AreEqual(presets.Channels[1], presets.SelectedPresetChannel);
         _settings.Profiles.Update(s => s with { ServerPresets = ServerPresetConfiguration.USE_SERVER_ONLY_IF_SET });
+        presets.Refresh();
         Assert.IsNull(presets.SelectedPresetChannel, "Reloaded");
-        presets.Clear();
+        _session.Presets[0].Clear();
+        presets.Refresh();
         Assert.AreEqual(0, presets.Channels.Count);
     }
 
     [TestMethod]
     public void AProfileWithOtherServerPresetsCanBeChosen() // was known bug #187
     {
-        // as both clients put it together: a list to show for every radio
-        var session = new ClientSession(_settings, (session, radio) => new PresetChannelsViewModel(session, radio,
-            new FilePresetChannelsStore(_settings), _dialogs));
         var profiles = _settings.Profiles;
         profiles.Add("Hornet");
         profiles.Select("Hornet");
@@ -155,7 +155,7 @@ public class ViewModelTests
         profiles.Select(ProfileStore.DefaultName);
 
         Assert.AreEqual(1, selected);
-        Assert.AreEqual(session.Player.Radios.radios.Length - 1, session.Presets.Count, "The intercom has none");
+        Assert.AreEqual(_session.Player.Radios.radios.Length - 1, _session.Presets.Count, "The intercom has none");
     }
 
     // ---- instructor mode

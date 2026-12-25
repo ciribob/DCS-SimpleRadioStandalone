@@ -4,6 +4,7 @@ using System.IO;
 using System.Linq;
 using System.Threading.Tasks;
 using Microsoft.VisualStudio.TestTools.UnitTesting;
+using SRS.Client.Core;
 using SRS.Protocol.Player;
 using SRS.Radios;
 using SRS.Radios.Presets;
@@ -109,7 +110,7 @@ public class RadioTests
     {
         var server = new ServerSettings { RadioEncryptionAllowed = true };
         var player = new PlayerState(() => server);
-        var presets = Enumerable.Range(0, 11).Select(_ => new NoPresets()).ToArray();
+        var presets = new ClientSession(_settings).Presets;
         var controls = new RadioControls(player, _settings.Profiles, presets);
         var updater = new RadioUpdater(player, controls, presets, _settings.Profiles, () => server);
 
@@ -133,19 +134,5 @@ public class RadioTests
             freqMode = Radio.FreqMode.OVERLAY, encMode = Radio.EncryptionMode.ENCRYPTION_JUST_OVERLAY
         };
         return aircraft;
-    }
-
-    private sealed class NoPresets : IRadioPresets
-    {
-        public IReadOnlyList<PresetChannel> Channels => [];
-        public PresetChannel SelectedPresetChannel { get; set; }
-
-        public void Load(double min, double max)
-        {
-        }
-
-        public void Clear()
-        {
-        }
     }
 }

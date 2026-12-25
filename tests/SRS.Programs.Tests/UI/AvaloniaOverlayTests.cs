@@ -7,6 +7,7 @@ using Avalonia.Controls;
 using Avalonia.Input;
 using Avalonia.VisualTree;
 using Microsoft.VisualStudio.TestTools.UnitTesting;
+using SRS.Tests.Support;
 using SRS.Client.Avalonia.Overlays;
 using SRS.Client.ViewModels;
 using SRS.Programs.Tests.State;
@@ -227,7 +228,7 @@ public class AvaloniaOverlayTests
             TestClient.Session.Player.IsConnected = true;
             AvaloniaThread.Run(() =>
             {
-                using var overlay = new AvaloniaOverlayDriver(new AWACSOverlayWindow(TestClient.Session));
+                using var overlay = new AvaloniaOverlayDriver(new AWACSOverlayWindow(TestClient.Session, new FakeDesktop()));
                 overlay.Refresh();
                 test(overlay, player);
             });
@@ -248,7 +249,7 @@ public class AvaloniaOverlayTests
             if (scale is { } value) TestClient.App.Update(s => s with { RadioWidth = 170 * value, RadioOpacity = 1 });
             AvaloniaThread.Run(() =>
             {
-                using var overlay = new AvaloniaOverlayDriver(new RadioOverlayWindow(TestClient.Session));
+                using var overlay = new AvaloniaOverlayDriver(new RadioOverlayWindow(TestClient.Session, new FakeDesktop()));
                 overlay.Refresh();
                 test(overlay, player);
             });

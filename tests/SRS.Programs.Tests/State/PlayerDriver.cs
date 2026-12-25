@@ -132,12 +132,12 @@ internal sealed class PlayerDriver : IDisposable
     public string Channels(int radio)
     {
         var channels = TestClient.Presets[radio - 1];
-        return $"{channels.Channels.Count}:{channels.SelectedPresetChannel?.Text}";
+        return $"{channels.Channels.Count}:{channels.Selected?.Text}";
     }
 
     public void ReloadChannels(int radio)
     {
-        TestClient.Presets[radio - 1].ReloadCommand.Execute(null);
+        TestClient.Presets[radio - 1].Reload();
     }
 
     public int Intercom => _state.Player.IntercomOffset;

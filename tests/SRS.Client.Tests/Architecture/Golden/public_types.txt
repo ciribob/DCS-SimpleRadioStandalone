@@ -29,7 +29,6 @@ SRS.Client.Core.IGameAdapter
 SRS.Client.Core.ISRSClient
 SRS.Client.Core.KeyListener
 SRS.Client.Core.OwnRadios
-SRS.Client.Core.RadioPresets
 SRS.Client.Core.SRSClient
 SRS.Client.Core.SRSConnectionException
 SRS.Client.Core.SRSDisconnect
@@ -129,9 +128,9 @@ SRS.Protocol.ShortGuid
 SRS.Protocol.UDPVoicePacket
 SRS.Radios.ExternalAWACSRadios
 SRS.Radios.Presets.FilePresetChannelsStore
-SRS.Radios.Presets.IRadioPresets
 SRS.Radios.Presets.PresetChannel
 SRS.Radios.Presets.PresetList
+SRS.Radios.Presets.RadioPresets
 SRS.Radios.RadioCalculator
 SRS.Radios.RadioCalculator+Link16
 SRS.Radios.RadioControls

@@ -41,7 +41,6 @@ A server has the same in **SRS.Server.ViewModels**: `ServerViewModel`, refreshed
 - Make `MainViewModel` on the thread of the user interface, after the toolkit has set `SynchronizationContext.Current`. It switches to that thread by itself when the connection changes.
 - Call every `Refresh()` on that thread too.
 - `KeyListener.Controls.Pressed` comes from the thread that reads the devices, and `InputDevices.Failed` as well. Switch before you touch a window.
-- Presets are loaded on the thread of the game link. `PresetChannelsViewModel` replaces its whole list at once, so bindings that take changes from any thread can follow it. If your toolkit can't, switch in the view.
 
 ## Put it together
 
@@ -53,7 +52,6 @@ using SRS.Adapters.DCS.VAICOM;
 using SRS.Audio.Devices;
 using SRS.Client.Core;
 using SRS.Client.ViewModels;
-using SRS.Radios.Presets;
 using SRS.Settings;
 using SRS.Updates;
 
@@ -66,8 +64,7 @@ public sealed class ClientParts : IDisposable
     public ClientParts(IAudioBackend devices, IClientDialogs dialogs, IKeys keys,
         Func<ClientSession, IClientWindows> windows)
     {
-        var session = new ClientSession(_settings, (s, radio) => new PresetChannelsViewModel(
-            s, radio, new FilePresetChannelsStore(_settings), dialogs));
+        var session = new ClientSession(_settings);
         var client = new SRSClient(session, s => new DCSAdapter(s), s => new LotATCAdapter(s),
             s => new VAICOMAdapter(s), s => new UDPCommandListener(s));
 

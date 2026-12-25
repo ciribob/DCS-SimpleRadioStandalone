@@ -1,104 +1,89 @@
-﻿using System.Collections.Generic;
+using System.Collections.Generic;
 using System.Threading.Tasks;
 using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
 using SRS.Client.Core;
-using SRS.Protocol.Player;
 using SRS.Radios.Presets;
-using SRS.Settings;
 
 namespace SRS.Client.ViewModels;
 
 /// <summary>
-///     The preset channels of one radio. They are loaded on the thread that hears from the game, so they are replaced
-///     all at once instead of one by one: bindings can follow that from any thread.
+///     The preset channels of one radio, to choose from. They change on the thread that hears from the game, so like
+///     everything in an overlay they are looked at again all the time.
 /// </summary>
-public sealed partial class PresetChannelsViewModel : ObservableObject, IRadioPresets
+public sealed partial class PresetChannelsViewModel : ObservableObject
 {
     private readonly IDialogs _dialogs;
-    private readonly FilePresetChannelsStore _files;
+    private readonly RadioPresets _presets;
     private readonly int _radioId;
     private readonly ClientSession _session;
 
     /// <summary>There are none, so offer to make a file for them.</summary>
     [ObservableProperty] private bool _canCreate = true;
 
-    [ObservableProperty] private IReadOnlyList<PresetChannel> _channels = [];
-    private double _max;
-    private double _min;
     private PresetChannel? _selected;
 
-    public PresetChannelsViewModel(ClientSession session, int radioId, FilePresetChannelsStore files, IDialogs dialogs)
+    public PresetChannelsViewModel(ClientSession session, int radioId, IDialogs dialogs)
     {
         _session = session;
         _radioId = radioId;
-        _files = files;
         _dialogs = dialogs;
-        session.Settings.Profiles.Changed += (old, now) =>
-        {
-            if (old.ServerPresets != now.ServerPresets) Reload();
-        };
+        _presets = session.Presets[radioId - 1];
+        Refresh();
     }
 
+    public IReadOnlyList<PresetChannel> Channels { get; private set; } = [];
+
     /// <summary>
-    ///     Null after loading. Setting it to null does nothing: that is only a list whose channels were replaced, and it
-    ///     may say so after a new one was chosen.
+    ///     Setting it to null does nothing: that is only a list whose channels were replaced, and it may say so after a new
+    ///     one was chosen.
     /// </summary>
     public PresetChannel? SelectedPresetChannel
     {
         get => _selected;
         set
         {
-            if (value != null) SetProperty(ref _selected, value);
+            if (value != null && SetProperty(ref _selected, value)) _presets.Selected = value;
         }
     }
 
-    public void Load(double min, double max)
+    public void Refresh()
     {
-        _min = min;
-        _max = max;
-        Reload();
-    }
+        var channels = _presets.Channels;
+        if (channels == Channels)
+        {
+            SetProperty(ref _selected, _presets.Selected, nameof(SelectedPresetChannel));
+            return;
+        }
 
-    public void Clear()
-    {
-        Replace([]);
+        Channels = channels;
+        CanCreate = channels.Count == 0;
+        OnPropertyChanged(nameof(Channels));
+        // after that: the list on the screen has just lost what was selected
+        _selected = _presets.Selected;
+        OnPropertyChanged(nameof(SelectedPresetChannel));
     }
 
     [RelayCommand]
     private void Reload()
     {
-        var radio = _session.Player.Radios.radios[_radioId];
-        var channels = PresetList.Build(radio.name, radio.modulation, _min, _max,
-            _session.Settings.Profiles.Current.ServerPresets, _files,
-            _session.Server.GetPresetChannels(PresetFile.RadioKey(radio.name)));
-        Replace(channels);
-        CanCreate = channels.Count == 0;
+        _presets.Reload();
+        Refresh();
     }
 
     /// <summary>The user is done with the list, and may have chosen another channel.</summary>
     [RelayCommand]
     private void Tune()
     {
-        if (SelectedPresetChannel is { Value: double and > 0 } channel)
-            _session.Controls.SelectRadioChannel(channel, _radioId);
+        if (SelectedPresetChannel is { Value: > 0 } channel) _session.Controls.SelectRadioChannel(channel, _radioId);
     }
 
     [RelayCommand]
     private async Task CreateAsync()
     {
-        var radio = _session.Player.Radios.radios[_radioId];
-        if (radio.modulation is Modulation.DISABLED or Modulation.INTERCOM) return;
-
-        var path = _files.CreatePresetFile(radio.name);
+        var path = _presets.CreateFile();
         if (path != null && await _dialogs.AskAsync("Created Preset File",
                 $"Created presets file at path:\n {path} \n\nOpen the file?"))
             _dialogs.Open(path);
-    }
-
-    private void Replace(IReadOnlyList<PresetChannel> channels)
-    {
-        SetProperty(ref _selected, null, nameof(SelectedPresetChannel));
-        Channels = channels;
     }
 }

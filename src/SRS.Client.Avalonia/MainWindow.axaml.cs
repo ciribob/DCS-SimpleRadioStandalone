@@ -40,7 +40,7 @@ public partial class MainWindow : Window
         TitleText.Text = Title.ToUpperInvariant();
         if (!OperatingSystem.IsWindows()) UseTitleBarOfTheSystem();
 
-        _windows = new ClientWindows(this, session);
+        _windows = new ClientWindows(this, session, dialogs);
         var keys = new ClientKeys(this, session, dialogs);
         keys.Pressed += _windows.Press;
         var devices = OpenSoundSystem();

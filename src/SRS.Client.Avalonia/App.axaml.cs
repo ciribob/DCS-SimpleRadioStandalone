@@ -58,7 +58,7 @@ public partial class App : Application
 
         desktop.ShutdownMode = ShutdownMode.OnExplicitShutdown;
         var dialogs = new Dialogs();
-        var window = new MainWindow(ClientFactory.Create(settings, dialogs), dialogs, args);
+        var window = new MainWindow(ClientFactory.Create(settings), dialogs, args);
         dialogs.Owner = window;
         window.Closed += (_, _) =>
         {

@@ -1,5 +1,7 @@
 ﻿using System;
+using System.Collections.Concurrent;
 using System.Linq;
+using System.Reflection;
 using System.Text;
 using Microsoft.VisualStudio.TestTools.UnitTesting;
 using SRS.Protocol;
@@ -45,6 +47,35 @@ public class ServerSyncTests
             "RADIO_UPDATE for the joiner");
         Assert.AreEqual(251e6, announce.Client.RadioInfo.radios[1].freq);
         Assert.IsTrue(TestServer.Clients.ContainsKey(client.ClientGuid));
+    }
+
+    /// <summary>
+    ///     The list of all clients is long, and only sent when someone joins. Its buffer stayed for as long as they were
+    ///     connected, for every player.
+    /// </summary>
+    [TestMethod]
+    public void TheListOfClientsDoesNotStayInMemoryForEveryPlayer() // was known bug #223
+    {
+        using var server = new OwnServer();
+        var clients = (ConcurrentDictionary<string, ServerClient>)Private(server.Server, "_clients");
+        for (var i = 0; i < 100; i++)
+        {
+            var other = RawSRSConnection.NewClient("Other " + i);
+            clients[other.ClientGuid] = new ServerClient(other, Guid.NewGuid(), null);
+        }
+
+        using var joiner = server.Connect();
+        var client = joiner.Join("Joiner");
+        Assert.IsTrue(joiner.Lines().Any(l => l.Length > 64 * 1024), "the list has to be long for this test");
+
+        var session = ((ServerSync)Private(server.Server, "_serverSync")).FindSession(clients[client.ClientGuid].Session);
+        TestServer.WaitFor(() => session.SendBufferCapacity <= 128 * 1024, "the server to let go of the list");
+        Assert.AreEqual(101, joiner.WaitFor(m => m.MsgType == MessageType.SYNC, "the list").Clients.Count);
+    }
+
+    private static object Private(object of, string field)
+    {
+        return of.GetType().GetField(field, BindingFlags.NonPublic | BindingFlags.Instance)!.GetValue(of);
     }
 
     [TestMethod]

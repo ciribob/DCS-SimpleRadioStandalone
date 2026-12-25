@@ -18,7 +18,7 @@ full checklist: tick a row there once it is checked. Numbers such as #44 are bug
 The test build is in `install-build-2`. It isn't in git. It was made on 25 December 2026 from commit `f193df7a`, with
 `publish.ps1 -NoSign -NoRedist`, and the Avalonia client was added to its `Client` folder by hand. It has the fixes of the
 [review](review-2026-12-25.md) and the four structure changes, and its voice path is that of 2.5.0.0 except for
-[these differences](sound-compared-with-2.5.0.0.md). The packaged programs were started and a call was heard. **It hasn't been in DCS yet:** the builds before it were, see below.
+[these differences](sound-compared-with-2.5.0.0.md). The packaged programs were started, a call was heard, and it has been in DCS, see part C.
 
 `install-build` has an older build, from `4aac2f48`. It lacks the two structure rounds and those fixes, such as recordings (#164)
 and reconnecting in flight (#166), so don't use it for this test. `publish.ps1` **deletes `install-build`** when it runs.
@@ -31,7 +31,7 @@ and reconnecting in flight (#166), so don't use it for this test. `publish.ps1` 
    `SR-ClientRadio-Avalonia.exe` beside it is the same client with other windows. Both use these settings, and only one can run at a time.
 4. The DCS scripts of 2.5.0.0 are the same as those of this build, except `lua-srs.dll`. Nothing needs to be installed in DCS,
    except to test #185 and #186 (DCS starting SRS): copy `Scripts\DCS-SRS\bin\lua-srs.dll` over the one in `Saved Games\DCS\Mods\Services\DCS-SRS\bin`.
-   This build's `Installer.exe` replaces the installed SRS **programs** as well, so leave it until last.
+   This build's `Installer.exe` replaces the installed SRS **programs** as well, and the scripts in every DCS profile, so leave it until last: see the [installer test plan](installer-test-plan.md).
 
 To go back: close both and start the installed ones. After using the new installer, install 2.5.0.0 again.
 

@@ -42,7 +42,7 @@ A beta goes to people who asked for betas, so it can come before everything belo
 1. **Two people talking** for half an hour, with 2.5.0.0 on one side for part of it (D1 to D4 and D9 of the [test plan](live-test-plan.md)). Nobody has listened to the rebuild yet.
 2. **DCS once more** with the current code: done by a script on 25 December 2026 (C1 to C5, C8). Presets and the overlay above a full screen DCS weren't part of it.
 3. **A real headset and joystick**, unplugged while connected (B5, B7).
-4. **The installer, over an installed 2.5.0.0,** and back again. It has only been read, never run.
+4. **The installer, over an installed 2.5.0.0,** and back again. It has only been read, never run: [installer test plan](installer-test-plan.md).
 5. **Release files:** decide about the DCS voice gateway (#177: its DLLs aren't signed) and add the licence texts (#216).
 6. **Release notes:** Auto Connect obeys its switch now (#136), voice only from the address of the connection (#32), and going back: 2.5.0.0 can read the new settings files.
 

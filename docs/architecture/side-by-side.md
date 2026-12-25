@@ -49,7 +49,30 @@ External Audio of 2.5.0.0 spoke, and each client was given exactly the same pack
 | Many short calls | 2.5.0.0 plays the last 8 ms of a call too loud, or leaves them out when the incoming volume control is off. The rebuild plays them properly (#81, decided) |
 | A caller exactly north of us, 400 km away | 2.5.0.0 plays the call, because it counts no distance (#157). The rebuild doesn't |
 
+## Hours of use
+
+Three hours, with the same life on the 2.5.0.0 server and the rebuilt one: 80 simulated players who talk, change frequency, vanish and come back. Both real clients were
+on the rebuilt server and heard a microphone that stayed open all the time and ran slightly too fast. Halfway, both servers were killed and started again.
+Packets sent while someone was joining or retuning blur the count, so a loss below about 0.5% wouldn't show.
+
+| | 2.5.0.0 | Rebuild |
+|---|---|---|
+| Voice packets delivered | 9.4 million, no loss seen | 9.4 million, no loss seen |
+| Typical and longest delay in the server | 0.2 ms, 16 ms | 0.2 ms, 16 ms |
+| Client: delay of the open microphone | 81 to 114 ms, not growing | 83 to 111 ms, not growing |
+| Client: speech missed | Only while the servers restarted | The same |
+| Client: memory from the first minute to the last | 204 to 241 MB | 196 to 233 MB |
+| Client: processor time | 772 s | 694 s |
+| Server: memory at the end | 88 MB | 189 MB |
+
+- **Found and fixed:** the rebuilt server kept the list of all clients in memory for every player (#223). The real clients were only on this server, so the comparison of memory
+  wasn't quite fair either.
+- **Again with the fix:** 45 minutes with 80 equal players on each server, coming and going three times as often. From minute 26 on, the servers used 87 MB on average (2.5.0.0),
+  99 MB (rebuild) and 145 MB (rebuild without the fix). Delivery and delay were the same.
+- **Nothing piles up:** with 1,600 new players joining one after the other, talking, and the transmission log on, what is still in use after a full collection stays between
+  22 and 25 MB from the 480th player on.
+
 ## Not compared
 
 Keys and joysticks, how it sounds to a person, the microphone's own path, the AWACS overlay, the other tabs of the main window, VAICOM, server presets,
-reconnecting, hours of use, and cockpits as they are in DCS.
+reconnecting by hand, and cockpits as they are in DCS.

@@ -1,21 +1,41 @@
 ﻿using Ciribob.DCS.SimpleRadio.Standalone.Common.Audio.Models;
+using Ciribob.DCS.SimpleRadio.Standalone.Common.Audio.Opus.Core;
 using Ciribob.DCS.SimpleRadio.Standalone.Common.Audio.Utility.Speex;
+using Ciribob.DCS.SimpleRadio.Standalone.Common.Models.Player;
 using NAudio.Wave;
 using NLog;
 using System;
 using System.Buffers;
+using System.Diagnostics;
 using System.Threading;
 
 namespace Ciribob.DCS.SimpleRadio.Standalone.Common.Audio.Providers;
 
+using ClientAudioJitter = JitterBuffer<ClientAudio>;
+
 public class JitterBufferProviderInterface
 {
+
     public static readonly TimeSpan JITTER_MS = TimeSpan.FromMilliseconds(400);
 
     private static readonly Logger Logger = LogManager.GetCurrentClassLogger();
+    private readonly ClientAudioJitter _jitter = new(Constants.OUTPUT_SEGMENT_FRAMES);
+    private readonly OpusDecoder _decoder = OpusDecoder.Create(Constants.OUTPUT_SAMPLE_RATE, 1);
 
-    private JitterBuffer<JitterBufferAudio>.Packet _packet = null;
-    private readonly JitterBuffer<JitterBufferAudio> _jitter = new(Constants.OUTPUT_SEGMENT_FRAMES);
+    // For decoder stability, we cache the decoded samples.
+    // The audio metadata can be kept separate.
+    // We also assume that any changes would be 'minor', ie change in ambient volume etc,
+    // Since a given jitter buffer should be bound to a particular receiver.
+    private float[] _samples = new float[Constants.OUTPUT_SEGMENT_FRAMES];
+    private int _buffered = 0;
+
+    private TransmissionDescriptor _descriptor;
+
+    /// <summary>
+    /// Highest received timestamp.
+    /// Used to infer when the stream has most likely terminated.
+    /// </summary>
+    private double LastAvailableTimestamp;
 
 
     private readonly Lock _lock = new();
@@ -31,174 +51,232 @@ public class JitterBufferProviderInterface
 
     private static readonly ArrayPool<float> PCMPool = ArrayPool<float>.Shared;
 
-    JitterBuffer<JitterBufferAudio>.Status Get(int span, out JitterBuffer<JitterBufferAudio>.Packet packet)
+    ClientAudioJitter.Status Get(TimeSpan desired, out ClientAudioJitter.Packet packet)
     {
         lock (_lock)
         {
-            return _jitter.Get(span, out packet);
+            var status = _jitter.Get((int)desired.TotalMilliseconds, out packet);
+            _jitter.Tick();
+            return status;
         }
     }
 
-    void Put(JitterBuffer<JitterBufferAudio>.Packet packet)
+    void Put(ClientAudioJitter.Packet packet)
     {
+        LastAvailableTimestamp = Math.Max(LastAvailableTimestamp, packet.timestamp);
         lock (_lock)
         {
             _jitter.Put(packet);
         }
     }
 
-    void Tick()
+    int Read(Span<float> samples)
     {
-        lock (_lock)
-        {
-            _jitter.RemainingSpan(_packet != null ? _packet.span : 0);
-            _jitter.Tick();
-        }
-    }
+        // First, drain from what we have currently buffered.
+        var totalDecoded = DrainFromCache(samples);
 
-    bool Available()
-    {
-        lock (_lock)
+        while (totalDecoded < samples.Length)
         {
-            return _jitter.Available;
-        }
-    }
+            Debug.Assert(_buffered == 0);
+            var wantStop = false;
 
-    bool Hydrate()
-    {
-        // Hydrate the packet from the jitter buffer.
-        while (_packet == null && Available())
-        {
-            var status = Get(Constants.OUTPUT_SEGMENT_FRAMES, out _packet);
-            switch (status)
+            // If we're entering here, then we've drained any pending audio.
+            // Hydrate from the jitter queue best we can.
+            var destination = samples.Slice(totalDecoded);
+            var desiredDuration = Constants.SamplesToTimeSpan(destination.Length, _decoder.OutputSamplingRate);
+            switch (Get(desiredDuration, out var packet))
             {
-                case JitterBuffer<JitterBufferAudio>.Status.OK:
-                    lastTransmission = new DeJitteredTransmission
+                case ClientAudioJitter.Status.OK:
                     {
-                        Modulation = _packet.Data.Modulation,
-                        Frequency = _packet.Data.Frequency,
-                        Decryptable = _packet.Data.Decryptable,
-                        IsSecondary = _packet.Data.IsSecondary,
-                        ReceivedRadio = _packet.Data.ReceivedRadio,
-                        Volume = _packet.Data.Volume,
-                        NoAudioEffects = _packet.Data.NoAudioEffects,
-                        Guid = _packet.Data.Guid,
-                        OriginalClientGuid = _packet.Data.OriginalClientGuid,
-                        Encryption = _packet.Data.Encryption,
-                        ReceivingPower = _packet.Data.ReceivingPower,
-                        LineOfSightLoss = _packet.Data.LineOfSightLoss,
-                        Ambient = _packet.Data.Ambient,
-                    };
+                        var availableSamples = TimeSpan.FromMilliseconds(packet.span).TotalSamples(_decoder.OutputSamplingRate);
 
+                        if (availableSamples <= destination.Length)
+                        {
+                            // Will consume the whole packet - direct to target.
+                            var decoded = _decoder.DecodeFloat(packet.Data.EncodedAudio, destination.Slice(0, availableSamples));
+                            Debug.Assert(decoded == availableSamples);
+
+                            // Extend the current range.
+                            totalDecoded += decoded;
+                        }
+                        else
+                        {
+                            Debug.Assert(_buffered == 0);
+                            // Intermediate buffer required.
+                            if (_samples.Length < availableSamples)
+                            {
+                                Array.Resize(ref _samples, availableSamples);
+                            }
+
+                            _buffered = _decoder.DecodeFloat(packet.Data.EncodedAudio, _samples.AsSpan(0, availableSamples));
+                            Debug.Assert(_buffered == availableSamples);
+
+                            var copied = DrainFromCache(destination);
+                            Debug.Assert(copied == destination.Length);
+
+                            totalDecoded += copied;
+
+                            // The packet had more audio than the caller was able to chew - we should be exiting the loop.
+                        }
+
+                        _descriptor = new()
+                        {
+                            Ambient = packet.Data.Ambient,
+                            Decryptable = packet.Data.Decryptable,
+                            Encryption = packet.Data.Encryption,
+                            Frequency = packet.Data.Frequency,
+                            Guid = packet.Data.ClientGuid,
+                            IsSecondary = packet.Data.IsSecondary,
+                            LineOfSightLoss = packet.Data.LineOfSightLoss,
+                            Modulation = (Modulation)packet.Data.Modulation,
+                            NoAudioEffects = packet.Data.NoAudioEffects,
+                            OriginalClientGuid = packet.Data.OriginalClientGuid,
+                            ReceivedRadio = packet.Data.ReceivedRadio,
+                            ReceivingPower = packet.Data.RecevingPower,
+                            Volume = packet.Data.Volume,
+                        };
+                    }
                     break;
-                case JitterBuffer<JitterBufferAudio>.Status.Missing:
-                    _packet = null;
+
+                case ClientAudioJitter.Status.Insertion:
+                    {
+                        // speex jitter wants interpolation, let's give it.
+                        var requestedSamples = TimeSpan.FromMilliseconds(packet.span).TotalSamples(_decoder.OutputSamplingRate);
+                        Debug.Assert(requestedSamples > 0);
+                        if (requestedSamples <= destination.Length)
+                        {
+                            // Assume continuity with the previous audio settings.
+                            destination.Slice(0, requestedSamples).Clear();
+                            totalDecoded += requestedSamples;
+                        }
+                        else
+                        {
+                            // Need to buffer the insert!
+                            Debug.Assert(_buffered == 0);
+                            // Since we're just faking out the data here...
+                            destination.Clear();
+
+                            totalDecoded += destination.Length;
+
+                            _buffered = requestedSamples - destination.Length;
+                            if (samples.Length < _buffered)
+                            {
+                                Array.Resize(ref _samples, _buffered);
+                            }
+
+                            _samples.AsSpan(0, _buffered).Clear();
+                        }
+                    }
                     break;
-                default: break;
+                case ClientAudioJitter.Status.Missing:
+                    {
+                        var availableSamples = TimeSpan.FromMilliseconds(packet.span).TotalSamples(_decoder.OutputSamplingRate);
+                        // Starving if we are processing missed packets in the future.
+                        // TODO: We should account for network stability and predictability here as well.
+                        // For instance, if packets constantly arrive out of order we may want to give a better chance.
+                        wantStop = availableSamples == 0 || packet.timestamp > LastAvailableTimestamp; // Actual starvation, nothing we can send.
+                        if (!wantStop)
+                        {
+                            // Proper missing packet - need to tell the decoder.
+                            var frameSize = 0;
+                            foreach (var frameSpan in OpusDecoder.FrameSizes)
+                            {
+                                var frameSamples = frameSpan.TotalSamples(_decoder.OutputSamplingRate);
+                                if (availableSamples >= frameSamples)
+                                {
+                                    frameSize = frameSamples;
+                                    break;
+                                }
+                            }
+
+                            var remainingPostFrame = availableSamples - frameSize;
+                            if (availableSamples <= destination.Length)
+                            {
+                                // Everything fits.
+                                if (frameSize > 0)
+                                {
+                                    // And we can notify the decoder.
+                                    var decoded = _decoder.DecodeFloat(ReadOnlySpan<byte>.Empty, destination.Slice(0, frameSize));
+                                    Debug.Assert(decoded == frameSize);
+                                }
+
+                                // Zero out the remainder.
+                                destination.Slice(frameSize, remainingPostFrame).Clear();
+                                totalDecoded += availableSamples;
+                            }
+                            else
+                            {
+                                Debug.Assert(_buffered == 0);
+                                // Need to buffer the missing packet!
+                                if (_samples.Length < availableSamples)
+                                {
+                                    Array.Resize(ref _samples, availableSamples);
+                                }
+
+                                if (frameSize > 0)
+                                {
+                                    _buffered = _decoder.DecodeFloat(ReadOnlySpan<byte>.Empty, _samples.AsSpan(0, frameSize));
+                                    Debug.Assert(_buffered == frameSize);
+                                }
+
+                                _samples.AsSpan(frameSize, remainingPostFrame).Clear();
+                                var copied = DrainFromCache(destination);
+                                totalDecoded += copied;
+                            }
+                        }
+                    }
+                    break;
             }
-        }
 
-        return _packet != null;
-    }
-
-    int Read(Span<float> buffer)
-    {
-        var read = 0;
-        var desired = buffer.Length;
-        if (_packet != null)
-        {
-            // How much data from the current packet?
-            var fromBuffer = Math.Min(desired, (int)_packet.span);
-            if (fromBuffer > 0)
+            if (wantStop)
             {
-                if (_packet.Data != null)
-                {
-                    // Want to read <fromBuffer> bytes from packet.
-                    var startIndex = (int)(_packet.Data.Audio.Length - _packet.span);
-                    var source = _packet.Data.Audio.AsSpan().Slice(startIndex, fromBuffer);
-                    source.CopyTo(buffer);
-                    _packet.span -= source.Length;
-                    read += source.Length;
-                }
-                else
-                {
-                    // 'fake' packet (insertion case).
-                    // 'fake' read (keep silence)
-                    _packet.span -= fromBuffer;
-                    read += fromBuffer;
-                }
-
-                if (_packet.span == 0)
-                {
-                    // Drained everything available, need to rehydrate.
-                    _packet = null;
-                }
-            }
-        }
-
-        return read;
-    }
-
-    public ref DeJitteredTransmission Read(int count)
-    {
-        var pcmBuffer = PCMPool.Rent(count);
-        var pcmSpan = pcmBuffer.AsSpan(0, count);
-        pcmSpan.Clear();
-        var read = 0;
-
-        while (read < count)
-        {
-            var pcmSlice = pcmSpan.Slice(read);
-            read += Read(pcmSlice);
-
-            if (!Hydrate())
-            {
-                // Starved.
                 break;
             }
         }
 
-        Tick();
-
-
-        lastTransmission.PCMAudioLength = read;
-
-        if (read > 0)
-        {
-            lastTransmission.PCMMonoAudio = pcmBuffer;
-        }
-
-        else
-        {
-            lastTransmission.PCMMonoAudio = null;
-            PCMPool.Return(pcmBuffer);
-        }
-
-
-        return ref lastTransmission;
+        return totalDecoded;
     }
 
-    public void AddSamples(JitterBufferAudio jitterBufferAudio)
+    public DeJitteredTransmission Read(int count)
+    {
+        var pcmBuffer = new Helpers.PooledArray<float>(count);
+        var decoded = Read(pcmBuffer.Span);
+        pcmBuffer.Length = decoded;
+
+        return new()
+        {
+            Descriptor = _descriptor with { },
+            PCMMonoAudio = pcmBuffer
+        };
+    }
+
+    public void AddSamples(ClientAudio audio)
     {
         // External tools (like DCS radio) may send data at their own rhythm.
         // Assuming it's constant (at least), we should be able to honor them just fine.
         //Debug.Assert(jitterBufferAudio.Audio.Length == Constants.OUTPUT_SEGMENT_FRAMES);
-        var timestamp = jitterBufferAudio.PacketNumber * (ulong)jitterBufferAudio.Audio.Length;
+
+        // We cannot decode here since we may have out of order packets...
+        // TODO: try/catch.
+        var duration = Constants.SamplesToTimeSpan(OpusPacket.GetSamplesCount(audio.EncodedAudio, Constants.OUTPUT_SAMPLE_RATE), Constants.OUTPUT_SAMPLE_RATE);
+        var timestamp = (long)audio.PacketNumber * (long)duration.TotalMilliseconds;
         Put(new()
         {
-            Data = jitterBufferAudio,
-            timestamp = (long)timestamp,
-            span = jitterBufferAudio.Audio.Length,
+            Data = audio,
+            timestamp = timestamp,
+            span = (long)duration.TotalMilliseconds,
         });
     }
 
-    public void Dispose(ref DeJitteredTransmission transmission)
+    private int DrainFromCache(Span<float> destination)
     {
-        if (transmission.PCMMonoAudio != null)
-        {
-            PCMPool.Return(transmission.PCMMonoAudio);
-            transmission.PCMMonoAudio = null;
-            transmission.PCMAudioLength = 0;
-        }
+        // Copy the requested amount from the buffer into the destination
+        // Shift elements in our array so they're at the front.
+        var copiedCount = Math.Min(_buffered, destination.Length);
+        _samples.AsSpan(0, copiedCount).CopyTo(destination);
+        Array.Copy(_samples, copiedCount, _samples, 0, _buffered - copiedCount);
+        _buffered = _buffered - copiedCount;
+
+        return copiedCount;
     }
 }

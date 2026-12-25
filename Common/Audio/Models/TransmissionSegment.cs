@@ -24,18 +24,18 @@ namespace Ciribob.DCS.SimpleRadio.Standalone.Common.Audio.Models
 
         public TransmissionSegment(DeJitteredTransmission transmission)
         {
-            Audio = new float[transmission.PCMAudioLength];
+            Audio = new float[transmission.PCMMonoAudio.Length];
 
-            transmission.PCMMonoAudio.AsSpan(0, transmission.PCMAudioLength).CopyTo(Audio);
+            transmission.PCMMonoAudio.Span.CopyTo(Audio);
             
-            HasEncryption = transmission.Encryption > 0;
-            Decryptable = transmission.Decryptable;
-            OriginalClientGuid = transmission.OriginalClientGuid;
-            IsSecondary = transmission.IsSecondary;
-            Modulation = transmission.Modulation;
-            ClientGuid = transmission.Guid;
-            ReceivingPower = transmission.ReceivingPower;
-            NoAudioEffects = transmission.NoAudioEffects;
+            HasEncryption = transmission.Descriptor.Encryption > 0;
+            Decryptable = transmission.Descriptor.Decryptable;
+            OriginalClientGuid = transmission.Descriptor.OriginalClientGuid;
+            IsSecondary = transmission.Descriptor.IsSecondary;
+            Modulation = transmission.Descriptor.Modulation;
+            ClientGuid = transmission.Descriptor.Guid;
+            ReceivingPower = transmission.Descriptor.ReceivingPower;
+            NoAudioEffects = transmission.Descriptor.NoAudioEffects;
         }
     }
 }

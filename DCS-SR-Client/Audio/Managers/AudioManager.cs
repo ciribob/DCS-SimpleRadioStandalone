@@ -403,9 +403,9 @@ public class AudioManager : IHandle<SRClientUpdateMessage>
                     //todo see if we can fix the resample / opus decode
                     //send audio so play over local too
                     //as its passthrough it comes out as PCM 16
-                    var samplesAdded = _passThroughAudioProvider?.AddClientAudioSamples(clientAudio);
+                    _passThroughAudioProvider?.AddClientAudioSamples(clientAudio);
 
-                    var segment = _passThroughAudioProvider?.Read(clientAudio.ReceivedRadio, samplesAdded.GetValueOrDefault(0));
+                    var segment = _passThroughAudioProvider?.Read(clientAudio.ReceivedRadio, frame.Span.Length);
 
                     if (segment != null)
                     {

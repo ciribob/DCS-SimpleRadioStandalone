@@ -101,69 +101,12 @@ public class ClientAudioProvider : AudioProvider
         }
     }
 
-    public override int AddClientAudioSamples(ClientAudio audio)
+    public override void AddClientAudioSamples(ClientAudio audio)
     {
-        //sort out volume
-        //            var timer = new Stopwatch();
-        //            timer.Start();
-
-        var newTransmission = LikelyNewTransmission();
-
-        using var pcmFloats = new PooledArray<float>(MaxSamples);
-        var decodedLength = 0;
-        // Target buffer contains at least one frame.
-        try
-        {
-            decodedLength = _decoder.DecodeFloat(audio.EncodedAudio, pcmFloats.Span, newTransmission);
-            if (decodedLength <= 0)
-            {
-                Logger.Info("Failed to decode audio from Packet for client");
-                return 0;
-            }
-        }
-        catch (Exception e)
-        {
-            Logger.Warn(e, "Error decoding audio packet.");
-            return 0;
-        }
-
-        //convert the byte buffer to a wave buffer
-        //   var waveBuffer = new WaveBuffer(tmp);
-
-        // waveWriter.WriteSamples(tmp,0,tmp.Length);
-        var
-            decrytable =
-                audio.Decryptable /* || (audio.Encryption == 0) <--- this test has already been performed by all callers and would require another call to check for STRICT_AUDIO_ENCRYPTION */;
+        // Packet may be out of order - don't decode yet, we'll sort that through de-jittering.
+        JitterBufferProviderInterface[audio.ReceivedRadio].AddSamples(audio);
 
         LastUpdate = DateTime.Now.Ticks;
-
-        // Give it a 'real' array for returning.
-        // Most of the time, we shouldn't need 120ms of audio, typically more 20-40ms.
-        var decodedAudio = new float[decodedLength];
-        pcmFloats.Span.Slice(0, decodedLength).CopyTo(decodedAudio.AsSpan(0, decodedLength));
-
-        //return and skip jitter buffer if its passthrough as its local mic
-        var jitter = new JitterBufferAudio
-        {
-            Audio = decodedAudio,
-            PacketNumber = audio.PacketNumber,
-            Decryptable = decrytable,
-            Modulation = (Modulation)audio.Modulation,
-            ReceivedRadio = audio.ReceivedRadio,
-            Volume = audio.Volume,
-            IsSecondary = audio.IsSecondary,
-            Frequency = audio.Frequency,
-            NoAudioEffects = audio.NoAudioEffects,
-            Guid = audio.ClientGuid,
-            OriginalClientGuid = audio.OriginalClientGuid,
-            Encryption = audio.Encryption,
-            ReceivingPower = audio.RecevingPower,
-            LineOfSightLoss = audio.LineOfSightLoss,
-            Ambient = audio.Ambient.Copy(),
-        };
-
-        JitterBufferProviderInterface[audio.ReceivedRadio].AddSamples(jitter);
-        return decodedLength;
     }
 
     // #TODO: Move to dedicated audio provider.
@@ -330,33 +273,30 @@ public class ClientAudioProvider : AudioProvider
         if (desired == 0)
             return null;
 
-        var transmission = JitterBufferProviderInterface[radioId].Read(desired);
-        if (transmission.PCMAudioLength == 0)
+        using var transmission = JitterBufferProviderInterface[radioId].Read(desired);
+        if (transmission.PCMMonoAudio.Length == 0)
         {
             return null;
         }
 
-        var pcmSpan = transmission.PCMMonoAudio.AsSpan(0, transmission.PCMAudioLength);
-        AutomaticGainControls[radioId].Process(pcmSpan);
+        AutomaticGainControls[radioId].Process(transmission.PCMMonoAudio.Span);
         
 
         var segment = new TransmissionSegment(transmission);
         var segmentAudio = segment.Audio.AsSpan();
-        if (transmission.Decryptable)
+        if (transmission.Descriptor.Decryptable)
         {
             
             //adjust for LOS + Distance + Volume
-            AdjustVolumeForLoss(transmission.Modulation, transmission.ReceivingPower, transmission.LineOfSightLoss, segmentAudio);
-            AddCockpitAmbientAudio(transmission.ReceivedRadio, transmission.Modulation, transmission.Ambient, segmentAudio);
+            AdjustVolumeForLoss(transmission.Descriptor.Modulation, transmission.Descriptor.ReceivingPower, transmission.Descriptor.LineOfSightLoss, segmentAudio);
+            AddCockpitAmbientAudio(transmission.Descriptor.ReceivedRadio, transmission.Descriptor.Modulation, transmission.Descriptor.Ambient, segmentAudio);
         }
         else
         {
             AddEncryptionFailureEffect(segmentAudio);
         }
 
-        Pipelines[radioId].Process(transmission, segmentAudio);
-
-        JitterBufferProviderInterface[radioId].Dispose(ref transmission);
+        Pipelines[radioId].Process(transmission.Descriptor, segmentAudio);
         return segment;
     }
 }

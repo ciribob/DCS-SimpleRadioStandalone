@@ -1,4 +1,5 @@
 ﻿using System;
+using System.Linq;
 using System.Runtime.CompilerServices;
 using System.Runtime.InteropServices;
 
@@ -12,6 +13,10 @@ public class OpusDecoder : IDisposable
     private IntPtr _decoder;
 
     private bool disposed;
+
+    // Decoder wants a multiple of 2.5ms frame, and only specific ones.
+    public static readonly TimeSpan[] FrameSizes = new[] { 120, 60, 40, 20, 10, 5, 2.5 }.Select(durationMS => TimeSpan.FromMilliseconds(durationMS)).ToArray();
+                           
 
     private OpusDecoder(IntPtr decoder, int outputSamplingRate, int outputChannels)
     {

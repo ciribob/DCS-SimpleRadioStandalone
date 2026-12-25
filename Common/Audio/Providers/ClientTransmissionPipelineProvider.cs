@@ -33,11 +33,11 @@ namespace Ciribob.DCS.SimpleRadio.Standalone.Common.Audio.Providers
             RefreshSettings();
         }
 
-        public void Process(DeJitteredTransmission transmission, Span<float> audioOut)
+        public void Process(TransmissionDescriptor descriptor, Span<float> audioOut)
         {
             // transmission here is only used for the settings - audioOut has the audio we want to process.
             RefreshSettings();
-            if (transmission.NoAudioEffects)
+            if (descriptor.NoAudioEffects)
                 return;
 
             // Dry/original provider
@@ -49,7 +49,7 @@ namespace Ciribob.DCS.SimpleRadio.Standalone.Common.Audio.Providers
             TxRadioModel radioModel = null;
 
             // Always run so we keep the effects chain warm.
-            if (IsIntercomLike(transmission.Modulation))
+            if (IsIntercomLike(descriptor.Modulation))
             {
                 if (!TxRadioModels.TryGetValue("intercom", out radioModel))
                 {
@@ -59,8 +59,8 @@ namespace Ciribob.DCS.SimpleRadio.Standalone.Common.Audio.Providers
             }
             else
             {
-                radioModel = GetRadioModel(transmission);
-                provider = BuildRadioEffectsChain(provider, radioModel, transmission);
+                radioModel = GetRadioModel(descriptor);
+                provider = BuildRadioEffectsChain(provider, radioModel, descriptor);
                 
             }
             
@@ -82,7 +82,7 @@ namespace Ciribob.DCS.SimpleRadio.Standalone.Common.Audio.Providers
             // Mix dry and wet, and apply volume on the end result.
             var mixer = new VolumeSampleProvider(wetProvider)
             {
-                Volume = transmission.Volume
+                Volume = descriptor.Volume
             };
 
 
@@ -109,7 +109,7 @@ namespace Ciribob.DCS.SimpleRadio.Standalone.Common.Audio.Providers
 
         private static readonly Logger Logger = LogManager.GetCurrentClassLogger();
 
-        private ISampleProvider BuildRadioEffectsChain(ISampleProvider voiceProvider, TxRadioModel radioModel, DeJitteredTransmission transmission)
+        private ISampleProvider BuildRadioEffectsChain(ISampleProvider voiceProvider, TxRadioModel radioModel, TransmissionDescriptor descriptor)
         {
             if (ClippingEnabled)
             {
@@ -118,16 +118,16 @@ namespace Ciribob.DCS.SimpleRadio.Standalone.Common.Audio.Providers
 
             if (BackgroundNoiseEffect)
             {
-                voiceProvider = BuildBackgroundNoiseEffect(voiceProvider, radioModel, transmission);
+                voiceProvider = BuildBackgroundNoiseEffect(voiceProvider, radioModel, descriptor);
             }
             return voiceProvider;
         }
 
-        private ISampleProvider BuildBackgroundNoiseEffect(ISampleProvider voiceProvider, TxRadioModel radioModel, DeJitteredTransmission transmission)
+        private ISampleProvider BuildBackgroundNoiseEffect(ISampleProvider voiceProvider, TxRadioModel radioModel, TransmissionDescriptor descriptor)
         {
             // Frequency at which we switch between HF noise (very grainy/rain sounding) vs white noise.
             var hfNoiseFrequencyCutoff = 25e6;
-            var isHFNoise = transmission.Frequency <= hfNoiseFrequencyCutoff;
+            var isHFNoise = descriptor.Frequency <= hfNoiseFrequencyCutoff;
             var backgroundEffectsProvider = new MixingSampleProvider(voiceProvider.WaveFormat);
             // Noise, initial power depends on frequency band.
             // HF very susceptible (higher base), V/UHF not as much.
@@ -137,7 +137,7 @@ namespace Ciribob.DCS.SimpleRadio.Standalone.Common.Audio.Providers
             // 30-100: 17-23 dB
             // 100-200 (VHF): 23-26 dB
             // 200-400 (UHF): 26-29 dB
-            var noiseGainDB = -Math.Log(transmission.Frequency / 1e6) * 10 / 2;
+            var noiseGainDB = -Math.Log(descriptor.Frequency / 1e6) * 10 / 2;
 
             // Apply user defined noise attenuation/gain
             noiseGainDB += isHFNoise ? HFNoiseGainOffsetDB : NoiseGainOffsetDB;
@@ -149,7 +149,7 @@ namespace Ciribob.DCS.SimpleRadio.Standalone.Common.Audio.Providers
             // #TODO: noise type should be part of the radio preset really.
             // Tube/HF noise (red/pink) vs transistor (white/AGWN)
             ISampleProvider noiseProvider = null;
-            if (transmission.Frequency > hfNoiseFrequencyCutoff)
+            if (descriptor.Frequency > hfNoiseFrequencyCutoff)
             {
                 noiseProvider = new VolumeSampleProvider(new GaussianWhiteNoise())
                 {
@@ -170,7 +170,7 @@ namespace Ciribob.DCS.SimpleRadio.Standalone.Common.Audio.Providers
                 Filters = new Dsp.IFilter[] { Dsp.FirstOrderFilter.LowPass(voiceProvider.WaveFormat.SampleRate, 800) },
             });
 
-            if (transmission.Frequency <= hfNoiseFrequencyCutoff)
+            if (descriptor.Frequency <= hfNoiseFrequencyCutoff)
             {
                 TxRadioModel hfNoise = null;
                 if(!TxRadioModels.TryGetValue("hfnoise", out hfNoise))
@@ -181,12 +181,7 @@ namespace Ciribob.DCS.SimpleRadio.Standalone.Common.Audio.Providers
 
                 if (hfNoise != null)
                 {
-                    noiseProvider = new EffectSampleProvider(noiseProvider, BuildRadioPipeline(hfNoise, new DeJitteredTransmission
-                    {
-                        Frequency = transmission.Frequency,
-                        Modulation = transmission.Modulation,
-                        Encryption = transmission.Encryption,
-                    }));
+                    noiseProvider = new EffectSampleProvider(noiseProvider, BuildRadioPipeline(hfNoise, descriptor));
                 }
 
                 noiseProvider = new VolumeSampleProvider(noiseProvider)
@@ -197,7 +192,7 @@ namespace Ciribob.DCS.SimpleRadio.Standalone.Common.Audio.Providers
 
             backgroundEffectsProvider.AddMixerInput(noiseProvider);
 
-            var tone = GetToneProvider(transmission.Modulation);
+            var tone = GetToneProvider(descriptor.Modulation);
             if (tone != null && tone.Active)
             {
                 backgroundEffectsProvider.AddMixerInput(tone);
@@ -217,7 +212,7 @@ namespace Ciribob.DCS.SimpleRadio.Standalone.Common.Audio.Providers
             return backgroundEffectsProvider;
         }
 
-        private RadioEffect BuildRadioPipeline(TxRadioModel radioModel, DeJitteredTransmission details)
+        private RadioEffect BuildRadioPipeline(TxRadioModel radioModel, TransmissionDescriptor details)
         {
             radioModel.TxEffectProvider.Encryption = RadioEncryptionEffect && (details.Modulation == Modulation.MIDS || details.Encryption > 0);
             return radioModel.TxEffectProvider;
@@ -238,14 +233,14 @@ namespace Ciribob.DCS.SimpleRadio.Standalone.Common.Audio.Providers
             return null;
         }
 
-        private TxRadioModel GetRadioModel(DeJitteredTransmission transmission)
+        private TxRadioModel GetRadioModel(TransmissionDescriptor descriptor)
         {
 
             SRClientBase sender = null;
-            var guid = transmission.Guid;
+            var guid = descriptor.Guid;
             if (guid == Guid.Empty)
             {
-                guid = transmission.OriginalClientGuid;
+                guid = descriptor.OriginalClientGuid;
             }
 
             var candidateModel = string.Empty;
@@ -256,7 +251,7 @@ namespace Ciribob.DCS.SimpleRadio.Standalone.Common.Audio.Providers
                     // Try to find which radio the transmission is coming from.
                     // "best match".
                     // #FIXME this doesn't discriminate if multiple radios are set to the same frequency
-                    var candidate = Array.Find(sender.RadioInfo.radios, radio => radio.modulation == transmission.Modulation && RadioBase.FreqCloseEnough(transmission.Frequency, radio.freq));
+                    var candidate = Array.Find(sender.RadioInfo.radios, radio => radio.modulation == descriptor.Modulation && RadioBase.FreqCloseEnough(descriptor.Frequency, radio.freq));
 
                     if (candidate != null)
                     {

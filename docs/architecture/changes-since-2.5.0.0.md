@@ -124,8 +124,8 @@ the rest hold for both. What 2.5.0.0 itself brought (radio export from GameGUI, 
 | A profile can be called `CON` or the like, which Windows reserves for itself | It gets " 1" added | 26 | Fix | Add a profile called `CON` |
 | A renamed profile can move in the list | It keeps its place | | Internal | Rename one of several |
 | With each change of aircraft the overlay shrinks to three radios and grows again, and a minimised one comes back | Only when the number of radios changes | | Fix | Change between two aircraft with five radios |
-| The radio overlay gets wider or narrower when the number of radios changes, and grows by a pixel each time it is opened with five | It stays as wide, and only gets higher or lower | 183, 211 | Agreed | Change between an aircraft with three and one with five radios, also with the overlay closed in between | |
-| After choosing a favourite while connected, SRS asks to switch to the server it is already on, or reconnects. The same if only one of two addresses has `:5002` | It knows which server it is on | 206 | Agreed | Connect, choose another favourite, and wait for DCS to report its server | |
+| The radio overlay gets wider or narrower when the number of radios changes, and grows by a pixel each time it is opened with five | It stays as wide, and only gets higher or lower | 183, 211 | Agreed | Change between an aircraft with three and one with five radios, also with the overlay closed in between | Script, in DCS |
+| After choosing a favourite while connected, SRS asks to switch to the server it is already on, or reconnects. The same if only one of two addresses has `:5002` | It knows which server it is on | 206 | Agreed | Connect, choose another favourite, and wait for DCS to report its server | Script, in DCS |
 | An error while copying a profile closes SRS | A message, and nothing changes | 212 | Agreed | Automated | |
 | A tone file without sound hangs the sound, and then the window | That tone is off | 214 | Agreed | Put an empty `.wav` in `AudioEffects` | |
 | Wrong text in the mode 3 box empties mode 1 for a moment | It doesn't | | Fix | Type letters in mode 3 |
@@ -136,7 +136,7 @@ the rest hold for both. What 2.5.0.0 itself brought (radio export from GameGUI, 
 | 2.5.0.0 | Now | # | Kind | How to check | Checked |
 |---|---|---|---|---|---|
 | "Disconnect" doesn't tell the server, which keeps the player on that side until the next message from DCS or a reconnect | The side is given up at once | 65 | Agreed | Leave the mode without DCS running, look at the client list | |
-| A spectator on a DCS server loses the side and name of the mode every 5 seconds. While DCS exports radios, the button can't end the mode | The mode keeps its side and name, and the button ends it | 208 | Agreed | Join a DCS server as spectator, start the mode, and look at the client list for a minute | |
+| A spectator on a DCS server loses the side and name of the mode every 5 seconds. While DCS exports radios, the button can't end the mode | The mode keeps its side and name, and the button ends it | 208 | Agreed | Join a DCS server as spectator, start the mode, and look at the client list for a minute | Script, in DCS |
 | A channel without a preset in the radio file stops all updates | It is ignored | 56 | Fix | Channel 0 in `awacs-radios-custom.json`, automatic presets off | |
 | The radio file is read once, until SRS restarts | Read at every connection | 57 | Fix | Edit it, disconnect and connect the mode | |
 | A presets folder without `awacs-radios.json` gives eleven "No Radio" | The radios that come with SRS are used | | Fix | Choose an empty presets folder, start the mode |

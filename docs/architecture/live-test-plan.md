@@ -17,8 +17,9 @@ full checklist: tick a row there once it is checked. Numbers such as #44 are bug
 
 The test build is in `install-build-2`. It isn't in git. It was made on 25 December 2026 from commit `0c18b537`, with
 `publish.ps1 -NoSign -NoRedist`. It is what a release would have, without the Avalonia client and the DCS gateway. Its voice path is that of
-2.5.0.0 except for [these differences](sound-compared-with-2.5.0.0.md). The packaged WPF client was started and heard a call. The build before it,
-from `f193df7a`, was in DCS (see part C). New since then: the bugs [agreed for the beta](decisions-before-beta.md), which are in the overlay, auto connect and External AWACS mode.
+2.5.0.0 except for [these differences](sound-compared-with-2.5.0.0.md). The packaged WPF client was started and heard a call. It was in DCS
+on the same day: the bugs [agreed for the beta](decisions-before-beta.md) in the overlay, auto connect and External AWACS mode are gone, and hearing, guard and push-to-talk work. The rest of part C was tried
+with the build before it, from `f193df7a`.
 
 `install-build` has an older build, from `4aac2f48`. It lacks the two structure rounds and those fixes, such as recordings (#164)
 and reconnecting in flight (#166), so don't use it for this test. `publish.ps1` **deletes `install-build`** when it runs.

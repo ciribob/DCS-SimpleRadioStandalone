@@ -215,7 +215,7 @@ public class ViewTests
     [TestMethod]
     public void TheOverlayIsAsWideWithAnyNumberOfRadios() // was known bug #183 and #211
     {
-        TestClient.App.Update(s => s with { RadioX = -5000, RadioWidth = 340, RadioHeight = 710 });
+        TestClient.App.Update(s => s with { RadioX = -5000, RadioWidth = 204, RadioHeight = 426 }); // small enough for the screen of the build server
         WPFThread.Run(() =>
         {
             var high = 0.0;
@@ -236,13 +236,13 @@ public class ViewTests
 
             void Check(Window overlay, int radios)
             {
-                Assert.AreEqual(340, overlay.ActualWidth, 0.01, $"{radios} radios");
-                if (radios == 3) Assert.AreEqual(710, overlay.ActualHeight, 0.01);
+                Assert.AreEqual(204, overlay.ActualWidth, 0.01, $"{radios} radios");
+                if (radios == 3) Assert.AreEqual(426, overlay.ActualHeight, 0.01);
                 else if (high == 0) high = overlay.ActualHeight;
                 else Assert.AreEqual(high, overlay.ActualHeight, 0.01);
             }
         });
-        Assert.AreEqual((340.0, 710.0), (TestClient.App.Current.RadioWidth, TestClient.App.Current.RadioHeight));
+        Assert.AreEqual((204.0, 426.0), (TestClient.App.Current.RadioWidth, TestClient.App.Current.RadioHeight));
         TestClient.App.Update(s => s with { RadioWidth = 122, RadioHeight = 270 });
 
         void SetRadios(int count)

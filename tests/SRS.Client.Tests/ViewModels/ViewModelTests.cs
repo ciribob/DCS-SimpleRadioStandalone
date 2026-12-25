@@ -139,6 +139,25 @@ public class ViewModelTests
         Assert.AreEqual(0, presets.Channels.Count);
     }
 
+    [TestMethod]
+    public void AProfileWithOtherServerPresetsCanBeChosen() // was known bug #187
+    {
+        // as both clients put it together: a list to show for every radio
+        var session = new ClientSession(_settings, (session, radio) => new PresetChannelsViewModel(session, radio,
+            new FilePresetChannelsStore(_settings), _dialogs));
+        var profiles = _settings.Profiles;
+        profiles.Add("Hornet");
+        profiles.Select("Hornet");
+        profiles.Update(s => s with { ServerPresets = ServerPresetConfiguration.USE_SERVER_ONLY_IF_SET });
+        var selected = 0;
+        profiles.Selected += () => selected++;
+
+        profiles.Select(ProfileStore.DefaultName);
+
+        Assert.AreEqual(1, selected);
+        Assert.AreEqual(session.Player.Radios.radios.Length - 1, session.Presets.Count, "The intercom has none");
+    }
+
     // ---- instructor mode
 
     [TestMethod]

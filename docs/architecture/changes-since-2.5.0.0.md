@@ -1,7 +1,7 @@
 # What behaves differently from 2.5.0.0
 
 Every change that users, server owners or other programs can notice on `modernisation/phase1-tests`, compared with release
-2.5.0.0 (`f93bcef6`). It is the checklist for comparing both versions before a release, and raw material for its notes.
+2.5.0.0 (`f93bcef6`). It is the checklist for comparing both versions before a release, and raw material for its notes. The review of [25 December 2026](review-2026-12-25.md) added what was missing.
 
 [live-test-plan.md](live-test-plan.md) puts the rows that need a person in a sensible order.
 
@@ -10,6 +10,7 @@ Every change that users, server owners or other programs can notice on `modernis
 - **#** refers to [known-bugs.md](known-bugs.md).
 - **Kind:** *Agreed*: decided by Ciaran. *Fix*: 2.5.0.0 clearly did something wrong. *Review*: a choice made during the rewrite
   that people may be used to having otherwise; needs a yes or no.
+  *Regression*: the rebuild does it worse, and it is still to be fixed.
 - **Checked:** fill in when both versions have been compared by hand. Automated tests don't count here.
 
 The list was made against 2.4.1.0 and moved to 2.5.0.0 on 24 December 2026. Between those two releases the C# code changed only in
@@ -24,7 +25,6 @@ the rest hold for both. What 2.5.0.0 itself brought (radio export from GameGUI, 
 | Fields meant to be left out of the messages to DCS are still sent | 58 | Decided: tools may use them by now |
 | `SERVER_IP` limits voice only, not TCP | 63 | Decided: not in this release |
 | The first automatic profile that fits an aircraft wins, not the longest: with `F-1` before `F-16`, an F-16 gets `F-1` | 121 | Decided |
-| After packets were late once, the rest of that transmission plays late | | It mattered too rarely for the code it took, see optimisation 15 |
 
 ## Compatibility
 
@@ -41,7 +41,7 @@ the rest hold for both. What 2.5.0.0 itself brought (radio export from GameGUI, 
 |---|---|---|---|---|---|
 | Audio settings apply after 3 to 5 s | At once | 15 | Fix | Change an effect while someone talks | |
 | Incoming MIDS calls start and end with normal radio tones, unless the player last transmitted on MIDS | No start tone and the MIDS end tone, as before August 2025 | 44 | Review | Receive a MIDS call without having transmitted | |
-| Guard hears any modulation, even while its radio is blocked | Only the modulation of its radio, and nothing while blocked. A HAVEQUICK radio no longer hears AM on 243. The server applies this too, so 2.5.0.0 clients notice it on a new server | 10 | Agreed | FM on 243 to an AM radio with guard | |
+| Guard hears any modulation, even while its radio is blocked | Only the modulation of its radio, and nothing while blocked. **A HAVEQUICK radio no longer hears AM on 243.** Scripts report that for the UHF radio of the A-10C, A-10C II and F-5E, and the JF-17 in TRS, with guard on. The server applies this too, so 2.5.0.0 clients notice it on a new server | 10 | Agreed, HAVEQUICK **to confirm** | FM on 243 to an AM radio with guard. AM on 243 to an A-10C in HAVEQUICK with the knob on BOTH | |
 | Realistic TX: a selected HAVEQUICK radio stops receiving while transmitting. MIDS is heard | HAVEQUICK keeps receiving. MIDS is heard as before; whether it should go silent is **to be discussed** (#169) | 29, 169 | Agreed | Transmit on each with realistic TX on, also with simultaneous transmission | |
 | Realistic TX: with no radio selected in the cockpit, holding PTT silences every incoming call | Calls are heard | 66 | Fix | A-10C with the radio panel off, realistic TX on, hold PTT while someone talks | |
 | Someone who talks right after joining may not be heard until the client knows them | They are heard, on servers without line of sight and distance limits | 69 | Fix | Hard to time by hand: covered by a test | |
@@ -51,6 +51,8 @@ the rest hold for both. What 2.5.0.0 itself brought (radio export from GameGUI, 
 | Unplugging a headset while connected silenced it until reconnecting | The default speakers of Windows take over within about a second, and the headset again within about 2 seconds after plugging it in. A chosen microphone stays silent until it is back, so no other one is live The mic output never moves to another device | 76 | Fix | Choose the headset in SRS, connect, pull the plug, talk and listen, and plug it in again | |
 | Voice reached others 50 ms later than necessary | 30 ms earlier with noise suppression on, which is the default. 50 ms earlier if both sides have it off, and the incoming volume control too | 82 | Fix | Talk to someone next to you, or compare with 2.5.0.0 | |
 | Noise suppression needed about 3 seconds to remove a constant hum or tone | About 2 seconds. Voices sound the same: at most 0.4 dB off the original instead of 0.8 | 82 | Review | Talk with a fan or engine noise in the background, also for long without a pause | |
+| In a long transmission the delay goes back to normal after a hiccup | **It stays, and can grow for as long as the transmission lasts.** Mostly hot mic intercom without voice activation | 188 | **Regression** | Hot mic in a Huey, talk for half an hour, then compare |
+| Packets that wait to be sent can go out newest first | In order | | Fix | Tests only |
 | On uneven connections, words lost 40 ms now and then | Nothing is left out. The voice can stay a little later until the transmission ends | 86 | Fix | Listen to somebody with a bad connection | |
 | A lost packet moved the words around it together. Often it also played the end and start tones in the middle of a sentence | 40 ms of silence, faded in and out, and no tones | 85, 87, 126 | Fix | Listen to somebody on bad Wi-Fi, who was already talking before you joined | |
 | The end tone came as soon as the voice stopped | 80 ms later, because it could have been a lost packet. With interference on, an FM voice that was suppressed is also heard 80 ms later | 87 | Review | Listen to the end of several transmissions | |
@@ -105,18 +107,26 @@ the rest hold for both. What 2.5.0.0 itself brought (radio export from GameGUI, 
 | Server window: what is typed just before closing is lost | It is saved | 125 | Fix | Type an EAM password, close at once, start again | |
 | The client list jumps back to the top every 3 seconds | Only when somebody joins, leaves, or moves in the list after a new name or side | | Fix | Scroll down in a long list | |
 | Radios stay encrypted when the server forbids it, and can't be switched off | Encryption ends and the key is cleared | 59 | Fix | Turn off encryption on the server while it is on | |
-| The TX end effect switch changes the RX end effect | It changes the TX one | 40 | Fix | Toggle it, look at the profile file | |
+| The TX end effect switch changes the RX end effect | It changes the TX one. Whoever turned it off in 2.5.0.0 sees TX end on and RX end off after updating; the sound is the same | 40 | Fix | Toggle it, look at the profile file | |
 | The settings window keeps some values of the previous profile | Shows all of the new one's | 41 | Fix | Switch between two different profiles | |
 | With betas allowed, an old beta is offered over a newer release | The newest is offered | 45 | Fix | Tests only | |
 | Emptying the intercom number in the AWACS overlay probably crashes the client | It is ignored | 145 | Fix | AWACS overlay, External AWACS mode: select the intercom number and press Delete | |
 | The buttons for 0.001 MHz in the AWACS overlay say 0.01 MHz | They say 0.001 MHz | | Fix | Point at them | |
 | Changing the profile always reads the preset files again and clears the chosen preset in the list | Only if "server presets" is different in the two profiles. "Reload" still does it | | Agreed | Change the profile with a preset chosen | |
-| "Auto Connect" and "Auto Connect Prompt" do nothing | With the first off, SRS ignores the server that DCS reports. The second asks before connecting. Nothing changes with the default settings | 136 | Agreed | Join a server with each of them changed | |
+| "Auto Connect" and "Auto Connect Prompt" do nothing | With the first off, SRS ignores the server that DCS reports. The second asks before connecting. Nothing changes with the default settings. **For the release notes:** whoever turned Auto Connect off without effect is no longer connected after updating | 136 | Agreed | Join a server with each of them changed | |
 | If the presets folder is gone, or a preset file can't be read, radios that are tuned in the overlay stop every update from DCS | The radios work, without presets. The log says why | 134 | Fix | Choose a presets folder, rename it, and connect in an aircraft with such a radio | |
 | The last half second before leaving isn't in a recording | It is | 164 | Fix | Record, talk, and disconnect in the middle of a word | |
 | Without a `Recordings` folder that can be written to, connecting fails with a message about sound output | Connecting works, and the log says that nothing is recorded | 164 | Fix | Recording on, make a file called `Recordings` instead of the folder | |
 | `-cfg=` with a folder that doesn't exist probably stops SRS from starting (read in the code, not tried) | It starts with default settings and can't save changes. The log says so | | Agreed | A shortcut with a typing error in the folder | |
 | A favourites file that can't be read shows the whole error | A short message with a title and icon | | Internal | Put a folder called `FavouriteServers.csv` in its place | |
+
+| A profile can be called `CON` or the like, which Windows reserves for itself | It gets " 1" added | 26 | Fix | Add a profile called `CON` |
+| A renamed profile can move in the list | It keeps its place | | Internal | Rename one of several |
+| With each change of aircraft the overlay shrinks to three radios and grows again, and a minimised one comes back | Only when the number of radios changes | | Fix | Change between two aircraft with five radios |
+| Wrong text in the mode 3 box empties mode 1 for a moment | It doesn't | | Fix | Type letters in mode 3 |
+| DCS and LotATC icons follow within a second | Within 0.1 s | | Internal | |
+| While "Invalid IP or Host Name" is open, a server that DCS reports is offered | It is dropped | 190 | **Regression** | Connect to a name that doesn't exist, leave the message open, join a DCS server with SRS |
+| With the saved sound device missing, "Default" can be chosen for good | The old device comes back | 197 | **Regression** | Unplug the saved headset, start, choose "Default", plug it in, start |
 
 ### External AWACS mode
 
@@ -125,6 +135,8 @@ the rest hold for both. What 2.5.0.0 itself brought (radio export from GameGUI, 
 | "Disconnect" doesn't tell the server, which keeps the player on that side until the next message from DCS or a reconnect | The side is given up at once | 65 | Agreed | Leave the mode without DCS running, look at the client list | |
 | A channel without a preset in the radio file stops all updates | It is ignored | 56 | Fix | Channel 0 in `awacs-radios-custom.json`, automatic presets off | |
 | The radio file is read once, until SRS restarts | Read at every connection | 57 | Fix | Edit it, disconnect and connect the mode | |
+| A presets folder without `awacs-radios.json` gives eleven "No Radio" | The radios that come with SRS are used | | Fix | Choose an empty presets folder, start the mode |
+| When the mode ends during instructor mode, the old radio is put back | It is forgotten, as there are no radios any more | 101 | Fix | Disconnect while in instructor mode |
 | Reconnecting quickly can switch the player between both sides | It can't | 60 | Fix | Disconnect and connect the mode at once, with the other side's password | |
 
 ### Settings files and profiles
@@ -133,6 +145,8 @@ the rest hold for both. What 2.5.0.0 itself brought (radio export from GameGUI, 
 |---|---|---|---|---|---|
 | Names, passwords and device names lose quotes, and `{x}` causes errors | Kept exactly | 17, 18, 19 | Fix | Use `{x}` and `"x"` as name and password, restart | |
 | A bad value counts as false or 0; an unreadable line resets the whole file | A bad value gets its default; other lines are kept | | Fix | Break one line by hand | |
+| A switch with nothing after the `=` is off | It gets its default, which can be on | 193 | **Regression** | `UPNP_ENABLED=` in `server.cfg`, `AutoConnect=` in `global.cfg` |
+| Each change is written at once | About 0.25 s later, all together | | Internal | |
 | Settings appear in the file once used | All are written at the start | | Agreed | Start with empty files and compare them | |
 | `ClientIdLong`, `MicBoost` and `RadioSize` are written, but unused | Not added; left alone if there | | Agreed | As above | |
 | A profile that can't be read is emptied | Kept as `.cfg.bak` | 25 | Fix | Put rubbish in a profile file | |
@@ -200,6 +214,10 @@ the rest hold for both. What 2.5.0.0 itself brought (radio export from GameGUI, 
 | External Audio stops after 10 minutes, and can report an error when it disconnects at the end | It plays to the end | 61, 64 | Fix | Play a 12 minute file | |
 | An update can reach the server before the message that joins it | The join always goes first | | Fix | Tests | |
 | External Audio never ends if the file can't be read or voice is blocked | It says why, and ends with exit code 1. Not when text to speech fails (143) | 96 | Fix | Play a file that doesn't exist | |
+| External Audio with more or fewer modulations than frequencies says "QUITTING!", but sends | It ends without sending | 189 | **Regression** | `--freqs=251.0 --modulations=AM,AM` |
+| Google text to speech refuses the credentials of a service account | They work (tried with Google's library, not with a real account) | | Fix | `--googleCredentials` with such a file |
+| External Audio can make a `global.cfg` in its folder | It doesn't | | Internal | |
+| `SRS-AutoUpdater.exe -server` ends by itself when a release has no download | It waits for a click on a message | 192 | **Regression** | Hard to try |
 | External Audio ends with exit code 0 when there is no server | Exit code 1. Scripts that check it will notice | 97 | Fix | Run it without a server | |
 | The last moment of External Audio can be cut off | It leaves half a second later, so that others hear the end. The program takes that much longer | 99 | Fix | Play a file that ends abruptly | |
 | A program that joins without radios can't be heard: each of its updates fails | It gets empty radios until it sends some | 144 | Fix | Compared with the 2.5.0.0 server | |

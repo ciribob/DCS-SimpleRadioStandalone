@@ -1,9 +1,9 @@
 # Progress of the rebuild
 
-24 December 2026, branch `modernisation/phase1-tests` (draft pull request
+25 December 2026, branch `modernisation/phase1-tests` (draft pull request
 [1047](https://github.com/ciribob/DCS-SimpleRadioStandalone/pull/1047)), compared with 2.5.0.0.
 
-**The rebuild works on Windows and does everything 2.5.0.0 does. It isn't ready to release:** two people still have to test the
+**The rebuild works on Windows and does everything 2.5.0.0 does. It isn't ready to release:** some regressions have to be fixed first ([review](review-2026-12-25.md)), two people still have to test the
 voice, and a few decisions are open. Old and new clients and servers work together, and the network format hasn't changed.
 
 ## What has changed
@@ -15,9 +15,9 @@ voice, and a few decisions are open. Old and new clients and servers work togeth
 - **No singletons.** The program makes one client and hands it to the windows, so a program can also run several.
 - **New settings code.** Existing settings files are read as they are, including special characters that used to break.
 - **The DCS voice gateway** is new. It passes DCS voice chat on to SRS from the DCS server.
-- **Tests.** 639 run on Windows for every push, and five of the six test projects also run on Linux.
+- **Tests.** 640 run on Windows for every push, and five of the six test projects also run on Linux.
 
-186 bugs are listed in [known-bugs.md](known-bugs.md), most of them older than the rebuild, and about 160 are fixed. The most
+219 bugs are listed in [known-bugs.md](known-bugs.md), many of them older than the rebuild, and about 160 are fixed. The most
 serious let any program remove or rename other players, or silence everyone. What users will notice is in
 [changes-since-2.5.0.0.md](changes-since-2.5.0.0.md).
 
@@ -36,6 +36,8 @@ These tests were run by scripts, so nobody has judged the sound by ear yet.
 
 ## What is left before a release
 
+**To fix:** what the rebuild made worse (#188 to #197), see the [review](review-2026-12-25.md). The delay on a hot mic (#188) is the most important.
+
 **To test** ([live-test-plan.md](live-test-plan.md))
 
 - Voice between two people: weak signals compared with 2.5.0.0, long calls, poor Wi-Fi and encryption.
@@ -50,6 +52,7 @@ These tests were run by scripts, so nobody has judged the sound by ear yet.
 - **#177:** signing and scanning the two DLLs of the DCS voice gateway.
 - **#178:** GitHub shows a build as failed when VirusTotal is slow.
 - **#169:** whether MIDS should go silent while transmitting with realistic TX. It doesn't now, as in 2.5.0.0.
+- **#10:** whether guard on a HAVEQUICK radio hears AM. It doesn't now, which affects the A-10C, A-10C II, F-5E and JF-17.
 - By ear or eye: MIDS tones (#44), how fast a hum fades (#82), the later end tone (#87) and the volume while dragging (#111).
 
 ## Done last

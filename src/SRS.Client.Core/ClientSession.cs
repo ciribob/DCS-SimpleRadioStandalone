@@ -37,7 +37,7 @@ public sealed class ClientSession
         Sounds = sounds ?? new RadioSounds();
         Player = new PlayerState(() => Server.Current) { ExternalAWACSSelected = false };
 
-        var all = new IRadioPresets[Constants.MAX_RADIOS];
+        var all = new IRadioPresets[Constants.MAX_RADIOS - 1]; // not the intercom
         Presets = all;
         Controls = new RadioControls(Player, settings.Profiles, all);
         Transponder = new TransponderControls(Player);

@@ -31,10 +31,13 @@ If nobody uses DCS, also set `EAM_COALITION_FROM_PASSWORD_ONLY=true` in `server.
 
 ## Join as a player
 
-1. Install SRS. On the installer, untick **Install scripts**: they are only for DCS.
+1. [Install SRS](install.md), with the box for the DCS scripts **unticked**, see below.
 2. Choose microphone and speakers, and set your keys: [a key for each radio](quick-start.md#a-a-key-for-each-radio-the-easiest), or [two keys for all](quick-start.md#c-two-keys-for-all-radios).
 3. Connect to the server, then connect External AWACS Mode with the password.
 4. Open the AWACS overlay and tune your radios.
+
+{: .warning }
+If DCS isn't installed on the PC, untick **Install DCS Client Scripts - Only required for SRS Client NOT Server Only Installs** in the installer. Otherwise it stops with *Unable to find DCS Folder in Saved Games!* and installs nothing. Do the same for each update: choose **Yes** when the auto updater asks whether you want to change the settings.
 
 {: .warning }
 Many games see a key as well as SRS does. Choose keys the game doesn't use, or a button on a joystick. Some games run as administrator; then SRS needs **Require Admin**.

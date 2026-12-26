@@ -22,7 +22,7 @@ Three radios, or five if the aircraft has more, with intercom and transponder.
 
 - **Move** it by dragging. **Resize** it at the corner: everything grows with it.
 - The slider at the bottom makes it transparent.
-- **?** shows what the cockpit of your aircraft controls.
+- **?** opens **Radio Capabilities**: what the cockpit of your aircraft controls, and what your keys in SRS do. [How to read it](../dcs/keys.md#look-it-up-for-your-aircraft).
 
 ### One radio
 

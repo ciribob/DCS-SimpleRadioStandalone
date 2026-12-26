@@ -174,9 +174,27 @@ The script gets `_data` with everything set to sensible values, and returns it.
 | `ptt` | true while the push-to-talk in the cockpit is pressed |
 | `control` | 1 if the cockpit chooses the radio, 0 if the player's keys in SRS do |
 | `intercomHotMic` | true while the intercom is open |
-| `capabilities` | What **?** in the overlay shows. `desc` is a note for players |
+| `capabilities` | What [**?** in the overlay shows](#what--shows) |
 | `iff` | The transponder, see below |
 | `ambient` | `{ vol = 0.2, abType = "f15" }`: the cockpit sound that others hear. `abType` is the name of the file, with letters, digits, `-` and `_` |
+
+### What ? shows
+
+Players press **?** in the overlay to see [what the cockpit controls](../dcs/keys.md#look-it-up-for-your-aircraft). SRS can't find that out by itself: it shows what your script says.
+
+```lua
+_data.capabilities = { dcsPtt = true, dcsIFF = true, dcsRadioSwitch = true, intercomHotMic = true, desc = "Hot mic on INT switch" }
+```
+
+| Field | Set it to true if your script | Line in the window |
+|---|---|---|
+| `dcsPtt` | sets `ptt` from the cockpit | DCS PTT Controls |
+| `dcsRadioSwitch` | sets `selected` from the cockpit, and `control = 1` | DCS Radio Switch Controls |
+| `dcsIFF` | fills in `iff` from the cockpit | DCS IFF |
+| `intercomHotMic` | can set `intercomHotMic` | Intercom Hot Mic |
+| `desc` | A hint for players, such as a switch it needs. `""` for none | The text below |
+
+It is **only a description**: `capabilities` turns nothing on or off, so check that it says the same as the rest of the script. Fill it in for each seat, if seats differ. Without it, every line says that it isn't available.
 
 ### The fields of a radio
 

@@ -1,6 +1,6 @@
 # Both clients side by side
 
-25 December 2026. The released client of 2.5.0.0 (`SR-ClientRadio.exe` from the release) and the rebuilt one ran at the same time, each on ports of its own.
+25 and 26 December 2026. The released client of 2.5.0.0 (`SR-ClientRadio.exe` from the release) and the rebuilt one ran at the same time, each on ports of its own.
 A test program played everything around them, with the same input for both: DCS, the server, other programs and other players.
 
 ## What went in
@@ -26,6 +26,8 @@ What went to the server, to DCS and to flight panels; which radios the voice wen
 
 - **M2 light:** 2.5.0.0 leaves it on after changing to an aircraft without a transponder. Fixed in the rebuild, and in the list of changes.
 - **Found and fixed:** the transponder in the messages to DCS and panels (#222).
+- **Repeated on 26 December 2026:** the five F-14 types, the F-4E, the JF-17 and the MB-339 types, nine in all. The made-up cockpit had answered with numbers where
+  these scripts expect yes or no, and both clients refuse such a message, so the first comparison said little about them. With proper answers: 136 comparisons, no differences.
 - **Before that:** 2.5.0.0 takes radios from DCS even when the server's first answer can't be read. The rebuild waits for a readable one. No real server sends such an answer.
 
 ## Sound
@@ -49,6 +51,17 @@ External Audio of 2.5.0.0 spoke, and each client was given exactly the same pack
 | Many short calls | 2.5.0.0 plays the last 8 ms of a call too loud, or leaves them out when the incoming volume control is off. The rebuild plays them properly (#81, decided) |
 | A caller exactly north of us, 400 km away | 2.5.0.0 plays the call, because it counts no distance (#157). The rebuild doesn't |
 
+## Recordings
+
+Both clients recorded the same calls, two callers on one radio and on two radios, with one file per radio.
+
+| | Result |
+|---|---|
+| MP3 | 11 files each with the same names, also those of silent radios (#237, kept). Same sample rate, same amount of speech, and the same level within 0.1 dB |
+| Opus | 11 files each with the same names. Sizes within 100 bytes. What is in them wasn't compared |
+
+The rebuild's files are half a second longer, because it also keeps the last half second before disconnecting (#164).
+
 ## Hours of use
 
 Three hours, with the same life on the 2.5.0.0 server and the rebuilt one: 80 simulated players who talk, change frequency, vanish and come back. Both real clients were
@@ -71,6 +84,36 @@ Packets sent while someone was joining or retuning blur the count, so a loss bel
   99 MB (rebuild) and 145 MB (rebuild without the fix). Delivery and delay were the same.
 - **Nothing piles up:** with 1,600 new players joining one after the other, talking, and the transmission log on, what is still in use after a full collection stays between
   22 and 25 MB from the 480th player on.
+
+### Two more hours, with aircraft
+
+26 December 2026, build of `cf1ef8ba`: 150 simulated players on each server, in 94 aircraft types with positions, transponders and all 8 kinds of radio. Both real clients
+were on the rebuilt server and got a new aircraft over DCS's UDP connection every minute. After an hour both servers were killed and started again.
+
+| | 2.5.0.0 | Rebuild |
+|---|---|---|
+| Voice packets, 9.8 million in all | No loss seen | No loss seen |
+| What the server told players about others, checked again and again | 103 times outdated | Always right |
+| Voice to a radio that shouldn't hear it | 37,227 packets | None |
+| Client: delay of an open microphone on AM | 80 to 106 ms, not growing | The same |
+| Client: memory from the first minute to the last | 208 to 303 MB | 204 to 284 MB |
+| Client: processor time | 479 s | 408 s |
+| Server: memory | 88 to 122 MB | 150 to 213 MB |
+
+- **The outdated data of 2.5.0.0** came after the restart: a player who is back before the server noticed that the old connection is gone isn't attached properly (#34, fixed in
+  the rebuild).
+- **Both clients showed and sent the same** in all 118 comparisons.
+- **The server's memory** isn't quite comparable, because the real clients were only on the rebuilt one.
+
+### An open intercom microphone
+
+26 December 2026: both real clients and simulated players in the same aircraft, all with an open intercom microphone, for 30 minutes.
+
+| | 2.5.0.0 | Rebuild |
+|---|---|---|
+| Delay, measured every minute | 85 to 115 ms, not growing | 80 to 106 ms, not growing |
+| Speech missed | None | None |
+| Packets sent by the client's own hot mic in 25 minutes | 37,826 | 37,826 |
 
 ## Not compared
 

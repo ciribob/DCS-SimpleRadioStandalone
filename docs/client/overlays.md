@@ -39,7 +39,7 @@ Next to the frequency:
 
 | Text | Means |
 |---|---|
-| AM, FM | Modulation. **HQ** is HAVEQUICK, **SG** SINCGARS |
+| AM, FM | Modulation. **HQ** is [HAVEQUICK](../dcs/radio-modes.md#havequick), **SG** SINCGARS |
 | G | Also listens on guard |
 | C5 | Channel 5 |
 | E3 | Encrypted with key 3 |

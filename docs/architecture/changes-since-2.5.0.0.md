@@ -122,6 +122,8 @@ the rest hold for both. What 2.5.0.0 itself brought (radio export from GameGUI, 
 | The last half second before leaving isn't in a recording | It is | 164 | Fix | Record, talk, and disconnect in the middle of a word | |
 | Without a `Recordings` folder that can be written to, connecting fails with a message about sound output | Connecting works, and the log says that nothing is recorded | 164 | Fix | Recording on, make a file called `Recordings` instead of the folder | |
 | `-cfg=` with a folder that doesn't exist probably stops SRS from starting (read in the code, not tried) | It starts with default settings and can't save changes. The log says so | | Agreed | A shortcut with a typing error in the folder | |
+| **Is Default** in the favourites does nothing: SRS starts with the address used last | SRS starts with that favourite selected, and its address and password filled in. **The first favourite somebody adds is marked automatically, so they get it at every start.** Without a mark, the address used last | 248 | Agreed | Mark a favourite, use another server, restart | |
+| Several dialogs and labels are only in English, and the Chinese names of the channel keys are swapped | Everything is in Chinese too | 217 | Agreed | Start with `-lang:zh` | |
 | A favourites file that can't be read shows the whole error | A short message with a title and icon | | Internal | Put a folder called `FavouriteServers.csv` in its place | |
 
 | A profile can be called `CON` or the like, which Windows reserves for itself | It gets " 1" added | 26 | Fix | Add a profile called `CON` |

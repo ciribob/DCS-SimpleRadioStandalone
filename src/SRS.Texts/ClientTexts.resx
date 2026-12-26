@@ -1284,4 +1284,218 @@ Recommended: 20000</value>
   <data name="DarkMode" xml:space="preserve">
     <value>Dark Mode</value>
   </data>
+  <data name="MsgNoAircraft" xml:space="preserve">
+    <value>None</value>
+  </data>
+  <data name="MsgNoCrew" xml:space="preserve">
+    <value>Disabled</value>
+  </data>
+  <data name="MsgPresetFileCreated" xml:space="preserve">
+    <value>Created Preset File</value>
+  </data>
+  <data name="MsgOpenPresetFile" xml:space="preserve">
+    <value>Created presets file at path:
+ {0} 
+
+Open the file?</value>
+  </data>
+  <data name="MsgProfileNotOpened" xml:space="preserve">
+    <value>The profile could not be opened. The log says why.</value>
+  </data>
+  <data name="MsgProfileNotCopied" xml:space="preserve">
+    <value>The profile could not be copied. The log says why.</value>
+  </data>
+  <data name="MsgFavourites" xml:space="preserve">
+    <value>Favourite servers</value>
+  </data>
+  <data name="MsgFavouritesNotLoaded" xml:space="preserve">
+    <value>Failed to load favourite servers: {0}</value>
+  </data>
+  <data name="MsgFavouritesNotSavedTitle" xml:space="preserve">
+    <value>Favourite server save failure</value>
+  </data>
+  <data name="MsgFavouritesNotSaved" xml:space="preserve">
+    <value>Failed to save favourite servers. Please check logs for details.</value>
+  </data>
+  <data name="MsgSavedDeviceMissing" xml:space="preserve">
+    <value>{0} - saved device not connected</value>
+  </data>
+  <data name="MsgInputError" xml:space="preserve">
+    <value>Audio Input Error</value>
+  </data>
+  <data name="MsgInputProblem" xml:space="preserve">
+    <value>Problem initialising Audio Input!</value>
+  </data>
+  <data name="MsgOutputProblem" xml:space="preserve">
+    <value>Problem Initialising Audio Output!</value>
+  </data>
+  <data name="MsgOwnVoiceProblem" xml:space="preserve">
+    <value>Problem Initialising Mic Audio Output!</value>
+  </data>
+  <data name="MsgAudioError" xml:space="preserve">
+    <value>Audio Error</value>
+  </data>
+  <data name="MsgAudioProblem" xml:space="preserve">
+    <value>Problem initialising Audio!</value>
+  </data>
+  <data name="MsgSpeakers" xml:space="preserve">
+    <value>Speakers</value>
+  </data>
+  <data name="MsgMicOutput" xml:space="preserve">
+    <value>Mic output</value>
+  </data>
+  <data name="MsgHasDisconnected" xml:space="preserve">
+    <value>SRS has disconnected from the server.</value>
+  </data>
+  <data name="MsgChooseAnotherDevice" xml:space="preserve">
+    <value>Choose another device.</value>
+  </data>
+  <data name="MsgChooseAnotherDeviceAndConnect" xml:space="preserve">
+    <value>Choose another device and connect again.</value>
+  </data>
+  <data name="MsgPostYourLog" xml:space="preserve">
+    <value>If the problem persists, please post your client log to the support Discord server.</value>
+  </data>
+  <data name="MsgDeviceNotAllowed" xml:space="preserve">
+    <value>Windows doesn't let SRS use it. Make sure to allow apps to access your microphone in the privacy settings.</value>
+  </data>
+  <data name="MsgDeviceGone" xml:space="preserve">
+    <value>It isn't connected any more.</value>
+  </data>
+  <data name="MsgDeviceFormat" xml:space="preserve">
+    <value>It doesn't support the sound format that SRS needs.</value>
+  </data>
+  <data name="MsgDeviceInUse" xml:space="preserve">
+    <value>Another program is using it, and doesn't share it.</value>
+  </data>
+  <data name="MsgNoAudioService" xml:space="preserve">
+    <value>The audio service of Windows isn't running.</value>
+  </data>
+  <data name="MsgDeleteProfile" xml:space="preserve">
+    <value>Are you sure you want to delete {0} ?</value>
+  </data>
+  <data name="MsgInvalidAddressText" xml:space="preserve">
+    <value>Please check the IP address or host name you entered and try again.</value>
+  </data>
+  <data name="MsgIncompatible" xml:space="preserve">
+    <value>SRS Server Incompatible</value>
+  </data>
+  <data name="MsgIncompatibleHeading" xml:space="preserve">
+    <value>The SRS server you're connecting to is incompatible with this Client.</value>
+  </data>
+  <data name="MsgIncompatibleText" xml:space="preserve">
+    <value>Make sure to always run the latest version of the SRS Server &amp; Client
+
+Client Version: {0}
+Server Version: {1}</value>
+  </data>
+  <data name="MsgUnknownVersion" xml:space="preserve">
+    <value>unknown</value>
+  </data>
+  <data name="MsgSameDevice" xml:space="preserve">
+    <value>Mic Output and Speaker Output Matching</value>
+  </data>
+  <data name="MsgSameDeviceHeading" xml:space="preserve">
+    <value>Warning!</value>
+  </data>
+  <data name="MsgSameDeviceText" xml:space="preserve">
+    <value>Mic Output and Speaker Output should not be set to the same device!
+
+Mic Output is just for recording and not for use as a sidetone. You will hear yourself with a small delay!
+
+Hit disconnect and change Mic Output / Passthrough</value>
+  </data>
+  <data name="MsgOpenPrivacySettings" xml:space="preserve">
+    <value>OPEN PRIVACY SETTINGS</value>
+  </data>
+  <data name="MsgJoinDiscord" xml:space="preserve">
+    <value>JOIN DISCORD SERVER</value>
+  </data>
+  <data name="MsgClose" xml:space="preserve">
+    <value>CLOSE</value>
+  </data>
+  <data name="MsgInputDeviceError" xml:space="preserve">
+    <value>Input device error</value>
+  </data>
+  <data name="MsgInputDeviceErrorText" xml:space="preserve">
+    <value>An error occurred while querying your {0} input device.
+This could for example be caused by unplugging your joystick or disabling it in the {1}.
+
+All controls bound to this input device will not work anymore until you press 'Rescan Controller Input' in the SRS controls section or restart SRS</value>
+  </data>
+  <data name="MsgWindowsSettings" xml:space="preserve">
+    <value>Windows settings</value>
+  </data>
+  <data name="MsgSystemSettings" xml:space="preserve">
+    <value>settings of the system</value>
+  </data>
+  <data name="MsgInstallationError" xml:space="preserve">
+    <value>Installation Error!</value>
+  </data>
+  <data name="MsgMissingFile" xml:space="preserve">
+    <value>You are missing the {0}</value>
+  </data>
+  <data name="MsgReinstall" xml:space="preserve">
+    <value>Reinstall using the Installer and don't move the client from the installation directory!</value>
+  </data>
+  <data name="MsgSecondClient" xml:space="preserve">
+    <value>Multiple SimpleRadio clients started!</value>
+  </data>
+  <data name="MsgSecondClientHeading" xml:space="preserve">
+    <value>Another instance of the SimpleRadio client is already running!</value>
+  </data>
+  <data name="MsgSecondClientText" xml:space="preserve">
+    <value>This one will now quit. Check your system tray for the SRS Icon</value>
+  </data>
+  <data name="MsgNoAdmin" xml:space="preserve">
+    <value>UAC Error</value>
+  </data>
+  <data name="MsgNoAdminHeading" xml:space="preserve">
+    <value>SRS could not restart with elevated privileges.</value>
+  </data>
+  <data name="MsgNoAdminText" xml:space="preserve">
+    <value>Unless you have a very specific need you should disable the Require Admin option in the settings.</value>
+  </data>
+  <data name="TrayShow" xml:space="preserve">
+    <value>Show</value>
+  </data>
+  <data name="TrayQuit" xml:space="preserve">
+    <value>Quit</value>
+  </data>
+  <data name="ProfileNameEnter" xml:space="preserve">
+    <value>Please Enter a Profile Name</value>
+  </data>
+  <data name="ProfileNameCreate" xml:space="preserve">
+    <value>Create</value>
+  </data>
+  <data name="ProfileNameRename" xml:space="preserve">
+    <value>Rename</value>
+  </data>
+  <data name="ProfileNameCancel" xml:space="preserve">
+    <value>Cancel</value>
+  </data>
+  <data name="ProfileNameTaken" xml:space="preserve">
+    <value>There is already a profile called {0}. Please choose another name.</value>
+  </data>
+  <data name="ClientListToggleMute" xml:space="preserve">
+    <value>Toggle Mute</value>
+  </data>
+  <data name="BalanceLeft" xml:space="preserve">
+    <value>Left</value>
+  </data>
+  <data name="BalanceEqual" xml:space="preserve">
+    <value>Equal</value>
+  </data>
+  <data name="BalanceRight" xml:space="preserve">
+    <value>Right</value>
+  </data>
+  <data name="SwitchOn" xml:space="preserve">
+    <value>On</value>
+  </data>
+  <data name="SwitchOff" xml:space="preserve">
+    <value>Off</value>
+  </data>
+  <data name="ClientListMuted" xml:space="preserve">
+    <value>Muted</value>
+  </data>
 </root>

@@ -38,7 +38,6 @@
         <PackageVersion Include="NLog" Version="6.2.1" />
         <PackageVersion Include="NVorbis" Version="0.10.5" />
         <PackageVersion Include="Octokit" Version="14.0.0" />
-        <PackageVersion Include="OggVorbisEncoder" Version="1.2.2" />
         <PackageVersion Include="Sentry" Version="6.12.0" />
         <PackageVersion Include="SharpConfig" Version="4.1.0" />
         <PackageVersion Include="SharpDX" Version="4.2.0" />

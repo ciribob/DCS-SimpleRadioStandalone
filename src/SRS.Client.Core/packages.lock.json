@@ -25,7 +25,6 @@
           "Concentus.Oggfile": "[1.0.7, )",
           "NAudio.Core": "[2.4.0, )",
           "NLog": "[6.2.1, )",
-          "OggVorbisEncoder": "[1.2.2, )",
           "SRS.Protocol": "[1.0.0, )"
         }
       },
@@ -77,12 +76,6 @@
         "dependencies": {
           "Concentus": "2.2.2"
         }
-      },
-      "OggVorbisEncoder": {
-        "type": "CentralTransitive",
-        "requested": "[1.2.2, )",
-        "resolved": "1.2.2",
-        "contentHash": "MZMa5URyED82nJUfGCbulS/1/Np+zhE2mt3h9TuAPOurVN3rYHEaVc7cKd7IK1vROB4UMdTgSoPCW3EJCNmHJw=="
       }
     },
     "net10.0/linux-x64": {},

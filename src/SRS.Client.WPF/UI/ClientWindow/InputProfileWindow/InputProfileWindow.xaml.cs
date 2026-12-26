@@ -2,6 +2,7 @@
 using System.Windows;
 using MahApps.Metro.Controls;
 using SRS.Settings;
+using SRS.Texts;
 
 namespace SRS.Client.WPF.UI.ClientWindow.InputProfileWindow;
 
@@ -18,7 +19,7 @@ public partial class InputProfileWindow : MetroWindow
         if (renaming == null) return;
 
         ProfileName.Text = renaming;
-        CreateRename.Content = "Rename";
+        CreateRename.Content = ClientTexts.ProfileNameRename;
     }
 
     public string ChosenName { get; private set; }
@@ -28,8 +29,8 @@ public partial class InputProfileWindow : MetroWindow
         var name = ProfileStore.CleanName(ProfileName.Text);
         if (_isTaken(name))
         {
-            MessageBox.Show(this, $"There is already a profile called {name}. Please choose another name.",
-                "Error", MessageBoxButton.OK, MessageBoxImage.Error);
+            MessageBox.Show(this, string.Format(ClientTexts.ProfileNameTaken, name),
+                ClientTexts.MsgBoxError, MessageBoxButton.OK, MessageBoxImage.Error);
             return;
         }
 

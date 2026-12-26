@@ -94,8 +94,8 @@ public sealed class Dialogs : IClientDialogs
 
     public Task<bool> AskToDeleteProfileAsync(string name)
     {
-        return Task.FromResult(Show("Confirmation", $"Are you sure you want to delete {name} ?", MessageBoxButton.YesNo,
-            MessageBoxImage.Warning, MessageBoxResult.None) == MessageBoxResult.Yes);
+        return Task.FromResult(Show(ClientTexts.MsgBoxConfirm, string.Format(ClientTexts.MsgDeleteProfile, name),
+            MessageBoxButton.YesNo, MessageBoxImage.Warning, MessageBoxResult.None) == MessageBoxResult.Yes);
     }
 
     public Task<string> AskProfileNameAsync(string renaming, Func<string, bool> isTaken)
@@ -125,32 +125,28 @@ public sealed class Dialogs : IClientDialogs
 
     public Task ShowInvalidAddressAsync()
     {
-        return ShowAsync("Host Name Error", "Invalid IP or Host Name!",
-            "Please check the IP address or host name you entered and try again.", TaskDialogIcon.Error);
+        return ShowAsync(ClientTexts.MsgBoxInvalidIP, ClientTexts.MsgBoxInvalidIPText,
+            ClientTexts.MsgInvalidAddressText, TaskDialogIcon.Error);
     }
 
     public Task ShowIncompatibleServerAsync(string serverVersion)
     {
-        return ShowAsync("SRS Server Incompatible",
-            "The SRS server you're connecting to is incompatible with this Client.",
-            "Make sure to always run the latest version of the SRS Server & Client\n\n" +
-            $"Client Version: {SRSVersion.Current}\nServer Version: {serverVersion ?? "unknown"}",
+        return ShowAsync(ClientTexts.MsgIncompatible, ClientTexts.MsgIncompatibleHeading,
+            string.Format(ClientTexts.MsgIncompatibleText, SRSVersion.Current, serverVersion ?? ClientTexts.MsgUnknownVersion),
             TaskDialogIcon.Error);
     }
 
     public Task ShowSameDeviceWarningAsync()
     {
-        return ShowAsync("Mic Output and Speaker Output Matching", "Warning!",
-            "Mic Output and Speaker Output should not be set to the same device!\n\n" +
-            "Mic Output is just for recording and not for use as a sidetone. You will hear yourself with a small delay!\n\n" +
-            "Hit disconnect and change Mic Output / Passthrough", TaskDialogIcon.Warning);
+        return ShowAsync(ClientTexts.MsgSameDevice, ClientTexts.MsgSameDeviceHeading,
+            ClientTexts.MsgSameDeviceText, TaskDialogIcon.Warning);
     }
 
     public async Task ShowAudioProblemAsync(SoundProblem problem)
     {
-        var privacy = new TaskDialogButton { Text = "OPEN PRIVACY SETTINGS" };
-        var discord = new TaskDialogButton { Text = "JOIN DISCORD SERVER" };
-        var close = new TaskDialogButton { Text = "CLOSE" };
+        var privacy = new TaskDialogButton { Text = ClientTexts.MsgOpenPrivacySettings };
+        var discord = new TaskDialogButton { Text = ClientTexts.MsgJoinDiscord };
+        var close = new TaskDialogButton { Text = ClientTexts.MsgClose };
         var answer = await TaskDialog.ShowDialogAsync(new TaskDialogPage
         {
             Caption = problem.Title,

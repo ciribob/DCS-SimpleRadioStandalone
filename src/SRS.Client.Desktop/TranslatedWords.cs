@@ -3,7 +3,6 @@ using SRS.Texts;
 
 namespace SRS.Client.Desktop;
 
-/// <summary>What isn't translated yet stays English.</summary>
 public static class TranslatedWords
 {
     public static ClientWords Get()
@@ -15,7 +14,27 @@ public static class TranslatedWords
             HotasControls = ClientTexts.OverlayHotasControls, CockpitControls = ClientTexts.OverlayCockpitControls,
             SimultaneousOn = ClientTexts.OverlaySimulTransON, SimultaneousOff = ClientTexts.OverlaySimulTransOFF,
             AvailableInCockpit = ClientTexts.OverlayAvailableCockpit, DisabledInSRS = ClientTexts.OverlayDisabledSRS,
-            OverlayOnly = ClientTexts.OverlayNotAvailable, NotAvailable = ClientTexts.ValueNotAvailable
+            OverlayOnly = ClientTexts.OverlayNotAvailable, NotAvailable = ClientTexts.ValueNotAvailable,
+            NoAircraft = ClientTexts.MsgNoAircraft, NoCrew = ClientTexts.MsgNoCrew,
+            PresetFileCreated = ClientTexts.MsgPresetFileCreated, OpenPresetFile = ClientTexts.MsgOpenPresetFile,
+
+            Error = ClientTexts.MsgBoxError, ProfileNotOpened = ClientTexts.MsgProfileNotOpened,
+            ProfileNotCopied = ClientTexts.MsgProfileNotCopied, DefaultProfileNotRenamed = ClientTexts.MsgBoxErrorRenameText,
+            DefaultProfileNotDeleted = ClientTexts.MsgBoxErrorInputText, Favourites = ClientTexts.MsgFavourites,
+            FavouritesNotLoaded = ClientTexts.MsgFavouritesNotLoaded,
+            FavouritesNotSavedTitle = ClientTexts.MsgFavouritesNotSavedTitle,
+            FavouritesNotSaved = ClientTexts.MsgFavouritesNotSaved,
+
+            SavedDeviceMissing = ClientTexts.MsgSavedDeviceMissing, InputError = ClientTexts.MsgInputError,
+            InputProblem = ClientTexts.MsgInputProblem, OutputError = ClientTexts.MsgBoxAudioError,
+            OutputProblem = ClientTexts.MsgOutputProblem, OwnVoiceProblem = ClientTexts.MsgOwnVoiceProblem,
+            AudioError = ClientTexts.MsgAudioError, AudioProblem = ClientTexts.MsgAudioProblem,
+            Microphone = ClientTexts.MicLabel, Speakers = ClientTexts.MsgSpeakers, MicOutput = ClientTexts.MsgMicOutput,
+            HasDisconnected = ClientTexts.MsgHasDisconnected, ChooseAnotherDevice = ClientTexts.MsgChooseAnotherDevice,
+            ChooseAnotherDeviceAndConnect = ClientTexts.MsgChooseAnotherDeviceAndConnect,
+            PostYourLog = ClientTexts.MsgPostYourLog, DeviceNotAllowed = ClientTexts.MsgDeviceNotAllowed,
+            DeviceGone = ClientTexts.MsgDeviceGone, DeviceFormat = ClientTexts.MsgDeviceFormat,
+            DeviceInUse = ClientTexts.MsgDeviceInUse, NoAudioService = ClientTexts.MsgNoAudioService
         };
     }
 }

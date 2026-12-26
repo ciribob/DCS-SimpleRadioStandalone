@@ -8,7 +8,7 @@ nav_order: 1
 
 ![The server window](../images/server-window.png)
 
-`SRS-Server.exe` starts the server as soon as you open it. Changes are saved to [`server.cfg`](settings.md) and take effect immediately, including for players who are already connected.
+`SRS-Server.exe` starts the server as soon as you open it. Changes are saved to [`server.cfg`](settings.md) and take effect immediately, including for players who are already connected. Only presets are different: the server reads them when the program starts, so close and reopen it after changing them.
 
 - **Stop Server / Start Server** stops and restarts it.
 - **Clients** shows how many players are connected, and **Port** the port the server uses. To change the port, edit `server.cfg`.
@@ -33,6 +33,7 @@ nav_order: 1
 | Strict Radio Encryption | Encrypted radios can't hear unencrypted transmissions | `STRICT_RADIO_ENCRYPTION` |
 | Check for beta updates | Also offers beta versions | `CHECK_FOR_BETA_UPDATES` |
 | External AWACS Mode (EAM) | Allows [External AWACS Mode](../eam.md), with a password for each side | `EXTERNAL_AWACS_MODE` |
+| Allow Instructor Mode | Lets instructors join the [intercom of an aircraft](../eam.md#instructor-mode) | `ALLOW_INSTRUCTOR_MODE` |
 | Test Frequencies | [Players hear themselves on these](settings.md#test-and-lobby-frequencies) | `TEST_FREQUENCIES` |
 | Show Tuned/Client Count | Shows players how many people are on a frequency | `SHOW_TUNED_COUNT` |
 | Global Lobby Freq. | [Everyone can hear these](settings.md#test-and-lobby-frequencies) | `GLOBAL_LOBBY_FREQUENCIES` |
@@ -45,4 +46,4 @@ nav_order: 1
 | Server Channel Presets | [Sends channels to everyone](settings.md#presets-for-everyone) | `SERVER_PRESETS_ENABLED` |
 | Server Custom EAM Radio Preset | [Sends radios for External AWACS Mode](settings.md#presets-for-everyone) | `SERVER_EAM_RADIO_PRESET_ENABLED` |
 
-To run a second server, start it with its own settings file: `SRS-Server.exe -cfg=C:\srs\second.cfg`. Give it a different port.
+To run a second server, start it with its own settings file: `SRS-Server.exe -cfg=C:\srs\second.cfg`. Give it a different port. Both servers share the ban list and the logs, which are in the program's folder. To keep them apart, copy the whole `Server` folder.

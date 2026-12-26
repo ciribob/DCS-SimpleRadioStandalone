@@ -12,11 +12,12 @@ nav_order: 2
 ## Requirements
 
 - Windows 11 for the client and for the server with a window. The [command line server](server/command-line.md) runs on Windows and Linux.
+- The [.NET 10 Desktop Runtime](https://dotnet.microsoft.com/download/dotnet/10.0) (x64). Windows offers to download it if it's missing. The command line server doesn't need it.
 - Close DCS before you install or update SRS.
 
 ## Install with the auto updater
 
-1. Download [SRS-AutoUpdater.exe](https://github.com/ciribob/DCS-SimpleRadioStandalone/releases/latest/download/SRS-AutoUpdater.exe) and run it. It downloads the latest release and starts the installer.
+1. Download [SRS-AutoUpdater.exe](https://github.com/ciribob/DCS-SimpleRadioStandalone/releases/latest/download/SRS-AutoUpdater.exe) and run it. It closes SRS if it's running, downloads the latest release and starts the installer.
 2. The installer asks whether you want to make changes. Choose **Yes** the first time, so that you can pick the folders. For later updates, **No** installs straight away with the same folders.
 
 If you [don't have DCS on this PC](#without-dcs-or-for-a-server), always choose **Yes**.
@@ -45,7 +46,7 @@ Do this if:
 
 **When you update,** choose **Yes** when the installer asks whether you want to make changes, and untick the box again. If you choose **No**, the installer ticks it for you and the update fails. An [unattended server update](server/updates.md) skips the scripts automatically.
 
-If DCS is installed and you still see that message, start DCS once and try again. The installer only recognises profiles that DCS has already used.
+If DCS is installed and you still see that message, start DCS once and try again. The installer only recognises profiles that DCS has already used, and it skips those with `SERVER` or `DEDICATED` in their name.
 
 ## What it adds to DCS
 
@@ -70,4 +71,4 @@ Turn on **Check for beta updates** in the [client settings](client/settings.md#m
 
 ## Uninstall
 
-Run `Installer.exe` and press **Remove DCS-SRS**. This removes the programs and the DCS scripts. Your settings files stay behind; delete the SRS folder yourself if you don't need them.
+Run `Installer.exe` and press **Remove DCS-SRS**. This removes the scripts from DCS and SRS from the Start menu. The programs and your settings stay in the SRS folder. Delete it yourself if you don't need them.

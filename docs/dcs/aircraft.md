@@ -6,7 +6,7 @@ nav_order: 3
 
 # Aircraft
 
-This table shows what SRS supports in each aircraft. To see the same information for the aircraft you're in, press **?** in the overlay, see [SRS keys and cockpit controls](keys.md#look-it-up-for-your-aircraft).
+This table shows what SRS supports in each aircraft, from the pilot's seat. Other seats can have less. To see the same information for the aircraft you're in, press **?** in the overlay, see [SRS keys and cockpit controls](keys.md#look-it-up-for-your-aircraft).
 
 - **Aircraft:** the name that DCS uses. Use it to name your [profiles](../client/profiles.md).
 - **Intercom:** crew members in the same aircraft can talk to each other.
@@ -31,7 +31,7 @@ If an aircraft isn't listed, you get four general radios (VHF, UHF, FM and HF) t
 | Bf-109K-4 | FuG 16ZY |  | Yes |  |  |  |  |
 | C-101CC | V/TVU-740<br>20B VHF | Yes |  | Yes | Yes | Yes | The hot mic talk button (labeled TALK in cockpit) must be pulled out |
 | C-101EB | AN/ARC-164 UHF<br>AN/ARC-134 | Yes |  | Yes | Yes | Yes | Pull the HOT MIC breaker up to enable HOT MIC |
-| C-130J-30 | UHF1<br>UHF2<br>VHF1<br>VHF2<br>HF1<br>HF2<br>SAT<br>PVT | Yes | Yes | Yes | Yes | Yes | Use COMMON PTT and SPECIAL INTERCOM for HOTAS controls |
+| C-130J-30 | UHF1<br>UHF2<br>VHF1<br>VHF2<br>HF1<br>HF2<br>SAT<br>PVT | Yes | Yes | Yes | Yes |  | Use COMMON PTT and SPECIAL INTERCOM for HOTAS controls |
 | CH-47Fbl1 | AN/ARC-201 FM1<br>AN/ARC-164 UHF<br>AN/ARC-186 VHF<br>AN/ARC-220 HF<br>AN/ARC-201 FM2 | Yes | Yes | Yes |  |  |  |
 | Christen Eagle II | KY-197A | Yes |  |  |  |  |  |
 | EA-18G | AN/ARC-210 - COMM1<br>AN/ARC-210 - COMM2<br>MIDS A<br>MIDS B |  |  |  |  | Yes |  |
@@ -115,7 +115,7 @@ If an aircraft isn't listed, you get four general radios (VHF, UHF, FM and HF) t
 | UH-1H | AN/ARC-131<br>AN/ARC-51BX - UHF<br>AN/ARC-134 | Yes | Yes | Yes | Yes | Yes | Hot mic on INT switch |
 | UH-60L | AN/ARC-201 (1)<br>AN/ARC-164(V)<br>AN/ARC-186(V)<br>AN/ARC-201 (2)<br>AN/ARC-220 | Yes | Yes | Yes | Yes |  |  |
 | UH-60L_DAP | AN/ARC-201 (1)<br>AN/ARC-164(V)<br>AN/ARC-186(V)<br>AN/ARC-201 (2)<br>AN/ARC-220 | Yes | Yes | Yes | Yes |  |  |
-| VSN_F104C | AN/ARC-66 | Yes | Yes |  |  | Yes |  |
+| VSN_F104C | AN/ARC-66 | Yes |  |  |  | Yes |  |
 | VSN_F4B | AN/ARC-164 UHF |  |  |  |  |  |  |
 | VSN_F4C | AN/ARC-164 UHF |  |  |  |  |  |  |
 | Yak-52 | Baklan 5 | Yes | Yes | Yes |  |  |  |

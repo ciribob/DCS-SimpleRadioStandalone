@@ -131,6 +131,8 @@ public class Options
             SpectatorsAudioDisabled = SpectatorAudioDisabled ?? s.SpectatorsAudioDisabled,
             ClientExportEnabled = ClientExportEnabled ?? s.ClientExportEnabled,
             ClientExportFilePath = Text(ClientExportPath, s.ClientExportFilePath),
+            LineOfSightEnabled = LineOfSight ?? s.LineOfSightEnabled,
+            DistanceLimitEnabled = DistanceLimit ?? s.DistanceLimitEnabled,
             RealisticRadioTx = RealRadioTX ?? s.RealisticRadioTx,
             RealisticRadioRxInterference = RealRadioRX ?? s.RealisticRadioRxInterference,
             RadioExpansion = RadioExpansion ?? s.RadioExpansion,
@@ -197,6 +199,16 @@ public class Options
         HelpText = "Exports the current clients every second to a .json file. Default is false.",
         Required = false)]
     public bool? ClientExportEnabled { get; set; }
+
+    [Option("lineOfSight",
+        HelpText = "Terrain blocks radio transmissions. Default is false",
+        Required = false)]
+    public bool? LineOfSight { get; set; }
+
+    [Option("distanceLimit",
+        HelpText = "Limits the range of radio transmissions. Default is false",
+        Required = false)]
+    public bool? DistanceLimit { get; set; }
 
     [Option("realRadioTx",
         HelpText =
@@ -389,6 +401,8 @@ public class Options
             $"{nameof(CoalitionSecurity)}: {CoalitionSecurity}, \n" +
             $"{nameof(SpectatorAudioDisabled)}: {SpectatorAudioDisabled}, \n" +
             $"{nameof(ClientExportEnabled)}: {ClientExportEnabled}, \n" +
+            $"{nameof(LineOfSight)}: {LineOfSight}, \n" +
+            $"{nameof(DistanceLimit)}: {DistanceLimit}, \n" +
             $"{nameof(RealRadioTX)}: {RealRadioTX}, \n" +
             $"{nameof(RealRadioRX)}: {RealRadioRX}, \n" +
             $"{nameof(RadioExpansion)}: {RadioExpansion}, \n" +

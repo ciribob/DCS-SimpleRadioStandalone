@@ -8,7 +8,7 @@ nav_order: 2
 
 SRS can show your radios inside DCS, including in **full screen and VR**. This overlay is for display only, so you can't click its radios.
 
-Press **Left Ctrl + Left Shift + Esc** to switch between its modes: full, minimum, minimum with volume, active radios only, and hidden. In full mode, you can move it by dragging its title bar. DCS remembers the mode and the position.
+Press **Left Ctrl + Left Shift + Esc** to switch between its modes: full, minimum, minimum with volume, active radios only, and hidden. In full mode, you can move it by dragging its title bar. DCS remembers the mode and the position. It has room for eight lines, so an aircraft with many radios doesn't fit.
 
 ## Key bindings
 
@@ -34,6 +34,6 @@ In DCS, go to **Options > Special** and select **DCS-SRS** at the end of the lis
 | Option | Default | What it does |
 |---|---|---|
 | Show DCS SRS Overlay by Default | On | Shows the overlay when a mission starts |
-| Auto Launch SRS | On | Starts the client when you join a server that uses SRS. Press **Set SRS Path for DCS** in the [client settings](../client/settings.md#miscellaneous) once, so that DCS can find it |
-| DCS SRS Overlay Compact Mode | Off | Replaces the frequency with the name of the person talking, instead of adding the name after it |
-| DCS SRS Overlay Help Text | On | Shows a line of help |
+| Auto Launch SRS | On | Starts the client when you join a server that [announces its SRS server](../server/auto-connect.md). If you've moved SRS or installed it by hand, press **Set SRS Path for DCS** in the [client settings](../client/settings.md#miscellaneous) once, so that DCS can find it |
+| DCS SRS Overlay Compact Mode | Off | Replaces the frequency with the name of the person talking, instead of adding the name after it. The server has to show names for this |
+| DCS SRS Overlay Help Text | On | Explains what to do while SRS isn't connected. When off, it only says *SRS not connected* |

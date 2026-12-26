@@ -36,8 +36,6 @@ Players get a chat message with the address. Their client then connects, or asks
 ## Show frequencies in the chat
 
 ```lua
-SRSAuto.CHAT_COMMANDS_ENABLED = true
-
 SRSAuto.SRS_FREQUENCIES = {
     ["red"]= "ATC = 124, GCI = 126, Helicopters = 30FM",
     ["blue"]= "ATC = 251, GCI = 264, Helicopters = 30FM",
@@ -45,7 +43,7 @@ SRSAuto.SRS_FREQUENCIES = {
 }
 ```
 
-When a player types `-freq`, `-freqs` or `-frequencies` in the **all** chat, they get the list for their side.
+When a player types `-freq`, `-freqs` or `-frequencies` in the **all** chat, they get the list for their side. This always works: `CHAT_COMMANDS_ENABLED` in the file has no effect at the moment.
 
 ## Remind players to use SRS
 
@@ -56,4 +54,4 @@ SRSAuto.SRS_MESSAGE_TIME = 30 -- how many seconds a message stays
 SRSAuto.SRS_NUDGE_PATH = "C:\\SRS\\Server\\clients-list.json"
 ```
 
-This sends a regular message to players who aren't connected to SRS. For it to work, the SRS server must [export its list of clients](settings.md#export-and-logs), and the DCS server must be able to read that file. You can change the message in `SRS_NUDGE_MESSAGE`, but don't use quotation marks in it.
+This sends a regular message to players who aren't connected to SRS. For it to work, the SRS server must [export its list of clients](settings.md#export-and-logs), and the DCS server must be able to read that file. You can change the message in `SRS_NUDGE_MESSAGE`, but don't use quotation marks or apostrophes in it.

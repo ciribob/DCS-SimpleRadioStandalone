@@ -24,7 +24,7 @@ VAICOM uses your push-to-talk key for voice commands to DCS. Turn on **Allow VAI
 
 ## Stream Deck, button boxes and scripts
 
-Other programs on the same PC can control your radios by sending a UDP message to port **9040**. Each message is one line of JSON:
+While SRS is connected to a server, other programs on the same PC can control your radios by sending a UDP message to port **9040**. Each message is one line of JSON:
 
 ```json
 { "Command": 12, "RadioId": 1, "Frequency": 251.0 }
@@ -40,26 +40,26 @@ Other programs on the same PC can control your radios by sending a UDP message t
 | 3, 4 | Next channel, previous channel | `RadioId` |
 | 5 | Sets the volume, 0.0 to 1.0 | `RadioId`, `Volume` |
 | 6 | Turns the transponder on or off | `Enabled` |
-| 7, 13, 8 | Sets the code for mode 1, mode 2, mode 3 | `Code` |
+| 7, 13, 8 | Sets the code for mode 1, mode 2, mode 3. -1 turns the mode off | `Code` |
 | 9 | Turns mode 4 on or off | `Enabled` |
 | 10 | Turns IDENT on or off | `Enabled` |
 | 11 | Turns guard on or off | `RadioId`, `Enabled` |
-| 12 | Sets the frequency | `RadioId`, `Frequency` |
+| 12 | Sets the frequency, or the channel of a MIDS radio | `RadioId`, `Frequency` |
 | 14, 15 | Toggles retransmit, turns it on or off | `RadioId`, and `Enabled` for 15 |
 | 16, 17 | Toggles simultaneous transmission, turns it on or off | `Enabled` for 17 |
 | 18, 19 | Toggles whether this radio is part of a simultaneous transmission, turns it on or off | `RadioId`, and `Enabled` for 19 |
-| 20 | Sets the intercom number | `RadioId` |
+| 20 | Sets the intercom number, if you're not in an aircraft | The number, in `RadioId` |
 
 These commands have the same limits as your SRS keys. For example, you can't tune a radio that the cockpit controls.
 
-SRS also sends its state as JSON several times a second to ports **7080** and **7082**, for panels and displays.
+SRS also sends its state as JSON several times a second over UDP. Panels and displays can receive it on port **7082**. Port 7080 is for the overlay inside DCS.
 
 ## Web pages
 
-{: .new }
-A web page on the same PC can send the same commands through a WebSocket on port **9041**. This is off by default. To turn it on, list the pages you allow in `global.cfg`:
+A web page on the same PC can send the same commands through a WebSocket on port **9041**. This is off by default. To turn it on, close SRS and list the pages you allow in `global.cfg`, separated by commas. Each address must match exactly:
 
 ```ini
+[Client Settings]
 CommandListenerWebSocketOrigins=https://example.com
 ```
 

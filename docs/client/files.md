@@ -28,7 +28,7 @@ To move SRS to another PC, copy the `.cfg` and `.csv` files, your channel lists 
 
 | Option | What it does |
 |---|---|
-| `-cfg=C:\srs\me\` | Uses the settings in another folder |
+| `-cfg=C:\srs\me\` | Uses the settings and profiles in another folder. Favourites, logs, recordings and channels stay where they are |
 | `-host=203.0.113.5:5002` | Connects to this server on start |
 | `-allowMultiple` | Allows a second client to run |
 | `-lang:zh` | Overrides the Windows language. English and Chinese are available |

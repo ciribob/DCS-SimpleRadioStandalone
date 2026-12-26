@@ -43,9 +43,11 @@ Options that turn something on or off need a value, such as `--enableEAM=true`.
 | `-c`, `--cfg` | Full path of the settings file. You can also write `-cfg=` | |
 | `-p`, `--port` | The port for TCP and UDP | `SERVER_PORT` |
 | `--serverBindIP` | The local address used for voice | `SERVER_IP` |
-| `--consoleLogs` | Shows connections in the terminal. On by default | |
+| `--consoleLogs` | Shows connections in the terminal. Always on: `false` has no effect at the moment | |
 | `--coalitionSecurity` | Players only hear their own side | `COALITION_AUDIO_SECURITY` |
 | `--spectatorAudioDisabled` | Spectators can't talk | `SPECTATORS_AUDIO_DISABLED` |
+| `--lineOfSight` | Terrain blocks radio (new) | `LOS_ENABLED` |
+| `--distanceLimit` | Radios have a limited range (new) | `DISTANCE_ENABLED` |
 | `--realRadioTx` | A radio can't receive while it transmits | `IRL_RADIO_TX` |
 | `--realRadioRx` | Simultaneous transmissions interfere with each other | `IRL_RADIO_RX_INTERFERENCE` |
 | `--radioExpansion` | Gives extra radios to aircraft that have few | `RADIO_EXPANSION` |
@@ -74,15 +76,15 @@ Options that turn something on or off need a value, such as `--enableEAM=true`.
 | `--gatewayAllowedIPs` | IP addresses that [gateways](gateways.md) can connect from (new) | `GATEWAY_ALLOWED_IPS` |
 | `--eamCoalitionFromPasswordOnly` | Only the password determines a player's side (new) | `EAM_COALITION_FROM_PASSWORD_ONLY` |
 
-You can only change these in `server.cfg`: `LOS_ENABLED`, `DISTANCE_ENABLED`, `UPNP_ENABLED`, `HTTP_SERVER_API_KEY`, `ALLOW_VOICE_FROM_OTHER_IPS` and `TRANSMISSION_LOG_RETENTION`.
+You can only change these in `server.cfg`: `UPNP_ENABLED`, `HTTP_SERVER_API_KEY`, `ALLOW_VOICE_FROM_OTHER_IPS` and `TRANSMISSION_LOG_RETENTION`.
 
 ## Several servers on one computer
 
-Give each server its own folder and its own settings file with a different port, and start it from that folder:
+Copy the server to a folder of its own for each one, with its own settings file and a different port. The ban list, the logs and `clients-list.json` are next to the program, so servers that share a program also share those.
 
 ```powershell
-Start-Process "C:\srs\SRS-Server-Commandline.exe" -WorkingDirectory "C:\srs\one" -ArgumentList '--cfg="C:\srs\one\server.cfg"'
-Start-Process "C:\srs\SRS-Server-Commandline.exe" -WorkingDirectory "C:\srs\two" -ArgumentList '--cfg="C:\srs\two\server.cfg"'
+Start-Process "C:\srs\one\SRS-Server-Commandline.exe" -WorkingDirectory "C:\srs\one" -ArgumentList '--cfg="C:\srs\one\server.cfg"'
+Start-Process "C:\srs\two\SRS-Server-Commandline.exe" -WorkingDirectory "C:\srs\two" -ArgumentList '--cfg="C:\srs\two\server.cfg"'
 ```
 
 ## Run it as a service on Linux

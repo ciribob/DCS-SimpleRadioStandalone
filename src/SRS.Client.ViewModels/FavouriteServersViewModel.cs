@@ -17,14 +17,16 @@ public sealed partial class FavouriteServersViewModel : ObservableObject
     private readonly IDialogs _dialogs;
     private readonly ISettingsStore<ClientSettings> _settings;
     private readonly CsvFavouriteServerStore _store;
+    private readonly ClientWords _words;
     [ObservableProperty] private string? _newAddress;
     [ObservableProperty] private string? _newName;
     [ObservableProperty] private string? _newPassword;
     [ObservableProperty] private ServerAddress? _selected;
 
     public FavouriteServersViewModel(CsvFavouriteServerStore store, ISettingsStore<ClientSettings> settings,
-        IDialogs dialogs)
+        IDialogs dialogs, ClientWords? words = null)
     {
+        _words = words ?? new ClientWords();
         _store = store;
         _settings = settings;
         _dialogs = dialogs;
@@ -36,7 +38,7 @@ public sealed partial class FavouriteServersViewModel : ObservableObject
         catch (Exception ex)
         {
             Logger.Error(ex, "Failed to load favourite servers");
-            _ = dialogs.ShowErrorAsync("Favourite servers", $"Failed to load favourite servers: {ex.Message}");
+            _ = dialogs.ShowErrorAsync(_words.Favourites, string.Format(_words.FavouritesNotLoaded, ex.Message));
         }
     }
 
@@ -88,8 +90,7 @@ public sealed partial class FavouriteServersViewModel : ObservableObject
     private void Save()
     {
         if (!_store.SaveToStore(Addresses))
-            _ = _dialogs.ShowErrorAsync("Favourite server save failure",
-                "Failed to save favourite servers. Please check logs for details.");
+            _ = _dialogs.ShowErrorAsync(_words.FavouritesNotSavedTitle, _words.FavouritesNotSaved);
     }
 
     private void OnAddressesChanged(object? sender, NotifyCollectionChangedEventArgs e)

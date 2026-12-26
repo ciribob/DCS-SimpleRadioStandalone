@@ -206,7 +206,7 @@ public sealed partial class ConnectionViewModel : ObservableObject
             Leave();
 
             // not awaited: the connection ends after this handler
-            _ = _dialogs.ShowAudioProblemAsync(SoundProblem.From(ex, true));
+            _ = _dialogs.ShowAudioProblemAsync(SoundProblem.From(ex, true, _audio.Words));
         }
 
         return Task.CompletedTask;

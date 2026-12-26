@@ -29,7 +29,7 @@ public sealed class DesktopClient : IDisposable
         var desktopKeys = new DesktopKeys(keys, client.Session, dialogs);
         desktopKeys.Pressed += windows.Press;
         Main = new MainViewModel(client, new DesktopAudio(sound, desktopKeys, settings), dialogs, windows,
-            new CsvFavouriteServerStore(Environment.CurrentDirectory), desktopKeys, updates ?? new GitHubUpdates());
+            new CsvFavouriteServerStore(Environment.CurrentDirectory), desktopKeys, updates ?? new GitHubUpdates(), TranslatedWords.Get());
         _autoConnect = new DCSAutoConnect(() => DCSSettings.In(settings).Current.DCSAutoConnectPort, Main.Connection.OfferAsync);
     }
 

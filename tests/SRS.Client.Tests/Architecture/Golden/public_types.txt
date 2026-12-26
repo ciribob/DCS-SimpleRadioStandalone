@@ -59,6 +59,7 @@ SRS.Client.ViewModels.ChosenDevices
 SRS.Client.ViewModels.ClientListItem
 SRS.Client.ViewModels.ClientListViewModel
 SRS.Client.ViewModels.ClientStatusViewModel
+SRS.Client.ViewModels.ClientWords
 SRS.Client.ViewModels.ConnectionViewModel
 SRS.Client.ViewModels.CsvFavouriteServerStore
 SRS.Client.ViewModels.ExternalAWACSViewModel
@@ -79,7 +80,6 @@ SRS.Client.ViewModels.Overlays.AWACSOverlayViewModel
 SRS.Client.ViewModels.Overlays.AWACSRadioViewModel
 SRS.Client.ViewModels.Overlays.IntercomViewModel
 SRS.Client.ViewModels.Overlays.OverlayRadioViewModel
-SRS.Client.ViewModels.Overlays.OverlayWords
 SRS.Client.ViewModels.Overlays.RadioCapabilitiesViewModel
 SRS.Client.ViewModels.Overlays.RadioLight
 SRS.Client.ViewModels.Overlays.RadioOverlayViewModel

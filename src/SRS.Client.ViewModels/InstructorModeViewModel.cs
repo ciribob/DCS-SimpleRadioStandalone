@@ -10,12 +10,14 @@ public sealed partial class InstructorModeViewModel : ObservableObject
 {
     private readonly int _radioId;
     private readonly ClientSession _session;
+    private readonly ClientWords _words;
     [ObservableProperty] private IReadOnlyList<AircraftIntercom> _aircraft = [];
 
     [ObservableProperty] private AircraftIntercom? _selected;
 
-    public InstructorModeViewModel(ClientSession session, int radioId)
+    public InstructorModeViewModel(ClientSession session, int radioId, ClientWords? words = null)
     {
+        _words = words ?? new ClientWords();
         _session = session;
         _radioId = radioId;
         Reload();
@@ -35,7 +37,7 @@ public sealed partial class InstructorModeViewModel : ObservableObject
             else aircraft[radios.unitId] = new AircraftIntercom(radios.unitId, radios.unit, [client.Name]);
         }
 
-        Aircraft = [new AircraftIntercom(0, "None", ["Disabled"]), .. aircraft.Values];
+        Aircraft = [new AircraftIntercom(0, _words.NoAircraft, [_words.NoCrew]), .. aircraft.Values];
     }
 
     /// <summary>The user is done with the list, and may have chosen another aircraft.</summary>

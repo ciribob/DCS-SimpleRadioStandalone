@@ -28,4 +28,7 @@
         <Generator>PublicResXFileCodeGenerator</Generator>
       </EmbeddedResource>
     </ItemGroup>
+  <ItemGroup>
+    <Compile Include="..\UpdateOptions.cs" Link="UpdateOptions.cs" />
+  </ItemGroup>
 </Project>

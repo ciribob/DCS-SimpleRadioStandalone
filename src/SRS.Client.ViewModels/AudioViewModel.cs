@@ -32,8 +32,9 @@ public sealed partial class AudioViewModel : ObservableObject
     [ObservableProperty] private float _microphoneLevel = -100;
     [ObservableProperty] private float _speakerLevel = -100;
 
-    public AudioViewModel(IClientAudio audio, ISettingsStore<ClientSettings> settings, IClientDialogs dialogs)
+    public AudioViewModel(IClientAudio audio, ISettingsStore<ClientSettings> settings, IClientDialogs dialogs, ClientWords words)
     {
+        Words = words;
         _audio = audio;
         _settings = settings;
         _dialogs = dialogs;
@@ -45,6 +46,7 @@ public sealed partial class AudioViewModel : ObservableObject
         (OwnVoiceOutputs, _ownVoiceOutput) = WithSaved("mic output", audio.OwnVoiceOutputs, saved.MicOutputDeviceId);
     }
 
+    internal ClientWords Words { get; }
     public IReadOnlyList<SoundDevice> Microphones { get; }
     public IReadOnlyList<SoundDevice> Speakers { get; }
     public IReadOnlyList<SoundDevice> OwnVoiceOutputs { get; }
@@ -107,7 +109,7 @@ public sealed partial class AudioViewModel : ObservableObject
     ///     A device that isn't there now keeps its place in the settings, for when it is back. Until then it is in the list
     ///     as what is used instead, so that the user can still choose the default for good.
     /// </summary>
-    private static (IReadOnlyList<SoundDevice>, SoundDevice?) WithSaved(string what, IReadOnlyList<SoundDevice> devices,
+    private (IReadOnlyList<SoundDevice>, SoundDevice?) WithSaved(string what, IReadOnlyList<SoundDevice> devices,
         string id)
     {
         id = id.Trim();
@@ -116,7 +118,7 @@ public sealed partial class AudioViewModel : ObservableObject
         Logger.Info($"Saved {what}: '{id}', using {used?.Name ?? "none"}");
         if (used is not { Id: null } || id is "" or "default") return (devices, used);
 
-        var missing = new SoundDevice(id, $"{used.Name} - saved device not connected");
+        var missing = new SoundDevice(id, string.Format(Words.SavedDeviceMissing, used.Name));
         return ([.. devices, missing], missing);
     }
 
@@ -187,7 +189,7 @@ public sealed partial class AudioViewModel : ObservableObject
         {
             Logger.Error(ex, "Error starting the audio preview");
             StopPreview();
-            await _dialogs.ShowAudioProblemAsync(SoundProblem.From(ex, false));
+            await _dialogs.ShowAudioProblemAsync(SoundProblem.From(ex, false, Words));
         }
 
         IsPreviewing = _audio.IsPreviewing;

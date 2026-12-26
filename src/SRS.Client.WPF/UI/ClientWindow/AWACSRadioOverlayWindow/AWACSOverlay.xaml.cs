@@ -17,7 +17,7 @@ public partial class AwaRadioOverlayWindow : OverlayWindow
     public AwaRadioOverlayWindow(ClientSession session, IDialogs dialogs)
     {
         Settings = AppSettings.In(session.Settings);
-        _radios = new AWACSOverlayViewModel(session, TranslatedOverlayWords.Get(), dialogs);
+        _radios = new AWACSOverlayViewModel(session, TranslatedWords.Get(), dialogs);
         DataContext = _radios;
         InitializeComponent();
 

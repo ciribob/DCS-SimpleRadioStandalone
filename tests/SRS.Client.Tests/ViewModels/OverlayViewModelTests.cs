@@ -5,6 +5,7 @@ using System.Linq;
 using Microsoft.VisualStudio.TestTools.UnitTesting;
 using SRS.Tests.Support;
 using SRS.Client.Core;
+using SRS.Client.ViewModels;
 using SRS.Client.ViewModels.Overlays;
 using SRS.Protocol;
 using SRS.Protocol.Player;
@@ -20,7 +21,7 @@ namespace SRS.Client.Tests.ViewModels;
 [TestClass]
 public class OverlayViewModelTests
 {
-    private static readonly OverlayWords Words = new();
+    private static readonly ClientWords Words = new();
     private DirectoryInfo _folder;
     private ClientSession _session;
     private ClientSettingsStore _settings;

@@ -262,7 +262,7 @@ public class ViewTests
             Session.Player.Radios.LastUpdate = MonotonicClock.Ticks;
             Session.Player.Radios.radios[1] = new Radio
                 { name = "R1", modulation = Modulation.AM, freqMode = Radio.FreqMode.OVERLAY };
-            var radio = new OverlayRadioViewModel(Session, 1, new OverlayWords(), new FakeDesktop());
+            var radio = new OverlayRadioViewModel(Session, 1, new ClientWords(), new FakeDesktop());
             var view = new Client.WPF.UI.ClientWindow.RadioOverlayWindow.RadioControlGroup { DataContext = radio };
             var window = new Window { Content = view };
             Show(window, false);

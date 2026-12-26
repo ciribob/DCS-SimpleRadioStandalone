@@ -13,7 +13,7 @@ public sealed partial class RadioOverlayViewModel : ObservableObject
     private const int LeastRadios = 3;
     private const int MostRadios = 5;
     private readonly ClientSession _session;
-    private readonly OverlayWords _words;
+    private readonly ClientWords _words;
 
     /// <summary>Who switches radios: the user's keys or the cockpit. Empty with nothing to switch between.</summary>
     [ObservableProperty] private string _controls = "";
@@ -21,7 +21,7 @@ public sealed partial class RadioOverlayViewModel : ObservableObject
     /// <summary>How many radios to show. Three are always there.</summary>
     [ObservableProperty] private int _radioCount = LeastRadios;
 
-    public RadioOverlayViewModel(ClientSession session, OverlayWords words, IDialogs dialogs)
+    public RadioOverlayViewModel(ClientSession session, ClientWords words, IDialogs dialogs)
     {
         _session = session;
         _words = words;

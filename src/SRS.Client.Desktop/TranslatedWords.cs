@@ -1,13 +1,14 @@
-﻿using SRS.Client.ViewModels.Overlays;
+﻿using SRS.Client.ViewModels;
 using SRS.Texts;
 
 namespace SRS.Client.Desktop;
 
-public static class TranslatedOverlayWords
+/// <summary>What isn't translated yet stays English.</summary>
+public static class TranslatedWords
 {
-    public static OverlayWords Get()
+    public static ClientWords Get()
     {
-        return new OverlayWords
+        return new ClientWords
         {
             NoRadio = ClientTexts.OverlayNoRadio, Unknown = ClientTexts.ValueUnknown, Intercom = ClientTexts.OverlayIntercom,
             NoIntercom = ClientTexts.OverlayNoIntercom, DataLink = ClientTexts.OverlayMIDS, Off = ClientTexts.ValueOFF,

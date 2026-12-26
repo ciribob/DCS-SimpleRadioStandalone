@@ -15,7 +15,7 @@ public partial class RadioCapabilities : MetroWindow
 
     public RadioCapabilities(ClientSession session)
     {
-        var capabilities = new RadioCapabilitiesViewModel(session, TranslatedOverlayWords.Get());
+        var capabilities = new RadioCapabilitiesViewModel(session, TranslatedWords.Get());
         DataContext = capabilities;
         InitializeComponent();
 

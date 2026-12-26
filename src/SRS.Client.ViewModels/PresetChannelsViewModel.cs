@@ -17,14 +17,16 @@ public sealed partial class PresetChannelsViewModel : ObservableObject
     private readonly RadioPresets _presets;
     private readonly int _radioId;
     private readonly ClientSession _session;
+    private readonly ClientWords _words;
 
     /// <summary>There are none, so offer to make a file for them.</summary>
     [ObservableProperty] private bool _canCreate = true;
 
     private PresetChannel? _selected;
 
-    public PresetChannelsViewModel(ClientSession session, int radioId, IDialogs dialogs)
+    public PresetChannelsViewModel(ClientSession session, int radioId, IDialogs dialogs, ClientWords? words = null)
     {
+        _words = words ?? new ClientWords();
         _session = session;
         _radioId = radioId;
         _dialogs = dialogs;
@@ -82,8 +84,7 @@ public sealed partial class PresetChannelsViewModel : ObservableObject
     private async Task CreateAsync()
     {
         var path = _presets.CreateFile();
-        if (path != null && await _dialogs.AskAsync("Created Preset File",
-                $"Created presets file at path:\n {path} \n\nOpen the file?"))
+        if (path != null && await _dialogs.AskAsync(_words.PresetFileCreated, string.Format(_words.OpenPresetFile, path)))
             _dialogs.Open(path);
     }
 }

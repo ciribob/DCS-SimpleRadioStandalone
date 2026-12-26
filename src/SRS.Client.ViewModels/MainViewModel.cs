@@ -24,19 +24,20 @@ public sealed partial class MainViewModel : ObservableObject
 
     /// <summary>Make it on the thread of the user interface.</summary>
     public MainViewModel(ISRSClient client, IClientAudio audio, IClientDialogs dialogs, IClientWindows windows,
-        CsvFavouriteServerStore favourites, IKeys keys, IUpdates updates)
+        CsvFavouriteServerStore favourites, IKeys keys, IUpdates updates, ClientWords? words = null)
     {
+        words ??= new ClientWords();
         _client = client;
         _session = client.Session;
         _dialogs = dialogs;
         _windows = windows;
         _updates = updates;
-        Audio = new AudioViewModel(audio, _session.Settings, dialogs);
+        Audio = new AudioViewModel(audio, _session.Settings, dialogs, words);
         Connection = new ConnectionViewModel(client, Audio, dialogs);
         ExternalAWACS = new ExternalAWACSViewModel(client);
         Status = new ClientStatusViewModel(_session);
-        Favourites = new FavouriteServersViewModel(favourites, _session.Settings, dialogs);
-        Settings = new SettingsViewModel(_session.Settings, _session.Sounds, dialogs, windows);
+        Favourites = new FavouriteServersViewModel(favourites, _session.Settings, dialogs, words);
+        Settings = new SettingsViewModel(_session.Settings, _session.Sounds, dialogs, windows, words);
         Keys = new KeysViewModel(_session.Settings, keys, dialogs);
         Refresh();
     }

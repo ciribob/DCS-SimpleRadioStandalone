@@ -34,12 +34,12 @@ public abstract partial class RadioViewModel : ObservableObject
     [ObservableProperty] private ReceiveLight _reception;
     private double _volume;
 
-    protected RadioViewModel(ClientSession session, int radioId, OverlayWords words, IDialogs dialogs)
+    protected RadioViewModel(ClientSession session, int radioId, ClientWords words, IDialogs dialogs)
     {
         Session = session;
         RadioId = radioId;
         Words = words;
-        Presets = new PresetChannelsViewModel(session, radioId, dialogs);
+        Presets = new PresetChannelsViewModel(session, radioId, dialogs, words);
     }
 
     public int RadioId { get; }
@@ -67,7 +67,7 @@ public abstract partial class RadioViewModel : ObservableObject
     }
 
     protected ClientSession Session { get; }
-    protected OverlayWords Words { get; }
+    protected ClientWords Words { get; }
 
     protected Radio Radio => Session.Player.Radios.radios[RadioId];
 

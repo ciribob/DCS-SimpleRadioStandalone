@@ -6,51 +6,51 @@ nav_order: 6
 # External AWACS Mode (EAM)
 {: .no_toc }
 
-Talk on SRS without sitting in an aircraft: as a controller with [LotATC](client/other-programs.md#lotatc), with DCS closed, or in [another game](without-dcs.md). You get an intercom and ten radios that you tune yourself.
+External AWACS Mode lets you use SRS without being in an aircraft: as a controller with [LotATC](client/other-programs.md#lotatc), with DCS closed, or in [another game](without-dcs.md). You get an intercom and ten radios that you tune yourself.
 
 {: .note }
-Don't use it while you play DCS on the same PC. SRS works in every slot of a multiplayer server without it, also as a spectator.
+Don't use it while you're playing DCS on the same PC. In multiplayer, SRS already works in every slot, including as a spectator.
 
 1. TOC
 {:toc}
 
-## Join
+## Connect
 
-The server has to have External AWACS Mode on, and you need the password of a side. Ask the owner of the server.
+External AWACS Mode must be turned on by the server, and you need the password for your side. Ask the server's owner for it.
 
 1. Connect to the server on the **General** tab.
 2. Open **External AWACS Mode (EAM)** and enter the **coalition password** and a **name**.
-3. Press **Connect External AWACS Mode (EAM)**. The password decides whether you are red or blue.
-4. Press **Toggle AWACS Overlay** to see [your radios](client/overlays.md#awacs-overlay).
+3. Press **Connect External AWACS Mode (EAM)**. The password determines whether you join red or blue.
+4. Press **Toggle AWACS Overlay** to show [your radios](client/overlays.md#awacs-overlay).
 
 ![External AWACS Mode, connected](images/client-eam.png)
 
-Press the button again to leave the mode. With a [favourite](client/general.md#favourites), SRS remembers the password.
+To leave the mode, press the same button again. If you save the server as a [favourite](client/general.md#favourites), SRS can remember the password.
 
 {: .warning }
-Push-to-talk needs a key, see [Controls](client/controls.md). Without DCS, turn on **Require Admin** if your game runs as administrator.
+You need an SRS key to talk, see [Controls](client/controls.md). If your game runs as administrator, turn on **Require Admin**.
 
 ## Your radios
 
-They come from the first of these that exists:
+SRS uses the first of these that it finds:
 
-1. the server, if it sends radios for this mode and you allow it in your [profile](client/settings.md#controls-and-cockpit)
-2. your `awacs-radios-custom.json`
+1. the radios sent by the server, if it sends any and your [profile](client/settings.md#controls-and-cockpit) allows it
+2. your own `awacs-radios-custom.json`
 3. `awacs-radios.json`, which comes with SRS
 
-How to change them, and add channels with names, is under [Presets](client/presets.md#radios-of-the-awacs-overlay).
+To change the radios or add named channels, see [Presets](client/presets.md#radios-of-the-awacs-overlay).
 
 ## Talk on several radios
 
-- **Simultaneous transmission** talks on all the radios you mark.
-- **Retransmit** connects people on different frequencies.
+- **Simultaneous transmission** transmits on every radio you mark.
+- **Retransmit** links people who are on different frequencies.
 
 Both are explained under [AWACS overlay](client/overlays.md#awacs-overlay).
 
 ## Position
 
-Without a position, distance and terrain don't limit you: you hear everybody, and they hear you. With LotATC, SRS uses the place of your LotATC station, and the limits of the server count for you as well.
+Without a position, range and terrain don't affect you: you hear everyone, and everyone hears you. With LotATC, SRS uses the position of your LotATC station, so the server's limits apply to you as well.
 
 ## Instructor Mode
 
-An instructor can listen to the intercom of an aircraft. The server has to allow it, and you turn on **Instructor Mode** in your profile. In the AWACS overlay, the tab **Instr.** of a radio then lists the aircraft. Choose one, and that radio is its intercom until you press **Stop**.
+Instructors can listen to the intercom of an aircraft. The server must allow it, and you need to turn on **Instructor Mode** in your profile. An **Instr.** tab then appears on the radios in the AWACS overlay, with a list of aircraft. Select one to turn that radio into the aircraft's intercom, and press **Stop** to end it.

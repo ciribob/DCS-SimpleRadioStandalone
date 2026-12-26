@@ -6,7 +6,7 @@ nav_order: 5
 
 # Unattended updates
 
-A scheduled task can keep a Windows server up to date:
+You can keep a Windows server up to date with a scheduled task that runs the auto updater:
 
 ```
 SRS-AutoUpdater.exe -server -restart -path="C:\srs"
@@ -14,13 +14,13 @@ SRS-AutoUpdater.exe -server -restart -path="C:\srs"
 
 | Option | What it does |
 |---|---|
-| `-server` | Asks nothing, and installs no scripts for DCS |
-| `-path=` | The folder of SRS, the one with `Server` in it |
-| `-restart` | Starts the server afterwards, also if it wasn't running |
-| `-wait` | Ends only when the installation is done |
-| `-beta` | Also takes beta versions |
+| `-server` | Runs without any questions, and doesn't install the DCS scripts |
+| `-path=` | The SRS folder, which contains the `Server` folder |
+| `-restart` | Starts the server afterwards, even if it wasn't running before |
+| `-wait` | Doesn't exit until the installation has finished |
+| `-beta` | Includes beta versions |
 
-If the newest version is already there, nothing happens.
+If you already have the latest version, nothing happens.
 
 {: .new }
-Only servers in that folder are closed, once the download is ready, and they are started again as they were. Up to 2.5.0.0, the updater closed every SRS server on the computer straight away, even if there was nothing to update, and with `-restart` started it without its `server.cfg`.
+The updater only stops the servers in that folder. It does so after the download has finished, and then restarts them with the same options. In 2.5.0.0, it immediately stopped every SRS server on the computer, even if there was no update, and `-restart` started the server without its `server.cfg`.

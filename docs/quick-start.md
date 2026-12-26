@@ -6,101 +6,108 @@ nav_order: 3
 # First steps
 {: .no_toc }
 
-Ten minutes, once. After that SRS connects by itself.
+Setting up takes about ten minutes, and you only do it once. After that, SRS connects by itself.
 
 1. TOC
 {:toc}
 
-## 1. Choose microphone and speakers
+## 1. Choose your microphone and speakers
 
 Start `SR-ClientRadio.exe` and open the **General** tab.
 
-1. Pick your **microphone** and **speakers**.
-2. Press **Audio Preview** and speak. You hear yourself as others will, with the radio effect.
-3. Set the **speaker boost** until voices are easy to hear over the engine.
+1. Select your **microphone** and **speakers**.
+2. Press **Audio Preview** and speak. You hear yourself the way others will, radio effects included.
+3. Adjust the **Speaker Boost** until voices are easy to hear over your engine.
 4. Press **Stop Preview**.
 
-## 2. Decide how you want to talk
+## 2. Choose a control scheme
 
-What you have to bind depends on your aircraft and on how you like to fly. In the UH-1H, for example, you need **no keys in SRS at all**: the radio selector and the trigger in the cockpit do it.
+What you need to bind depends on your aircraft and on how you like to fly. In the UH-1H, for example, SRS needs **no key bindings at all**: it follows the radio selector and the trigger in the cockpit.
 
-| | Good if | Radio | Talking |
+| Scheme | Best if you | Select a radio with | Talk with |
 |---|---|---|---|
-| [**A. A key for each radio**](#a-a-key-for-each-radio-the-easiest) | You want it easy, and the same in every aircraft | A key in SRS | The same key |
-| [**B. Only the cockpit**](#b-only-the-cockpit) | You want it as in the real aircraft, and yours can do it | Cockpit | Cockpit |
-| [**C. Two keys for all radios**](#c-two-keys-for-all-radios) | You have few buttons free | A key in SRS for the next radio | One push-to-talk in SRS |
-| [**D. Radio in the cockpit, key in SRS**](#d-radio-in-the-cockpit-key-in-srs) | The aircraft has a selector, but SRS can't read its push-to-talk | Cockpit | One push-to-talk in SRS |
+| [**A. A key for each radio**](#a-a-key-for-each-radio-easiest) | want something simple that works in every aircraft | An SRS key | The same key |
+| [**B. Cockpit controls only**](#b-cockpit-controls-only) | want realism, and your aircraft supports it | The cockpit | The cockpit |
+| [**C. Two keys for all radios**](#c-two-keys-for-all-radios) | are short of buttons | An SRS key that steps to the next radio | An SRS push-to-talk key |
+| [**D. Cockpit selector, SRS push-to-talk**](#d-cockpit-selector-srs-push-to-talk) | fly an aircraft whose radio selector SRS can read, but not its push-to-talk | The cockpit | An SRS push-to-talk key |
 
-Not sure? Take **A**. You can change it at any time.
+If you aren't sure, start with **A**. You can switch at any time.
 
-The settings are on the **Settings** tab, under the profile settings, and the keys on the **Controls** tab: press **Set** and then the key or button.
+You'll find the settings below on the **Settings** tab, under the profile settings. Key bindings are on the **Controls** tab: press **Set**, then press the key or button.
 
-### A. A key for each radio (the easiest)
+### A. A key for each radio (easiest)
 
-| Setting | |
+| Setting | Value |
 |---|---|
 | ALWAYS allow SRS Hotkeys | **On** |
 | Allow INCOCKPIT DCS Controlled PTT | **Off** |
 | Radio Switch works as Push To Talk (PTT) | **On** |
 
-Set keys for **Radio 1**, **Radio 2** and so on, one for each radio you use. Hold the key of a radio and speak: it chooses the radio and talks on it.
+Bind **Radio 1**, **Radio 2** and so on, one for each radio you use. Hold a key and speak: SRS selects that radio and transmits on it.
 
-You don't need **Push To Talk - PTT**. For the intercom, set **Special Intercom Select & PTT**.
+You don't need to bind **Push To Talk - PTT**. To use the intercom, bind **Special Intercom Select & PTT**.
 
-### B. Only the cockpit
+### B. Cockpit controls only
 
-| Setting | |
+| Setting | Value |
 |---|---|
 | ALWAYS allow SRS Hotkeys | Off |
 | Allow INCOCKPIT DCS Controlled PTT | On |
 | Radio Switch works as Push To Talk (PTT) | Off |
 
-These are the settings SRS starts with, and you set **no keys in SRS**. In DCS, under **Options > Controls** for the aircraft, bind its push-to-talk, and its radio selector if you don't want to click it. Often there are two keys for the same push-to-talk, and SRS only notices the one that moves the button in the cockpit: [how to find it](dcs/keys.md#which-push-to-talk-to-bind-in-dcs).
+These are the default settings, and you bind **nothing in SRS**. In DCS, go to **Options > Controls** and bind your aircraft's push-to-talk, plus its radio selector if you don't want to click it.
 
-It works in the UH-1H, A-10C, F-14, AH-64D and others. To see whether it does in yours, press **?** in the [radio overlay](client/overlays.md): **DCS PTT Controls** has to say *Available in Cockpit*. [How to read it](dcs/keys.md#look-it-up-for-your-aircraft).
+Many aircraft have two push-to-talk bindings, and SRS may only respond to one of them. [This table](dcs/keys.md#which-push-to-talk-to-bind-in-dcs) shows which one to use.
+
+This works in the UH-1H, A-10C, F-14, AH-64D and others. To check your aircraft, press **?** in the [radio overlay](client/overlays.md): **DCS PTT Controls** should say *Available in Cockpit*. See [how to read that window](dcs/keys.md#look-it-up-for-your-aircraft).
 
 ### C. Two keys for all radios
 
-| Setting | |
+| Setting | Value |
 |---|---|
 | ALWAYS allow SRS Hotkeys | **On** |
 | Allow INCOCKPIT DCS Controlled PTT | **Off** |
 | Radio Switch works as Push To Talk (PTT) | Off |
 
-Set **Push To Talk - PTT** and **Select Next Radio**. Look at the overlay to see which radio is chosen.
+Bind **Push To Talk - PTT** and **Select Next Radio**. The overlay shows which radio is selected.
 
-### D. Radio in the cockpit, key in SRS
+### D. Cockpit selector, SRS push-to-talk
 
-Leave the settings as in **B**, and set only **Push To Talk - PTT**. The Ka-50, C-101 and SA342 work this way.
-
-{: .warning }
-Don't use this in an aircraft with a button for each radio, such as the A-10C or F-14. No radio is chosen there until you press its button, so the key in SRS alone does nothing.
-
-### Different aircraft, different ways
-
-If you want **B** in the Huey and **A** everywhere else, make a [profile](client/profiles.md) with the name of the aircraft and turn on **Auto Select Profile For Aircraft**. Each profile has its own keys and settings.
-
-[SRS keys and cockpit controls](dcs/keys.md) has all the details.
-
-### Useful with all of them
-
-**Overlay Toggle** on the Controls tab shows the [radio overlay](client/overlays.md) over DCS.
+Use the same settings as **B**, and bind only **Push To Talk - PTT** in SRS. This suits the Ka-50, C-101 and SA342 Gazelle.
 
 {: .warning }
-If DCS runs as administrator, SRS has to as well, or it can't see your keys while DCS is in front. Turn on **Require Admin** in the settings.
+This doesn't work in aircraft with a separate transmit button for each radio, such as the A-10C and F-14. No radio is selected until you press one of those buttons, so the SRS key does nothing on its own.
+
+### Different schemes for different aircraft
+
+You might want **B** in the Huey and **A** everywhere else. Create a [profile](client/profiles.md) named after the aircraft and turn on **Auto Select Profile For Aircraft**. Each profile has its own key bindings and settings.
+
+For all the details, see [SRS keys and cockpit controls](dcs/keys.md).
+
+### Useful in every scheme
+
+Bind **Overlay Toggle** on the Controls tab to show and hide the [radio overlay](client/overlays.md) over DCS.
+
+{: .warning }
+If DCS runs as administrator, SRS must too. Otherwise it can't detect your keys while DCS is in focus. Turn on **Require Admin** in the settings.
 
 ## 3. Fly
 
-1. Join a multiplayer server that has SRS. The client connects by itself.
-2. At the bottom of the **General** tab, **Server**, **VOIP** and **Game** turn green.
-3. Set the frequency in your cockpit, and talk on that radio in the way you have chosen.
+1. Join a multiplayer server that uses SRS. The client connects by itself.
+2. Check that **Server**, **VOIP** and **Game** at the bottom of the **General** tab are green.
+3. Tune a radio in your cockpit and talk, using the scheme you chose.
 
-If your aircraft has no real radios, as in Flaming Cliffs, set the frequency in the overlay.
+In Flaming Cliffs aircraft, tune the radios in the overlay instead.
 
-## 4. Try it without other players
+## 4. Test it on your own
 
-Most servers have test frequencies, usually **247.2 AM** and **120.3 AM**. Talk on one and you hear yourself.
+Most servers have test frequencies, usually **247.2 AM** and **120.3 AM**. Transmit on one and you'll hear yourself.
 
 ## If nobody hears you
 
-Look at the overlay while you talk. The light of a radio changes when it sends. If it doesn't, the key isn't bound, no radio is chosen, or it is another one. If it does, compare frequency, **AM or FM**, and encryption with the others. More in [Troubleshooting](troubleshooting.md).
+Watch the overlay while you talk. The light next to a radio brightens when it transmits.
+
+- **It doesn't brighten:** your key isn't bound, or no radio is selected.
+- **It does:** compare the frequency, the modulation (**AM or FM**) and the encryption with the other person.
+
+There's more under [Troubleshooting](troubleshooting.md).

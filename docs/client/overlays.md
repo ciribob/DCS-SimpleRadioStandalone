@@ -7,60 +7,64 @@ nav_order: 5
 # Overlays
 {: .no_toc }
 
-Windows that stay above DCS and show your radios. DCS has to run in a window or borderless. For full screen and VR, use the [overlay inside DCS](../dcs/overlay.md).
+The overlays are windows that stay on top of DCS and show your radios. DCS has to run in a window or in borderless mode. For full screen or VR, use the [overlay inside DCS](../dcs/overlay.md).
 
 1. TOC
 {:toc}
 
 ## Radio overlay
 
-![The radio overlay of an F-15C: HOTAS Controls](../images/overlay-hotas.png) ![The radio overlay of a Huey: Cockpit Controls](../images/overlay-cockpit.png)
+![The radio overlay of an F-15C, titled HOTAS Controls](../images/overlay-hotas.png) ![The radio overlay of a Huey, titled Cockpit Controls](../images/overlay-cockpit.png)
 
-Left an F-15C, whose radios you tune in SRS (*HOTAS Controls*). Right a Huey, whose radios you tune in the cockpit (*Cockpit Controls*).
+*Left: an F-15C. You control its radios in SRS (**HOTAS Controls**). Right: a Huey. You control its radios in the cockpit (**Cockpit Controls**).*
 
-Three radios, or five if the aircraft has more, with intercom and transponder.
+It shows three radios, or up to five if your aircraft has more, plus the intercom and the transponder.
 
-- **Move** it by dragging. **Resize** it at the corner: everything grows with it.
-- The slider at the bottom makes it transparent.
-- **?** opens **Radio Capabilities**: what the cockpit of your aircraft controls, and what your keys in SRS do. [How to read it](../dcs/keys.md#look-it-up-for-your-aircraft).
+- **Move** it by dragging, and **resize** it from the corner. Everything in it scales with the window.
+- The slider at the bottom changes its transparency.
+- **?** opens the **Radio Capabilities** window, which shows what the cockpit controls and what you control in SRS. See [how to read it](../dcs/keys.md#look-it-up-for-your-aircraft).
 
-### One radio
+### A radio
 
-- **The light:** dark green is the selected radio, and it lights up while you talk. Orange is another radio that works, blue one that talks along with it, and red one that is off.
-- **The digits:** green is quiet, white means somebody is talking, and red that you hear them on guard.
+- **The light** shows the state of the radio:
+  - green: selected. It brightens while you transmit
+  - orange: working, but not selected
+  - blue: transmits together with the selected radio
+  - red: off
+- **The frequency** is green when nobody is talking and white when you're receiving. It turns red if you're receiving on guard.
 - **Click the light or the frequency** to select the radio.
-- **Right click the frequency** to turn guard on or off.
-- **The buttons** above and below the frequency change it by the size of that digit.
-- **The slider** is the volume.
+- **Right-click the frequency** to turn guard on or off.
+- **The buttons** above and below the frequency change that digit.
+- **The slider** changes the volume.
 
-The buttons and the slider only work if the cockpit doesn't control them.
+You can only use the buttons and the slider if the cockpit doesn't control that function.
 
-Next to the frequency:
+You may see these next to the frequency:
 
-| Text | Means |
+| Text | Meaning |
 |---|---|
-| AM, FM | Modulation. **HQ** is [HAVEQUICK](../dcs/radio-modes.md#havequick), **SG** SINCGARS |
-| G | Also listens on guard |
+| AM, FM | The modulation. **HQ** stands for [HAVEQUICK](../dcs/radio-modes.md#havequick), and **SG** for SINCGARS |
+| G | Guard is on |
 | C5 | Channel 5 |
 | E3 | Encrypted with key 3 |
-| A number of people | How many are tuned to it, if the server shows that |
+| 👤3 | Three people are on this frequency. Only if the server shows it |
 
-### Tabs of a radio
+### Tabs
 
-- **Radio:** as above
-- **Ch.:** your [presets](presets.md). **Reload** reads the files again, and **Create** makes one.
-- **Enc:** [encryption](../dcs/encryption.md), for radios that have it
+- **Radio:** the view described above.
+- **Ch.:** your [preset channels](presets.md). **Reload** reads the files again, and **Create** makes a new one.
+- **Enc:** [encryption](../dcs/encryption.md), if the radio supports it.
 
 ### Transponder
 
-The mode codes, **IDENT** and the power switch. If the aircraft has its own transponder in DCS, use that one.
+Shows the transponder's codes, the **IDENT** button and the power light. If your aircraft has a transponder that SRS can read, use the one in the cockpit.
 
 ## AWACS overlay
 
 ![The AWACS overlay](../images/overlay-awacs.png)
 
-Ten radios and an intercom, for controllers and [External AWACS Mode](../eam.md). It works as the small one, and has more:
+This overlay has ten radios and an intercom, for controllers and [External AWACS Mode](../eam.md). It works like the radio overlay, and adds:
 
-- **ST** (simultaneous transmission): turn it on at the top, and mark the radios. Push-to-talk then talks on all of them.
-- **Retransmit:** what this radio hears goes out on your other radios marked the same way, so that people on different frequencies hear each other. The server has to allow it with a [node limit](../server/settings.md) above 0.
-- **Intercom number:** choose which intercom you are on. Everybody with the same number hears each other.
+- **Simultaneous transmission:** turn it on at the bottom right, then press **ST** on up to three radios. Push-to-talk now transmits on all of them, as well as on the selected radio.
+- **Retransmit:** what one of your marked radios receives is sent out on the others, so people on different frequencies can hear each other. The server must allow it with a [node limit](../server/settings.md#who-hears-whom) above 0.
+- **Intercom number:** everyone who chooses the same number shares an intercom.

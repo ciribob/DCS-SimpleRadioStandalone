@@ -137,7 +137,7 @@ await client.Ended;
 
 ## Speak for others
 
-`GatewayClient` keeps one connection for many people, and makes it again when it is lost. It has no thread of its own: call `Update` and `Set` for everyone about once a second, always from the same thread. Set `GatewayClient = true` and a GUID of its own for each person. The [DCS voice gateway](dcs-voice-gateway.md) is a complete example, with its code on a branch of its own.
+`GatewayClient` keeps one connection for many people, and makes it again when it is lost. It has no thread of its own: call `Update` and `Set` for everyone about once a second, always from the same thread. Set `GatewayClient = true` and a GUID of its own for each person. The [DCS voice gateway](dcs-voice-gateway.md) is a complete example, with its code on a branch of its own. A server only accepts a gateway from its own computer, or from addresses that its owner put in `GATEWAY_ALLOWED_IPS`.
 
 ## Versions
 

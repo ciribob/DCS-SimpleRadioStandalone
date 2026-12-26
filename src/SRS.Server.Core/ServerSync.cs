@@ -1,7 +1,9 @@
 using System;
 using System.Collections.Concurrent;
+using System.Linq;
 using System.Net;
 using System.Net.Sockets;
+using System.Threading;
 using System.Threading.Tasks;
 using NLog;
 using SRS.Protocol;
@@ -14,6 +16,7 @@ namespace SRS.Server.Core;
 internal sealed class ServerSync : TcpServer, IClientConnections
 {
     private static readonly Logger Logger = LogManager.GetCurrentClassLogger();
+    private static readonly LogLimiter Repeated = new(Logger);
 
     private readonly BanList _bans;
     private readonly ConcurrentDictionary<string, ServerClient> _clients;
@@ -21,6 +24,7 @@ internal sealed class ServerSync : TcpServer, IClientConnections
     private readonly PortForwarding? _natHandler;
     private readonly ClientRules _rules;
     private readonly ServerSettingsStore _settings;
+    private long _waitingCheckedAt;
 
     public ServerSync(ConcurrentDictionary<string, ServerClient> clients, BanList bans, ServerEvents events,
         ServerSettingsStore settings) : base(IPAddress.Any, settings.Current.Port)
@@ -69,7 +73,7 @@ internal sealed class ServerSync : TcpServer, IClientConnections
 
     protected override void OnError(SocketError error)
     {
-        Logger.Error($"TCP SERVER ERROR: {error} ");
+        Repeated.Write(LogLevel.Error, "accept", $"TCP SERVER ERROR: {error} ");
     }
 
     /// <summary>Starts accepting clients. Throws if the port can't be used.</summary>
@@ -93,7 +97,44 @@ internal sealed class ServerSync : TcpServer, IClientConnections
 
     public void HandleDisconnect(SRSClientSession session)
     {
-        _rules.HandleDisconnect(session);
+        try
+        {
+            _rules.HandleDisconnect(session);
+        }
+        catch (Exception ex)
+        {
+            // on whichever thread closed the connection, where an exception would end the server
+            session.Failed(ex);
+        }
+    }
+
+    /// <summary>Whether another connection from this address may wait to join.</summary>
+    public bool HasRoomFor(SRSClientSession newOne, IPAddress address)
+    {
+        if (IPAddress.IsLoopback(address)) return true;
+
+        return Sessions.Values.OfType<SRSClientSession>().Count(session =>
+            session != newOne && session.State.ClientGuid == null && address.Equals(session.Address)) < ClientLimits.NotJoined;
+    }
+
+    /// <summary>Each client may have some data waiting, but together it could still be more than there is memory.</summary>
+    public void LimitWaiting()
+    {
+        var now = MonotonicClock.Ticks;
+        var last = Interlocked.Read(ref _waitingCheckedAt);
+        if (now - last < TimeSpan.TicksPerSecond / 10 ||
+            Interlocked.CompareExchange(ref _waitingCheckedAt, now, last) != last) return;
+
+        var waiting = Sessions.Values.OfType<SRSClientSession>().Select(session => (session, session.WaitingBytes))
+            .Where(w => w.WaitingBytes > 0).OrderByDescending(w => w.WaitingBytes).ToList();
+        var all = waiting.Sum(w => w.WaitingBytes);
+        foreach (var (session, bytes) in waiting)
+        {
+            if (all <= ClientLimits.WaitingBytesForAll) return;
+
+            session.DropTooSlow();
+            all -= bytes;
+        }
     }
 
     public void RequestStop()

@@ -130,6 +130,9 @@ public class Options
                 string.IsNullOrWhiteSpace(EAMRedPassword) ? s.ExternalAWACSRedPassword : EAMRedPassword,
             ExternalAWACSBluePassword =
                 string.IsNullOrWhiteSpace(EAMBluePassword) ? s.ExternalAWACSBluePassword : EAMBluePassword,
+            CoalitionFromPasswordOnly = EAMCoalitionFromPasswordOnly ?? s.CoalitionFromPasswordOnly,
+            GatewaysAllowed = AllowGateways ?? s.GatewaysAllowed,
+            GatewayAddresses = Text(GatewayAllowedIPs, s.GatewayAddresses),
             CheckForBetaUpdates = CheckBETAUpdates ?? s.CheckForBetaUpdates,
             RadioEncryptionAllowed = AllowRadioEncryption ?? s.RadioEncryptionAllowed,
             StrictRadioEncryption = StrictRadioEncryption ?? s.StrictRadioEncryption,
@@ -349,6 +352,24 @@ public class Options
         Required = false)]
     public bool? AllowInstructorMode { get; set; }
 
+    [Option("allowGateways",
+        HelpText =
+            "Allows gateways from any address. They hear every side. Those on this computer and in gatewayAllowedIPs always work. Default is false.",
+        Required = false)]
+    public bool? AllowGateways { get; set; }
+
+    [Option("gatewayAllowedIPs",
+        HelpText =
+            "IP addresses and ranges gateways may connect from, such as 10.0.0.5,192.168.1.0/24,10.0.0.10-10.0.0.20",
+        Required = false)]
+    public string GatewayAllowedIPs { get; set; }
+
+    [Option("eamCoalitionFromPasswordOnly",
+        HelpText =
+            "With External AWACS Mode on, everybody is on the side of the password they gave, and on none without one. Not for servers with DCS players. Default is false.",
+        Required = false)]
+    public bool? EAMCoalitionFromPasswordOnly { get; set; }
+
     public override string ToString()
     {
         return
@@ -363,9 +384,9 @@ public class Options
             $"{nameof(RadioExpansion)}: {RadioExpansion}, \n" +
             $"{nameof(EnableEAM)}: {EnableEAM}, \n" +
             $"{nameof(ClientExportPath)}: {ClientExportPath}, \n" +
-            $"{nameof(EAMRedPassword)}: {EAMRedPassword}, \n" +
+            $"{nameof(EAMRedPassword)}: {Hidden(EAMRedPassword)}, \n" +
             $"{nameof(CheckBETAUpdates)}: {CheckBETAUpdates}, \n" +
-            $"{nameof(EAMBluePassword)}: {EAMBluePassword}, \n" +
+            $"{nameof(EAMBluePassword)}: {Hidden(EAMBluePassword)}, \n" +
             $"{nameof(AllowRadioEncryption)}: {AllowRadioEncryption}, \n" +
             $"{nameof(TestFrequencies)}: {TestFrequencies}, \n" +
             $"{nameof(GlobalFrequencies)}: {GlobalFrequencies}, \n" +
@@ -383,6 +404,15 @@ public class Options
             $"{nameof(AllowInstructorMode)}: {AllowInstructorMode}, \n" +
             $"{nameof(HttpServerEnabled)}: {HttpServerEnabled}, \n" +
             $"{nameof(HttpServerPort)}: {HttpServerPort}, \n" +
+            $"{nameof(AllowGateways)}: {AllowGateways}, \n" +
+            $"{nameof(GatewayAllowedIPs)}: {GatewayAllowedIPs}, \n" +
+            $"{nameof(EAMCoalitionFromPasswordOnly)}: {EAMCoalitionFromPasswordOnly}, \n" +
             $"{nameof(ServerBindIP)}: {ServerBindIP}";
+
+        // people pass this on when they ask for help
+        static string Hidden(string secret)
+        {
+            return string.IsNullOrEmpty(secret) ? "" : "***";
+        }
     }
 }

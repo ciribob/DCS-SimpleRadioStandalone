@@ -30,6 +30,8 @@ internal class UDPVoiceRouter
     // Client GUIDs and IPs already logged for sending voice from the wrong address
     private readonly ConcurrentDictionary<(string guid, IPAddress address), byte> _reportedMismatches = new();
 
+    private const int ReceiveBufferBytes = 2 * 1024 * 1024;
+
     // Pings from GUIDs the TCP side doesn't know yet, by GUID and IP
     private const int MaxEarlyPings = 1000;
     private static readonly long EarlyPingLifetime = TimeSpan.FromSeconds(15).Ticks; // then the client sends the next one
@@ -104,6 +106,16 @@ internal class UDPVoiceRouter
             }
         }
         
+        try
+        {
+            // the default of 64 KB is full after a few hundred packets, and what comes then is lost. Linux may give less
+            listener.Client.ReceiveBufferSize = ReceiveBufferBytes;
+        }
+        catch (SocketException)
+        {
+            // then with the default
+        }
+
         listener.ExclusiveAddressUse = true;
         listener.DontFragment = true;
 
@@ -179,7 +191,7 @@ internal class UDPVoiceRouter
                         Logger.Error(e, "Bad send?");
                     }
                 }
-                else if (rawBytes?.Length > 22)
+                else if (rawBytes?.Length is > 22 and <= ClientLimits.VoiceBytes)
                 {
                     var forwarded = Task.Run(() => ProcessPendingPacketAsync(listener, new PendingPacket
                     {
@@ -265,7 +277,8 @@ internal class UDPVoiceRouter
             var guid = Encoding.ASCII.GetString(
                 udpPacket.RawBytes, udpPacket.RawBytes.Length - 22, 22);
 
-            if (_clientsList.TryGetValue(guid, out var client) && IsFromClient(client, udpPacket.ReceivedFrom))
+            if (_clientsList.TryGetValue(guid, out var client) && IsFromClient(client, udpPacket.ReceivedFrom)
+                                                              && client.Voice.Take())
             {
                 if(!client.GatewayClient)
                     client.VoipPort = udpPacket.ReceivedFrom;
@@ -282,7 +295,7 @@ internal class UDPVoiceRouter
                     //decode
                     var udpVoicePacket = UDPVoicePacket.DecodeVoicePacket(udpPacket.RawBytes);
 
-                    if (udpVoicePacket != null)
+                    if (udpVoicePacket?.Frequencies.Length <= ClientLimits.VoiceFrequencies)
                     //magical ping ignore message 4 - its an empty voip packet to initialise VoIP if
                     //someone doesnt transmit
                     {
@@ -326,6 +339,17 @@ internal class UDPVoiceRouter
         }
     }
 
+    /// <summary>Everybody hears these, whatever their side and radios.</summary>
+    private bool IsOnLobbyFrequency(UDPVoicePacket voice)
+    {
+        foreach (var frequency in voice.Frequencies)
+        foreach (var lobby in _globalFrequencies)
+            if (RadioData.FreqCloseEnough(lobby, frequency))
+                return true;
+
+        return false;
+    }
+
     private OutgoingUDPPackets? GenerateOutgoingPacket(UDPVoicePacket udpVoice, PendingPacket pendingPacket,
         string sendingClientGuid, int sendingClientCoalition)
     {
@@ -343,23 +367,15 @@ internal class UDPVoiceRouter
 
         var strictEncryption = _serverSettings.Current.StrictRadioEncryption;
 
+        var global = IsOnLobbyFrequency(udpVoice);
+
         foreach (var client in _clientsList)
             if (!client.Key.Equals(sendingClientGuid))
             {
                 if (client.Value.GatewayClient) continue;
 
                 var ip = client.Value.VoipPort ?? UseEarlyPing(client.Value);
-                var global = false;
                 if (ip == null) continue;
-                
-                for (var i = 0; i < udpVoice.Frequencies.Length; i++)
-                    foreach (var testFrequency in _globalFrequencies)
-                        if (RadioData.FreqCloseEnough(testFrequency, udpVoice.Frequencies[i]))
-                        {
-                            //ignore everything as its global frequency
-                            global = true;
-                            break;
-                        }
 
                 if (global || client.Value.Gateway)
                 {

@@ -33,6 +33,7 @@ With the DCS server stopped:
 3. Copy `Saved Games\Scripts\Hooks\DCS-SRS-VoiceGateway-hook.lua` into the server's Saved Games
    profile (for example `Saved Games\DCS.server\Scripts\Hooks\`).
 4. In `bin-mt\srs-gateway\srs-gateway.json`, set `SRSHost` and `SRSPort` to your SRS server.
+   If that runs on another computer, its owner has to allow the address of this one: `GATEWAY_ALLOWED_IPS` in `server.cfg`.
 
 Start the server. The gateway connects to SRS as "DCS Voice Gateway", and keeps retrying if the
 SRS server is down or restarts.

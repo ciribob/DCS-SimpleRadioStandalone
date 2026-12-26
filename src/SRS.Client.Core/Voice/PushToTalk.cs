@@ -6,18 +6,27 @@ using SRS.Settings.Input;
 namespace SRS.Client.Core.Voice;
 
 /// <summary>
-///     Turns the keys that are down into push-to-talk: radio switches that also transmit, and the delays at the start and
-///     the end.
+///     Whether the player talks. There are two sources, and either is enough:
+///     <list type="bullet">
+///         <item>
+///             the keys of SRS, see <see cref="Update" />: push-to-talk, radio switches that also transmit, and the delays
+///             at the start and the end;
+///         </item>
+///         <item>
+///             the button in the cockpit, which the game reports with the radios. <c>RadioUpdater</c> only takes it over if
+///             the user allows that (AllowGamePTT). The delays don't apply to it.
+///         </item>
+///     </list>
 /// </summary>
 public sealed class PushToTalk(ClientSession session)
 {
     private long _firstPress = -1; // to delay the start
     private volatile bool _intercom;
     private long _lastPress; // to bridge gaps of worn out buttons
-    private volatile bool _radio;
+    private volatile bool _radioKey;
 
-    /// <summary>The player talks on the selected radio.</summary>
-    public bool Radio => _radio;
+    /// <summary>The player talks on the selected radio, by key or in the cockpit.</summary>
+    public bool Radio => _radioKey || session.Player.Radios.ptt;
 
     /// <summary>The player talks on the intercom, whatever is selected.</summary>
     public bool Intercom => _intercom;
@@ -55,7 +64,7 @@ public sealed class PushToTalk(ClientSession session)
 
         if (radio && MillisecondsSince(_firstPress) < profile.PTTStartDelay)
         {
-            _radio = false;
+            _radioKey = false;
             _lastPress = -1;
             return;
         }
@@ -68,7 +77,7 @@ public sealed class PushToTalk(ClientSession session)
             radio = true;
 
         _intercom = intercom;
-        _radio = radio;
+        _radioKey = radio;
 
         void Press()
         {

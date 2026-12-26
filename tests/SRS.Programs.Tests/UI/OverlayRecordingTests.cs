@@ -14,7 +14,6 @@ using SRS.Programs.Tests.State;
 using SRS.Protocol;
 using SRS.Protocol.Player;
 using SRS.Radios.State;
-using SRS.Tests.Support;
 using AvaloniaAWACSOverlay = SRS.Client.Avalonia.Overlays.AWACSOverlayWindow;
 using AvaloniaRadioOverlay = SRS.Client.Avalonia.Overlays.RadioOverlayWindow;
 

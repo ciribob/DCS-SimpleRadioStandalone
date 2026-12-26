@@ -208,8 +208,10 @@ public class WasapiBackendTests : CableBackendTests
 {
     protected override IAudioBackend Create()
     {
-        if (!OperatingSystem.IsWindows()) Assert.Inconclusive("Windows only");
-        return new WasapiBackend();
+        if (OperatingSystem.IsWindows()) return new WasapiBackend();
+
+        Assert.Inconclusive("Windows only");
+        return null;
     }
 }
 

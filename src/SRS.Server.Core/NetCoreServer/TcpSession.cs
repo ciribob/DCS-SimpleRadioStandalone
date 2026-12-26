@@ -50,6 +50,11 @@ internal class TcpSession : IDisposable
     public long BytesSending { get; private set; }
 
     /// <summary>
+    ///     SRS: number of bytes that the send buffers take up, used or not
+    /// </summary>
+    internal long SendBufferCapacity => (_sendBufferMain?.Capacity ?? 0) + (_sendBufferFlush?.Capacity ?? 0);
+
+    /// <summary>
     ///     Number of bytes sent by the session
     /// </summary>
     public long BytesSent { get; private set; }
@@ -131,7 +136,8 @@ internal class TcpSession : IDisposable
             OnEmpty();
 
         // Try to receive something from the client
-        TryReceive();
+        // (SRS: not on this thread, which accepts the others: a client that never pauses would keep it)
+        ThreadPool.UnsafeQueueUserWorkItem(session => session.TryReceive(), this, false);
     }
 
     /// <summary>
@@ -610,7 +616,10 @@ internal class TcpSession : IDisposable
             if (_sendBufferFlushOffset == _sendBufferFlush.Size)
             {
                 // Clear the flush buffer
-                _sendBufferFlush.Clear();
+                // (SRS: and don't keep a big one. The list of all clients is only sent when someone joins, but its buffer
+                // would stay for as long as they are connected)
+                if (_sendBufferFlush.Capacity > 64 * 1024) _sendBufferFlush = new Buffer(OptionSendBufferSize);
+                else _sendBufferFlush.Clear();
                 _sendBufferFlushOffset = 0;
             }
 

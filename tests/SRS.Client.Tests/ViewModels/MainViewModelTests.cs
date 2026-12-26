@@ -175,6 +175,26 @@ public class MainViewModelTests
     }
 
     [TestMethod]
+    public async Task ChoosingAnotherServerForLaterDoesNotConfuseAutoConnect() // was known bug #206
+    {
+        await Connection.OfferAsync("SRS.example.invalid:5002");
+        Connection.ServerAddress = "127.0.0.1";
+        await Connection.ConnectAsync();
+        await _client.RaiseConnected();
+        _desktop.Log.Clear();
+
+        _main.SelectedFavourite = new ServerAddress("One", "1.1.1.1", "", false);
+        await Connection.OfferAsync("127.0.0.1:5002");
+        Assert.HasCount(1, _client.Servers);
+        Assert.AreEqual("", Log);
+        Assert.AreEqual("1.1.1.1", Connection.ServerAddress);
+
+        _desktop.Answer = false;
+        await Connection.OfferAsync("127.0.0.1:7000");
+        Assert.AreEqual("switch from 127.0.0.1 to 127.0.0.1:7000", Log);
+    }
+
+    [TestMethod]
     public async Task WithoutAutoConnectTheGameChoosesNothing() // was known bug #136
     {
         _settings.Update(s => s with { AutoConnect = false, AutoConnectPrompt = true });

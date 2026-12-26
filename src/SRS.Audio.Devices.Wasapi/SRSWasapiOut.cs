@@ -89,7 +89,7 @@ internal class SRSWasapiOut : IWavePlayer, IWavePosition
     public event EventHandler<StoppedEventArgs> PlaybackStopped;
 
     /// <summary>
-    ///     Gets a <see cref="Wave.WaveFormat" /> instance indicating the format the hardware is using.
+    ///     Gets a <see cref="WaveFormat" /> instance indicating the format the hardware is using.
     /// </summary>
     public WaveFormat OutputWaveFormat { get; private set; }
 

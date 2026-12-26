@@ -276,9 +276,8 @@ public class ReceiveDecisionTests
         radios.selected = 3;
         CollectionAssert.AreEqual(new int[0], ReceiveDecision.BlockedRadios(radios, true, true), "SATCOM doesn't block");
 
-        radios.ptt = true; // PTT from the cockpit counts too
         radios.selected = 2;
-        CollectionAssert.AreEqual(new[] { 2 }, ReceiveDecision.BlockedRadios(radios, false, true));
+        CollectionAssert.AreEqual(new[] { 2 }, ReceiveDecision.BlockedRadios(radios, true, true));
     }
 
     [TestMethod]

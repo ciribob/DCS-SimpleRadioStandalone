@@ -150,6 +150,7 @@ public class PlayerRadios
         var clone = (PlayerRadios)MemberwiseClone();
 
         clone.iff = iff.Copy();
+        clone.iff.control = iff.control; // Copy() leaves it out, as the server has never been told
         clone.ambient = ambient.Copy();
         //ignore position
         clone.radios = new Radio[Constants.MAX_RADIOS];

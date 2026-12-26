@@ -122,16 +122,27 @@ public sealed class ProfileStore : ISettingsStore<ProfileSettings>, IDisposable
         SaveList();
     }
 
-    public void Copy(string from, string to)
+    /// <returns>False if the file could not be copied. Nothing has changed then.</returns>
+    public bool Copy(string from, string to)
     {
         var source = Find(from);
-        if (source == null || !CanUse(to)) return;
+        if (source == null || !CanUse(to)) return true;
 
         source.Flush();
-        File.Copy(FileName(from), FileName(to), true);
+        try
+        {
+            File.Copy(FileName(from), FileName(to), true);
+        }
+        catch (Exception e) when (e is IOException or UnauthorizedAccessException)
+        {
+            Logger.Error(e, $"Unable to copy profile {from} to {to}");
+            return false;
+        }
+
         _profiles = _profiles.Add(Open(to));
         SaveList();
         Select(Default);
+        return true;
     }
 
     public void Rename(string from, string to)

@@ -214,6 +214,16 @@ public class ClientSettingsStoreTests
     }
 
     [TestMethod]
+    public void ACopyThatFailsChangesNothing() // was known bug #212
+    {
+        var profiles = StoreWithHornet();
+        Directory.CreateDirectory(Path.Combine(_dir, "Viper.cfg")); // so there can't be a file
+        Assert.IsFalse(profiles.Copy("Hornet", "Viper"));
+        CollectionAssert.AreEqual(new[] { "default", "Hornet" }, profiles.Names.ToList());
+        AssertHasHornetSettings("Hornet");
+    }
+
+    [TestMethod]
     public void ACopyHasTheSameSettingsAndItsOwnFile()
     {
         var profiles = StoreWithHornet();

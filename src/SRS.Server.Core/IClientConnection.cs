@@ -9,8 +9,15 @@ namespace SRS.Server.Core;
 internal interface IClientConnection
 {
     Guid Id { get; }
-    /// <summary>Null once it is closed.</summary>
+    /// <summary>Null until it is connected.</summary>
     IPAddress? Address { get; }
+
+    /// <summary>False as soon as it starts to close, before the rules hear of it.</summary>
+    bool IsOpen { get; }
+
+    /// <summary>It comes from the server's own computer.</summary>
+    bool IsLocal { get; }
+
     ConnectionState State { get; }
     void Send(string message);
 
@@ -40,6 +47,12 @@ internal sealed class ConnectionState
 
     /// <summary>The clients that this connection created as a gateway. Only it may update or remove them.</summary>
     public ConcurrentDictionary<string, bool> GatewayClients { get; } = new();
+
+    /// <summary>The side its password gave it, 0 for a wrong one. Null without External AWACS mode.</summary>
+    public int? ExternalAWACSCoalition { get; set; }
+
+    /// <summary>For the list of all clients.</summary>
+    public Allowance Lists { get; } = new(ClientLimits.AnswerBurst, ClientLimits.AnswersPerSecond);
 
     /// <summary>When everyone was last told about this client, with or without its radios.</summary>
     public long MetadataSentAt { get; set; }

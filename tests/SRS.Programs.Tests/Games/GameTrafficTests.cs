@@ -60,6 +60,22 @@ public class GameTrafficTests
     }
 
     [TestMethod]
+    [DataRow(0)]
+    [DataRow(1)]
+    public void DCSIsToldWhoControlsTheTransponderButTheServerIsNot(int control) // was known bug #222
+    {
+        using var game = new GameDriver();
+        game.Export(Hornet.Replace("\"seat\":1", $"\"seat\":1,\"iff\":{{\"control\":{control},\"status\":1,\"mode3\":1200}}"),
+            () => game.Sent.Count > 0);
+
+        using var json = JsonDocument.Parse(GameDriver.Receive(game.Info));
+        var iff = json.RootElement.GetProperty("RadioInfo").GetProperty("iff");
+        Assert.AreEqual(control, iff.GetProperty("control").GetInt32());
+        Assert.AreEqual(1200, iff.GetProperty("mode3").GetInt32());
+        Assert.AreEqual(Transponder.IFFControlMode.DISABLED, game.Sent[0].Client.RadioInfo.iff.control);
+    }
+
+    [TestMethod]
     public void OtherProgramsAreToldTheLocalTime() // was known bug #165
     {
         var elsewhere = DateTime.UtcNow.AddHours(5);
@@ -85,8 +101,23 @@ public class GameTrafficTests
 
         Thread.Sleep(100);
         Assert.IsEmpty(game.Sent);
-        Assert.AreEqual("Viper 1", game.Name);
+        Assert.AreEqual("Me", game.Name);
         Assert.AreNotEqual(251000000, game.Player.Radios.radios[1].freq);
+    }
+
+    [TestMethod]
+    public void ExternalAWACSModeKeepsItsSideAndName() // was known bug #208
+    {
+        using var game = new GameDriver();
+        game.Player.ExternalAWACSSelected = true;
+        game.Player.Side.side = 2;
+        game.GameGui("""{"name":"Spectator","side":0,"seat":0}""", () => game.Player.IdentitySource.IsConnected);
+        Assert.AreEqual(2, game.Player.Side.side);
+        Assert.AreEqual("Me", game.Name);
+
+        game.Player.ExternalAWACSSelected = false;
+        game.GameGui("""{"name":"Spectator","side":0,"seat":0}""", () => game.Name == "Spectator");
+        Assert.AreEqual(0, game.Player.Side.side);
     }
 
     [TestMethod]

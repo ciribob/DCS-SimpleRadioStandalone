@@ -10,6 +10,7 @@ using NLog;
 using SRS.Client.Desktop;
 using SRS.Client.ViewModels;
 using SRS.Settings;
+using SRS.Texts;
 
 namespace SRS.Client.Avalonia;
 
@@ -43,8 +44,8 @@ public partial class App : Application
         if (!OnlyClient.Claim() && !app.AllowMultipleInstances && !arguments.AllowMultiple)
         {
             Logger.Warn("Another SRS instance is already running, preventing second instance startup");
-            desktop.MainWindow = new MessageWindow("Multiple SimpleRadio clients started!",
-                "Another instance of the SimpleRadio client is already running!",
+            desktop.MainWindow = new MessageWindow(ClientTexts.MsgSecondClient,
+                ClientTexts.MsgSecondClientHeading,
                 "This one will now quit. The WPF and the Avalonia client can't run at the same time either: both would listen to the same game.",
                 "OK");
             return;
@@ -81,9 +82,9 @@ public partial class App : Application
 
     private void ShowTrayIcon(MainWindow window)
     {
-        var show = new NativeMenuItem("Show");
+        var show = new NativeMenuItem(ClientTexts.TrayShow);
         show.Click += (_, _) => window.ShowAgain();
-        var quit = new NativeMenuItem("Quit");
+        var quit = new NativeMenuItem(ClientTexts.TrayQuit);
         quit.Click += (_, _) => window.Close();
 
         _tray = new TrayIcon

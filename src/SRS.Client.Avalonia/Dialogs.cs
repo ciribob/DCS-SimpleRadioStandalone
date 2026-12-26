@@ -63,29 +63,25 @@ public sealed class Dialogs : IClientDialogs
 
     public Task ShowInvalidAddressAsync()
     {
-        return ShowAsync("Host Name Error", "Invalid IP or Host Name!",
-            "Please check the IP address or host name you entered and try again.", "OK");
+        return ShowAsync(ClientTexts.MsgBoxInvalidIP, ClientTexts.MsgBoxInvalidIPText,
+            ClientTexts.MsgInvalidAddressText, "OK");
     }
 
     public Task ShowIncompatibleServerAsync(string? serverVersion)
     {
-        return ShowAsync("SRS Server Incompatible",
-            "The SRS server you're connecting to is incompatible with this Client.",
-            "Make sure to always run the latest version of the SRS Server & Client\n\n" +
-            $"Client Version: {SRSVersion.Current}\nServer Version: {serverVersion ?? "unknown"}", "OK");
+        return ShowAsync(ClientTexts.MsgIncompatible, ClientTexts.MsgIncompatibleHeading,
+            string.Format(ClientTexts.MsgIncompatibleText, SRSVersion.Current, serverVersion ?? ClientTexts.MsgUnknownVersion), "OK");
     }
 
     public Task ShowSameDeviceWarningAsync()
     {
-        return ShowAsync("Mic Output and Speaker Output Matching", "Warning!",
-            "Mic Output and Speaker Output should not be set to the same device!\n\n" +
-            "Mic Output is just for recording and not for use as a sidetone. You will hear yourself with a small delay!\n\n" +
-            "Hit disconnect and change Mic Output / Passthrough", "OK");
+        return ShowAsync(ClientTexts.MsgSameDevice, ClientTexts.MsgSameDeviceHeading,
+            ClientTexts.MsgSameDeviceText, "OK");
     }
 
     public async Task ShowAudioProblemAsync(SoundProblem problem)
     {
-        const string privacy = "Privacy settings", discord = "Discord server", close = "Close";
+        string privacy = ClientTexts.MsgOpenPrivacySettings, discord = ClientTexts.MsgJoinDiscord, close = ClientTexts.MsgClose;
         string[] answers = problem.IsMicrophone && OperatingSystem.IsWindows()
             ? [privacy, discord, close]
             : [discord, close];
@@ -112,7 +108,7 @@ public sealed class Dialogs : IClientDialogs
                 ? UpdateAnswer.ShowPage
                 : UpdateAnswer.Later;
 
-        return await ShowAsync(Shared.MsgBoxUpdateTitle, heading, Shared.MsgBoxUpdate4, Yes, No, "Cancel") switch
+        return await ShowAsync(Shared.MsgBoxUpdateTitle, heading, Shared.MsgBoxUpdate4, Yes, No, ClientTexts.ProfileNameCancel) switch
         {
             Yes => UpdateAnswer.Install,
             No => UpdateAnswer.ShowPage,
@@ -128,8 +124,7 @@ public sealed class Dialogs : IClientDialogs
     /// <summary>The user or Windows refused it. This one goes on without.</summary>
     public Task ShowNotAdministratorAsync()
     {
-        return ShowAsync("UAC Error", "SRS could not restart with elevated privileges.",
-            "Unless you have a very specific need you should disable the Require Admin option in the settings.", "OK");
+        return ShowAsync(ClientTexts.MsgNoAdmin, ClientTexts.MsgNoAdminHeading, ClientTexts.MsgNoAdminText, "OK");
     }
 
     public Task ShowRescanAsync()
@@ -154,7 +149,7 @@ public sealed class Dialogs : IClientDialogs
 
     public Task<bool> AskToDeleteProfileAsync(string name)
     {
-        return AskAsync("Confirmation", $"Are you sure you want to delete {name} ?");
+        return AskAsync(ClientTexts.MsgBoxConfirm, string.Format(ClientTexts.MsgDeleteProfile, name));
     }
 
     public async Task<string?> AskProfileNameAsync(string? renaming, Func<string, bool> isTaken)

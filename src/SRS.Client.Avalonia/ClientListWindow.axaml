@@ -29,7 +29,7 @@
                              Stroke="Black"
                              StrokeThickness="1" />
                     <TextBlock Grid.Column="3" HorizontalAlignment="Center" VerticalAlignment="Center" Text="{Binding IsMuted, Converter={StaticResource Muted}}" />
-                    <Button Grid.Column="4" Command="{Binding ToggleMuteCommand}" Content="Toggle Mute" />
+                    <Button Grid.Column="4" Command="{Binding ToggleMuteCommand}" Content="{x:Static p:ClientTexts.ClientListToggleMute}" />
                 </Grid>
             </DataTemplate>
         </ListBox.ItemTemplate>

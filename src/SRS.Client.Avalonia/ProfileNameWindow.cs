@@ -4,6 +4,7 @@ using Avalonia.Controls;
 using Avalonia.Layout;
 using Avalonia.Media;
 using SRS.Settings;
+using SRS.Texts;
 
 namespace SRS.Client.Avalonia;
 
@@ -22,14 +23,14 @@ public sealed class ProfileNameWindow : Window
 
         var name = new TextBox { Text = renaming, Name = "ProfileName" };
         var problem = new TextBlock { IsVisible = false, MaxWidth = 280, Name = "Problem", TextWrapping = TextWrapping.Wrap };
-        var ok = new Button { Content = renaming == null ? "Create" : "Rename", IsDefault = true, MinWidth = 80, Name = "Ok" };
-        var cancel = new Button { Content = "Cancel", IsCancel = true, MinWidth = 80 };
+        var ok = new Button { Content = renaming == null ? ClientTexts.ProfileNameCreate : ClientTexts.ProfileNameRename, IsDefault = true, MinWidth = 80, Name = "Ok" };
+        var cancel = new Button { Content = ClientTexts.ProfileNameCancel, IsCancel = true, MinWidth = 80 };
         ok.Click += (_, _) =>
         {
             var clean = ProfileStore.CleanName(name.Text ?? "");
             if (isTaken(clean))
             {
-                problem.Text = $"There is already a profile called {clean}. Please choose another name.";
+                problem.Text = string.Format(ClientTexts.ProfileNameTaken, clean);
                 problem.IsVisible = true;
                 return;
             }
@@ -49,7 +50,7 @@ public sealed class ProfileNameWindow : Window
             Margin = new Thickness(16), Spacing = 12,
             Children =
             {
-                new TextBlock { Text = "Please Enter a Profile Name" }, name, problem,
+                new TextBlock { Text = ClientTexts.ProfileNameEnter }, name, problem,
                 new StackPanel
                 {
                     Orientation = Orientation.Horizontal, Spacing = 8, HorizontalAlignment = HorizontalAlignment.Right,

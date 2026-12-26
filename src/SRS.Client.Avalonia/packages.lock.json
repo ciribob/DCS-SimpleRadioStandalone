@@ -221,7 +221,6 @@
           "Concentus.Oggfile": "[1.0.7, )",
           "NAudio.Core": "[2.4.0, )",
           "NLog": "[6.2.1, )",
-          "OggVorbisEncoder": "[1.2.2, )",
           "SRS.Protocol": "[1.0.0, )"
         }
       },
@@ -388,12 +387,6 @@
         "requested": "[14.0.0, )",
         "resolved": "14.0.0",
         "contentHash": "jGOuTH1l+TCpJH+fwYOp7USzHDuGfN1jKbLz3J2COwyn+wL08eynvpnM6rY2qkzIEXum3PN2p2QkP3BW/p9Qcw=="
-      },
-      "OggVorbisEncoder": {
-        "type": "CentralTransitive",
-        "requested": "[1.2.2, )",
-        "resolved": "1.2.2",
-        "contentHash": "MZMa5URyED82nJUfGCbulS/1/Np+zhE2mt3h9TuAPOurVN3rYHEaVc7cKd7IK1vROB4UMdTgSoPCW3EJCNmHJw=="
       },
       "SharpDX": {
         "type": "CentralTransitive",

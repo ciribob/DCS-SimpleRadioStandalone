@@ -17,7 +17,7 @@ Each function can have a **button** and a **modifier**. With a modifier, both ha
 - **Allow XInput Controller:** for Xbox controllers.
 
 {: .note }
-Keys only work if the aircraft leaves the radios to SRS. Where the cockpit controls them, SRS ignores its own keys for radio switches and frequencies, so that both always agree. **ALWAYS allow SRS Hotkeys** changes that for the radio switch.
+Keys only work if the aircraft leaves the radios to SRS. Where the cockpit controls them, SRS ignores its own keys for radio switches and frequencies, so that both always agree. **ALWAYS allow SRS Hotkeys** changes that for the radio switch. See [SRS keys and cockpit controls](../dcs/keys.md).
 
 ## Talking
 

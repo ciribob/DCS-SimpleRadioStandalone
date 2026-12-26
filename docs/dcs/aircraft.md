@@ -1,12 +1,12 @@
 ---
 title: Aircraft
 parent: SRS in DCS
-nav_order: 2
+nav_order: 3
 ---
 
 # Aircraft
 
-What SRS knows about each aircraft. In the overlay, press **?** to see the same for the one you are in.
+What SRS knows about each aircraft. In the overlay, press **?** to see the same for the one you are in: [SRS keys and cockpit controls](keys.md) explains it.
 
 - **Aircraft:** the name DCS uses. Use it for [profiles](../client/profiles.md).
 - **Intercom:** crew members in the same aircraft can talk on it.

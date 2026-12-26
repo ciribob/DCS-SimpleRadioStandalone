@@ -29,7 +29,7 @@ There are no channels or rooms to join.
 | **Partly** | The cockpit tunes the radios, and your keys in SRS choose the radio and talk | F/A-18C, F-16C, AV-8B |
 | **No radios of their own** | The SRS overlay does everything | Flaming Cliffs, ground commanders, spectators |
 
-Press **?** in the overlay to see which applies to yours, or look it up under [Aircraft](aircraft.md).
+Press **?** in the overlay to [see which applies to yours](keys.md#look-it-up-for-your-aircraft), or look it up under [Aircraft](aircraft.md).
 
 If a radio is off in the cockpit, it is off in SRS too.
 
@@ -40,7 +40,7 @@ There are two, and either one talks:
 - **the key in SRS** ([Controls](../client/controls.md))
 - **the button in the cockpit**, if the aircraft reports it and **Allow INCOCKPIT DCS Controlled PTT** is on
 
-Which radio they talk on is the choice of the cockpit where it has a switch, and of your SRS keys otherwise. **ALWAYS allow SRS Hotkeys** makes it your keys everywhere.
+Which radio they talk on is the choice of the cockpit where it has a switch, and of your SRS keys otherwise. **ALWAYS allow SRS Hotkeys** makes it your keys everywhere. [SRS keys and cockpit controls](keys.md) has the details for each kind of aircraft.
 
 ## Kinds of radio
 
@@ -75,7 +75,11 @@ A server can also turn on:
 
 ## Hot mic
 
-In some aircraft the intercom can be open all the time. Your crew then hears you without a key, and your cockpit. Turn on [voice detection](../client/settings.md#intercom-hot-mic-voice-detection) to send only while you speak.
+In some aircraft the intercom can be open all the time. Your crew then hears you without a key, and your cockpit. [Where to turn it off](keys.md#turn-the-hot-mic-off). Turn on [voice detection](../client/settings.md#intercom-hot-mic-voice-detection) to send only while you speak.
+
+## Without keys
+
+The [DCS chat](chat.md) can tune your radios and set the transponder.
 
 ## Expansion radios
 

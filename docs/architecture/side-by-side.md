@@ -105,6 +105,16 @@ were on the rebuilt server and got a new aircraft over DCS's UDP connection ever
 - **Both clients showed and sent the same** in all 118 comparisons.
 - **The server's memory** isn't quite comparable, because the real clients were only on the rebuilt one.
 
+### An open intercom microphone
+
+26 December 2026: both real clients and simulated players in the same aircraft, all with an open intercom microphone, for 30 minutes.
+
+| | 2.5.0.0 | Rebuild |
+|---|---|---|
+| Delay, measured every minute | 85 to 115 ms, not growing | 80 to 106 ms, not growing |
+| Speech missed | None | None |
+| Packets sent by the client's own hot mic in 25 minutes | 37,826 | 37,826 |
+
 ## Not compared
 
 Keys and joysticks, how it sounds to a person, the microphone's own path, the AWACS overlay, the other tabs of the main window, VAICOM, server presets,

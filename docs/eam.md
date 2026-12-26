@@ -8,6 +8,9 @@ nav_order: 6
 
 Talk on SRS without sitting in an aircraft: as a controller with [LotATC](client/other-programs.md#lotatc), with DCS closed, or in [another game](without-dcs.md). You get an intercom and ten radios that you tune yourself.
 
+{: .note }
+Don't use it while you play DCS on the same PC. SRS works in every slot of a multiplayer server without it, also as a spectator.
+
 1. TOC
 {:toc}
 

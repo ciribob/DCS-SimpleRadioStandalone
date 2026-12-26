@@ -22,7 +22,7 @@ Start `SR-ClientRadio.exe` and open the **General** tab.
 Open the **Controls** tab.
 
 1. Next to **Push To Talk - PTT**, press **Set** and then the key or button.
-2. Next to **Radio 1**, **Radio 2** and so on, set the keys that select a radio. One tab further, **Radio Switch works as Push To Talk** makes each of them select *and* talk.
+2. Next to **Radio 1**, **Radio 2** and so on, set the keys that select a radio. One tab further, **Radio Switch works as Push To Talk** makes each of them select *and* talk. [Three ways to set it up](dcs/keys.md#three-ways-to-set-it-up) helps you choose.
 3. **Overlay Toggle** shows the [radio overlay](client/overlays.md) over DCS.
 
 {: .warning }

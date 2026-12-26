@@ -122,6 +122,6 @@ noticeable change since 2.5.0.0 in `changes-since-2.5.0.0.md`, both in the same 
 - Treat the UDP voice format and audio constants as public contracts; add or update tests when changing them.
 - When the TCP control or UDP voice wire format changes, update `PROTOCOL.md` in the same change.
 - Ask before changing `packages.lock.json`, `publish.ps1`, or `.github/workflows/`.
-- User-facing docs live in `docs/Readme.txt`, `docs/Examples.txt`, the
-  [project wiki](https://github.com/ciribob/DCS-SimpleRadioStandalone/wiki), and the
+- User-facing docs are the website in `docs/` (<https://ciribob.github.io/DCS-SimpleRadioStandalone/>, see
+  `docs/developers/documentation.md`), `docs/Readme.txt`, `docs/Examples.txt` and the
   [Eagle Dynamics forum thread](http://forums.eagle.ru/showthread.php?t=169387).

@@ -86,6 +86,8 @@ See [Recording](recording.md).
 
 ## Controls and cockpit
 
+How these work together with the buttons in the cockpit: [SRS keys and cockpit controls](../dcs/keys.md).
+
 | Setting | Default | What it does |
 |---|---|---|
 | Radio Switch works as Push To Talk (PTT) | Off | The keys of the radios select and talk |

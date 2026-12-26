@@ -39,7 +39,7 @@ Because a gateway hears both sides, the server only accepts those it trusts:
 GATEWAY_ALLOWED_IPS=203.0.113.7, 192.168.1.0/24, 10.0.0.10-10.0.0.20
 ```
 
-On the command line, use `--gatewayAllowedIPs=203.0.113.7`. Only IP addresses work, not host names. After changing the list, restart the gateway.
+On the command line, use `--gatewayAllowedIPs=203.0.113.7`. Only IP addresses work, not host names. Close the server before you edit `server.cfg`, and start it again afterwards.
 
 If a gateway isn't allowed, the server ignores the clients it adds and writes its address to `serverlog.txt`.
 

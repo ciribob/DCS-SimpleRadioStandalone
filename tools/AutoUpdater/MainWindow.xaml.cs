@@ -45,6 +45,8 @@ public partial class MainWindow : Window
         if (!ServerInstall()) QuitSimpleRadio();
         if (IsAnotherRunning())
         {
+            if (ServerInstall()) Environment.Exit(1); // nobody is there to close a message
+
             MessageBox.Show("Please close DCS-SimpleRadio Standalone before running", "SRS Auto Updater",
                 MessageBoxButton.OK, MessageBoxImage.Error);
             Environment.Exit(0);
@@ -247,9 +249,8 @@ public partial class MainWindow : Window
             if (commandLineArg.Trim().StartsWith("-path="))
             {
                 var line = commandLineArg.Trim();
-                line = line.Replace("-path=", "");
-
-                return line;
+                // -path="C:\srs\" ends in a quote, because Windows takes \" as one
+                return line.Replace("-path=", "").Split('"')[0];
             }
 
         return "";
@@ -302,6 +303,8 @@ public partial class MainWindow : Window
 
     public void ShowError()
     {
+        if (ServerInstall()) Environment.Exit(1); // nobody is there to close a message, and it would stop the next update
+
         MessageBox.Show(
             "Error Auto Updating SRS - Please check internet connection and try again \n\nAlternatively: \n1. Download the latest DCS-SimpleRadioStandalone.zip from the SRS Github Release page\n2. Extract all the files to a temporary directory\n3. Run the installer.",
             "Auto Updater Error",
@@ -371,7 +374,16 @@ public partial class MainWindow : Window
         _finished = true;
         if (!_cancel)
         {
-            ZipFile.ExtractToDirectory(_file, Path.Combine(_directory, "extract"));
+            try
+            {
+                if (e.Error != null) throw e.Error;
+                ZipFile.ExtractToDirectory(_file, Path.Combine(_directory, "extract"));
+            }
+            catch (Exception)
+            {
+                ShowError();
+                return;
+            }
 
             Thread.Sleep(400);
 
@@ -399,15 +411,14 @@ public partial class MainWindow : Window
             procInfo.WorkingDirectory = Path.Combine(_directory, "extract");
             if (ServerInstall())
             {
-                procInfo.Arguments = "-autoupdate";
-                procInfo.Arguments += " -server ";
-                procInfo.Arguments += " -path=\"" + ServerPath() + "\"";
-
-                if (ShouldRestart()) procInfo.Arguments += " -restart ";
+                procInfo.ArgumentList.Add("-autoupdate");
+                procInfo.ArgumentList.Add("-server");
+                procInfo.ArgumentList.Add("-path=" + ServerPath());
+                if (ShouldRestart()) procInfo.ArgumentList.Add("-restart");
             }
             else
             {
-                procInfo.Arguments = "-autoupdate";
+                procInfo.ArgumentList.Add("-autoupdate");
             }
 
             procInfo.FileName = Path.Combine(Path.Combine(_directory, "extract"), "installer.exe");
@@ -417,6 +428,7 @@ public partial class MainWindow : Window
             if (WaitInstaller() && installerProcess != null)
             {
                 installerProcess.WaitForExit();
+                if (installerProcess.ExitCode != 0) Environment.Exit(1);
             }
             
 

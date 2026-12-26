@@ -7,7 +7,7 @@
         <!-- not yet: the effects and mixing code has to keep its sound, so it changes as little as possible -->
         <Nullable>disable</Nullable>
         <AllowUnsafeBlocks>true</AllowUnsafeBlocks>
-        <Description>The sound of SRS: Opus, radio effects, mixing and recording. Includes the effect sounds and the native libraries for Windows and Linux (x64). For Linux on ARM and for Mac, Opus is still missing.</Description>
+        <Description>The sound of SRS: Opus, radio effects, mixing and recording. Includes the effect sounds, and the native libraries for Windows (x64), Linux (x64 and ARM64) and Mac. MP3 recording needs Windows or Linux (x64).</Description>
     </PropertyGroup>
     <ItemGroup>
         <!-- the pieces that a client is made of: both packages always have the same version -->

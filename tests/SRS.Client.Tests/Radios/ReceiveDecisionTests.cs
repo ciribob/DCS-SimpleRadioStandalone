@@ -6,7 +6,7 @@ using SRS.Protocol.Player;
 using SRS.Radios;
 using SRS.Radios.State;
 
-namespace SRS.Programs.Tests.Audio;
+namespace SRS.Client.Tests.Radios;
 
 /// <summary>
 ///     The desktop client's receive decision: which of our radios hear a voice packet, and in which order.

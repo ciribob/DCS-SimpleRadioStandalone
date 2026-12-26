@@ -48,7 +48,7 @@ reference run `dotnet restore --force-evaluate` and commit the updated lock file
 ## Solution layout
 
 Libraries and programs are in `src/`, their tests in `tests/`, everything else that is built in `tools/`. What starts with
-`SRS.` is a library and a NuGet package, except the tests and the programs that `Directory.Build.props` lists.
+`SRS.` is a library and a NuGet package, except the tests, `SRS.Client.Desktop`, `SRS.Texts` and the programs that `Directory.Build.props` lists.
 
 | Path | Purpose |
 | --- | --- |

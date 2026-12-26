@@ -78,6 +78,7 @@ public sealed class VoicePreview(ClientSettingsStore settings, IAudioBackend dev
         _decoder.ForwardErrorCorrection = false;
         _decoder.MaxDataBytes = Constants.OUTPUT_SAMPLE_RATE * 4;
 
+        devices.Unmute(deviceId);
         _microphone = devices.OpenInput(deviceId, Constants.MIC_SAMPLE_RATE, Add);
         _microphone.Start();
     }

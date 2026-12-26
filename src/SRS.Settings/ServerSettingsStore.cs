@@ -75,7 +75,7 @@ public sealed class ServerSettingsStore : FileSettingsStore<ServerSettings>, IDi
 
     private static bool IsSecret(string key)
     {
-        return key.EndsWith("_PASSWORD") || key.EndsWith("_API_KEY");
+        return key.EndsWith("_PASSWORD", StringComparison.OrdinalIgnoreCase) || key.EndsWith("_API_KEY", StringComparison.OrdinalIgnoreCase);
     }
 
     /// <summary>What clients are told, in the form every client version understands.</summary>

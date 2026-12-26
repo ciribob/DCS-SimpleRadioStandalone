@@ -132,6 +132,7 @@ the rest hold for both. What 2.5.0.0 itself brought (radio export from GameGUI, 
 | Wrong text in the mode 3 box empties mode 1 for a moment | It doesn't | | Fix | Type letters in mode 3 |
 | DCS and LotATC icons follow within a second | Within 0.1 s | | Internal | |
 | Radios are taken from DCS as soon as the connection is there, even if the server's first answer can't be read | After the first answer, because it says which radios are allowed | | Internal | Only with a faulty server | |
+| **?** in the overlay says a hot mic is "Disabled in SRS" with some settings, although it stays open, and describes nine aircraft wrongly | It says what is true. How the aircraft work hasn't changed | 245, 246 | Agreed | Open **?** in a Huey with ALWAYS allow SRS Hotkeys on | |
 
 ### External AWACS mode
 

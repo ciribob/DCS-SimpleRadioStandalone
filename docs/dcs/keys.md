@@ -91,7 +91,7 @@ The keys under **Options > Controls > DCS-SRS** are something else: they only ch
 | **A button for each radio** | A-10C, A-10C II, F-14, F-4E, M-2000C, T-45 | The button in the cockpit, while you hold it | The same button |
 | **Selector and push-to-talk** | UH-1H, Mi-8, Mi-24P, AH-64D, CH-47F, OH-58D, UH-60L | The selector in the cockpit | The cockpit's push-to-talk, or your SRS key |
 | **Selector only** | Ka-50, C-101, SA342, OH-6A | The selector in the cockpit | Your SRS key |
-| **Push-to-talk only** | F-5E, F-86F, MiG-15, MiG-19, MiG-21, P-51D | Your SRS keys. Most have one radio | The cockpit's push-to-talk, or your SRS key |
+| **Push-to-talk only** | F-5E, F-86F, MiG-15, MiG-21, P-51D | Your SRS keys. Most have one radio | The cockpit's push-to-talk, or your SRS key |
 | **Neither** | F/A-18C, F-16C, F-15E, AV-8B, JF-17 | Your SRS keys | Your SRS key |
 | **Flaming Cliffs** | F-15C, Su-27, A-10A | Your SRS keys | Your SRS key |
 
@@ -135,7 +135,10 @@ What these settings **don't** change is who tunes the radio. Frequency, volume, 
 | **Intercom button in the cockpit** | Talks on the intercom, if the aircraft has one that SRS reads |
 | **Hot mic** | Open while the switch in the cockpit says so. It pauses while you talk on a radio |
 
-The settings above don't close a hot mic, so you keep it even if you use the same SRS keys everywhere. **?** says *Disabled in SRS* for it then, which isn't true. [Turn it off in the aircraft](#turn-the-hot-mic-off). To send only while you speak, use [voice detection](../client/settings.md#intercom-hot-mic-voice-detection).
+The settings above don't close a hot mic, so you keep it even if you use the same SRS keys everywhere. [Turn it off in the aircraft](#turn-the-hot-mic-off). To send only while you speak, use [voice detection](../client/settings.md#intercom-hot-mic-voice-detection).
+
+{: .new }
+**?** always says so. In 2.5.0.0 it shows *Disabled in SRS* for the hot mic with some settings, although it stays open. It is also wrong there for the AH-6J, F4U, Hawk, Hercules, MB-339, MiG-19, OH-6A and Yak-52.
 
 ### Turn the hot mic off
 

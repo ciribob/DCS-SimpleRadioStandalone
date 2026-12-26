@@ -246,7 +246,7 @@ public class AudioManager : IHandle<SRClientUpdateMessage>, ITransmissionFrameSi
 
     public void InitMicInput()
     {
-        _passThroughAudioProvider = new ClientAudioProvider([this]);
+        _passThroughAudioProvider = new ClientAudioProvider(_ => this);
         
         var device = (MMDevice)_audioInputSingleton.SelectedAudioInput.Value;
 
@@ -596,6 +596,9 @@ public class AudioManager : IHandle<SRClientUpdateMessage>, ITransmissionFrameSi
             }
             _clientsBufferedAudio.Clear();
 
+            _passThroughAudioProvider?.Dispose();
+            _passThroughAudioProvider = null;
+
             _encoder?.Dispose();
             _encoder = null;
 
@@ -629,7 +632,7 @@ public class AudioManager : IHandle<SRClientUpdateMessage>, ITransmissionFrameSi
         // If we have recieved audio, create a new buffered audio and read it
         var client = _clientsBufferedAudio.GetOrAdd(audio.OriginalClientGuid, (guid) =>
         {
-            return new(_radioMixers);
+            return new(id => 0 <= id && id < _radioMixers.Count ? _radioMixers[id] : null);
         });
 
         client.AddClientAudioSamples(audio);

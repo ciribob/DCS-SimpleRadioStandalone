@@ -38,7 +38,7 @@ public sealed class ClientAudioProvider : AudioProvider
     private readonly AutomaticGainControlEffect automaticGainControl;
     private readonly Dictionary<string, int> ambientEffectsProgress = new();
 
-    private readonly ImmutableArray<ITransmissionFrameSink> receivers;
+    private readonly Func<int, ITransmissionFrameSink> receiverLocator;
 
     private readonly CachedAudioEffectProvider audioEffectProvider = CachedAudioEffectProvider.Instance;
     private bool ambientCockpitEffectEnabled = true;
@@ -47,13 +47,13 @@ public sealed class ClientAudioProvider : AudioProvider
     private bool ambientCockpitIntercomEffectEnabled = true;
 
     //   private readonly WaveFileWriter waveWriter;
-    public ClientAudioProvider(IReadOnlyList<ITransmissionFrameSink> receivers)
+    public ClientAudioProvider(Func<int, ITransmissionFrameSink> receiverLocator)
     {
         var waveFormat = Constants.OutputWaveFormat;
         jitter = new(waveFormat);
         automaticGainControl = new();
         automaticGainControl.Configure(waveFormat);
-        this.receivers = receivers.ToImmutableArray();
+        this.receiverLocator = receiverLocator;
 
         var profileStore = GlobalSettingsStore.Instance.ProfileSettingsStore;
         profileStore.OnSettingChanged += OnProfileSettingChanged;
@@ -274,13 +274,14 @@ public sealed class ClientAudioProvider : AudioProvider
         GetAmbientAudio(frame.Descriptor.Ambient, ambientBuffer.Span);
 
         // Now fan-out to the sinks.
-        var receivers = this.receivers;
+        var resolver = this.receiverLocator;
         var ambientCockpit = ambientCockpitEffectEnabled;
         var ambientIntercom = ambientCockpitIntercomEffectEnabled;
 
         foreach (var receiver in frame.Descriptor.Receivers)
         {
-            if (0 <= receiver.ReceivedRadio && receiver.ReceivedRadio < receivers.Length)
+            var endpoint = resolver(receiver.ReceivedRadio);
+            if (endpoint != null)
             {
                 var audio = new PooledArray<float>(frame.Voice.Length);
                 if (receiver.Decryptable)
@@ -310,16 +311,23 @@ public sealed class ClientAudioProvider : AudioProvider
                     Audio = audio, // frame owns audio.
                 };
 
-                if (RadioProcessors[receiver.ReceivedRadio] == null)
-                {
-                    RadioProcessors[receiver.ReceivedRadio] = new(Constants.OutputWaveFormat);
-                }
+                RadioProcessors[receiver.ReceivedRadio] ??= new(Constants.OutputWaveFormat);
 
                 // #FIXME: This should be one per emitter radio, not one per receiving radios.
                 RadioProcessors[receiver.ReceivedRadio].Pipeline.Process(transmissionFrame);
-                
-                receivers[receiver.ReceivedRadio].AddTransmissionFrame(transmissionFrame);
+
+                endpoint.AddTransmissionFrame(transmissionFrame);
             }
+        }
+    }
+
+    protected override void Dispose(bool disposing)
+    {
+        base.Dispose(disposing);
+        if (disposing)
+        {
+            GlobalSettingsStore.Instance.OnSettingChanged -= OnGlobalSettingChanged;
+            GlobalSettingsStore.Instance.ProfileSettingsStore.OnSettingChanged -= OnProfileSettingChanged;
         }
     }
 }

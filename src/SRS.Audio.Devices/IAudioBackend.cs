@@ -20,6 +20,12 @@ public interface IAudioBackend
     /// <summary>Whether a microphone or speakers with this id could be opened now. Cheap enough to ask all the time.</summary>
     bool IsAvailable(string deviceId);
 
+    /// <summary>The id of the microphone the system uses by default now. Null if there is none, or the system doesn't say.</summary>
+    string? DefaultInput()
+    {
+        return null;
+    }
+
     /// <summary>
     ///     Turns on a microphone that is muted in the system, because the user is about to use it. Not when it is opened again
     ///     later: then the user may have muted it on purpose.

@@ -113,9 +113,13 @@ public class VoiceDevicesTests
     }
 
     [TestMethod]
-    public void NoOtherMicrophoneGoesLive() // was known bug #76
+    [DataRow("headset")] // was known bug #76
+    [DataRow(null)] // was known bug #257
+    public void NoOtherMicrophoneGoesLive(string chosen)
     {
-        _devices.StartMicrophone("headset");
+        _backend.Default = "headset";
+        _devices.StartMicrophone(chosen);
+        _backend.Default = "webcam"; // what the system uses without the headset
         var loud = new short[640];
         Array.Fill<short>(loud, 8000);
         _backend.Captured(loud);
@@ -135,7 +139,7 @@ public class VoiceDevicesTests
     }
 
     [TestMethod]
-    public void AnotherDefaultMicrophoneReplacesTheDefault()
+    public void AnotherDefaultMicrophoneFollowsIfTheSystemDoesNotSayWhichItWas()
     {
         _devices.StartMicrophone();
         _backend.Streams[0].Fail(new IOException("unplugged"));

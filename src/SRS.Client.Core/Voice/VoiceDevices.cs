@@ -50,9 +50,10 @@ public sealed class VoiceDevices(VoiceClient voice, IAudioBackend devices) : IDi
     /// <param name="deviceId">Null for the default.</param>
     public void StartMicrophone(string? deviceId = null)
     {
+        // nobody expects another microphone, such as that of a webcam, to be live: neither instead of the chosen one, nor
+        // because the system has another default now
+        deviceId ??= devices.DefaultInput();
         devices.Unmute(deviceId);
-
-        // nobody expects another microphone, such as that of a webcam, to be live
         var opened = new SteadyAudioStream(devices, deviceId,
             id => devices.OpenInput(id, Constants.MIC_SAMPLE_RATE, voice.Microphone.Add), false);
         opened.Failed += _ => voice.MicrophoneLost();

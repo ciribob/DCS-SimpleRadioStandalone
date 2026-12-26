@@ -15,6 +15,12 @@ public sealed class FakeAudioBackend : IAudioBackend
     public bool Broken { get; set; }
     public HashSet<string> Unplugged { get; } = [];
     public List<string> Unmuted { get; } = [];
+    public string Default { get; set; }
+
+    public string DefaultInput()
+    {
+        return Default;
+    }
 
     public void Unmute(string deviceId)
     {

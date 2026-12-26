@@ -79,8 +79,8 @@ Each fix would change what 2.5.0.0 does, so none is made yet.
 
 | # | What happens now, as in 2.5.0.0 unless it says otherwise | Suggestion |
 |---|---|---|
-| 242 | An unattended server update with `-restart` starts the server without its `server.cfg`: default port, no passwords | **Fix before the beta.** Start it in its own folder |
-| 243 | An unattended server update without `-restart` leaves the server stopped. New: 2.5.0.0 left it running, and the update failed | **Fix before the beta.** Start again what was closed |
-| 237 | With MP3 recording on, a connection without voice leaves 11 empty files | Fix. No file without sound, as with Opus |
+| 242 | An unattended server update with `-restart` starts the server without its `server.cfg`: default port, no passwords | **Decided:** fixed |
+| 243 | An unattended server update closes all servers, and without `-restart` starts none again | **Decided:** fixed. Those it closes are started again |
+| 237 | With MP3 recording on, a connection without voice leaves 11 empty files | **Decided:** stays, so that recording matches 2.5.0.0 |
 | 238 | In the server window, a new number of transmission logs to keep only counts after a restart | Fix, after the release |
 | 239 | A program that adds radios after joining isn't announced for up to 3 minutes. Not SRS itself | Fix, after the release |

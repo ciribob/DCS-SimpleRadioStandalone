@@ -30,8 +30,12 @@ public class HostilePlayersTests
         File.Copy(Path.Combine(folder, known + ".wav"), elsewhere + ".wav");
         try
         {
-            foreach (var name in new[] { elsewhere, elsewhere.Replace('\\', '/'), "../Ambient/" + known, "..\\Ambient\\" + known })
+            foreach (var name in new[] { elsewhere, elsewhere.Replace('\\', '/'), @"\\localhost\share\x", "C:x", "..", "" })
                 Assert.IsNull(library.GetAmbientEffect(name).AudioEffectFloat, name);
+
+            // what is left of a name still counts
+            foreach (var name in new[] { "/" + known, @"\\" + known, "TEST-cockpit" })
+                Assert.IsNotNull(library.GetAmbientEffect(name).AudioEffectFloat, name);
         }
         finally
         {

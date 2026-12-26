@@ -41,7 +41,8 @@ public partial class MainWindow : Window
     public MainWindow()
     {
         InitializeComponent();
-        QuitSimpleRadio();
+        // the installer closes a server only when its files are there, and starts it again
+        if (!ServerInstall()) QuitSimpleRadio();
         if (IsAnotherRunning())
         {
             MessageBox.Show("Please close DCS-SimpleRadio Standalone before running", "SRS Auto Updater",

@@ -27,6 +27,7 @@ namespace Installer
     /// </summary>
     public partial class MainWindow
     {
+        private readonly List<ClosedServer> _closedServers = new List<ClosedServer>();
         private const string REG_PATH = "HKEY_CURRENT_USER\\SOFTWARE\\DCS-SR-Standalone";
 
         private static readonly Logger Logger = LogManager.GetCurrentClassLogger();
@@ -428,11 +429,16 @@ namespace Installer
                 {
                     if (IsSilentServer())
                     {
-                        if (ShouldRestart())
+                        if (_closedServers.Count > 0)
+                        {
+                            StartClosedServers();
+                        }
+                        else if (ShouldRestart())
                         {
                             StartServer(srPath);
-                            return 1;
                         }
+
+                        return 1;
                     }
                     else
                     {
@@ -450,9 +456,29 @@ namespace Installer
             {
                 Logger.Error(ex, "Error Running Installer");
 
+                // nobody is there to do it
+                if (IsSilentServer()) StartClosedServers();
+
 
                 return -1;
             }
+        }
+
+        private void StartClosedServers()
+        {
+            foreach (var server in _closedServers)
+            {
+                try
+                {
+                    server.Start();
+                }
+                catch (Exception ex)
+                {
+                    Logger.Error(ex, "Unable to start a server again");
+                }
+            }
+
+            _closedServers.Clear();
         }
 
         private void StartServer(string path)
@@ -460,7 +486,7 @@ namespace Installer
             Logger.Info($"Starting SRS Server - Paths: \nProgram:{path} ");
             ProcessStartInfo procInfo = new ProcessStartInfo
             {
-                WorkingDirectory = path,
+                WorkingDirectory = path + "\\Server", // its server.cfg is there
                 FileName = (path + "\\Server\\" + "srs-server.exe"),
                 UseShellExecute = false
             };
@@ -676,6 +702,7 @@ namespace Installer
                 {
                     // They would block their files. Servers in other folders aren't updated, so they keep running
                     Logger.Info($"Found & Closing {clsProcess.ProcessName}");
+                    if (name.StartsWith("srs-server")) _closedServers.Add(new ClosedServer(clsProcess));
 
                     if (!clsProcess.CloseMainWindow() || !clsProcess.WaitForExit(5000))
                     {

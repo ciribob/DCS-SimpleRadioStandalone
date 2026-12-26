@@ -6,6 +6,7 @@ using SRS.Audio.Receiving;
 using SRS.Client.Net;
 using SRS.Protocol;
 using SRS.Protocol.Player;
+using SRS.Radios;
 using SRS.Radios.State;
 
 namespace SRS.Client.Core.Voice;
@@ -128,67 +129,19 @@ internal sealed class VoiceTransmitter(
         output.TransmissionEnded(sending.SendingOn, radio.modulation);
     }
 
-    /// <param name="sendingOn">The radio that shows as sending, or -1.</param>
     private List<Radio> TransmittingRadios(bool speech, out int sendingOn)
     {
         sendingOn = -1;
         if (session.TransmitInhibited) return [];
 
-        var player = session.Player.Radios;
-        var radioPTT = ptt.Radio;
-        var intercom = player.radios[0];
-
-        // An open intercom microphone, unless the player talks on a radio. The Gazelle has one, but doesn't say whether it
-        // is transmitting, so that has to be worked out here.
-        var hotMic = player.intercomHotMic && player.selected != 0 && !radioPTT;
-        if ((hotMic || ptt.Intercom) && intercom.modulation == Modulation.INTERCOM)
-        {
-            sendingOn = 0;
-            if (!player.intercomHotMic) return [intercom];
-
-            if (speech) _lastSpeech = MonotonicClock.Ticks;
-            else if (new TimeSpan(MonotonicClock.Ticks - _lastSpeech).TotalMilliseconds >=
-                     session.Settings.Current.VOXMinimumTime) return [];
-
-            return [intercom];
-        }
-
-        var transmitting = new List<Radio>();
-        if (!radioPTT) return transmitting;
-
-        var selected = player.selected;
-        if (selected >= 0 && selected < player.radios.Length && CanTransmit(player.radios[selected]))
-        {
-            sendingOn = selected;
-            transmitting.Add(player.radios[selected]);
-        }
-
-        if (!player.simultaneousTransmission) return transmitting;
-
-        // outside an aircraft (AWACS), a selected intercom means only the intercom
-        if (selected == 0 && intercom.modulation == Modulation.INTERCOM && !player.inAircraft)
-        {
-            sendingOn = 0;
-            return [intercom];
-        }
-
-        for (var i = 0; i < player.radios.Length; i++)
-        {
-            var radio = player.radios[i];
-            if (radio is not { simul: true } || !CanTransmit(radio) || transmitting.Contains(radio)) continue;
-
-            if (sendingOn == -1) sendingOn = i;
-            transmitting.Add(radio);
-        }
-
-        return transmitting;
+        return TransmitDecision.Decide(session.Player.Radios, ptt.Radio, ptt.Intercom, () => IsSpeaking(speech), out sendingOn);
     }
 
-    private static bool CanTransmit(Radio radio)
+    /// <summary>Also for a while after the last word.</summary>
+    private bool IsSpeaking(bool speech)
     {
-        return radio != null
-               && radio.modulation != Modulation.DISABLED
-               && (radio.freq > 100 || radio.modulation == Modulation.INTERCOM)
-               && !radio.rxOnly;
+        if (speech) _lastSpeech = MonotonicClock.Ticks;
+        return speech || new TimeSpan(MonotonicClock.Ticks - _lastSpeech).TotalMilliseconds <
+            session.Settings.Current.VOXMinimumTime;
     }
 }

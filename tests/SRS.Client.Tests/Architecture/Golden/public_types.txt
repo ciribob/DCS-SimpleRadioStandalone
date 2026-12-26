@@ -149,13 +149,13 @@ SRS.Radios.State.Radio+RetransmitMode
 SRS.Radios.State.Radio+VolumeMode
 SRS.Radios.State.RadioReceivingPriority
 SRS.Radios.State.RadioSendingState
+SRS.Radios.TransmitDecision
 SRS.Radios.Transmitter
 SRS.Radios.TransponderControls
 SRS.Server.Core.ConnectionEvent
 SRS.Server.Core.SRSServer
 SRS.Server.Core.SRSServerHosting
 SRS.Server.Core.ServerClient
-SRS.Server.Core.TransmissionLogging.TransmissionLogFile
 SRS.Server.ViewModels.IServerDialogs
 SRS.Server.ViewModels.ServerClientViewModel
 SRS.Server.ViewModels.ServerClientsViewModel

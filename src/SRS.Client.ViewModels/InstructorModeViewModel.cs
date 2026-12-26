@@ -2,21 +2,15 @@
 using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
 using SRS.Client.Core;
-using SRS.Protocol.Player;
-using SRS.Radios.State;
 
 namespace SRS.Client.ViewModels;
 
 /// <summary>Turns a radio of External AWACS mode into the intercom of someone's aircraft.</summary>
 public sealed partial class InstructorModeViewModel : ObservableObject
 {
-    private readonly object _lock = new();
     private readonly int _radioId;
     private readonly ClientSession _session;
     [ObservableProperty] private IReadOnlyList<AircraftIntercom> _aircraft = [];
-
-    /// <summary>The radio as it was. Null when it isn't an intercom.</summary>
-    private Radio? _previous;
 
     [ObservableProperty] private AircraftIntercom? _selected;
 
@@ -48,70 +42,15 @@ public sealed partial class InstructorModeViewModel : ObservableObject
     [RelayCommand]
     private void Apply()
     {
-        if (Selected is { UnitId: > 0 } aircraft) Start(aircraft);
+        if (Selected is { UnitId: > 0 } aircraft) _session.ExternalAWACS.JoinIntercom(_radioId, aircraft.UnitId);
         else Stop();
-    }
-
-    private void Start(AircraftIntercom aircraft)
-    {
-        lock (_lock)
-        {
-            var radio = _session.Player.Copy().radios[_radioId];
-            if (_previous == null)
-            {
-                _previous = radio.DeepClone();
-                _session.Server.Updated += OnServerSettings;
-                _session.ExternalAWACS.Stopped += Forget;
-            }
-
-            radio.IntercomUnitId = aircraft.UnitId;
-            radio.rtMode = Radio.RetransmitMode.DISABLED;
-            radio.modulation = Modulation.INTERCOM;
-            radio.freqMode = Radio.FreqMode.COCKPIT;
-            radio.guardFreqMode = Radio.FreqMode.COCKPIT;
-            radio.secFreq = -1;
-            radio.volMode = Radio.VolumeMode.OVERLAY;
-            radio.freq = 10000;
-            radio.freqMin = 1000;
-            radio.freqMax = 100000;
-            radio.channel = -1;
-            radio.model = "INTERCOM";
-            radio.name = "INTERCOM";
-            radio.encMode = Radio.EncryptionMode.NO_ENCRYPTION;
-            radio.rxOnly = false;
-            _session.ExternalAWACS.ReplaceRadio(_radioId, radio);
-        }
     }
 
     /// <summary>Gives the radio back. Also call it when the window closes.</summary>
     [RelayCommand]
     public void Stop()
     {
-        lock (_lock)
-        {
-            if (_previous == null) return;
-
-            var previous = _previous;
-            _session.Player.Change(radios => radios.radios[_radioId] = previous.DeepClone());
-            _session.ExternalAWACS.ReplaceRadio(_radioId, _previous);
-            Forget();
-        }
-    }
-
-    private void OnServerSettings()
-    {
-        if (!_session.Server.Current.InstructorModeAllowed) Stop();
-    }
-
-    /// <summary>The radios are gone when External AWACS mode ends, so there is nothing to give back.</summary>
-    private void Forget()
-    {
-        lock (_lock)
-        {
-            _previous = null;
-            _session.Server.Updated -= OnServerSettings;
-            _session.ExternalAWACS.Stopped -= Forget;
-        }
+        _session.ExternalAWACS.LeaveIntercom(_radioId);
     }
 }
 

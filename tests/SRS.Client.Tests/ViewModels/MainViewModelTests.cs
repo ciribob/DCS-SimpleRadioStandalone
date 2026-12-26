@@ -623,7 +623,7 @@ public class MainViewModelTests
         }
     }
 
-    private sealed class MainDesktop : FakeDesktop, IClientAudio, IClientDialogs, IUpdates
+    internal class MainDesktop : FakeDesktop, IClientAudio, IClientDialogs, IUpdates
     {
         public ChosenDevices Chosen { get; private set; }
         public string Folder { get; set; }

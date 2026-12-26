@@ -3,14 +3,12 @@ using System.ComponentModel;
 using System.Diagnostics;
 using System.Linq;
 using System.Runtime;
-using System.Threading.Tasks;
 using System.Windows;
 using System.Windows.Documents;
 using System.Windows.Interop;
 using System.Windows.Threading;
 using MahApps.Metro.Controls;
 using NLog;
-using SRS.Adapters.DCS;
 using SRS.Audio.Devices.Wasapi;
 using SRS.Client.Core;
 using SRS.Client.Desktop;
@@ -20,7 +18,6 @@ using SRS.Input.DirectInput;
 using SRS.Protocol;
 using SRS.Settings;
 using SRS.Texts;
-using SRS.Updates;
 
 namespace SRS.Client.WPF.UI.ClientWindow;
 
@@ -29,12 +26,10 @@ namespace SRS.Client.WPF.UI.ClientWindow;
 /// </summary>
 public partial class MainWindow : MetroWindow
 {
-    private readonly DCSAutoConnect _autoConnect;
+    private readonly DesktopClient _client;
     private readonly ISettingsStore<AppSettings> _settings;
     private static readonly Logger Logger = LogManager.GetCurrentClassLogger();
-    private readonly MainViewModel _main;
     private readonly DispatcherTimer _timer = new() { Interval = TimeSpan.FromMilliseconds(100) };
-    private readonly ClientWindows _windows;
 
     /// <param name="host">A server to connect to, or null.</param>
     public MainWindow(ISRSClient client, string host)
@@ -67,43 +62,17 @@ public partial class MainWindow : MetroWindow
         }
 
         var dialogs = new Dialogs();
-        _windows = new ClientWindows(this, session, dialogs);
-        var keys = new DesktopKeys(() => new DirectInputBackend(new WindowInteropHelper(this).Handle,
-            () => session.Settings.Current, Environment.CurrentDirectory), session, dialogs);
-        keys.Pressed += _windows.Press;
-        _main = new MainViewModel(client, new DesktopAudio(new WasapiBackend(), keys, session.Settings), dialogs, _windows,
-            new CsvFavouriteServerStore(Environment.CurrentDirectory), keys, new GitHubUpdates());
-        DataContext = _main;
+        _client = new DesktopClient(client, new WasapiBackend(), () => new DirectInputBackend(new WindowInteropHelper(this).Handle,
+            () => session.Settings.Current, Environment.CurrentDirectory), dialogs, new ClientWindows(this, session, dialogs));
+        DataContext = _client.Main;
 
-        _timer.Tick += (_, _) => _main.Refresh();
+        _timer.Tick += (_, _) => _client.Main.Refresh();
         _timer.Start();
-
-        _autoConnect =
-            new DCSAutoConnect(() => DCSSettings.In(session.Settings).Current.DCSAutoConnectPort, _main.Connection.OfferAsync);
-        _autoConnect.Start();
-
-        _ = _main.CheckForUpdateAsync();
+        _client.Start(host);
 
         InitFlowDocument();
 
         CheckWindowVisibility();
-
-
-        if (host != null) _ = ConnectLaterAsync(host);
-    }
-
-    private async Task ConnectLaterAsync(string address)
-    {
-        await Task.Delay(2000);
-        Logger.Info($"Received -host={address} argument, connecting to {address}");
-        if (_main.Connection.IsConnected)
-        {
-            Logger.Info("Already connected, ignoring it");
-            return;
-        }
-
-        _main.Connection.ServerAddress = address;
-        await _main.Connection.ConnectAsync();
     }
 
     private void CheckWindowVisibility()
@@ -123,9 +92,7 @@ public partial class MainWindow : MetroWindow
     protected override void OnClosing(CancelEventArgs e)
     {
         _timer.Stop();
-        _autoConnect.Dispose();
-        _main.Close();
-        _windows.CloseAll();
+        _client.Dispose();
 
         _settings.Update(s => s with { ClientX = Left, ClientY = Top });
 

@@ -3,8 +3,10 @@ using System.IO;
 using Microsoft.VisualStudio.TestTools.UnitTesting;
 using SRS.Client.Core;
 using SRS.Client.Desktop;
+using SRS.Client.Tests.ViewModels;
 using SRS.Client.ViewModels;
 using SRS.Settings;
+using SRS.Settings.Input;
 using SRS.Tests.Support;
 
 namespace SRS.Client.Tests.Desktop;
@@ -50,6 +52,27 @@ public class DesktopTests
     }
 
     [TestMethod]
+    public void AClientOpensItsWindowsAndClosesThem()
+    {
+        var folder = Directory.CreateTempSubdirectory("srs-desktop-");
+        using (var settings = new ClientSettingsStore(folder.FullName + Path.DirectorySeparatorChar))
+        {
+            var windows = new Windows();
+            using (var client = new DesktopClient(ClientFactory.Create(settings), new FakeAudioBackend(),
+                       () => throw new InvalidOperationException(), windows, windows, windows))
+            {
+                client.Start(null);
+                client.Main.ToggleRadioOverlayCommand.Execute(null);
+                CollectionAssert.AreEqual(new[] { "beta False", "radio overlay" }, windows.Log);
+            }
+
+            Assert.IsTrue(windows.AreClosed);
+        }
+
+        folder.Delete(true);
+    }
+
+    [TestMethod]
     public void WindowsFromAScreenThatIsGoneComeBack()
     {
         var settings = new MemorySettings<AppSettings>(new AppSettings
@@ -64,5 +87,19 @@ public class DesktopTests
         settings.Update(s => s with { ClientX = 9999, DisableWindowVisibilityCheck = true });
         Assert.IsEmpty(SavedPlaces.Check(settings, OnScreen, 0, 0));
         Assert.AreEqual(9999, settings.Current.ClientX, "the user doesn't want that");
+    }
+
+    private sealed class Windows : MainViewModelTests.MainDesktop, IDesktopWindows
+    {
+        public bool AreClosed { get; private set; }
+
+        public void Press(InputBinding key)
+        {
+        }
+
+        public void CloseAll()
+        {
+            AreClosed = true;
+        }
     }
 }

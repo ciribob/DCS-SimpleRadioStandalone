@@ -5,11 +5,13 @@ using System.Linq;
 using System.Text.Json;
 using Microsoft.VisualStudio.TestTools.UnitTesting;
 using SRS.Protocol.Player;
+using SRS.Server.Core;
 using SRS.Settings;
+using SRS.Tests.Support;
 
-namespace SRS.Settings.Tests;
+namespace SRS.Server.Tests;
 
-/// <summary>What clients are sent of the files in the server's Presets folder.</summary>
+/// <summary>What clients are told: the settings, and the files in the server's Presets folder.</summary>
 [TestClass]
 public class ServerPresetTests
 {
@@ -42,12 +44,36 @@ public class ServerPresetTests
             "None|0", "Low|1", "High|126", "Off|127", "7", "Half|1.5"));
     }
 
+    [TestMethod]
+    public void SettingsSentToClients()
+    {
+        var told = Told(s => s with { CoalitionAudioSecurity = true, LineOfSightEnabled = true });
+        Golden.AssertText("settings_sent_to_clients.txt",
+            string.Join("\n", told.OrderBy(s => s.Key, System.StringComparer.Ordinal).Select(s => $"{s.Key}={s.Value}")));
+    }
+
+    [TestMethod]
+    public void ClientsAreNeverSentSecrets()
+    {
+        foreach (var (key, value) in Told(s => s with
+                 {
+                     ExternalAWACSBluePassword = "secret1", ExternalAWACSRedPassword = "secret2", HttpServerApiKey = "secret3"
+                 }))
+        {
+            Assert.IsFalse(key.Contains("PASSWORD") || key.Contains("API_KEY") || key.Contains("HTTP"), key);
+            Assert.IsFalse(value.Contains("secret"), key);
+        }
+    }
+
+    private Dictionary<string, string> Told(System.Func<ServerSettings, ServerSettings> change)
+    {
+        return new ServerPresets(Path.Combine(_dir, "Presets")).WithPresets(change(new ServerSettings()));
+    }
+
     private string Read(string file, string radio, params string[] lines)
     {
         File.WriteAllLines(Path.Combine(_dir, "Presets", file), lines);
-        using var store = new ServerSettingsStore(Path.Combine(_dir, "server.cfg"));
-        store.Update(s => s with { PresetsEnabled = true });
-        var sent = store.ToClientSettings()["SERVER_PRESETS"];
+        var sent = Told(s => s with { PresetsEnabled = true })["SERVER_PRESETS"];
         var presets = JsonSerializer.Deserialize<Dictionary<string, List<ServerPresetChannel>>>(sent);
         return string.Join(",", presets[radio].Select(p =>
             p.Name + "=" + p.Frequency.ToString(CultureInfo.InvariantCulture)));

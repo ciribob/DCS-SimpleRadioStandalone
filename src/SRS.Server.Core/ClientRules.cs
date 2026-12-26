@@ -22,7 +22,8 @@ namespace SRS.Server.Core;
 internal sealed class ClientRules(
     ConcurrentDictionary<string, ServerClient> clients,
     IClientConnections connections,
-    ServerSettingsStore settings,
+    ISettingsStore<ServerSettings> settings,
+    ServerPresets presets,
     ServerEvents events)
 {
     private static readonly Logger Logger = LogManager.GetCurrentClassLogger();
@@ -140,7 +141,7 @@ internal sealed class ClientRules(
     {
         SendToAll(new NetworkMessage
         {
-            MsgType = MessageType.SERVER_SETTINGS, ServerSettings = settings.ToClientSettings()
+            MsgType = MessageType.SERVER_SETTINGS, ServerSettings = presets.WithPresets(settings.Current)
         });
     }
 
@@ -446,7 +447,7 @@ internal sealed class ClientRules(
             {
                 MsgType = MessageType.SYNC,
                 Clients = clients.Values.ToList<ClientData>(),
-                ServerSettings = settings.ToClientSettings()
+                ServerSettings = presets.WithPresets(settings.Current)
             }.Encode());
         }
     }

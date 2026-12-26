@@ -273,7 +273,11 @@ public sealed partial class SettingsViewModel : ObservableObject
     [RelayCommand]
     private async Task CreateProfile()
     {
-        if (await AskForNameAsync() is { } name) ChangeProfiles(profiles => profiles.Add(name));
+        if (await AskForNameAsync() is not { } name) return;
+
+        var added = true;
+        ChangeProfiles(profiles => added = profiles.Add(name));
+        if (!added) await _dialogs.ShowErrorAsync("Error", "The profile could not be opened. The log says why.");
     }
 
     [RelayCommand]

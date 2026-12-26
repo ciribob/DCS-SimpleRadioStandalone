@@ -114,12 +114,23 @@ public sealed class ProfileStore : ISettingsStore<ProfileSettings>, IDisposable
     ///     Adds an empty profile, or if there's already a file for one of that name, such as one copied there from
     ///     another PC, that.
     /// </summary>
-    public void Add(string name)
+    /// <returns>False if that file can't be read. Nothing has changed then.</returns>
+    public bool Add(string name)
     {
-        if (!CanUse(name)) return;
+        if (!CanUse(name)) return true;
 
-        _profiles = _profiles.Add(Open(name));
+        try
+        {
+            _profiles = _profiles.Add(Open(name));
+        }
+        catch (Exception e) when (e is IOException or UnauthorizedAccessException)
+        {
+            Logger.Error(e, $"Unable to open profile {name}");
+            return false;
+        }
+
         SaveList();
+        return true;
     }
 
     /// <returns>False if the file could not be copied. Nothing has changed then.</returns>
@@ -132,6 +143,7 @@ public sealed class ProfileStore : ISettingsStore<ProfileSettings>, IDisposable
         try
         {
             File.Copy(FileName(from), FileName(to), true);
+            _profiles = _profiles.Add(Open(to));
         }
         catch (Exception e) when (e is IOException or UnauthorizedAccessException)
         {
@@ -139,7 +151,6 @@ public sealed class ProfileStore : ISettingsStore<ProfileSettings>, IDisposable
             return false;
         }
 
-        _profiles = _profiles.Add(Open(to));
         SaveList();
         Select(Default);
         return true;

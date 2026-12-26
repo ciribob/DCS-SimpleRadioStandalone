@@ -1,3 +1,9 @@
+---
+title: DCS voice gateway
+parent: For developers
+nav_order: 4
+---
+
 # DCS voice gateway (experimental)
 
 > **An example of a gateway, not part of this release.** The code is on the branch

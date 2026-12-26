@@ -39,6 +39,7 @@ public sealed partial class MainViewModel : ObservableObject
         Favourites = new FavouriteServersViewModel(favourites, _session.Settings, dialogs, words);
         Settings = new SettingsViewModel(_session.Settings, _session.Sounds, dialogs, windows, words);
         Keys = new KeysViewModel(_session.Settings, keys, dialogs);
+        SelectedFavourite = Favourites.Default;
         Refresh();
     }
 

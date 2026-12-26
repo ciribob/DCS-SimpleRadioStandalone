@@ -9,6 +9,7 @@ using SRS.Client.ViewModels;
 using SRS.Input;
 using SRS.Input.DirectInput;
 using SRS.Settings.Input;
+using SRS.Texts;
 
 namespace SRS.Client.Desktop;
 
@@ -32,11 +33,9 @@ public sealed class DesktopKeys : IKeys
             {
                 // without keys on it there is nothing to miss
                 if (session.Settings.Profiles.Bindings.Values.Any(key => key.InstanceGuid == device.Id))
-                    _ui.Post(_ => dialogs.ShowErrorAsync("Input device error",
-                        $"An error occurred while querying your {device.Name} input device.\nThis could for example be caused by unplugging " +
-                        $"your joystick or disabling it in the {(OperatingSystem.IsWindows() ? "Windows settings" : "settings of the system")}.\n\n" +
-                        "All controls bound to this input device will not work anymore until you press 'Rescan Controller Input' " +
-                        "in the SRS controls section or restart SRS"), null);
+                    _ui.Post(_ => dialogs.ShowErrorAsync(ClientTexts.MsgInputDeviceError,
+                        string.Format(ClientTexts.MsgInputDeviceErrorText, device.Name,
+                            OperatingSystem.IsWindows() ? ClientTexts.MsgWindowsSettings : ClientTexts.MsgSystemSettings)), null);
             };
 
             var listener = new KeyListener(session, devices);

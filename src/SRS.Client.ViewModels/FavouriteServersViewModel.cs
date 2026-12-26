@@ -44,9 +44,8 @@ public sealed partial class FavouriteServersViewModel : ObservableObject
 
     public ObservableCollection<ServerAddress> Addresses { get; } = [];
 
-    /// <summary>The one to start with.</summary>
-    public ServerAddress? Default =>
-        Addresses.FirstOrDefault(address => address.IsDefault) ?? Addresses.FirstOrDefault();
+    /// <summary>The one to start with. Null if none is marked: then the last address counts.</summary>
+    public ServerAddress? Default => Addresses.FirstOrDefault(address => address.IsDefault);
 
     /// <summary>Puts a server in the place of another.</summary>
     public void Move(ServerAddress address, ServerAddress to)

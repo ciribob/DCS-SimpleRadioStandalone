@@ -20,7 +20,6 @@
         <PackageReference Include="Concentus.Oggfile" />
         <PackageReference Include="NAudio.Core" />
         <PackageReference Include="NLog" />
-        <PackageReference Include="OggVorbisEncoder" />
     </ItemGroup>
     <ItemGroup>
         <ProjectReference Include="..\SRS.Protocol\SRS.Protocol.csproj" />

@@ -10,6 +10,7 @@ using SRS.Client.ViewModels;
 using SRS.Client.WPF.UI.ClientWindow;
 using SRS.Client.WPF.Utils;
 using SRS.Settings;
+using SRS.Texts;
 using Application = System.Windows.Application;
 
 namespace SRS.Client.WPF;
@@ -69,9 +70,9 @@ public partial class App : Application
         if (needsAdministrator)
             _ = TaskDialog.ShowDialogAsync(new TaskDialogPage
             {
-                Caption = "UAC Error",
-                Heading = "SRS could not restart with elevated privileges.",
-                Text = "Unless you have a very specific need you should disable the Require Admin option in the settings.",
+                Caption = ClientTexts.MsgNoAdmin,
+                Heading = ClientTexts.MsgNoAdminHeading,
+                Text = ClientTexts.MsgNoAdminText,
                 Icon = TaskDialogIcon.Warning,
                 Buttons = { TaskDialogButton.OK }
             });
@@ -85,9 +86,9 @@ public partial class App : Application
 
             TaskDialog.ShowDialog(new TaskDialogPage
             {
-                Caption = "Installation Error!",
-                Heading = $"You are missing the {dll}",
-                Text = "Reinstall using the Installer and don't move the client from the installation directory!",
+                Caption = ClientTexts.MsgInstallationError,
+                Heading = string.Format(ClientTexts.MsgMissingFile, dll),
+                Text = ClientTexts.MsgReinstall,
                 Icon = TaskDialogIcon.Error,
                 Buttons = { TaskDialogButton.OK }
             });
@@ -109,9 +110,9 @@ public partial class App : Application
         Logger.Warn("Another SRS instance is already running, preventing second instance startup");
         TaskDialog.ShowDialog(new TaskDialogPage
         {
-            Caption = "Multiple SimpleRadio clients started!",
-            Heading = "Another instance of the SimpleRadio client is already running!",
-            Text = "This one will now quit. Check your system tray for the SRS Icon",
+            Caption = ClientTexts.MsgSecondClient,
+            Heading = ClientTexts.MsgSecondClientHeading,
+            Text = ClientTexts.MsgSecondClientText,
             Icon = TaskDialogIcon.Error,
             Buttons = { TaskDialogButton.OK }
         });
@@ -124,13 +125,13 @@ public partial class App : Application
         if (_notifyIcon != null) return;
         var notifyIconContextMenuShow = new ToolStripMenuItem
         {
-            Text = "Show"
+            Text = ClientTexts.TrayShow
         };
         notifyIconContextMenuShow.Click += NotifyIcon_Show;
 
         var notifyIconContextMenuQuit = new ToolStripMenuItem
         {
-            Text = "Quit"
+            Text = ClientTexts.TrayQuit
         };
         notifyIconContextMenuQuit.Click += NotifyIcon_Quit;
 

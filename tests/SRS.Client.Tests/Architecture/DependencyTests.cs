@@ -53,7 +53,7 @@ public class DependencyTests
     {
         AssertDependsOnlyOn(typeof(IClientAudioContext), "SRS.Audio", "SRS.Protocol", "NLog",
             "NAudio.Core",
-            "Concentus", "Concentus.Oggfile", "OggVorbisEncoder");
+            "Concentus", "Concentus.Oggfile");
     }
 
     [TestMethod]

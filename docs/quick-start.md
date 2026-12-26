@@ -16,13 +16,13 @@ Setting up takes about ten minutes, and you only do it once. After that, SRS con
 Start `SR-ClientRadio.exe` and open the **General** tab.
 
 1. Select your **microphone** and **speakers**.
-2. Press **Audio Preview** and speak. You hear yourself the way others will, radio effects included.
+2. Press **Audio Preview** and speak. You hear yourself with a typical radio effect.
 3. Adjust the **Speaker Boost** until voices are easy to hear over your engine.
 4. Press **Stop Preview**.
 
 ## 2. Choose a control scheme
 
-What you need to bind depends on your aircraft and on how you like to fly. In the UH-1H, for example, SRS needs **no key bindings at all**: it follows the radio selector and the trigger in the cockpit.
+What you need to bind depends on your aircraft and on how you like to fly. For the pilot of a UH-1H, for example, SRS needs **no key bindings at all**: it follows the radio selector and the trigger in the cockpit.
 
 | Scheme | Best if you | Select a radio with | Talk with |
 |---|---|---|---|
@@ -86,10 +86,10 @@ For all the details, see [SRS keys and cockpit controls](dcs/keys.md).
 
 ### Useful in every scheme
 
-Bind **Overlay Toggle** on the Controls tab to show and hide the [radio overlay](client/overlays.md) over DCS.
+Bind **Overlay Toggle** on the Controls tab to show and hide the [radio overlay](client/overlays.md) over DCS. SRS keys only work while SRS is connected to a server.
 
 {: .warning }
-If DCS runs as administrator, SRS must too. Otherwise it can't detect your keys while DCS is in focus. Turn on **Require Admin** in the settings.
+If DCS runs as administrator, SRS must too. Otherwise it can't detect your keys while DCS is in focus. Turn on **Require Admin** in the settings and restart SRS.
 
 ## 3. Fly
 
@@ -107,7 +107,7 @@ Most servers have test frequencies, usually **247.2 AM** and **120.3 AM**. Trans
 
 Watch the overlay while you talk. The light next to a radio brightens when it transmits.
 
-- **It doesn't brighten:** your key isn't bound, or no radio is selected.
+- **It doesn't brighten:** your key isn't bound, no radio is selected, **VOIP** isn't green, or your microphone doesn't work.
 - **It does:** compare the frequency, the modulation (**AM or FM**) and the encryption with the other person.
 
 There's more under [Troubleshooting](troubleshooting.md).

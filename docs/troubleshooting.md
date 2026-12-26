@@ -25,7 +25,7 @@ nav_order: 10
 
 ## I hear noise instead of voices
 
-You and the other person use different [encryption](dcs/encryption.md) keys, or only one of you is encrypting.
+The other person uses [encryption](dcs/encryption.md), and you don't, or you use a different key. If the server has **Strict Radio Encryption**, you also hear noise if only you are encrypting.
 
 ## My intercom is always on
 
@@ -42,10 +42,11 @@ They haven't given permission. Everyone has to turn on **Allow Transmissions To 
 
 If the **Game** light isn't green:
 
-1. Close DCS and run the installer again. Leave **Install DCS Client Scripts** ticked.
-2. Check that `Saved Games\DCS\Mods\Services\DCS-SRS` and `Saved Games\DCS\Scripts\Hooks\DCS-SRS-hook.lua` exist.
-3. Search for `SRS` in `Saved Games\DCS\Logs\dcs.log`. Script errors are logged there.
-4. Another mod may be interfering. As a test, close DCS, rename the `Saved Games\DCS\Scripts` folder and install SRS again.
+1. Connect to an SRS server. SRS only looks for DCS while it's connected.
+2. Close DCS and run the installer again. Leave **Install DCS Client Scripts** ticked.
+3. Check that `Saved Games\DCS\Mods\Services\DCS-SRS` and `Saved Games\DCS\Scripts\Hooks\DCS-SRS-hook.lua` exist.
+4. Search for `SRS` in `Saved Games\DCS\Logs\dcs.log`. Script errors are logged there.
+5. Another mod may be interfering. As a test, close DCS, rename the `Saved Games\DCS\Scripts` folder and install SRS again.
 
 ## SRS doesn't connect by itself
 

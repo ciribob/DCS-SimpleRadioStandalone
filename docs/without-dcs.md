@@ -20,10 +20,10 @@ One person runs the server, which can be on a player's PC.
 3. Open port **5002** for both TCP **and** UDP, see [Let others connect](server/index.md#let-others-connect).
 4. Give everyone the address and the password.
 
-On the command line, that is:
+On the command line, for one team:
 
 ```
-SRS-Server-Commandline.exe --enableEAM=true --eamBluePassword=ourpassword --coalitionSecurity=true
+SRS-Server-Commandline.exe --enableEAM=true --eamBluePassword=ourpassword
 ```
 
 {: .new }
@@ -65,7 +65,7 @@ The server can also send lists of named channels, see [Presets for everyone](ser
 
 ## Adjust the sound
 
-- **Radio effects:** for clearer voices, turn down **Dry/Wet Radio Voice Effect** in your [profile](client/settings.md#radio-effects). At 0%, voices sound clean.
+- **Radio effects:** for clearer voices, turn down **Dry/Wet Radio Voice Effect** in your [profile](client/settings.md#radio-effects). At 0%, voices sound clean. You still hear the start and end tones, which you can turn off with the Rx and Tx effects.
 - **A channel without effects,** for briefings or music: use a [lobby frequency](server/settings.md#test-and-lobby-frequencies) and turn on **Ignore Radio Effect on Global Freq**.
 - **Announcements and music:** [External Audio](external-audio.md) plays files and speech on any frequency.
 - **A crew intercom:** everyone who sets the same intercom number in the AWACS overlay can talk to each other. Use one number per vehicle.

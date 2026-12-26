@@ -18,12 +18,12 @@ nav_order: 1
 - **Speakers:** where you hear the radios.
 - **Mic output (optional):** plays your own transmissions on a second device, for example to record them. Most people leave this on *NO MIC OUTPUT / PASSTHROUGH*.
 - **Speaker Boost:** makes all voices louder or quieter. The radio effects lower the volume, so a small boost is normal.
-- **Audio Preview:** lets you hear yourself with the radio effects. It isn't available while you're connected.
+- **Audio Preview:** lets you hear yourself with a typical radio effect. It isn't available while you're connected.
 
 The bars show the levels of your microphone and speakers.
 
 {: .new }
-If a device is unplugged while you're connected, SRS tells you. Sound moves to your default speakers until yours are plugged back in. SRS never switches to another microphone: you're muted until yours returns.
+If your speakers are unplugged while you're connected, sound moves to the default speakers until yours are plugged back in. If you chose a particular microphone and it's unplugged, you're muted until it returns. With **Default Microphone**, SRS uses whichever one is now the default in Windows. SRS notes this in `clientlog.txt`, but doesn't show a message.
 
 ## Server
 
@@ -49,7 +49,7 @@ Lets you talk without being in an aircraft, or without DCS. See [External AWACS 
 
 ## Status
 
-The bottom of the tab shows your current [profile](profiles.md), your **unit** (the name DCS uses for your aircraft), the number of connected clients, your position, and four lights:
+The bottom of the tab shows your current [profile](profiles.md), your **unit** (the name DCS uses for your aircraft), the number of connected clients, your position, and four lights. SRS only looks for DCS and LotATC while it's connected to a server.
 
 | Light | Green when |
 |---|---|
@@ -62,4 +62,4 @@ If **Server** is green but **VOIP** isn't, the server's UDP port is closed or so
 
 ## Favourites
 
-On the **Favourites** tab, enter a name, an address and optionally the password for External AWACS Mode. The server marked **Is Default** is selected when SRS starts.
+On the **Favourites** tab, enter a name, an address and optionally the password for External AWACS Mode. To use a favourite, choose it from the list on the General tab. When SRS starts, it shows the address you used last. **Is Default** has no effect at the moment.

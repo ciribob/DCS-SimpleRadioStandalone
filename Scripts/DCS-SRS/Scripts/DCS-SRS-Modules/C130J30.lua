@@ -7,7 +7,7 @@ local function exportRadioC130J30(_data, SR)
 
     _data.capabilities = {
         dcsPtt = true,
-        dcsIFF = true,
+        dcsIFF = false,
         dcsRadioSwitch = true,
         intercomHotMic = true,
         desc = "Use COMMON PTT and SPECIAL INTERCOM for HOTAS controls"

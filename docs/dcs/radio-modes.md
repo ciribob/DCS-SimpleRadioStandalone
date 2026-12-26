@@ -59,12 +59,12 @@ MIDS provides the two voice channels of Link 16. You select a **channel from 1 t
 | Aircraft | Where to find it |
 |---|---|
 | **F/A-18C, E, F** and **EA-18G** | **MIDS A** and **MIDS B** on the up-front controller. Link 16 must be on |
-| **JF-17** | **DATA** on COMM 2, once you've joined a datalink group. SRS takes the channel from the datalink. Channel 199 shares its voice channels with the Hornet, while 200 is separate |
+| **JF-17** | **DATA** on COMM 2, once you've joined a datalink group. SRS takes the channel from the datalink. Channel 199 shares its voice channels with the Hornet, while 200 is separate. On 200, the overlay always shows channel 127, whatever the real one is |
 | **External AWACS Mode** | A radio that you [add yourself](../eam.md#your-radios) |
 
 - Everyone on the same channel hears each other, **at any distance** and behind terrain.
 - MIDS has no guard and no encryption settings.
-- It has no start tone, but it has its own end tone. You can turn that off with **MIDS Tx & Rx Effect** in the settings.
+- It has its own tones. With **MIDS Tx & Rx Effect** off, you hear the normal radio tones instead.
 
 ## SINCGARS
 
@@ -88,7 +88,7 @@ Many radios have a second receiver, usually on **243.0 AM** (UHF) or **121.5 AM*
 
 ## Simultaneous transmission
 
-This lets you talk on several radios with a single push-to-talk. In the F-14, use the transmitter selector in the cockpit. Otherwise, you can turn it on in the [AWACS overlay](../client/overlays.md#awacs-overlay).
+This lets you talk on several radios with a single push-to-talk. In the F-14, the RIO sets the **XMTR SEL** switch to **BOTH**. Without an aircraft, for example as a commander, a spectator or in External AWACS Mode, turn it on in the [AWACS overlay](../client/overlays.md#awacs-overlay). Other aircraft can't do it.
 
 ## Retransmit
 
@@ -99,9 +99,10 @@ Your aircraft can relay transmissions between two of its radios, so that people 
 
 | Aircraft | How to turn it on |
 |---|---|
-| **F/A-18C** | Set the **RLY** switch to *PLAIN* or *CIPHER*. COMM 1 and COMM 2 must be at least 10 MHz apart, and you can't talk on them while it's on |
-| **OH-58D**, **OH-6A** | In the cockpit |
-| **SA342**, and some radios in the **A-29B**, **SH-60B** and **UH-60L** | In the overlay |
+| **F/A-18C** | Set the **RLY** switch to *PLAIN* or *CIPHER*. COMM 1 and COMM 2 must be at least 10 MHz apart, and you can't talk on them while it's on. *CIPHER* also needs the [KY-58](encryption.md#fa-18c) to be on |
+| **OH-58D** | In the cockpit. It relays between FM1 and FM2, and you can't talk on them while it's on |
+| **OH-6A** | In the cockpit. It relays between FM and UHF |
+| **SA342**, aircraft that SRS doesn't know, commanders and spectators | In the overlay |
 
 SRS doesn't relay calls received on guard or on a lobby frequency, or calls that your radio couldn't decrypt.
 

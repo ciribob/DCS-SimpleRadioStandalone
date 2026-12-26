@@ -52,7 +52,7 @@ A list can be empty. Mention the frequencies in your mission briefing so that pl
 | `SHOW_TUNED_COUNT` | true | Shows players how many people are on a frequency |
 | `SHOW_TRANSMITTER_NAME` | false | Shows players who is talking |
 | `EXTERNAL_AWACS_MODE` | false | Allows [External AWACS Mode](../eam.md) |
-| `ALLOW_INSTRUCTOR_MODE` | false | Lets instructors listen to the [intercom of an aircraft](../eam.md#instructor-mode) |
+| `ALLOW_INSTRUCTOR_MODE` | false | Lets instructors join the [intercom of an aircraft](../eam.md#instructor-mode) |
 
 `[External AWACS Mode Settings]`
 
@@ -67,7 +67,7 @@ A list can be empty. Mention the frequencies in your mission briefing so that pl
 
 ## Presets for everyone
 
-A server can send two kinds of presets to its players. It reads them when it starts, from a `Presets` folder next to `server.cfg`.
+A server can send two kinds of presets to its players. It reads them when the program starts, from a `Presets` folder next to `server.cfg`. After a change, close the program and start it again; **Stop Server** and **Start Server** aren't enough.
 
 **Named channels** (`SERVER_PRESETS_ENABLED=true`): one text file per radio, in the [same format as a player's own](../client/presets.md#channels-for-a-radio). For example, `Presets\anarc164uhf1.txt`:
 
@@ -77,7 +77,7 @@ AWACS|251.0
 Tanker|252.5
 ```
 
-The file name is the name of the radio in the overlay, reduced to letters and digits. `AN/ARC-210 COMM2`, for example, becomes `anarc210comm2.txt`. You can find every name in the aircraft scripts, in `Scripts\DCS-SRS\Scripts\DCS-SRS-Modules`. Players see the channels on the **Ch.** tab, unless they've chosen to see only their own.
+The file name is the name of the radio in the overlay, reduced to letters and digits. `AN/ARC-164 UHF-1`, for example, becomes `anarc164uhf1.txt`. It only works for radios that players tune in the overlay. You can find every name in the aircraft scripts, in `Scripts\DCS-SRS\Scripts\DCS-SRS-Modules`. Players see the channels on the **Ch.** tab, unless they've chosen to see only their own.
 
 **Radios for External AWACS Mode** (`SERVER_EAM_RADIO_PRESET_ENABLED=true`): `Presets\awacs-radios-custom.json`, with exactly 11 radios. See [the format](../client/presets.md#radios-of-the-awacs-overlay).
 
@@ -89,7 +89,7 @@ The file name is the name of the radio in the overlay, reduced to letters and di
 | `CLIENT_EXPORT_FILE_PATH` | `clients-list.json` | The file to write to |
 | `LOTATC_EXPORT_ENABLED` | false | Sends transponder data to LotATC every 2 seconds |
 | `LOTATC_EXPORT_IP`, `LOTATC_EXPORT_PORT` | `127.0.0.1`, 10712 | Address and port of LotATC |
-| `TRANSMISSION_LOG_ENABLED` | false | Logs who talked, when and on which frequency. There's one file per day, and older ones are moved to `TransmissionLogArchive` |
+| `TRANSMISSION_LOG_ENABLED` | false | Logs who talked, when and on which frequency. Older files are moved to `TransmissionLogArchive` every day and each time the server starts |
 | `TRANSMISSION_LOG_RETENTION` | 2 | How many old logs to keep |
 
 The server never records voices.

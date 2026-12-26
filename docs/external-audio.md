@@ -46,9 +46,9 @@ DCS-SR-ExternalAudio.exe --file="C:\sounds\atis.ogg" --freqs=251.0 --modulations
 | `-p`, `--port` | Port of the SRS server, which must be **on the same computer** | 5002 |
 | `-n`, `--name` | The name that players see | `DCS-STTS` |
 | `-v`, `--volume` | 0.0 to 1.0 | 1.0 |
-| `-L`, `--latitude`, `-O`, `--longitude` | Position of the transmitter, in degrees | none |
+| `-L`, `--latitude`, `-O`, `--longitude` | Position of the transmitter, in degrees. It only matters if the server limits range or terrain | none |
 | `-A`, `--altitude` | Altitude in metres above sea level | 0 |
-| `--ambient`, `--ambientVolume` | Cockpit sound in the background, such as `uh1`, and its volume | none |
+| `--ambient`, `--ambientVolume` | Cockpit sound in the background, such as `uh1`, and its volume. You need both, because the volume is 0 by default | none |
 | `--unitId` | ID of the unit that transmits. If it's an aircraft's, the crew hears intercom transmissions from it | 1000 |
 | `-R`, `--Record` | Whether players may record it | true |
 | `-h`, `--minimise` | Minimises its window | false |
@@ -61,7 +61,7 @@ For speech:
 |---|---|---|
 | `-s`, `--speed` | -10 to 10 | 1 |
 | `-l`, `--culture` | Language, such as `en-GB` | `en-GB` |
-| `-g`, `--gender` | `male` or `female` | `female` |
+| `-g`, `--gender` | `male`, `female` or `neutral` | `female` |
 | `-V`, `--voice` | Name of a specific voice | |
 | `-z`, `--ssml` | Treats the text as SSML. Google only | false |
 | `-G`, `--googleCredentials` | Full path of your Google Cloud credentials file, to use Google's voices | |
@@ -83,4 +83,4 @@ These scripts need the `os` and `lfs` libraries, which DCS blocks for missions u
 ## In your own scripts
 
 {: .new }
-The exit code is **0** if everything was played, and **1** if something went wrong, for example if the server couldn't be reached or the file couldn't be read.
+The exit code is **1** if the server couldn't be reached or a file couldn't be read, and otherwise **0**. It's also 0 if an option is missing or misspelt, so check the output while you write a script.

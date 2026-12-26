@@ -39,7 +39,7 @@ It shows three radios, or up to five if your aircraft has more, plus the interco
 
 You can only use the buttons and the slider if the cockpit doesn't control that function.
 
-You may see these next to the frequency:
+If the server allows it, the frequency is replaced by the name of the person who's talking. You may also see:
 
 | Text | Meaning |
 |---|---|
@@ -47,12 +47,14 @@ You may see these next to the frequency:
 | G | Guard is on |
 | C5 | Channel 5 |
 | E3 | Encrypted with key 3 |
-| 👤3 | Three people are on this frequency. Only if the server shows it |
+| RX | This radio can only receive |
+| DL | A [MIDS](../dcs/radio-modes.md#mids) channel |
+| 👤3 | Three other people are on this frequency. Only if the server shows it |
 
 ### Tabs
 
-- **Radio:** the view described above.
-- **Ch.:** your [preset channels](presets.md). **Reload** reads the files again, and **Create** makes a new one.
+- **The first tab** has the name of the radio and shows the view described above.
+- **Ch.:** your [preset channels](presets.md). **Reload** reads the files again. **Create** makes a new one, and only appears if the radio has no channels.
 - **Enc:** [encryption](../dcs/encryption.md), if the radio supports it.
 
 ### Transponder
@@ -63,8 +65,10 @@ Shows the transponder's codes, the **IDENT** button and the power light. If your
 
 ![The AWACS overlay](../images/overlay-awacs.png)
 
-This overlay has ten radios and an intercom, for controllers and [External AWACS Mode](../eam.md). It works like the radio overlay, and adds:
+This overlay has ten radios and an intercom, for controllers and [External AWACS Mode](../eam.md). It works like the radio overlay, and only one of the two can be open. To tune a radio here, you can also click the frequency, type a new one and press Enter. To select a radio, click its light.
+
+It adds:
 
 - **Simultaneous transmission:** turn it on at the bottom right, then press **ST** on up to three radios. Push-to-talk now transmits on all of them, as well as on the selected radio.
-- **Retransmit:** what one of your marked radios receives is sent out on the others, so people on different frequencies can hear each other. The server must allow it with a [node limit](../server/settings.md#who-hears-whom) above 0.
-- **Intercom number:** everyone who chooses the same number shares an intercom.
+- **Retransmit:** press **RT** on at least two radios. What one of them receives is sent out on the others, so people on different frequencies can hear each other. The radio overlay has this button too. The server must allow it with a [node limit](../server/settings.md#who-hears-whom) above 0.
+- **Intercom number:** everyone who chooses the same number, from 1 to 30, shares an intercom.

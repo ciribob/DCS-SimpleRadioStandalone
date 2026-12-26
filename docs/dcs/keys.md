@@ -32,7 +32,9 @@ Pick the column that sounds like you, set the three settings, and bind only what
 ¹ Only in some aircraft. [**?** in the overlay](#look-it-up-for-your-aircraft) tells you whether yours can.<br>
 ² Take the ones whose name says that they are for SRS or VoIP, or that they don't open the radio menu.
 
-- The first way is the most realistic. The other two work the same in **every** aircraft.
+- **A key for each radio** is the easiest, and works the same in **every** aircraft, as do the two buttons.
+- **In-game controls only** is the most realistic. These are the settings SRS starts with, and a UH-1H needs nothing else.
+- [First steps](../quick-start.md#2-decide-how-you-want-to-talk) goes through each of them.
 - You can mix them: make a [profile](../client/profiles.md) for the aircraft that differ, and turn on **Auto Select Profile For Aircraft**.
 - For the intercom, **Special Intercom Select & PTT** works with all three.
 
@@ -79,6 +81,27 @@ The title of the overlay tells you the most important part at a glance: **Cockpi
 SRS doesn't know which key you bound in DCS. If the button in the cockpit doesn't move, SRS doesn't notice anything.
 
 The keys under **Options > Controls > DCS-SRS** are something else: they only change the [overlay inside DCS](overlay.md).
+
+### Which push-to-talk to bind in DCS
+
+Many aircraft have two for each button: one opens the DCS radio menu, and the other is for voice. Take the second. In DCS they are called:
+
+| Aircraft | Bind this in DCS |
+|---|---|
+| **UH-1H** | *radio trigger RADIO (VOIP)* and *radio trigger ICS (VOIP)* |
+| **Mi-8**, **Mi-24P** | *Radio trigger - RADIO (VOIP)* and *Radio trigger - ICS (VOIP)* |
+| **A-10C**, **A-10C II** | *HOTAS MIC Switch Forward*, *Down* and *Aft*, those **without** "(call radio menu)" |
+| **F-14** | *Mic Button UHF1 (ARC-159)*, *UHF2 (ARC-182)* and *ICS*, each with *SRS or VoIP Only / No Menu* |
+| **AH-64D** | *PTT/RTS Switch - RADIO (VOIP)* and *PTT/RTS Switch - ICS (VOIP)* |
+| **CH-47F** | *Radio Button (VOIP)* and *INT Button (VOIP)* |
+| **OH-58D** | *PTT (VOIP Radio)* and *PTT (VOIP Intercom)* |
+| **M-2000C** | *V/UHF GREEN Radio VOIP PTT* and *UHF RED Radio VOIP PTT* |
+| **F-5E** | *UHF Radio Microphone Button (VOIP)* |
+| **P-51D** | *COMM Push to talk (VOIP)* |
+| **MiG-15bis** | *Microphone Button (VOIP)* |
+| **L-39** | *Radio Button (VOIP)* and *INT Button (VOIP)* |
+
+The names are those of DCS 2.9.34. You don't need the voice chat of DCS for them.
 
 ## Who chooses the radio
 

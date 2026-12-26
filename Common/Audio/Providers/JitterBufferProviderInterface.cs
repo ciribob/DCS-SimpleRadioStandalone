@@ -224,9 +224,9 @@ public sealed class JitterBufferProviderInterface : IDisposable
         return totalDecoded;
     }
 
-    public JitterFrame Read(int count)
+    public JitterFrame Read(TimeSpan duration)
     {
-        var pcmBuffer = new Helpers.PooledArray<float>(count);
+        var pcmBuffer = new Helpers.PooledArray<float>(duration.TotalSamples(_decoder.OutputSamplingRate));
         var decoded = Read(pcmBuffer.Span);
         pcmBuffer.Length = decoded;
 
@@ -245,7 +245,7 @@ public sealed class JitterBufferProviderInterface : IDisposable
 
         // We cannot decode here since we may have out of order packets...
         // TODO: try/catch.
-        var duration = Constants.SamplesToTimeSpan(OpusPacket.GetSamplesCount(audio.EncodedAudio, Constants.OUTPUT_SAMPLE_RATE), Constants.OUTPUT_SAMPLE_RATE);
+        var duration = Constants.SamplesToTimeSpan(OpusPacket.GetSamplesCount(audio.EncodedAudio, _decoder.OutputSamplingRate), _decoder.OutputSamplingRate);
         var timestamp = (long)audio.PacketNumber * (long)duration.TotalMilliseconds;
         Put(new()
         {

@@ -235,8 +235,6 @@ public class AudioManager : IHandle<SRClientUpdateMessage>, ITransmissionFrameSi
         }
     }
 
-    private static readonly WaveFormat InpuWaveFormat = WaveFormat.CreateIeeeFloatWaveFormat(Constants.MIC_SAMPLE_RATE, 1);
-
     public void InitEncoders()
     {
         //opus
@@ -409,7 +407,7 @@ public class AudioManager : IHandle<SRClientUpdateMessage>, ITransmissionFrameSi
                     //send audio so play over local too
                     //as its passthrough it comes out as PCM 16
                     _passThroughAudioProvider?.AddClientAudioSamples(clientAudio);
-                    _passThroughAudioProvider?.Tick(frame.Span.Length);
+                    _passThroughAudioProvider?.Tick(Constants.SamplesToTimeSpan(frame.Span.Length, _encoder.InputSamplingRate));
                 }
             }
             else
@@ -615,11 +613,11 @@ public class AudioManager : IHandle<SRClientUpdateMessage>, ITransmissionFrameSi
         }
     }
 
-    public void TickClients(int sampleCount)
+    public void TickClients(TimeSpan duration)
     {
         foreach (var client in _clientsBufferedAudio)
         {
-            client.Value.Tick(sampleCount);
+            client.Value.Tick(duration);
         }
     }
 

@@ -14,7 +14,7 @@ namespace Ciribob.DCS.SimpleRadio.Standalone.Client.Audio.Providers
 
         public int Read(Span<float> buffer)
         {
-            Manager.TickClients(buffer.Length / WaveFormat.Channels);
+            Manager.TickClients(Constants.SamplesToTimeSpan(buffer.Length / WaveFormat.Channels, WaveFormat.SampleRate));
             return Inner.Read(buffer);
         }
     }

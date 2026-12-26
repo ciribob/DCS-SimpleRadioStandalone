@@ -246,9 +246,9 @@ public sealed class ClientAudioProvider : AudioProvider, IDisposable
         return f;
     }
 
-    public void Tick(int sampleCount)
+    public void Tick(TimeSpan duration)
     {
-        using var frame = jitter.Read(sampleCount);
+        using var frame = jitter.Read(duration);
         if (frame.Voice.Length == 0)
         {
             // Likely case is idle client (transmissions are overall 'rare').

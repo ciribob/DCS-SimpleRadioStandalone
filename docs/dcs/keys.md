@@ -214,4 +214,4 @@ If the window shows that **DCS IFF** is available in the cockpit, use the transp
 | A key you bound in DCS does nothing | It doesn't move the button in the cockpit. [Try the other binding](#which-push-to-talk-to-bind-in-dcs) |
 | The DCS radio menu opens when you talk | You've bound the control that opens the menu. If your aircraft has another binding that works with SRS, use that one |
 | You transmit on the wrong radio | **ALWAYS allow SRS Hotkeys** is on, and you're using the buttons in the cockpit |
-| The end of your transmission is cut off | Increase **PTT Release Delay**. This only affects SRS keys |
+| The end of your transmission is cut off | Increase **Push To Talk Release Delay**. This only affects SRS keys |

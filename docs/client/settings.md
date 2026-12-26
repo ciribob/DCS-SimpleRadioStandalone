@@ -96,7 +96,7 @@ See [Recording](recording.md).
 | ALWAYS allow Transponder Overlay Controls | Off | You control the transponder in the overlay, even if SRS can read the one in the cockpit |
 | Allow INCOCKPIT DCS Controlled PTT | On | The cockpit's push-to-talk transmits in SRS |
 | Rotary Style Frequency Increment/Decrement | Off | Each digit turns like a real dial: raising the tenths of 123.900 gives 123.000 instead of 124.000 |
-| PTT Release Delay, PTT Start Delay | 0 ms | Keeps transmitting for a moment after you release the key, or waits before starting. Only affects SRS keys |
+| Push To Talk Release Delay, Push To Talk Start Delay | 0 ms | Keeps transmitting for a moment after you release the key, or waits before starting. Only affects SRS keys |
 | Disable Expansion Radios | Off | Hides the extra radios that a server can add to your aircraft |
 | Channel Presets Configuration | Both | Shows your own [presets](presets.md), the server's, or both |
 | Allow the Server to configure EAM radios if set | On | Uses the server's radios in [External AWACS Mode](../eam.md#your-radios), if it sends any |

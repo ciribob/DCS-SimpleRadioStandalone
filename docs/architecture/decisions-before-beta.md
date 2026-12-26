@@ -85,4 +85,9 @@ Each fix would change what 2.5.0.0 does, so none is made yet.
 | 238 | In the server window, a new number of transmission logs to keep only counts after a restart | Fix, after the release |
 | 245 | The **?** window says a hot mic is "Disabled in SRS" with ALWAYS allow SRS Hotkeys on or in-cockpit PTT off, but it stays open | **Decided:** corrected. That it stays open was decided for a release in November 2023, and only this window was forgotten |
 | 246 | **?** in the overlay says the wrong thing for a few aircraft, because their scripts describe themselves wrongly | **Decided:** corrected. Nothing else changes |
+| 247 | `-freq` in the chat answers even if `CHAT_COMMANDS_ENABLED` is off | Fix after the release, or remove the switch |
+| 248 | **Is Default** in the favourites does nothing | Make it work, or remove the column |
+| 249 | JF-17 on datalink channel 200: the overlay always shows 127 | Fix after the release. Only the number shown is wrong |
+| 250 | IDENT with the cockpit's push-to-talk never starts in the F-5E, F-100D and F-104C | Fix, once tried in DCS |
+| 251 | F-100D and La-7 have no cockpit sound | Use an existing sound, or record one |
 | 239 | A program that adds radios after joining isn't announced for up to 3 minutes. Not SRS itself | Fix, after the release |

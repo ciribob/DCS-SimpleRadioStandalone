@@ -94,7 +94,7 @@ These results were measured in DCS 2.9.34, in the pilot's seat:
 | **AH-64D** | *PTT/RTS Switch - RADIO/Left (call radio menu)* and *ICS/Right (call radio menu)* | *(VOIP)* |
 | **F-5E** | *UHF Radio Microphone Button (call radio menu)* | *(VOIP)* |
 | **MiG-21bis** | *Intercomm menu* | *VOIP Talk* |
-| **A-10C**, **A-10C II** | *HOTAS MIC Switch Forward*, *Down* and *Aft*, each with *(VOIP)* | *(call radio menu)* |
+| **A-10C**, **A-10C II** | *HOTAS MIC Switch Forward*, *Down* and *Aft*, each with *(VOIP)*. *Forward* only transmits while the dial on the intercom panel is on **VHF** | *(call radio menu)* |
 | **Mi-8** | *Radio trigger - RADIO (VOIP)* and *ICS (VOIP)* | *(call radio menu)* wasn't tested |
 | **M-2000C** | *V/UHF GREEN Radio PTT* and *UHF RED Radio PTT* | *VOIP PTT* |
 | **F-14** | *Mic Button UHF1 (ARC-159)*, *UHF2 (ARC-182)* and *ICS*. The ones marked *SRS or VoIP Only / No Menu* don't open the menu | |
@@ -131,7 +131,7 @@ If your aircraft isn't listed, or DCS has been updated:
 | **Flaming Cliffs** | F-15C, Su-27, A-10A | SRS keys | An SRS key |
 
 {: .warning }
-In aircraft with **one button per radio**, no radio is selected until you press one of the buttons. The SRS push-to-talk key does nothing on its own. Either bind the buttons in DCS, or turn on **ALWAYS allow SRS Hotkeys**.
+In aircraft with **one button per radio**, no radio is selected until you press one of the buttons. The SRS push-to-talk key does nothing on its own. Either bind the buttons in DCS, or turn on **ALWAYS allow SRS Hotkeys**. With that on, still press one of your radio keys or **Select Next Radio** once after you get in, because no radio is selected at first.
 
 Some buttons have two functions. In the Huey, pressing the trigger halfway talks on the intercom, and pressing it fully talks on the selected radio. In the AH-64D, one direction of the switch is for the intercom and the other for the radio.
 
@@ -168,7 +168,7 @@ These settings **don't** affect tuning. For each radio, the aircraft determines 
 | **Special Intercom Select & PTT** (SRS key) | Always talks on the intercom, if the aircraft has one. The selected radio doesn't change |
 | **Intercom Select** (SRS key) | Selects the intercom like a radio. Ignored if the cockpit selects the radio |
 | **The intercom button in the cockpit** | Talks on the intercom, if SRS can read it |
-| **Hot mic** | Keeps the intercom open while the cockpit switch is on. It pauses while you talk on a radio |
+| **Hot mic** | Keeps the intercom open while the cockpit switch is on. It pauses while you talk on a radio. It's also closed while the intercom is your **selected** radio, for example with the Huey's selector on INT. Then you need push-to-talk |
 
 The settings above don't affect a hot mic, so you can use the same SRS keys everywhere without losing it. To make it transmit only while you speak, use [voice detection](../client/settings.md#intercom-hot-mic-voice-detection).
 
@@ -187,6 +187,8 @@ The **?** window now shows this correctly. In 2.5.0.0, it can say *Disabled in S
 | **C-101** | **HOT MIC TALK** breaker on the audio panel | Pushed in |
 | **SA342 Gazelle** | In DCS: **Options > Special > SA342** | Tick **Disable Intercom hot mic** |
 | **MB-339** | **INT** knob on the ICS panel | Pushed in |
+
+The F-4E, OH-58D and C-130J also have a hot mic, which you turn off on their intercom panels.
 
 In the AH-64D, F-14, F-15E and Mi-24P, each seat has its own switch. In the C-101, the hot mic is on if the breaker is pulled in either seat.
 
@@ -208,10 +210,10 @@ If the window shows that **DCS IFF** is available in the cockpit, use the transp
 
 | Problem | Cause and solution |
 |---|---|
-| The SRS push-to-talk key does nothing in an A-10C, F-14 or F-4E | No radio is selected. See [How a radio is selected](#how-a-radio-is-selected) |
+| The SRS push-to-talk key does nothing in an A-10C, F-14, F-4E, M-2000C or T-45 | No radio is selected. See [How a radio is selected](#how-a-radio-is-selected) |
 | Your SRS keys for selecting a radio do nothing | The cockpit selects the radio. The overlay's title says **Cockpit Controls** |
 | The push-to-talk in the cockpit does nothing | Press **?** in the overlay. *Not Available* means that SRS can't read it in this aircraft. For *Disabled in SRS*, turn on **Allow INCOCKPIT DCS Controlled PTT**. For *Available*, check that the button in the cockpit really moves |
 | A key you bound in DCS does nothing | It doesn't move the button in the cockpit. [Try the other binding](#which-push-to-talk-to-bind-in-dcs) |
 | The DCS radio menu opens when you talk | You've bound the control that opens the menu. If your aircraft has another binding that works with SRS, use that one |
 | You transmit on the wrong radio | **ALWAYS allow SRS Hotkeys** is on, and you're using the buttons in the cockpit |
-| The end of your transmission is cut off | Increase **PTT Release Delay**. This only affects SRS keys |
+| The end of your transmission is cut off | Increase **Push To Talk Release Delay**. This only affects SRS keys |

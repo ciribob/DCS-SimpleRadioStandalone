@@ -9,7 +9,7 @@ nav_order: 6
 
 In multiplayer, you can control your radios and transponder by typing in the DCS chat, which can be handy in VR. Commands work in both the team chat and the all chat. Other players can see them, so use the team chat for frequencies and codes that the other side shouldn't know.
 
-Upper or lower case makes no difference, and you can combine several commands in one message.
+Upper or lower case makes no difference, and you can combine several commands in one message, for one radio or for the transponder.
 
 1. TOC
 {:toc}
@@ -27,7 +27,7 @@ SRSRADIO RADIO 1 CHN UP GUARD ON
 | Command | Short form | What it does |
 |---|---|---|
 | `FREQUENCY 251.5` | `FREQ`, `FRQ` | Sets the frequency in MHz |
-| `CHANNEL UP`, `CHANNEL DOWN` | `CHN`, `+`, `-` | Selects the next or previous [preset channel](../client/presets.md) |
+| `CHANNEL UP`, `CHANNEL DOWN` | `CHN UP`, `CHN +`, `CHN -` | Selects the next or previous [preset channel](../client/presets.md) |
 | `GUARD ON`, `GUARD OFF` | `GRD` | Turns the guard receiver on or off |
 | `VOLUME 0.5` | `VOL` | Sets the volume from 0.0 to 1.0. Leave a space before the number |
 

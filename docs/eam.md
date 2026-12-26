@@ -9,7 +9,7 @@ nav_order: 6
 External AWACS Mode lets you use SRS without being in an aircraft: as a controller with [LotATC](client/other-programs.md#lotatc), with DCS closed, or in [another game](without-dcs.md). You get an intercom and ten radios that you tune yourself.
 
 {: .note }
-Don't use it while you're playing DCS on the same PC. In multiplayer, SRS already works in every slot, including as a spectator.
+Don't use it while you're playing DCS on the same PC. In multiplayer, SRS already works in every slot. That includes spectators, unless the server has turned off **Spectator Audio**.
 
 1. TOC
 {:toc}
@@ -53,4 +53,4 @@ Without a position, range and terrain don't affect you: you hear everyone, and e
 
 ## Instructor Mode
 
-Instructors can listen to the intercom of an aircraft. The server must allow it, and you need to turn on **Instructor Mode** in your profile. An **Instr.** tab then appears on the radios in the AWACS overlay, with a list of aircraft. Select one to turn that radio into the aircraft's intercom, and press **Stop** to end it.
+Instructors can listen and talk on the intercom of an aircraft. The server must allow it, and you need to turn on **Instructor Mode** in your profile. An **Instr.** tab then appears on the radios in the AWACS overlay, with a list of aircraft. Select one to turn that radio into the aircraft's intercom, and press **Stop** to end it.

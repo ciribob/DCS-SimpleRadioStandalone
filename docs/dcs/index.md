@@ -49,8 +49,8 @@ If your cockpit has a radio selector that SRS can read, it determines which radi
 | **AM, FM** | Standard radio |
 | **Guard** | A second receiver that is always listening, usually on 243.0 or 121.5 AM. To talk on guard, tune your radio to it |
 | **HAVEQUICK** | Only hears HAVEQUICK on the same frequency. Used by the F-5E, A-10C II and others |
-| **SINCGARS** | Frequency-hopping FM. Only hears SINCGARS. Used by mods only |
-| **SATCOM** | Satellite radio. Used by mods only |
+| **SINCGARS** | Frequency-hopping FM. Only hears SINCGARS. For mods and radios you create yourself |
+| **SATCOM** | Satellite radio. For mods and radios you create yourself |
 | **MIDS** | The voice channels of Link 16, numbered 1 to 126. Not affected by range or terrain |
 | **Intercom** | Reaches people in the same aircraft |
 
@@ -64,7 +64,7 @@ The guard receiver now only hears the modulation of its radio. On a HAVEQUICK ra
 A server can turn on two limits:
 
 - **Line of sight:** terrain between you and the other person weakens the signal and eventually blocks it. AM below 30 MHz (HF) isn't affected, because it travels beyond the horizon.
-- **Distance:** lower frequencies reach further. At 251 MHz, the maximum is just under 400 km. The signal fades over the last quarter of the range.
+- **Distance:** lower frequencies reach further. At 251 MHz, the maximum is about 380 km. The signal keeps its full strength for most of that distance, and becomes very faint beyond 85% of it.
 
 These limits don't apply to the intercom, MIDS or the server's [lobby frequencies](../server/settings.md#test-and-lobby-frequencies). They also don't apply to people without a position, such as those in [External AWACS Mode](../eam.md) without LotATC.
 
@@ -85,4 +85,4 @@ You can tune your radios and set the transponder with [chat commands](chat.md).
 
 ## Expansion radios
 
-A server can give extra radios to aircraft that have few. You control them in the overlay. To hide them, turn on **Disable Expansion Radios**.
+A server can give extra radios to aircraft that have few. You control them in the overlay. If the cockpit selects your radio, as in the L-39 and F-4E, you can only talk on them with **ALWAYS allow SRS Hotkeys** on. To hide them, turn on **Disable Expansion Radios**.

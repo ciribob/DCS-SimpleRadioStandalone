@@ -20,7 +20,7 @@ SRS gets information about an aircraft's radios from a small Lua script. It runs
 | Who maintains it | You, together with the mod | You send changes to the SRS project |
 | Works with | Mods in `Saved Games\DCS\Mods\Aircraft` or `Mods\Tech` | All aircraft, including modules by Eagle Dynamics and its partners |
 | Players get it | With your mod | With the next SRS update |
-| Custom cockpit sounds and radio models | Players copy them by hand | Included with SRS |
+| Custom cockpit sounds and radio models | Players copy them by hand. An SRS update removes sounds from `AudioEffects\Ambient`, but keeps radio models in `RadioModelsCustom` | Included with SRS |
 | Where | `Mods\Aircraft\MyMod\SRS\autoload.lua` | `Scripts\DCS-SRS\Scripts\DCS-SRS-Modules\MyAircraft.lua` |
 | Best for | Community mods | Official modules, and mods that many people fly |
 
@@ -35,8 +35,8 @@ How much you can support depends on what information the cockpit provides:
 | **0. Nothing** | No script | Four general radios in the overlay | Any unknown aircraft | None |
 | **1. Overlay only** | Not at all: names, ranges and first frequencies are fixed | Everything by hand in the overlay | F-15C, Su-27, A-10A | An hour |
 | **2. Standard devices** | `is_on()` and `get_frequency()` of the radio devices, and the positions of knobs and switches | Frequency, volume, guard, radio switch, push-to-talk, transponder | **UH-1H**, P-51D, Mi-8, F-86F | A day |
-| **3. Displays and parameters** | Also the text on displays, or parameters of the cockpit | Information that only a display shows, such as channels, guard or encryption keys | F/A-18C, AH-64D, AV-8B, AH-6J | Days. Breaks when a display changes |
-| **4. Made for it** | The module has functions for SRS on its own devices | Everything, exactly as in the aircraft, including multicrew | **F-14**, F-4E, MB-339, JF-17 | Little for SRS, but the maker of the module has to add the functions |
+| **3. Displays and parameters** | Also the text on displays, or parameters of the cockpit | Information that only a display shows, such as channels, guard or encryption keys | F/A-18C, AH-64D, AV-8B, JF-17 | Days. Breaks when a display changes |
+| **4. Made for it** | The module has functions for SRS on its own devices | Everything, exactly as in the aircraft, including multicrew | **F-14**, F-4E, MB-339 | Little for SRS, but the maker of the module has to add the functions |
 
 If you're **developing** the aircraft, aim for level 4: it's the least work overall, and the most reliable. Otherwise, use level 2, and level 3 for anything that's missing.
 
@@ -69,7 +69,7 @@ return {
 
 3. The name in `SR.exporters["..."]` must be exactly what DCS calls the unit. You can see it as **Unit** at the bottom of the client's General tab. If your mod has several versions, add a line for each.
 4. Restart the mission. SRS loads the scripts at the start of every mission, so you don't need to restart DCS.
-5. Watch the overlay, and look for `SRS` in `Saved Games\DCS\Logs\dcs.log`. Errors in your script are logged there, and SRS carries on without the script.
+5. Watch the overlay, and look for `SRS` in `Saved Games\DCS\Logs\dcs.log`. If your script fails while it runs, the error is logged there once per mission, and SRS sends whatever the script had filled in up to that point. If the file can't be loaded, only its path is logged.
 
 Players get the script with your mod. Apart from SRS itself, they don't need anything else.
 
@@ -169,8 +169,8 @@ Your script receives `_data`, already filled with sensible defaults, and returns
 | Field | What it is |
 |---|---|
 | `radios[1]` | The intercom. `modulation = 2` turns it on |
-| `radios[2]` to `radios[11]` | The radios. SRS shows `radios[2]` as Radio 1 |
-| `selected` | The radio selected in the cockpit: 0 for the intercom, 1 for `radios[2]`, and so on. -1 for none |
+| `radios[2]` to `radios[11]` | The radios. SRS shows `radios[2]` as Radio 1. Only the first six entries exist already, so create any others yourself, such as `_data.radios[7] = {}` |
+| `selected` | The radio selected in the cockpit: 0 for the intercom, 1 for `radios[2]`, and so on. -1 for none. With `control = 0`, it only applies when the player enters the aircraft |
 | `ptt` | true while the push-to-talk in the cockpit is pressed |
 | `control` | 1 if the cockpit selects the radio, 0 if the player's SRS keys do |
 | `intercomHotMic` | true while the hot mic is on |
@@ -210,7 +210,9 @@ This is **only a description**. It doesn't turn anything on or off, so make sure
 | `freqMode`, `volMode` | 0 if it's set in the cockpit, 1 if it's set in the overlay |
 | `enc`, `encKey` | Whether encryption is on, and the key |
 | `encMode` | 0 no encryption. 1 controlled in the overlay. 2 fully controlled in the cockpit. 3 turned on in the cockpit, with the key set in the overlay |
-| `rtMode` | Retransmit: 0 cockpit, 1 overlay, 2 none |
+| `rtMode`, `retransmit` | Retransmit: 0 cockpit, 1 overlay, 2 none. With 0, `retransmit` is true while it's on |
+| `rxOnly` | true if it can only receive |
+| `guardFreqMode` | 0 if guard is set in the cockpit, 1 if it's set in the overlay |
 | `simul` | true if it transmits together with the selected radio |
 | `expansion` | true for a radio that players only get if the server has [Radio Expansion](../server/settings.md#player-features) on |
 | `model` | The radio model, which determines how it sounds, such as `SR.RadioModels.AN_ARC164` |
@@ -237,7 +239,7 @@ This is **only a description**. It doesn't turn anything on or off, so make sure
 | `SR.nearlyEqual(a, b, difference)` | Compares two values. Animation values are never exact |
 | `SR.round(number, step)` | Rounds to a multiple of `step` |
 | `SR.getParam("NAME")` | A parameter of the cockpit, like `get_param_handle("NAME"):get()` |
-| `SR.getListIndicatorValue(id)` | The texts of a display as a table |
+| `SR.getListIndicatorValue(id)` | The texts of a display as a table, or `nil` if the display is off |
 | `SR.getAmbientVolumeEngine()` | The speed of the engine in percent, for the cockpit sound |
 | `SR.lastKnownSeat` | 0 for the pilot, 1 and up for the others |
 

@@ -32,7 +32,7 @@ If nobody uses DCS, also set `EAM_COALITION_FROM_PASSWORD_ONLY=true` in `server.
 ## Join as a player
 
 1. Install SRS. On the installer, untick **Install scripts**: they are only for DCS.
-2. Choose microphone and speakers, and [bind push-to-talk](quick-start.md#2-bind-push-to-talk). Bind **Radio 1** to **Radio 3** too, to change radios without looking.
+2. Choose microphone and speakers, and set your keys: [a key for each radio](quick-start.md#a-a-key-for-each-radio-the-easiest), or [two keys for all](quick-start.md#c-two-keys-for-all-radios).
 3. Connect to the server, then connect External AWACS Mode with the password.
 4. Open the AWACS overlay and tune your radios.
 

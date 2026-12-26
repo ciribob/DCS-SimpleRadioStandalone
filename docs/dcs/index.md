@@ -49,10 +49,12 @@ Which radio they talk on is the choice of the cockpit where it has a switch, and
 | **AM, FM** | The normal ones |
 | **Guard** | A second frequency that a radio listens to all the time, usually 243.0 and 121.5 AM. You talk on it by tuning to it |
 | **HAVEQUICK** | Hears only HAVEQUICK on the same frequency. In the F-5E, A-10C II and others |
-| **SINCGARS** | FM radio that hops. Hears only SINCGARS |
-| **SATCOM** | By satellite |
+| **SINCGARS** | FM radio that hops. Hears only SINCGARS. Only in mods |
+| **SATCOM** | By satellite. Only in mods |
 | **MIDS** | The voice channels of Link 16, 1 to 126. No limit by distance or terrain |
 | **Intercom** | People in the same aircraft |
+
+[HAVEQUICK, MIDS and other modes](radio-modes.md) explains how to use them, with guard and retransmit.
 
 {: .new }
 Guard on a radio only hears its own modulation. A HAVEQUICK radio hears AM on guard.

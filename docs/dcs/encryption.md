@@ -1,7 +1,7 @@
 ---
 title: Encryption
 parent: SRS in DCS
-nav_order: 4
+nav_order: 5
 ---
 
 # Encryption

@@ -1,7 +1,7 @@
 ---
 title: Chat commands
 parent: SRS in DCS
-nav_order: 5
+nav_order: 6
 ---
 
 # Chat commands

@@ -12,7 +12,9 @@ DCS itself can show your radios, also in **full screen and VR**. It only shows; 
 
 ## Other keys
 
-In DCS, under **Options > Controls > DCS-SRS**, bind a key or a joystick button for each of these:
+![The DCS-SRS entry under Options, Controls](../images/dcs-options-controls.png)
+
+In DCS, under **Options > Controls > DCS-SRS**, bind a key or a joystick button for each of these. Choose **DCS-SRS** in the first list, between the aircraft:
 
 | Name | Shows |
 |---|---|
@@ -25,7 +27,9 @@ In DCS, under **Options > Controls > DCS-SRS**, bind a key or a joystick button 
 
 ## Options in DCS
 
-Under **Options > Special > DCS-SRS**:
+![The DCS-SRS page under Options, Special](../images/dcs-options-special.png)
+
+Under **Options > Special > DCS-SRS**, at the end of the list. **Auto Launch SRS** is here:
 
 | Option | Default | What it does |
 |---|---|---|

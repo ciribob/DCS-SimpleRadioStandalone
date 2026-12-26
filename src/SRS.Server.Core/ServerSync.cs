@@ -108,10 +108,10 @@ internal sealed class ServerSync : TcpServer, IClientConnections
         }
     }
 
-    /// <summary>Whether another connection from this address may wait to join.</summary>
-    public bool HasRoomFor(SRSClientSession newOne, IPAddress address)
+    /// <summary>Whether another connection from its address may wait to join.</summary>
+    public bool HasRoomFor(SRSClientSession newOne)
     {
-        if (IPAddress.IsLoopback(address)) return true;
+        if (newOne.IsLocal || newOne.Address is not { } address) return true;
 
         return Sessions.Values.OfType<SRSClientSession>().Count(session =>
             session != newOne && session.State.ClientGuid == null && address.Equals(session.Address)) < ClientLimits.NotJoined;

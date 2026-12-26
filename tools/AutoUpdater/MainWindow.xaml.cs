@@ -15,7 +15,6 @@ using Octokit;
 using SRS.Updates;
 using MessageBox = System.Windows.MessageBox;
 using Path = System.IO.Path;
-using SRS.Updates; // Add this for GitHubUpdater
 
 namespace AutoUpdater;
 
@@ -168,7 +167,7 @@ public partial class MainWindow : Window
                     Dispatcher.Invoke(() =>
                     {
                         //Status.Content = $"Rate limit hit. Waiting {waitFor.TotalSeconds:N0} seconds (attempt {attempt}/{maxRetries})...";
-                        ShowRateLimitCountdown(waitFor, _rateLimitCts);
+                        ShowRateLimitCountdown(waitFor);
                     });
                 },
                 cancellationToken: _rateLimitCts.Token
@@ -273,7 +272,7 @@ public partial class MainWindow : Window
         return false;
     }
 
-    private void ShowRateLimitCountdown(TimeSpan waitFor, CancellationTokenSource cts)
+    private void ShowRateLimitCountdown(TimeSpan waitFor)
     {
         _rateLimitEndTime = DateTime.Now.Add(waitFor);
 

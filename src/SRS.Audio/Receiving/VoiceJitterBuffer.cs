@@ -2,7 +2,6 @@
 using System.Buffers;
 using System.Threading;
 using NAudio.Wave;
-using NLog;
 using SRS.Audio.ThirdParty.Speex;
 using SRS.Protocol;
 
@@ -11,8 +10,6 @@ namespace SRS.Audio.Receiving;
 internal class VoiceJitterBuffer
 {
     public static readonly TimeSpan JITTER_MS = TimeSpan.FromMilliseconds(400);
-
-    private static readonly Logger Logger = LogManager.GetCurrentClassLogger();
 
     private JitterBuffer<JitterBufferAudio>.Packet _packet = null;
     private readonly JitterBuffer<JitterBufferAudio> _jitter = new(Constants.OUTPUT_SEGMENT_FRAMES);
@@ -48,6 +45,14 @@ internal class VoiceJitterBuffer
         }
     }
 
+    void SkipMissing()
+    {
+        using (_lock.EnterScope())
+        {
+            _jitter.SkipMissing(Constants.OUTPUT_SEGMENT_FRAMES);
+        }
+    }
+
     void Tick()
     {
         // #TODO: lock (_lock) with C# 13
@@ -75,8 +80,14 @@ internal class VoiceJitterBuffer
         }
     }
 
+    // Packets are counted, so this many missing ones are over 20 hours of talking. Somebody makes it up then, and stepping
+    // over them one by one could take days, while nobody hears anything
+    private const int MaxMissing = 200_000;
+
     bool Hydrate()
     {
+        var missing = 0;
+
         // Hydrate the packet from the jitter buffer.
         while (_packet == null && Available())
         {
@@ -104,6 +115,7 @@ internal class VoiceJitterBuffer
                     break;
                 case JitterBuffer<JitterBufferAudio>.Status.Missing:
                     _packet = null;
+                    if (++missing == MaxMissing) SkipMissing();
                     break;
                 default: break;
             }

@@ -49,6 +49,9 @@ internal class ClientAudioProvider : AudioProvider
 
     private VoiceJitterBuffer[] VoiceJitterBuffer { get; }
 
+    /// <summary>When its last packet came, as <see cref="MonotonicClock" /> ticks.</summary>
+    internal long LastHeard { get; set; }
+
     public override int AddClientAudioSamples(ClientAudio audio)
     {
         //sort out volume

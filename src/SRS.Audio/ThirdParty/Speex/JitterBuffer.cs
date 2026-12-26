@@ -341,6 +341,17 @@ internal sealed class JitterBuffer<T>
         }
     }
 
+    /// <summary>SRS: goes to where Get would be after stepping over all that is missing before the oldest packet.</summary>
+    public void SkipMissing(int span)
+    {
+        var oldest = long.MaxValue;
+        foreach (var packet in packets)
+            if (packet != null) oldest = Math.Min(oldest, packet.timestamp);
+
+        if (oldest != long.MaxValue && oldest > pointer_timestamp)
+            pointer_timestamp = oldest - (oldest - pointer_timestamp) % span;
+    }
+
     /// <summary>
     /// Get one packet from the jitter buffer
     /// </summary>

@@ -178,6 +178,7 @@ public sealed partial class ConnectionViewModel : ObservableObject
 
         // or the end of the last connection would end this one too
         await _leaving;
+        _audio.StopPreview(); // the user may have started one meanwhile
         _connectedTo = ServerAddress;
         IsConnected = _audio.IsConnected = true;
         await _audio.WarnAboutSameDeviceAsync();

@@ -30,7 +30,7 @@ public class AudioGenerator
 
     public static readonly int INPUT_SAMPLE_RATE = 16000;
 
-    private Program.Options _opts;
+    private readonly Program.Options _opts;
 
     public AudioGenerator(Program.Options opts)
     {

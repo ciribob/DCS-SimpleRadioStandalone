@@ -1,5 +1,6 @@
 ﻿using System;
 using System.Collections.Generic;
+using System.Linq;
 using System.Text.Json;
 using NLog;
 using SRS.Protocol.Player;
@@ -64,7 +65,9 @@ public class SyncedServerSettings
         }
 
         if (encoded.TryGetValue("SERVER_PRESETS", out var channels))
-            ServerPresetChannels = DecodeJson<Dictionary<string, List<ServerPresetChannel>>>(channels);
+            // without the nulls that a faulty server can send
+            ServerPresetChannels = DecodeJson<Dictionary<string, List<ServerPresetChannel?>?>>(channels)
+                .ToDictionary(radio => radio.Key, radio => (radio.Value ?? []).OfType<ServerPresetChannel>().ToList());
 
         if (encoded.TryGetValue("SERVER_EAM_RADIO_PRESET", out var json))
         {

@@ -1,5 +1,6 @@
 ﻿using System;
 using System.Collections.Concurrent;
+using System.Linq;
 using NAudio.Wave;
 using NLog;
 using SRS.Audio;
@@ -14,6 +15,7 @@ namespace SRS.Client.Core.Voice;
 /// <summary>Everything the player hears: all senders on all radios, with their effects and tones.</summary>
 public sealed class VoiceMixer : IVoiceOutput
 {
+    private const int MaxSenders = 500;
     private static readonly Logger Logger = LogManager.GetCurrentClassLogger();
     private readonly IClientAudioContext _context;
     private readonly SRSMixingSampleProvider _mix;
@@ -54,12 +56,20 @@ public sealed class VoiceMixer : IVoiceOutput
     {
         if (!_senders.TryGetValue(audio.OriginalClientGuid, out var sender))
         {
+            if (_senders.Count >= MaxSenders) RemoveLongestSilent();
             sender = new ClientAudioProvider(_context);
             _senders[audio.OriginalClientGuid] = sender;
             foreach (var radio in _radios) radio.AddMixerInput(sender);
         }
 
+        sender.LastHeard = MonotonicClock.Ticks;
         sender.AddClientAudioSamples(audio);
+    }
+
+    /// <summary>The names of senders come with the packets, so a program could make up endless ones.</summary>
+    private void RemoveLongestSilent()
+    {
+        RemoveSender(_senders.MinBy(sender => sender.Value.LastHeard).Key);
     }
 
     public void TransmissionStarted(int radio, bool encrypted, Modulation modulation)
@@ -98,25 +108,5 @@ public sealed class VoiceMixer : IVoiceOutput
     {
         foreach (var sender in _senders.Values) sender.Clear();
         foreach (var radio in _radios) radio.Clear();
-    }
-
-    /// <summary>
-    ///     After a time without speakers, what was said meanwhile must not play: it would also keep everything behind it
-    ///     that late.
-    /// </summary>
-    private sealed class CurrentSound(ISampleProvider source, Action dropOld) : ISampleProvider
-    {
-        private static readonly TimeSpan Break = TimeSpan.FromSeconds(1);
-        private long _lastRead;
-
-        public WaveFormat WaveFormat => source.WaveFormat;
-
-        public int Read(float[] buffer, int offset, int count)
-        {
-            var now = MonotonicClock.Ticks;
-            if (_lastRead != 0 && now - _lastRead > Break.Ticks) dropOld();
-            _lastRead = now;
-            return source.Read(buffer, offset, count);
-        }
     }
 }

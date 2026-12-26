@@ -16,24 +16,6 @@ public partial class SettingsToggleControl : UserControl
 
     public SettingsToggleControl()
     {
-        /*
-         *
-         * <!-- <ToggleButton.Style> -->
-           <!--     <Style TargetType="{x:Type ToggleButton}"> -->
-           <!--         <Setter Property="Content" Value="ON" /> -->
-           <!--         <Style.Triggers> -->
-           <!--             <Trigger Property="IsChecked" Value="True"> -->
-           <!--                 <Setter Property="Content" Value="ON" /> -->
-           <!--             </Trigger> -->
-           <!--             <Trigger Property="IsChecked" Value="False"> -->
-           <!--                 <Setter Property="Content" Value="OFF" /> -->
-           <!--             </Trigger> -->
-           <!--         </Style.Triggers> -->
-           <!--     </Style> -->
-           <!-- </ToggleButton.Style> -->
-         *
-         */
-
         InitializeComponent();
 
         Toggle.Toggled += (sender, args) =>

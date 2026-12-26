@@ -136,7 +136,8 @@ internal class TcpSession : IDisposable
             OnEmpty();
 
         // Try to receive something from the client
-        TryReceive();
+        // (SRS: not on this thread, which accepts the others: a client that never pauses would keep it)
+        ThreadPool.UnsafeQueueUserWorkItem(session => session.TryReceive(), this, false);
     }
 
     /// <summary>

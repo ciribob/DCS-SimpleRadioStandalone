@@ -17,6 +17,30 @@ internal static class ClientLimits
     /// <summary>What may wait to be sent to one client. The list of all clients takes about 2 KB for each of them.</summary>
     public const long WaitingBytes = 10 * 1024 * 1024;
 
+    /// <summary>What may wait for all clients together. Beyond it, those with the most waiting are disconnected.</summary>
+    public const long WaitingBytesForAll = 128 * 1024 * 1024;
+
+    /// <summary>Connections from one address that haven't joined yet. Clients join as soon as they are connected.</summary>
+    public const int NotJoined = 50;
+
+    /// <summary>Wrong External AWACS passwords from one address in a minute.</summary>
+    public const int WrongPasswords = 10;
+
+    /// <summary>
+    ///     How often somebody gets the list of all clients, and everybody the settings, at once and in a second. These
+    ///     answers are long and the question is short; clients ask once.
+    /// </summary>
+    public const int AnswerBurst = 100, AnswersPerSecond = 5;
+
+    /// <summary>A voice packet. The longest that Opus makes for 40 ms has less than 3000.</summary>
+    public const int VoiceBytes = 4096;
+
+    /// <summary>Frequencies in one voice packet. A client has 11 radios, but External Audio can be given more.</summary>
+    public const int VoiceFrequencies = 100;
+
+    /// <summary>Voice packets a client can send at once, and in a second. A client that keeps talking sends 25 a second.</summary>
+    public const int VoiceBurst = 500, VoicePerSecond = 200;
+
     /// <summary>The people one gateway speaks for.</summary>
     public const int GatewayClients = 2000;
 

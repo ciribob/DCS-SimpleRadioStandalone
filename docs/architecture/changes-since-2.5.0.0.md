@@ -201,6 +201,11 @@ the rest hold for both. What 2.5.0.0 itself brought (radio export from GameGUI, 
 | Names, lists of radios and the clients of a gateway can be as long as a program likes, and everybody gets them | 128 characters, 11 radios and 2000 clients | 173 | Fix | Tests | |
 | A program that never reads what it is sent makes the server use more and more memory | Disconnected when 10 MB are waiting | 173 | Fix | Tests | |
 | A program without a readable version fills the log with errors | Disconnected at once | 173 | Fix | Tests | |
+| Any program can be a gateway: it hears every side and speaks for others | Only from the server's own computer, from `GATEWAY_ALLOWED_IPS`, or from anywhere with `ALLOW_GATEWAYS`. **Gateways on another computer stop working until the server owner allows them.** The log names the address | 176 | Agreed | A gateway on another computer | |
+| The side comes from what a player's program says | `EAM_COALITION_FROM_PASSWORD_ONLY`, off by default: only from the External AWACS password. Not for servers with DCS players | 176 | Agreed | Tests | |
+| No limit on password attempts, list requests, waiting connections or the voice packets of one player | Limits far above normal use, listed in [PROTOCOL.md](../../PROTOCOL.md) | 176 | Agreed | Tests | |
+| The log has the key of the HTTP API, and the command line server shows the passwords | `***`. The key is in `server.cfg` | 224 | Agreed | Look at the log | |
+| Warnings that others can cause are written every time | Once a minute for each kind, with how many were left out | | Agreed | Tests | |
 | Bad voice packets fill the log, and can decode wrongly | Dropped quietly | 9 | Fix | Tests | |
 | Two connections can use one ID at the same time | A reconnect from the same IP replaces the old one; from another IP it waits | 21, 34 | Agreed | Kill a client and start it again | |
 

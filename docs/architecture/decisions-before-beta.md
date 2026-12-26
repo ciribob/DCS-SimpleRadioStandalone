@@ -54,7 +54,7 @@ All of them are in 2.5.0.0 too, so leaving them is what "identical" means.
 | 203 | Hearing someone on a radio they haven't used for long can stop all sound for a moment | Voice path |
 | 204 | The volume knob does nothing on lobby frequencies without radio effects | Voice path |
 | 80, 83 | Wrong order of arrival times; one decoder used twice with interference on | Voice path, hardly audible |
-| 176 | No limit on connections, password attempts and list requests, and any program can say it is a gateway and hear every side | Limits can hit real groups. Needs thought, not haste |
+| 176 | How many players may join from one address has no limit. The rest is done: gateways need permission, and there are limits for passwords, lists and voice | Could hit real groups behind one address |
 | 33 | Somebody can join with the ID of a player who is offline | Needs a change of the protocol |
 | 210 | Kick and ban do nothing for people a gateway speaks for | |
 | 170 | Whoever hosts a DCS server in their own game isn't connected by the message with only a port | Easy, but in the DCS scripts |

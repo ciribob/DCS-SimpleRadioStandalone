@@ -66,11 +66,16 @@ public sealed class ServerSettingsStore : FileSettingsStore<ServerSettings>, IDi
         return file;
     }
 
-    /// <summary>Everything in the file, as "name = value".</summary>
+    /// <summary>Everything in the file, as "name = value". People pass this on when they ask for help, so without secrets.</summary>
     public IEnumerable<string> Describe()
     {
         return File.Read(f => new[] { "General Settings", ServerSection, "External AWACS Mode Settings" }
-            .SelectMany(f.Settings).Select(s => $"{s.Key} = {s.Value}").ToList());
+            .SelectMany(f.Settings).Select(s => $"{s.Key} = {(IsSecret(s.Key) && s.Value.Length > 0 ? "***" : s.Value)}").ToList());
+    }
+
+    private static bool IsSecret(string key)
+    {
+        return key.EndsWith("_PASSWORD") || key.EndsWith("_API_KEY");
     }
 
     /// <summary>What clients are told, in the form every client version understands.</summary>

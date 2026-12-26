@@ -446,10 +446,15 @@ public class ServerSyncTests
         silent.SendBytes(sync);
         TestServer.WaitFor(() => TestServer.Clients.ContainsKey(client.ClientGuid), "it to join");
 
-        // each answer is a few KB, so this is far more than may wait
+        // everybody is told about each change, so this is far more than may wait
+        var updates = new[] { 251e6, 252e6 }.Select(frequency =>
+        {
+            client.RadioInfo.radios[1].freq = frequency;
+            return System.Text.Encoding.UTF8.GetBytes(new NetworkMessage { MsgType = MessageType.RADIO_UPDATE, Client = client }.Encode());
+        }).ToArray();
         try
         {
-            for (var i = 0; i < 40_000 && TestServer.Clients.ContainsKey(client.ClientGuid); i++) silent.SendBytes(sync);
+            for (var i = 0; i < 80_000 && TestServer.Clients.ContainsKey(client.ClientGuid); i++) silent.SendBytes(updates[i % 2]);
         }
         catch (System.IO.IOException)
         {

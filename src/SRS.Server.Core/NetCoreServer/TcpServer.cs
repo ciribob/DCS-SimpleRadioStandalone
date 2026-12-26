@@ -327,6 +327,8 @@ internal class TcpServer : IDisposable
 
     #region Accepting clients
 
+    private const int AcceptRetryMilliseconds = 100;
+
     /// <summary>
     ///     Accept client connections until one has to be waited for, or the server stops
     /// </summary>
@@ -343,10 +345,17 @@ internal class TcpServer : IDisposable
                 if (_acceptorSocket.AcceptAsync(e))
                     return;
             }
-            catch (Exception ex) when (!IsAccepting && ex is InvalidOperationException)
+            catch (Exception ex) when (!IsAccepting && ex is InvalidOperationException or SocketException)
             {
                 // Stopped in the meantime
                 return;
+            }
+            catch (SocketException ex)
+            {
+                // SRS: it would end the process here, or nobody could connect any more
+                SendError(ex.SocketErrorCode);
+                Thread.Sleep(AcceptRetryMilliseconds);
+                continue;
             }
 
             ProcessAccept(e);
@@ -362,6 +371,11 @@ internal class TcpServer : IDisposable
         if (e.SocketError != SocketError.Success)
         {
             SendError(e.SocketError);
+
+            // SRS: without a pause it would fail over and over while the system is out of connections. One that gave up
+            // before it was accepted is no reason to keep the others waiting
+            if (e.SocketError is not (SocketError.ConnectionReset or SocketError.ConnectionAborted))
+                Thread.Sleep(AcceptRetryMilliseconds);
             return;
         }
 

@@ -42,6 +42,7 @@ public class ClientRulesTests : IClientConnections
     public void Start()
     {
         _settings = new ServerSettingsStore(Path.Combine(_directory, "server.cfg"));
+        _settings.Update(s => s with { GatewayAddresses = "10.0.0.1" }); // that of Connect
         _rules = new ClientRules(_clients, this, _settings, new ServerEvents());
     }
 
@@ -297,6 +298,116 @@ public class ClientRulesTests : IClientConnections
         _rules.Handle(connection, NetworkMessage.Decode(new NetworkMessage { MsgType = type, Client = client }.Encode()));
     }
 
+    [TestMethod]
+    [DataRow("127.0.0.1", "", false, true)]
+    [DataRow("203.0.113.7", "", false, false)]
+    [DataRow("203.0.113.7", "", true, true)]
+    [DataRow("203.0.113.7", "203.0.113.0/24", false, true)]
+    [DataRow("203.0.113.7", "203.0.113.8", false, false)]
+    public void OnlyAllowedAddressesCanBeAGateway(string address, string list, bool everybody, bool allowed)
+    {
+        _settings.Update(s => s with { GatewayAddresses = list, GatewaysAllowed = everybody });
+        var connection = new Connection(IPAddress.Parse(address), c => _rules.HandleDisconnect(c));
+        _connections.Add(connection);
+        var gateway = RawSRSConnection.NewClient("Gate");
+        gateway.Gateway = true;
+        var person = RawSRSConnection.NewClient("Ben");
+
+        Handle(connection, MessageType.SYNC, gateway);
+        Handle(connection, MessageType.GATEWAY_CLIENT_FULL_UPDATE, person);
+
+        Assert.AreEqual(allowed, _clients[gateway.ClientGuid].Gateway, "hears every side");
+        Assert.AreEqual(allowed, _clients.ContainsKey(person.ClientGuid), "speaks for others");
+
+        gateway.Gateway = true;
+        Handle(connection, MessageType.UPDATE, gateway);
+        Assert.AreEqual(allowed, _clients[gateway.ClientGuid].Gateway, "after an update");
+    }
+
+    [TestMethod]
+    public void TheSideCanComeFromThePasswordOnly()
+    {
+        _settings.Update(s => s with
+        {
+            ExternalAWACSMode = true, ExternalAWACSBluePassword = "blue", ExternalAWACSRedPassword = "red", CoalitionFromPasswordOnly = true
+        });
+        var (connection, client) = Join("Anna");
+        Assert.AreEqual(0, _clients[client.ClientGuid].Coalition, "without a password");
+
+        client.Coalition = 2;
+        Handle(connection, MessageType.UPDATE, client);
+        Assert.AreEqual(0, _clients[client.ClientGuid].Coalition, "says so itself");
+
+        _rules.Handle(connection, new NetworkMessage
+            { MsgType = MessageType.EXTERNAL_AWACS_MODE_PASSWORD, Client = client, ExternalAWACSModePassword = "red", Version = "2.5.0.0" });
+        client.Coalition = 2;
+        Handle(connection, MessageType.RADIO_UPDATE, client);
+        Assert.AreEqual(1, _clients[client.ClientGuid].Coalition, "the password was that of red");
+
+        _settings.Update(s => s with { CoalitionFromPasswordOnly = false });
+        client.Coalition = 2;
+        Handle(connection, MessageType.UPDATE, client);
+        Assert.AreEqual(2, _clients[client.ClientGuid].Coalition, "as always, without the setting");
+    }
+
+    [TestMethod]
+    public void PasswordsCannotBeTriedOutForever()
+    {
+        _settings.Update(s => s with { ExternalAWACSMode = true, ExternalAWACSBluePassword = "blue" });
+        var (connection, client) = Join("Guesser");
+        for (var i = 0; i < ClientLimits.WrongPasswords; i++) Assert.AreEqual(0, Try("guess " + i));
+        Assert.AreEqual(0, Try("blue"), "it has to wait now");
+
+        connection = new Connection(IPAddress.Parse("203.0.113.7"), c => _rules.HandleDisconnect(c));
+        client = RawSRSConnection.NewClient("Somebody else");
+        Handle(connection, MessageType.SYNC, client);
+        Assert.AreEqual(2, Try("blue"), "others don't");
+
+        int Try(string password)
+        {
+            _rules.Handle(connection, new NetworkMessage
+                { MsgType = MessageType.EXTERNAL_AWACS_MODE_PASSWORD, Client = client, ExternalAWACSModePassword = password, Version = "2.5.0.0" });
+            return connection.Sent[^1].Client.Coalition;
+        }
+    }
+
+    [TestMethod]
+    public void TheLongAnswersAreNotSentOverAndOver()
+    {
+        var (connection, client) = Join("Anna");
+        for (var i = 0; i < 500; i++) Handle(connection, MessageType.SYNC, client);
+        Assert.IsTrue(connection.Sent.Count(m => m.MsgType == MessageType.SYNC) <= ClientLimits.AnswerBurst + 5);
+
+        _toAll.Clear();
+        for (var i = 0; i < 500; i++) Handle(connection, MessageType.SERVER_SETTINGS, client);
+        Assert.IsTrue(_toAll.Count(m => m.Message.MsgType == MessageType.SERVER_SETTINGS) <= ClientLimits.AnswerBurst + 5);
+    }
+
+    [TestMethod]
+    public void AConnectionThatClosesWhileItsMessageIsHandledLeavesNobodyBehind()
+    {
+        var late = Connect();
+        late.Disconnect();
+        Handle(late, MessageType.SYNC, RawSRSConnection.NewClient("Late"));
+        Assert.AreEqual(0, _clients.Count, "the client");
+
+        var (gateway, _) = Join("Gate");
+        gateway.Disconnect();
+        Handle(gateway, MessageType.GATEWAY_CLIENT_FULL_UPDATE, RawSRSConnection.NewClient("Ben"));
+        Assert.AreEqual(0, _clients.Count, "one it speaks for");
+    }
+
+    [TestMethod]
+    public void VoiceIsLimitedToMuchMoreThanSpeech()
+    {
+        var client = new ServerClient(RawSRSConnection.NewClient("Anna"), Guid.NewGuid(), null);
+        var sent = Enumerable.Range(0, 5000).Count(_ => client.Voice.Take());
+        Assert.IsTrue(sent is >= ClientLimits.VoiceBurst and < 1000, $"{sent} at once");
+
+        Thread.Sleep(200); // it goes on afterwards
+        Assert.IsTrue(client.Voice.Take());
+    }
+
     private sealed class Connection(IPAddress address, Action<Connection> closed) : IClientConnection
     {
         public bool Open { get; private set; } = true;
@@ -304,6 +415,8 @@ public class ClientRulesTests : IClientConnections
         public Action BeforeSent { get; set; }
         public Guid Id { get; } = Guid.NewGuid();
         public IPAddress Address => address;
+        public bool IsOpen => Open;
+        public bool IsLocal => IPAddress.IsLoopback(address);
         public ConnectionState State { get; } = new();
 
         public void Send(string message)

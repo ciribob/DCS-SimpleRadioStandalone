@@ -124,7 +124,7 @@ public class AvaloniaOverlayTests
         WithOverlay(1, (overlay, player) =>
         {
             GiveRadios(player, 3);
-            player.Radios.selected = 1;
+            player.Change(r => r.selected = 1);
             overlay.Refresh();
 
             overlay.Click(overlay.Group("Radio2").FindControl<Control>("RadioFrequency"), RawInputModifiers.RightMouseButton);
@@ -272,8 +272,8 @@ public class AvaloniaOverlayTests
             radio.secFreq = 0;
         }
 
-        player.Radios.control = PlayerRadios.RadioSwitchControls.HOTAS;
-        player.Radios.LastUpdate = MonotonicClock.Ticks;
+        player.Change(r => r.control = PlayerRadios.RadioSwitchControls.HOTAS);
+        player.Change(r => r.LastUpdate = MonotonicClock.Ticks);
     }
 
     private static Size SizeOnScreen(AvaloniaOverlayDriver overlay, string group, string part)

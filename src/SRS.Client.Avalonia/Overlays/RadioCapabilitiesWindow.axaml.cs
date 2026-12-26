@@ -15,7 +15,7 @@ public partial class RadioCapabilitiesWindow : Window
 
     public RadioCapabilitiesWindow(ClientSession session)
     {
-        var capabilities = new RadioCapabilitiesViewModel(session, TranslatedOverlayWords.Get());
+        var capabilities = new RadioCapabilitiesViewModel(session, TranslatedWords.Get());
         DataContext = capabilities;
         InitializeComponent();
         _refresh.Tick += (_, _) => capabilities.Refresh();

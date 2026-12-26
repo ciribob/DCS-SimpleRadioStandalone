@@ -32,7 +32,7 @@
                                 <Button Command="{Binding ResetOverlayCommand}" Content="{x:Static p:ClientTexts.Reset}" />
                             </HeaderedContentControl>
                             <HeaderedContentControl Classes="setting" Header="{x:Static p:ClientTexts.RadioOverlayTaskbarItem}">
-                                <ToggleSwitch IsChecked="{Binding RadioOverlayTaskbarItem}" />
+                                <ToggleSwitch IsChecked="{Binding HideRadioOverlayTaskbarItem}" />
                             </HeaderedContentControl>
                             <HeaderedContentControl Classes="setting" Header="{x:Static p:ClientTexts.RefocusDCS}" IsEnabled="{x:Static a:SettingsPage.IsWindows}">
                                 <ToggleSwitch IsChecked="{Binding RefocusDCS}" />
@@ -80,7 +80,7 @@
                                 <ToggleSwitch IsChecked="{Binding VOXEnabled}" />
                             </HeaderedContentControl>
                             <HeaderedContentControl Classes="setting" Header="{x:Static p:ClientTexts.VOXMinimimumTXTime}">
-                                <a:SettingSlider Minimum="0" Maximum="2000" TickFrequency="100" SmallChange="100" LargeChange="200" Left="{x:Static p:ClientTexts.VOXMinimimumTXTime0}" Middle="{x:Static p:ClientTexts.VOXMinimimumTXTime1000}" Right="{x:Static p:ClientTexts.VOXMinimimumTXTime2000}" Value="{Binding VOXMinimimumTXTime}" />
+                                <a:SettingSlider Minimum="0" Maximum="2000" TickFrequency="100" SmallChange="100" LargeChange="200" Left="{x:Static p:ClientTexts.VOXMinimimumTXTime0}" Middle="{x:Static p:ClientTexts.VOXMinimimumTXTime1000}" Right="{x:Static p:ClientTexts.VOXMinimimumTXTime2000}" Value="{Binding VOXMinimumTXTime}" />
                             </HeaderedContentControl>
                             <HeaderedContentControl Classes="setting" Header="{x:Static p:ClientTexts.VOXMode}" ToolTip.Tip="{x:Static p:ClientTexts.ToolTipVOXSensitivity}">
                                 <a:SettingSlider Minimum="0" Maximum="3" TickFrequency="1" SmallChange="1" LargeChange="1" Left="{x:Static p:ClientTexts.VOXModeHigher}" Right="{x:Static p:ClientTexts.VOXModeLower}" Value="{Binding VOXMode}" />

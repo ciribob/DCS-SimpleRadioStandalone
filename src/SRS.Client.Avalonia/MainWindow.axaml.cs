@@ -1,14 +1,12 @@
 using System;
 using System.Linq;
 using System.Runtime;
-using System.Threading.Tasks;
 using Avalonia;
 using Avalonia.Controls;
 using Avalonia.Input;
 using Avalonia.Interactivity;
 using Avalonia.Threading;
 using NLog;
-using SRS.Adapters.DCS;
 using SRS.Audio.Devices;
 using SRS.Audio.Devices.MiniAudio;
 using SRS.Audio.Devices.Wasapi;
@@ -20,7 +18,6 @@ using SRS.Input.DirectInput;
 using SRS.Input.Linux;
 using SRS.Protocol;
 using SRS.Settings;
-using SRS.Updates;
 
 namespace SRS.Client.Avalonia;
 
@@ -28,11 +25,9 @@ namespace SRS.Client.Avalonia;
 public partial class MainWindow : Window
 {
     private static readonly Logger Logger = LogManager.GetCurrentClassLogger();
-    private readonly DCSAutoConnect _autoConnect;
-    private readonly MainViewModel _main;
+    private readonly DesktopClient _client;
     private readonly ISettingsStore<AppSettings> _settings;
     private readonly DispatcherTimer _timer = new() { Interval = TimeSpan.FromMilliseconds(100) };
-    private readonly ClientWindows _windows;
 
     public MainWindow(ISRSClient client, IClientDialogs dialogs, string? host)
     {
@@ -44,24 +39,13 @@ public partial class MainWindow : Window
         TitleText.Text = Title.ToUpperInvariant();
         if (!OperatingSystem.IsWindows()) UseTitleBarOfTheSystem();
 
-        _windows = new ClientWindows(this, session, dialogs);
-        var keys = new DesktopKeys(() => OpenKeys(session.Settings), session, dialogs);
-        keys.Pressed += _windows.Press;
-        var devices = OpenSoundSystem();
-
-        _main = new MainViewModel(client, new DesktopAudio(devices, keys, session.Settings), dialogs, _windows,
-            new CsvFavouriteServerStore(Environment.CurrentDirectory), keys, new GitHubUpdates());
-        DataContext = _main;
-        _timer.Tick += (_, _) => _main.Refresh();
+        _client = new DesktopClient(client, OpenSoundSystem(), () => OpenKeys(session.Settings), dialogs,
+            new ClientWindows(this, session, dialogs));
+        DataContext = _client.Main;
+        _timer.Tick += (_, _) => _client.Main.Refresh();
         _timer.Start();
-
-        _autoConnect = new DCSAutoConnect(() => DCSSettings.In(session.Settings).Current.DCSAutoConnectPort,
-            _main.Connection.OfferAsync);
-        _autoConnect.Start();
         MoveToSavedPlace();
-        _ = _main.CheckForUpdateAsync();
-
-        if (host != null) _ = ConnectLaterAsync(host);
+        _client.Start(host);
     }
 
     /// <summary>Elsewhere it can't be replaced, so there would be two.</summary>
@@ -84,9 +68,7 @@ public partial class MainWindow : Window
     {
         base.OnClosing(e);
         _timer.Stop();
-        _autoConnect.Dispose();
-        _main.Close();
-        _windows.CloseAll();
+        _client.Dispose();
 
         // a minimised window is far outside the screen
         if (WindowState == WindowState.Minimized || !IsVisible) return;
@@ -100,16 +82,6 @@ public partial class MainWindow : Window
         base.OnPropertyChanged(change);
         if (change.Property == WindowStateProperty && WindowState == WindowState.Minimized && _settings.Current.MinimiseToTray)
             Hide();
-    }
-
-    private async Task ConnectLaterAsync(string address)
-    {
-        await Task.Delay(2000);
-        if (_main.Connection.IsConnected) return;
-
-        Logger.Info($"Received -host={address} argument, connecting to {address}");
-        _main.Connection.ServerAddress = address;
-        await _main.Connection.ConnectAsync();
     }
 
     /// <summary>Windows that were on a screen that is gone go back to the first one.</summary>
@@ -162,7 +134,7 @@ public partial class MainWindow : Window
 
     private void Position_PointerPressed(object? sender, PointerPressedEventArgs e)
     {
-        if (e.GetCurrentPoint(this).Properties.IsLeftButtonPressed) _main.ShowPositionCommand.Execute(null);
+        if (e.GetCurrentPoint(this).Properties.IsLeftButtonPressed) _client.Main.ShowPositionCommand.Execute(null);
     }
 
     private void Favourites_Click(object? sender, RoutedEventArgs e)

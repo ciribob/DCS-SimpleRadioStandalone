@@ -1,6 +1,6 @@
 # Progress of the rebuild
 
-25 December 2026, branch `modernisation/phase1-tests` (draft pull request
+26 December 2026, branch `modernisation/phase1-tests` (draft pull request
 [1047](https://github.com/ciribob/DCS-SimpleRadioStandalone/pull/1047)), compared with 2.5.0.0.
 
 **The rebuild works on Windows and does everything 2.5.0.0 does. It isn't ready to release:** two people still have to test the
@@ -21,6 +21,8 @@ voice, and a few decisions are open. Old and new clients and servers work togeth
 220 bugs are listed in [known-bugs.md](known-bugs.md), many of them older than the rebuild, and about 175 are fixed. The most
 serious let any program remove or rename other players, or silence everyone. What users will notice is in
 [changes-since-2.5.0.0.md](changes-since-2.5.0.0.md).
+
+The manual is now in the repository and published at <https://ciribob.github.io/DCS-SimpleRadioStandalone/>. It replaces the wiki.
 
 ## What has been tested
 

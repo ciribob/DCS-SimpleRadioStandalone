@@ -133,7 +133,7 @@ internal class ClientAudioProvider : AudioProvider
         
         var ambientEffectProg = _ambientEffectProgress[receiveRadio];
 
-        if (effect.Loaded)
+        if (effect is { Loaded: true, AudioEffectFloat.Length: > 0 })
         {
             var cockpitVolume = Decibels.ConvertRadioVolumeSlider(settings.AmbientCockpitNoiseVolume, true);
             ambientEffectProg[abType] = VoiceMath.MixLoop(pcmAudio, effect.AudioEffectFloat, vol * cockpitVolume,

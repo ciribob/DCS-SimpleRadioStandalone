@@ -90,4 +90,9 @@ Each fix would change what 2.5.0.0 does, so none is made yet.
 | 249 | JF-17 on datalink channel 200: the overlay always shows 127 | Fix after the release. Only the number shown is wrong |
 | 250 | IDENT with the cockpit's push-to-talk never starts in the F-5E, F-100D and F-104C | Fix, once tried in DCS |
 | 251 | F-100D and La-7 have no cockpit sound | Use an existing sound, or record one |
+| 257 | With **Default Microphone**, SRS switches to the new default if the microphone is unplugged, so a webcam's could go live. 2.5.0.0 was silent until you reconnected | Stay silent until the same one returns, as you decided for a chosen microphone |
+| 258 | After **Stop**, Instructor Mode still names the aircraft, and opening its list starts it again | Clear the choice, after the release |
+| 259 | The LotATC export stops at about 155 players, because everybody goes into one UDP packet | Ask LotATC whether the list may be split |
+| 260 | A new gateway can't change somebody it added on a 2.5.0.0 server | Documented for authors. Work around it if a gateway needs it |
+| 261 | The updater only takes a beta whose release has "beta" in its **title**, but `release.yml` calls every release "Release x" | Put "beta" in the title of the beta by hand, or testers get the last stable version again |
 | 239 | A program that adds radios after joining isn't announced for up to 3 minutes. Not SRS itself | Fix, after the release |

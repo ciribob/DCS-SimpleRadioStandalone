@@ -72,7 +72,9 @@ public sealed class ClientParts : IDisposable
     {
         var session = new ClientSession(_settings);
         var client = new SRSClient(session, s => new DCSAdapter(s), s => new LotATCAdapter(s),
-            s => new VAICOMAdapter(s), s => new UDPCommandListener(s));
+            s => new VAICOMAdapter(s), s => new UDPCommandListener(s),
+            s => new WebSocketCommandListener(s, LotATCAdapter.PortFor));
+        // without a client.VoiceDetector, voice detection on the intercom's hot mic only looks at the volume
 
         Main = new MainViewModel(client, new ClientAudio(devices, _settings), dialogs, windows(session),
             new CsvFavouriteServerStore(Environment.CurrentDirectory), keys, new GitHubUpdates());

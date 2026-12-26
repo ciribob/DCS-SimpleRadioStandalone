@@ -159,8 +159,8 @@ internal sealed class ClientRules(
         if (connection.Address is not { } address) return false;
         if (addresses.Item2.Contains(address)) return true;
 
-        Repeated.Warn("gateway " + address, $"Ignoring a gateway from {address}. To allow it, add the address to " +
-                                            "GATEWAY_ALLOWED_IPS in server.cfg and connect the gateway again");
+        Repeated.Warn("gateway " + address, $"Ignoring a gateway from {address}. To allow it, close the server, add the address to " +
+                                            "GATEWAY_ALLOWED_IPS in server.cfg and start the server again");
         return false;
     }
 

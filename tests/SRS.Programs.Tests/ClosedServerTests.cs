@@ -18,6 +18,9 @@ public class ClosedServerTests
     [DataRow(@"--cfg=""C:\my srs\two.cfg"" --port=1", @"C:\my srs\two.cfg")]
     [DataRow(@"""-cfg=C:\my srs\two.cfg"" --port=1", @"C:\my srs\two.cfg")]
     [DataRow(@"""--cfg=C:\my srs\two.cfg""", @"C:\my srs\two.cfg")]
+    [DataRow(@"-c C:\srs\two.cfg --port=1", @"C:\srs\two.cfg")]
+    [DataRow(@"--port=1 --cfg ""C:\my srs\two.cfg""", @"C:\my srs\two.cfg")]
+    [DataRow("--consoleLogs true", "server.cfg")]
     public void TheSettingsFileIsKnown(string arguments, string file)
     {
         Assert.AreEqual(file, ClosedServer.SettingsFile(arguments));

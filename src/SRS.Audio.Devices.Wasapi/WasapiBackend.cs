@@ -38,16 +38,35 @@ public sealed class WasapiBackend : IAudioBackend
         }
     }
 
+    public void Unmute(string? deviceId)
+    {
+        if (WineDetector.IsRunningUnderWine()) return;
+
+        try
+        {
+            using var device = Input(deviceId);
+            device.AudioEndpointVolume.Mute = false;
+        }
+        catch (Exception ex)
+        {
+            Logger.Warn(ex, "Failed to forcibly unmute: " + ex.Message);
+        }
+    }
+
     public IAudioStream OpenInput(string? deviceId, int sampleRate, AudioCaptured captured)
     {
-        var device = deviceId == null ? WasapiCapture.GetDefaultCaptureDevice() : Find(deviceId);
-        return new WasapiInput(device, sampleRate, captured, NeedsManagedResampler.Value);
+        return new WasapiInput(Input(deviceId), sampleRate, captured, NeedsManagedResampler.Value);
     }
 
     public IAudioStream OpenOutput(string? deviceId, ISampleProvider source, TimeSpan buffer)
     {
         var device = deviceId == null ? SRSWasapiOut.GetDefaultAudioEndpoint() : Find(deviceId);
         return new WasapiOutput(device, source, buffer, NeedsManagedResampler.Value);
+    }
+
+    private static MMDevice Input(string? id)
+    {
+        return id == null ? WasapiCapture.GetDefaultCaptureDevice() : Find(id);
     }
 
     private static MMDevice Find(string id)

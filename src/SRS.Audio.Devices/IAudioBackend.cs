@@ -20,6 +20,15 @@ public interface IAudioBackend
     /// <summary>Whether a microphone or speakers with this id could be opened now. Cheap enough to ask all the time.</summary>
     bool IsAvailable(string deviceId);
 
+    /// <summary>
+    ///     Turns on a microphone that is muted in the system, because the user is about to use it. Not when it is opened again
+    ///     later: then the user may have muted it on purpose.
+    /// </summary>
+    /// <param name="deviceId">Null for the one the system uses by default.</param>
+    void Unmute(string? deviceId)
+    {
+    }
+
     /// <summary>Opens a microphone. Nothing is recorded before <see cref="IAudioStream.Start" />.</summary>
     /// <param name="deviceId">Null for the one the system uses by default.</param>
     /// <param name="sampleRate">What <paramref name="captured" /> gets, always mono.</param>

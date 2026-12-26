@@ -9,6 +9,9 @@ using System.Text;
 using System.Threading;
 using System.Threading.Tasks;
 using Microsoft.VisualStudio.TestTools.UnitTesting;
+using SRS.Audio.ThirdParty.Opus.Core;
+using SRS.Audio.ThirdParty.Opus;
+using SRS.Audio.Receiving;
 using SRS.Client.Core;
 using SRS.Client.Core.Voice;
 using SRS.Protocol;
@@ -318,6 +321,51 @@ public class SRSClientTests
         Assert.IsFalse(Hears(ben));
         Talk(anna);
         TestServer.WaitFor(() => Hears(ben), "what she says now");
+    }
+
+    [TestMethod]
+    [Timeout(30000)]
+    public async Task SomebodyWhoReconnectsWhileTalkingIsHeard() // was known bug #253
+    {
+        await using var anna = Client("Anna", 251e6);
+        await using var ben = Client("Ben", 251e6);
+        await ben.ConnectAsync(TestServer.Endpoint);
+        await anna.ConnectAsync(TestServer.Endpoint);
+        TestServer.WaitFor(() => anna.Voice.Ready && ben.Voice.Ready &&
+                                 ben.Session.CountListeners(251e6, Modulation.AM) == 1, "both");
+        for (var i = 0; i < 4; i++) Talk(anna);
+        TestServer.WaitFor(() => Hears(ben), "her voice");
+        var voice = Voice();
+        var next = anna.Session.Voice.NextNumber;
+        Assert.IsTrue(next > 50, $"{next}");
+
+        await anna.DisconnectAsync();
+        TestServer.WaitFor(() => ben.Session.CountListeners(251e6, Modulation.AM) == 0, "her to be gone");
+        // her last packet comes after the news that she left
+        ((IVoiceOutput)ben.Voice.Mixer).Play(new ClientAudio
+        {
+            OriginalClientGuid = anna.Session.Guid, EncodedAudio = voice, PacketNumber = next, Ambient = new Ambient(),
+            ReceivedRadio = 1, Frequency = 251e6, Volume = 1, Decryptable = true
+        });
+        for (var i = 0; i < 20; i++) Hears(ben);
+
+        await anna.ConnectAsync(TestServer.Endpoint);
+        TestServer.WaitFor(() => anna.Voice.Ready && ben.Session.CountListeners(251e6, Modulation.AM) == 1, "her again");
+        ben.Session.Player.Receiving[1] = null;
+        Talk(anna);
+        TestServer.WaitFor(() => Hears(ben), "her voice again");
+        Assert.IsTrue(anna.Session.Voice.NextNumber > next);
+    }
+
+    /// <summary>40 ms, encoded.</summary>
+    private static byte[] Voice()
+    {
+        using var encoder = OpusEncoder.Create(Constants.MIC_SAMPLE_RATE, 1, Application.Voip);
+        var sound = Enumerable.Range(0, Constants.MIC_SAMPLE_RATE / 25).Select(i => (short)(8000 * Math.Sin(i * 0.17))).ToArray();
+        var bytes = new byte[sound.Length * 2];
+        Buffer.BlockCopy(sound, 0, bytes, 0, bytes.Length);
+        var opus = encoder.Encode(bytes, bytes.Length, out var length);
+        return opus[..length];
     }
 
     private static void Talk(ISRSClient client)

@@ -60,6 +60,16 @@ public class VoiceDevicesTests
     }
 
     [TestMethod]
+    public void AMicrophoneIsUnmutedOnce() // was known bug #254
+    {
+        _devices.StartMicrophone("headset");
+        _backend.Streams[0].Fail();
+        Assert.IsTrue(SpinWait.SpinUntil(() => _backend.Opened.Count == 2, 10000), "not opened again");
+
+        CollectionAssert.AreEqual(new[] { "headset" }, _backend.Unmuted);
+    }
+
+    [TestMethod]
     public void TheMicrophoneReachesTheVoice()
     {
         _devices.StartMicrophone();

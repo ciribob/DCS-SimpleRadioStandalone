@@ -91,6 +91,8 @@ namespace Installer
 
             if (!CheckExtracted())
             {
+                if (IsSilentServer()) Environment.Exit(1);
+
                 MessageBox.Show(
                     Properties.Resources.MsgBoxExtractedText,
                     Properties.Resources.MsgBoxExtracted,
@@ -339,6 +341,9 @@ namespace Installer
                 {
                     _progressBarDialog.UpdateProgress(true, "Error with Installation");
 
+                    // nobody is there to close a message, and it would stop the next update
+                    if (IsSilentServer()) Environment.Exit(1);
+
                     MessageBox.Show(
                         Properties.Resources.MsgBoxInstallErrorText,
                         Properties.Resources.MsgBoxInstallError,
@@ -570,7 +575,6 @@ namespace Installer
                 DeleteFileIfExists(programPath + "\\opus.dll");
                 DeleteFileIfExists(programPath + "\\speexdsp.dll");
                 DeleteFileIfExists(programPath + "\\awacs-radios.json");
-                DeleteFileIfExists(programPath + "\\SRS-AutoUpdater.exe");
                 DeleteFileIfExists(programPath + "\\SR-Server.exe");
                 DeleteFileIfExists(programPath + "\\serverlog.txt");
                 DeleteFileIfExists(programPath + "\\clientlog.txt");
@@ -862,6 +866,32 @@ namespace Installer
             }
         }
 
+        /// <summary>With -wait, the updater still runs. Windows lets a running program be renamed, but not replaced.</summary>
+        private void CopyUpdater(string path)
+        {
+            var updater = path + "\\SRS-AutoUpdater.exe";
+            var old = updater + ".old";
+            try
+            {
+                File.Delete(old);
+            }
+            catch (Exception)
+            {
+                // it runs too
+            }
+
+            try
+            {
+                File.Copy(_currentDirectory + "\\SRS-AutoUpdater.exe", updater, true);
+            }
+            catch (Exception ex) when (ex is IOException or UnauthorizedAccessException)
+            {
+                Logger.Info("The updater is running: renaming it");
+                File.Move(updater, old, true);
+                File.Copy(_currentDirectory + "\\SRS-AutoUpdater.exe", updater, true);
+            }
+        }
+
         private void InstallProgram(string path)
         {
             try
@@ -898,7 +928,7 @@ namespace Installer
             {
             }
 
-            File.Copy(_currentDirectory + "\\SRS-AutoUpdater.exe", path + "\\SRS-AutoUpdater.exe", true);
+            CopyUpdater(path);
 
             File.Copy(_currentDirectory + "\\Examples.txt", path + "\\Examples.txt", true);
             File.Copy(_currentDirectory + "\\Readme.txt", path + "\\Readme.txt", true);

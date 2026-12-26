@@ -29,6 +29,7 @@ public sealed class ClientSession
     /// <param name="sounds">To share them with another session.</param>
     public ClientSession(ClientSettingsStore settings, RadioSounds? sounds = null)
     {
+        Voice = new VoiceSender(Guid);
         Settings = settings;
         Sounds = sounds ?? new RadioSounds();
         Player = new PlayerState(() => Server.Current) { ExternalAWACSSelected = false };
@@ -46,6 +47,12 @@ public sealed class ClientSession
 
     /// <summary>What identifies this client on a server.</summary>
     public string Guid { get; } = ShortGuid.NewGuid();
+
+    /// <summary>
+    ///     Numbers the player's voice over all connections. Starting at 1 again, those who still wait for the next packet of
+    ///     the last connection would drop the voice as too late.
+    /// </summary>
+    internal VoiceSender Voice { get; }
 
     public ClientSettingsStore Settings { get; }
     public RadioSounds Sounds { get; }

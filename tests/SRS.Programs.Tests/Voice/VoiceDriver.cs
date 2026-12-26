@@ -58,7 +58,7 @@ internal sealed class VoiceDriver : IDisposable
         _udp.Connect();
         var output = new Output(this);
         _ptt = new PushToTalk(_session);
-        _transmitter = new VoiceTransmitter(_session, _ptt, _udp, output);
+        _transmitter = new VoiceTransmitter(_session, _ptt, _udp, new VoiceSender(Guid), output);
         _receiver = new VoiceReceiver(_session, _ptt, _udp, output);
         _receiver.Start();
         if (!SpinWait.SpinUntil(() => _udp.Ready, 5000)) throw new TimeoutException("no answer from the server");

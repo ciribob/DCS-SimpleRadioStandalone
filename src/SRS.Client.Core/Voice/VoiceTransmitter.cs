@@ -15,11 +15,12 @@ internal sealed class VoiceTransmitter(
     ClientSession session,
     PushToTalk ptt,
     VoiceConnection connection,
+    VoiceSender sender,
     IVoiceOutput output)
 {
     private static readonly Logger Logger = LogManager.GetCurrentClassLogger();
-    private readonly VoiceSender _sender = new(session.Guid);
     private long _lastSpeech;
+    private volatile bool _stopped;
 
     /// <summary>Call this for every frame of the microphone, also while the player isn't talking.</summary>
     /// <param name="opus">The frame, encoded. The packet keeps it.</param>
@@ -27,6 +28,9 @@ internal sealed class VoiceTransmitter(
     /// <returns>What was sent, or null.</returns>
     public ClientAudio? Send(byte[] opus, bool speech)
     {
+        // the microphone can still be running
+        if (_stopped) return null;
+
         // without a game or External AWACS mode there are no radios to send on
         if (connection.Ready && session.Player.Radios.IsCurrent())
         {
@@ -47,9 +51,10 @@ internal sealed class VoiceTransmitter(
         return null;
     }
 
-    /// <summary>The connection ends: no longer sending, without a tone.</summary>
+    /// <summary>The connection ends: no longer sending, without a tone. For good.</summary>
     internal void Stop()
     {
+        _stopped = true;
         session.Player.Sending.IsSending = false;
     }
 
@@ -79,7 +84,7 @@ internal sealed class VoiceTransmitter(
             modulations.Add((byte)radio.modulation);
         }
 
-        _sender.Send(connection, opus, frequencies.ToArray(), modulations.ToArray(), encryptions.ToArray(), unitId);
+        sender.Send(connection, opus, frequencies.ToArray(), modulations.ToArray(), encryptions.ToArray(), unitId);
 
         var main = session.Player.Radios.radios[sendingOn];
         var sending = session.Player.Sending;
@@ -104,7 +109,7 @@ internal sealed class VoiceTransmitter(
             LineOfSightLoss = 0,
             RecevingPower = 0,
             ReceivedRadio = sendingOn,
-            PacketNumber = _sender.NextNumber,
+            PacketNumber = sender.NextNumber,
             ReceiveTime = MonotonicClock.Ticks,
             OriginalClientGuid = session.Guid,
             Ambient = session.Player.Radios.ambient

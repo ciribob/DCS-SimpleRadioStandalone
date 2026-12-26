@@ -2,6 +2,7 @@ using System;
 using System.Diagnostics;
 using System.IO;
 using System.Runtime.InteropServices;
+using System.Text.RegularExpressions;
 using NLog;
 
 namespace Installer
@@ -38,7 +39,12 @@ namespace Installer
         internal static string SettingsFile(string arguments)
         {
             var at = arguments.IndexOf("-cfg=", StringComparison.OrdinalIgnoreCase);
-            if (at < 0) return "server.cfg";
+            if (at < 0)
+            {
+                // the command line server also takes -c C:\x.cfg and --cfg C:\x.cfg
+                var option = Regex.Match(arguments, """(?:^|\s)(?:-c|--cfg)\s+(?:"([^"]+)"|(\S+))""");
+                return option.Success ? option.Groups[1].Value + option.Groups[2].Value : "server.cfg";
+            }
 
             // -cfg=C:\some folder\server.cfg may have quotes around the path, or around all of it
             var quoted = at > 0 && (arguments[at - 1] == '"' || (at > 1 && arguments[at - 1] == '-' && arguments[at - 2] == '"'));

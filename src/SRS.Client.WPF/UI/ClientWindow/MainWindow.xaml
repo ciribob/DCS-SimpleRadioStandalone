@@ -212,8 +212,9 @@
                                     HorizontalAlignment="Center">
                             <StackPanel Margin="0" Orientation="Horizontal" HorizontalAlignment="Left">
                                 <Label x:Name="PresetsFolderLabel" Width="215" HorizontalAlignment="Center"
-                                       Content="{Binding PresetsFolderName, TargetNullValue=(default)}"
-                                       ToolTip="{Binding PresetsFolder}" />
+                                       ToolTip="{Binding PresetsFolder}">
+                                    <TextBlock Text="{Binding PresetsFolderName, TargetNullValue=(default)}" />
+                                </Label>
                             </StackPanel>
                          
                             <StackPanel Margin="0" Orientation="Horizontal" HorizontalAlignment="Right"
@@ -377,8 +378,9 @@
                                 </Image.Source>
                             </Image>
                             <Separator Style="{StaticResource {x:Static ToolBar.SeparatorStyleKey}}" />
-                            <Label HorizontalAlignment="Center" HorizontalContentAlignment="Center"
-                                   Content="{Binding Path=Status.ControllerToolName, TargetNullValue=LotATC, FallbackValue=LotATC}" />
+                            <Label HorizontalAlignment="Center" HorizontalContentAlignment="Center">
+                                <TextBlock Text="{Binding Path=Status.ControllerToolName, TargetNullValue=LotATC, FallbackValue=LotATC}" />
+                            </Label>
                             <Image x:Name="LotATCConnectionStatus"
                                    Height="26"
                                    HorizontalAlignment="Center"

@@ -156,6 +156,7 @@ local function exportRadioC130J30(_data, SR)
          handleCockpitButtons()
     elseif _seat == 2 then -- Load Master
         _data.control = 0
+        _data.capabilities = { dcsPtt = false, dcsIFF = false, dcsRadioSwitch = false, intercomHotMic = false, desc = "" }
         for _, _radio in pairs(_data.radios) do
             _radio.volMode = 1
         end
@@ -179,6 +180,7 @@ local function exportRadioC130J30(_data, SR)
         handleCockpitButtons()
     elseif _seat == 4 then -- Load Master Front
         _data.control = 0
+        _data.capabilities = { dcsPtt = false, dcsIFF = false, dcsRadioSwitch = false, intercomHotMic = false, desc = "" }
         for _, _radio in pairs(_data.radios) do
             _radio.volMode = 1
         end

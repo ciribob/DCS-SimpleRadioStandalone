@@ -23,16 +23,6 @@ internal sealed class WasapiInput : IAudioStream
         _managedResampler = managedResampler;
         _wanted = new WaveFormat(sampleRate, 16, 1);
 
-        if (!WineDetector.IsRunningUnderWine())
-            try
-            {
-                device.AudioEndpointVolume.Mute = false;
-            }
-            catch (Exception ex)
-            {
-                Logger.Warn(ex, "Failed to forcibly unmute: " + ex.Message);
-            }
-
         _capture = new WasapiCapture(device, true) { ShareMode = AudioClientShareMode.Shared };
         _capture.DataAvailable += OnDataAvailable;
         _capture.RecordingStopped += OnStopped;

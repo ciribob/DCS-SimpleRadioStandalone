@@ -351,7 +351,7 @@ The following keys affect protocol behavior:
 | `IRL_RADIO_TX` | Clients model half-duplex transmit blocking. |
 | `IRL_RADIO_RX_INTERFERENCE` | Clients mix interference from simultaneous transmissions. |
 | `SHOW_TRANSMITTER_NAME` | Clients may display transmitter names. |
-| `RADIO_EFFECT_OVERRIDE` | Clients apply radio audio effects. |
+| `RADIO_EFFECT_OVERRIDE` | Clients turn off radio audio effects on the global lobby frequencies. |
 | `SERVER_PRESETS_ENABLED` | The `SERVER_PRESETS` document contains channel presets. |
 | `SERVER_EAM_RADIO_PRESET_ENABLED` | The `SERVER_EAM_RADIO_PRESET` document contains custom EAM radios. |
 
@@ -879,9 +879,9 @@ and `RadioData.Name` are lower-cased, stripped of non-alphanumeric characters, a
 | Default client idle timeout | `600` s |
 | Opus application | `Application.Voip` |
 
-The server's settings dictionary has the settings in `ServerSettings.SentToClients`, with defaults for
-what its configuration file doesn't have, plus the `SERVER_PRESETS` and `SERVER_EAM_RADIO_PRESET` JSON documents when
-enabled. It does not include the bind address, the port, HTTP server settings, or the EAM
+The server's settings dictionary has the settings in `ServerRules.RulesMap`, with defaults for
+what its configuration file doesn't have, plus the `SERVER_PRESETS` and `SERVER_EAM_RADIO_PRESET` JSON documents,
+which are `{}` and `[]` when off. It does not include the bind address, the port, HTTP server settings, or the EAM
 passwords.
 
 ### A.6 Tests

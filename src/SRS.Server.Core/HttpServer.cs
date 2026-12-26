@@ -90,8 +90,11 @@ internal class HttpServer
             }
             catch (Exception ex) when (ex is HttpListenerException or ObjectDisposedException or InvalidOperationException)
             {
-                // stopped
-                return;
+                if (!listener.IsListening) return;
+
+                Logger.Warn(ex, "Error waiting for a HTTP request");
+                await Task.Delay(1000);
+                continue;
             }
 
             try

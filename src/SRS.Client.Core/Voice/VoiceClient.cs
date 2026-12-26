@@ -29,7 +29,7 @@ public sealed class VoiceClient : IDisposable
         _connection = new VoiceConnection(session.Guid, server);
         PushToTalk = new PushToTalk(session);
         Mixer = new VoiceMixer(context, _recording);
-        _transmitter = new VoiceTransmitter(session, PushToTalk, _connection, Mixer);
+        _transmitter = new VoiceTransmitter(session, PushToTalk, _connection, session.Voice, Mixer);
         _receiver = new VoiceReceiver(session, PushToTalk, _connection, Mixer);
         Microphone = new Microphone(session, context, _recording, detector, _transmitter.Send);
     }

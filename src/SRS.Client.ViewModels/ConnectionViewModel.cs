@@ -237,7 +237,11 @@ public sealed partial class ConnectionViewModel : ObservableObject
 
         if (_client.Voice is not { } voice) return Task.CompletedTask;
 
-        voice.ReadyChanged += ready => IsVoiceConnected = ready;
+        voice.ReadyChanged += ready => _ = _ui.RunAsync(() =>
+        {
+            IsVoiceConnected = ready && IsConnected;
+            return Task.CompletedTask;
+        });
         try
         {
             _audio.Start(voice);

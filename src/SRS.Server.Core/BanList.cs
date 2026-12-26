@@ -50,6 +50,12 @@ internal sealed class BanList
     public void Add(IPAddress address)
     {
         _banned[address] = 0;
-        File.AppendAllText(_path, address + "\r\n");
+        File.AppendAllText(_path, (EndsWithinLine() ? "\r\n" : "") + address + "\r\n");
+    }
+
+    /// <summary>As after an edit by hand: the next address would become part of that line.</summary>
+    private bool EndsWithinLine()
+    {
+        return File.Exists(_path) && File.ReadAllText(_path) is { Length: > 0 } text && text[^1] != '\n';
     }
 }

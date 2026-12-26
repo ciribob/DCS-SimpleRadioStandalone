@@ -17,7 +17,7 @@ aux_links_new_tab: true
 gh_edit_link: true
 gh_edit_link_text: Improve this page
 gh_edit_repository: https://github.com/ciribob/DCS-SimpleRadioStandalone
-gh_edit_branch: master
+gh_edit_branch: modernisation/phase1-tests # master, once the rebuild is there
 gh_edit_source: docs
 gh_edit_view_mode: edit
 callouts:

@@ -7,6 +7,9 @@ nav_order: 1
 
 SimpleRadio Standalone (SRS) gives you voice over the radios of your aircraft in **DCS World**. You hear those who are on your frequency, with the right modulation, in range and with the right encryption key. It also works without DCS, for controllers and for other games.
 
+{: .warning }
+> These pages describe the **next** version of SRS, which isn't released yet. Nearly all of it is the same in 2.5.0.0. What isn't is marked *New after 2.5.0.0*.
+
 [Install SRS](install.md){: .btn .btn-primary }
 [First steps](quick-start.md){: .btn }
 

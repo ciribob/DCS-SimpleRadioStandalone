@@ -244,7 +244,7 @@ public class ReceivedVoiceTests
                 {
                     EncodedAudio = encoded.AsSpan(0, length).ToArray(), ClientGuid = Sender,
                     OriginalClientGuid = Sender,
-                    ReceivedRadio = radio, Frequency = 251e6, Modulation = (short)modulation, Volume = 1,
+                    ReceivedRadio = radio, Frequency = 251e6, Modulation = modulation, Volume = 1,
                     Decryptable = true, PacketNumber = (ulong)packet + 1, Ambient = new Ambient()
                 });
             }

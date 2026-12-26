@@ -263,8 +263,8 @@ public class VoiceRecordingTests
     private static string Describe(ClientAudio audio)
     {
         return string.Create(CultureInfo.InvariantCulture,
-            $"#{audio.PacketNumber} from {audio.ClientGuid} original={audio.OriginalClientGuid} radio={audio.ReceivedRadio} {audio.Frequency}/{(Modulation)audio.Modulation} " +
-            $"key={audio.Encryption} decryptable={audio.Decryptable} volume={audio.Volume:0.###} unit={audio.UnitId} loss={audio.RecevingPower:0.####}/{audio.LineOfSightLoss:0.###} " +
+            $"#{audio.PacketNumber} from {audio.ClientGuid} original={audio.OriginalClientGuid} radio={audio.ReceivedRadio} {audio.Frequency}/{audio.Modulation} " +
+            $"key={audio.Encryption} decryptable={audio.Decryptable} volume={audio.Volume:0.###} unit={audio.UnitId} loss={audio.RangeLoss:0.####}/{audio.LineOfSightLoss:0.###} " +
             $"secondary={audio.IsSecondary} plain={audio.NoAudioEffects} ambient={audio.Ambient?.abType} audio={Convert.ToHexString(audio.EncodedAudio)}");
     }
 }

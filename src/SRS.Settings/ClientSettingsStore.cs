@@ -10,15 +10,25 @@ public sealed class ClientSettingsStore : FileSettingsStore<ClientSettings>, IDi
 {
     private readonly Dictionary<Type, object> _parts = new();
 
-    public ClientSettingsStore(string folder) : base(
-        new SettingsFile(Path.Combine(folder, "global.cfg"), "Client Settings", "Version"),
-        ClientSettings.Map, new ClientSettings())
+    /// <param name="folder">It has to exist. Empty for the current one.</param>
+    public ClientSettingsStore(string folder) : this(folder,
+        new SettingsFile(Path.Combine(folder, "global.cfg"), "Client Settings", "Version"))
+    {
+    }
+
+    private ClientSettingsStore(string? folder, SettingsFile file) : base(file, ClientSettings.Map, new ClientSettings())
     {
         Profiles = new ProfileStore(folder, this);
         Flush();
     }
 
     public ProfileStore Profiles { get; }
+
+    /// <summary>Settings and profiles that are never saved, for a program that has its own.</summary>
+    public static ClientSettingsStore InMemory()
+    {
+        return new ClientSettingsStore(null, SettingsFile.InMemory("Client Settings", "Version"));
+    }
 
     /// <summary>
     ///     Settings in the same file that this library knows nothing about, such as those of a game or of the windows. Every

@@ -142,8 +142,8 @@ public class VoiceAudioTests
             {
                 ClientGuid = sender, OriginalClientGuid = sender, EncodedAudio = packet.AudioPart1Bytes,
                 PacketNumber = packet.PacketNumber, ReceivedRadio = 1, Frequency = 251e6,
-                Modulation = (short)Modulation.AM,
-                Volume = 1, Decryptable = true, ReceiveTime = MonotonicClock.Ticks, Ambient = new Ambient()
+                Modulation = Modulation.AM,
+                Volume = 1, Decryptable = true, Ambient = new Ambient()
             });
     }
 

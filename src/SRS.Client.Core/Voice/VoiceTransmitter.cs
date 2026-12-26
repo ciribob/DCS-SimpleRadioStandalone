@@ -102,16 +102,13 @@ internal sealed class VoiceTransmitter(
         return new ClientAudio
         {
             Frequency = frequencies[0],
-            Modulation = modulations[0],
+            Modulation = (Modulation)modulations[0],
             EncodedAudio = opus,
             Encryption = encryptions[0],
             Volume = 1,
             Decryptable = true,
-            LineOfSightLoss = 0,
-            RecevingPower = 0,
             ReceivedRadio = sendingOn,
             PacketNumber = sender.NextNumber,
-            ReceiveTime = MonotonicClock.Ticks,
             OriginalClientGuid = session.Guid,
             Ambient = session.Player.Radios.ambient
         };

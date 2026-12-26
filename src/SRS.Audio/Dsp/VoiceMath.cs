@@ -11,12 +11,12 @@ internal static class VoiceMath
     ///     How much of a transmission is left after losses to range and terrain, from 0 to 1.
     ///     The loss counts twice, which is how weak signals have sounded since 2.3.0.1 (known bug #42).
     /// </summary>
-    /// <param name="receivingPower">The fraction of the maximum range the transmission had to cover.</param>
+    /// <param name="rangeLoss">The fraction of the maximum range the transmission had to cover.</param>
     /// <param name="lineOfSightLoss">0 is no loss.</param>
-    public static float VolumeAfterLoss(double receivingPower, float lineOfSightLoss)
+    public static float VolumeAfterLoss(double rangeLoss, float lineOfSightLoss)
     {
         // linear, from 15% down to 0% at the edge of the range
-        var volume = receivingPower > 0.85 ? (float)(1.0 - receivingPower) : 1f;
+        var volume = rangeLoss > 0.85 ? (float)(1.0 - rangeLoss) : 1f;
         if (lineOfSightLoss > 0) volume *= 1f - lineOfSightLoss;
         return volume * volume;
     }

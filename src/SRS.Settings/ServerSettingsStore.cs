@@ -11,9 +11,13 @@ public sealed class ServerSettingsStore : FileSettingsStore<ServerSettings>, IDi
 {
     public const string DefaultFileName = "server.cfg";
     private const string ServerSection = "Server Settings";
+    private const string VersionKey = "CONFIG_VERSION";
 
-    public ServerSettingsStore(string path = DefaultFileName) : base(Open(path), ServerSettings.Map,
-        new ServerSettings())
+    public ServerSettingsStore(string path = DefaultFileName) : this(new SettingsFile(path, ServerSection, VersionKey))
+    {
+    }
+
+    private ServerSettingsStore(SettingsFile file) : base(Prepare(file), ServerSettings.Map, new ServerSettings())
     {
         // with a blank key, sending a blank one would be enough to use the admin API
         if (string.IsNullOrWhiteSpace(Current.HttpServerApiKey))
@@ -22,18 +26,22 @@ public sealed class ServerSettingsStore : FileSettingsStore<ServerSettings>, IDi
         File.Flush();
     }
 
-    /// <summary>Where the file is.</summary>
-    public string Folder => Path.GetDirectoryName(File.FullPath)!;
+    /// <summary>Where the file is. Null if there is none.</summary>
+    public string? Folder => File.FullPath == "" ? null : Path.GetDirectoryName(File.FullPath);
+
+    /// <summary>Settings that are never saved, for a program that has its own.</summary>
+    public static ServerSettingsStore InMemory()
+    {
+        return new ServerSettingsStore(SettingsFile.InMemory(ServerSection, VersionKey));
+    }
 
     public void Dispose()
     {
         File.Dispose();
     }
 
-    private static SettingsFile Open(string path)
+    private static SettingsFile Prepare(SettingsFile file)
     {
-        var file = new SettingsFile(path, ServerSection, "CONFIG_VERSION");
-
         // very old versions called SERVER_PORT "port"
         file.Change(f =>
         {

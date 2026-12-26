@@ -295,7 +295,7 @@ internal class AudioRecordingManager
         var disallowedTone = _context.Recording.DisallowedAudioTone;
         foreach (var segment in segments)
         {
-            if (_context.TryGetClient(segment.OriginalClientGuid, out var client))
+            if (_context.TryGetClient(segment.Packet.OriginalClientGuid, out var client))
             {
                 var segmentSpan = segment.Audio.AsSpan();
                 if (mixLength < segmentSpan.Length)
@@ -314,7 +314,7 @@ internal class AudioRecordingManager
                 }
 
                 if (client.AllowRecord
-                    || segment.OriginalClientGuid == _clientGuid) // Assume that client intends to record their outgoing transmissions
+                    || segment.Packet.OriginalClientGuid == _clientGuid) // Assume that client intends to record their outgoing transmissions
                 {
                     SampleMath.MixArraysClipped(mixBuffer.AsSpan(0, segmentSpan.Length), segmentSpan);
                 }

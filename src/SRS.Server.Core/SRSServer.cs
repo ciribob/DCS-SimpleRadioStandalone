@@ -31,8 +31,8 @@ public sealed class SRSServer : IDisposable
     public SRSServer(ServerSettingsStore settings, string? directory = null)
     {
         _settings = settings;
-        _presets = new ServerPresets(Path.Combine(settings.Folder, "Presets"));
         _directory = directory ?? AppContext.BaseDirectory;
+        _presets = new ServerPresets(Path.Combine(settings.Folder ?? _directory, "Presets"));
         _bans = new BanList(Path.Combine(_directory, "banned.txt"));
     }
 

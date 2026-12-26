@@ -103,9 +103,10 @@ internal sealed class VoiceReceiver(
                 // one radio is enough, unless transmissions on the same frequency should disturb each other
                 if (i > 0 && !server.RealisticRadioRxInterference) continue;
 
-                var audio = Describe(packet, receiving[i], transmitter);
-                audio.NoAudioEffects = server.RadioEffectOverride && globalFrequencies.Contains(audio.Frequency);
-                output.Play(audio);
+                output.Play(Describe(packet, receiving[i], transmitter) with
+                {
+                    NoAudioEffects = server.RadioEffectOverride && globalFrequencies.Contains(receiving[i].Frequency)
+                });
             }
 
         Retransmit(packet, receiving, server.RetransmissionNodeLimit, globalFrequencies);
@@ -120,17 +121,14 @@ internal sealed class VoiceReceiver(
             EncodedAudio = packet.AudioPart1Bytes,
             PacketNumber = packet.PacketNumber,
             UnitId = packet.UnitId,
-            ReceiveTime = MonotonicClock.Ticks,
             Frequency = on.Frequency,
-            Modulation = on.Modulation,
+            Modulation = (Modulation)on.Modulation,
             Volume = Decibels.ConvertRadioVolumeSlider(on.ReceivingRadio.volume),
             ReceivedRadio = on.ReceivingState.ReceivedOn,
             Encryption = on.Encryption,
             Decryptable = on.Decryptable,
-            RadioReceivingState = on.ReceivingState,
             IsSecondary = on.ReceivingState.IsSecondary,
-            // 1.0 or more is total loss
-            RecevingPower = on.ReceivingPowerLossPercent,
+            RangeLoss = on.ReceivingPowerLossPercent,
             LineOfSightLoss = on.LineOfSightLoss,
             Ambient = transmitter?.RadioInfo?.ambient ?? new Ambient()
         };

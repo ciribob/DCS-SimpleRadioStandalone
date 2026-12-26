@@ -95,22 +95,7 @@ internal class VoiceJitterBuffer
             switch (status)
             {
                 case JitterBuffer<JitterBufferAudio>.Status.OK:
-                    _lastTransmission = new DeJitteredTransmission
-                    {
-                        Modulation = _packet.Data.Modulation,
-                        Frequency = _packet.Data.Frequency,
-                        Decryptable = _packet.Data.Decryptable,
-                        IsSecondary = _packet.Data.IsSecondary,
-                        ReceivedRadio = _packet.Data.ReceivedRadio,
-                        Volume = _packet.Data.Volume,
-                        NoAudioEffects = _packet.Data.NoAudioEffects,
-                        Guid = _packet.Data.Guid,
-                        OriginalClientGuid = _packet.Data.OriginalClientGuid,
-                        Encryption = _packet.Data.Encryption,
-                        ReceivingPower = _packet.Data.ReceivingPower,
-                        LineOfSightLoss = _packet.Data.LineOfSightLoss,
-                        Ambient = _packet.Data.Ambient,
-                    };
+                    _lastTransmission.Packet = _packet.Data.Packet;
 
                     break;
                 case JitterBuffer<JitterBufferAudio>.Status.Missing:

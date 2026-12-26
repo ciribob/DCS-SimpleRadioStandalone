@@ -190,7 +190,7 @@ public class AvaloniaOverlayTests
         {
             overlay.Window.Activate();
             GiveRadios(player, 5);
-            (player.Radios.radios[2].freqMin, player.Radios.radios[2].freqMax) = (1, 400e6);
+            player.Change(radios => (radios.radios[2].freqMin, radios.radios[2].freqMax) = (1, 400e6));
             overlay.Refresh();
             var frequency = overlay.Group("radio2").FindControl<TextBox>("RadioFrequency")!;
             Assert.IsTrue(frequency.Focus());
@@ -262,18 +262,21 @@ public class AvaloniaOverlayTests
 
     private static void GiveRadios(PlayerDriver player, int count)
     {
-        for (var id = 1; id <= 5; id++)
+        player.Change(radios =>
         {
-            var radio = player.Radios.radios[id];
-            radio.name = $"R{id}";
-            radio.modulation = id <= count ? Modulation.AM : Modulation.DISABLED;
-            radio.freq = 251e6;
-            radio.freqMode = radio.guardFreqMode = Radio.FreqMode.OVERLAY;
-            radio.secFreq = 0;
-        }
+            for (var id = 1; id <= 5; id++)
+            {
+                var radio = radios.radios[id];
+                radio.name = $"R{id}";
+                radio.modulation = id <= count ? Modulation.AM : Modulation.DISABLED;
+                radio.freq = 251e6;
+                radio.freqMode = radio.guardFreqMode = Radio.FreqMode.OVERLAY;
+                radio.secFreq = 0;
+            }
 
-        player.Change(r => r.control = PlayerRadios.RadioSwitchControls.HOTAS);
-        player.Change(r => r.LastUpdate = MonotonicClock.Ticks);
+            radios.control = PlayerRadios.RadioSwitchControls.HOTAS;
+            radios.LastUpdate = MonotonicClock.Ticks;
+        });
     }
 
     private static Size SizeOnScreen(AvaloniaOverlayDriver overlay, string group, string part)

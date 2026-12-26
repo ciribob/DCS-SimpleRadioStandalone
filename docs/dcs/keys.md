@@ -150,7 +150,7 @@ The settings above don't close a hot mic, so you keep it even if you use the sam
 | **SA342 Gazelle** | In DCS: **Options > Special > SA342** | Tick **Disable Intercom hot mic** |
 | **MB-339** | **INT** knob on the ICS panel | Pushed in |
 
-Each seat has its own switch.
+In the AH-64D, F-14, F-15E and Mi-24P each seat has its own switch. In the C-101, one breaker that is pulled in either seat is enough to open it.
 
 | UH-1H | AH-64D | F-14 |
 |---|---|---|

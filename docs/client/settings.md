@@ -12,6 +12,8 @@ nav_order: 3
 1. TOC
 {:toc}
 
+![The top of the Settings tab](../images/client-settings.png)
+
 # Global settings
 
 ## Auto Connect

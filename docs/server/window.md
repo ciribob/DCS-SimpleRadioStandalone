@@ -6,7 +6,7 @@ nav_order: 1
 
 # Server window
 
-![The server window](../SRS_ServerGUI.png)
+![The server window](../images/server-window.png)
 
 `SRS-Server.exe` starts the server at once. Every change is saved to [`server.cfg`](settings.md) and counts right away, also for people who are connected.
 

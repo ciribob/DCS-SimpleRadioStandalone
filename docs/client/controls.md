@@ -6,6 +6,8 @@ nav_order: 2
 
 # Controls tab
 
+![The Controls tab](../images/client-controls.png)
+
 Each function can have a **button** and a **modifier**. With a modifier, both have to be held. Keyboard, mouse buttons and joysticks work, and you can mix them.
 
 - **Set:** press it, then the key or button. **Clear** removes it.

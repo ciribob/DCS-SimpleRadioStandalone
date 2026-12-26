@@ -20,6 +20,8 @@ The server has to have External AWACS Mode on, and you need the password of a si
 3. Press **Connect External AWACS Mode (EAM)**. The password decides whether you are red or blue.
 4. Press **Toggle AWACS Overlay** to see [your radios](client/overlays.md#awacs-overlay).
 
+![External AWACS Mode, connected](images/client-eam.png)
+
 Press the button again to leave the mode. With a [favourite](client/general.md#favourites), SRS remembers the password.
 
 {: .warning }

@@ -10,6 +10,8 @@ nav_order: 1
 1. TOC
 {:toc}
 
+![The General tab, connected to a server](../images/client-general.png)
+
 ## Microphone and speakers
 
 - **Microphone:** what others hear. Without one you can still listen.

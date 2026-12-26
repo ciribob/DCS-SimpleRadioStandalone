@@ -14,7 +14,9 @@ Windows that stay above DCS and show your radios. DCS has to run in a window or 
 
 ## Radio overlay
 
-![The radio overlay](../SRS_radio_overlay.png)
+![The radio overlay of an F-15C: HOTAS Controls](../images/overlay-hotas.png) ![The radio overlay of a Huey: Cockpit Controls](../images/overlay-cockpit.png)
+
+Left an F-15C, whose radios you tune in SRS (*HOTAS Controls*). Right a Huey, whose radios you tune in the cockpit (*Cockpit Controls*).
 
 Three radios, or five if the aircraft has more, with intercom and transponder.
 
@@ -55,7 +57,7 @@ The mode codes, **IDENT** and the power switch. If the aircraft has its own tran
 
 ## AWACS overlay
 
-![The AWACS overlay](../SRS_AWACS_overlay.png)
+![The AWACS overlay](../images/overlay-awacs.png)
 
 Ten radios and an intercom, for controllers and [External AWACS Mode](../eam.md). It works as the small one, and has more:
 

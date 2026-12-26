@@ -1,5 +1,5 @@
 local function exportRadioOH6A(_data, SR)
-    _data.capabilities = { dcsPtt = false, dcsIFF = false, dcsRadioSwitch = true, intercomHotMic = true, desc = "" }
+    _data.capabilities = { dcsPtt = false, dcsIFF = false, dcsRadioSwitch = true, intercomHotMic = false, desc = "" }
 
 
     _data.radios[1].name = "Intercom"

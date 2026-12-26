@@ -278,7 +278,12 @@ public class OverlayViewModelTests
         Assert.AreEqual("Available in Cockpit - Disabled in SRS", capabilities.PushToTalk);
         Assert.AreEqual("Available in Cockpit", capabilities.RadioSwitch);
         Assert.AreEqual("Not Available - SRS Overlay Controls Only", capabilities.Transponder);
-        Assert.AreEqual("Available in Cockpit - Disabled in SRS", capabilities.HotMic);
+        Assert.AreEqual("Available in Cockpit", capabilities.HotMic, "no setting turns it off");
+
+        _settings.Profiles.Update(p => p with { AlwaysAllowHotasControls = true });
+        capabilities.Refresh();
+        Assert.AreEqual("Available in Cockpit - Disabled in SRS", capabilities.RadioSwitch);
+        Assert.AreEqual("Available in Cockpit", capabilities.HotMic, "no setting turns it off");
 
         Radios.LastUpdate = 0;
         capabilities.Refresh();

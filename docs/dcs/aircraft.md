@@ -25,7 +25,7 @@ An aircraft that isn't in this list works like those of Flaming Cliffs: you set 
 | A-29B | XT-6013 COM1<br>XT-6313D COM2<br>KTR-953 HF |  |  |  |  |  |  |
 | A-4E-C | AN/ARC-51BX |  |  |  |  |  |  |
 | AH-64D_BLK_II | AN/ARC-186 VHF<br>AN/ARC-164 UHF<br>AN/ARC201D FM1<br>AN/ARC-201D FM2<br>AN/ARC-220 HF | Yes | Yes | Yes | Yes | Yes | Recommended: Always Allow SRS Hotkeys - OFF. Bind Intercom Select & PTT, Radio PTT and DCS RTS up down |
-| AH-6J | AN/ARC-186<br>AN/ARC-182<br>AN/ARC-210 | Yes |  | Yes | Yes |  |  |
+| AH-6J | AN/ARC-186<br>AN/ARC-182<br>AN/ARC-210 | Yes |  |  | Yes |  |  |
 | AJS37 | FR 22<br>FR 24 |  |  |  |  | Yes |  |
 | AV8BNA | ARC-210 - COMM1<br>ARC-210 - COMM2 |  |  |  |  |  |  |
 | Bf-109K-4 | FuG 16ZY |  | Yes |  |  |  |  |
@@ -56,15 +56,15 @@ An aircraft that isn't in this list works like those of Flaming Cliffs: you set 
 | F-5E-3 | AN/ARC-164 |  | Yes |  |  | Yes | Only one radio by default |
 | F-86F Sabre | AN/ARC-27 |  | Yes |  |  |  | Only one radio by default |
 | F-99 unknown | FC3 VHF<br>FC3 UHF<br>FC3 FM<br>FC3 HF |  |  |  |  |  |  |
-| F4U-1D | AN/ARC-5 |  |  | Yes |  |  |  |
-| F4U-1D_CW | AN/ARC-5 |  |  | Yes |  |  |  |
+| F4U-1D | AN/ARC-5 |  |  |  |  |  |  |
+| F4U-1D_CW | AN/ARC-5 |  |  |  |  |  |  |
 | FA-18C_hornet | AN/ARC-210 - COMM1<br>AN/ARC-210 - COMM2<br>MIDS A<br>MIDS B |  |  |  |  | Yes |  |
 | FA-18E | AN/ARC-210 - COMM1<br>AN/ARC-210 - COMM2<br>MIDS A<br>MIDS B |  |  |  |  | Yes |  |
 | FA-18F | AN/ARC-210 - COMM1<br>AN/ARC-210 - COMM2<br>MIDS A<br>MIDS B |  |  |  |  | Yes |  |
 | FW-190A8 | FuG 16ZY |  |  |  |  |  |  |
 | FW-190D9 | FuG 16ZY |  |  |  |  |  |  |
-| Hawk | AN/ARC-164 UHF<br>ARI 23259/1 |  |  |  |  |  |  |
-| Hercules | AN/ARC-164 UHF<br>AN/ARC-186(V) AM<br>AN/ARC-186(V) FM | Yes |  |  | Yes |  |  |
+| Hawk | AN/ARC-164 UHF<br>ARI 23259/1 |  |  | Yes |  |  |  |
+| Hercules | AN/ARC-164 UHF<br>AN/ARC-186(V) AM<br>AN/ARC-186(V) FM | Yes |  |  |  |  |  |
 | J-11A | R-800<br>R-864 |  |  |  |  |  |  |
 | JF-17 | R&S M3AR COMM1<br>R&S M3AR COMM2 |  |  |  |  | Yes |  |
 | Ka-50 | R-800L14 V/UHF<br>R-828 |  |  | Yes |  |  |  |
@@ -74,14 +74,14 @@ An aircraft that isn't in this list works like those of Flaming Cliffs: you set 
 | La-7 | RSI-4 |  |  |  |  |  |  |
 | M-2000C | TRT ERA 7000 V/UHF<br>TRT ERA 7200 UHF |  | Yes | Yes |  | Yes |  |
 | M-2000D | TRT ERA 7000 V/UHF<br>TRT ERA 7200 UHF |  | Yes | Yes |  | Yes |  |
-| MB-339A | AN/ARC-150(V)2 - UHF COMM1<br>SRT-651/N - V/UHF COMM2 | Yes | Yes | Yes |  | Yes | To enable the Intercom HotMic pull the INT knob located on ICS |
-| MB-339APAN | AN/ARC-150(V)2 - UHF COMM1<br>SRT-651/N - V/UHF COMM2 | Yes | Yes | Yes |  | Yes | To enable the Intercom HotMic pull the INT knob located on ICS |
+| MB-339A | AN/ARC-150(V)2 - UHF COMM1<br>SRT-651/N - V/UHF COMM2 | Yes | Yes | Yes | Yes | Yes | To enable the Intercom HotMic pull the INT knob located on ICS |
+| MB-339APAN | AN/ARC-150(V)2 - UHF COMM1<br>SRT-651/N - V/UHF COMM2 | Yes | Yes | Yes | Yes | Yes | To enable the Intercom HotMic pull the INT knob located on ICS |
 | MH-60R | AN/ARC-201 (1)<br>AN/ARC-164(V)<br>AN/ARC-186(V)<br>AN/ARC-201 (2)<br>AN/ARC-220 | Yes | Yes | Yes | Yes |  |  |
-| MH-6J | AN/ARC-186<br>AN/ARC-182<br>AN/ARC-210 | Yes |  | Yes | Yes |  |  |
+| MH-6J | AN/ARC-186<br>AN/ARC-182<br>AN/ARC-210 | Yes |  |  | Yes |  |  |
 | Mi-24P | R-863<br>R-828<br>JADRO-1I | Yes | Yes | Yes | Yes |  | Use Radio/ICS Switch to control Intercom Hot Mic |
 | Mi-8MT | R-863<br>JADRO-1A<br>R-828 | Yes | Yes | Yes |  |  |  |
 | MiG-15bis | RSI-6K |  | Yes |  |  |  | Only one radio by default |
-| MiG-19P | RSIU-4V |  | Yes |  |  |  | Only one radio by default |
+| MiG-19P | RSIU-4V |  |  |  |  |  | Only one radio by default |
 | MiG-21Bis | R-832 |  | Yes |  |  |  | Only one radio by default |
 | MiG-29 Fulcrum | R-862 |  |  |  |  |  |  |
 | MiG-29A | R-862 |  |  |  |  |  |  |
@@ -91,7 +91,7 @@ An aircraft that isn't in this list works like those of Flaming Cliffs: you set 
 | Mirage-F1CE | TRAP-136 V/UHF<br>TRAP-137B UHF |  |  |  |  | Yes |  |
 | Mirage-F1EE | TRAP-136 V/UHF<br>TRAP-137B UHF |  |  |  |  | Yes |  |
 | MosquitoFBMkVI | SCR522A<br>R1155<br>T1154 | Yes | Yes |  |  |  |  |
-| OH-6A | AN/ARC-54 VHF FM<br>AN/ARC-51 UHF | Yes |  | Yes | Yes |  |  |
+| OH-6A | AN/ARC-54 VHF FM<br>AN/ARC-51 UHF | Yes |  | Yes |  |  |  |
 | OH58D | AN/ARC-201D FM1<br>AN/ARC-164 UHF<br>AN/ARC-186 VHF<br>AN/ARC-201D FM2 | Yes | Yes | Yes | Yes |  | VOX control for intercom volume |
 | P-47D-30 | SCR522 |  | Yes |  |  |  | Only one radio by default |
 | P-47D-30bl1 | SCR522 |  | Yes |  |  |  | Only one radio by default |
@@ -119,4 +119,4 @@ An aircraft that isn't in this list works like those of Flaming Cliffs: you set 
 | VSN_F104C | AN/ARC-66 | Yes | Yes |  |  | Yes |  |
 | VSN_F4B | AN/ARC-164 UHF |  |  |  |  |  |  |
 | VSN_F4C | AN/ARC-164 UHF |  |  |  |  |  |  |
-| Yak-52 | Baklan 5 | Yes |  |  |  |  |  |
+| Yak-52 | Baklan 5 | Yes | Yes | Yes |  |  |  |

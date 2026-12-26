@@ -114,12 +114,23 @@ public sealed class ProfileStore : ISettingsStore<ProfileSettings>, IDisposable
     ///     Adds an empty profile, or if there's already a file for one of that name, such as one copied there from
     ///     another PC, that.
     /// </summary>
-    public void Add(string name)
+    /// <returns>False if that file can't be read. Nothing has changed then.</returns>
+    public bool Add(string name)
     {
-        if (!CanUse(name)) return;
+        if (!CanUse(name)) return true;
 
-        _profiles = _profiles.Add(Open(name));
+        try
+        {
+            _profiles = _profiles.Add(Open(name));
+        }
+        catch (Exception e) when (e is IOException or UnauthorizedAccessException)
+        {
+            Logger.Error(e, $"Unable to open profile {name}");
+            return false;
+        }
+
         SaveList();
+        return true;
     }
 
     /// <returns>False if the file could not be copied. Nothing has changed then.</returns>
@@ -132,6 +143,7 @@ public sealed class ProfileStore : ISettingsStore<ProfileSettings>, IDisposable
         try
         {
             File.Copy(FileName(from), FileName(to), true);
+            _profiles = _profiles.Add(Open(to));
         }
         catch (Exception e) when (e is IOException or UnauthorizedAccessException)
         {
@@ -139,7 +151,6 @@ public sealed class ProfileStore : ISettingsStore<ProfileSettings>, IDisposable
             return false;
         }
 
-        _profiles = _profiles.Add(Open(to));
         SaveList();
         Select(Default);
         return true;
@@ -153,8 +164,8 @@ public sealed class ProfileStore : ISettingsStore<ProfileSettings>, IDisposable
         // changing only the case is fine: it's the same file on Windows
         if (!from.Equals(to, StringComparison.OrdinalIgnoreCase) && !CanUse(to)) return;
 
-        Select(Default);
-        profile.Dispose();
+        var place = _profiles.IndexOf(profile);
+        Close(profile);
         try
         {
             File.Move(FileName(from), FileName(to), true);
@@ -165,7 +176,7 @@ public sealed class ProfileStore : ISettingsStore<ProfileSettings>, IDisposable
             to = from;
         }
 
-        _profiles = _profiles.Replace(profile, Open(to));
+        _profiles = _profiles.Insert(place, Open(to));
         SaveList();
     }
 
@@ -174,9 +185,7 @@ public sealed class ProfileStore : ISettingsStore<ProfileSettings>, IDisposable
         var profile = Find(name);
         if (profile == null || profile == Default) return;
 
-        Select(Default);
-        _profiles = _profiles.Remove(profile);
-        profile.Dispose();
+        Close(profile);
         SaveList();
         try
         {
@@ -186,6 +195,15 @@ public sealed class ProfileStore : ISettingsStore<ProfileSettings>, IDisposable
         {
             Logger.Error(e, $"Unable to delete profile {name}");
         }
+    }
+
+    // A game can select a profile at any time, on its own thread, and one that is closed doesn't save any more
+    private void Close(Profile profile)
+    {
+        _profiles = _profiles.Remove(profile);
+        Select(Default);
+        profile.Dispose();
+        if (_selected == profile) Select(Default);
     }
 
     /// <summary>

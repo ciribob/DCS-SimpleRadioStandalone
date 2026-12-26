@@ -224,6 +224,17 @@ public class ClientSettingsStoreTests
     }
 
     [TestMethod]
+    public void AProfileWhoseFileCannotBeReadIsNotAdded() // was known bug #240
+    {
+        var profiles = StoreWithHornet();
+        using (File.Open(Path.Combine(_dir, "Viper.cfg"), FileMode.Create, FileAccess.ReadWrite, FileShare.None))
+            Assert.IsFalse(profiles.Add("Viper"));
+        CollectionAssert.AreEqual(new[] { "default", "Hornet" }, profiles.Names.ToList());
+
+        Assert.IsTrue(profiles.Add("Viper"), "once it is free");
+    }
+
+    [TestMethod]
     public void ACopyHasTheSameSettingsAndItsOwnFile()
     {
         var profiles = StoreWithHornet();

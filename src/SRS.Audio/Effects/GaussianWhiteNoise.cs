@@ -11,7 +11,7 @@ namespace SRS.Audio.Effects;
 internal class GaussianWhiteNoise : ISampleProvider
 {
     public WaveFormat WaveFormat { get; } = WaveFormat.CreateIeeeFloatWaveFormat(Constants.OUTPUT_SAMPLE_RATE, 1);
-    private Random _random = new Random();
+    private readonly Random _random = new Random();
 
     // Generate normal distribution via Box-Mueller.
     private (double, double) NextRandoms()

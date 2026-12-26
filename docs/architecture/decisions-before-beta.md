@@ -72,3 +72,15 @@ All of them are in 2.5.0.0 too, so leaving them is what "identical" means.
 | 219 | The Android app can't be built | Not maintained |
 
 **Decided already:** 42, 58, 63, 121 and 163 stay as they are. **On other branches:** 162, 177 and 198 (DCS gateway), 199, 200 and 201 (Avalonia client).
+
+## New, from the review of 26 December 2026
+
+Each fix would change what 2.5.0.0 does, so none is made yet.
+
+| # | What happens now, as in 2.5.0.0 unless it says otherwise | Suggestion |
+|---|---|---|
+| 242 | An unattended server update with `-restart` starts the server without its `server.cfg`: default port, no passwords | **Fix before the beta.** Start it in its own folder |
+| 243 | An unattended server update without `-restart` leaves the server stopped. New: 2.5.0.0 left it running, and the update failed | **Fix before the beta.** Start again what was closed |
+| 237 | With MP3 recording on, a connection without voice leaves 11 empty files | Fix. No file without sound, as with Opus |
+| 238 | In the server window, a new number of transmission logs to keep only counts after a restart | Fix, after the release |
+| 239 | A program that adds radios after joining isn't announced for up to 3 minutes. Not SRS itself | Fix, after the release |

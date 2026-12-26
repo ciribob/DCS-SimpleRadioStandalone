@@ -34,7 +34,7 @@ internal sealed class ClientRules(
     private readonly Lock _order = new();
 
     private readonly Dictionary<IPAddress, int> _wrongPasswords = new();
-    private (string Text, AddressList Addresses) _gatewayAddresses = ("", new AddressList(""));
+    private volatile Tuple<string, AddressList> _gatewayAddresses = new("", new AddressList("")); // from several threads
     private readonly Allowance _settingsAnswers = new(ClientLimits.AnswerBurst, ClientLimits.AnswersPerSecond);
     private long _wrongPasswordsSince;
 
@@ -58,6 +58,7 @@ internal sealed class ClientRules(
             message.Client!.Gateway = false; // it can stay, and hears what its radios hear
         }
 
+        if (message.MsgType == MessageType.EXTERNAL_AWACS_MODE_DISCONNECT) connection.State.ExternalAWACSCoalition = null;
         if (!forGatewayClient && message.Client != null && settings.Current is { ExternalAWACSMode: true, CoalitionFromPasswordOnly: true })
             message.Client.Coalition = connection.State.ExternalAWACSCoalition ?? 0;
 
@@ -152,10 +153,11 @@ internal sealed class ClientRules(
         var current = settings.Current;
         if (current.GatewaysAllowed || connection.IsLocal) return true;
 
-        if (_gatewayAddresses.Text != current.GatewayAddresses)
-            _gatewayAddresses = (current.GatewayAddresses, new AddressList(current.GatewayAddresses));
+        var addresses = _gatewayAddresses;
+        if (addresses.Item1 != current.GatewayAddresses)
+            _gatewayAddresses = addresses = new(current.GatewayAddresses, new AddressList(current.GatewayAddresses));
         if (connection.Address is not { } address) return false;
-        if (_gatewayAddresses.Addresses.Contains(address)) return true;
+        if (addresses.Item2.Contains(address)) return true;
 
         Repeated.Warn("gateway " + address, $"Ignoring a gateway from {address}. To allow it, add the address to " +
                                             "GATEWAY_ALLOWED_IPS in server.cfg and connect the gateway again");
@@ -362,7 +364,6 @@ internal sealed class ClientRules(
 
     private void EndExternalAWACS(IClientConnection connection, ClientData client)
     {
-        connection.State.ExternalAWACSCoalition = null;
         if (!clients.TryGetValue(client.ClientGuid, out var known)) return;
 
         known.Coalition = 0;

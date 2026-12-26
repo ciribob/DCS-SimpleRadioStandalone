@@ -77,7 +77,7 @@ public partial class RadioData
         if (encKey != compare.encKey) return false;
         if (retransmit != compare.retransmit) return false;
         if (!FreqCloseEnough(secFreq, compare.secFreq)) return false;
-        if (Model != compare?.Model) return false;
+        if (Model != compare.Model) return false;
         if (IntercomUnitId != compare.IntercomUnitId) return false;
 
         return true;

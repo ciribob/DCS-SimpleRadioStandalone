@@ -12,6 +12,8 @@ public sealed class AudioEffectLibrary
 
     private static readonly string Folder = Path.Combine(AppContext.BaseDirectory, "AudioEffects");
 
+    private const int MaxAmbient = 1000; // SRS has about 50
+
     private readonly ConcurrentDictionary<string, CachedAudioEffect> _ambient = new();
     private readonly EffectLoader _loader;
 
@@ -71,8 +73,14 @@ public sealed class AudioEffectLibrary
     }
 
     /// <summary>The background of a cockpit. Loaded when it is first heard, and kept.</summary>
+    /// <param name="name">Another player says it, so it can be anything. Only the name of a file in the folder counts.</param>
     public CachedAudioEffect GetAmbientEffect(string name)
     {
+        // Path.Combine would take a whole path as it is, even one on another computer
+        if (name.AsSpan().IndexOfAny('/', '\\', ':') >= 0 ||
+            (_ambient.Count >= MaxAmbient && !_ambient.ContainsKey(name.ToLowerInvariant())))
+            name = "";
+
         return _ambient.GetOrAdd(name.ToLowerInvariant(), key => new CachedAudioEffect(
             CachedAudioEffect.AudioEffectTypes.AMBIENT_COCKPIT, key + ".wav", Path.Combine(Folder, "Ambient", key + ".wav"),
             _loader));

@@ -12,7 +12,7 @@ internal class ClippingProvider : ISampleProvider
 
     public WaveFormat WaveFormat => _source.WaveFormat;
 
-    private ISampleProvider _source;
+    private readonly ISampleProvider _source;
 
     public ClippingProvider(ISampleProvider source, float min, float max)
     {

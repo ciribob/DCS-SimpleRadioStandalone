@@ -36,7 +36,7 @@ public sealed record SoundProblem(string Title, string Heading, string Text, boo
         var text = (disconnected ? "SRS has disconnected from the server.\n\n" : "") +
                    (name == null ? "" : $"{name}: {device!.Device}\n") +
                    $"{Reason(device?.InnerException ?? error)}\n\n" +
-                   "Choose another device and connect again. If the problem persists, please post your client log to the " +
+                   $"Choose another device{(disconnected ? " and connect again" : "")}. If the problem persists, please post your client log to the " +
                    "support Discord server.";
         return new SoundProblem(title, heading, text, device?.Kind == SoundDeviceKind.Microphone);
     }

@@ -83,7 +83,7 @@ public sealed class GatewayClient
         }
 
         if (IsConnected) return false;
-        if (_connection.IsConnected)
+        if (_connection is { IsConnected: true, Synchronised.IsCompleted: true })
         {
             Logger.Info($"Connected to SRS at {_connection.Server}");
             _backoff = MinBackoff;
@@ -171,7 +171,7 @@ public sealed class GatewayClient
             }, _server(), VoiceReceived);
             Logger.Info($"Connecting to SRS at {connection.Server}");
             if (ClientChanged != null) connection.ClientChanged += ClientChanged;
-            connection.Connected.ContinueWith(_ => UpdateNeeded?.Invoke(), TaskScheduler.Default);
+            connection.Synchronised.ContinueWith(_ => UpdateNeeded?.Invoke(), TaskScheduler.Default);
             connection.Ended.ContinueWith(_ => UpdateNeeded?.Invoke(), TaskScheduler.Default);
             _connection = connection;
             connection.Connect();

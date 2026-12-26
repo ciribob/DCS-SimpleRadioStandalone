@@ -1,5 +1,4 @@
 ﻿using System;
-using System.Collections.Generic;
 using System.Numerics;
 using System.Runtime.InteropServices;
 
@@ -7,47 +6,6 @@ namespace SRS.Audio;
 
 internal static class SampleMath
 {
-    public static short[] MixSamplesClipped(short[] pcmAudioOne, short[] pcmAudioTwo, int samplesLength)
-    {
-        var mixedDown = new short[samplesLength];
-
-        for (var i = 0; i < samplesLength; i++)
-        {
-            var result = pcmAudioOne[i] + pcmAudioTwo[i];
-            if (result > short.MaxValue)
-                result = short.MaxValue;
-            else if (result < short.MinValue) result = short.MinValue;
-            mixedDown[i] = (short)result;
-        }
-
-        return mixedDown;
-    }
-
-    public static float[] MixSamplesWithHeadroom(List<float[]> samplesToMixdown, int samplesLength)
-    {
-        var mixedDown = new float[samplesLength];
-
-        foreach (var sample in samplesToMixdown)
-            for (var i = 0; i < samplesLength; i++)
-                // Unlikely to have duplicate signals across n radios, can use sqrt to find a sensible headroom level
-                // FIXME: Users likely want a consistent mixdown regardless of radios in airframe, just hardcode a constant term?
-                mixedDown[i] += (float)(sample[i] / Math.Sqrt(samplesToMixdown.Count));
-
-        return mixedDown;
-    }
-
-
-    public static (short[], short[]) SplitSampleByTime(long samplesRemaining, short[] samples)
-    {
-        var toWrite = new short[samplesRemaining];
-        var remainder = new short[samples.Length - samplesRemaining];
-
-        Array.Copy(samples, 0, toWrite, 0, samplesRemaining);
-        Array.Copy(samples, samplesRemaining, remainder, 0, remainder.Length);
-
-        return (toWrite, remainder);
-    }
-
     public static float[] SineWaveOut(int sampleLength, int sampleRate, double volume)
     {
         var sineBuffer = new float[sampleLength];
@@ -56,15 +14,6 @@ internal static class SampleMath
         for (var i = 0; i < sineBuffer.Length; i++)
             sineBuffer[i] = (float)(amplitude * Math.Sin(2 * Math.PI * i * 175 / sampleRate));
         return sineBuffer;
-    }
-
-    public static int CalculateSamplesStart(long start, long end, int sampleRate)
-    {
-        var elapsedSinceLastWrite = ((double)end - start) / 10000000;
-        var necessarySamples = Convert.ToInt32(elapsedSinceLastWrite * sampleRate);
-        // prevent any potential issues due to a negative time being returned
-        return necessarySamples >= 0 ? necessarySamples : 0;
-        //return necessarySamples
     }
 
     public static void MixArraysClipped(Span<float> destination, ReadOnlySpan<float> samples)

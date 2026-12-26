@@ -209,7 +209,7 @@ The client object describes one client's identity, metadata, and radio state. It
 | `AllowRecord` | boolean | required | Whether the client permits voice recording. |
 | `Seat` | number | optional | Seat index. |
 | `RadioInfo` | object | conditional | Radio state (Section 4.6). Required in `SYNC` and `RADIO_UPDATE`; MUST be absent in `UPDATE`. |
-| `LatLngPosition` | object | optional | Position (Section 4.6.2). Clients SHOULD always send it: the reference server drops later updates of a client that joined without it. |
+| `LatLngPosition` | object | optional | Position (Section 4.6.2). Clients SHOULD always send it: reference servers up to 2.5.0.0 drop later updates of a client that joined without it. |
 | `Gateway` | boolean | optional | When true, the client receives all voice the server forwards. |
 | `DISEntityId` | number | optional | DIS entity identifier; `-1` when unknown. |
 | `GatewayClient` | boolean | optional | When true, the client is proxied by a gateway and does not receive UDP voice. |
@@ -424,7 +424,7 @@ A connected client MAY act as a gateway for other clients, for example a relay o
 - The reference server only accepts gateways from its own computer, from the addresses in `GATEWAY_ALLOWED_IPS`
   (IP addresses, `192.168.1.0/24` or `10.0.0.10-10.0.0.20`, separated by commas), or from anywhere if `ALLOW_GATEWAYS` is on. It
   ignores the gateway messages of others and treats them as `Gateway = false`. Releases up to 2.5.0.0 accept all.
-- `RadioInfo.radios` must have 11 entries.
+- `RadioInfo.radios` SHOULD have 11 entries. The reference server accepts fewer, but releases up to 2.5.0.0 don't.
 - The server creates or updates that client and broadcasts a normal `RADIO_UPDATE` or `UPDATE` for
   it.
 - `GATEWAY_CLIENT_DISCONNECT` removes one proxied client.
@@ -620,11 +620,12 @@ For a voice datagram, the server:
 2. Discards the datagram if the sender is unknown, or if it comes from another IP address than the
    sender's control connection. `ALLOW_VOICE_FROM_OTHER_IPS` turns the second check off. Releases up
    to 2.5.0.0 do not have it.
+   It also discards datagrams longer than 4096 bytes, and those of a client that sends far more than speech needs: over 1000
+   at once or 500 a second. Releases up to 2.5.0.0 have none of the limits on this list.
 3. Refreshes the sender's voice endpoint unless the sender is a gateway client.
 4. Discards the datagram if the server has muted the sender, or if `SPECTATORS_AUDIO_DISABLED` is
    set and the sender's coalition is `0`.
-5. Discards the datagram if it is longer than 4096 bytes, has more than 100 frequency segments, or if the client sends far more
-   than speech needs: over 500 datagrams at once or 200 a second. Releases up to 2.5.0.0 have no such limits.
+5. Discards the datagram if it has more than 100 frequency segments.
 6. Applies the relay hop limit.
 7. Builds the recipient set and forwards the **original datagram bytes unchanged**.
    `PacketNumber`, GUIDs, audio, and `RetransmissionCount` are not rewritten.
@@ -828,7 +829,8 @@ and `RadioData.Name` are lower-cased, stripped of non-alphanumeric characters, a
 - All clients together can have 128 MB waiting; beyond that, those with the most are disconnected.
 - An address other than the server's own can have 50 connections that haven't joined.
 - A client that re-sends `SYNC` receives a fresh snapshot and its state is re-announced. The server answers up to 100 of them
-  at once and 5 a second, and ignores the rest. The same goes for `SERVER_SETTINGS`.
+  at once and 5 a second, and ignores the rest. For `SERVER_SETTINGS`, which goes to everybody, the
+  same limit counts for all clients together.
 - After 10 wrong External AWACS Mode passwords from an address, the server treats all from there as wrong for up to a minute.
 - With `EAM_COALITION_FROM_PASSWORD_ONLY`, off by default, a client's coalition is that of its password while External AWACS Mode
   is on, and `0` without one, whatever it says itself.

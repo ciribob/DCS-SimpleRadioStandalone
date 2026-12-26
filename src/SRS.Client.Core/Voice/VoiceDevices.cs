@@ -66,9 +66,10 @@ public sealed class VoiceDevices(VoiceClient voice, IAudioBackend devices) : IDi
             ReadFully = true,
             DiscardOnBufferOverflow = true
         };
+        var current = new CurrentSound(sound.ToSampleProvider(), sound.ClearBuffer);
         // on the default speakers the player would hear themself
         var opened = new SteadyAudioStream(devices, deviceId,
-            id => devices.OpenOutput(id, sound.ToSampleProvider(), OutputBuffer), false);
+            id => devices.OpenOutput(id, current, OutputBuffer), false);
 
         voice.Microphone.Sent -= PlayOwnVoice;
         _ownVoice = Start(opened, _ownVoice);

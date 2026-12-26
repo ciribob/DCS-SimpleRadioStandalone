@@ -656,7 +656,7 @@ namespace Installer
             }
         }
 
-        private void QuitSimpleRadio(string srPath)
+        private void QuitSimpleRadio(string installingTo = null)
         {
             Logger.Info($"Closing SRS Client & Server");
 #if !DEBUG
@@ -671,8 +671,8 @@ namespace Installer
                     clsProcess.WaitForExit(5000);
                     clsProcess.Dispose();
                 }
-                else if ((name.StartsWith("srs-server") || name.StartsWith("dcs-sr-externalaudio")) &&
-                         IsInFolder(clsProcess, srPath))
+                else if (installingTo != null && (name.StartsWith("srs-server") || name.StartsWith("dcs-sr-externalaudio")) &&
+                         IsInFolder(clsProcess, installingTo))
                 {
                     // They would block their files. Servers in other folders aren't updated, so they keep running
                     Logger.Info($"Found & Closing {clsProcess.ProcessName}");
@@ -1114,7 +1114,7 @@ namespace Installer
         {
             try
             {
-                QuitSimpleRadio(srPath);
+                QuitSimpleRadio(); // the servers stay, as their folder does
                 Application.Current.Dispatcher.Invoke(() =>
                     {
                         InstallButton.IsEnabled = false;

@@ -109,7 +109,7 @@ internal sealed class VoiceReceiver(
                 });
             }
 
-        Retransmit(packet, receiving, server.RetransmissionNodeLimit, globalFrequencies);
+        Retransmit(packet, radios, receiving, server.RetransmissionNodeLimit, globalFrequencies);
     }
 
     private static ClientAudio Describe(UDPVoicePacket packet, RadioReceivingPriority on, ClientData? transmitter)
@@ -134,8 +134,8 @@ internal sealed class VoiceReceiver(
         };
     }
 
-    private void Retransmit(UDPVoicePacket packet, List<RadioReceivingPriority> receiving, int nodeLimit,
-        IReadOnlyCollection<double> globalFrequencies)
+    private void Retransmit(UDPVoicePacket packet, PlayerRadios radios, List<RadioReceivingPriority> receiving,
+        int nodeLimit, IReadOnlyCollection<double> globalFrequencies)
     {
         // our own transmission comes back on test frequencies
         if (packet.Guid == session.Guid) return;
@@ -152,7 +152,7 @@ internal sealed class VoiceReceiver(
         if (receivedOn.Count == 0) return;
 
         // not on the frequencies it came from, or it would go round in circles
-        var sendOn = session.Player.Radios.radios.Where(radio =>
+        var sendOn = radios.radios.Where(radio =>
             radio.retransmit
             && !receivedOn.Any(on => RadioData.FreqCloseEnough(radio.freq, on.Frequency))
         ).ToList();
@@ -164,7 +164,7 @@ internal sealed class VoiceReceiver(
             AudioPart1Bytes = packet.AudioPart1Bytes,
             AudioPart1Length = packet.AudioPart1Length,
             Frequencies = sendOn.Select(radio => radio.freq).ToArray(),
-            UnitId = session.Player.Radios.unitId,
+            UnitId = radios.unitId,
             Encryptions = sendOn.Select(radio => radio.enc ? radio.encKey : (byte)0).ToArray(),
             Modulations = sendOn.Select(radio => (byte)radio.modulation).ToArray(),
             PacketNumber = packet.PacketNumber,

@@ -82,7 +82,7 @@ Each fix would change what 2.5.0.0 does, so none is made yet.
 | 242 | An unattended server update with `-restart` starts the server without its `server.cfg`: default port, no passwords | **Decided:** fixed |
 | 243 | An unattended server update closes all servers, and without `-restart` starts none again | **Decided:** fixed. Those it closes are started again |
 | 237 | With MP3 recording on, a connection without voice leaves 11 empty files | **Decided:** stays, so that recording matches 2.5.0.0 |
-| 238 | In the server window, a new number of transmission logs to keep only counts after a restart | Fix, after the release |
+| 238 | In the server window, a new number of transmission logs to keep only counts after a restart | **Fixed** along with improvement 4 |
 | 245 | The **?** window says a hot mic is "Disabled in SRS" with ALWAYS allow SRS Hotkeys on or in-cockpit PTT off, but it stays open | **Decided:** corrected. That it stays open was decided for a release in November 2023, and only this window was forgotten |
 | 246 | **?** in the overlay says the wrong thing for a few aircraft, because their scripts describe themselves wrongly | **Decided:** corrected. Nothing else changes |
 | 247 | `-freq` in the chat answers even if `CHAT_COMMANDS_ENABLED` is off | Fix after the release, or remove the switch |

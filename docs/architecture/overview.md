@@ -13,7 +13,7 @@ An overview of the code on `modernisation/phase1-tests`. How far it is: [progres
 1. A library only uses what is below it, and the client and the server never use each other.
 2. Nothing in the core knows a game, WPF or Windows.
 3. A namespace is the project and its folder, such as `SRS.Client.Core.Voice`.
-4. There are no globals, except NLog's configuration, which the server's transmission log changes. `App` makes one client with `ClientFactory` (in `SRS.Client.Desktop`) and hands it to the windows, so a program can also run two.
+4. There are no globals. `App` makes one client with `ClientFactory`, and `DesktopClient` (both in `SRS.Client.Desktop`) adds sound, keys and view models for the windows, so a program can also run two.
 5. What is sent keeps the names of 2.4.1.0. Each is written on its property, and `WireNamesTests` compares them all.
 
 ## Who does what

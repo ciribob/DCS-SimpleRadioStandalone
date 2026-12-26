@@ -154,7 +154,7 @@ public class ClientSessionTests
         session.UpdateRadiosAsync(Aircraft("Anna", 251000000)).GetAwaiter().GetResult();
         Assert.IsFalse(session.ResetIfStale(), "still current");
 
-        session.Player.Radios.LastUpdate -= TimeSpan.FromMinutes(1).Ticks;
+        session.Player.Change(r => r.LastUpdate -= TimeSpan.FromMinutes(1).Ticks);
         Assert.IsTrue(session.ResetIfStale());
         Assert.AreEqual(Modulation.DISABLED, session.Player.Radios.radios[1].modulation);
         Assert.AreEqual(0, session.Player.LastSent, "the server must know");
@@ -165,7 +165,7 @@ public class ClientSessionTests
     {
         var session = Session("Anna");
         await session.UpdateRadiosAsync(Aircraft("Anna", 251000000));
-        session.Player.Radios.Reset();
+        session.Player.Change(r => r.Reset());
 
         await session.UpdateRadiosAsync(Aircraft("Anna", 251000000));
         Assert.AreEqual(251000000, session.Player.Radios.radios[1].freq);

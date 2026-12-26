@@ -54,8 +54,8 @@ public class VoiceRecordingTests
         for (var step = 0; step < 600; step++)
         {
             if (step % 8 == 0) RandomSetup(random);
-            _voice.Radios.LastUpdate = random.Next(30) == 0 ? 1 : MonotonicClock.Ticks;
-            _voice.Radios.ptt = random.Next(8) == 0;
+            _voice.Change(r => r.LastUpdate = random.Next(30) == 0 ? 1 : MonotonicClock.Ticks);
+            _voice.Change(r => r.ptt = random.Next(8) == 0);
             _voice.Inhibit(random.Next(25) == 0);
 
             InputBinding[] keys = random.Next(10) switch
@@ -97,7 +97,7 @@ public class VoiceRecordingTests
         for (var step = 0; step < 600; step++)
         {
             if (step % 8 == 0) RandomSetup(random);
-            _voice.Radios.LastUpdate = MonotonicClock.Ticks;
+            _voice.Change(r => r.LastUpdate = MonotonicClock.Ticks);
             _voice.Press(random.Next(4) == 0 ? [InputBinding.Ptt] : []);
 
             var packet = RandomPacket(random, (ulong)step + 1);
@@ -129,37 +129,7 @@ public class VoiceRecordingTests
 
     private void RandomSetup(Random random)
     {
-        var radios = _voice.Radios;
-        for (var i = 0; i < MarkerRadio; i++)
-        {
-            Modulation[] modulations = i == 0
-                ? [Modulation.INTERCOM, Modulation.INTERCOM, Modulation.DISABLED]
-                :
-                [
-                    Modulation.AM, Modulation.AM, Modulation.AM, Modulation.FM, Modulation.HAVEQUICK, Modulation.MIDS,
-                    Modulation.DISABLED
-                ];
-            radios.radios[i] = new Radio
-            {
-                freq = i == 0 ? 100 : Frequencies[random.Next(Frequencies.Length)],
-                secFreq = random.Next(4) == 0 ? 243e6 : 0,
-                modulation = modulations[random.Next(modulations.Length)],
-                enc = random.Next(4) == 0, encKey = (byte)random.Next(1, 3),
-                volume = random.Next(5) / 4f, simul = random.Next(3) == 0, rxOnly = random.Next(8) == 0,
-                retransmit = random.Next(3) == 0, IntercomUnitId = i == 0 && random.Next(4) == 0 ? 77u : 0
-            };
-        }
-
-        radios.radios[MarkerRadio] = new Radio { freq = MarkerFrequency, modulation = Modulation.AM };
-        radios.selected = (short)random.Next(-1, MarkerRadio);
-        radios.simultaneousTransmission = random.Next(3) == 0;
-        radios.intercomHotMic = random.Next(4) == 0;
-        radios.inAircraft = random.Next(2) == 0;
-        radios.unitId = (uint)random.Next(1, 4);
-        radios.control = random.Next(3) == 0
-            ? PlayerRadios.RadioSwitchControls.IN_COCKPIT
-            : PlayerRadios.RadioSwitchControls.HOTAS;
-
+        _voice.Change(radios => RandomRadios(radios, random));
         _voice.Profile(p => p with
         {
             RadioSwitchIsPTT = random.Next(3) == 0, RadioSwitchIsPTTOnlyWhenValid = random.Next(3) == 0,
@@ -193,6 +163,39 @@ public class VoiceRecordingTests
             { ClientGuid = Guid("Marker"), Name = "Marker", LatLngPosition = new LatLngPosition() });
 
         string On() => random.Next(2) == 0 ? "true" : "false";
+    }
+
+    private static void RandomRadios(PlayerRadios radios, Random random)
+    {
+        for (var i = 0; i < MarkerRadio; i++)
+        {
+            Modulation[] modulations = i == 0
+                ? [Modulation.INTERCOM, Modulation.INTERCOM, Modulation.DISABLED]
+                :
+                [
+                    Modulation.AM, Modulation.AM, Modulation.AM, Modulation.FM, Modulation.HAVEQUICK, Modulation.MIDS,
+                    Modulation.DISABLED
+                ];
+            radios.radios[i] = new Radio
+            {
+                freq = i == 0 ? 100 : Frequencies[random.Next(Frequencies.Length)],
+                secFreq = random.Next(4) == 0 ? 243e6 : 0,
+                modulation = modulations[random.Next(modulations.Length)],
+                enc = random.Next(4) == 0, encKey = (byte)random.Next(1, 3),
+                volume = random.Next(5) / 4f, simul = random.Next(3) == 0, rxOnly = random.Next(8) == 0,
+                retransmit = random.Next(3) == 0, IntercomUnitId = i == 0 && random.Next(4) == 0 ? 77u : 0
+            };
+        }
+
+        radios.radios[MarkerRadio] = new Radio { freq = MarkerFrequency, modulation = Modulation.AM };
+        radios.selected = (short)random.Next(-1, MarkerRadio);
+        radios.simultaneousTransmission = random.Next(3) == 0;
+        radios.intercomHotMic = random.Next(4) == 0;
+        radios.inAircraft = random.Next(2) == 0;
+        radios.unitId = (uint)random.Next(1, 4);
+        radios.control = random.Next(3) == 0
+            ? PlayerRadios.RadioSwitchControls.IN_COCKPIT
+            : PlayerRadios.RadioSwitchControls.HOTAS;
     }
 
     private static LatLngPosition RandomPosition(Random random)

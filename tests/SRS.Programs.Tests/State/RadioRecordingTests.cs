@@ -224,7 +224,7 @@ public class RadioRecordingTests
                 return "";
             case 41:
                 action = "stale";
-                _player.Radios.LastUpdate = 1;
+                _player.Change(r => r.LastUpdate = 1);
                 return "";
             case 42:
                 var client = OtherClient(random);

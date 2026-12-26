@@ -56,7 +56,7 @@ public sealed class ExternalAWACSMode
             var player = _session.Player;
             player.ExternalAWACSSelected = true;
             player.SendSoon();
-            player.Radios.LastUpdate = MonotonicClock.Ticks;
+            player.Change(radios => radios.LastUpdate = MonotonicClock.Ticks);
 
             // one at a time: an earlier connection clears its radios before this one sets them
             var previous = _loop;

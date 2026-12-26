@@ -86,7 +86,7 @@ public sealed partial class SettingsViewModel : ObservableObject
         set => Set(s => s with { AutoConnectMismatchPrompt = value });
     }
 
-    public bool RadioOverlayTaskbarItem
+    public bool HideRadioOverlayTaskbarItem
     {
         get => App.RadioOverlayTaskbarHide;
         set => SetApp(s => s with { RadioOverlayTaskbarHide = value });
@@ -126,7 +126,7 @@ public sealed partial class SettingsViewModel : ObservableObject
         set => Set(s => s with { VOX = value });
     }
 
-    public int VOXMinimimumTXTime
+    public int VOXMinimumTXTime
     {
         get => Settings.VOXMinimumTime;
         set => Set(s => s with { VOXMinimumTime = value });

@@ -24,10 +24,10 @@ public class VoiceAudioTests
     public void Init()
     {
         _voice = new VoiceDriver();
-        _voice.Radios.radios[0] = new Radio { freq = 100, modulation = Modulation.INTERCOM };
-        _voice.Radios.radios[1] = new Radio { freq = 251e6, modulation = Modulation.AM };
-        _voice.Radios.selected = 1;
-        _voice.Radios.LastUpdate = MonotonicClock.Ticks;
+        _voice.Change(r => r.radios[0] = new Radio { freq = 100, modulation = Modulation.INTERCOM });
+        _voice.Change(r => r.radios[1] = new Radio { freq = 251e6, modulation = Modulation.AM });
+        _voice.Change(r => r.selected = 1);
+        _voice.Change(r => r.LastUpdate = MonotonicClock.Ticks);
     }
 
     [TestCleanup]
@@ -71,7 +71,7 @@ public class VoiceAudioTests
     [TestMethod]
     public void AHotIntercomMicrophoneOnlySendsSpeechWithVOX()
     {
-        _voice.Radios.intercomHotMic = true;
+        _voice.Change(r => r.intercomHotMic = true);
         _voice.Settings(s => s with { VOX = true, VOXMinimumTime = 0 });
 
         _voice.Capture(Microphone(1000, false));
@@ -86,7 +86,7 @@ public class VoiceAudioTests
     [TestMethod]
     public void QuietSpeechIsBelowTheVOXLevel()
     {
-        _voice.Radios.intercomHotMic = true;
+        _voice.Change(r => r.intercomHotMic = true);
         _voice.Settings(s => s with { VOX = true, VOXMinimumTime = 0, VOXMinimumDb = 0 });
 
         _voice.Capture(Microphone(1000, true));

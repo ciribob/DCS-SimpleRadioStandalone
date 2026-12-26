@@ -7,13 +7,17 @@ namespace SRS.Radios;
 /// <summary>What the user can do to the transponder, if the aircraft leaves it to SRS.</summary>
 public sealed class TransponderControls(PlayerState player)
 {
-    public Transponder? GetTransponder(bool onlyIfOverlayControls = false)
+    /// <summary>Null if there is none.</summary>
+    public Transponder? GetTransponder()
     {
-        var radios = player.Radios;
-        if (!radios.IsCurrent() || radios.iff is not { control: not Transponder.IFFControlMode.DISABLED } transponder)
-            return null;
+        return Of(player.Radios);
+    }
 
-        return !onlyIfOverlayControls || transponder.control == Transponder.IFFControlMode.OVERLAY ? transponder : null;
+    private static Transponder? Of(PlayerRadios radios)
+    {
+        return radios.IsCurrent() && radios.iff is { control: not Transponder.IFFControlMode.DISABLED } transponder
+            ? transponder
+            : null;
     }
 
     public bool ToggleIdent()
@@ -83,7 +87,7 @@ public sealed class TransponderControls(PlayerState player)
     {
         using var _ = player.Changing();
         player.SendSoon();
-        if (GetTransponder(true) is not { } transponder ||
+        if (Of(player.Live) is not { control: Transponder.IFFControlMode.OVERLAY } transponder ||
             (onlyWithPower && transponder.status == Transponder.IFFStatus.OFF)) return false;
 
         change(transponder);

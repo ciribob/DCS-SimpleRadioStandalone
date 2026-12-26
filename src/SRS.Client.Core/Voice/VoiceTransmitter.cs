@@ -33,13 +33,14 @@ internal sealed class VoiceTransmitter(
         if (_stopped) return null;
 
         // without a game or External AWACS mode there are no radios to send on
-        if (connection.Ready && session.Player.Radios.IsCurrent())
+        var player = session.Player.Radios; // the same for the whole frame
+        if (connection.Ready && player.IsCurrent())
         {
-            var radios = TransmittingRadios(speech, out var sendingOn);
+            var radios = TransmittingRadios(player, speech, out var sendingOn);
             if (radios.Count > 0)
                 try
                 {
-                    return Send(opus, radios, sendingOn);
+                    return Send(opus, player, radios, sendingOn);
                 }
                 catch (Exception e)
                 {
@@ -59,12 +60,12 @@ internal sealed class VoiceTransmitter(
         session.Player.Sending.IsSending = false;
     }
 
-    private ClientAudio Send(byte[] opus, List<Radio> radios, int sendingOn)
+    private ClientAudio Send(byte[] opus, PlayerRadios player, List<Radio> radios, int sendingOn)
     {
         var frequencies = new List<double>(radios.Count);
         var encryptions = new List<byte>(radios.Count);
         var modulations = new List<byte>(radios.Count);
-        var unitId = session.Player.Radios.unitId;
+        var unitId = player.unitId;
 
         foreach (var radio in radios)
         {
@@ -87,7 +88,7 @@ internal sealed class VoiceTransmitter(
 
         sender.Send(connection, opus, frequencies.ToArray(), modulations.ToArray(), encryptions.ToArray(), unitId);
 
-        var main = session.Player.Radios.radios[sendingOn];
+        var main = player.radios[sendingOn];
         var sending = session.Player.Sending;
         if (main != null && (!sending.IsSending || sending.SendingOn != sendingOn))
             output.TransmissionStarted(sendingOn, main.enc && main.encKey > 0, main.modulation);
@@ -110,7 +111,7 @@ internal sealed class VoiceTransmitter(
             ReceivedRadio = sendingOn,
             PacketNumber = sender.NextNumber,
             OriginalClientGuid = session.Guid,
-            Ambient = session.Player.Radios.ambient
+            Ambient = player.ambient
         };
     }
 
@@ -126,12 +127,12 @@ internal sealed class VoiceTransmitter(
         output.TransmissionEnded(sending.SendingOn, radio.modulation);
     }
 
-    private List<Radio> TransmittingRadios(bool speech, out int sendingOn)
+    private List<Radio> TransmittingRadios(PlayerRadios player, bool speech, out int sendingOn)
     {
         sendingOn = -1;
         if (session.TransmitInhibited) return [];
 
-        return TransmitDecision.Decide(session.Player.Radios, ptt.Radio, ptt.Intercom, () => IsSpeaking(speech), out sendingOn);
+        return TransmitDecision.Decide(player, ptt.Radio, ptt.Intercom, () => IsSpeaking(speech), out sendingOn);
     }
 
     /// <summary>Also for a while after the last word.</summary>

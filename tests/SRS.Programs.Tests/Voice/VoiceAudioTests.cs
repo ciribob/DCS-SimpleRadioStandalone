@@ -37,6 +37,15 @@ public class VoiceAudioTests
     }
 
     [TestMethod]
+    public void TheIntercomTonesCanBeSilent() // was known bug #244
+    {
+        var tones = new SRS.Audio.RadioSounds().Effects;
+        Assert.AreEqual("INTERCOM_TRANS_START_SILENT.wav", tones.IntercomStart("intercom_trans_start_silent.wav").FileName);
+        Assert.AreEqual("INTERCOM_TRANS_END_SILENT.wav", tones.IntercomEnd("INTERCOM_TRANS_END_SILENT.wav").FileName);
+        Assert.HasCount(2, tones.IntercomTransmissionStart);
+    }
+
+    [TestMethod]
     public void TheMicrophoneIsSentInFramesOf40Milliseconds()
     {
         _voice.Press(InputBinding.Ptt);

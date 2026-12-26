@@ -130,13 +130,8 @@ public class CachedAudioEffect
                 ex);
         }
 
-        if (AudioEffectFloat is not { Length: 0 }) return;
-
-        // playing it again and again would never end
-        Logger.Info($"{FileName} has no sound in it, so effect {audioEffect} is off");
-        AudioEffectFloat = null;
-        RMS = 0;
-        Loaded = false;
+        // such as the silent tones that players can choose. There is no average of nothing
+        if (AudioEffectFloat is { Length: 0 }) RMS = 0;
     }
 
     /** Needed for list view ***/

@@ -30,7 +30,9 @@ internal class CachedEffectProvider : ISampleProvider
     }
 
     public bool Enabled { get; set; } = true;
-    public bool Active => Enabled && _effect.Loaded;
+
+    /// <summary>Without any sound in the file there is nothing to repeat: reading would never end.</summary>
+    public bool Active => Enabled && _effect is { Loaded: true, AudioEffectFloat.Length: > 0 };
 
 
     private int Position { get; set; } = 0;

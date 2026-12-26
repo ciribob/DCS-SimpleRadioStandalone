@@ -284,7 +284,7 @@ public class ClientAudioProvider : AudioProvider
 
         foreach (var receiver in frame.Descriptor.Receivers)
         {
-            if (0 <= receiver.ReceivedRadio && receiver.ReceivedRadio <= receivers.Length)
+            if (0 <= receiver.ReceivedRadio && receiver.ReceivedRadio < receivers.Length)
             {
                 var audio = new PooledArray<float>(frame.Voice.Length);
                 if (receiver.Decryptable)

@@ -3,7 +3,7 @@ using System;
 
 namespace Ciribob.DCS.SimpleRadio.Standalone.Common.Audio.Models
 {
-    public sealed record class TransmissionSegment : IDisposable
+    public sealed record class JitterFrame : IDisposable
     {
         private bool disposedValue;
 

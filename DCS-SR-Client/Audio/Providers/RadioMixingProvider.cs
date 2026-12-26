@@ -35,7 +35,6 @@ public class RadioMixingProvider : ISampleProvider, ITransmissionFrameSink
         GlobalSettingsStore.Instance.ProfileSettingsStore;
 
     private readonly int radioId;
-    private readonly List<ClientAudioProvider> sources;
 
     private Modulation lastModulation = Modulation.DISABLED;
 
@@ -49,7 +48,6 @@ public class RadioMixingProvider : ISampleProvider, ITransmissionFrameSink
             throw new ArgumentException("Mixer wave format must be IEEE float");
 
         this.radioId = radioId;
-        sources = new List<ClientAudioProvider>();
         WaveFormat = waveFormat;
 
         //5 seconds worth of buffer
@@ -183,15 +181,6 @@ public class RadioMixingProvider : ISampleProvider, ITransmissionFrameSink
                     // #TODO: pass receiving radio model name.
                     pipeline.ProcessSegments(targetSpan, segmentsToProcess, Radio?.model);
 
-                    foreach (var segment in segmentsToProcess)
-                    {
-                        using (segment)
-                        {
-                            // Dispose it.
-                        }
-                    }
-                    segmentsToProcess.Clear();
-
                     //now clip all mixing
                     AudioManipulationHelper.ClipArray(targetSpan);
                     availableInBuffer += targetSpan.Length;
@@ -202,6 +191,17 @@ public class RadioMixingProvider : ISampleProvider, ITransmissionFrameSink
                 catch (Exception e)
                 {
                     logger.Error(e, "Error mixing segments");
+                }
+                finally
+                {
+                    foreach (var segment in segmentsToProcess)
+                    {
+                        using (segment)
+                        {
+                            // Dispose it.
+                        }
+                    }
+                    segmentsToProcess.Clear();
                 }
             }
         }
@@ -228,39 +228,6 @@ public class RadioMixingProvider : ISampleProvider, ITransmissionFrameSink
         }
 
         return totalRequestedSamples;
-    }
-
-    /// <summary>
-    ///     Adds a new mixer input
-    /// </summary>
-    /// <param name="mixerInput">Mixer input</param>
-    public void AddMixerInput(ClientAudioProvider mixerInput)
-    {
-        // we'll just call the lock around add since we are protecting against an AddMixerInput at
-        // the same time as a Read, rather than two AddMixerInput calls at the same time
-        lock (sources)
-        {
-            sources.Add(mixerInput);
-        }
-    }
-
-    public void RemoveMixerInput(ClientAudioProvider mixerInput)
-    {
-        lock (sources)
-        {
-            sources.Remove(mixerInput);
-        }
-    }
-
-    /// <summary>
-    ///     Removes all mixer inputs
-    /// </summary>
-    public void RemoveAllMixerInputs()
-    {
-        lock (sources)
-        {
-            sources.Clear();
-        }
     }
 
     private int ReadEffects(Span<float> buffer)

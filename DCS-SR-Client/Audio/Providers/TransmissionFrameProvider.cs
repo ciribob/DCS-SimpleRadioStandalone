@@ -14,7 +14,7 @@ namespace Ciribob.DCS.SimpleRadio.Standalone.Client.Audio.Providers
 
         public int Read(Span<float> buffer)
         {
-            Manager.TickClients(buffer.Length);
+            Manager.TickClients(buffer.Length / WaveFormat.Channels);
             return Inner.Read(buffer);
         }
     }

@@ -225,7 +225,7 @@ public class JitterBufferProviderInterface
         return totalDecoded;
     }
 
-    public TransmissionSegment Read(int count)
+    public JitterFrame Read(int count)
     {
         
 

@@ -196,17 +196,6 @@ namespace Ciribob.DCS.SimpleRadio.Standalone.Client.Audio.Managers
                     for (var i = 0; i < countToProcess; i++)
                     {
                         var destinationRadio = radioReceivingPriorities[i];
-                        var isSimultaneousTransmission = radioReceivingPriorities.Count > 1 && i > 0;
-
-                        var descriptor = new TransmissionDescriptor()
-                        {
-                            // From packet.
-                            Guid = Guid.Empty,
-                            OriginalClientGuid = Guid.Empty,
-
-                            // On  client at capture/handle time
-                            Ambient = ambient,
-                        };
 
                         receivers[i] = new()
                         {

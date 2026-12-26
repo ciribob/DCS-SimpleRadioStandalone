@@ -573,10 +573,6 @@ public class AudioManager : IHandle<SRClientUpdateMessage>, ITransmissionFrameSi
 
             _volumeSampleProvider = null;
 
-            if (_radioMixers != null)
-                foreach (var mixer in _radioMixers)
-                    mixer.RemoveAllMixerInputs();
-
             _radioMixers = new();
             _pannedRadios = new();
 
@@ -627,19 +623,7 @@ public class AudioManager : IHandle<SRClientUpdateMessage>, ITransmissionFrameSi
     private void RemoveClientBuffer(SRClientBase srClient)
     {
         //TODO test this
-        ClientAudioProvider clientAudio = null;
-        _clientsBufferedAudio.TryRemove(ShortGuid.Decode(srClient.ClientGuid), out clientAudio);
-
-        if (clientAudio == null) return;
-
-        try
-        {
-            foreach (var mixer in _radioMixers) mixer.RemoveMixerInput(clientAudio);
-        }
-        catch (Exception ex)
-        {
-            Logger.Error(ex, "Error removing client input");
-        }
+        _clientsBufferedAudio.TryRemove(ShortGuid.Decode(srClient.ClientGuid), out var _);
     }
 
     private bool DoesFrameContainSpeech(ReadOnlySpan<float> audioFrame)

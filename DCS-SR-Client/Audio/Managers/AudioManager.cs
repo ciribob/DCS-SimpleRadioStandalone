@@ -579,6 +579,13 @@ public class AudioManager : IHandle<SRClientUpdateMessage>, ITransmissionFrameSi
             _finalMixdown?.RemoveAllMixerInputs();
             _finalMixdown = null;
 
+            foreach (var client in _clientsBufferedAudio)
+            {
+                using (client.Value)
+                {
+                    // Dispose it.
+                }
+            }
             _clientsBufferedAudio.Clear();
 
             _encoder?.Dispose();
@@ -623,7 +630,13 @@ public class AudioManager : IHandle<SRClientUpdateMessage>, ITransmissionFrameSi
     private void RemoveClientBuffer(SRClientBase srClient)
     {
         //TODO test this
-        _clientsBufferedAudio.TryRemove(ShortGuid.Decode(srClient.ClientGuid), out var _);
+        if (_clientsBufferedAudio.TryRemove(ShortGuid.Decode(srClient.ClientGuid), out var client))
+        {
+            using (client)
+            {
+                // Dispose it.
+            }
+        }
     }
 
     private bool DoesFrameContainSpeech(ReadOnlySpan<float> audioFrame)

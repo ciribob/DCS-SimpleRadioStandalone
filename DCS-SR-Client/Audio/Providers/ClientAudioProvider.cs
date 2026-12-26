@@ -17,7 +17,7 @@ using Ciribob.DCS.SimpleRadio.Standalone.Common.Models;
 
 namespace Ciribob.DCS.SimpleRadio.Standalone.Client.Audio.Providers;
 
-public class ClientAudioProvider : AudioProvider
+public sealed class ClientAudioProvider : AudioProvider
 {
     private readonly Random _random = new();
 

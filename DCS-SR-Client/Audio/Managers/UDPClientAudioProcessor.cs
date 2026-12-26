@@ -148,14 +148,21 @@ public sealed class UDPClientAudioProcessor
 
                     var send = new ClientAudio
                     {
-                        Frequency = frequencies[0], Modulation = modulations[0],
+                        Receivers =
+                        [
+                            new()
+                            {
+                                Frequency = frequencies[0], Modulation = (Modulation)modulations[0],
+                                Encryption = encryptions[0],
+                                Volume = 1,
+                                Decryptable = true,
+                                LineOfSightLoss = 0,
+                                ReceivingPower = 0,
+                                ReceivedRadio = sendingOn,
+                            }
+                        ],
+                        
                         EncodedAudio = bytes,
-                        Encryption = encryptions[0],
-                        Volume = 1,
-                        Decryptable = true,
-                        LineOfSightLoss = 0,
-                        RecevingPower = 0,
-                        ReceivedRadio = sendingOn,
                         PacketNumber = _packetNumber,
                         ReceiveTime = DateTime.Now.Ticks,
                         OriginalClientGuid = _udpClient.Guid,

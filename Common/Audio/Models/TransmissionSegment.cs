@@ -3,13 +3,13 @@ using System;
 
 namespace Ciribob.DCS.SimpleRadio.Standalone.Common.Audio.Models
 {
-    public sealed class TransmissionSegment : IDisposable
+    public sealed record class TransmissionSegment : IDisposable
     {
         private bool disposedValue;
 
         public TransmissionDescriptor Descriptor { get; init; }
 
-        public PooledArray<float> Audio { get; init; }
+        public PooledArray<float> Voice { get; init; }
 
         private void Dispose(bool disposing)
         {
@@ -17,7 +17,7 @@ namespace Ciribob.DCS.SimpleRadio.Standalone.Common.Audio.Models
             {
                 if (disposing)
                 {
-                    Audio.Dispose();
+                    Voice.Dispose();
                 }
 
                 disposedValue = true;

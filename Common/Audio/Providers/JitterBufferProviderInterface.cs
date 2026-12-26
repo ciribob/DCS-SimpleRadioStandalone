@@ -29,7 +29,7 @@ public class JitterBufferProviderInterface
     private float[] _samples = new float[Constants.OUTPUT_SEGMENT_FRAMES];
     private int _buffered = 0;
 
-    private TransmissionDescriptor _descriptor;
+    private TransmissionDescriptor _descriptor = new();
 
     /// <summary>
     /// Highest received timestamp.
@@ -119,18 +119,9 @@ public class JitterBufferProviderInterface
                         _descriptor = new()
                         {
                             Ambient = packet.Data.Ambient,
-                            Decryptable = packet.Data.Decryptable,
-                            Encryption = packet.Data.Encryption,
-                            Frequency = packet.Data.Frequency,
                             Guid = packet.Data.ClientGuid,
-                            IsSecondary = packet.Data.IsSecondary,
-                            LineOfSightLoss = packet.Data.LineOfSightLoss,
-                            Modulation = (Modulation)packet.Data.Modulation,
-                            NoAudioEffects = packet.Data.NoAudioEffects,
                             OriginalClientGuid = packet.Data.OriginalClientGuid,
-                            ReceivedRadio = packet.Data.ReceivedRadio,
-                            ReceivingPower = packet.Data.RecevingPower,
-                            Volume = packet.Data.Volume,
+                            Receivers = packet.Data.Receivers,
                         };
                     }
                     break;
@@ -236,6 +227,8 @@ public class JitterBufferProviderInterface
 
     public TransmissionSegment Read(int count)
     {
+        
+
         var pcmBuffer = new Helpers.PooledArray<float>(count);
         var decoded = Read(pcmBuffer.Span);
         pcmBuffer.Length = decoded;
@@ -243,7 +236,7 @@ public class JitterBufferProviderInterface
         return new()
         {
             Descriptor = _descriptor with { },
-            Audio = pcmBuffer
+            Voice = pcmBuffer
         };
     }
 

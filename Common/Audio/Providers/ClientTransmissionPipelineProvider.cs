@@ -2,6 +2,7 @@
 using Ciribob.DCS.SimpleRadio.Standalone.Common.Audio.Models;
 using Ciribob.DCS.SimpleRadio.Standalone.Common.Audio.Models.Dto;
 using Ciribob.DCS.SimpleRadio.Standalone.Common.Helpers;
+using Ciribob.DCS.SimpleRadio.Standalone.Common.Models;
 using Ciribob.DCS.SimpleRadio.Standalone.Common.Models.Player;
 using Ciribob.DCS.SimpleRadio.Standalone.Common.NetCoreServer;
 using Ciribob.DCS.SimpleRadio.Standalone.Common.Network.Singletons;
@@ -60,12 +61,13 @@ namespace Ciribob.DCS.SimpleRadio.Standalone.Common.Audio.Providers
             }
         }
 
-        public void Process(TransmissionDescriptor descriptor, Span<float> audioOut)
+        public void Process(TransmissionFrame frame)
         {
             // descriptor here is only used for the settings - audioOut has the audio we want to process.
-            if (descriptor.NoAudioEffects)
+            if (frame.Receiver.NoAudioEffects)
                 return;
 
+            var audioOut = frame.Audio.Span;
             // Dry/original provider
             using var dryBuffer = new PooledArray<float>(audioOut.Length);
             audioOut.CopyTo(dryBuffer.Span);
@@ -75,7 +77,7 @@ namespace Ciribob.DCS.SimpleRadio.Standalone.Common.Audio.Providers
             TxRadioModel radioModel = null;
 
             // Always run so we keep the effects chain warm.
-            if (IsIntercomLike(descriptor.Modulation))
+            if (IsIntercomLike(frame.Receiver.Modulation))
             {
                 if (!TxRadioModels.TryGetValue("intercom", out radioModel))
                 {
@@ -85,8 +87,8 @@ namespace Ciribob.DCS.SimpleRadio.Standalone.Common.Audio.Providers
             }
             else
             {
-                radioModel = GetRadioModel(descriptor);
-                provider = BuildRadioEffectsChain(provider, radioModel, descriptor);
+                radioModel = GetRadioModel(frame);
+                provider = BuildRadioEffectsChain(provider, radioModel, frame.Receiver);
                 
             }
             
@@ -108,7 +110,7 @@ namespace Ciribob.DCS.SimpleRadio.Standalone.Common.Audio.Providers
             // Mix dry and wet, and apply volume on the end result.
             var mixer = new VolumeSampleProvider(wetProvider)
             {
-                Volume = descriptor.Volume
+                Volume = frame.Receiver.Volume
             };
 
 
@@ -135,7 +137,7 @@ namespace Ciribob.DCS.SimpleRadio.Standalone.Common.Audio.Providers
 
         private static readonly Logger Logger = LogManager.GetCurrentClassLogger();
 
-        private ISampleProvider BuildRadioEffectsChain(ISampleProvider voiceProvider, TxRadioModel radioModel, TransmissionDescriptor descriptor)
+        private ISampleProvider BuildRadioEffectsChain(ISampleProvider voiceProvider, TxRadioModel radioModel, ClientAudioReceiver descriptor)
         {
             if (ClippingEnabled)
             {
@@ -149,7 +151,7 @@ namespace Ciribob.DCS.SimpleRadio.Standalone.Common.Audio.Providers
             return voiceProvider;
         }
 
-        private ISampleProvider BuildBackgroundNoiseEffect(ISampleProvider voiceProvider, TxRadioModel radioModel, TransmissionDescriptor descriptor)
+        private ISampleProvider BuildBackgroundNoiseEffect(ISampleProvider voiceProvider, TxRadioModel radioModel, ClientAudioReceiver descriptor)
         {
             // Frequency at which we switch between HF noise (very grainy/rain sounding) vs white noise.
             var hfNoiseFrequencyCutoff = 25e6;
@@ -238,7 +240,7 @@ namespace Ciribob.DCS.SimpleRadio.Standalone.Common.Audio.Providers
             return backgroundEffectsProvider;
         }
 
-        private RadioEffect BuildRadioPipeline(TxRadioModel radioModel, TransmissionDescriptor details)
+        private RadioEffect BuildRadioPipeline(TxRadioModel radioModel, ClientAudioReceiver details)
         {
             radioModel.TxEffectProvider.Encryption = RadioEncryptionEffect && (details.Modulation == Modulation.MIDS || details.Encryption > 0);
             return radioModel.TxEffectProvider;
@@ -259,14 +261,14 @@ namespace Ciribob.DCS.SimpleRadio.Standalone.Common.Audio.Providers
             return null;
         }
 
-        private TxRadioModel GetRadioModel(TransmissionDescriptor descriptor)
+        private TxRadioModel GetRadioModel(TransmissionFrame frame)
         {
 
             SRClientBase sender = null;
-            var guid = descriptor.Guid;
+            var guid = frame.Guid;
             if (guid == Guid.Empty)
             {
-                guid = descriptor.OriginalClientGuid;
+                guid = frame.OriginalClientGuid;
             }
 
             var candidateModel = string.Empty;
@@ -277,7 +279,7 @@ namespace Ciribob.DCS.SimpleRadio.Standalone.Common.Audio.Providers
                     // Try to find which radio the transmission is coming from.
                     // "best match".
                     // #FIXME this doesn't discriminate if multiple radios are set to the same frequency
-                    var candidate = Array.Find(sender.RadioInfo.radios, radio => radio.modulation == descriptor.Modulation && RadioBase.FreqCloseEnough(descriptor.Frequency, radio.freq));
+                    var candidate = Array.Find(sender.RadioInfo.radios, radio => radio.modulation == frame.Receiver.Modulation && RadioBase.FreqCloseEnough(frame.Receiver.Frequency, radio.freq));
 
                     if (candidate != null)
                     {

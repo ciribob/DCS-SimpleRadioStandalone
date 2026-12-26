@@ -1,7 +1,6 @@
 ﻿using Ciribob.DCS.SimpleRadio.Standalone.Client.Network.DCS.Models.DCSState;
 using Ciribob.DCS.SimpleRadio.Standalone.Client.Singletons;
 using Ciribob.DCS.SimpleRadio.Standalone.Common.Audio.Models;
-using Ciribob.DCS.SimpleRadio.Standalone.Common.Audio.Providers;
 using Ciribob.DCS.SimpleRadio.Standalone.Common.Audio.Utility;
 using Ciribob.DCS.SimpleRadio.Standalone.Common.Helpers;
 using Ciribob.DCS.SimpleRadio.Standalone.Common.Models;
@@ -89,10 +88,22 @@ namespace Ciribob.DCS.SimpleRadio.Standalone.Client.Audio.Managers
         // #FIXME: Should not be there - this is not audio yet.
         // This packetized airwave data.
         // Introduce an AirwaveProcessor?
-        private async Task HandleIncomingPacketAsync(UDPVoicePacket udpVoicePacket)
+        private async ValueTask HandleIncomingPacketAsync(UDPVoicePacket udpVoicePacket)
         {
             if (udpVoicePacket != null)
             {
+                Ambient ambient = null;
+                if (Clients.TryGetValue(udpVoicePacket.Guid, out var transmittingClient))
+                {
+                    if (transmittingClient.Muted)
+                    {
+                        //skip receiving this audio
+                        return;
+                    }
+
+                    ambient = transmittingClient.RadioInfo?.ambient ?? new();
+                }
+
                 var frequencyCount = udpVoicePacket.Frequencies.Length;
 
                 var radioReceivingPriorities =
@@ -101,12 +112,9 @@ namespace Ciribob.DCS.SimpleRadio.Standalone.Client.Audio.Managers
 
                 // For consistency, store the settings as we saw them when demultiplexing.
                 var strictEncryption = ServerSettings.GetSettingAsBool(ServerSettingsKeys.STRICT_RADIO_ENCRYPTION);
-                var canShowTransmitterName = ServerSettings.GetSettingAsBool(ServerSettingsKeys.SHOW_TRANSMITTER_NAME);
                 var irlRxInterference = ServerSettings.GetSettingAsBool(ServerSettingsKeys.IRL_RADIO_RX_INTERFERENCE);
                 var overrideEffectsOnGlobalFrequencies = ServerSettings.GetSettingAsBool(ServerSettingsKeys.RADIO_EFFECT_OVERRIDE);
                 var globalFrequencies = ServerSettings.GlobalFrequencies;
-
-                var wantsTransmitterName = GlobalSettings.GetClientSettingBool(GlobalSettingsKeys.ShowTransmitterName);
 
                 // #TODO: Use a visitor(ish) pattern.
                 // Pass the packet to the different radios, have them individually check whether they want to handle it or not.
@@ -114,6 +122,8 @@ namespace Ciribob.DCS.SimpleRadio.Standalone.Client.Audio.Managers
                 // Then each radio can add the info to their own jitter queue.
                 // We want to flip the logic from being per client to being per radio.
                 // Note: we need a client queue _per radio_ for temporality and downmix.
+
+                
 
                 // Parse frequencies into receiving radio priority for selection below
                 for (var i = 0; i < frequencyCount; i++)
@@ -177,84 +187,78 @@ namespace Ciribob.DCS.SimpleRadio.Standalone.Client.Audio.Managers
 
                 if (radioReceivingPriorities.Count > 0)
                 {
+                    //we now WANT to duplicate through multiple pipelines ONLY if AM blocking is on
+                    //this is a nice optimisation to save duplicated audio on servers without that setting
+                    var countToProcess = irlRxInterference ? radioReceivingPriorities.Count : 1;
+                    var receivers = new ClientAudioReceiver[countToProcess];
                     //ALL GOOD!
                     //create marker for bytes
-                    for (var i = 0; i < radioReceivingPriorities.Count; i++)
+                    for (var i = 0; i < countToProcess; i++)
                     {
                         var destinationRadio = radioReceivingPriorities[i];
                         var isSimultaneousTransmission = radioReceivingPriorities.Count > 1 && i > 0;
 
-                        var audio = new ClientAudio
+                        var descriptor = new TransmissionDescriptor()
                         {
-                            ClientGuid = ShortGuid.Decode(udpVoicePacket.Guid),
-                            EncodedAudio = udpVoicePacket.AudioPart1Bytes,
+                            // From packet.
+                            Guid = Guid.Empty,
+                            OriginalClientGuid = Guid.Empty,
+
+                            // On  client at capture/handle time
+                            Ambient = ambient,
+                        };
+
+                        receivers[i] = new()
+                        {
+                            // Radio-related
                             //Convert to Shorts!
-                            ReceiveTime = DateTime.Now.Ticks,
                             Frequency = destinationRadio.Frequency,
-                            Modulation = destinationRadio.Modulation,
+                            Modulation = (Modulation)destinationRadio.Modulation,
                             Volume = VolumeConversionHelper.ConvertRadioVolumeSlider(destinationRadio
                                 .ReceivingRadio.volume),
                             ReceivedRadio = destinationRadio.ReceivingState.ReceivedOn,
-                            UnitId = udpVoicePacket.UnitId,
+
                             Encryption = destinationRadio.Encryption,
                             Decryptable = destinationRadio.Decryptable,
                             // mark if we can decrypt it
-                            RadioReceivingState = destinationRadio.ReceivingState,
-                            RecevingPower =
+                            ReceivingPower =
                                 destinationRadio
                                     .ReceivingPowerLossPercent, //loss of 1.0 or greater is total loss
                             LineOfSightLoss =
                                 destinationRadio
                                     .LineOfSightLoss, // Loss of 1.0 or greater is total loss
-                            PacketNumber = udpVoicePacket.PacketNumber,
-                            OriginalClientGuid = ShortGuid.Decode(udpVoicePacket.OriginalClientGuid),
+
+
                             IsSecondary = destinationRadio.ReceivingState.IsSecondary
                         };
 
-                        var transmitterName = "";
-                        if (Clients.TryGetValue(udpVoicePacket.Guid, out var transmittingClient))
+                        if (overrideEffectsOnGlobalFrequencies)
                         {
-                            if (canShowTransmitterName && wantsTransmitterName)
-                            {
-                                transmitterName = transmittingClient.Name;
-                            }
-
-                            if (transmittingClient.RadioInfo?.ambient == null)
-                            {
-                                audio.Ambient = new Ambient();
-                            }
-                            else
-                            {
-                                audio.Ambient = transmittingClient.RadioInfo.ambient;
-                            }
-
-                            if (transmittingClient.Muted)
-                            {
-                                //skip receiving this audio
-                                continue;
-                            }
-
-                        }
-
-                        //we now WANT to duplicate through multiple pipelines ONLY if AM blocking is on
-                        //this is a nice optimisation to save duplicated audio on servers without that setting 
-                        if (i == 0 || irlRxInterference)
-                        {
-                            if (overrideEffectsOnGlobalFrequencies)
-                            {
-                                audio.NoAudioEffects = ServerSettings.GlobalFrequencies.Contains(audio.Frequency);
-                            }
-
-                            AudioOut.AddClientAudio(audio);
+                            receivers[i].NoAudioEffects = ServerSettings.GlobalFrequencies.Contains(receivers[i].Frequency);
                         }
                     }
+
+                    var audio = new ClientAudio
+                    {
+                        // Packet related.
+                        ClientGuid = ShortGuid.Decode(udpVoicePacket.Guid),
+                        EncodedAudio = udpVoicePacket.AudioPart1Bytes,
+                        UnitId = udpVoicePacket.UnitId,
+                        PacketNumber = udpVoicePacket.PacketNumber,
+                        OriginalClientGuid = ShortGuid.Decode(udpVoicePacket.OriginalClientGuid),
+                        ReceiveTime = DateTime.Now.Ticks,
+                        Ambient = ambient,
+                        Receivers = receivers
+                    };
+
+                    AudioOut.AddClientAudio(audio);
 
                     //handle retransmission
                     await RetransmitAudioAsync(udpVoicePacket, radioReceivingPriorities).ConfigureAwait(false);
                 }
             }
         }
-        private async Task RetransmitAudioAsync(UDPVoicePacket udpVoicePacket, List<RadioReceivingPriority> radioReceivingPriorities)
+        private async ValueTask RetransmitAudioAsync(UDPVoicePacket udpVoicePacket, List<RadioReceivingPriority> radioReceivingPriorities)
         {
             var guid = Client.ShortGUID;
             if (udpVoicePacket.Guid == guid) //|| udpVoicePacket.OriginalClientGuid == _guid

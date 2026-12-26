@@ -8,11 +8,10 @@ namespace Ciribob.DCS.SimpleRadio.Standalone.Common.Audio.Opus.Core;
 /// <summary>
 ///     Opus audio decoder.
 /// </summary>
-public class OpusDecoder : IDisposable
+public sealed class OpusDecoder : IDisposable
 {
     private IntPtr _decoder;
-
-    private bool disposed;
+    private bool disposedValue;
 
     // Decoder wants a multiple of 2.5ms frame, and only specific ones.
     public static readonly TimeSpan[] FrameSizes = new[] { 120, 60, 40, 20, 10, 5, 2.5 }.Select(durationMS => TimeSpan.FromMilliseconds(durationMS)).ToArray();
@@ -23,7 +22,6 @@ public class OpusDecoder : IDisposable
         _decoder = decoder;
         OutputSamplingRate = outputSamplingRate;
         OutputChannels = outputChannels;
-        MaxDataBytes = 2000;
     }
 
     /// <summary>
@@ -37,30 +35,9 @@ public class OpusDecoder : IDisposable
     public int OutputChannels { get; }
 
     /// <summary>
-    ///     Gets or sets the size of memory allocated for decoding data.
-    /// </summary>
-    public int MaxDataBytes { get; set; }
-
-    /// <summary>
     ///     Gets or sets whether forward error correction is enabled or not.
     /// </summary>
     public bool ForwardErrorCorrection { get; set; }
-
-    public void Dispose()
-    {
-        if (disposed)
-            return;
-
-        GC.SuppressFinalize(this);
-
-        if (_decoder != IntPtr.Zero)
-        {
-            API.opus_decoder_destroy(_decoder);
-            _decoder = IntPtr.Zero;
-        }
-
-        disposed = true;
-    }
 
     /// <summary>
     ///     Creates a new Opus decoder.
@@ -118,7 +95,7 @@ public class OpusDecoder : IDisposable
     /// <returns>PCM audio samples.</returns>
     public int Decode(ReadOnlySpan<byte> inputOpusData, Span<short> decoded, bool reset = false)
     {
-        if (disposed)
+        if (disposedValue)
             throw new ObjectDisposedException("OpusDecoder");
 
         var length = 0;
@@ -164,7 +141,7 @@ public class OpusDecoder : IDisposable
     /// <returns>PCM audio samples.</returns>
     public int DecodeFloat(ReadOnlySpan<byte> inputOpusData, Span<float> decoded, bool reset = false)
     {
-        if (disposed)
+        if (disposedValue)
             throw new ObjectDisposedException("OpusDecoder");
 
 
@@ -216,9 +193,34 @@ public class OpusDecoder : IDisposable
         return bufferSize / bytesPerSample;
     }
 
+    private void Dispose(bool disposing)
+    {
+        if (!disposedValue)
+        {
+            if (disposing)
+            {
+                // dispose managed state (managed objects)
+            }
 
+            if (_decoder != IntPtr.Zero)
+            {
+                API.opus_decoder_destroy(_decoder);
+                _decoder = IntPtr.Zero;
+            }
+
+            disposedValue = true;
+        }
+    }
     ~OpusDecoder()
     {
-        Dispose();
+        // Do not change this code. Put cleanup code in 'Dispose(bool disposing)' method
+        Dispose(disposing: false);
+    }
+
+    public void Dispose()
+    {
+        // Do not change this code. Put cleanup code in 'Dispose(bool disposing)' method
+        Dispose(disposing: true);
+        GC.SuppressFinalize(this);
     }
 }

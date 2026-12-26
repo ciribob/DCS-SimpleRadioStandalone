@@ -4,7 +4,6 @@ using Ciribob.DCS.SimpleRadio.Standalone.Common.Audio.Models;
 using Ciribob.DCS.SimpleRadio.Standalone.Common.Models.Player;
 using Ciribob.DCS.SimpleRadio.Standalone.Common.Settings;
 using NAudio.Wave;
-using System.Buffers;
 using System.Numerics;
 using System.Runtime.InteropServices;
 using Ciribob.DCS.SimpleRadio.Standalone.Common.Audio.Utility;
@@ -12,20 +11,34 @@ using Ciribob.DCS.SimpleRadio.Standalone.Common.Helpers;
 using NAudio.Effects;
 using Ciribob.DCS.SimpleRadio.Standalone.Common.Audio.Providers;
 using Ciribob.DCS.SimpleRadio.Standalone.Common;
-using Ciribob.DCS.SimpleRadio.Standalone.Client.Singletons;
+using System.Collections.Immutable;
+using System.Numerics.Tensors;
+using Ciribob.DCS.SimpleRadio.Standalone.Common.Models;
 
 namespace Ciribob.DCS.SimpleRadio.Standalone.Client.Audio.Providers;
 
 public class ClientAudioProvider : AudioProvider
 {
     private readonly Random _random = new();
-    public static readonly int MaxSamples = Constants.OUTPUT_SAMPLE_RATE * 120 / 1000; // 120ms is the max opus frame size.
 
     //progress per radio
-    private JitterBufferProviderInterface[] JitterBufferProviderInterface { get; } = new JitterBufferProviderInterface[Constants.MAX_RADIOS];
-    private Dictionary<string, int>[] AmbientEffectsProgress { get; } = new Dictionary<string, int>[Constants.MAX_RADIOS];
-    private AutomaticGainControlEffect[] AutomaticGainControls { get; } = new AutomaticGainControlEffect[Constants.MAX_RADIOS];
-    private ClientTransmissionPipelineProvider[] Pipelines { get; } = new ClientTransmissionPipelineProvider[Constants.MAX_RADIOS];
+    private sealed class RadioDSP
+    {
+        public ClientTransmissionPipelineProvider Pipeline { get; }
+
+        public RadioDSP(WaveFormat waveFormat)
+        {
+            Pipeline = new();
+        }
+    }
+
+    private RadioDSP[] RadioProcessors = new RadioDSP[Constants.MAX_RADIOS];
+
+    private readonly JitterBufferProviderInterface jitter;
+    private readonly AutomaticGainControlEffect automaticGainControl;
+    private readonly Dictionary<string, int> ambientEffectsProgress = new();
+
+    private readonly ImmutableArray<ITransmissionFrameSink> receivers;
 
     private readonly CachedAudioEffectProvider audioEffectProvider = CachedAudioEffectProvider.Instance;
     private bool ambientCockpitEffectEnabled = true;
@@ -34,16 +47,16 @@ public class ClientAudioProvider : AudioProvider
     private bool ambientCockpitIntercomEffectEnabled = true;
 
     //   private readonly WaveFileWriter waveWriter;
-    public ClientAudioProvider()
+    public ClientAudioProvider(IReadOnlyList<ITransmissionFrameSink> receivers)
     {
         var waveFormat = Constants.OutputWaveFormat;
-        for (var i = 0; i < JitterBufferProviderInterface.Length; ++i)
+        jitter = new(waveFormat);
+        automaticGainControl = new();
+        automaticGainControl.Configure(waveFormat);
+        this.receivers = receivers.ToImmutableArray();
+        for (var i = 0; i < RadioProcessors.Length; ++i)
         {
-            JitterBufferProviderInterface[i] = new(waveFormat);
-            AmbientEffectsProgress[i] = new();
-            AutomaticGainControls[i] = new();
-            AutomaticGainControls[i].Configure(waveFormat);
-            Pipelines[i] = new();
+            RadioProcessors[i] = new(waveFormat);
         }
 
         var profileStore = GlobalSettingsStore.Instance.ProfileSettingsStore;
@@ -81,58 +94,36 @@ public class ClientAudioProvider : AudioProvider
         switch (e.Key)
         {
             case GlobalSettingsKeys.IncomingAudioAGC:
-                foreach (var agcEffect in AutomaticGainControls)
-                {
-                    agcEffect.Bypass = !(bool)e.Value;
-                }
+                automaticGainControl.Bypass = !(bool)e.Value;
                 break;
             case GlobalSettingsKeys.IncomingAudioAGCTarget:
-                foreach (var agcEffect in AutomaticGainControls)
-                {
-                    agcEffect.TargetDb = (int)e.Value;
-                }
+                automaticGainControl.TargetDb = (int)e.Value;
                 break;
             case GlobalSettingsKeys.IncomingAudioAGCLevelMax:
-                foreach (var agcEffect in AutomaticGainControls)
-                {
-                    agcEffect.MaxGainDb = (int)e.Value;
-                }
+                automaticGainControl.MaxGainDb = (int)e.Value;
                 break;
         }
     }
 
     public override void AddClientAudioSamples(ClientAudio audio)
     {
-        // Packet may be out of order - don't decode yet, we'll sort that through de-jittering.
-        JitterBufferProviderInterface[audio.ReceivedRadio].AddSamples(audio);
+        jitter.AddSamples(audio);
 
         LastUpdate = DateTime.Now.Ticks;
     }
 
     // #TODO: Move to dedicated audio provider.
-    private void AddCockpitAmbientAudio(int receiveRadio, Modulation modulation, Ambient ambient, Span<float> pcmAudio)
+    private void GetAmbientAudio(Ambient ambient, Span<float> pcmAudio)
     {
-        //Add cockpit effect - but not for Intercom unless you specifically opt in
-        //for MIDS - disable ambient volume for now
-        if (!ambientCockpitEffectEnabled || (modulation == Modulation.INTERCOM && !ambientCockpitIntercomEffectEnabled) 
-                                         || modulation == Modulation.MIDS)
-            return;
-
-        // ambient = new Ambient()
-        // {
-        //     abType = "uh1",
-        //     vol = 100f
-        // };
-        //
         var abType = ambient?.abType;
 
         if (string.IsNullOrEmpty(abType)) return;
 
         var effect = audioEffectProvider.GetAmbientEffect(abType);
-        
-        var vol = (float) VolumeConversionHelper.DecibelsToLinear(VolumeConversionHelper.GetTargetdB( effect.RMS,ambient.vol));
-        
-        var ambientEffectProg = AmbientEffectsProgress[receiveRadio];
+
+        var vol = (float)VolumeConversionHelper.DecibelsToLinear(VolumeConversionHelper.GetTargetdB(effect.RMS, ambient.vol));
+
+        var ambientEffectProg = ambientEffectsProgress;
 
         if (effect.Loaded)
         {
@@ -160,21 +151,21 @@ public class ClientAudioProvider : AudioProvider
                 var v_effect = Vector.LoadUnsafe(ref effectPtr, (nuint)progress);
 
                 var v_mixed = v_samples + v_effect * v_effectVolume;
-                
+
                 var v_tooLow = Vector.LessThan(v_mixed, v_min);
                 var v_tooHigh = Vector.GreaterThan(v_mixed, v_max);
                 var v_outOfAudioBounds = Vector.BitwiseOr(v_tooLow, v_tooHigh);
-                
+
                 // If out of bounds, pick original audio , else pick v_mixed (with effect)
                 var v_final = Vector.ConditionalSelect(v_outOfAudioBounds, v_samples, v_mixed);
-                
+
                 v_final.StoreUnsafe(ref pcmAudioPtr, (nuint)i);
 
                 progress += vectorSize;
                 if (progress >= effectLength)
                     progress = 0;
             }
-            
+
             //should be impossible
             if (limit != pcmAudio.Length && (pcmAudio.Length - limit) + progress >= effectLength)
                 progress = 0;
@@ -268,35 +259,66 @@ public class ClientAudioProvider : AudioProvider
         return f;
     }
 
-    public TransmissionSegment Read(int radioId, int desired)
+    public void Tick(int sampleCount)
     {
-        if (desired == 0)
-            return null;
-
-        var segment = JitterBufferProviderInterface[radioId].Read(desired);
-        if (segment.Audio.Length == 0)
+        using var frame = jitter.Read(sampleCount);
+        if (frame.Voice.Length == 0)
         {
-            segment.Dispose();
-            return null;
+            // Likely case is idle client (transmissions are overall 'rare').
+            return;
         }
-
-        var segmentAudio = segment.Audio.Span;
-        AutomaticGainControls[radioId].Process(segmentAudio);
         
-        
-        if (segment.Descriptor.Decryptable)
-        {
-            
-            //adjust for LOS + Distance + Volume
-            AdjustVolumeForLoss(segment.Descriptor.Modulation, segment.Descriptor.ReceivingPower, segment.Descriptor.LineOfSightLoss, segmentAudio);
-            AddCockpitAmbientAudio(segment.Descriptor.ReceivedRadio, segment.Descriptor.Modulation, segment.Descriptor.Ambient, segmentAudio);
-        }
-        else
-        {
-            AddEncryptionFailureEffect(segmentAudio);
-        }
+        // Preprocess phase - coherent across all receivers, this is what happened on the *sender* side
+        // (ie what the mic picked up).
+        automaticGainControl.Process(frame.Voice.Span);
 
-        Pipelines[radioId].Process(segment.Descriptor, segmentAudio);
-        return segment;
+        // Always compute and advance ambient, so that it's coherent.
+        using var ambientBuffer = new PooledArray<float>(frame.Voice.Length);
+        ambientBuffer.Span.Clear();
+        GetAmbientAudio(frame.Descriptor.Ambient, ambientBuffer.Span);
+
+        // Now fan-out to the sinks.
+        var receivers = this.receivers;
+        var ambientCockpit = ambientCockpitEffectEnabled;
+        var ambientIntercom = ambientCockpitIntercomEffectEnabled;
+
+        foreach (var receiver in frame.Descriptor.Receivers)
+        {
+            if (0 <= receiver.ReceivedRadio && receiver.ReceivedRadio <= receivers.Length)
+            {
+                var audio = new PooledArray<float>(frame.Voice.Length);
+                if (receiver.Decryptable)
+                {
+                    var wantsAmbient = ambientCockpit && receiver.Modulation != Modulation.MIDS && (receiver.Modulation != Modulation.INTERCOM || ambientIntercom);
+                    if (wantsAmbient)
+                    {
+                        TensorPrimitives.Add(frame.Voice.Span, ambientBuffer.Span, audio.Span);
+                    }
+                    else
+                    {
+                        frame.Voice.Span.CopyTo(audio.Span);
+                    }
+
+                    AdjustVolumeForLoss(receiver.Modulation, receiver.ReceivingPower, receiver.LineOfSightLoss, audio.Span);
+                }
+                else
+                {
+                    AddEncryptionFailureEffect(audio.Span);
+                }
+                
+                var transmissionFrame = new TransmissionFrame()
+                {
+                    Guid = frame.Descriptor.Guid,
+                    OriginalClientGuid = frame.Descriptor.OriginalClientGuid,
+                    Receiver = receiver,
+                    Audio = audio, // frame owns audio.
+                };
+
+                // #FIXME: This should be one per emitter radio, not one per receiving radios.
+                RadioProcessors[receiver.ReceivedRadio].Pipeline.Process(transmissionFrame);
+                
+                receivers[receiver.ReceivedRadio].AddTransmissionFrame(transmissionFrame);
+            }
+        }
     }
 }

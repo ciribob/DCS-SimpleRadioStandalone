@@ -109,7 +109,6 @@ internal class AudioPreview
             //opus
             _encoder = OpusEncoder.Create(Constants.MIC_SAMPLE_RATE, 1, Application.Voip);
             _decoder = OpusDecoder.Create(Constants.OUTPUT_SAMPLE_RATE, 1);
-            _decoder.MaxDataBytes = Constants.OUTPUT_SAMPLE_RATE * 4;
 
             var device = (MMDevice)_audioInputSingleton.SelectedAudioInput.Value;
 

@@ -5,6 +5,7 @@ using System.Threading;
 using Ciribob.DCS.SimpleRadio.Standalone.Common.Audio.Models;
 using Ciribob.DCS.SimpleRadio.Standalone.Common.Audio.Utility;
 using Ciribob.DCS.SimpleRadio.Standalone.Common.Helpers;
+using Ciribob.DCS.SimpleRadio.Standalone.Common.Models;
 using Ciribob.DCS.SimpleRadio.Standalone.Common.Network.Singletons;
 using Ciribob.DCS.SimpleRadio.Standalone.Common.Settings;
 using NLog;
@@ -284,7 +285,7 @@ public class AudioRecordingManager
             _playerRawQueues[radioId]?.Write(audio);
     }
 
-    public void AppendClientAudio(int radioId, IReadOnlyList<TransmissionSegment> segments)
+    public void AppendClientAudio(int radioId, IReadOnlyList<TransmissionFrame> segments)
     {
         if (_stop || GlobalSettingsStore.Instance.GetClientSettingBool(GlobalSettingsKeys.RecordAudio) == false)
             return;
@@ -294,7 +295,7 @@ public class AudioRecordingManager
         var disallowedTone = GlobalSettingsStore.Instance.GetClientSettingBool(GlobalSettingsKeys.DisallowedAudioTone);
         foreach (var segment in segments)
         {
-            if (_connectedClientsSingleton.TryGetValue(segment.Descriptor.OriginalClientGuid, out var client))
+            if (_connectedClientsSingleton.TryGetValue(segment.OriginalClientGuid, out var client))
             {
                 var segmentSpan = segment.Audio.Span;
                 if (mixBuffer == null || mixBuffer.Length < segmentSpan.Length)
@@ -316,7 +317,7 @@ public class AudioRecordingManager
                 }
 
                 if (client.AllowRecord
-                    || segment.Descriptor.OriginalClientGuid == _clientGuid) // Assume that client intends to record their outgoing transmissions
+                    || segment.OriginalClientGuid == _clientGuid) // Assume that client intends to record their outgoing transmissions
                 {
                     AudioManipulationHelper.MixArraysClipped(mixBuffer.Span.Slice(0, segmentSpan.Length), segmentSpan);
                 }

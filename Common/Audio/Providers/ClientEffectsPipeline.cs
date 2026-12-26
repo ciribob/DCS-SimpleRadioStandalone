@@ -1,5 +1,6 @@
 ﻿using Ciribob.DCS.SimpleRadio.Standalone.Common.Audio.Models;
 using Ciribob.DCS.SimpleRadio.Standalone.Common.Helpers;
+using Ciribob.DCS.SimpleRadio.Standalone.Common.Models;
 using Ciribob.DCS.SimpleRadio.Standalone.Common.Models.Player;
 using Ciribob.DCS.SimpleRadio.Standalone.Common.Network.Singletons;
 using Ciribob.DCS.SimpleRadio.Standalone.Common.Settings;
@@ -72,19 +73,19 @@ namespace Ciribob.DCS.SimpleRadio.Standalone.Common.Audio.Providers
 
         private IDictionary<string, RxRadioModel> RxRadioModels { get; } = new Dictionary<string, RxRadioModel>();
 
-        public int ProcessSegments(Span<float> audioOut, IReadOnlyList<TransmissionSegment> segments, string modelName = null)
+        public int ProcessSegments(Span<float> audioOut, IReadOnlyList<TransmissionFrame> segments, string modelName = null)
         {
             using var drySourceBuffer = new PooledArray<float>(audioOut.Length);
             var drySpan = drySourceBuffer.Span;
             drySpan.Clear();
 
-            TransmissionSegment capturedFMSegment = null;
+            TransmissionFrame capturedFMSegment = null;
             foreach (var segment in segments)
             {
-                if (irlRadioRXInterference && !segment.Descriptor.NoAudioEffects && segment.Descriptor.Modulation == Modulation.FM)
+                if (irlRadioRXInterference && !segment.Receiver.NoAudioEffects && segment.Receiver.Modulation == Modulation.FM)
                 {
                     // FM Capture effect: sort out the segments and try to see if we latched
-                    if (capturedFMSegment == null || capturedFMSegment.Descriptor.ReceivingPower < segment.Descriptor.ReceivingPower)
+                    if (capturedFMSegment == null || capturedFMSegment.Receiver.ReceivingPower < segment.Receiver.ReceivingPower)
                     {
                         capturedFMSegment = segment;
                     }

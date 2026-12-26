@@ -4,17 +4,21 @@ using Ciribob.DCS.SimpleRadio.Standalone.Common;
 using Ciribob.DCS.SimpleRadio.Standalone.Common.Audio.Models;
 using Ciribob.DCS.SimpleRadio.Standalone.Common.Audio.Providers;
 using Ciribob.DCS.SimpleRadio.Standalone.Common.Audio.Recording;
+using Ciribob.DCS.SimpleRadio.Standalone.Common.Helpers;
+using Ciribob.DCS.SimpleRadio.Standalone.Common.Models;
 using Ciribob.DCS.SimpleRadio.Standalone.Common.Models.Player;
 using Ciribob.DCS.SimpleRadio.Standalone.Common.Settings;
 using NAudio.Wave;
+using NAudio.Wave.SampleProviders;
 using NLog;
 using System;
 using System.Collections.Generic;
+using System.Numerics.Tensors;
 using System.Runtime.InteropServices;
 
 namespace Ciribob.DCS.SimpleRadio.Standalone.Client.Audio.Providers;
 
-public class RadioMixingProvider : ISampleProvider
+public class RadioMixingProvider : ISampleProvider, ITransmissionFrameSink
 {
     private static readonly Logger logger = LogManager.GetCurrentClassLogger();
     private readonly AudioRecordingManager _audioRecordingManager = AudioRecordingManager.Instance;
@@ -113,67 +117,47 @@ public class RadioMixingProvider : ISampleProvider
         // Are we starved? Rehydrate.
         if (!buffer.IsEmpty)
         {
-            List<TransmissionSegment> segments = null; 
-
+            // Process *at least* the desired amount, but don't overshoot too much.
             // Update sources by queueing incoming audio.
             var ky58Tone = false;
             var longestSegmentLength = 0;
-            lock (sources)
+
+            var desiredSampleCount = buffer.Length;
+            var dequeuedSampleCount = 0;
+            List<TransmissionFrame> segmentsToProcess = new(segments.Count);
+            while (dequeuedSampleCount < desiredSampleCount && segments.TryDequeue(out var segment))
             {
-                if (sources.Count > 0)
+                // var segment = source.Read(radioId, desired);
+                dequeuedSampleCount += segment.Audio.Length;
+                longestSegmentLength = Math.Max(longestSegmentLength, segment.Audio.Length);
+
+                var receivedFrom = segment.Receiver.Decryptable ? segment.Guid : Guid.Empty;
+                if (segment.Receiver.Decryptable)
                 {
-                    segments = new(sources.Count);
-                    var index = sources.Count - 1;
-                    var desired = buffer.Length;
-                    while (index >= 0)
+                    ky58Tone = segment.Receiver.HasEncryption;
+
+                    if (!segment.Receiver.IsSecondary)
                     {
-                        var source = sources[index];
-
-                        // #TODO: Should run TX effect chain per ClientAudioProvider, then mixdown.
-                        // Read from the source, which should dejitter + transform the audio.
-                        // Then have this radio run its mixer.
-                        try
-                        {
-                            var segment = source.Read(radioId, desired);
-                            if (segment != null)
-                            {
-                                segments.Add(segment);
-                                longestSegmentLength = Math.Max(longestSegmentLength, segment.Audio.Length);
-                                if (segment.Descriptor.Decryptable)
-                                {
-                                    ky58Tone = segment.Descriptor.Encryption > 0;
-
-                                    if (!segment.Descriptor.IsSecondary)
-                                    {
-                                        ClientStateSingleton.Instance.DcsPlayerRadioInfo.radios[radioId].IsReceiving = true;
-                                        ClientStateSingleton.Instance.DcsPlayerRadioInfo.radios[radioId].ReceivedFrom = segment.Descriptor.Guid;
-                                    }
-                                    else
-                                    {
-                                        ClientStateSingleton.Instance.DcsPlayerRadioInfo.radios[radioId].IsReceivingSecondary = true;
-                                        ClientStateSingleton.Instance.DcsPlayerRadioInfo.radios[radioId].ReceivedSecondaryFrom = segment.Descriptor.Guid;
-                                    }
-                                }
-                            }
-                        }
-                        catch (Exception e)
-                        {
-                            logger.Error("Error reading from source: ", e);
-                        }
-
-
-                        index--;
+                        ClientStateSingleton.Instance.DcsPlayerRadioInfo.radios[radioId].IsReceiving = true;
+                        ClientStateSingleton.Instance.DcsPlayerRadioInfo.radios[radioId].ReceivedFrom = segment.Guid;
+                    }
+                    else
+                    {
+                        ClientStateSingleton.Instance.DcsPlayerRadioInfo.radios[radioId].IsReceivingSecondary = true;
+                        ClientStateSingleton.Instance.DcsPlayerRadioInfo.radios[radioId].ReceivedSecondaryFrom = segment.Guid;
                     }
                 }
+
+                segmentsToProcess.Add(segment);
             }
 
-            var hasIncomingAudio = segments?.Count > 0;
+            var hasIncomingAudio = segmentsToProcess.Count > 0;
 
             //copy to the recording service - as we have everything we need to know about the audio
             //at this point
             if (hasIncomingAudio)
             {
-                _audioRecordingManager.AppendClientAudio(radioId, segments);
+                _audioRecordingManager.AppendClientAudio(radioId, segmentsToProcess);
             }
 
             // #FIXME: Should copy into mixBuffer, and use that throughout as our primary mixdown here.
@@ -197,16 +181,16 @@ public class RadioMixingProvider : ISampleProvider
 
 
                     // #TODO: pass receiving radio model name.
-                    pipeline.ProcessSegments(targetSpan, segments, Radio?.model);
+                    pipeline.ProcessSegments(targetSpan, segmentsToProcess, Radio?.model);
 
-                    foreach (var segment in segments)
+                    foreach (var segment in segmentsToProcess)
                     {
                         using (segment)
                         {
                             // Dispose it.
                         }
                     }
-                    segments.Clear();
+                    segmentsToProcess.Clear();
 
                     //now clip all mixing
                     AudioManipulationHelper.ClipArray(targetSpan);
@@ -358,4 +342,12 @@ public class RadioMixingProvider : ISampleProvider
             effectsBuffer.AddSamples(MemoryMarshal.AsBytes(effect.AudioEffectFloat));
         }
     }
+    private Queue<TransmissionFrame> segments = new();
+
+    public void AddTransmissionFrame(TransmissionFrame frame)
+    {
+        segments.Enqueue(frame);
+    }
+
+
 }

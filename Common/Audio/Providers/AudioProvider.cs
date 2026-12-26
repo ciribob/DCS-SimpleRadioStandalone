@@ -1,23 +1,21 @@
 ﻿using System;
 using Ciribob.DCS.SimpleRadio.Standalone.Common.Audio.Models;
 using Ciribob.DCS.SimpleRadio.Standalone.Common.Audio.Opus.Core;
+using NAudio.Wave;
 using NLog;
 
 namespace Ciribob.DCS.SimpleRadio.Standalone.Common.Audio.Providers;
 
-public abstract class AudioProvider
+public abstract class AudioProvider : IDisposable
 {
-    public static readonly int SILENCE_PAD = 200;
-
     protected static readonly Logger Logger = LogManager.GetCurrentClassLogger();
 
     protected OpusDecoder _decoder;
+    private bool disposedValue;
 
     protected AudioProvider()
     {
         _decoder = OpusDecoder.Create(Constants.OUTPUT_SAMPLE_RATE, 1);
-        _decoder.ForwardErrorCorrection = false;
-        _decoder.MaxDataBytes = Constants.OUTPUT_SAMPLE_RATE * 4;
     }
 
     public long LastUpdate { get; set; }
@@ -33,11 +31,24 @@ public abstract class AudioProvider
 
     public abstract void AddClientAudioSamples(ClientAudio audio);
 
-
-    //destructor to clear up opus
-    ~AudioProvider()
+    protected virtual void Dispose(bool disposing)
     {
-        _decoder?.Dispose();
-        _decoder = null;
+        if (!disposedValue)
+        {
+            if (disposing)
+            {
+                _decoder?.Dispose();
+            }
+
+            _decoder = null;
+            disposedValue = true;
+        }
+    }
+
+    public void Dispose()
+    {
+        // Do not change this code. Put cleanup code in 'Dispose(bool disposing)' method
+        Dispose(disposing: true);
+        GC.SuppressFinalize(this);
     }
 }

@@ -30,13 +30,14 @@ using System.Runtime.InteropServices;
 using System.Threading;
 using System.Threading.Channels;
 using System.Threading.Tasks;
+using System.Windows.Controls;
 using System.Windows.Forms;
 using Application = Ciribob.DCS.SimpleRadio.Standalone.Common.Audio.Opus.Application;
 using LogManager = NLog.LogManager;
 
 namespace Ciribob.DCS.SimpleRadio.Standalone.Client.Audio.Managers;
 
-public class AudioManager : IHandle<SRClientUpdateMessage>
+public class AudioManager : IHandle<SRClientUpdateMessage>, ITransmissionFrameSink
 {
     private static WaveFormat InputWaveFormat { get; } = WaveFormat.CreateIeeeFloatWaveFormat(Constants.MIC_SAMPLE_RATE, 1);
     private static readonly Logger Logger = LogManager.GetCurrentClassLogger();
@@ -169,7 +170,11 @@ public class AudioManager : IHandle<SRClientUpdateMessage>
     {
 
         //add final volume boost to all mixed audio
-        _volumeSampleProvider = new VolumeSampleProviderWithPeak(_finalMixdown,
+        _volumeSampleProvider = new VolumeSampleProviderWithPeak(new TransmissionFrameProvider()
+        {
+            Inner = _finalMixdown,
+            Manager = this,
+        },
             peak => SpeakerMax = (float)VolumeConversionHelper.ConvertFloatToDB(peak))
         {
             Volume = SpeakerBoost
@@ -241,7 +246,7 @@ public class AudioManager : IHandle<SRClientUpdateMessage>
 
     public void InitMicInput()
     {
-        _passThroughAudioProvider = new ClientAudioProvider();
+        _passThroughAudioProvider = new ClientAudioProvider([this]);
         
         var device = (MMDevice)_audioInputSingleton.SelectedAudioInput.Value;
 
@@ -367,7 +372,7 @@ public class AudioManager : IHandle<SRClientUpdateMessage>
     // private WaveFileWriter _beforeWaveFile;
     // private WaveFileWriter _afterFileWriter;
 
-    private async Task ProcessFrameAsync(Memory<float> frame, bool recordAudio)
+    private async ValueTask ProcessFrameAsync(Memory<float> frame)
     {
         try
         {
@@ -404,31 +409,6 @@ public class AudioManager : IHandle<SRClientUpdateMessage>
                     //send audio so play over local too
                     //as its passthrough it comes out as PCM 16
                     _passThroughAudioProvider?.AddClientAudioSamples(clientAudio);
-
-                    using var segment = _passThroughAudioProvider?.Read(clientAudio.ReceivedRadio, frame.Span.Length);
-
-                    if (segment != null)
-                    {
-                        var audioSpan = segment.Audio.Span;
-                        // passthrough, run without transforms.
-                        if (_micWaveOutBuffer != null && _micWasapiPlayer != null)
-                        {
-                            //now its a processed Mono audio
-                            var audioSpanBytes = MemoryMarshal.AsBytes(audioSpan);
-
-                            //_beforeWaveFile?.WriteSamples(jitterBufferAudio.Audio,0,jitterBufferAudio.Audio.Length);
-                            //_beforeWaveFile?.Write(pcm32, 0, pcm32.Length);
-                            //_beforeWaveFile?.Flush();
-
-                            _micWaveOutBuffer.AddSamples(audioSpanBytes);
-                        }
-
-                        //TODO fix this as we're only recording our own audio if passthrough is enabled?
-                        if (recordAudio)
-                        {
-                            _audioRecordingManager.AppendPlayerAudio(audioSpan, clientAudio.ReceivedRadio);
-                        }
-                    }
                 }
             }
             else
@@ -455,8 +435,7 @@ public class AudioManager : IHandle<SRClientUpdateMessage>
         {
             using (samples)
             {
-                var recordAudio = GlobalSettingsStore.Instance.GetClientSettingBool(GlobalSettingsKeys.RecordAudio);
-                await ProcessFrameAsync(samples.Memory, recordAudio);
+                await ProcessFrameAsync(samples.Memory);
             }
         }
     }
@@ -621,6 +600,15 @@ public class AudioManager : IHandle<SRClientUpdateMessage>
         }
     }
 
+    public void TickClients(int sampleCount)
+    {
+        _passThroughAudioProvider?.Tick(sampleCount);
+        foreach (var client in _clientsBufferedAudio)
+        {
+            client.Value.Tick(sampleCount);
+        }
+    }
+
     public void AddClientAudio(ClientAudio audio)
     {
         //sort out effects!
@@ -628,18 +616,10 @@ public class AudioManager : IHandle<SRClientUpdateMessage>
         //16bit PCM Audio
         //TODO: Clean  - remove if we havent received audio in a while?
         // If we have recieved audio, create a new buffered audio and read it
-        ClientAudioProvider client = null;
-        if (_clientsBufferedAudio.TryGetValue(audio.OriginalClientGuid, out var value))
+        var client = _clientsBufferedAudio.GetOrAdd(audio.OriginalClientGuid, (guid) =>
         {
-            client = value;
-        }
-        else
-        {
-            client = new ClientAudioProvider();
-            _clientsBufferedAudio[audio.OriginalClientGuid] = client;
-
-            foreach (var mixer in _radioMixers) mixer.AddMixerInput(client);
-        }
+            return new(_radioMixers);
+        });
 
         client.AddClientAudioSamples(audio);
     }
@@ -674,5 +654,32 @@ public class AudioManager : IHandle<SRClientUpdateMessage>
         }
 
         return _voxDetection.IsVoiceActive;
+    }
+
+    public void AddTransmissionFrame(TransmissionFrame frame)
+    {
+        using (frame)
+        {
+            var audioSpan = frame.Audio.Span;
+            // passthrough, run without transforms.
+            if (_micWaveOutBuffer != null && _micWasapiPlayer != null)
+            {
+                //now its a processed Mono audio
+                var audioSpanBytes = MemoryMarshal.AsBytes(audioSpan);
+
+                //_beforeWaveFile?.WriteSamples(jitterBufferAudio.Audio,0,jitterBufferAudio.Audio.Length);
+                //_beforeWaveFile?.Write(pcm32, 0, pcm32.Length);
+                //_beforeWaveFile?.Flush();
+
+                _micWaveOutBuffer.AddSamples(audioSpanBytes);
+            }
+
+            //TODO fix this as we're only recording our own audio if passthrough is enabled?
+            var recordAudio = GlobalSettingsStore.Instance.GetClientSettingBool(GlobalSettingsKeys.RecordAudio);
+            if (recordAudio)
+            {
+                _audioRecordingManager.AppendPlayerAudio(audioSpan, frame.Receiver.ReceivedRadio);
+            }
+        }
     }
 }

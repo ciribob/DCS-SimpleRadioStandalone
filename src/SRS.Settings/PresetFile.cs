@@ -28,7 +28,7 @@ public static partial class PresetFile
     /// <summary>A radio's name as files are matched to it: only its letters and digits.</summary>
     public static string RadioKey(string name)
     {
-        return NotAlphanumeric().Replace(name, "").ToLower();
+        return NotAlphanumeric().Replace(name ?? "", "").ToLowerInvariant(); // in Turkish, MIDS would become mıds
     }
 
     public static List<ServerPresetChannel> ReadFrequencies(string path)

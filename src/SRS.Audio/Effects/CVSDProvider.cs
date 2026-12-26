@@ -5,8 +5,8 @@ namespace SRS.Audio.Effects;
 
 internal class CVSDProvider : ISampleProvider
 {
-    private ISampleProvider _source;
-    private CVSD _cvsd = new CVSD();
+    private readonly ISampleProvider _source;
+    private readonly CVSD _cvsd = new CVSD();
 
     public WaveFormat WaveFormat => _source.WaveFormat;
 

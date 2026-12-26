@@ -38,8 +38,11 @@ internal static class ClientLimits
     /// <summary>Frequencies in one voice packet. A client has 11 radios, but External Audio can be given more.</summary>
     public const int VoiceFrequencies = 100;
 
-    /// <summary>Voice packets a client can send at once, and in a second. A client that keeps talking sends 25 a second.</summary>
-    public const int VoiceBurst = 500, VoicePerSecond = 200;
+    /// <summary>
+    ///     Voice packets a client can send at once, and in a second. A client that keeps talking sends 25 a second, and one that
+    ///     relays others 25 for each of them.
+    /// </summary>
+    public const int VoiceBurst = 1000, VoicePerSecond = 500;
 
     /// <summary>The people one gateway speaks for.</summary>
     public const int GatewayClients = 2000;

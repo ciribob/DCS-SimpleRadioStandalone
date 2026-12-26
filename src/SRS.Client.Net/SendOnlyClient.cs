@@ -14,6 +14,7 @@ public sealed class SendOnlyClient
     private readonly TaskCompletionSource<bool> _connected = new(TaskCreationOptions.RunContinuationsAsynchronously);
     private readonly TaskCompletionSource _ended = new(TaskCreationOptions.RunContinuationsAsynchronously);
     private readonly object _lock = new();
+    private readonly TaskCompletionSource _synchronised = new(TaskCreationOptions.RunContinuationsAsynchronously);
     private readonly ServerConnection _tcp;
     private readonly VoiceConnection _udp;
     private bool _leaving;
@@ -27,6 +28,11 @@ public sealed class SendOnlyClient
         Server = server;
         _tcp = new ServerConnection(self, Clients, new SyncedServerSettings());
         _tcp.StatusChanged += OnStatusChangedAsync;
+        _tcp.Synchronised += () =>
+        {
+            _synchronised.TrySetResult();
+            return Task.CompletedTask;
+        };
         _tcp.ClientChanged += (client, there) =>
         {
             ClientChanged?.Invoke(client, there);
@@ -47,6 +53,12 @@ public sealed class SendOnlyClient
     public Task Ended => _ended.Task;
 
     public bool IsConnected => _connected.Task is { IsCompletedSuccessfully: true, Result: true } && !Ended.IsCompleted;
+
+    /// <summary>
+    ///     The server has accepted this client and told it its rules. One that refuses it closes the connection instead, so
+    ///     then this never completes.
+    /// </summary>
+    internal Task Synchronised => _synchronised.Task;
 
     /// <summary>Whether voice gets through to the server.</summary>
     public bool VoiceReady => _udp.Ready;

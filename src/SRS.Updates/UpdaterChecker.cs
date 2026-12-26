@@ -48,7 +48,7 @@ public static class UpdaterChecker
     private static bool IsDCSRunning()
     {
         foreach (var clsProcess in Process.GetProcesses())
-            if (clsProcess.ProcessName.ToLower().Trim().Equals("dcs"))
+            if (clsProcess.ProcessName.ToLowerInvariant().Trim().Equals("dcs"))
                 return true;
 
         return false;

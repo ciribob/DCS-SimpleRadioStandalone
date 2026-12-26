@@ -1,5 +1,4 @@
 ﻿using System;
-using System.Buffers;
 using System.Collections.Generic;
 using System.Globalization;
 using System.IO;
@@ -68,7 +67,6 @@ internal class AudioRecordingOpusWriter : AudioRecordingWriterBase
 
     protected override void DoProcessAudioStream(int streamIndex, ReadOnlySpan<float> samples)
     {
-        var floatPool = ArrayPool<float>.Shared;
         var floatSamples = new float[samples.Length];
         samples.CopyTo(floatSamples);
         _opusFileWriters[streamIndex].WriteSamples(floatSamples, 0, samples.Length);

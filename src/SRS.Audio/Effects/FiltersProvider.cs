@@ -12,7 +12,7 @@ namespace SRS.Audio.Effects;
 internal class FiltersProvider : ISampleProvider
 {
     public Dsp.IFilter[] Filters { get; set; }
-    ISampleProvider _source;
+    private readonly ISampleProvider _source;
 
     public FiltersProvider(ISampleProvider source)
     {

@@ -6,7 +6,6 @@ using System.Linq;
 using System.Net;
 using System.Net.Sockets;
 using System.Text;
-using System.Text.RegularExpressions;
 using System.Threading;
 using System.Threading.Tasks;
 using NLog;
@@ -43,8 +42,6 @@ internal class UDPVoiceRouter
 
     private readonly ISettingsStore<ServerSettings> _serverSettings;
     private List<double> _globalFrequencies = new();
-    //private List<double> _recordingFrequencies = new();
-    // private AudioRecordingManager _recordingManager;
     private List<double> _testFrequencies = new();
 
     private TransmissionLoggingQueue? _transmissionLoggingQueue;

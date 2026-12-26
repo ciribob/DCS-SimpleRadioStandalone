@@ -119,7 +119,7 @@ internal sealed class SRSClientSession : TcpSession, IClientConnection
 
             Disconnect();
         }
-        else if (!((ServerSync)Server).HasRoomFor(this, clientIp.Address))
+        else if (!((ServerSync)Server).HasRoomFor(this))
         {
             Repeated.Warn("not joined", $"Disconnecting {clientIp}: too many connections from there that haven't joined");
 

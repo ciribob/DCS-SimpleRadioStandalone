@@ -23,7 +23,6 @@ public sealed class VoicePreview(ClientSettingsStore settings, IAudioBackend dev
 {
     private static readonly Logger Logger = LogManager.GetCurrentClassLogger();
     private readonly short[] _frame = new short[Constants.MIC_SEGMENT_FRAMES];
-    private readonly object _lock = new();
     private readonly byte[] _pcm = new byte[Constants.MIC_SEGMENT_FRAMES * 2];
 
     private OpusDecoder? _decoder;
@@ -126,26 +125,23 @@ public sealed class VoicePreview(ClientSettingsStore settings, IAudioBackend dev
 
     public void Dispose()
     {
-        lock (_lock)
-        {
-            // its thread uses the codec
-            _microphone?.Dispose();
-            _microphone = null;
+        // its thread uses the codec
+        _microphone?.Dispose();
+        _microphone = null;
 
-            _speakers?.Dispose();
-            _speakers = null;
+        _speakers?.Dispose();
+        _speakers = null;
 
-            _encoder?.Dispose();
-            _encoder = null;
+        _encoder?.Dispose();
+        _encoder = null;
 
-            _decoder?.Dispose();
-            _decoder = null;
+        _decoder?.Dispose();
+        _decoder = null;
 
-            _speex?.Dispose();
-            _speex = null;
+        _speex?.Dispose();
+        _speex = null;
 
-            SpeakerLevel = -100;
-            MicrophoneLevel = -100;
-        }
+        SpeakerLevel = -100;
+        MicrophoneLevel = -100;
     }
 }

@@ -153,8 +153,8 @@ public sealed class ProfileStore : ISettingsStore<ProfileSettings>, IDisposable
         // changing only the case is fine: it's the same file on Windows
         if (!from.Equals(to, StringComparison.OrdinalIgnoreCase) && !CanUse(to)) return;
 
-        Select(Default);
-        profile.Dispose();
+        var place = _profiles.IndexOf(profile);
+        Close(profile);
         try
         {
             File.Move(FileName(from), FileName(to), true);
@@ -165,7 +165,7 @@ public sealed class ProfileStore : ISettingsStore<ProfileSettings>, IDisposable
             to = from;
         }
 
-        _profiles = _profiles.Replace(profile, Open(to));
+        _profiles = _profiles.Insert(place, Open(to));
         SaveList();
     }
 
@@ -174,9 +174,7 @@ public sealed class ProfileStore : ISettingsStore<ProfileSettings>, IDisposable
         var profile = Find(name);
         if (profile == null || profile == Default) return;
 
-        Select(Default);
-        _profiles = _profiles.Remove(profile);
-        profile.Dispose();
+        Close(profile);
         SaveList();
         try
         {
@@ -186,6 +184,15 @@ public sealed class ProfileStore : ISettingsStore<ProfileSettings>, IDisposable
         {
             Logger.Error(e, $"Unable to delete profile {name}");
         }
+    }
+
+    // A game can select a profile at any time, on its own thread, and one that is closed doesn't save any more
+    private void Close(Profile profile)
+    {
+        _profiles = _profiles.Remove(profile);
+        Select(Default);
+        profile.Dispose();
+        if (_selected == profile) Select(Default);
     }
 
     /// <summary>

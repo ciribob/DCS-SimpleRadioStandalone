@@ -7,7 +7,6 @@ namespace SRS.Audio.Receiving;
 
 internal abstract class AudioProvider
 {
-    public static readonly int SILENCE_PAD = 200;
 
     protected static readonly Logger Logger = LogManager.GetCurrentClassLogger();
 

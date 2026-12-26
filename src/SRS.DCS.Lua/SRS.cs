@@ -30,7 +30,7 @@ public sealed class SRS
 
     public static readonly SRS Instance = new();
 
-    static Native.Register[] _registry = [
+    private readonly static Native.Register[] _registry = [
         State.CreateRegister("start_srs", Start_SRS),
         State.CreateRegister("get_srs_path", Get_SRS_Path),
         new()

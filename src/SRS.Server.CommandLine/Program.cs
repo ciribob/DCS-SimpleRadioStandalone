@@ -1,4 +1,5 @@
 ﻿using System.Runtime;
+using System.Threading.Channels;
 using CommandLine;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Hosting;
@@ -53,7 +54,16 @@ internal static class Program
         using var host = builder.Build();
 
         if (options.ConsoleLogs)
-            host.Services.GetRequiredService<SRSServer>().ConnectionChanged += PrintConnection;
+        {
+            // on a thread of its own: selecting text in the window stops all writing to it, and must not stop the server
+            var connections = Channel.CreateUnbounded<ConnectionEvent>();
+            host.Services.GetRequiredService<SRSServer>().ConnectionChanged += connection => connections.Writer.TryWrite(connection);
+            _ = Task.Run(async () =>
+            {
+                await foreach (var connection in connections.Reader.ReadAllAsync()) PrintConnection(connection);
+            });
+        }
+
         host.Services.GetRequiredService<IHostApplicationLifetime>().ApplicationStopping
             .Register(() => Console.WriteLine("Shutting down gracefully..."));
 

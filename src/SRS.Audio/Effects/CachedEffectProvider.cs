@@ -36,7 +36,7 @@ internal class CachedEffectProvider : ISampleProvider
     private int Position { get; set; } = 0;
 
 
-    private CachedAudioEffect _effect;
+    private readonly CachedAudioEffect _effect;
 
     public CachedEffectProvider(CachedAudioEffect Effect)
     {

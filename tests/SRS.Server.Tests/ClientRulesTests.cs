@@ -344,6 +344,11 @@ public class ClientRulesTests : IClientConnections
         Handle(connection, MessageType.RADIO_UPDATE, client);
         Assert.AreEqual(1, _clients[client.ClientGuid].Coalition, "the password was that of red");
 
+        _toAll.Clear();
+        client.Coalition = 0;
+        Handle(connection, MessageType.EXTERNAL_AWACS_MODE_DISCONNECT, client);
+        Assert.AreEqual(0, _toAll[^1].Message.Client.Coalition, "what the others are told when they leave the mode");
+
         _settings.Update(s => s with { CoalitionFromPasswordOnly = false });
         client.Coalition = 2;
         Handle(connection, MessageType.UPDATE, client);
@@ -402,7 +407,7 @@ public class ClientRulesTests : IClientConnections
     {
         var client = new ServerClient(RawSRSConnection.NewClient("Anna"), Guid.NewGuid(), null);
         var sent = Enumerable.Range(0, 5000).Count(_ => client.Voice.Take());
-        Assert.IsTrue(sent is >= ClientLimits.VoiceBurst and < 1000, $"{sent} at once");
+        Assert.IsTrue(sent is >= ClientLimits.VoiceBurst and < 2000, $"{sent} at once");
 
         Thread.Sleep(200); // it goes on afterwards
         Assert.IsTrue(client.Voice.Take());

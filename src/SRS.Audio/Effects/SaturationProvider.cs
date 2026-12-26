@@ -8,7 +8,7 @@ namespace SRS.Audio.Effects;
 
 internal class SaturationProvider : ISampleProvider
 {
-    private ISampleProvider _source;
+    private readonly ISampleProvider _source;
 
     private float _gainLinear;
     public float GainDB

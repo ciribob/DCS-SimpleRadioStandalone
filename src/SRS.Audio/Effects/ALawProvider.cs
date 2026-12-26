@@ -5,7 +5,7 @@ namespace SRS.Audio.Effects;
 
 internal class ALawProvider : ISampleProvider
 {
-    private ISampleProvider _source;
+    private readonly ISampleProvider _source;
     public WaveFormat WaveFormat => _source.WaveFormat;
 
     public ALawProvider(ISampleProvider source)

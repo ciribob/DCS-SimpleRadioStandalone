@@ -54,10 +54,6 @@ public sealed class ClientAudioProvider : AudioProvider
         automaticGainControl = new();
         automaticGainControl.Configure(waveFormat);
         this.receivers = receivers.ToImmutableArray();
-        for (var i = 0; i < RadioProcessors.Length; ++i)
-        {
-            RadioProcessors[i] = new(waveFormat);
-        }
 
         var profileStore = GlobalSettingsStore.Instance.ProfileSettingsStore;
         profileStore.OnSettingChanged += OnProfileSettingChanged;
@@ -313,6 +309,11 @@ public sealed class ClientAudioProvider : AudioProvider
                     Receiver = receiver,
                     Audio = audio, // frame owns audio.
                 };
+
+                if (RadioProcessors[receiver.ReceivedRadio] == null)
+                {
+                    RadioProcessors[receiver.ReceivedRadio] = new(Constants.OutputWaveFormat);
+                }
 
                 // #FIXME: This should be one per emitter radio, not one per receiving radios.
                 RadioProcessors[receiver.ReceivedRadio].Pipeline.Process(transmissionFrame);

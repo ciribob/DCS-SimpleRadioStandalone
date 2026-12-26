@@ -1,4 +1,6 @@
 ﻿using System;
+using System.Collections.Generic;
+using System.Linq;
 using System.Threading;
 using System.Threading.Tasks;
 using NLog;
@@ -16,6 +18,11 @@ public sealed class ExternalAWACSMode
     private static readonly TimeSpan Interval = TimeSpan.FromMilliseconds(200);
     private readonly object _lock = new();
     private readonly ClientSession _session;
+    private readonly object _intercomLock = new();
+
+    /// <summary>The radios that are the intercom of an aircraft now, as they were before.</summary>
+    private readonly Dictionary<int, Radio> _before = [];
+
     private Task _loop = Task.CompletedTask;
     private Radio[] _radios = [];
     private CancellationTokenSource? _stop;
@@ -23,6 +30,10 @@ public sealed class ExternalAWACSMode
     internal ExternalAWACSMode(ClientSession session)
     {
         _session = session;
+        session.Server.Updated += () =>
+        {
+            if (!session.Server.Current.InstructorModeAllowed) LeaveIntercoms();
+        };
     }
 
     /// <summary>It was on, and is not any more. Also when the connection ends.</summary>
@@ -45,7 +56,7 @@ public sealed class ExternalAWACSMode
             var player = _session.Player;
             player.ExternalAWACSSelected = true;
             player.SendSoon();
-            player.Radios.LastUpdate = MonotonicClock.Ticks;
+            player.Change(radios => radios.LastUpdate = MonotonicClock.Ticks);
 
             // one at a time: an earlier connection clears its radios before this one sets them
             var previous = _loop;
@@ -63,11 +74,68 @@ public sealed class ExternalAWACSMode
             _stop?.Cancel();
         }
 
-        if (wasOn) Stopped?.Invoke();
+        if (!wasOn) return;
+
+        // the radios are gone, so there is nothing to give back
+        lock (_intercomLock)
+        {
+            _before.Clear();
+        }
+
+        Stopped?.Invoke();
     }
 
-    /// <summary>Instructor mode: puts another radio in place of one from the file.</summary>
-    public void ReplaceRadio(int radio, Radio with)
+    /// <summary>
+    ///     Instructor mode: turns a radio into the intercom of an aircraft, to listen and talk, until
+    ///     <see cref="LeaveIntercom" />. It ends by itself when the server no longer allows it.
+    /// </summary>
+    public void JoinIntercom(int radioId, uint unitId)
+    {
+        lock (_intercomLock)
+        {
+            var radio = _session.Player.Copy().radios[radioId];
+            _before.TryAdd(radioId, radio.DeepClone());
+
+            radio.IntercomUnitId = unitId;
+            radio.rtMode = Radio.RetransmitMode.DISABLED;
+            radio.modulation = Modulation.INTERCOM;
+            radio.freqMode = Radio.FreqMode.COCKPIT;
+            radio.guardFreqMode = Radio.FreqMode.COCKPIT;
+            radio.secFreq = -1;
+            radio.volMode = Radio.VolumeMode.OVERLAY;
+            radio.freq = 10000;
+            radio.freqMin = 1000;
+            radio.freqMax = 100000;
+            radio.channel = -1;
+            radio.model = "INTERCOM";
+            radio.name = "INTERCOM";
+            radio.encMode = Radio.EncryptionMode.NO_ENCRYPTION;
+            radio.rxOnly = false;
+            ReplaceRadio(radioId, radio);
+        }
+    }
+
+    /// <summary>Gives the radio back, if it is an intercom.</summary>
+    public void LeaveIntercom(int radioId)
+    {
+        lock (_intercomLock)
+        {
+            if (!_before.Remove(radioId, out var before)) return;
+
+            _session.Player.Change(radios => radios.radios[radioId] = before.DeepClone());
+            ReplaceRadio(radioId, before);
+        }
+    }
+
+    private void LeaveIntercoms()
+    {
+        lock (_intercomLock)
+        {
+            foreach (var radioId in _before.Keys.ToList()) LeaveIntercom(radioId);
+        }
+    }
+
+    private void ReplaceRadio(int radio, Radio with)
     {
         if (_radios == null || _radios.Length <= radio) return;
 

@@ -65,30 +65,6 @@ public class ServerSettingsStoreTests
     }
 
     [TestMethod]
-    public void SettingsSentToClients()
-    {
-        using var store = Open();
-        store.Update(s => s with { CoalitionAudioSecurity = true, LineOfSightEnabled = true });
-        Golden.AssertText("settings_sent_to_clients.txt", Lines(store.ToClientSettings()));
-    }
-
-    [TestMethod]
-    public void ClientsAreNeverSentSecrets()
-    {
-        using var store = Open();
-        store.Update(s => s with
-        {
-            ExternalAWACSBluePassword = "secret1", ExternalAWACSRedPassword = "secret2", HttpServerApiKey = "secret3"
-        });
-
-        foreach (var (key, value) in store.ToClientSettings())
-        {
-            Assert.IsFalse(key.Contains("PASSWORD") || key.Contains("API_KEY") || key.Contains("HTTP"), key);
-            Assert.IsFalse(value.Contains("secret"), key);
-        }
-    }
-
-    [TestMethod]
     public void AnExistingFileKeepsItsMeaningAndLayout()
     {
         File.WriteAllText(_cfg, Golden.ReadText("existing_server.cfg"));

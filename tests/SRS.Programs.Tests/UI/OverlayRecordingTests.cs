@@ -53,7 +53,7 @@ public class OverlayRecordingTests
         {
             using var driver = new WPFOverlayDriver(overlay == "radio"
                 ? new RadioOverlayWindow(Session, new FakeDesktop())
-                : new AwaRadioOverlayWindow(Session, new FakeDesktop()));
+                : new AWACSOverlayWindow(Session, new FakeDesktop()));
             Golden.AssertText($"overlay-{overlay}-{seed}.txt", Record(driver, player, new Random(seed)));
         }));
     }
@@ -64,7 +64,7 @@ public class OverlayRecordingTests
         try
         {
             using var player = new PlayerDriver(folder.FullName, 9);
-            player.Radios.control = PlayerRadios.RadioSwitchControls.HOTAS; // other tests leave these behind
+            player.Change(r => r.control = PlayerRadios.RadioSwitchControls.HOTAS); // other tests leave these behind
             Session.Player.Receiving.AsSpan().Clear();
             Session.Player.Sending = new RadioSendingState();
             player.Server(_server);
@@ -88,7 +88,7 @@ public class OverlayRecordingTests
         var before = new Dictionary<string, string>();
         for (var step = 0; step < 400; step++)
         {
-            Session.Player.Radios.LastUpdate = MonotonicClock.Ticks;
+            Session.Player.Change(r => r.LastUpdate = MonotonicClock.Ticks);
             var action = step == 0 ? "start" : random.Next(3) == 0 ? Press(overlay, random) : Change(player, random);
             for (var i = 0; i < 2; i++)
             {
@@ -112,7 +112,13 @@ public class OverlayRecordingTests
 
     private string Change(PlayerDriver player, Random random)
     {
-        var radios = player.Radios;
+        var what = "";
+        player.Change(radios => what = Change(player, radios, random));
+        return what;
+    }
+
+    private string Change(PlayerDriver player, PlayerRadios radios, Random random)
+    {
         var id = random.Next(0, 4) == 0 ? random.Next(11) : random.Next(1, 4);
         var radio = radios.radios[id];
         switch (random.Next(22))

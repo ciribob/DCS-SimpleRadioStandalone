@@ -100,7 +100,7 @@
                             <clientSettingsControl:SettingsToggleControl
                                 Grid.Row="1"
                                 Grid.Column="1"
-                                ToggleValue="{Binding RadioOverlayTaskbarItem, Mode=TwoWay}" />
+                                ToggleValue="{Binding HideRadioOverlayTaskbarItem, Mode=TwoWay}" />
 
                             <Label Grid.Row="2"
                                    Grid.Column="0"
@@ -302,7 +302,7 @@
                             <StackPanel Grid.Row="1"
                                         Grid.Column="1" Margin="10">
 
-                                <Slider x:Name="VOXMinimimumTXTime"
+                                <Slider x:Name="VOXMinimumTXTime"
                                         TickPlacement="BottomRight"
                                         SmallChange="100"
                                         LargeChange="200"
@@ -311,7 +311,7 @@
                                         VerticalAlignment="Center"
                                         VerticalContentAlignment="Center"
                                         Maximum="2000"
-                                        Value="{Binding VOXMinimimumTXTime, Mode=TwoWay}"
+                                        Value="{Binding VOXMinimumTXTime, Mode=TwoWay}"
                                         Minimum="0"
                                         IsEnabled="True" />
                                 <Grid>

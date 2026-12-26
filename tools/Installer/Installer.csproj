@@ -49,4 +49,7 @@
       <DependentUpon>Resources.resx</DependentUpon>
     </EmbeddedResource>
   </ItemGroup>
+  <ItemGroup>
+    <Compile Include="..\UpdateOptions.cs" Link="UpdateOptions.cs" />
+  </ItemGroup>
 </Project>

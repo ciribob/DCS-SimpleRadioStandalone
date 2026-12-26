@@ -1,6 +1,5 @@
 ﻿using System;
 using System.Globalization;
-using System.IO;
 using System.Linq;
 using System.Net;
 using System.Threading;
@@ -43,10 +42,8 @@ public static class Program
             stop.Cancel();
         };
 
-        // settings are files in a folder, the same as those of the SRS client
-        var folder = Path.Combine(AppContext.BaseDirectory, "settings", name) + Path.DirectorySeparatorChar;
-        Directory.CreateDirectory(folder);
-        using var settings = new ClientSettingsStore(folder);
+        // the SRS client has them in files: new ClientSettingsStore(folder)
+        using var settings = ClientSettingsStore.InMemory();
 
         await using var client = new SRSClient(new ClientSession(settings) { Name = name },
             session => new OwnRadios(session, OwnRadios.Tunable(megahertz * 1e6)) { Coalition = 2 });

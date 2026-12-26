@@ -7,14 +7,14 @@ namespace SRS.Client.ViewModels.Overlays;
 public sealed partial class RadioCapabilitiesViewModel : ObservableObject
 {
     private readonly ClientSession _session;
-    private readonly OverlayWords _words;
+    private readonly ClientWords _words;
     [ObservableProperty] private string _description = "";
     [ObservableProperty] private string? _hotMic;
     [ObservableProperty] private string? _pushToTalk;
     [ObservableProperty] private string? _radioSwitch;
     [ObservableProperty] private string? _transponder;
 
-    public RadioCapabilitiesViewModel(ClientSession session, OverlayWords words)
+    public RadioCapabilitiesViewModel(ClientSession session, ClientWords words)
     {
         _session = session;
         _words = words;

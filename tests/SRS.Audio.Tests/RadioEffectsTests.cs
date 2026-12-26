@@ -71,9 +71,8 @@ public class RadioEffectsTests
         var output = new StringBuilder();
         for (var i = 0; i < 3; i++)
         {
-            var transmission = Transmission(Modulation.AM);
-            transmission.PCMMonoAudio = Voice(i);
-            transmission.PCMAudioLength = BufferLength;
+            var transmission = new DeJitteredTransmission
+                { Packet = Transmission(Modulation.AM), PCMMonoAudio = Voice(i), PCMAudioLength = BufferLength };
             var audio = new float[BufferLength];
             // two people talking at once
             pipeline.ProcessSegments(audio,
@@ -99,7 +98,8 @@ public class RadioEffectsTests
         {
             var transmission = new DeJitteredTransmission
             {
-                Modulation = Modulation.FM, Frequency = 30e6, Volume = 1, Decryptable = true, ReceivingPower = loss,
+                Packet = new ClientAudio
+                    { Modulation = Modulation.FM, Frequency = 30e6, Volume = 1, Decryptable = true, RangeLoss = loss },
                 PCMMonoAudio = Enumerable.Repeat(level, BufferLength).ToArray(), PCMAudioLength = BufferLength
             };
             return new TransmissionSegment(transmission);
@@ -119,9 +119,9 @@ public class RadioEffectsTests
         CollectionAssert.AreEqual(Voice(1), audio);
     }
 
-    private static DeJitteredTransmission Transmission(Modulation modulation, short encryption = 0)
+    private static ClientAudio Transmission(Modulation modulation, short encryption = 0)
     {
-        return new DeJitteredTransmission
+        return new ClientAudio
             { Modulation = modulation, Encryption = encryption, Frequency = 251e6, Volume = 1, Decryptable = true };
     }
 

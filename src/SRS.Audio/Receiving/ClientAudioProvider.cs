@@ -76,10 +76,6 @@ internal class ClientAudioProvider : AudioProvider
             return 0;
         }
 
-        var
-            decrytable =
-                audio.Decryptable /* || (audio.Encryption == 0) <--- this test has already been performed by all callers and would require another call to check for STRICT_AUDIO_ENCRYPTION */;
-
         LastUpdate = MonotonicClock.Ticks;
 
         // Give it a 'real' array for returning.
@@ -94,19 +90,7 @@ internal class ClientAudioProvider : AudioProvider
         {
             Audio = decodedAudio,
             PacketNumber = audio.PacketNumber,
-            Decryptable = decrytable,
-            Modulation = (Modulation)audio.Modulation,
-            ReceivedRadio = audio.ReceivedRadio,
-            Volume = audio.Volume,
-            IsSecondary = audio.IsSecondary,
-            Frequency = audio.Frequency,
-            NoAudioEffects = audio.NoAudioEffects,
-            Guid = audio.ClientGuid,
-            OriginalClientGuid = audio.OriginalClientGuid,
-            Encryption = audio.Encryption,
-            ReceivingPower = audio.RecevingPower,
-            LineOfSightLoss = audio.LineOfSightLoss,
-            Ambient = audio.Ambient.Copy(),
+            Packet = audio with { Ambient = audio.Ambient.Copy() }
         };
 
         VoiceJitterBuffer[audio.ReceivedRadio].AddSamples(jitter);
@@ -142,12 +126,12 @@ internal class ClientAudioProvider : AudioProvider
     }
 
     // #TODO: Move to dedicated audio provider.
-    private void AdjustVolumeForLoss(Modulation modulation, double receivingPower, float lineOfSightLoss, Span<float> pcmAudio)
+    private void AdjustVolumeForLoss(Modulation modulation, double rangeLoss, float lineOfSightLoss, Span<float> pcmAudio)
     {
         if (modulation == Modulation.MIDS || modulation == Modulation.SATCOM || modulation == Modulation.INTERCOM)
             return;
 
-        VoiceMath.Multiply(pcmAudio, VoiceMath.VolumeAfterLoss(receivingPower, lineOfSightLoss));
+        VoiceMath.Multiply(pcmAudio, VoiceMath.VolumeAfterLoss(rangeLoss, lineOfSightLoss));
     }
 
     private void AddEncryptionFailureEffect(Span<float> pcmAudio)
@@ -179,22 +163,23 @@ internal class ClientAudioProvider : AudioProvider
         if (transmission.PCMAudioLength == 0)
             return null;
 
+        var packet = transmission.Packet;
         var segment = new TransmissionSegment(transmission);
 
         var segmentAudio = segment.Audio.AsSpan();
-        if (transmission.Decryptable)
+        if (packet.Decryptable)
         {
             
             //adjust for LOS + Distance + Volume
-            AdjustVolumeForLoss(transmission.Modulation, transmission.ReceivingPower, transmission.LineOfSightLoss, segmentAudio);
-            AddCockpitAmbientAudio(transmission.ReceivedRadio, transmission.Modulation, transmission.Ambient, segmentAudio);
+            AdjustVolumeForLoss(packet.Modulation, packet.RangeLoss, packet.LineOfSightLoss, segmentAudio);
+            AddCockpitAmbientAudio(packet.ReceivedRadio, packet.Modulation, packet.Ambient, segmentAudio);
         }
         else
         {
             AddEncryptionFailureEffect(segmentAudio);
         }
 
-        _pipeline.Process(transmission, segmentAudio);
+        _pipeline.Process(packet, segmentAudio);
 
         VoiceJitterBuffer[radioId].Dispose(ref transmission);
         return segment;

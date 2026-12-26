@@ -433,14 +433,6 @@ public class ServerConnection
         }
     }
 
-    public async Task SendPingAsync()
-    {
-        await SendToServerAsync(new NetworkMessage
-        {
-            MsgType = NetworkMessage.MessageType.PING
-        });
-    }
-
     /// <summary>Ends the connection, or stops connecting. StatusChanged tells when that is done.</summary>
     public Task RequestDisconnectAsync()
     {

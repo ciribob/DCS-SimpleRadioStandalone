@@ -11,12 +11,12 @@ namespace SRS.Client.ViewModels.Overlays;
 public sealed partial class AWACSOverlayViewModel : ObservableObject
 {
     private readonly ClientSession _session;
-    private readonly OverlayWords _words;
+    private readonly ClientWords _words;
     [ObservableProperty] private bool _canUseSimultaneous;
     [ObservableProperty] private bool _isSimultaneous;
     [ObservableProperty] private string? _simultaneous;
 
-    public AWACSOverlayViewModel(ClientSession session, OverlayWords words, IDialogs dialogs)
+    public AWACSOverlayViewModel(ClientSession session, ClientWords words, IDialogs dialogs)
     {
         _session = session;
         _words = words;

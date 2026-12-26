@@ -82,7 +82,7 @@ Each fix would change what 2.5.0.0 does, so none is made yet.
 | 242 | An unattended server update with `-restart` starts the server without its `server.cfg`: default port, no passwords | **Decided:** fixed |
 | 243 | An unattended server update closes all servers, and without `-restart` starts none again | **Decided:** fixed. Those it closes are started again |
 | 237 | With MP3 recording on, a connection without voice leaves 11 empty files | **Decided:** stays, so that recording matches 2.5.0.0 |
-| 238 | In the server window, a new number of transmission logs to keep only counts after a restart | Fix, after the release |
+| 238 | In the server window, a new number of transmission logs to keep only counts after a restart | **Fixed** along with improvement 4 |
 | 245 | The **?** window says a hot mic is "Disabled in SRS" with ALWAYS allow SRS Hotkeys on or in-cockpit PTT off, but it stays open | **Decided:** corrected. That it stays open was decided for a release in November 2023, and only this window was forgotten |
 | 246 | **?** in the overlay says the wrong thing for a few aircraft, because their scripts describe themselves wrongly | **Decided:** corrected. Nothing else changes |
 | 247 | `-freq` in the chat answers even if `CHAT_COMMANDS_ENABLED` is off | Fix after the release, or remove the switch |
@@ -90,7 +90,7 @@ Each fix would change what 2.5.0.0 does, so none is made yet.
 | 249 | JF-17 on datalink channel 200: the overlay always shows 127 | Fix after the release. Only the number shown is wrong |
 | 250 | IDENT with the cockpit's push-to-talk never starts in the F-5E, F-100D and F-104C | Fix, once tried in DCS |
 | 251 | F-100D and La-7 have no cockpit sound | Use an existing sound, or record one |
-| 257 | With **Default Microphone**, SRS switches to the new default if the microphone is unplugged, so a webcam's could go live. 2.5.0.0 was silent until you reconnected | Stay silent until the same one returns, as you decided for a chosen microphone |
+| 257 | With **Default Microphone**, SRS switches to the new default if the microphone is unplugged, so a webcam's could go live. 2.5.0.0 was silent until you reconnected | **Decided:** silent until the same one returns |
 | 258 | After **Stop**, Instructor Mode still names the aircraft, and opening its list starts it again | Clear the choice, after the release |
 | 259 | The LotATC export stops at about 155 players, because everybody goes into one UDP packet | Ask LotATC whether the list may be split |
 | 260 | A new gateway can't change somebody it added on a 2.5.0.0 server | Documented for authors. Work around it if a gateway needs it |

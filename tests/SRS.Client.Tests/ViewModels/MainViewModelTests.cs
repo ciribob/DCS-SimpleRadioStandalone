@@ -384,7 +384,7 @@ public class MainViewModelTests
         Assert.IsFalse(Log.Contains("disconnected"));
         Assert.IsFalse(_main.Audio.IsPreviewing);
 
-        var problem = SoundProblem.From(new SoundDeviceException(SoundDeviceKind.Speakers, "TV", new IOException("odd")), true);
+        var problem = SoundProblem.From(new SoundDeviceException(SoundDeviceKind.Speakers, "TV", new IOException("odd")), true, new ClientWords());
         StringAssert.StartsWith(problem.Text, "SRS has disconnected from the server.\n\nSpeakers: TV\nodd (0x");
     }
 
@@ -623,7 +623,7 @@ public class MainViewModelTests
         }
     }
 
-    private sealed class MainDesktop : FakeDesktop, IClientAudio, IClientDialogs, IUpdates
+    internal class MainDesktop : FakeDesktop, IClientAudio, IClientDialogs, IUpdates
     {
         public ChosenDevices Chosen { get; private set; }
         public string Folder { get; set; }

@@ -14,6 +14,9 @@
         <Compile Include="..\Support\FakeDesktop.cs" Link="Support\FakeDesktop.cs" />
         <Compile Include="..\Support\RecordingServer.cs" Link="Support\RecordingServer.cs" />
         <Compile Include="..\..\tools\Installer\ClosedServer.cs" Link="Installer\ClosedServer.cs" />
+        <Compile Include="..\..\tools\Installer\Installation.cs" Link="Installer\Installation.cs" />
+        <Compile Include="..\..\tools\Installer\ShortcutHelper.cs" Link="Installer\ShortcutHelper.cs" />
+        <Compile Include="..\..\tools\UpdateOptions.cs" Link="Installer\UpdateOptions.cs" />
     </ItemGroup>
     <ItemGroup>
         <ProjectReference Include="..\..\src\SRS.Client.WPF\SRS.Client.WPF.csproj" />

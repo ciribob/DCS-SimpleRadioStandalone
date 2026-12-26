@@ -128,21 +128,21 @@ public sealed class RadioControls
         using var _ = _player.Changing();
         if (GetRadio(radioId) is not { } radio || radio.modulation == Modulation.DISABLED || !HasHotas) return false;
 
-        _player.Radios.selected = (short)radioId;
+        _player.Live.selected = (short)radioId;
         return true;
     }
 
-    /// <summary>Null if there is no such radio, or nothing has updated the radios for a while.</summary>
-    public Radio? GetRadio(int radio)
+    /// <summary>Null if there is no such radio, or nothing has updated the radios for a while. Only while changing.</summary>
+    private Radio? GetRadio(int radio)
     {
-        var radios = _player.Radios;
+        var radios = _player.Live;
         return radios.IsCurrent() && radio >= 0 && radio < radios.radios.Length ? radios.radios[radio] : null;
     }
 
     public void SelectNextRadio()
     {
         using var _ = _player.Changing();
-        var radios = _player.Radios;
+        var radios = _player.Live;
         if (!radios.IsCurrent() || !HasHotas) return;
 
         var count = radios.radios.Length;
@@ -165,7 +165,7 @@ public sealed class RadioControls
     public void SelectPreviousRadio()
     {
         using var _ = _player.Changing();
-        var radios = _player.Radios;
+        var radios = _player.Live;
         if (!radios.IsCurrent() || !HasHotas) return;
 
         var count = radios.radios.Length;
@@ -292,13 +292,13 @@ public sealed class RadioControls
     public void ToggleGlobalSimultaneousTransmission()
     {
         using var _ = _player.Changing();
-        SetGlobalSimultaneousTransmission(!_player.Radios.simultaneousTransmission);
+        SetGlobalSimultaneousTransmission(!_player.Live.simultaneousTransmission);
     }
 
     public void SetGlobalSimultaneousTransmission(bool enabled)
     {
         using var _ = _player.Changing();
-        var radios = _player.Radios;
+        var radios = _player.Live;
         radios.simultaneousTransmission = enabled;
         if (enabled) return;
 
@@ -314,7 +314,7 @@ public sealed class RadioControls
     public void SetSimultaneous(int radioId, bool enabled)
     {
         using var _ = _player.Changing();
-        if (radioId <= 0 || !_player.Radios.simultaneousTransmission || GetRadio(radioId) is not { } radio) return;
+        if (radioId <= 0 || !_player.Live.simultaneousTransmission || GetRadio(radioId) is not { } radio) return;
 
         radio.simul = enabled;
         _player.SendSoon();
@@ -323,7 +323,7 @@ public sealed class RadioControls
     public void SetIntercom(int chan)
     {
         using var _ = _player.Changing();
-        var radios = _player.Radios;
+        var radios = _player.Live;
 
         if (radios.IsCurrent() &&
             radios.unitId >= PlayerRadios.UnitIdOffset)
@@ -335,5 +335,5 @@ public sealed class RadioControls
     }
 
     /// <summary>The radio is selected here, and not with a switch in the cockpit.</summary>
-    private bool HasHotas => _player.Radios.control == PlayerRadios.RadioSwitchControls.HOTAS;
+    private bool HasHotas => _player.Live.control == PlayerRadios.RadioSwitchControls.HOTAS;
 }

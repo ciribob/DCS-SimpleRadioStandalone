@@ -38,6 +38,19 @@ public sealed class WasapiBackend : IAudioBackend
         }
     }
 
+    public string? DefaultInput()
+    {
+        try
+        {
+            using var device = Input(null);
+            return device.ID;
+        }
+        catch (Exception)
+        {
+            return null; // there is no microphone
+        }
+    }
+
     public void Unmute(string? deviceId)
     {
         if (WineDetector.IsRunningUnderWine()) return;

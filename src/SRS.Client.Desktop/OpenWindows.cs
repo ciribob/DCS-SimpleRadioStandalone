@@ -11,7 +11,7 @@ namespace SRS.Client.Desktop;
 ///     Opens and closes the other windows, for the main window and for the keys of the overlays. Make it on the thread of the
 ///     windows.
 /// </summary>
-public abstract class OpenWindows<TWindow>(ISettingsStore<AppSettings> settings) : IClientWindows where TWindow : class
+public abstract class OpenWindows<TWindow>(ISettingsStore<AppSettings> settings) : IDesktopWindows where TWindow : class
 {
     private static readonly TimeSpan KeyDebounce = TimeSpan.FromMilliseconds(500);
     private readonly SynchronizationContext _ui = SynchronizationContext.Current ?? new SynchronizationContext();

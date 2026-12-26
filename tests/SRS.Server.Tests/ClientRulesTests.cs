@@ -43,7 +43,7 @@ public class ClientRulesTests : IClientConnections
     {
         _settings = new ServerSettingsStore(Path.Combine(_directory, "server.cfg"));
         _settings.Update(s => s with { GatewayAddresses = "10.0.0.1" }); // that of Connect
-        _rules = new ClientRules(_clients, this, _settings, new ServerEvents());
+        _rules = new ClientRules(_clients, this, _settings, new ServerPresets(_directory), new ServerEvents());
     }
 
     [TestCleanup]

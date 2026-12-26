@@ -38,14 +38,16 @@ public partial class MainWindow : Window
     private DateTime _rateLimitEndTime;
     private CancellationTokenSource _rateLimitCts;
 
+    private readonly UpdateOptions _options = UpdateOptions.Parse(Environment.GetCommandLineArgs().Skip(1));
+
     public MainWindow()
     {
         InitializeComponent();
         // the installer closes a server only when its files are there, and starts it again
-        if (!ServerInstall()) QuitSimpleRadio();
+        if (!_options.IsServer) QuitSimpleRadio();
         if (IsAnotherRunning())
         {
-            if (ServerInstall()) Environment.Exit(1); // nobody is there to close a message
+            if (_options.IsServer) Environment.Exit(1); // nobody is there to close a message
 
             MessageBox.Show("Please close DCS-SimpleRadio Standalone before running", "SRS Auto Updater",
                 MessageBoxButton.OK, MessageBoxImage.Error);
@@ -198,10 +200,10 @@ public partial class MainWindow : Window
         _changelogURL = release.HtmlUrl;
         Status.Content = $"Downloading SRS Version {release.TagName}...";
 
-        if (ServerInstall())
+        if (_options.IsServer)
         {
             //check the path and version
-            var path = ServerPath();
+            var path = _options.Path;
 
             if (path.Length > 0)
             {
@@ -238,28 +240,6 @@ public partial class MainWindow : Window
     {
         foreach (var arg in Environment.GetCommandLineArgs())
             if (arg.Trim().Equals("-alpha"))
-                return true;
-
-        return false;
-    }
-
-    private string ServerPath()
-    {
-        foreach (var commandLineArg in Environment.GetCommandLineArgs())
-            if (commandLineArg.Trim().StartsWith("-path="))
-            {
-                var line = commandLineArg.Trim();
-                // -path="C:\srs\" ends in a quote, because Windows takes \" as one
-                return line.Replace("-path=", "").Split('"')[0];
-            }
-
-        return "";
-    }
-
-    private bool ServerInstall()
-    {
-        foreach (var arg in Environment.GetCommandLineArgs())
-            if (arg.Trim().Equals("-server"))
                 return true;
 
         return false;
@@ -303,7 +283,7 @@ public partial class MainWindow : Window
 
     public void ShowError()
     {
-        if (ServerInstall()) Environment.Exit(1); // nobody is there to close a message, and it would stop the next update
+        if (_options.IsServer) Environment.Exit(1); // nobody is there to close a message, and it would stop the next update
 
         MessageBox.Show(
             "Error Auto Updating SRS - Please check internet connection and try again \n\nAlternatively: \n1. Download the latest DCS-SimpleRadioStandalone.zip from the SRS Github Release page\n2. Extract all the files to a temporary directory\n3. Run the installer.",
@@ -340,7 +320,7 @@ public partial class MainWindow : Window
                 _progressCheckTimer.Start();
             }
         }
-        catch (InvalidOperationException) when (ServerInstall())
+        catch (InvalidOperationException) when (_options.IsServer)
         {
             // no release to download, and nobody there to read about it
             Environment.Exit(0);
@@ -358,15 +338,6 @@ public partial class MainWindow : Window
             ShowError();
 
         _lastValue = DownloadProgress.Value;
-    }
-
-    private bool ShouldRestart()
-    {
-        foreach (var arg in Environment.GetCommandLineArgs())
-            if (arg.Trim().Equals("-restart"))
-                return true;
-
-        return false;
     }
 
     private void DownloadComplete(object sender, AsyncCompletedEventArgs e)
@@ -387,7 +358,7 @@ public partial class MainWindow : Window
 
             Thread.Sleep(400);
 
-            if (!ServerInstall())
+            if (!_options.IsServer)
             {
                 while (IsDCSRunning())
                     MessageBox.Show(
@@ -409,17 +380,7 @@ public partial class MainWindow : Window
 
             var procInfo = new ProcessStartInfo();
             procInfo.WorkingDirectory = Path.Combine(_directory, "extract");
-            if (ServerInstall())
-            {
-                procInfo.ArgumentList.Add("-autoupdate");
-                procInfo.ArgumentList.Add("-server");
-                procInfo.ArgumentList.Add("-path=" + ServerPath());
-                if (ShouldRestart()) procInfo.ArgumentList.Add("-restart");
-            }
-            else
-            {
-                procInfo.ArgumentList.Add("-autoupdate");
-            }
+            foreach (var argument in _options.ToArguments()) procInfo.ArgumentList.Add(argument);
 
             procInfo.FileName = Path.Combine(Path.Combine(_directory, "extract"), "installer.exe");
             procInfo.UseShellExecute = false;

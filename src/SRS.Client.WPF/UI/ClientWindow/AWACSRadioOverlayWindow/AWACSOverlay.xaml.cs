@@ -10,14 +10,14 @@ namespace SRS.Client.WPF.UI.ClientWindow.AWACSRadioOverlayWindow;
 /// <summary>
 ///     Interaction logic for RadioOverlayWindow.xaml
 /// </summary>
-public partial class AwaRadioOverlayWindow : OverlayWindow
+public partial class AWACSOverlayWindow : OverlayWindow
 {
     private readonly AWACSOverlayViewModel _radios;
 
-    public AwaRadioOverlayWindow(ClientSession session, IDialogs dialogs)
+    public AWACSOverlayWindow(ClientSession session, IDialogs dialogs)
     {
         Settings = AppSettings.In(session.Settings);
-        _radios = new AWACSOverlayViewModel(session, TranslatedOverlayWords.Get(), dialogs);
+        _radios = new AWACSOverlayViewModel(session, TranslatedWords.Get(), dialogs);
         DataContext = _radios;
         InitializeComponent();
 

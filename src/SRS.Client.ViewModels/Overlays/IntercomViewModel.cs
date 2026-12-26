@@ -12,7 +12,7 @@ public sealed partial class IntercomViewModel : ObservableObject
     private const int RadioId = 0;
     private readonly bool _isAWACS;
     private readonly ClientSession _session;
-    private readonly OverlayWords _words;
+    private readonly ClientWords _words;
 
     [ObservableProperty] private bool _canChangeNumber;
     [ObservableProperty] private bool _canChangeVolume;
@@ -22,7 +22,7 @@ public sealed partial class IntercomViewModel : ObservableObject
     private double _volume;
 
     /// <param name="isAWACS">In the AWACS overlay someone without an aircraft can choose between intercoms.</param>
-    public IntercomViewModel(ClientSession session, OverlayWords words, bool isAWACS)
+    public IntercomViewModel(ClientSession session, ClientWords words, bool isAWACS)
     {
         _session = session;
         _words = words;

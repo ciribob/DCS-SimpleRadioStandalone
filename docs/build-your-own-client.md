@@ -36,7 +36,6 @@ A Windows console program with one radio. Pressing Enter starts and stops talkin
 
 ```csharp
 using System;
-using System.IO;
 using System.Net;
 using System.Threading.Tasks;
 using SRS.Audio.Devices.Wasapi;
@@ -45,10 +44,8 @@ using SRS.Client.Core.Voice;
 using SRS.Settings;
 using SRS.Settings.Input;
 
-// settings are files in a folder, the same as those of the SRS client
-var folder = Path.Combine(AppContext.BaseDirectory, "settings") + Path.DirectorySeparatorChar;
-Directory.CreateDirectory(folder);
-using var settings = new ClientSettingsStore(folder);
+// nothing is saved. To keep settings in files, as the SRS client does, use new ClientSettingsStore(folder)
+using var settings = ClientSettingsStore.InMemory();
 
 await using var client = new SRSClient(new ClientSession(settings) { Name = "My client" },
     session => new OwnRadios(session, OwnRadios.Tunable(251e6)) { Coalition = 2 });

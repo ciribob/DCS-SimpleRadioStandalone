@@ -23,33 +23,32 @@ public sealed class SoundDeviceException(SoundDeviceKind kind, string device, Ex
 public sealed record SoundProblem(string Title, string Heading, string Text, bool IsMicrophone)
 {
     /// <param name="disconnected">Whether the connection was ended because of it.</param>
-    public static SoundProblem From(Exception error, bool disconnected)
+    public static SoundProblem From(Exception error, bool disconnected, ClientWords words)
     {
         var device = error as SoundDeviceException;
         var (title, heading, name) = device?.Kind switch
         {
-            SoundDeviceKind.Microphone => ("Audio Input Error", "Problem initialising Audio Input!", "Microphone"),
-            SoundDeviceKind.OwnVoiceOutput => ("Audio Output Error", "Problem Initialising Mic Audio Output!", "Mic output"),
-            SoundDeviceKind.Speakers => ("Audio Output Error", "Problem Initialising Audio Output!", "Speakers"),
-            _ => ("Audio Error", "Problem initialising Audio!", null)
+            SoundDeviceKind.Microphone => (words.InputError, words.InputProblem, words.Microphone),
+            SoundDeviceKind.OwnVoiceOutput => (words.OutputError, words.OwnVoiceProblem, words.MicOutput),
+            SoundDeviceKind.Speakers => (words.OutputError, words.OutputProblem, words.Speakers),
+            _ => (words.AudioError, words.AudioProblem, null)
         };
-        var text = (disconnected ? "SRS has disconnected from the server.\n\n" : "") +
+        var text = (disconnected ? words.HasDisconnected + "\n\n" : "") +
                    (name == null ? "" : $"{name}: {device!.Device}\n") +
-                   $"{Reason(device?.InnerException ?? error)}\n\n" +
-                   $"Choose another device{(disconnected ? " and connect again" : "")}. If the problem persists, please post your client log to the " +
-                   "support Discord server.";
+                   $"{Reason(device?.InnerException ?? error, words)}\n\n" +
+                   $"{(disconnected ? words.ChooseAnotherDeviceAndConnect : words.ChooseAnotherDevice)} {words.PostYourLog}";
         return new SoundProblem(title, heading, text, device?.Kind == SoundDeviceKind.Microphone);
     }
 
-    private static string Reason(Exception error)
+    private static string Reason(Exception error, ClientWords words)
     {
         return (uint)error.HResult switch
         {
-            0x80070005 => "Windows doesn't let SRS use it. Make sure to allow apps to access your microphone in the privacy settings.",
-            0x80070490 or 0x88890004 => "It isn't connected any more.",
-            0x88890008 => "It doesn't support the sound format that SRS needs.",
-            0x8889000A => "Another program is using it, and doesn't share it.",
-            0x88890010 => "The audio service of Windows isn't running.",
+            0x80070005 => words.DeviceNotAllowed,
+            0x80070490 or 0x88890004 => words.DeviceGone,
+            0x88890008 => words.DeviceFormat,
+            0x8889000A => words.DeviceInUse,
+            0x88890010 => words.NoAudioService,
             _ => $"{error.Message} (0x{error.HResult:X8})"
         };
     }

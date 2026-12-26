@@ -24,7 +24,7 @@ public sealed class ClientWindows(Window owner, ClientSession session, IDialogs 
 
     protected override Window NewAWACSOverlay()
     {
-        return new AwaRadioOverlayWindow(session, dialogs);
+        return new AWACSOverlayWindow(session, dialogs);
     }
 
     protected override Window NewServerSettings()

@@ -19,6 +19,7 @@ public sealed class SRSServer : IDisposable
     private readonly string _directory;
     private readonly ServerEvents _events = new();
     private readonly object _lock = new();
+    private readonly ServerPresets _presets;
     private readonly ServerSettingsStore _settings;
     private HttpServer? _httpServer;
     private CancellationTokenSource? _running;
@@ -31,6 +32,7 @@ public sealed class SRSServer : IDisposable
     {
         _settings = settings;
         _directory = directory ?? AppContext.BaseDirectory;
+        _presets = new ServerPresets(Path.Combine(settings.Folder ?? _directory, "Presets"));
         _bans = new BanList(Path.Combine(_directory, "banned.txt"));
     }
 
@@ -68,7 +70,7 @@ public sealed class SRSServer : IDisposable
 
             _bans.Load();
             var voiceRouter = new UDPVoiceRouter(_clients, _settings);
-            var serverSync = new ServerSync(_clients, _bans, _events, _settings);
+            var serverSync = new ServerSync(_clients, _bans, _events, _settings, _presets);
             try
             {
                 voiceRouter.Listen();
@@ -86,6 +88,7 @@ public sealed class SRSServer : IDisposable
             _serverSync = serverSync;
             _running = new CancellationTokenSource();
             new ClientListExporter(_clients, _settings, _directory).Start(_running.Token);
+            new LotATCExporter(_clients, _settings).Start(_running.Token);
             _httpServer = new HttpServer(_clients, this, _settings.Current);
             _httpServer.Start();
         }

@@ -27,16 +27,17 @@ public sealed class ProfileStore : ISettingsStore<ProfileSettings>, IDisposable
         "LPT1", "LPT2", "LPT3", "LPT4", "LPT5", "LPT6", "LPT7", "LPT8", "LPT9"
     };
 
-    private readonly string _folder;
+    private readonly string? _folder; // null if nothing is saved
     private readonly ISettingsStore<ClientSettings> _settings;
     private volatile ImmutableList<Profile> _profiles;
     private volatile Profile _selected;
 
-    public ProfileStore(string folder, ISettingsStore<ClientSettings> settings)
+    /// <param name="folder">Null to keep them in memory only.</param>
+    public ProfileStore(string? folder, ISettingsStore<ClientSettings> settings)
     {
         _folder = folder;
         _settings = settings;
-        _profiles = CleanList(settings.Current.ProfileNames).Select(Open).ToImmutableList();
+        _profiles = CleanList(settings.Current.ProfileNames).Select(name => Open(name)).ToImmutableList();
         _selected = Default;
         SaveList();
     }
@@ -142,8 +143,8 @@ public sealed class ProfileStore : ISettingsStore<ProfileSettings>, IDisposable
         source.Flush();
         try
         {
-            File.Copy(FileName(from), FileName(to), true);
-            _profiles = _profiles.Add(Open(to));
+            if (_folder != null) File.Copy(FileName(from), FileName(to), true);
+            _profiles = _profiles.Add(Open(to, source.Text));
         }
         catch (Exception e) when (e is IOException or UnauthorizedAccessException)
         {
@@ -165,10 +166,11 @@ public sealed class ProfileStore : ISettingsStore<ProfileSettings>, IDisposable
         if (!from.Equals(to, StringComparison.OrdinalIgnoreCase) && !CanUse(to)) return;
 
         var place = _profiles.IndexOf(profile);
+        var text = profile.Text;
         Close(profile);
         try
         {
-            File.Move(FileName(from), FileName(to), true);
+            if (_folder != null) File.Move(FileName(from), FileName(to), true);
         }
         catch (Exception e) when (e is IOException or UnauthorizedAccessException)
         {
@@ -176,7 +178,7 @@ public sealed class ProfileStore : ISettingsStore<ProfileSettings>, IDisposable
             to = from;
         }
 
-        _profiles = _profiles.Insert(place, Open(to));
+        _profiles = _profiles.Insert(place, Open(to, text));
         SaveList();
     }
 
@@ -189,7 +191,7 @@ public sealed class ProfileStore : ISettingsStore<ProfileSettings>, IDisposable
         SaveList();
         try
         {
-            File.Delete(FileName(name));
+            if (_folder != null) File.Delete(FileName(name));
         }
         catch (Exception e) when (e is IOException or UnauthorizedAccessException)
         {
@@ -241,9 +243,13 @@ public sealed class ProfileStore : ISettingsStore<ProfileSettings>, IDisposable
         return _profiles.Find(p => p.Name.Equals(WithoutExtension(name), StringComparison.OrdinalIgnoreCase));
     }
 
-    private Profile Open(string name)
+    /// <param name="text">What is in it, if it isn't in a file.</param>
+    private Profile Open(string name, string text = "")
     {
-        var profile = new Profile(name, FileName(name));
+        const string section = "Client Settings";
+        var profile = new Profile(name, _folder == null
+            ? SettingsFile.InMemory(section, "Version", text)
+            : new SettingsFile(FileName(name), section, "Version"));
         profile.Changed += (old, now) =>
         {
             if (profile == _selected) Changed?.Invoke(old, now);
@@ -262,7 +268,7 @@ public sealed class ProfileStore : ISettingsStore<ProfileSettings>, IDisposable
     {
         // global.cfg, in the same folder, holds the client's own settings
         if (profile.Equals("global", StringComparison.OrdinalIgnoreCase)) profile = "global_profile";
-        return Path.Combine(_folder, profile + ".cfg");
+        return Path.Combine(_folder ?? "", profile + ".cfg");
     }
 
     private static string LettersAndDigits(string text)
@@ -296,8 +302,7 @@ public sealed class ProfileStore : ISettingsStore<ProfileSettings>, IDisposable
     {
         private volatile IReadOnlyDictionary<InputBinding, InputDevice> _bindings;
 
-        public Profile(string name, string path) : base(new SettingsFile(path, "Client Settings", "Version"),
-            ProfileSettings.Map, new ProfileSettings())
+        public Profile(string name, SettingsFile file) : base(file, ProfileSettings.Map, new ProfileSettings())
         {
             Name = name;
             _bindings = File.Read(f => Enum.GetValues<InputBinding>().Select(b => ReadBinding(f, b))
@@ -306,6 +311,7 @@ public sealed class ProfileStore : ISettingsStore<ProfileSettings>, IDisposable
         }
 
         public string Name { get; }
+        public string Text => File.Text;
         public IReadOnlyDictionary<InputBinding, InputDevice> Bindings => _bindings;
 
         public void Dispose()

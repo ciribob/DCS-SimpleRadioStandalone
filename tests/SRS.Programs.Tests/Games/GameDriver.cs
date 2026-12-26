@@ -53,7 +53,7 @@ internal sealed class GameDriver : IDisposable
             ["COALITION_AUDIO_SECURITY"] = "false", ["SHOW_TUNED_COUNT"] = "true"
         });
         TestClient.Session.Clients.Clear();
-        Player.Radios.Reset();
+        Player.Change(r => r.Reset());
         Player.Side.Reset();
         Player.LastSent = 0;
         Player.ExternalAWACSSelected = false;

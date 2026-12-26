@@ -20,16 +20,19 @@ public sealed partial class SettingsViewModel : ObservableObject
     private readonly RadioSounds _sounds;
     private readonly UIThread _thread = new();
     private readonly IClientWindows _windows;
+    private readonly ClientWords _words;
 
     [ObservableProperty] private IReadOnlyList<string> _availableProfiles;
 
-    public SettingsViewModel(ClientSettingsStore settings, RadioSounds sounds, ISettingsDialogs dialogs, IClientWindows windows)
+    public SettingsViewModel(ClientSettingsStore settings, RadioSounds sounds, ISettingsDialogs dialogs, IClientWindows windows,
+        ClientWords? words = null)
     {
         _settings = settings;
         _sounds = sounds;
         _app = AppSettings.In(settings);
         _dialogs = dialogs;
         _windows = windows;
+        _words = words ?? new ClientWords();
         _availableProfiles = settings.Profiles.Names;
 
         // the game can select another profile too, from its own thread
@@ -83,7 +86,7 @@ public sealed partial class SettingsViewModel : ObservableObject
         set => Set(s => s with { AutoConnectMismatchPrompt = value });
     }
 
-    public bool RadioOverlayTaskbarItem
+    public bool HideRadioOverlayTaskbarItem
     {
         get => App.RadioOverlayTaskbarHide;
         set => SetApp(s => s with { RadioOverlayTaskbarHide = value });
@@ -123,7 +126,7 @@ public sealed partial class SettingsViewModel : ObservableObject
         set => Set(s => s with { VOX = value });
     }
 
-    public int VOXMinimimumTXTime
+    public int VOXMinimumTXTime
     {
         get => Settings.VOXMinimumTime;
         set => Set(s => s with { VOXMinimumTime = value });
@@ -277,7 +280,7 @@ public sealed partial class SettingsViewModel : ObservableObject
 
         var added = true;
         ChangeProfiles(profiles => added = profiles.Add(name));
-        if (!added) await _dialogs.ShowErrorAsync("Error", "The profile could not be opened. The log says why.");
+        if (!added) await _dialogs.ShowErrorAsync(_words.Error, _words.ProfileNotOpened);
     }
 
     [RelayCommand]
@@ -288,7 +291,7 @@ public sealed partial class SettingsViewModel : ObservableObject
 
         var copied = true;
         ChangeProfiles(profiles => copied = profiles.Copy(current, name));
-        if (!copied) await _dialogs.ShowErrorAsync("Error", "The profile could not be copied. The log says why.");
+        if (!copied) await _dialogs.ShowErrorAsync(_words.Error, _words.ProfileNotCopied);
     }
 
     [RelayCommand]
@@ -296,7 +299,7 @@ public sealed partial class SettingsViewModel : ObservableObject
     {
         var current = SelectedProfile;
         if (current == ProfileStore.DefaultName)
-            await _dialogs.ShowErrorAsync("Error", "Cannot rename the default input!");
+            await _dialogs.ShowErrorAsync(_words.Error, _words.DefaultProfileNotRenamed);
         else if (await AskForNameAsync(current) is { } name)
             ChangeProfiles(profiles => profiles.Rename(current, name));
     }
@@ -306,7 +309,7 @@ public sealed partial class SettingsViewModel : ObservableObject
     {
         var current = SelectedProfile;
         if (current == ProfileStore.DefaultName)
-            await _dialogs.ShowErrorAsync("Error", "Cannot delete the default input!");
+            await _dialogs.ShowErrorAsync(_words.Error, _words.DefaultProfileNotDeleted);
         else if (await _dialogs.AskToDeleteProfileAsync(current))
             ChangeProfiles(profiles => profiles.Remove(current));
     }

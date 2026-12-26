@@ -12,6 +12,8 @@ namespace SRS.Radios.State;
 public sealed class PlayerState
 {
     private readonly Lock _changing = new();
+    private int _changes; // that are inside each other
+    private volatile PlayerRadios _published = new();
     private readonly Func<ServerRules> _server;
 
     /// <param name="server">The settings of the server the player is connected to.</param>
@@ -21,10 +23,13 @@ public sealed class PlayerState
     }
 
     /// <summary>
-    ///     To look at. The user, the keys, games and other programs all change them, each on its own thread, so whoever
-    ///     changes anything does it with <see cref="Change" />.
+    ///     The radios after the last change. Every change makes new ones, so these stay as they are and fit together: look
+    ///     several things up in the same ones. To change anything, use <see cref="Change" />.
     /// </summary>
-    public PlayerRadios Radios { get; } = new();
+    public PlayerRadios Radios => _published;
+
+    /// <summary>Those that are changed. Only while <see cref="Changing" />.</summary>
+    internal PlayerRadios Live { get; } = new();
     public PlayerSideInfo Side { get; } = new();
     public RadioSendingState Sending { get; set; } = new();
     public RadioReceivingState[] Receiving { get; } = new RadioReceivingState[Constants.MAX_RADIOS];
@@ -60,19 +65,26 @@ public sealed class PlayerState
     public void Change(Action<PlayerRadios> change)
     {
         using var _ = Changing();
-        change(Radios);
+        change(Live);
     }
 
-    /// <summary>Keeps others from changing the radios. The same thread can take it again.</summary>
-    internal Lock.Scope Changing()
+    /// <summary>Keeps others from changing the radios. The same thread can take it again. At the end everyone sees the change.</summary>
+    internal ChangeScope Changing()
     {
-        return _changing.EnterScope();
+        _changing.Enter();
+        _changes++;
+        return new ChangeScope(this);
     }
 
-    /// <summary>The radios as they are between two changes.</summary>
+    private void EndChange()
+    {
+        if (--_changes == 0) _published = Live.DeepClone();
+        _changing.Exit();
+    }
+
+    /// <summary>The radios, for somebody who wants to change them for a purpose of their own.</summary>
     public PlayerRadios Copy()
     {
-        using var _ = Changing();
         return Radios.DeepClone();
     }
 
@@ -80,7 +92,7 @@ public sealed class PlayerState
     public void Reset()
     {
         using var _ = Changing();
-        Radios.Reset();
+        Live.Reset();
         Side.Reset();
     }
 
@@ -88,8 +100,10 @@ public sealed class PlayerState
     /// <returns>Whether there was anything to reset.</returns>
     public bool ResetIfStale()
     {
+        if (Radios is var seen && (seen.IsCurrent() || seen.LastUpdate <= 0)) return false; // nearly always
+
         using var _ = Changing();
-        if (Radios.IsCurrent() || Radios.LastUpdate <= 0) return false;
+        if (Live.IsCurrent() || Live.LastUpdate <= 0) return false;
 
         Reset();
         return true;
@@ -105,8 +119,9 @@ public sealed class PlayerState
 
     public void UpdatePosition(LatLngPosition position)
     {
+        using var _ = Changing();
         Side.LngLngPosition = position;
-        Radios.latLng = position;
+        Live.latLng = position;
     }
 
     public void ClearPositionIfExpired()
@@ -125,5 +140,13 @@ public sealed class PlayerState
         return others.Count(client => (everySide || client.Coalition == Side.side) &&
                                       client.RadioInfo?.CanHearTransmission(frequency, modulation, 0, false,
                                           Radios.unitId, [], out _, out _) != null);
+    }
+
+    internal readonly ref struct ChangeScope(PlayerState player)
+    {
+        public void Dispose()
+        {
+            player.EndChange();
+        }
     }
 }

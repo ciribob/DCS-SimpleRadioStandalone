@@ -97,14 +97,13 @@ public class KeysTests
         var keys = new ControlKeys(session);
         var pressed = new List<InputBinding>();
         keys.Pressed += pressed.Add;
-        var radio = session.Player.Radios.radios[1];
 
         for (var i = 0; i < 5; i++) keys.Update([InputBinding.Up1, InputBinding.Up10, InputBinding.OverlayToggle]);
-        Assert.AreEqual(251e6 + 11e6, radio.freq, 1);
+        Assert.AreEqual(251e6 + 11e6, session.Player.Radios.radios[1].freq, 1);
 
         keys.Update([InputBinding.Up10]);
         keys.Update([InputBinding.Up1, InputBinding.Up10]);
-        Assert.AreEqual(251e6 + 12e6, radio.freq, 1);
+        Assert.AreEqual(251e6 + 12e6, session.Player.Radios.radios[1].freq, 1);
         CollectionAssert.AreEqual(
             new[] { InputBinding.Up1, InputBinding.Up10, InputBinding.OverlayToggle, InputBinding.Up1 }, pressed);
     }
@@ -148,7 +147,7 @@ public class KeysTests
     public void WithoutCurrentRadiosNothingIsTuned()
     {
         var session = Session();
-        session.Player.Radios.LastUpdate = 0;
+        session.Player.Change(r => r.LastUpdate = 0);
         new ControlKeys(session).Update([InputBinding.Up1]);
         Assert.AreEqual(251e6, session.Player.Radios.radios[1].freq);
     }
@@ -271,11 +270,13 @@ public class KeysTests
         var store = new ClientSettingsStore(folder);
         _stores.Add(store);
         var session = new ClientSession(store);
-        var radios = session.Player.Radios;
-        for (var i = 1; i <= 2; i++) radios.radios[i] = OwnRadios.Tunable(251e6);
-        radios.selected = 1;
-        radios.control = PlayerRadios.RadioSwitchControls.HOTAS;
-        radios.LastUpdate = MonotonicClock.Ticks;
+        session.Player.Change(radios =>
+        {
+            for (var i = 1; i <= 2; i++) radios.radios[i] = OwnRadios.Tunable(251e6);
+            radios.selected = 1;
+            radios.control = PlayerRadios.RadioSwitchControls.HOTAS;
+            radios.LastUpdate = MonotonicClock.Ticks;
+        });
         return session;
     }
 

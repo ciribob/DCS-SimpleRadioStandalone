@@ -1,5 +1,5 @@
 ﻿<clientWindow:OverlayWindow
-    x:Class="SRS.Client.WPF.UI.ClientWindow.AWACSRadioOverlayWindow.AwaRadioOverlayWindow"
+    x:Class="SRS.Client.WPF.UI.ClientWindow.AWACSRadioOverlayWindow.AWACSOverlayWindow"
     xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
     xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
     xmlns:clientWindow="clr-namespace:SRS.Client.WPF.UI.ClientWindow"

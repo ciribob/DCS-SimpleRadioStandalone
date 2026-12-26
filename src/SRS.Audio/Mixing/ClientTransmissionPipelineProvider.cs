@@ -32,7 +32,7 @@ internal class ClientTransmissionPipelineProvider
         LoadTones();
     }
 
-    public void Process(DeJitteredTransmission transmission, Span<float> audioOut)
+    public void Process(ClientAudio transmission, Span<float> audioOut)
     {
         if (transmission.NoAudioEffects)
             return;
@@ -112,7 +112,7 @@ internal class ClientTransmissionPipelineProvider
 
     private static readonly Logger Logger = LogManager.GetCurrentClassLogger();
 
-    private ISampleProvider BuildRadioEffectsChain(ISampleProvider voiceProvider, TxRadioModel radioModel, DeJitteredTransmission transmission)
+    private ISampleProvider BuildRadioEffectsChain(ISampleProvider voiceProvider, TxRadioModel radioModel, ClientAudio transmission)
     {
         if (ClippingEnabled)
         {
@@ -135,7 +135,7 @@ internal class ClientTransmissionPipelineProvider
         return voiceProvider;
     }
 
-    private ISampleProvider BuildBackgroundNoiseEffect(ISampleProvider voiceProvider, TxRadioModel radioModel, DeJitteredTransmission transmission)
+    private ISampleProvider BuildBackgroundNoiseEffect(ISampleProvider voiceProvider, TxRadioModel radioModel, ClientAudio transmission)
     {
         // Frequency at which we switch between HF noise (very grainy/rain sounding) vs white noise.
         var hfNoiseFrequencyCutoff = 25e6;
@@ -193,13 +193,7 @@ internal class ClientTransmissionPipelineProvider
 
             if (hfNoise != null)
             {
-                var noiseTransmission = 
-                noiseProvider = BuildRadioPipeline(noiseProvider, hfNoise, new DeJitteredTransmission
-                {
-                    Frequency = transmission.Frequency,
-                    Modulation = transmission.Modulation,
-                    Encryption = transmission.Encryption,
-                });
+                noiseProvider = BuildRadioPipeline(noiseProvider, hfNoise, transmission);
             }
 
             noiseProvider = new VolumeSampleProvider(noiseProvider)
@@ -230,7 +224,7 @@ internal class ClientTransmissionPipelineProvider
         return backgroundEffectsProvider;
     }
 
-    private ISampleProvider BuildRadioPipeline(ISampleProvider voiceProvider, TxRadioModel radioModel, DeJitteredTransmission details)
+    private ISampleProvider BuildRadioPipeline(ISampleProvider voiceProvider, TxRadioModel radioModel, ClientAudio details)
     {
         radioModel.TxSource.Source = voiceProvider;
         var encryptionEffects = Settings.RadioEncryptionEffects && (details.Modulation == Modulation.MIDS || details.Encryption > 0);
@@ -261,11 +255,11 @@ internal class ClientTransmissionPipelineProvider
         return null;
     }
 
-    private TxRadioModel GetRadioModel(DeJitteredTransmission transmission)
+    private TxRadioModel GetRadioModel(ClientAudio transmission)
     {
 
         ClientData sender = null;
-        var guid = transmission.Guid;
+        var guid = transmission.ClientGuid;
         if (guid == null)
         {
             guid = transmission.OriginalClientGuid;

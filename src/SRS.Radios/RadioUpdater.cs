@@ -45,17 +45,17 @@ public sealed class RadioUpdater
         // not while the radios are being changed: it can take a while
         if (IsNewAircraft(message)) await NewAircraft(message);
 
-        var before = _player.Copy();
+        var before = _player.Radios;
         var newAircraft = Update(message);
 
         // these read files, so others can change the radios meanwhile
         if (newAircraft)
-            for (var i = 1; i < _player.Radios.radios.Length; i++)
+            for (var i = 1; i < Constants.MAX_RADIOS; i++)
                 if (_player.Radios.radios[i] is { modulation: not Modulation.DISABLED } radio)
                     LoadPresets(i, radio);
 
         using var _ = _player.Changing();
-        var radios = _player.Radios;
+        var radios = _player.Live;
         // PTT last
         radios.ptt = _profile.Current.AllowGamePTT && message.ptt;
 
@@ -75,7 +75,7 @@ public sealed class RadioUpdater
     private bool Update(PlayerRadios message)
     {
         using var _ = _player.Changing();
-        var radios = _player.Radios;
+        var radios = _player.Live;
         var expansion = _server().RadioExpansion && !_profile.Current.DisableExpansionRadios;
 
         radios.name = message.name;
@@ -152,7 +152,7 @@ public sealed class RadioUpdater
         radio.modulation = update.modulation;
         radio.rxOnly = update.rxOnly;
         if (radio.modulation == Modulation.INTERCOM) radio.IntercomUnitId = update.IntercomUnitId;
-        if (SimultaneousIsUpToGame(_player.Radios)) radio.simul = update.simul;
+        if (SimultaneousIsUpToGame(_player.Live)) radio.simul = update.simul;
 
         UpdateFrequency(radio, update, newAircraft, newUnit);
         UpdateEncryption(radio, update, newUnit);
@@ -223,6 +223,7 @@ public sealed class RadioUpdater
         }
     }
 
+    /// <param name="radio">As it was before the files are read.</param>
     private void LoadPresets(int radioId, Radio radio)
     {
         var presets = _presets[radioId - 1];
@@ -234,6 +235,7 @@ public sealed class RadioUpdater
 
         presets.Load(radio.freqMin, radio.freqMax);
         using var _ = _player.Changing();
+        radio = _player.Live.radios[radioId];
         var channel = radio.channel;
         radio.channel = -1;
 

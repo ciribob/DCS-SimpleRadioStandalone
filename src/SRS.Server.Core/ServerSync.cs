@@ -23,18 +23,18 @@ internal sealed class ServerSync : TcpServer, IClientConnections
     private readonly ServerEvents _events;
     private readonly PortForwarding? _natHandler;
     private readonly ClientRules _rules;
-    private readonly ServerSettingsStore _settings;
+    private readonly ISettingsStore<ServerSettings> _settings;
     private long _waitingCheckedAt;
 
     public ServerSync(ConcurrentDictionary<string, ServerClient> clients, BanList bans, ServerEvents events,
-        ServerSettingsStore settings) : base(IPAddress.Any, settings.Current.Port)
+        ISettingsStore<ServerSettings> settings, ServerPresets presets) : base(IPAddress.Any, settings.Current.Port)
     {
         _clients = clients;
         _bans = bans;
         _events = events;
         _settings = settings;
         _settings.Changed += OnSettingsChanged;
-        _rules = new ClientRules(clients, this, settings, events);
+        _rules = new ClientRules(clients, this, settings, presets, events);
 
         OptionKeepAlive = true;
         if (settings.Current.UpnpEnabled) _natHandler = new PortForwarding(settings.Current.Port);

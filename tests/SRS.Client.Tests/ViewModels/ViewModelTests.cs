@@ -110,9 +110,12 @@ public class ViewModelTests
     [TestMethod]
     public async Task PresetsAreLoadedChosenAndCreated()
     {
-        var radio = _session.Player.Radios.radios[1];
-        (radio.name, radio.modulation, radio.freqMode) = ("ARC-210", Modulation.AM, Radio.FreqMode.OVERLAY);
-        _session.Player.Radios.LastUpdate = MonotonicClock.Ticks;
+        _session.Player.Change(radios =>
+        {
+            var radio = radios.radios[1];
+            (radio.name, radio.modulation, radio.freqMode) = ("ARC-210", Modulation.AM, Radio.FreqMode.OVERLAY);
+            radios.LastUpdate = MonotonicClock.Ticks;
+        });
         var presets = new PresetChannelsViewModel(_session, 1, _dialogs);
         _session.Presets[0].Load(200e6, 300e6);
         presets.Refresh();
@@ -127,10 +130,10 @@ public class ViewModelTests
         Assert.IsFalse(presets.CanCreate);
 
         presets.TuneCommand.Execute(null);
-        Assert.AreNotEqual(252e6, radio.freq);
+        Assert.AreNotEqual(252e6, Radio1.freq);
         presets.SelectedPresetChannel = presets.Channels[1];
         presets.TuneCommand.Execute(null);
-        Assert.AreEqual(252e6, radio.freq);
+        Assert.AreEqual(252e6, Radio1.freq);
 
         presets.SelectedPresetChannel = null; // the list on the screen, when its channels are replaced
         Assert.AreEqual(presets.Channels[1], presets.SelectedPresetChannel);

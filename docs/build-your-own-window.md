@@ -38,7 +38,7 @@ For a server, use `ServerViewModel` in **SRS.Server.ViewModels** and refresh it 
 | `IClientDialogs` | Every question and message, with your words | `AskAsync` returns false unless the user agrees. `AskFolderAsync` and `AskProfileNameAsync` return null if the user cancels |
 | `IClientWindows` | Opening and closing the other windows | Each `Toggle…` closes a window that is open. One overlay at a time |
 | `IKeys` | Names of keys and actions, waiting for a press | `InputDevices` does the work for any `IInputBackend` |
-| `OverlayWords` | The few words in the overlays | English if you leave it out |
+| `ClientWords` | Everything the view models say | English if you leave it out |
 
 `IAudioBackend` and `IInputBackend` contain the platform-specific code. For Windows, use `WasapiBackend` and `DirectInputBackend`, and for Linux `MiniAudioBackend` and `LinuxInputBackend` from the Avalonia branch. `NullAudioBackend` has no devices, which is useful for tests.
 

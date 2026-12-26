@@ -44,7 +44,7 @@ public class RadioControlTests
     {
         _player.Profile(p => p with { AutoSelectPresetChannel = false });
         _player.Receive(Aircraft());
-        _player.Radios.radios[1].channel = 20; // as after the preset file got shorter
+        _player.Change(r => r.radios[1].channel = 20); // as after the preset file got shorter
 
         _player.ChannelDown(1);
         Assert.AreEqual(2, _player.Radios.radios[1].channel);

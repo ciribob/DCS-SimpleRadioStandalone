@@ -46,7 +46,7 @@ internal sealed class VoiceDriver : IDisposable
         _oldReceiving = (RadioReceivingState[])Receiving.Clone();
         TestClient.Settings.Update(_ => new ClientSettings());
         Profile(_ => new ProfileSettings());
-        _session.Player.Radios.Reset();
+        _session.Player.Change(r => r.Reset());
         _session.Player.Side.Reset();
         _session.Player.Sending = new RadioSendingState();
         for (var i = 0; i < Receiving.Length; i++) Receiving[i] = new RadioReceivingState();
@@ -65,6 +65,7 @@ internal sealed class VoiceDriver : IDisposable
     }
 
     public string Guid => _session.Guid;
+    public void Change(Action<PlayerRadios> change) => _session.Player.Change(change);
     public PlayerRadios Radios => _session.Player.Radios;
     public RadioReceivingState[] Receiving => _session.Player.Receiving;
     public RadioSendingState Sending => _session.Player.Sending;
@@ -83,7 +84,7 @@ internal sealed class VoiceDriver : IDisposable
         _session.Clients.Clear();
 
         // other tests use the same session
-        _session.Player.Radios.Reset();
+        _session.Player.Change(r => r.Reset());
         _session.Player.Side.Reset();
         _session.Player.Sending = _oldSending;
         _oldReceiving.CopyTo(Receiving, 0);

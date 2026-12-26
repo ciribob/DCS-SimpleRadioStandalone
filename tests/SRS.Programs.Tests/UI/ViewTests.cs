@@ -69,9 +69,9 @@ public class ViewTests
                 Show(new Window { Content = new PresetChannelsView { DataContext = Presets() } });
                 Show(new Window
                     { Content = new InstructorModeView { DataContext = new InstructorModeViewModel(Session, 1) } });
-                Session.Player.Radios.LastUpdate = MonotonicClock.Ticks;
+                Session.Player.Change(r => r.LastUpdate = MonotonicClock.Ticks);
                 Show(new RadioOverlayWindow(Session, new FakeDesktop()));
-                Show(new AwaRadioOverlayWindow(Session, new FakeDesktop()));
+                Show(new AWACSOverlayWindow(Session, new FakeDesktop()));
                 Show(new RadioCapabilities(Session));
                 Show(new ClientListWindow(Session));
                 Show(new ServerSettingsWindow(Session));
@@ -124,7 +124,7 @@ public class ViewTests
             File.WriteAllLines(Path.Combine(folder.FullName, "arc210.txt"),
                 ["Tower|251.0", "Ground|252.0", "Guard|243.0"]);
             TestClient.Settings.Update(s => s with { LastPresetsFolder = folder.FullName });
-            Session.Player.Radios.radios[1] = new Radio { name = "ARC-210", modulation = Modulation.AM };
+            Session.Player.Change(r => r.radios[1] = new Radio { name = "ARC-210", modulation = Modulation.AM });
 
             RunOnUIThread(() =>
             {
@@ -170,8 +170,8 @@ public class ViewTests
     {
         WPFThread.Run(() =>
         {
-            Session.Player.Radios.Reset();
-            var overlay = new AwaRadioOverlayWindow(Session, new FakeDesktop()) { ShowActivated = false, ShowInTaskbar = false, Left = -5000 };
+            Session.Player.Change(r => r.Reset());
+            var overlay = new AWACSOverlayWindow(Session, new FakeDesktop()) { ShowActivated = false, ShowInTaskbar = false, Left = -5000 };
             overlay.Show();
             var group = (FrameworkElement)overlay.FindName("radio1");
             var box = (TextBox)group.FindName("RadioFrequency");
@@ -179,9 +179,9 @@ public class ViewTests
             Assert.IsFalse(box.IsFocused, "there is nothing to type into");
 
             Session.Player.IsConnected = true;
-            Session.Player.Radios.radios[1] = new Radio
-                { name = "UHF", modulation = Modulation.AM, freq = 251e6, freqMode = Radio.FreqMode.OVERLAY };
-            Session.Player.Radios.LastUpdate = MonotonicClock.Ticks;
+            Session.Player.Change(r => r.radios[1] = new Radio
+                { name = "UHF", modulation = Modulation.AM, freq = 251e6, freqMode = Radio.FreqMode.OVERLAY });
+            Session.Player.Change(r => r.LastUpdate = MonotonicClock.Ticks);
             overlay.Refresh();
             System.Windows.Input.FocusManager.SetFocusedElement(overlay, box);
             box.Text = "26";
@@ -247,10 +247,10 @@ public class ViewTests
 
         void SetRadios(int count)
         {
-            Session.Player.Radios.Reset();
-            Session.Player.Radios.LastUpdate = MonotonicClock.Ticks;
+            Session.Player.Change(r => r.Reset());
+            Session.Player.Change(r => r.LastUpdate = MonotonicClock.Ticks);
             for (var i = 1; i <= count; i++)
-                Session.Player.Radios.radios[i] = new Radio { name = $"R{i}", modulation = Modulation.AM, freq = 251e6 };
+                Session.Player.Change(r => r.radios[i] = new Radio { name = $"R{i}", modulation = Modulation.AM, freq = 251e6 });
         }
     }
 
@@ -259,10 +259,10 @@ public class ViewTests
     {
         WPFThread.Run(() =>
         {
-            Session.Player.Radios.LastUpdate = MonotonicClock.Ticks;
-            Session.Player.Radios.radios[1] = new Radio
-                { name = "R1", modulation = Modulation.AM, freqMode = Radio.FreqMode.OVERLAY };
-            var radio = new OverlayRadioViewModel(Session, 1, new OverlayWords(), new FakeDesktop());
+            Session.Player.Change(r => r.LastUpdate = MonotonicClock.Ticks);
+            Session.Player.Change(r => r.radios[1] = new Radio
+                { name = "R1", modulation = Modulation.AM, freqMode = Radio.FreqMode.OVERLAY });
+            var radio = new OverlayRadioViewModel(Session, 1, new ClientWords(), new FakeDesktop());
             var view = new Client.WPF.UI.ClientWindow.RadioOverlayWindow.RadioControlGroup { DataContext = radio };
             var window = new Window { Content = view };
             Show(window, false);
@@ -270,7 +270,7 @@ public class ViewTests
             tabs.SelectedItem = view.FindName("ChannelTab");
             Pump();
             Assert.AreEqual(2, tabs.SelectedIndex);
-            Session.Player.Radios.radios[1].modulation = Modulation.DISABLED;
+            Session.Player.Change(r => r.radios[1].modulation = Modulation.DISABLED);
             radio.Refresh();
             Pump();
             Assert.AreEqual(0, tabs.SelectedIndex);

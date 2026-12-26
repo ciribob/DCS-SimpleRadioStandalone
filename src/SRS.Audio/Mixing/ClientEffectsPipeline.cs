@@ -29,7 +29,9 @@ internal class ClientEffectsPipeline
         _context = context;
     }
 
-    private IDictionary<string, RxRadioModel> RxRadioModels { get; } = new Dictionary<string, RxRadioModel>();
+    /// <summary>How a radio sounds to the person who listens. The same for all: what differs is the sender's.</summary>
+    private RxRadioModel _radioModel;
+
     private ISampleProvider BuildRXPipeline(ISampleProvider voiceProvider, RxRadioModel radioModel)
     {
         radioModel.RxSource.Source = voiceProvider;
@@ -37,7 +39,7 @@ internal class ClientEffectsPipeline
         return voiceProvider;
     }
 
-    public int ProcessSegments(Span<float> audioOut, IReadOnlyList<TransmissionSegment> segments, string modelName = null)
+    public int ProcessSegments(Span<float> audioOut, IReadOnlyList<TransmissionSegment> segments)
     {
         // one snapshot for the whole buffer
         var settings = _context.Effects;
@@ -51,10 +53,10 @@ internal class ClientEffectsPipeline
         TransmissionSegment capturedFMSegment = null;
         foreach (var segment in segments)
         {
-            if (captureFM && !segment.NoAudioEffects && segment.Modulation == Modulation.FM)
+            if (captureFM && !segment.Packet.NoAudioEffects && segment.Packet.Modulation == Modulation.FM)
             {
-                // FM Capture effect: only the strongest is heard. The "power" is what is lost of it: 0 is all there
-                if (capturedFMSegment == null || capturedFMSegment.ReceivingPower > segment.ReceivingPower)
+                // FM Capture effect: only the nearest is heard
+                if (capturedFMSegment == null || capturedFMSegment.Packet.RangeLoss > segment.Packet.RangeLoss)
                 {
                     capturedFMSegment = segment;
                 }
@@ -75,13 +77,7 @@ internal class ClientEffectsPipeline
 
         
 
-        //Get desire RadioModel
-        var desiredName = settings.PerRadioModelEffects && modelName != null ? modelName : string.Empty;
-        if (!RxRadioModels.TryGetValue(desiredName, out var radioModel))
-        {
-            radioModel = _context.Sounds.Models.LoadRxOrDefaultIntercom(desiredName);
-            RxRadioModels.Add(desiredName, radioModel);
-        }
+        _radioModel ??= _context.Sounds.Models.LoadRxOrDefaultIntercom(string.Empty);
 
         // Create dry and wet providers
         // Wet/effected provider: must use a separate buffer to avoid double-reading
@@ -91,7 +87,7 @@ internal class ClientEffectsPipeline
         using var wetSourceBuffer = new PooledArray<float>(audioOut.Length);
         var wetSpan = wetSourceBuffer.Array.AsSpan(0, wetSourceBuffer.Length);
         drySpan.CopyTo(wetSpan);
-        var wetProvider = BuildRXPipeline(new TransmissionProvider(wetSourceBuffer.Array, 0, wetSourceBuffer.Length), radioModel);
+        var wetProvider = BuildRXPipeline(new TransmissionProvider(wetSourceBuffer.Array, 0, wetSourceBuffer.Length), _radioModel);
 
         // Set up volume providers for wet/dry mix
         var dryVolume = new VolumeSampleProvider(dryProvider) { Volume = 1.0f - radioEffectRatio };
@@ -116,7 +112,7 @@ internal class ClientEffectsPipeline
         {
             Logger.Error(e, "Failed to process segments: ");
             // Something borked - reset for the next packet(s).
-            RxRadioModels.Clear();
+            _radioModel = null;
         }
         
         return samplesRead;

@@ -1,8 +1,6 @@
 ﻿using System;
 using System.Buffers;
 using System.Collections.Generic;
-using System.Collections.Specialized;
-using NAudio.SoundFont;
 using NAudio.Utils;
 using NAudio.Wave;
 using NLog;
@@ -113,7 +111,7 @@ internal class RadioMixingProvider : ISampleProvider
                             {
                                 segments.Add(segment);
                                 longestSegmentLength = Math.Max(longestSegmentLength, segment.Audio.Length);
-                                if (segment.Decryptable && segment.HasEncryption)
+                                if (segment.Packet is { Decryptable: true, Encryption: > 0 })
                                 {
                                     ky58Tone = true;
                                 }
@@ -133,7 +131,7 @@ internal class RadioMixingProvider : ISampleProvider
 
             var hasIncomingAudio = segments?.Count > 0;
             // for the start and end tones
-            if (hasIncomingAudio) _lastModulation = segments[0].Modulation;
+            if (hasIncomingAudio) _lastModulation = segments[0].Packet.Modulation;
 
             //copy to the recording service - as we have everything we need to know about the audio
             //at this point
@@ -161,8 +159,7 @@ internal class RadioMixingProvider : ISampleProvider
                     targetSpan.Clear();
 
 
-                    // #TODO: pass receiving radio model name.
-                    _pipeline.ProcessSegments(targetSpan, segments, null);
+                    _pipeline.ProcessSegments(targetSpan, segments);
 
                     //now clip all mixing
                     SampleMath.ClipArray(targetSpan);
@@ -290,113 +287,63 @@ internal class RadioMixingProvider : ISampleProvider
         return samplesRead;
     }
 
-    private void PlaySoundEffectEndReceive(Modulation modulation)
+    private void PlaySoundEffectStartReceive(bool encrypted, Modulation modulation)
     {
-        if (!_context.Effects.RadioRxEndEffect) return;
+        var effects = _context.Effects;
+        // MIDS has none, not even on the intercom
+        if (!effects.RadioRxStartEffect || (modulation == Modulation.MIDS && effects.MidsRadioEffect)) return;
 
-        var midsTone = _context.Effects.MidsRadioEffect;
-
-        if (_radioId == 0)
-        {
-            var effect = _cachedAudioEffectsProvider.IntercomEnd(_context.Effects.IntercomEndSound);
-            if (effect.Loaded) _effectsBuffer.Write(effect.AudioEffectFloat, 0, effect.AudioEffectFloat.Length);
-        }
-        else if (modulation == Modulation.MIDS && midsTone)
-        {
-            //end receive tone for MIDS
-            var effect = _cachedAudioEffectsProvider.MIDSEndTone;
-            if (effect.Loaded) _effectsBuffer.Write(effect.AudioEffectFloat, 0, effect.AudioEffectFloat.Length);
-        }
-        else
-        {
-            var effect = _cachedAudioEffectsProvider.RadioEnd(_context.Effects.RadioEndSound);
-            if (effect.Loaded) _effectsBuffer.Write(effect.AudioEffectFloat, 0, effect.AudioEffectFloat.Length);
-        }
+        Play(StartTone(encrypted, _cachedAudioEffectsProvider.KY58EncryptionEndTone));
     }
 
-    public void PlaySoundEffectStartReceive(bool encrypted, Modulation modulation)
+    private void PlaySoundEffectEndReceive(Modulation modulation)
     {
-        if (!_context.Effects.RadioRxStartEffect) return;
-
-        var midsTone = _context.Effects.MidsRadioEffect;
-
-        if (modulation == Modulation.MIDS && midsTone)
-            //no tone for MIDS
-            return;
-
-
-        if (_radioId == 0)
-        {
-            var effect = _cachedAudioEffectsProvider.IntercomStart(_context.Effects.IntercomStartSound);
-            if (effect.Loaded) _effectsBuffer.Write(effect.AudioEffectFloat, 0, effect.AudioEffectFloat.Length);
-        }
-        else if (encrypted &&
-                 _context.Effects.RadioEncryptionEffects)
-        {
-            var effect = _cachedAudioEffectsProvider.KY58EncryptionEndTone;
-            if (effect.Loaded) _effectsBuffer.Write(effect.AudioEffectFloat, 0, effect.AudioEffectFloat.Length);
-        }
-        else
-        {
-            var effect = _cachedAudioEffectsProvider.RadioStart(_context.Effects.RadioStartSound);
-            if (effect.Loaded) _effectsBuffer.Write(effect.AudioEffectFloat, 0, effect.AudioEffectFloat.Length);
-        }
+        if (_context.Effects.RadioRxEndEffect) Play(EndTone(modulation));
     }
 
     public void PlaySoundEffectStartTransmit(bool encrypted, Modulation modulation)
     {
         _lastModulation = modulation;
+        var effects = _context.Effects;
+        if (!effects.RadioTxStartEffect) return;
 
-        if (!_context.Effects.RadioTxStartEffect) return;
-
-        var midsTone = _context.Effects.MidsRadioEffect;
-
-        if (_radioId == 0)
-        {
-            var effect = _cachedAudioEffectsProvider.IntercomStart(_context.Effects.IntercomStartSound);
-            if (effect.Loaded) _effectsBuffer.Write(effect.AudioEffectFloat, 0, effect.AudioEffectFloat.Length);
-        }
-        else if (encrypted && _context.Effects.RadioEncryptionEffects)
-        {
-            var effect = _cachedAudioEffectsProvider.KY58EncryptionTransmitTone;
-            if (effect.Loaded) _effectsBuffer.Write(effect.AudioEffectFloat, 0, effect.AudioEffectFloat.Length);
-        }
-        else if (modulation == Modulation.MIDS && midsTone)
-        {
-            var effect = _cachedAudioEffectsProvider.MIDSTransmitTone;
-            if (effect.Loaded) _effectsBuffer.Write(effect.AudioEffectFloat, 0, effect.AudioEffectFloat.Length);
-        }
-        else
-        {
-            var effect = _cachedAudioEffectsProvider.RadioStart(_context.Effects.RadioStartSound);
-
-            if (effect.Loaded) _effectsBuffer.Write(effect.AudioEffectFloat, 0, effect.AudioEffectFloat.Length);
-        }
+        var mids = modulation == Modulation.MIDS && effects.MidsRadioEffect && _radioId != 0 &&
+                   !(encrypted && effects.RadioEncryptionEffects);
+        Play(mids
+            ? _cachedAudioEffectsProvider.MIDSTransmitTone
+            : StartTone(encrypted, _cachedAudioEffectsProvider.KY58EncryptionTransmitTone));
     }
 
     public void PlaySoundEffectEndTransmit(Modulation modulation)
     {
         _lastModulation = modulation;
+        if (_context.Effects.RadioTxEndEffect) Play(EndTone(modulation));
+    }
 
-        if (!_context.Effects.RadioTxEndEffect) return;
+    private CachedAudioEffect StartTone(bool encrypted, CachedAudioEffect encryptionTone)
+    {
+        var effects = _context.Effects;
+        if (_radioId == 0) return _cachedAudioEffectsProvider.IntercomStart(effects.IntercomStartSound);
 
-        var midsTone = _context.Effects.MidsRadioEffect;
+        return encrypted && effects.RadioEncryptionEffects
+            ? encryptionTone
+            : _cachedAudioEffectsProvider.RadioStart(effects.RadioStartSound);
+    }
 
-        if (_radioId == 0)
-        {
-            var effect = _cachedAudioEffectsProvider.IntercomEnd(_context.Effects.IntercomEndSound);
-            if (effect.Loaded) _effectsBuffer.Write(effect.AudioEffectFloat, 0, effect.AudioEffectFloat.Length);
-        }
-        else if (modulation == Modulation.MIDS && midsTone)
-        {
-            var effect = _cachedAudioEffectsProvider.MIDSEndTone;
-            if (effect.Loaded) _effectsBuffer.Write(effect.AudioEffectFloat, 0, effect.AudioEffectFloat.Length);
-        }
-        else
-        {
-            var effect = _cachedAudioEffectsProvider.RadioEnd(_context.Effects.RadioEndSound);
-            if (effect.Loaded) _effectsBuffer.Write(effect.AudioEffectFloat, 0, effect.AudioEffectFloat.Length);
-        }
+    /// <summary>The same for the player's own transmissions and those of others.</summary>
+    private CachedAudioEffect EndTone(Modulation modulation)
+    {
+        var effects = _context.Effects;
+        if (_radioId == 0) return _cachedAudioEffectsProvider.IntercomEnd(effects.IntercomEndSound);
+
+        return modulation == Modulation.MIDS && effects.MidsRadioEffect
+            ? _cachedAudioEffectsProvider.MIDSEndTone
+            : _cachedAudioEffectsProvider.RadioEnd(effects.RadioEndSound);
+    }
+
+    private void Play(CachedAudioEffect tone)
+    {
+        if (tone.Loaded) _effectsBuffer.Write(tone.AudioEffectFloat, 0, tone.AudioEffectFloat.Length);
     }
 
 

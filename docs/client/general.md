@@ -23,7 +23,7 @@ nav_order: 1
 The bars show the levels of your microphone and speakers.
 
 {: .new }
-If your speakers are unplugged while you're connected, sound moves to the default speakers until yours are plugged back in. If you chose a particular microphone and it's unplugged, you're muted until it returns. With **Default Microphone**, SRS uses whichever one is now the default in Windows. SRS notes this in `clientlog.txt`, but doesn't show a message.
+If your speakers are unplugged while you're connected, sound moves to the default speakers until yours are plugged back in. If your microphone is unplugged, you're muted until it returns. SRS never switches to another one, so a webcam's microphone can't go live unexpectedly. With **Default Microphone**, SRS uses the one that's the default in Windows when you connect. If you change it, reconnect. SRS notes this in `clientlog.txt`, but doesn't show a message.
 
 ## Server
 

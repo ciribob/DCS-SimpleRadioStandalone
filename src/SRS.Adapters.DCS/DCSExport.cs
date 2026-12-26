@@ -67,7 +67,7 @@ internal sealed class DCSExport : IGameAdapter
         try
         {
             var player = _session.Player;
-            var radios = player.Copy();
+            var radios = player.Radios;
             var listeners = new int[11];
             if (player.IsConnected && radios.IsCurrent())
                 for (var i = 0; i < listeners.Length; i++)

@@ -127,7 +127,7 @@ public class DependencyTests
     {
         AssertDependsOnlyOn(typeof(ClientFactory), "SRS.Client.Desktop", "SRS.Client.ViewModels", "SRS.Client.Core",
             "SRS.Adapters.DCS", "SRS.Audio", "SRS.Audio.Devices", "SRS.Input", "SRS.Input.DirectInput", "SRS.Protocol", "SRS.Radios",
-            "SRS.Settings", "SRS.Texts", "NAudio.Core", "NLog", "WebRtcVadSharp");
+            "SRS.Settings", "SRS.Texts", "SRS.Updates", "NAudio.Core", "NLog", "WebRtcVadSharp");
     }
 
     [TestMethod]

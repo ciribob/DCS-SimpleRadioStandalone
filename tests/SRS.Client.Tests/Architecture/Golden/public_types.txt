@@ -49,6 +49,7 @@ SRS.Client.Net.GatewayClient
 SRS.Client.Net.RemoteClient
 SRS.Client.Net.SendOnlyClient
 SRS.Client.Net.ServerConnection
+SRS.Client.Net.ServerEndpoint
 SRS.Client.Net.SyncedServerSettings
 SRS.Client.Net.VoiceConnection
 SRS.Client.Net.VoiceSender
@@ -59,6 +60,7 @@ SRS.Client.ViewModels.ChosenDevices
 SRS.Client.ViewModels.ClientListItem
 SRS.Client.ViewModels.ClientListViewModel
 SRS.Client.ViewModels.ClientStatusViewModel
+SRS.Client.ViewModels.ClientWords
 SRS.Client.ViewModels.ConnectionViewModel
 SRS.Client.ViewModels.CsvFavouriteServerStore
 SRS.Client.ViewModels.ExternalAWACSViewModel
@@ -79,7 +81,6 @@ SRS.Client.ViewModels.Overlays.AWACSOverlayViewModel
 SRS.Client.ViewModels.Overlays.AWACSRadioViewModel
 SRS.Client.ViewModels.Overlays.IntercomViewModel
 SRS.Client.ViewModels.Overlays.OverlayRadioViewModel
-SRS.Client.ViewModels.Overlays.OverlayWords
 SRS.Client.ViewModels.Overlays.RadioCapabilitiesViewModel
 SRS.Client.ViewModels.Overlays.RadioLight
 SRS.Client.ViewModels.Overlays.RadioOverlayViewModel
@@ -151,13 +152,13 @@ SRS.Radios.State.Radio+RetransmitMode
 SRS.Radios.State.Radio+VolumeMode
 SRS.Radios.State.RadioReceivingPriority
 SRS.Radios.State.RadioSendingState
+SRS.Radios.TransmitDecision
 SRS.Radios.Transmitter
 SRS.Radios.TransponderControls
 SRS.Server.Core.ConnectionEvent
 SRS.Server.Core.SRSServer
 SRS.Server.Core.SRSServerHosting
 SRS.Server.Core.ServerClient
-SRS.Server.Core.TransmissionLogging.TransmissionLogFile
 SRS.Server.ViewModels.IServerDialogs
 SRS.Server.ViewModels.ServerClientViewModel
 SRS.Server.ViewModels.ServerClientsViewModel

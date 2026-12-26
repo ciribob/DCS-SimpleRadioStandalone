@@ -148,10 +148,10 @@ public sealed class ClientSession
 
     private Task SendAsync(bool radios)
     {
-        // a copy: the connection keeps it, and the player goes on changing
+        // a copy: the connection keeps it, and the player's side and position go on changing
         var client = new ClientData
         {
-            RadioInfo = radios ? Player.Copy().ToData() : null,
+            RadioInfo = radios ? Player.Radios.ToData() : null,
             ClientGuid = Guid,
             Coalition = Player.Side.side,
             LatLngPosition = Player.Side.LngLngPosition,

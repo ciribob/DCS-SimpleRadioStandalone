@@ -21,6 +21,7 @@ public sealed class SettingsFile : IDisposable
     private static readonly TimeSpan RetryDelay = TimeSpan.FromSeconds(2);
 
     private readonly ConfigFile _config;
+    private readonly bool _inMemory;
     private readonly bool _backUpFirst;
     private readonly object _saveLock = new();
     private readonly Timer _timer;
@@ -31,18 +32,22 @@ public sealed class SettingsFile : IDisposable
     /// <param name="path">Read now if it exists.</param>
     /// <param name="versionSection">The section to keep the version of the file format in.</param>
     /// <param name="versionKey">And its key.</param>
-    public SettingsFile(string path, string versionSection, string versionKey)
+    public SettingsFile(string path, string versionSection, string versionKey) : this(Path.GetFullPath(path),
+        ReadText(Path.GetFullPath(path)), versionSection, versionKey, false)
     {
-        FullPath = Path.GetFullPath(path);
+    }
 
-        var text = ReadText();
+    private SettingsFile(string fullPath, string? text, string versionSection, string versionKey, bool inMemory)
+    {
+        FullPath = fullPath;
+        _inMemory = inMemory;
         IsNew = text == null;
         _config = ConfigFile.Parse(text ?? "");
         _saved = text;
 
         if (_config.Problems.Count > 0)
         {
-            Logger.Error($"{FullPath} has lines that can't be read. They are left out, and the file is kept as " +
+            Logger.Error($"{(_inMemory ? "The settings" : FullPath)} has lines that can't be read. They are left out, and the file is kept as " +
                          $"{FullPath}.bak:\n{string.Join("\n", _config.Problems)}");
             Copy(FullPath + ".bak", true);
         }
@@ -57,10 +62,21 @@ public sealed class SettingsFile : IDisposable
         AppDomain.CurrentDomain.ProcessExit += OnProcessExit;
     }
 
+    /// <summary>Empty for one in memory.</summary>
     public string FullPath { get; }
+
+    /// <summary>Everything in it, as it is or will be in the file.</summary>
+    public string Text => Read(c => c.ToString());
 
     /// <summary>The file didn't exist.</summary>
     public bool IsNew { get; }
+
+    /// <summary>One that is never saved.</summary>
+    /// <param name="text">What is in it at first.</param>
+    public static SettingsFile InMemory(string versionSection, string versionKey, string text = "")
+    {
+        return new SettingsFile("", text, versionSection, versionKey, true);
+    }
 
     public void Dispose()
     {
@@ -100,12 +116,12 @@ public sealed class SettingsFile : IDisposable
         Save();
     }
 
-    private string? ReadText()
+    private static string? ReadText(string path)
     {
         for (var attempt = 0;; attempt++)
             try
             {
-                return File.Exists(FullPath) ? File.ReadAllText(FullPath) : null;
+                return File.Exists(path) ? File.ReadAllText(path) : null;
             }
             catch (IOException) when (attempt < 10)
             {
@@ -115,6 +131,8 @@ public sealed class SettingsFile : IDisposable
 
     private void Save()
     {
+        if (_inMemory) return;
+
         lock (_saveLock)
         {
             var text = Read(c => c.ToString());

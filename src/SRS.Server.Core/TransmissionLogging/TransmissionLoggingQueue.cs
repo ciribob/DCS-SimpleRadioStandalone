@@ -1,9 +1,6 @@
 ﻿using System.Collections.Concurrent;
 using System.Threading;
 using NLog;
-using NLog.Config;
-using NLog.Targets;
-using NLog.Targets.Wrappers;
 using SRS.Protocol.Player;
 using SRS.Settings;
 
@@ -13,7 +10,6 @@ internal class TransmissionLoggingQueue
 {
     private static readonly Logger Logger = LogManager.GetCurrentClassLogger();
     private readonly ISettingsStore<ServerSettings> _serverSettings;
-    private FileTarget? _fileTarget;
     private bool _log;
     private bool _stop;
 
@@ -54,6 +50,14 @@ internal class TransmissionLoggingQueue
     public void Stop()
     {
         _stop = true;
+        TransmissionLogFile.Flush();
+    }
+
+    /// <summary>To the program's log too.</summary>
+    private static void Write(string line)
+    {
+        Logger.Info(line);
+        TransmissionLogFile.Write(line);
     }
 
     private void LogCompleteTransmissions()
@@ -61,40 +65,19 @@ internal class TransmissionLoggingQueue
         while (!_stop)
         {
             Thread.Sleep(500);
-            if (_log != _serverSettings.Current.TransmissionLogEnabled)
+            var settings = _serverSettings.Current;
+            if (settings.TransmissionLogEnabled) TransmissionLogFile.Open(settings.TransmissionLogRetention);
+            if (_log != settings.TransmissionLogEnabled)
             {
-                _log = _serverSettings.Current.TransmissionLogEnabled;
-                var newSetting = _log ? "TRANSMISSION LOGGING ENABLED" : "TRANSMISSION LOGGING DISABLED";
-
-                if (_serverSettings.Current.TransmissionLogEnabled
-                    && _fileTarget == null) // require initialization of transmission logging filetarget and rule
-                {
-                    var config = LogManager.Configuration ?? new LoggingConfiguration(); // a program without a log of its own
-
-                    config = TransmissionLogFile.GenerateTransmissionLoggingConfig(config,
-                        _serverSettings.Current.TransmissionLogRetention);
-
-                    LogManager.Configuration = config;
-
-                    var wrapper = config.FindTargetByName<WrapperTargetBase>("asyncTransmissionFileTarget");
-                    _fileTarget = wrapper?.WrappedTarget as FileTarget;
-                }
-
-                Logger.Info($"EVENT, {newSetting}");
-            }
-
-            if (_serverSettings.Current.TransmissionLogEnabled && _fileTarget != null &&
-                _fileTarget.MaxArchiveFiles != _serverSettings.Current.TransmissionLogRetention)
-            {
-                _fileTarget.MaxArchiveFiles = _serverSettings.Current.TransmissionLogRetention;
-                LogManager.ReconfigExistingLoggers();
+                _log = settings.TransmissionLogEnabled;
+                Write($"EVENT, TRANSMISSION LOGGING {(_log ? "ENABLED" : "DISABLED")}");
             }
 
             if (_log && !_currentTransmissionLog.IsEmpty)
                 foreach (var LoggedTransmission in _currentTransmissionLog)
                     if (LoggedTransmission.Value.IsComplete())
                         if (_currentTransmissionLog.TryRemove(LoggedTransmission.Key, out var completedLog))
-                            Logger.Info(
+                            Write(
                                 $"TRANSMISSION, {LoggedTransmission.Key.ClientGuid}, {LoggedTransmission.Key.Name}, " +
                                 $"{LoggedTransmission.Key.Coalition}, {LoggedTransmission.Value.TransmissionFrequency}. " +
                                 $"{completedLog.TransmissionStart}, {completedLog.TransmissionEnd}, {LoggedTransmission.Key.VoipPort}");

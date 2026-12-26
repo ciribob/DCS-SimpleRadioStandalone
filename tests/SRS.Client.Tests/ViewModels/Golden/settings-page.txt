@@ -43,6 +43,8 @@ HQEffectToggle = True:  HaveQuickTone=True -> True
 HQEffectVolume = 25:  HaveQuickToneVolume=0.075 -> 25
 HQEffectVolume = 150:  HaveQuickToneVolume=0.45000002 -> 150
 HQEffectVolume = -5:  HaveQuickToneVolume=-0.015000001 -> -5
+HideRadioOverlayTaskbarItem = True:  RadioOverlayTaskbarHide=True -> True
+HideRadioOverlayTaskbarItem = False:  RadioOverlayTaskbarHide=False -> False
 IncomingAudioAGC = False:  IncomingAudioAGC=False -> False
 IncomingAudioAGC = True:  IncomingAudioAGC=True -> True
 IncomingAudioAGCMaxDB = 1:  IncomingAudioAGCLevelMax=1 -> 1
@@ -111,8 +113,6 @@ RadioEncryptionEffectsToggle = False:  RadioEncryptionEffects=False -> False
 RadioEncryptionEffectsToggle = True:  RadioEncryptionEffects=True -> True
 RadioMIDSToggle = False:  MidsRadioEffect=False -> False
 RadioMIDSToggle = True:  MidsRadioEffect=True -> True
-RadioOverlayTaskbarItem = True:  RadioOverlayTaskbarHide=True -> True
-RadioOverlayTaskbarItem = False:  RadioOverlayTaskbarHide=False -> False
 RadioRxEnd = False:  RadioRxEndEffect=False -> False
 RadioRxEnd = True:  RadioRxEndEffect=True -> True
 RadioRxStart = False:  RadioRxStartEffect=False -> False
@@ -150,10 +150,10 @@ VAICOMTXInhibitEnabled = True:  AllowTransmitInhibit=True -> True
 VAICOMTXInhibitEnabled = False:  AllowTransmitInhibit=False -> False
 VOXEnabled = True:  VOX=True -> True
 VOXEnabled = False:  VOX=False -> False
-VOXMinimimumTXTime = 1:  VOXMinimumTime=1 -> 1
-VOXMinimimumTXTime = 7:  VOXMinimumTime=7 -> 7
 VOXMinimumRMS = 25:  VOXMinimumDb=25 -> 25
 VOXMinimumRMS = 150:  VOXMinimumDb=150 -> 150
+VOXMinimumTXTime = 1:  VOXMinimumTime=1 -> 1
+VOXMinimumTXTime = 7:  VOXMinimumTime=7 -> 7
 VOXMode = 1:  VOXMode=1 -> 1
 VOXMode = 7:  VOXMode=7 -> 7
 F-16C_50 seat 0: F-16C

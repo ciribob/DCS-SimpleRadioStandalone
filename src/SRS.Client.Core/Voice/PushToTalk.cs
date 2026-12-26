@@ -73,7 +73,7 @@ public sealed class PushToTalk(ClientSession session)
         if (!radio
             && profile.PTTReleaseDelay > 0
             && MillisecondsSince(_lastPress) <= profile.PTTReleaseDelay
-            && selectedBefore == radios.selected)
+            && selectedBefore == session.Player.Radios.selected)
             radio = true;
 
         _intercom = intercom;

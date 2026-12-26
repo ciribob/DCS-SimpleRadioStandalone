@@ -271,25 +271,23 @@ public class GameTrafficTests
     public void EveryCommandWorks()
     {
         using var game = new GameDriver();
-        var radios = game.Player.Radios;
-        var radio = radios.radios[1];
-        Aircraft(radios);
+        game.Player.Change(Aircraft);
 
-        Command("""{"Command":12,"RadioId":1,"Frequency":252}""", () => radio.freq == 252000000);
-        Command("""{"command":0,"radioid":1,"frequency":1}""", () => radio.freq > 252500000);
-        Command("""{"Command":1,"RadioId":2}""", () => radios.selected == 2);
-        Command("""{"Command":11,"RadioId":1,"Enabled":true}""", () => radio.secFreq == 1);
-        Command("""{"Command":11,"RadioId":1,"Enabled":false}""", () => radio.secFreq == 0);
-        Command("""{"Command":5,"RadioId":1,"Volume":0.3}""", () => Math.Abs(radio.volume - 0.3f) < 0.001);
-        Command("""{"Command":6,"Enabled":true}""", () => radios.iff.status == Transponder.IFFStatus.NORMAL);
-        Command("""{"Command":7,"Code":31}""", () => radios.iff.mode1 == 31);
-        Command("""{"Command":13,"Code":1234}""", () => radios.iff.mode2 == 1234);
-        Command("""{"Command":8,"Code":4321}""", () => radios.iff.mode3 == 4321);
-        Command("""{"Command":9,"Enabled":true}""", () => radios.iff.mode4);
-        Command("""{"Command":10,"Enabled":true}""", () => radios.iff.status == Transponder.IFFStatus.IDENT);
-        Command("""{"Command":15,"RadioId":1,"Enabled":true}""", () => radio.retransmit);
-        Command("""{"Command":17,"Enabled":true}""", () => radios.simultaneousTransmission);
-        Command("""{"Command":19,"RadioId":1,"Enabled":true}""", () => radio.simul);
+        Command("""{"Command":12,"RadioId":1,"Frequency":252}""", () => game.Player.Radios.radios[1].freq == 252000000);
+        Command("""{"command":0,"radioid":1,"frequency":1}""", () => game.Player.Radios.radios[1].freq > 252500000);
+        Command("""{"Command":1,"RadioId":2}""", () => game.Player.Radios.selected == 2);
+        Command("""{"Command":11,"RadioId":1,"Enabled":true}""", () => game.Player.Radios.radios[1].secFreq == 1);
+        Command("""{"Command":11,"RadioId":1,"Enabled":false}""", () => game.Player.Radios.radios[1].secFreq == 0);
+        Command("""{"Command":5,"RadioId":1,"Volume":0.3}""", () => Math.Abs(game.Player.Radios.radios[1].volume - 0.3f) < 0.001);
+        Command("""{"Command":6,"Enabled":true}""", () => game.Player.Radios.iff.status == Transponder.IFFStatus.NORMAL);
+        Command("""{"Command":7,"Code":31}""", () => game.Player.Radios.iff.mode1 == 31);
+        Command("""{"Command":13,"Code":1234}""", () => game.Player.Radios.iff.mode2 == 1234);
+        Command("""{"Command":8,"Code":4321}""", () => game.Player.Radios.iff.mode3 == 4321);
+        Command("""{"Command":9,"Enabled":true}""", () => game.Player.Radios.iff.mode4);
+        Command("""{"Command":10,"Enabled":true}""", () => game.Player.Radios.iff.status == Transponder.IFFStatus.IDENT);
+        Command("""{"Command":15,"RadioId":1,"Enabled":true}""", () => game.Player.Radios.radios[1].retransmit);
+        Command("""{"Command":17,"Enabled":true}""", () => game.Player.Radios.simultaneousTransmission);
+        Command("""{"Command":19,"RadioId":1,"Enabled":true}""", () => game.Player.Radios.radios[1].simul);
         Command("""{"Command":20,"RadioId":3}""", () => game.Player.IntercomOffset == 3);
 
         void Command(string json, Func<bool> until) => game.Command(json, until);

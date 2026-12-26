@@ -36,9 +36,9 @@ internal sealed class PlayerDriver : IDisposable
             ["COALITION_AUDIO_SECURITY"] = "false", ["EXTERNAL_AWACS_MODE"] = "true", ["SERVER_PRESETS"] = "{}",
             ["GLOBAL_LOBBY_FREQUENCIES"] = "248.22"
         });
-        Radios.Reset();
-        Radios.unitId = 0;
-        Radios.iff = new Transponder();
+        Change(r => r.Reset());
+        Change(r => r.unitId = 0);
+        Change(r => r.iff = new Transponder());
         _state.Player.Side.Reset();
         _state.Player.LastSent = 0;
         _state.Player.IntercomOffset = 0;
@@ -54,6 +54,7 @@ internal sealed class PlayerDriver : IDisposable
         _dcs.Start();
     }
 
+    public void Change(Action<PlayerRadios> change) => _state.Player.Change(change);
     public PlayerRadios Radios => _state.Player.Radios;
 
     /// <summary>What was sent to the server since the last look.</summary>

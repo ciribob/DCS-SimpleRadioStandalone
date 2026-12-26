@@ -20,10 +20,6 @@ internal class UDPVoiceRouter
 {
     private static readonly Logger Logger = LogManager.GetCurrentClassLogger();
 
-    private static readonly List<int>
-        _emptyBlockedRadios =
-            new(); // Used in radio reachability check below, server does not track blocked radios, so forward all
-
     private readonly ConcurrentDictionary<string, ServerClient> _clientsList;
 
     // Client GUIDs and IPs already logged for sending voice from the wrong address
@@ -41,8 +37,7 @@ internal class UDPVoiceRouter
     private UdpClient? _listener;
 
     private readonly ISettingsStore<ServerSettings> _serverSettings;
-    private List<double> _globalFrequencies = new();
-    private List<double> _testFrequencies = new();
+    private readonly VoiceRecipients _recipients;
 
     private TransmissionLoggingQueue? _transmissionLoggingQueue;
 
@@ -53,7 +48,7 @@ internal class UDPVoiceRouter
         _serverSettings = serverSettings;
         _serverSettings.Changed += OnSettingsChanged;
 
-        UpdateFrequencies(_serverSettings.Current);
+        _recipients = new VoiceRecipients(clientsList, serverSettings.Current);
 
         if (_serverSettings.Current.VoiceFromOtherAddressesAllowed)
             Logger.Warn("ALLOW_VOICE_FROM_OTHER_IPS is on: players' voice can be redirected or impersonated");
@@ -63,15 +58,7 @@ internal class UDPVoiceRouter
     {
         if (old.TestFrequencies != settings.TestFrequencies ||
             old.GlobalLobbyFrequencies != settings.GlobalLobbyFrequencies)
-            UpdateFrequencies(settings);
-    }
-
-    private void UpdateFrequencies(ServerSettings settings)
-    {
-        _testFrequencies = ServerRules.ParseFrequencies(settings.TestFrequencies);
-        _globalFrequencies = ServerRules.ParseFrequencies(settings.GlobalLobbyFrequencies);
-        Logger.Info($"Test frequencies: {string.Join(", ", _testFrequencies)} Hz, " +
-                    $"global frequencies: {string.Join(", ", _globalFrequencies)} Hz");
+            _recipients.UseFrequencies(settings);
     }
 
     /// <summary>Opens the voice port and starts routing. Throws if the port can't be used.</summary>
@@ -135,13 +122,13 @@ internal class UDPVoiceRouter
         _transmissionLoggingQueue = null;
     }
 
-    private async Task SendAsync(UdpClient listener, OutgoingUDPPackets voice)
+    private async Task SendAsync(UdpClient listener, byte[] packet, HashSet<IPEndPoint> recipients)
     {
-        foreach (var recipient in voice.OutgoingEndPoints)
+        foreach (var recipient in recipients)
             try
             {
                 // one after the other: it only hands the packet to the system, so there is nothing to wait for
-                await listener.SendAsync(voice.ReceivedPacket, recipient, _stopCancellationToken.Token);
+                await listener.SendAsync(packet, recipient, _stopCancellationToken.Token);
             }
             catch (Exception)
             {
@@ -296,12 +283,12 @@ internal class UDPVoiceRouter
                     //magical ping ignore message 4 - its an empty voip packet to initialise VoIP if
                     //someone doesnt transmit
                     {
-                        var outgoingVoice = GenerateOutgoingPacket(udpVoicePacket, udpPacket, client.ClientGuid, client.Coalition);
+                        var recipients = _recipients.Of(udpVoicePacket, client, _serverSettings.Current, UseEarlyPing);
 
-                        if (outgoingVoice != null)
+                        if (recipients.Count > 0)
                         {
                             //Add to the processing queue
-                            await SendAsync(listener, outgoingVoice);
+                            await SendAsync(listener, udpPacket.RawBytes, recipients);
 
                             //mark as transmitting for the UI
                             var mainFrequency = udpVoicePacket.Frequencies.FirstOrDefault();
@@ -336,93 +323,4 @@ internal class UDPVoiceRouter
         }
     }
 
-    /// <summary>Everybody hears these, whatever their side and radios.</summary>
-    private bool IsOnLobbyFrequency(UDPVoicePacket voice)
-    {
-        foreach (var frequency in voice.Frequencies)
-        foreach (var lobby in _globalFrequencies)
-            if (RadioData.FreqCloseEnough(lobby, frequency))
-                return true;
-
-        return false;
-    }
-
-    private OutgoingUDPPackets? GenerateOutgoingPacket(UDPVoicePacket udpVoice, PendingPacket pendingPacket,
-        string sendingClientGuid, int sendingClientCoalition)
-    {
-        var nodeHopCount =
-            _serverSettings.Current.RetransmissionNodeLimit;
-
-        if (udpVoice.RetransmissionCount > nodeHopCount)
-            //not allowed to retransmit any further
-            return null;
-
-        var outgoingList = new HashSet<IPEndPoint>();
-
-        var coalitionSecurity =
-            _serverSettings.Current.CoalitionAudioSecurity;
-
-        var strictEncryption = _serverSettings.Current.StrictRadioEncryption;
-
-        var global = IsOnLobbyFrequency(udpVoice);
-
-        foreach (var client in _clientsList)
-            if (!client.Key.Equals(sendingClientGuid))
-            {
-                if (client.Value.GatewayClient) continue;
-
-                var ip = client.Value.VoipPort ?? UseEarlyPing(client.Value);
-                if (ip == null) continue;
-
-                if (global || client.Value.Gateway)
-                {
-                    outgoingList.Add(ip);
-                }
-                // check that either coalition radio security is disabled OR the coalitions match
-                else if (!coalitionSecurity || client.Value.Coalition == sendingClientCoalition)
-                {
-                    var radioInfo = client.Value.RadioInfo;
-
-                    if (radioInfo != null)
-                        for (var i = 0; i < udpVoice.Frequencies.Length; i++)
-                        {
-                            var receivingRadio = radioInfo.CanHearTransmission(udpVoice.Frequencies[i],
-                                (Modulation)udpVoice.Modulations[i],
-                                udpVoice.Encryptions[i],
-                                strictEncryption,
-                                udpVoice.UnitId,
-                                _emptyBlockedRadios,
-                                out _,
-                                out _);
-
-                            //only send if we can hear!
-                            if (receivingRadio != null) outgoingList.Add(ip);
-                        }
-                }
-            }
-            else
-            {
-                var ip = client.Value.VoipPort;
-
-                if (ip == null) continue;
-
-                foreach (var frequency in udpVoice.Frequencies)
-                foreach (var testFrequency in _testFrequencies)
-                    if (RadioData.FreqCloseEnough(testFrequency, frequency))
-                    {
-                        //send back to sending client as its a test frequency
-                        outgoingList.Add(ip);
-                        break;
-                    }
-            }
-
-        if (outgoingList.Count > 0)
-            return new OutgoingUDPPackets
-            {
-                OutgoingEndPoints = outgoingList,
-                ReceivedPacket = pendingPacket.RawBytes
-            };
-
-        return null;
-    }
 }

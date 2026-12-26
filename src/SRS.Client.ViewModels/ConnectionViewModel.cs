@@ -1,5 +1,4 @@
 ﻿using System;
-using System.Linq;
 using System.Net;
 using System.Net.Sockets;
 using System.Threading.Tasks;
@@ -7,6 +6,7 @@ using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
 using NLog;
 using SRS.Client.Core;
+using SRS.Client.Net;
 using SRS.Settings;
 
 namespace SRS.Client.ViewModels;
@@ -14,7 +14,6 @@ namespace SRS.Client.ViewModels;
 /// <summary>Connects to the server the user or the game wants, and to the audio devices with it.</summary>
 public sealed partial class ConnectionViewModel : ObservableObject
 {
-    private const int DefaultPort = 5002;
     private static readonly Logger Logger = LogManager.GetCurrentClassLogger();
     private static readonly TimeSpan SwitchDelay = TimeSpan.FromSeconds(2);
     private readonly AudioViewModel _audio;
@@ -23,24 +22,37 @@ public sealed partial class ConnectionViewModel : ObservableObject
     private readonly ISettingsStore<ClientSettings> _settings;
     private readonly UIThread _ui = new();
 
-    /// <summary>False while a connection is being prepared.</summary>
-    [ObservableProperty] private bool _canConnect = true;
-
     /// <summary>The last connection failed or was lost, rather than ended by the user.</summary>
     [ObservableProperty] private bool _hasFailed;
 
-    /// <summary>Also while connecting: the user can stop it.</summary>
-    [ObservableProperty] private bool _isConnected;
-
     [ObservableProperty] private bool _isVoiceConnected;
+    private readonly GameServerOffers _offers;
     private int _attempt;
     private Task _leaving = Task.CompletedTask;
-    private bool _handlingOffer;
-    private string? _nextOffer;
+    private State _state = State.Idle;
+
+    private enum State
+    {
+        Idle,
+
+        /// <summary>The last connection has to end first.</summary>
+        Waiting,
+
+        /// <summary>The address is looked up.</summary>
+        Preparing,
+
+        /// <summary>Or trying to.</summary>
+        Connected
+    }
+
+    /// <summary>False while a connection is being prepared.</summary>
+    public bool CanConnect => _state is State.Idle or State.Connected;
+
+    /// <summary>Also while connecting: the user can stop it.</summary>
+    public bool IsConnected => _state is State.Preparing or State.Connected;
 
     /// <summary>What the connection was made with. <see cref="ServerAddress" /> can change meanwhile, for the next one.</summary>
-    private string _connectedTo = "";
-    private int _preparing;
+    internal string ConnectedTo { get; private set; } = "";
 
     /// <summary>Finds the addresses of a server name.</summary>
     internal Func<string, Task<IPAddress[]>> Lookup { get; set; } = Dns.GetHostAddressesAsync;
@@ -52,6 +64,7 @@ public sealed partial class ConnectionViewModel : ObservableObject
         _audio = audio;
         _dialogs = dialogs;
         _settings = client.Session.Settings;
+        _offers = new GameServerOffers(this, _settings, dialogs);
         client.Connected += _ => _ui.RunAsync(OnConnectedAsync);
         client.Disconnected += why => _ui.RunAsync(() => OnDisconnectedAsync(why));
     }
@@ -71,91 +84,21 @@ public sealed partial class ConnectionViewModel : ObservableObject
     /// <summary>Connects to <see cref="ServerAddress" />, unless there already is a connection.</summary>
     public async Task ConnectAsync()
     {
-        if (IsConnected || !CanConnect) return;
-
-        _preparing++;
-        CanConnect = false;
-        try
-        {
-            await PrepareAsync();
-        }
-        finally
-        {
-            CanConnect = --_preparing == 0;
-        }
+        if (_state == State.Idle) await PrepareAsync(TimeSpan.Zero);
     }
 
-    /// <summary>
-    ///     The game is on this server. Can be called on any thread. The game says it again and again, also while the user
-    ///     is asked: one question is enough, and only the last server counts.
-    /// </summary>
+    /// <summary>The game is on this server. Can be called on any thread, and as often as the game says it.</summary>
     public Task OfferAsync(string address)
     {
-        return _ui.RunAsync(async () =>
-        {
-            _nextOffer = address;
-            if (_handlingOffer) return;
-
-            _handlingOffer = true;
-            try
-            {
-                string? handled = null;
-                while (_nextOffer is { } next)
-                {
-                    _nextOffer = null;
-                    if (next != handled) await HandleOfferAsync(next);
-                    handled = next;
-                }
-            }
-            finally
-            {
-                _handlingOffer = false;
-            }
-        });
+        return _ui.RunAsync(() => _offers.OfferAsync(address));
     }
 
-    private async Task HandleOfferAsync(string address)
+    internal async Task SwitchToAsync(string address)
     {
-        if (!_settings.Current.AutoConnect)
-        {
-            Logger.Info($"Ignoring auto connect message for {address} - auto connect is off");
-            return;
-        }
-
-        if (!IsConnected)
-        {
-            if (_settings.Current.AutoConnectPrompt && !await _dialogs.AskToConnectAsync(address)) return;
-            if (IsConnected) return; // by the user, meanwhile
-
-            Logger.Info($"Received auto connect message for {address} - Connecting");
-            ServerAddress = address;
-            await ConnectAsync();
-            return;
-        }
-
-        if (IsSameServer(_connectedTo, address))
-        {
-            Logger.Info($"Ignoring auto connect message as we are already connected to the server {address}");
-            return;
-        }
-
-        if (_settings.Current.AutoConnectMismatchPrompt &&
-            !await _dialogs.AskToSwitchServerAsync(address, _connectedTo)) return;
-
-        Logger.Info($"Switching from {_connectedTo} to {address}");
+        Logger.Info($"Switching from {ConnectedTo} to {address}");
         ServerAddress = address;
-        _preparing++;
-        CanConnect = false;
-        try
-        {
-            Leave();
-            await Task.Delay(SwitchDelay);
-            await PrepareAsync();
-        }
-        finally
-        {
-            CanConnect = --_preparing == 0;
-        }
+        Leave();
+        await PrepareAsync(SwitchDelay);
     }
 
     /// <summary>Doesn't wait until the server is told.</summary>
@@ -172,41 +115,52 @@ public sealed partial class ConnectionViewModel : ObservableObject
         else await ConnectAsync();
     }
 
-    private async Task PrepareAsync()
+    private async Task PrepareAsync(TimeSpan delay)
     {
-        _audio.StopPreview();
-
-        // or the end of the last connection would end this one too
-        await _leaving;
-        _audio.StopPreview(); // the user may have started one meanwhile
-        _connectedTo = ServerAddress;
-        IsConnected = _audio.IsConnected = true;
-        await _audio.WarnAboutSameDeviceAsync();
-
         var attempt = ++_attempt;
-        IPEndPoint? server = null;
+        Become(State.Waiting);
         try
         {
-            server = await ResolveAsync(_connectedTo);
+            await Task.Delay(delay);
+            _audio.StopPreview();
+
+            // or the end of the last connection would end this one too
+            await _leaving;
+            _audio.StopPreview(); // the user may have started one meanwhile
+            ConnectedTo = ServerAddress;
+            Become(State.Preparing);
+            await _audio.WarnAboutSameDeviceAsync();
+
+            IPEndPoint? server = null;
+            try
+            {
+                server = await ServerEndpoint.ResolveAsync(ConnectedTo, Lookup);
+            }
+            catch (Exception ex) when (ex is SocketException or ArgumentException)
+            {
+                Logger.Info($"Not a server address: {ex.Message}");
+            }
+
+            // in the meantime the user left, or the game wants another server
+            if (attempt != _attempt || _state != State.Preparing) return;
+
+            if (server != null)
+            {
+                Become(State.Connected);
+                // how it goes comes as an event
+                _ = JoinAsync(server);
+                return;
+            }
+
+            Become(State.Idle);
+            // not awaited: while it is open the game may choose a server
+            _ = _dialogs.ShowInvalidAddressAsync();
         }
-        catch (Exception ex) when (ex is SocketException or ArgumentException)
+        finally
         {
-            Logger.Info($"Not a server address: {ex.Message}");
+            // not when a later attempt goes on
+            if (attempt == _attempt && !CanConnect) Become(State.Idle);
         }
-
-        // in the meantime the user left, or the game wants another server
-        if (attempt != _attempt || !IsConnected) return;
-
-        if (server != null)
-        {
-            // how it goes comes as an event
-            _ = JoinAsync(server);
-            return;
-        }
-
-        IsConnected = _audio.IsConnected = false;
-        // not awaited: while it is open the game may choose a server
-        _ = _dialogs.ShowInvalidAddressAsync();
     }
 
     private async Task JoinAsync(IPEndPoint server)
@@ -232,7 +186,7 @@ public sealed partial class ConnectionViewModel : ObservableObject
         if (!_leaving.IsCompleted) return Task.CompletedTask;
 
         HasFailed = false;
-        IsConnected = _audio.IsConnected = true;
+        Become(State.Connected);
         _audio.PlayConnectionSound(true);
 
         if (_client.Voice is not { } voice) return Task.CompletedTask;
@@ -269,7 +223,7 @@ public sealed partial class ConnectionViewModel : ObservableObject
     {
         if (IsConnected) _audio.PlayConnectionSound(false);
 
-        IsConnected = _audio.IsConnected = false;
+        Become(State.Idle);
         try
         {
             _audio.Stop();
@@ -282,27 +236,11 @@ public sealed partial class ConnectionViewModel : ObservableObject
         IsVoiceConnected = false;
     }
 
-    private static bool IsSameServer(string one, string other)
+    private void Become(State state)
     {
-        return WithPort(one).Equals(WithPort(other), StringComparison.OrdinalIgnoreCase);
-
-        static string WithPort(string address)
-        {
-            address = address.Trim();
-            return address.Contains(':') ? address : $"{address}:{DefaultPort}";
-        }
-    }
-
-    /// <summary>Null when there is no IPv4 address.</summary>
-    private async Task<IPEndPoint?> ResolveAsync(string address)
-    {
-        var parts = address.Trim().Split(':');
-        var port = DefaultPort;
-        if (parts.Length > 1 && !int.TryParse(parts[1], out port))
-            throw new ArgumentException("The port is not a number");
-
-        var ip = (await Lookup(parts[0]))
-            .FirstOrDefault(ip => ip.AddressFamily == AddressFamily.InterNetwork);
-        return ip == null ? null : new IPEndPoint(ip, port);
+        _state = state;
+        _audio.IsConnected = IsConnected;
+        OnPropertyChanged(nameof(IsConnected));
+        OnPropertyChanged(nameof(CanConnect));
     }
 }

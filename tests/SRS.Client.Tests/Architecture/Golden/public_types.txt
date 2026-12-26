@@ -48,6 +48,7 @@ SRS.Client.Net.GatewayClient
 SRS.Client.Net.RemoteClient
 SRS.Client.Net.SendOnlyClient
 SRS.Client.Net.ServerConnection
+SRS.Client.Net.ServerEndpoint
 SRS.Client.Net.SyncedServerSettings
 SRS.Client.Net.VoiceConnection
 SRS.Client.Net.VoiceSender

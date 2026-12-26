@@ -84,16 +84,36 @@ The keys under **Options > Controls > DCS-SRS** are something else: they only ch
 
 ### Which push-to-talk to bind in DCS
 
-SRS watches the **button in the cockpit**. A key in DCS works for SRS if it moves the button that SRS watches, and not otherwise. Some aircraft have two keys for the same button: one opens the DCS radio menu, and one is for voice.
+SRS watches the **button in the cockpit**, or asks the radio of the aircraft. A key in DCS works for SRS if SRS notices it there, and not otherwise. Many aircraft have two keys for the same button: *(call radio menu)* opens the DCS radio menu, and *(VOIP)* is for voice. Which of them SRS notices is **different for each aircraft**.
 
-To find the right one:
+Measured in DCS 2.9.34, in the pilot's seat:
 
-1. Bind one of them, sit in the cockpit and press it.
+| Aircraft | Bind this in DCS | This doesn't work with SRS |
+|---|---|---|
+| **UH-1H** | *Pilot's radio trigger RADIO (call radio menu)* and *ICS (call radio menu)* | *(VOIP)* |
+| **AH-64D** | *PTT/RTS Switch - RADIO/Left (call radio menu)* and *ICS/Right (call radio menu)* | *(VOIP)* |
+| **F-5E** | *UHF Radio Microphone Button (call radio menu)* | *(VOIP)* |
+| **MiG-21bis** | *Intercomm menu* | *VOIP Talk* |
+| **A-10C**, **A-10C II** | *HOTAS MIC Switch Forward*, *Down* and *Aft*, each with *(VOIP)* | *(call radio menu)* |
+| **Mi-8** | *Radio trigger - RADIO (VOIP)* and *ICS (VOIP)* | *(call radio menu)* wasn't measured |
+| **M-2000C** | *V/UHF GREEN Radio PTT* and *UHF RED Radio PTT* | *VOIP PTT* |
+| **F-14** | *Mic Button UHF1 (ARC-159)*, *UHF2 (ARC-182)* and *ICS*. Those with *SRS or VoIP Only / No Menu* don't open the menu | |
+| **F-4E** | *Microphone Switch - SRS/VOIP only* | |
+| **MB-339** | *SRS PTT - COMM1*, *COMM2* and *Intercom (No Menu)* | |
+| **Mi-24P** | *Radio trigger - RADIO* and *ICS*. Both kinds work, *(VOIP)* doesn't open the menu | |
+| **P-51D** | *COMM Push to talk*. Both kinds work | |
+| **MiG-15bis**, **F-86F** | *Microphone Button*. Both kinds work | |
+| **L-39** | *Radio Button* and *INT Button*. Both kinds work | |
+| **CH-47F** | The *XMIT* and *ICS* trigger of the cyclic | *Radio Button (VOIP)*, *INT Button (VOIP)* |
+| **OH-58D** | Nothing found. Use a push-to-talk in SRS | *PTT (VOIP Radio)*, *PTT (VOIP Intercom)* |
+
+In the UH-1H, AH-64D, F-5E and MiG-21, the key that works also opens the DCS radio menu. If that bothers you, use [keys in SRS](#three-ways-to-set-it-up) instead.
+
+For an aircraft that isn't here, or after an update of DCS:
+
+1. Bind one of the keys, sit in the cockpit and press it.
 2. Watch the light of the radio in the overlay. If it changes, SRS hears you.
 3. If it doesn't, try the other key.
-
-{: .note }
-A key with *(VOIP)* in its name can belong to the voice chat of DCS alone. It then doesn't move the button in the cockpit, and SRS can't see it. In the UH-1H, for example, the key that works is *Pilot's radio trigger RADIO (call radio menu)*.
 
 ## Who chooses the radio
 

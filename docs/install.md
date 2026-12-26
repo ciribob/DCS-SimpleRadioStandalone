@@ -42,6 +42,8 @@ This is for you if:
 - DCS isn't installed on this PC, for example because you use SRS [with another game](without-dcs.md)
 - this PC only runs an [SRS server](server/index.md), also next to a dedicated DCS server
 
+If DCS is installed and you still see that message, start DCS once. The installer only finds profiles that have been used.
+
 **Updates:** when the auto updater asks whether you want to change the settings, choose **Yes** and untick the box again. **No** ticks it, and the update stops. For a server, the [unattended update](server/updates.md) leaves the scripts out by itself.
 
 ## What it puts into DCS

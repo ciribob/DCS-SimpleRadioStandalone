@@ -47,7 +47,7 @@ public class HttpServer
         if (_enabled)
         {
             _listener = new HttpListener();
-            _listener.Prefixes.Add($"http://{_address}:{_port}/");
+            _listener.Prefixes.Add(GetListenerPrefix(_address, _port, OperatingSystem.IsWindows()));
             _listener.Start();
             Logger.Info($"HTTP Server Started on Port: {_port}");
             Logger.Info($"HTTP Server Header {API_HEADER} Required: {_authentication}" );
@@ -57,6 +57,14 @@ public class HttpServer
         {
             Logger.Info("HTTP Server DISABLED on PORT " + _port);
         }
+    }
+
+    public static string GetListenerPrefix(string address, int port, bool isWindows)
+    {
+        // Outside Windows, HttpListener rejects 0.0.0.0; the wildcard * listens on all interfaces
+        if (!isWindows && address == "0.0.0.0") address = "*";
+
+        return $"http://{address}:{port}/";
     }
 
     public void Stop()

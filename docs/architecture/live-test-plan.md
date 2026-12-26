@@ -15,7 +15,7 @@ full checklist: tick a row there once it is checked. Numbers such as #44 are bug
 
 ## Setup
 
-The test build is in `install-build-2`. It isn't in git. It was made on 26 December 2026 from commit `ed0b1229`, with
+The test build is in `install-build-2`. It isn't in git. It was made on 26 December 2026 from commit `c88287a6`, with
 `publish.ps1 -NoSign -NoRedist`. It is what a release would have, without the Avalonia client and the DCS gateway. Its voice path is that of
 2.5.0.0 except for [these differences](sound-compared-with-2.5.0.0.md). The packaged WPF client ran beside that of 2.5.0.0, see [side-by-side.md](side-by-side.md). The build before it was in DCS
 on the same day: the bugs [agreed for the beta](decisions-before-beta.md) in the overlay, auto connect and External AWACS mode are gone, and hearing, guard and push-to-talk work. The rest of part C was tried

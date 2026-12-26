@@ -1,3 +1,9 @@
+---
+title: Build your own client
+parent: For developers
+nav_order: 2
+---
+
 # Build your own SRS client
 
 The parts of [SRS](https://github.com/ciribob/DCS-SimpleRadioStandalone) are libraries. With them you can make your own user interface, a bot, an ATC tool or a gateway to another voice system. They need .NET 10.

@@ -13,6 +13,7 @@
     <ItemGroup>
         <Compile Include="..\Support\FakeDesktop.cs" Link="Support\FakeDesktop.cs" />
         <Compile Include="..\Support\RecordingServer.cs" Link="Support\RecordingServer.cs" />
+        <Compile Include="..\..\tools\Installer\ClosedServer.cs" Link="Installer\ClosedServer.cs" />
     </ItemGroup>
     <ItemGroup>
         <ProjectReference Include="..\..\src\SRS.Client.WPF\SRS.Client.WPF.csproj" />

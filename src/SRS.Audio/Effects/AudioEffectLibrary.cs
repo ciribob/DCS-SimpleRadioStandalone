@@ -2,6 +2,7 @@ using System;
 using System.Collections.Concurrent;
 using System.Collections.Generic;
 using System.IO;
+using System.Linq;
 
 namespace SRS.Audio.Effects;
 
@@ -73,15 +74,14 @@ public sealed class AudioEffectLibrary
     }
 
     /// <summary>The background of a cockpit. Loaded when it is first heard, and kept.</summary>
-    /// <param name="name">Another player says it, so it can be anything. Only the name of a file in the folder counts.</param>
+    /// <param name="name">Another player says it, so it can be anything. Only its letters, digits, - and _ count.</param>
     public CachedAudioEffect GetAmbientEffect(string name)
     {
-        // Path.Combine would take a whole path as it is, even one on another computer
-        if (name.AsSpan().IndexOfAny('/', '\\', ':') >= 0 ||
-            (_ambient.Count >= MaxAmbient && !_ambient.ContainsKey(name.ToLowerInvariant())))
-            name = "";
+        // or it could be a whole path, even one on another computer: Path.Combine takes that as it is
+        name = string.Concat(name.Where(c => char.IsAsciiLetterOrDigit(c) || c is '-' or '_')).ToLowerInvariant();
+        if (_ambient.Count >= MaxAmbient && !_ambient.ContainsKey(name)) name = "";
 
-        return _ambient.GetOrAdd(name.ToLowerInvariant(), key => new CachedAudioEffect(
+        return _ambient.GetOrAdd(name, key => new CachedAudioEffect(
             CachedAudioEffect.AudioEffectTypes.AMBIENT_COCKPIT, key + ".wav", Path.Combine(Folder, "Ambient", key + ".wav"),
             _loader));
     }

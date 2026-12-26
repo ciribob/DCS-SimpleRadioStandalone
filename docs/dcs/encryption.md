@@ -7,22 +7,22 @@ nav_order: 5
 # Encryption
 {: .no_toc }
 
-An encrypted radio has a **key**, a number from 1 to 252. Those with the same key understand you, and others hear noise. An encrypted radio still understands people who don't encrypt, unless the server has **Strict Radio Encryption** on.
+Encryption uses a **key**, a number from 1 to 252. Only people who use the same key understand you; everyone else hears noise. An encrypted radio can still hear unencrypted transmissions, unless the server has turned on **Strict Radio Encryption**.
 
-There is a tone before you can speak, as with a real KY-58. Wait for it.
+When you transmit, SRS plays a tone like that of a KY-58. It doesn't delay your voice.
 
 1. TOC
 {:toc}
 
 ## In the overlay
 
-Radios of Flaming Cliffs aircraft, expansion radios and External AWACS Mode have an **Enc** tab in the [radio overlay](../client/overlays.md). Choose the key and press **Enable**. The radio then shows `E` and the key, such as `E3`.
+Radios that you control in SRS have an **Enc** tab in the [radio overlay](../client/overlays.md). These include the radios of Flaming Cliffs aircraft, expansion radios and those in External AWACS Mode. Select a key and press **Enable**. The radio then shows `E` and the key, such as `E3`.
 
-In some aircraft a switch in the cockpit turns encryption on, and you set the key in the overlay.
+In some aircraft, you turn on encryption in the cockpit and set the key in the overlay.
 
 ## In the cockpit
 
-Collected by players. *excl* means one radio at a time, *simul* several at once. If a step has changed in DCS, please correct it with **Improve this page** below.
+These steps were contributed by players and may be out of date. *excl* means that you can encrypt one radio at a time, and *simul* that you can encrypt several. If something has changed, please correct it with **Improve this page** at the bottom.
 
 ### A-10C II
 
@@ -37,7 +37,7 @@ Supported keys (changeable mid-flight): 1-6
 
 Use key knob to change key.
 
-For HAVE QUICK (HQ), turn UHF 100MHz selector to A.
+For HAVEQUICK, turn the UHF 100 MHz selector to A.
 
 ### AH-64D
 
@@ -49,12 +49,11 @@ For HAVE QUICK (HQ), turn UHF 100MHz selector to A.
 Alternatively you can edit the preset:
 * COM page.
 * Left column select the preset, then `PRESET EDIT` (B6).
-* Then select the radio (UHF, FM, HF) to change, and edit the CIPHER/PLAIN and key to your heart's desires.
+* Then select the radio (UHF, FM, HF) to change, and set CIPHER/PLAIN and the key.
 
 ### AJS-37
 
-No encryption equipment. Can use SRS overlay (may need expanded radios set on
- SRS server).
+No encryption equipment. You can encrypt the expansion radios in the overlay, if the server provides them.
 
 ### AV-8B
 
@@ -85,9 +84,7 @@ Currently (2.2.0.4) you have to use the overlay to change the key.
 
 ### F-5E
 
-Only supports HAVE QUICK (HQ) mode. HQ requires another HQ-enabled aircraft
- to receive communications (EAM cannot use HQ mode). Currently, the F-5E
- and A-10C II are the only HQ-enabled aircraft (that I am aware of).
+No encryption. It supports [HAVEQUICK](radio-modes.md#havequick), which isn't encryption: only other radios in HAVEQUICK mode can hear you, but anyone can use it.
 
 1. Turn left-most UHF knob to A.
 2. Set mode knob to P (preset), to set full frequency.
@@ -146,7 +143,7 @@ Encryption key can be changed by toggling between MAST/SLAV.
 
 ### L-39
 
-No encryption equipment. Can use SRS overlay (if expanded radios).
+No encryption equipment. You can encrypt the expansion radios in the overlay, if the server provides them.
 
 ### M-2000C
 

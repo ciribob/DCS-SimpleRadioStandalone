@@ -6,13 +6,13 @@ nav_order: 3
 
 # Build your own SRS windows
 
-For a desktop client in Avalonia, WPF or another toolkit. What the windows show and do is in **SRS.Client.ViewModels**, which knows no toolkit. You write the views, and a few small classes for what differs between desktops. Read [Build your own SRS client](build-your-own-client.md) first if you only need voice.
+This page explains how to build a desktop client with Avalonia, WPF or another UI toolkit. **SRS.Client.ViewModels** contains the logic behind the windows and doesn't depend on any toolkit. You write the views, plus a few small classes for platform-specific parts. Read [Build your own SRS client](build-your-own-client.md) first if you only need voice.
 
-The examples to compare with are the WPF client, in `src/SRS.Client.WPF`, and the smaller, unfinished Avalonia one, in `src/SRS.Client.Avalonia` on the branch [`modernisation/avalonia-client`](https://github.com/ciribob/DCS-SimpleRadioStandalone/tree/modernisation/avalonia-client).
+For reference, see the WPF client, in `src/SRS.Client.WPF`, and the smaller, unfinished Avalonia one, in `src/SRS.Client.Avalonia` on the branch [`modernisation/avalonia-client`](https://github.com/ciribob/DCS-SimpleRadioStandalone/tree/modernisation/avalonia-client).
 
-## What there is
+## Available view models
 
-| Window or page | View model | Refresh it every |
+| Window or page | View model | Refresh interval |
 |---|---|---|
 | Main window | `MainViewModel`, with the pages below as properties | 100 ms |
 | Connecting | `Connection`: `ToggleCommand`, `ServerAddress`, `IsConnected`, `HasFailed` | |
@@ -26,27 +26,27 @@ The examples to compare with are the WPF client, in `src/SRS.Client.WPF`, and th
 | Settings of the server | `ServerSettingsViewModel` | 1 s |
 | Everyone on the server | `ClientListViewModel` | 3 s |
 
-A server has the same in **SRS.Server.ViewModels**: `ServerViewModel`, refreshed every 200 ms. That is also what saves the text the user types.
+For a server, use `ServerViewModel` in **SRS.Server.ViewModels** and refresh it every 200 ms. The refresh also saves any text the user has typed.
 
-**Refresh** means calling `Refresh()` from a timer. Radios, levels and who is talking change all the time, so there is no event for them. Properties only report real changes, so a refresh costs next to nothing.
+**Refresh** means calling `Refresh()` from a timer. Radios, audio levels and active speakers change constantly, so there are no events for them. Properties only raise a change notification when their value really changes, so refreshing is cheap.
 
-## What you write
+## What you need to write
 
-| Interface | For | Good to know |
+| Interface | Purpose | Notes |
 |---|---|---|
 | `IClientAudio` | Microphone, speakers, connection sounds | `VoiceDevices` and `VoicePreview` do the work for any `IAudioBackend`, see below |
-| `IClientDialogs` | Every question and message, with your words | `AskAsync` is no unless the user says yes. `AskFolderAsync` and `AskProfileNameAsync` return null when the user gives up |
+| `IClientDialogs` | Every question and message, with your words | `AskAsync` returns false unless the user agrees. `AskFolderAsync` and `AskProfileNameAsync` return null if the user cancels |
 | `IClientWindows` | Opening and closing the other windows | Each `Toggle…` closes a window that is open. One overlay at a time |
 | `IKeys` | Names of keys and actions, waiting for a press | `InputDevices` does the work for any `IInputBackend` |
 | `OverlayWords` | The few words in the overlays | English if you leave it out |
 
-`IAudioBackend` and `IInputBackend` are what differs between systems. For Windows there are `WasapiBackend` and `DirectInputBackend`, for Linux `MiniAudioBackend` and `LinuxInputBackend`, on the same branch. `NullAudioBackend` has no devices and is handy for tests.
+`IAudioBackend` and `IInputBackend` contain the platform-specific code. For Windows, use `WasapiBackend` and `DirectInputBackend`, and for Linux `MiniAudioBackend` and `LinuxInputBackend` from the Avalonia branch. `NullAudioBackend` has no devices, which is useful for tests.
 
 ## Threads
 
-- Make `MainViewModel` on the thread of the user interface, after the toolkit has set `SynchronizationContext.Current`. It switches to that thread by itself when the connection changes.
+- Create `MainViewModel` on the UI thread, after the toolkit has set `SynchronizationContext.Current`. It switches to that thread automatically when the connection changes.
 - Call every `Refresh()` on that thread too.
-- `KeyListener.Controls.Pressed` comes from the thread that reads the devices, and `InputDevices.Failed` as well. Switch before you touch a window.
+- `KeyListener.Controls.Pressed` and `InputDevices.Failed` are raised on the thread that reads the devices. Switch to the UI thread before you access a window.
 
 ## Put it together
 
@@ -96,7 +96,7 @@ public sealed class ClientParts : IDisposable
 }
 ```
 
-Another game than DCS: leave out the DCS lines and pass your own `IGameAdapter`. Without any, External AWACS mode still works.
+To support a different game, leave out the DCS lines and pass your own `IGameAdapter`. External AWACS Mode also works without an adapter.
 
 ## Sound
 
@@ -182,28 +182,28 @@ public sealed class ClientAudio(IAudioBackend backend, ClientSettingsStore setti
 }
 ```
 
-`VoiceDevices` also deals with a headset that is unplugged and comes back.
+`VoiceDevices` also handles headsets that are unplugged and reconnected.
 
 ## Keys
 
-Make an `InputDevices` with your `IInputBackend`, and a `KeyListener` with the session and those devices. `KeyListener.Start(voice)` when connected, `Stop()` when not. It does push-to-talk and everything about radios. Two keys are left to you, because they open windows: `OverlayToggle` and `AwacsOverlayToggle`, from `Controls.Pressed`. That comes again and again while a key is held, so ignore it for half a second.
+Create an `InputDevices` with your `IInputBackend`, and a `KeyListener` with the session and those devices. `KeyListener.Start(voice)` when connected, `Stop()` when not. It handles push-to-talk and all radio functions. You need to handle two keys yourself, because they open windows: `OverlayToggle` and `AwacsOverlayToggle`, from `Controls.Pressed`. This event repeats while a key is held, so ignore repeats for half a second.
 
 `IKeys.WaitForPressAsync` and `Rescan` go to the same `InputDevices`. Don't open the devices before they are needed.
 
-## The views
+## Views
 
-- **Lights:** `RadioLight` and `ReceiveLight` say what a light means. The colours are yours.
-- **Text the user edits:** call `BeginEdit()` when a frequency or transponder code gets the focus and `EndEdit()` when it loses it. In between, refreshing leaves the text alone.
+- **Lights:** `RadioLight` and `ReceiveLight` describe the state of a light. You choose the colours.
+- **Text the user edits:** call `BeginEdit()` when a frequency or transponder code gets the focus and `EndEdit()` when it loses it. In between, refreshing doesn't change the text.
 - **Volume:** bind the slider both ways. It changes while the user drags.
 - **Small overlay:** `RadioCount` says how many of its five radios to show, never fewer than three.
 - **AWACS overlay:** call `Close()` when the window closes, or a radio in instructor mode stays an intercom.
-- **Places of windows:** `AppSettings.In(settings)` keeps them in `global.cfg`, with what the user chose about the tray and the theme.
+- **Window positions:** `AppSettings.In(settings)` stores them in `global.cfg`, along with the tray and theme settings.
 
 ## Files
 
-- **What comes with SRS** (`AudioEffects`, `RadioModels`, `awacs-radios.json`) has to be beside the program. The packages put it there. In this repository, import `src/ProgramFiles.props` in the project, and reference `src/SharedAudio/SharedAudio.csproj` for the native libraries, as `tools/SRS.Sample.Headless` does. Without them the connection ends right away, and the log says which one is missing.
-- **What belongs to the user** (settings, profiles, favourites, presets) is in the current folder, as in every version of SRS.
+- **What comes with SRS** (`AudioEffects`, `RadioModels`, `awacs-radios.json`) must be next to the program. The packages copy these files for you. In this repository, import `src/ProgramFiles.props` in the project, and reference `src/SharedAudio/SharedAudio.csproj` for the native libraries, as `tools/SRS.Sample.Headless` does. If a library is missing, the connection fails immediately and the log says which one.
+- **User files** (settings, profiles, favourites, presets) are stored in the current folder, as in every version of SRS.
 
-## What isn't in the libraries
+## What the libraries don't include
 
-In this repository, `SRS.Client.Desktop` has what a desktop client needs besides its windows and isn't a package: sound and keys as above, which window is open, allowing only one instance, running as administrator, the arguments, the log file, bringing DCS to the front, checking that windows are on a screen, and WebRTC voice detection (`SRSClient.VoiceDetector`). Copy what you need. The tray icon is each program's own.
+In this repository, `SRS.Client.Desktop` contains the other parts that a desktop client needs. It isn't available as a package: sound and keys as above, which window is open, allowing only one instance, running as administrator, the arguments, the log file, bringing DCS to the front, checking that windows are on a screen, and WebRTC voice detection (`SRSClient.VoiceDetector`). You can copy the parts you need. Each program implements its own tray icon.

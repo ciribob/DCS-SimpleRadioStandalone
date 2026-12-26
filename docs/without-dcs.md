@@ -6,51 +6,51 @@ nav_order: 7
 # SRS without DCS
 {: .no_toc }
 
-Groups use SRS in Star Citizen, Arma and other games, or for exercises without any game. There is nothing to install in the game: everybody runs the SRS client and uses [External AWACS Mode](eam.md). SRS doesn't know where you are in such a game, so there is no range and no terrain. Everybody on a frequency hears each other.
+Groups use SRS with Star Citizen, Arma and other games, or for exercises without any game at all. The game itself needs no mod: everyone runs the SRS client and uses [External AWACS Mode](eam.md). SRS doesn't know where you are in such a game, so there's no range or terrain. Everyone on a frequency hears everyone else on it.
 
 1. TOC
 {:toc}
 
 ## Set up a server
 
-One person runs it. It can be the PC of a player.
+One person runs the server, which can be on a player's PC.
 
 1. Start [`SRS-Server.exe`](server/window.md) or the [command line server](server/command-line.md).
-2. Turn on **External AWACS Mode (EAM)** and set a password for blue. For two teams that must not hear each other, set one for red too and turn on **Secure Coalition Radios**.
-3. Let others in: open port **5002**, TCP **and** UDP. See [The server](server/index.md#let-others-in).
-4. Give everybody the address and the password.
+2. Turn on **External AWACS Mode (EAM)** and set a password for blue. If you have two teams that mustn't hear each other, also set a password for red and turn on **Secure Coalition Radios**.
+3. Open port **5002** for both TCP **and** UDP, see [Let others connect](server/index.md#let-others-connect).
+4. Give everyone the address and the password.
 
-Or on the command line:
+On the command line, that is:
 
 ```
 SRS-Server-Commandline.exe --enableEAM=true --eamBluePassword=ourpassword --coalitionSecurity=true
 ```
 
 {: .new }
-If nobody uses DCS, also set `EAM_COALITION_FROM_PASSWORD_ONLY=true` in `server.cfg`. Then only the password decides which side somebody is on. Don't use it on a server with DCS players: they would have no side.
+If nobody on your server uses DCS, also set `EAM_COALITION_FROM_PASSWORD_ONLY=true` in `server.cfg`, so that only the password determines a player's side. Don't use this on a server with DCS players, because they'd have no side.
 
 ## Join as a player
 
-1. [Install SRS](install.md), with the box for the DCS scripts **unticked**, see below.
-2. Choose microphone and speakers, and set your keys: [a key for each radio](quick-start.md#a-a-key-for-each-radio-the-easiest), or [two keys for all](quick-start.md#c-two-keys-for-all-radios).
-3. Connect to the server, then connect External AWACS Mode with the password.
+1. [Install SRS](install.md#without-dcs-or-for-a-server) with the box for the DCS scripts **unticked**.
+2. Choose your microphone and speakers, and bind your keys: either [a key for each radio](quick-start.md#a-a-key-for-each-radio-easiest) or [two keys for all of them](quick-start.md#c-two-keys-for-all-radios).
+3. Connect to the server, and then to External AWACS Mode with the password.
 4. Open the AWACS overlay and tune your radios.
 
 {: .warning }
-If DCS isn't installed on the PC, untick **Install DCS Client Scripts - Only required for SRS Client NOT Server Only Installs** in the installer. Otherwise it stops with *Unable to find DCS Folder in Saved Games!* and installs nothing. Do the same for each update: choose **Yes** when the auto updater asks whether you want to change the settings.
+If DCS isn't installed on your PC, untick **Install DCS Client Scripts - Only required for SRS Client NOT Server Only Installs** in the installer. Otherwise it stops with *Unable to find DCS Folder in Saved Games!* and installs nothing. This applies to every update too: choose **Yes** when the installer asks whether you want to make changes.
 
 {: .warning }
-Many games see a key as well as SRS does. Choose keys the game doesn't use, or a button on a joystick. Some games run as administrator; then SRS needs **Require Admin**.
+Your game receives the same key presses as SRS. Use keys that the game doesn't, or a joystick button. If the game runs as administrator, turn on **Require Admin** in SRS.
 
-The overlays stay above games that run in a window or borderless. SRS only shows windows of its own and doesn't touch the game.
+The overlays stay on top of games that run in a window or in borderless mode. They're ordinary windows, and SRS doesn't modify the game.
 
-## Give everybody the same radios
+## Give everyone the same radios
 
-So that people don't have to tune, the server can send the radios.
+The server can send everyone a ready-made set of radios, so that nobody has to tune them.
 
-1. Copy `awacs-radios.json` from the client, and change names and frequencies to what your group uses. [Presets](client/presets.md#radios-of-the-awacs-overlay) explains each field. Turn radios you don't need off with `"modulation": 3`.
-2. Save it as `awacs-radios-custom.json` in a folder `Presets` beside `server.cfg`.
-3. Turn on **Server Custom EAM Radio Preset** in the server.
+1. Copy `awacs-radios.json` from the client and change the names and frequencies to suit your group. [Presets](client/presets.md#radios-of-the-awacs-overlay) explains each field. To turn off a radio you don't need, set `"modulation": 3`.
+2. Save it as `awacs-radios-custom.json` in a folder called `Presets` next to `server.cfg`.
+3. Turn on **Server Custom EAM Radio Preset** in the server, and restart it.
 
 An example for a ship and its landing party:
 
@@ -61,15 +61,15 @@ An example for a ship and its landing party:
 | 3 | Ground | 40.0 FM |
 | 4 | Medical | 41.0 FM |
 
-You can also send lists of channels with names, see [Presets for everybody](server/settings.md#presets-for-everybody).
+The server can also send lists of named channels, see [Presets for everyone](server/settings.md#presets-for-everyone).
 
-## Make it sound right
+## Adjust the sound
 
-- **Radio effects:** turn **Dry/Wet Radio Voice Effect** down in your [profile](client/settings.md#radio-effects) for clearer voices. At 0% they are clean.
-- **A channel without effects,** for briefings or music: a [lobby frequency](server/settings.md#frequencies-with-a-special-meaning) with **Ignore Radio Effect on Global Freq** on.
+- **Radio effects:** for clearer voices, turn down **Dry/Wet Radio Voice Effect** in your [profile](client/settings.md#radio-effects). At 0%, voices sound clean.
+- **A channel without effects,** for briefings or music: use a [lobby frequency](server/settings.md#test-and-lobby-frequencies) and turn on **Ignore Radio Effect on Global Freq**.
 - **Announcements and music:** [External Audio](external-audio.md) plays files and speech on any frequency.
-- **A crew intercom:** in the AWACS overlay, everybody with the same intercom number hears each other. Use one number for each vehicle.
+- **A crew intercom:** everyone who sets the same intercom number in the AWACS overlay can talk to each other. Use one number per vehicle.
 
-## Connect your own game
+## Integrate your own game
 
-A program or mod can send SRS a position and radios, as DCS does, or be an SRS client of its own. See [For developers](developers/index.md).
+A program or mod can send positions and radios to SRS, as DCS does, or act as an SRS client itself. See [For developers](developers/index.md).

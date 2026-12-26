@@ -6,16 +6,16 @@ nav_order: 3
 
 # Aircraft
 
-What SRS knows about each aircraft. In the overlay, press **?** to see the same for the one you are in: [SRS keys and cockpit controls](keys.md) explains it.
+This table shows what SRS supports in each aircraft. To see the same information for the aircraft you're in, press **?** in the overlay, see [SRS keys and cockpit controls](keys.md#look-it-up-for-your-aircraft).
 
-- **Aircraft:** the name DCS uses. Use it for [profiles](../client/profiles.md).
-- **Intercom:** crew members in the same aircraft can talk on it.
-- **Cockpit PTT:** the push-to-talk in the cockpit works in SRS, if **Allow INCOCKPIT DCS Controlled PTT** is on.
-- **Cockpit switch:** the radio you select in the cockpit is the one SRS talks on.
-- **Hot mic:** the intercom can be open without a key.
-- **IFF:** SRS reads the transponder of the cockpit.
+- **Aircraft:** the name that DCS uses. Use it to name your [profiles](../client/profiles.md).
+- **Intercom:** crew members in the same aircraft can talk to each other.
+- **Cockpit PTT:** the cockpit's push-to-talk transmits in SRS, if **Allow INCOCKPIT DCS Controlled PTT** is on.
+- **Cockpit switch:** you select the radio in the cockpit.
+- **Hot mic:** the intercom can stay open without a key press.
+- **IFF:** SRS reads the transponder in the cockpit.
 
-An aircraft that isn't in this list works like those of Flaming Cliffs: you set everything in the overlay. Mods can bring a script of their own, see [For developers](../developers/index.md).
+If an aircraft isn't listed, you get four general radios (VHF, UHF, FM and HF) that you control in the overlay. Mods can include their own script, see [Aircraft integration](../developers/aircraft-integration.md).
 
 | Aircraft | Radios | Intercom | Cockpit PTT | Cockpit switch | Hot mic | IFF | Notes |
 |---|---|---|---|---|---|---|---|
@@ -55,7 +55,6 @@ An aircraft that isn't in this list works like those of Flaming Cliffs: you set 
 | F-4E-45MC | AN/ARC-164 COMM<br>AN/ARC-164 AUX | Yes | Yes | Yes | Yes | Yes | Expansion Radio requires Always allow SRS Hotkeys on. 2nd radio is receive only |
 | F-5E-3 | AN/ARC-164 |  | Yes |  |  | Yes | Only one radio by default |
 | F-86F Sabre | AN/ARC-27 |  | Yes |  |  |  | Only one radio by default |
-| F-99 unknown | FC3 VHF<br>FC3 UHF<br>FC3 FM<br>FC3 HF |  |  |  |  |  |  |
 | F4U-1D | AN/ARC-5 |  |  |  |  |  |  |
 | F4U-1D_CW | AN/ARC-5 |  |  |  |  |  |  |
 | FA-18C_hornet | AN/ARC-210 - COMM1<br>AN/ARC-210 - COMM2<br>MIDS A<br>MIDS B |  |  |  |  | Yes |  |

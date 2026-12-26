@@ -15,14 +15,14 @@ SRS is open source ([GitHub](https://github.com/ciribob/DCS-SimpleRadioStandalon
 
 | I want to | Go to |
 |---|---|
-| Make the radios of an aircraft or a mod work | [Aircraft integration](aircraft-integration.md) |
+| Add SRS support to an aircraft or a mod | [Aircraft integration](aircraft-integration.md) |
 | Write a client, a bot or an ATC tool | [Build your own SRS client](../build-your-own-client.md) |
-| Make other windows for SRS | [Build your own SRS windows](../build-your-own-window.md) |
+| Build a different user interface for SRS | [Build your own SRS windows](../build-your-own-window.md) |
 | Connect another voice system | [Gateways](../server/gateways.md), and [Speak for others](../build-your-own-client.md#speak-for-others) |
-| Work the radios from a panel or script | [Stream Deck, button boxes and scripts](../client/other-programs.md#stream-deck-button-boxes-and-scripts) |
+| Control the radios from a panel or script | [Stream Deck, button boxes and scripts](../client/other-programs.md#stream-deck-button-boxes-and-scripts) |
 | Play sound from a mission | [External Audio](../external-audio.md) |
-| List, kick and ban from a script | [Web interface for scripts](../server/http-api.md) |
-| Speak the protocol in another language | [PROTOCOL.md](https://github.com/ciribob/DCS-SimpleRadioStandalone/blob/master/PROTOCOL.md) |
+| List, kick and ban players from a script | [Web interface for scripts](../server/http-api.md) |
+| Implement the protocol in another language | [PROTOCOL.md](https://github.com/ciribob/DCS-SimpleRadioStandalone/blob/master/PROTOCOL.md) |
 | Change these pages | [This documentation](documentation.md) |
 
 ## Build SRS
@@ -35,13 +35,13 @@ dotnet build DCS-SimpleRadioStandalone.sln -c Debug -p:Platform=x64
 dotnet test -c Release --runtime win-x64 --no-restore
 ```
 
-The server without a window and the libraries also build on Linux. `AGENTS.md` in the repository has the layout of the code and its conventions.
+The command line server and the libraries also build on Linux. `AGENTS.md` in the repository describes the code layout and the conventions.
 
 ## How a radio sounds
 
-Each type of radio has a JSON file with its filters and noise, chosen by the field `model` of the [integration](aircraft-integration.md#the-fields-of-a-radio). To change one for yourself, put a file with the same name into a folder `RadioModelsCustom` beside the client. The format is in [HOWTO.md](https://github.com/ciribob/DCS-SimpleRadioStandalone/blob/master/src/SRS.Audio/Files/RadioModels/HOWTO.md).
+Each type of radio has a JSON file that defines its filters and noise. The `model` field in the [aircraft's script](aircraft-integration.md#the-fields-of-a-radio) selects it. To change how a radio sounds for you, put a file with the same name in a `RadioModelsCustom` folder next to the client. [HOWTO.md](https://github.com/ciribob/DCS-SimpleRadioStandalone/blob/modernisation/phase1-tests/src/SRS.Audio/Files/RadioModels/HOWTO.md) describes the format.
 
 ## Branches
 
-- **master** is where development happens.
-- **beta** and **release** get fixes for the versions that are out, and tags for releases are made there.
+- Development happens on **master**.
+- **beta** and **release** receive fixes for published versions. Releases are tagged there.

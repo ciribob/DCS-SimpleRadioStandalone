@@ -9,64 +9,65 @@ nav_order: 2
 1. TOC
 {:toc}
 
-## What you need
+## Requirements
 
-- Windows 11 for the client and the server window. The [server without a window](server/command-line.md) also runs on Linux.
-- DCS closed while SRS is installed or updated.
+- Windows 11 for the client and for the server with a window. The [command line server](server/command-line.md) runs on Windows and Linux.
+- Close DCS before you install or update SRS.
 
-## With the auto updater
+## Install with the auto updater
 
-1. Download [SRS-AutoUpdater.exe](https://github.com/ciribob/DCS-SimpleRadioStandalone/releases/latest/download/SRS-AutoUpdater.exe).
-2. Run it. It downloads the newest release and starts the installer.
-3. When it asks whether you want to change the settings, choose **No** for a normal update. Choose **Yes** the first time, to pick the folders, and always if you [don't have DCS](#without-dcs-or-for-a-server).
+1. Download [SRS-AutoUpdater.exe](https://github.com/ciribob/DCS-SimpleRadioStandalone/releases/latest/download/SRS-AutoUpdater.exe) and run it. It downloads the latest release and starts the installer.
+2. The installer asks whether you want to make changes. Choose **Yes** the first time, so that you can pick the folders. For later updates, **No** installs straight away with the same folders.
 
-Later, run `SRS-AutoUpdater.exe` from the SRS folder, or say yes when SRS offers the new version.
+If you [don't have DCS on this PC](#without-dcs-or-for-a-server), always choose **Yes**.
 
-## By hand
+To update later, accept the update when SRS offers it, or run `SRS-AutoUpdater.exe` from the SRS folder.
 
-1. Download the ZIP file of the [latest release](https://github.com/ciribob/DCS-SimpleRadioStandalone/releases/latest) and **unpack all of it**.
+## Install by hand
+
+1. Download the ZIP file of the [latest release](https://github.com/ciribob/DCS-SimpleRadioStandalone/releases/latest) and **extract all of it** to a folder.
 2. Run `Installer.exe`. If Windows warns you, choose **More info** and then **Run anyway**.
-3. **Install location:** where the programs go, such as `C:\Program Files\DCS-SimpleRadio-Standalone`.
-4. **Saved Games folder:** the installer looks for DCS profiles in it, such as `Saved Games\DCS`, and puts the SRS scripts into each. Without DCS, or for a server, [untick the scripts](#without-dcs-or-for-a-server).
-5. Press **Install / Update**.
+3. **Step 1:** pick the install location, such as `C:\Program Files\DCS-SimpleRadio-Standalone`.
+4. **Step 2:** locate your **Saved Games** folder, not the DCS folder inside it. The installer adds the SRS scripts to every DCS profile it finds there. Without DCS, or for a server, [untick the scripts](#without-dcs-or-for-a-server) instead.
+5. **Step 3:** press **Install / Update DCS-SRS**.
 
-Your settings, key bindings, favourites and presets are kept.
+An update keeps your settings, key bindings, favourites and presets.
 
 ## Without DCS, or for a server
 
 {: .warning }
-Untick **Install DCS Client Scripts - Only required for SRS Client NOT Server Only Installs** in the installer, or it **doesn't install anything**. It stops with *Unable to find DCS Folder in Saved Games!*
+Untick **Install DCS Client Scripts - Only required for SRS Client NOT Server Only Installs** in the installer. Otherwise it stops with *Unable to find DCS Folder in Saved Games!* and **installs nothing**.
 
-This is for you if:
+Do this if:
 
 - DCS isn't installed on this PC, for example because you use SRS [with another game](without-dcs.md)
-- this PC only runs an [SRS server](server/index.md), also next to a dedicated DCS server
+- this PC only runs an [SRS server](server/index.md), even if a dedicated DCS server runs on it too
 
-If DCS is installed and you still see that message, start DCS once. The installer only finds profiles that have been used.
+**When you update,** choose **Yes** when the installer asks whether you want to make changes, and untick the box again. If you choose **No**, the installer ticks it for you and the update fails. An [unattended server update](server/updates.md) skips the scripts automatically.
 
-**Updates:** when the auto updater asks whether you want to change the settings, choose **Yes** and untick the box again. **No** ticks it, and the update stops. For a server, the [unattended update](server/updates.md) leaves the scripts out by itself.
+If DCS is installed and you still see that message, start DCS once and try again. The installer only recognises profiles that DCS has already used.
 
-## What it puts into DCS
+## What it adds to DCS
 
-The installer adds these to each DCS profile, and nothing else:
+The installer adds two things to each DCS profile:
 
-- `Mods\Services\DCS-SRS`: the scripts, one for each aircraft, and the overlay inside DCS
-- `Scripts\Hooks\DCS-SRS-hook.lua`: starts them
+- `Mods\Services\DCS-SRS`: the aircraft scripts, and the overlay inside DCS
+- `Scripts\Hooks\DCS-SRS-hook.lua`: loads them
 
-SRS doesn't need `Export.lua`. If you come from an old version, the installer removes the line that SRS once put there, and leaves those of other mods alone.
+SRS no longer uses `Export.lua`. If an old version of SRS added a line to yours, the installer removes it and leaves the lines of other mods alone.
 
 <details markdown="block">
-<summary>Copy the scripts yourself</summary>
+<summary>Copy the scripts by hand</summary>
 
 1. Copy `Scripts\DCS-SRS` to `Saved Games\DCS\Mods\Services`.
-2. Copy `Scripts\Hooks\DCS-SRS-hook.lua` to `Saved Games\DCS\Scripts\Hooks`. Make the folders if they aren't there.
-3. Remove a line with `SimpleRadioStandalone.lua` from `Saved Games\DCS\Scripts\Export.lua`, if there is one.
+2. Copy `Scripts\Hooks\DCS-SRS-hook.lua` to `Saved Games\DCS\Scripts\Hooks`. Create the folders if they don't exist.
+3. If `Saved Games\DCS\Scripts\Export.lua` has a line that mentions `SimpleRadioStandalone.lua`, remove it.
 </details>
 
 ## Beta versions
 
-Turn on **Check for beta updates** in the [client's settings](client/settings.md#miscellaneous), or run `SRS-AutoUpdater.exe -beta`.
+Turn on **Check for beta updates** in the [client settings](client/settings.md#miscellaneous), or run `SRS-AutoUpdater.exe -beta`.
 
-## Remove SRS
+## Uninstall
 
-Run `Installer.exe` and press **Remove**. It takes the scripts out of DCS. The folder of the server stays, because its settings may be in it. Delete what is left by hand.
+Run `Installer.exe` and press **Remove DCS-SRS**. This removes the programs and the DCS scripts. Your settings files stay behind; delete the SRS folder yourself if you don't need them.

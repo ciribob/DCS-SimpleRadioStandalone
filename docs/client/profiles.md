@@ -6,26 +6,26 @@ nav_order: 4
 
 # Profiles
 
-A profile has your keys and the **Profile settings**. You always have `default`, and can make others, for example one for each aircraft.
+A profile contains your key bindings and the **profile settings**. The `default` profile always exists, and you can add others, for example one per aircraft.
 
-On the **Settings** tab, **Create**, **Copy**, **Rename** and **Delete** them. **Copy** is the quickest start: set up `default` first, and copy it.
+Use **Create**, **Copy**, **Rename** and **Delete** on the **Settings** tab to manage them. The easiest way to start is to set up `default` first, and then copy it.
 
 ## A profile for each aircraft
 
-Turn on **Auto Select Profile For Aircraft**. When you enter an aircraft, SRS takes the first of these that exists:
+Turn on **Auto Select Profile For Aircraft**. When you enter an aircraft, SRS looks for a profile in this order:
 
-1. a profile for your **seat**: the name, then `_` and the number of the seat, such as `F14_2` for the back seat
-2. one with exactly the name of the aircraft
-3. one the name of the aircraft **starts with**
+1. one for your **seat**: the aircraft's name, followed by `_` and the seat number, such as `F14_2` for the back seat
+2. one with exactly the aircraft's name
+3. one whose name is the **beginning** of the aircraft's name
 4. `default`
 
-Only letters and digits count, so `F14` fits `F-14A-135-GR` and `F-14B`, and `FA18` fits `FA-18C_hornet`. For different settings in two versions, use more of the name: `F14A` and `F14B`.
+Only letters and digits matter, so `F14` matches both `F-14A-135-GR` and `F-14B`, and `FA18` matches `FA-18C_hornet`. If you want separate profiles for two versions, use more of the name: `F14A` and `F14B`.
 
-The name is that in **Unit** on the General tab, also listed under [Aircraft](../dcs/aircraft.md).
+The General tab shows the name of your aircraft as **Unit**. You can also look it up under [Aircraft](../dcs/aircraft.md).
 
 {: .warning }
-Don't have two short names that both fit, such as `F1` and `F16`. An F-16 can get `F1`.
+Avoid short names that match the same aircraft, such as `F1` and `F16`. SRS might select `F1` for an F-16.
 
 ## Files
 
-Each profile is a file beside the client, such as `default.cfg` or `F14.cfg`. Copy it there on another PC and **Create** a profile with the same name to use it.
+Each profile is a file next to the client, such as `default.cfg` or `F14.cfg`. To use a profile on another PC, copy the file there and **Create** a profile with the same name.

@@ -6,34 +6,34 @@ nav_order: 2
 
 # Overlay inside DCS
 
-DCS itself can show your radios, also in **full screen and VR**. It only shows; you can't click it.
+SRS can show your radios inside DCS, including in **full screen and VR**. This overlay is for display only, so you can't click its radios.
 
-**Left Ctrl + Left Shift + Esc** changes what you see: full, short, short with volume, only who talks, hidden. DCS remembers it, and the place you drag it to.
+Press **Left Ctrl + Left Shift + Esc** to switch between its modes: full, minimum, minimum with volume, active radios only, and hidden. In full mode, you can move it by dragging its title bar. DCS remembers the mode and the position.
 
-## Other keys
+## Key bindings
 
-![The DCS-SRS entry under Options, Controls](../images/dcs-options-controls.png)
+![DCS-SRS under Options, Controls in DCS](../images/dcs-options-controls.png)
 
-In DCS, under **Options > Controls > DCS-SRS**, bind a key or a joystick button for each of these. Choose **DCS-SRS** in the first list, between the aircraft:
+In DCS, go to **Options > Controls** and select **DCS-SRS** in the first list, where it's sorted among the aircraft. You can bind a key or a joystick button to each of these:
 
-| Name | Shows |
+| Name | What it does |
 |---|---|
-| Overlay: cycle mode | The next one |
-| Overlay: show / hide | On or off |
-| Overlay: full | All about each radio |
-| Overlay: minimum | A line for each radio |
-| Overlay: minimum with volume | The same with volume |
-| Overlay: transmit / receive only | Only radios somebody talks on |
+| Overlay: cycle mode | Switches to the next mode |
+| Overlay: show / hide | Shows or hides the overlay |
+| Overlay: full | Shows all details of each radio |
+| Overlay: minimum | Shows one line per radio |
+| Overlay: minimum with volume | Also shows the volume |
+| Overlay: transmit / receive only | Only shows radios that are transmitting or receiving |
 
 ## Options in DCS
 
-![The DCS-SRS page under Options, Special](../images/dcs-options-special.png)
+![DCS-SRS under Options, Special in DCS](../images/dcs-options-special.png)
 
-Under **Options > Special > DCS-SRS**, at the end of the list. **Auto Launch SRS** is here:
+In DCS, go to **Options > Special** and select **DCS-SRS** at the end of the list. This is also where you turn **Auto Launch SRS** on or off:
 
 | Option | Default | What it does |
 |---|---|---|
-| Show DCS SRS Overlay by Default | On | The overlay is there when a mission starts |
-| Auto Launch SRS | On | Starts the client when you join a server that has SRS. Press **Set SRS Path for DCS** in the [settings](../client/settings.md#miscellaneous) once, so that DCS knows where it is |
-| DCS SRS Overlay Compact Mode | Off | The name of whoever is talking replaces the frequency, instead of following it |
-| DCS SRS Overlay Help Text | On | Shows the help line |
+| Show DCS SRS Overlay by Default | On | Shows the overlay when a mission starts |
+| Auto Launch SRS | On | Starts the client when you join a server that uses SRS. Press **Set SRS Path for DCS** in the [client settings](../client/settings.md#miscellaneous) once, so that DCS can find it |
+| DCS SRS Overlay Compact Mode | Off | Replaces the frequency with the name of the person talking, instead of adding the name after it |
+| DCS SRS Overlay Help Text | On | Shows a line of help |

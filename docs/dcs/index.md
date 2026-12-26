@@ -9,80 +9,80 @@ nav_order: 5
 1. TOC
 {:toc}
 
-## Who hears you
+## Who can hear you
 
-Somebody hears you if one of their radios
+Someone hears you if one of their radios:
 
-1. is on the same **frequency**, within 500 Hz
-2. has the same **modulation**: AM doesn't hear FM
-3. has the same **encryption key**, if you use one. With another key they hear noise
-4. can be reached, if the server limits **line of sight** or **distance**
-5. isn't on the other **side**, if the server separates them
+1. is on the same **frequency**, to within 500 Hz
+2. uses the same **modulation**. An AM radio doesn't hear FM
+3. has the same **encryption key**, if you use one. With a different key, they only hear noise
+4. is within reach, if the server simulates **line of sight** or **distance**
+5. isn't on the opposing **side**, if the server separates the two
 
 There are no channels or rooms to join.
 
-## Three kinds of aircraft
+## Types of aircraft
 
 | | What controls the radios | Examples |
 |---|---|---|
-| **Full cockpit** | The cockpit: frequency, volume, guard, encryption, often also push-to-talk and the radio switch. SRS only follows | UH-1H, F-14, A-10C |
-| **Partly** | The cockpit tunes the radios, and your keys in SRS choose the radio and talk | F/A-18C, F-16C, AV-8B |
-| **No radios of their own** | The SRS overlay does everything | Flaming Cliffs, ground commanders, spectators |
+| **Full cockpit control** | The cockpit controls the frequency, volume, guard and encryption, and often also push-to-talk and radio selection. SRS follows it | UH-1H, F-14, A-10C |
+| **Partial cockpit control** | You tune the radios in the cockpit, but use SRS keys to select a radio and talk | F/A-18C, F-16C, AV-8B |
+| **SRS control** | You do everything in the SRS overlay | Flaming Cliffs aircraft, ground commanders, spectators |
 
-Press **?** in the overlay to [see which applies to yours](keys.md#look-it-up-for-your-aircraft), or look it up under [Aircraft](aircraft.md).
+To find out about your aircraft, press [**?** in the overlay](keys.md#look-it-up-for-your-aircraft) or look it up under [Aircraft](aircraft.md).
 
-If a radio is off in the cockpit, it is off in SRS too.
+If a radio is switched off in the cockpit, it's off in SRS too.
 
 ## Push-to-talk
 
-There are two, and either one talks:
+You can talk with either of these:
 
-- **the key in SRS** ([Controls](../client/controls.md))
-- **the button in the cockpit**, if the aircraft reports it and **Allow INCOCKPIT DCS Controlled PTT** is on
+- **an SRS key**, see [Controls](../client/controls.md)
+- **the push-to-talk in your cockpit**, if SRS supports it in your aircraft and **Allow INCOCKPIT DCS Controlled PTT** is on
 
-Which radio they talk on is the choice of the cockpit where it has a switch, and of your SRS keys otherwise. **ALWAYS allow SRS Hotkeys** makes it your keys everywhere. [SRS keys and cockpit controls](keys.md) has the details for each kind of aircraft.
+If your cockpit has a radio selector that SRS can read, it determines which radio you talk on. Otherwise, you select a radio with your SRS keys. To always use your SRS keys, turn on **ALWAYS allow SRS Hotkeys**. [SRS keys and cockpit controls](keys.md) covers this in detail.
 
-## Kinds of radio
+## Types of radio
 
-| Kind | In short |
+| Type | Summary |
 |---|---|
-| **AM, FM** | The normal ones |
-| **Guard** | A second frequency that a radio listens to all the time, usually 243.0 and 121.5 AM. You talk on it by tuning to it |
-| **HAVEQUICK** | Hears only HAVEQUICK on the same frequency. In the F-5E, A-10C II and others |
-| **SINCGARS** | FM radio that hops. Hears only SINCGARS. Only in mods |
-| **SATCOM** | By satellite. Only in mods |
-| **MIDS** | The voice channels of Link 16, 1 to 126. No limit by distance or terrain |
-| **Intercom** | People in the same aircraft |
+| **AM, FM** | Standard radio |
+| **Guard** | A second receiver that is always listening, usually on 243.0 or 121.5 AM. To talk on guard, tune your radio to it |
+| **HAVEQUICK** | Only hears HAVEQUICK on the same frequency. Used by the F-5E, A-10C II and others |
+| **SINCGARS** | Frequency-hopping FM. Only hears SINCGARS. Used by mods only |
+| **SATCOM** | Satellite radio. Used by mods only |
+| **MIDS** | The voice channels of Link 16, numbered 1 to 126. Not affected by range or terrain |
+| **Intercom** | Reaches people in the same aircraft |
 
-[HAVEQUICK, MIDS and other modes](radio-modes.md) explains how to use them, with guard and retransmit.
+[HAVEQUICK, MIDS and other modes](radio-modes.md) explains how to use them, along with guard and retransmit.
 
 {: .new }
-Guard on a radio only hears its own modulation. A HAVEQUICK radio hears AM on guard.
+The guard receiver now only hears the modulation of its radio. On a HAVEQUICK radio, it hears AM.
 
 ## Range and terrain
 
 A server can turn on two limits:
 
-- **Line of sight:** terrain between you weakens the signal, and then blocks it. AM below 30 MHz (HF) goes over the horizon, so it isn't affected.
-- **Distance:** the lower the frequency, the farther it reaches. At 251 MHz that is just under 400 km. The last quarter gets quieter.
+- **Line of sight:** terrain between you and the other person weakens the signal and eventually blocks it. AM below 30 MHz (HF) isn't affected, because it travels beyond the horizon.
+- **Distance:** lower frequencies reach further. At 251 MHz, the maximum is just under 400 km. The signal fades over the last quarter of the range.
 
-Intercom, MIDS and the [lobby frequencies](../server/settings.md#frequencies-with-a-special-meaning) of the server have no limits. People without a position, such as in [External AWACS Mode](../eam.md) without LotATC, have none either.
+These limits don't apply to the intercom, MIDS or the server's [lobby frequencies](../server/settings.md#test-and-lobby-frequencies). They also don't apply to people without a position, such as those in [External AWACS Mode](../eam.md) without LotATC.
 
-## Real radio behaviour
+## Realistic radio behaviour
 
 A server can also turn on:
 
-- **IRL Radio Tx Behaviour:** while you talk on a radio, it hears nothing.
-- **IRL Radio Rx Behaviour:** if two talk at the same time on a frequency, they disturb each other.
+- **IRL Radio Tx Behaviour:** a radio can't receive while you transmit on it.
+- **IRL Radio Rx Behaviour:** if two people transmit on the same frequency at once, they interfere with each other.
 
 ## Hot mic
 
-In some aircraft the intercom can be open all the time. Your crew then hears you without a key, and your cockpit. [Where to turn it off](keys.md#turn-the-hot-mic-off). Turn on [voice detection](../client/settings.md#intercom-hot-mic-voice-detection) to send only while you speak.
+In some aircraft, the intercom can stay open all the time, so your crew hears you without a key press, background noise included. You can [turn it off in the aircraft](keys.md#turn-the-hot-mic-off), or use [voice detection](../client/settings.md#intercom-hot-mic-voice-detection) to transmit only while you speak.
 
-## Without keys
+## Control SRS from the DCS chat
 
-The [DCS chat](chat.md) can tune your radios and set the transponder.
+You can tune your radios and set the transponder with [chat commands](chat.md).
 
 ## Expansion radios
 
-A server can give aircraft with few radios some more, which you use in the overlay. **Disable Expansion Radios** turns them off for you.
+A server can give extra radios to aircraft that have few. You control them in the overlay. To hide them, turn on **Disable Expansion Radios**.

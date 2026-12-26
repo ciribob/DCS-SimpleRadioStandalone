@@ -7,7 +7,7 @@ nav_order: 3
 # Settings tab
 {: .no_toc }
 
-**Global settings** count always. **Profile settings** belong to the selected [profile](profiles.md), as the keys do. Every change is saved at once.
+**Global settings** always apply. **Profile settings** belong to the selected [profile](profiles.md), like your key bindings. Changes are saved immediately.
 
 1. TOC
 {:toc}
@@ -20,50 +20,50 @@ nav_order: 3
 
 | Setting | Default | What it does |
 |---|---|---|
-| Auto Connect | On | Connects to the SRS server that your DCS server names |
-| Auto Connect Prompt | Off | Asks before it does |
-| Auto Connect Mismatch Prompt | On | Asks if you are already on another SRS server |
+| Auto Connect | On | Connects to the SRS server that your DCS server announces |
+| Auto Connect Prompt | Off | Asks before connecting |
+| Auto Connect Mismatch Prompt | On | Asks before switching if you're already connected to a different SRS server |
 
 {: .new }
-Up to 2.5.0.0, SRS connected even with **Auto Connect** off, and never asked.
+In 2.5.0.0 and earlier, SRS connected even if **Auto Connect** was off, and ignored **Auto Connect Prompt**.
 
 ## SRS interface
 
 | Setting | Default | What it does |
 |---|---|---|
-| Reset Radio Overlay | | Puts the overlay back to its first place and size |
-| Hide Overlay Taskbar Item | Off | The overlay has no button in the taskbar |
-| Auto Refocus DCS | Off | Gives the keyboard back to DCS about 2 seconds after you used the overlay |
-| Minimise to tray | Off | Minimised, SRS is only in the notification area |
-| Start Minimised | Off | |
+| Reset Radio Overlay | | Returns the overlay to its original position and size |
+| Hide Overlay Taskbar Item | Off | Hides the overlay's taskbar button |
+| Auto Refocus DCS | Off | Returns focus to DCS about 2 seconds after you use the overlay |
+| Minimise to tray | Off | When minimised, SRS only appears in the notification area |
+| Start Minimised | Off | Starts with the main window minimised |
 | Show Transmitter Name | On | Shows who is talking, if the server allows it |
-| Dark Mode | Off | |
+| Dark Mode | Off | Uses dark colours |
 
 ## Microphone
 
 | Setting | Default | What it does |
 |---|---|---|
-| Microphone Noise Suppression | On | Takes engine, fan and keyboard noise out of your voice |
+| Microphone Noise Suppression | On | Removes background noise, such as fans and keyboards, from your voice |
 
 ## Incoming audio
 
 | Setting | Default | What it does |
 |---|---|---|
-| Incoming Audio Automatic Gain Control | On | Makes quiet and loud voices about equally loud |
-| Max Gain (dB) | 40 | How much it may boost |
-| Target Level | 14000 | How loud voices should become |
-| Noise Suppression | On | Takes noise out of the voices of others |
+| Incoming Audio Automatic Gain Control | On | Evens out the volume of quiet and loud voices |
+| Max Gain (dB) | 40 | The most it can amplify a quiet voice |
+| Target Level | 14000 | The volume it aims for |
+| Noise Suppression | On | Removes background noise from other people's voices |
 
 ## Intercom hot mic voice detection
 
-Some aircraft have an open intercom. With voice detection it only sends while you speak.
+In some aircraft, the intercom has a hot mic that transmits all the time. With voice detection, it only transmits while you speak.
 
 | Setting | Default | What it does |
 |---|---|---|
-| Use Voice Detection (VOX) on Intercom Hot Mic | Off | |
-| Minimum transmission length | 300 ms | How long it stays open after you spoke |
-| Sensitivity | 3 | Higher misses less, but lets more noise through |
-| Threshold | -59 dB | Quieter sound doesn't count |
+| Use Voice Detection (VOX) on Intercom Hot Mic | Off | Turns voice detection on |
+| Minimum transmission length | 300 ms | How long it keeps transmitting after you stop speaking |
+| Sensitivity | Lowest | Towards *Higher*, it misses less speech but picks up more noise |
+| Threshold | -59 dB | Ignores sounds quieter than this |
 
 ## Recording
 
@@ -73,53 +73,53 @@ See [Recording](recording.md).
 
 | Setting | Default | What it does |
 |---|---|---|
-| Auto Select Profile For Aircraft | Off | Changes the [profile](profiles.md) with the aircraft |
+| Auto Select Profile For Aircraft | Off | Selects the [profile](profiles.md) that matches your aircraft |
 | Check for beta updates | Off | Also offers beta versions |
-| Set SRS Path for DCS | | Tells DCS where this client is, so that it can start it |
-| Require Admin | Off | Starts SRS as administrator. Needed if DCS runs as administrator |
-| Allow VAICOM TX Inhibit | Off | [VAICOM](other-programs.md#vaicom) may hold back your voice while you talk to it |
+| Set SRS Path for DCS | | Tells DCS where to find this client, so that it can start it for you |
+| Require Admin | Off | Runs SRS as administrator. Needed if DCS does |
+| Allow VAICOM TX Inhibit | Off | [VAICOM](other-programs.md#vaicom) can mute you while you give it a command |
 | Allow More Controller Input Devices | Off | See [Controls](controls.md) |
 | Allow XInput Controller | Off | See [Controls](controls.md) |
-| Play connection sounds | On | A tone when you connect or lose the connection |
+| Play connection sounds | On | Plays a sound when you connect or disconnect |
 
 # Profile settings
 
 ## Controls and cockpit
 
-How these work together with the buttons in the cockpit: [SRS keys and cockpit controls](../dcs/keys.md).
+[SRS keys and cockpit controls](../dcs/keys.md) explains how these settings interact with the controls in your cockpit.
 
 | Setting | Default | What it does |
 |---|---|---|
-| Radio Switch works as Push To Talk (PTT) | Off | The keys of the radios select and talk |
-| Auto Select First Channel Preset | On | Tunes to the first [preset](presets.md) when a radio appears |
-| ALWAYS allow SRS Hotkeys | Off | Your keys select a radio even if the cockpit has a switch for it. Then the switch in the cockpit has no effect |
-| ALWAYS allow Transponder Overlay Controls | Off | You can use the transponder in the overlay even if the cockpit has one |
-| Allow INCOCKPIT DCS Controlled PTT | On | The push-to-talk in the cockpit works in SRS |
-| Rotary Style Frequency Increment/Decrement | Off | 123.900 goes to 123.000, not 124.000, as on a real dial |
-| PTT Release Delay, PTT Start Delay | 0 ms | Talks a little longer, or starts later. Only for keys in SRS |
-| Disable Expansion Radios | Off | You don't get the extra radios that a server can add |
-| Channel Presets Configuration | Both | Uses your [presets](presets.md), those of the server, or both |
-| Allow the Server to configure EAM radios if set | On | See [External AWACS Mode](../eam.md) |
-| Instructor Mode | Off | See [External AWACS Mode](../eam.md#instructor-mode) |
+| Radio Switch works as Push To Talk (PTT) | Off | The keys that select a radio also transmit while you hold them |
+| Auto Select First Channel Preset | On | Tunes each radio to its first [preset](presets.md) when you enter an aircraft |
+| ALWAYS allow SRS Hotkeys | Off | Your SRS keys always select the radio. If the cockpit has a radio selector, SRS ignores it |
+| ALWAYS allow Transponder Overlay Controls | Off | You control the transponder in the overlay, even if SRS can read the one in the cockpit |
+| Allow INCOCKPIT DCS Controlled PTT | On | The cockpit's push-to-talk transmits in SRS |
+| Rotary Style Frequency Increment/Decrement | Off | Each digit turns like a real dial: raising the tenths of 123.900 gives 123.000 instead of 124.000 |
+| PTT Release Delay, PTT Start Delay | 0 ms | Keeps transmitting for a moment after you release the key, or waits before starting. Only affects SRS keys |
+| Disable Expansion Radios | Off | Hides the extra radios that a server can add to your aircraft |
+| Channel Presets Configuration | Both | Shows your own [presets](presets.md), the server's, or both |
+| Allow the Server to configure EAM radios if set | On | Uses the server's radios in [External AWACS Mode](../eam.md#your-radios), if it sends any |
+| Instructor Mode | Off | Lets you listen to the intercom of an aircraft, see [Instructor Mode](../eam.md#instructor-mode) |
 
 ## Radio effects
 
 | Setting | Default | What it does |
 |---|---|---|
-| Radio Rx Effects, Radio Tx Effects | On | Tones at the start and end when others talk (Rx) and when you do (Tx) |
-| Radio and Intercom Transmit Start / End Effect | | Which tone. Each WAV file in `AudioEffects` whose name starts like the ones there can be chosen, also silent ones |
-| Radio Encryption Effects | On | The tones of the KY-58. Needs Rx or Tx effects |
-| MIDS Tx & Rx Effect | On | The tones of MIDS. Needs Rx or Tx effects |
-| Dry/Wet Radio Voice Effect | 100% | How much voices sound like a radio. 0% is clean |
-| Enable Per Radio Model Effects | On | Each type of radio has its own sound |
-| Enable Clipping Effect | Off | Loud voices distort |
-| Enable FM Radio Tone | On | The tone under FM radio |
-| Enable HAVEQUICK Effect | On | The tone of HAVEQUICK |
-| Enable Background Radio Effects | On | Radio noise under voices. **Noise Gain** and **HF Noise Gain** change its level |
-| Enable Ambient Cockpit Effects | On | You hear the cockpit of whoever is talking |
-| Enable Ambient Intercom Effects | Off | The same on the intercom |
-| Ambient Cockpit Effect Volume | 100% | |
+| Radio Rx Effects, Radio Tx Effects | On | Plays tones at the start and end of transmissions you receive (Rx) or send (Tx) |
+| Radio and Intercom Transmit Start / End Effect | | Selects the tone. To add your own, put a WAV file in `AudioEffects` with a name that starts like the existing ones. Silent ones are included |
+| Radio Encryption Effects | On | Plays KY-58 tones on encrypted transmissions. Requires the Rx or Tx effects |
+| MIDS Tx & Rx Effect | On | Plays the MIDS tones. Requires the Rx or Tx effects |
+| Dry/Wet Radio Voice Effect | 100% | How strong the radio sound is. 0% leaves voices clean |
+| Enable Per Radio Model Effects | On | Gives each type of radio its own sound |
+| Enable Clipping Effect | Off | Distorts loud voices |
+| Enable FM Radio Tone | On | Plays a background tone on FM |
+| Enable HAVEQUICK Effect | On | Plays a background tone on HAVEQUICK |
+| Enable Background Radio Effects | On | Adds background noise. **Noise Gain** and **HF Noise Gain** adjust it |
+| Enable Ambient Cockpit Effects | On | Plays the cockpit sound of the person who's talking |
+| Enable Ambient Intercom Effects | Off | Also plays cockpit sounds on the intercom |
+| Ambient Cockpit Effect Volume | 100% | How loud cockpit sounds are |
 
 ## Audio
 
-Where you hear each radio, from left to right. Different places make it much easier to follow two radios at once.
+Sets the stereo position of each radio, from left to right. Placing radios in different positions makes it easier to follow two conversations at once.

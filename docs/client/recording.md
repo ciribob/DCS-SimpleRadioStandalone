@@ -6,15 +6,17 @@ nav_order: 7
 
 # Recording
 
+SRS can record what you hear and say.
+
 | Setting | Default | What it does |
 |---|---|---|
-| Allow Transmissions To Be Recorded | Off | Others may record **your** voice |
+| Allow Transmissions To Be Recorded | Off | Lets other people record **your** voice |
 | Record Transmissions | Off | Records what you hear and say |
-| Record to Single File | Off | One file with all radios, instead of one for each |
-| Recording Format | mp3 | `mp3` or `opus`. Counts from the next start of SRS |
-| Recording Quality | V3 | For MP3: 0 is best and largest, 9 smallest |
-| Record Tone for Disallowed Audio | Off | A tone where somebody spoke who doesn't allow recording |
+| Record to Single File | Off | Creates one file with all radios, instead of one file per radio |
+| Recording Format | mp3 | `mp3` or `opus`. Takes effect after you restart SRS |
+| Recording Quality | V3 | MP3 only: V0 is the best and largest, V9 the smallest |
+| Record Tone for Disallowed Audio | Off | Records a tone in place of people who don't allow recording |
 
-- A recording starts when you connect and ends when you disconnect. The files are in the folder `Recordings`, beside the client.
-- Those who don't allow it are never recorded. The client list marks those who do with **R**.
-- Turn **Record Transmissions** on before you connect.
+- Turn on **Record Transmissions** before you connect. A recording starts when you connect and ends when you disconnect.
+- The files are saved in the `Recordings` folder next to the client.
+- SRS never records people who haven't allowed it. The client list marks those who have with an **R**.

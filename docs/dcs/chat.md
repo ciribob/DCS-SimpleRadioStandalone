@@ -7,16 +7,16 @@ nav_order: 6
 # Chat commands
 {: .no_toc }
 
-In multiplayer you can work your radios and transponder from the DCS chat, for example in VR. Write in the team chat or to all. Others see what you type, so keep codes and secret frequencies to the team chat.
+In multiplayer, you can control your radios and transponder by typing in the DCS chat, which can be handy in VR. Commands work in both the team chat and the all chat. Other players can see them, so use the team chat for frequencies and codes that the other side shouldn't know.
 
-Capital letters don't matter, and you can put several commands in one line.
+Upper or lower case makes no difference, and you can combine several commands in one message.
 
 1. TOC
 {:toc}
 
 ## Radios
 
-Start with `SRSRADIO`, then say which radio: `RADIO 2` changes radio 2, and `SELECT 2` also selects it.
+Start with `SRSRADIO`, followed by the radio: `RADIO 2` changes radio 2, while `SELECT 2` also selects it.
 
 ```
 SRSRADIO RADIO 2 FREQUENCY 251
@@ -24,14 +24,14 @@ SRSRADIO SELECT 1 FRQ 253.23
 SRSRADIO RADIO 1 CHN UP GUARD ON
 ```
 
-| Command | Short | What it does |
+| Command | Short form | What it does |
 |---|---|---|
-| `FREQUENCY 251.5` | `FREQ`, `FRQ` | Tunes, in MHz |
-| `CHANNEL UP`, `CHANNEL DOWN` | `CHN`, and `+` or `-` | The next [preset](../client/presets.md) |
-| `GUARD ON`, `GUARD OFF` | `GRD` | Listens on guard too |
-| `VOLUME 0.5` | `VOL` | 0.0 to 1.0. Leave a space before the number |
+| `FREQUENCY 251.5` | `FREQ`, `FRQ` | Sets the frequency in MHz |
+| `CHANNEL UP`, `CHANNEL DOWN` | `CHN`, `+`, `-` | Selects the next or previous [preset channel](../client/presets.md) |
+| `GUARD ON`, `GUARD OFF` | `GRD` | Turns the guard receiver on or off |
+| `VOLUME 0.5` | `VOL` | Sets the volume from 0.0 to 1.0. Leave a space before the number |
 
-The same limits count as for your keys: a radio that the cockpit controls can't be tuned this way, and the cockpit's radio switch can't be overruled. See [SRS keys and cockpit controls](keys.md).
+These commands have the same limits as your SRS keys: you can't tune a radio that the cockpit controls, or override the cockpit's radio selector. See [SRS keys and cockpit controls](keys.md).
 
 ## Transponder
 
@@ -44,13 +44,13 @@ SRSTRANS M3 7777 M1 12 M4 ON IDENT ON
 
 | Command | What it does |
 |---|---|
-| `POWER ON`, `POWER OFF` | On and off, also `PWR` |
-| `M1 12`, `M2 1234`, `M3 7000` | The code of a mode. `OFF` instead of the code turns it off |
-| `M4 ON`, `M4 OFF` | Mode 4 |
-| `IDENT ON`, `IDENT OFF` | IDENT |
+| `POWER ON`, `POWER OFF` | Turns the transponder on or off. `PWR` also works |
+| `M1 12`, `M2 1234`, `M3 7000` | Sets the code for a mode. Use `OFF` instead of a code to turn the mode off |
+| `M4 ON`, `M4 OFF` | Turns mode 4 on or off |
+| `IDENT ON`, `IDENT OFF` | Turns IDENT on or off |
 
-This only works if you set the transponder in the overlay, not in the cockpit.
+This only works if you control the transponder in the overlay, not in the cockpit.
 
-## Frequencies of the server
+## The server's frequencies
 
-A server can answer `-freq` with its frequencies, if its owner [set that up](../server/auto-connect.md#frequencies-in-the-chat).
+On some servers, you can type `-freq` in the all chat to get a list of frequencies. The server's owner has to [set this up](../server/auto-connect.md#show-frequencies-in-the-chat).

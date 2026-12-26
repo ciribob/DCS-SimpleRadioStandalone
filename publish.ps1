@@ -119,14 +119,14 @@ function Publish-Project
 }
 
 $projects = @(
-    @{ csproj = "./DCS-SR-Client/DCS-SR-Client.csproj"; outputSlug = "/Client"; publishParams = $frameworkDependentExecutableParams }
-    , @{ csproj = "./Server/Server.csproj"; outputSlug = "/Server"; publishParams = $frameworkDependentExecutableParams  }
-    , @{ csproj = "./ServerCommandLine\ServerCommandLine.csproj"; outputSlug = "/ServerCommandLine-Windows"; publishParams = $selfContainedExecutableParams }
-    , @{ csproj = "./ServerCommandLine\ServerCommandLine.csproj"; outputSlug = "/ServerCommandLine-Linux"; publishParams = $executableParams + @("--runtime", "linux-x64", "--self-contained") }
-    , @{ csproj = "./DCS-SR-ExternalAudio\DCS-SR-ExternalAudio.csproj"; outputSlug = "/ExternalAudio"; publishParams = $frameworkDependentExecutableParams }
-    , @{ csproj = "./AutoUpdater\AutoUpdater.csproj"; outputSlug = ""; publishParams = $frameworkDependentExecutableParams }
-    , @{ csproj = "./DCS-SR-Lua/DCS-SR-Lua.csproj"; outputSlug = "/Scripts/DCS-SRS/bin"; publishParams = $sharedParams + @("--runtime", "win-x64", "--self-contained") }
-    , @{ csproj = "./Installer\Installer.csproj"; outputSlug = ""; publishParams = $frameworkDependentExecutableParams }
+    @{ csproj = "./src/SRS.Client.WPF/SRS.Client.WPF.csproj"; outputSlug = "/Client"; publishParams = $frameworkDependentExecutableParams }
+    , @{ csproj = "./src/SRS.Server.WPF/SRS.Server.WPF.csproj"; outputSlug = "/Server"; publishParams = $frameworkDependentExecutableParams  }
+    , @{ csproj = "./src/SRS.Server.CommandLine/SRS.Server.CommandLine.csproj"; outputSlug = "/ServerCommandLine-Windows"; publishParams = $selfContainedExecutableParams }
+    , @{ csproj = "./src/SRS.Server.CommandLine/SRS.Server.CommandLine.csproj"; outputSlug = "/ServerCommandLine-Linux"; publishParams = $executableParams + @("--runtime", "linux-x64", "--self-contained") }
+    , @{ csproj = "./src/SRS.ExternalAudio/SRS.ExternalAudio.csproj"; outputSlug = "/ExternalAudio"; publishParams = $frameworkDependentExecutableParams }
+    , @{ csproj = "./tools/AutoUpdater/AutoUpdater.csproj"; outputSlug = ""; publishParams = $frameworkDependentExecutableParams }
+    , @{ csproj = "./src/SRS.DCS.Lua/SRS.DCS.Lua.csproj"; outputSlug = "/Scripts/DCS-SRS/bin"; publishParams = $sharedParams + @("--runtime", "win-x64", "--self-contained") }
+    , @{ csproj = "./tools/Installer/Installer.csproj"; outputSlug = ""; publishParams = $frameworkDependentExecutableParams }
 )
 
 foreach ($project in $projects)
@@ -159,6 +159,13 @@ Remove-Item "$outputPath\ExternalAudio\*.so"  -Recurse -ErrorAction SilentlyCont
 # SRS Lua .NET
 # Strip pdb if it was copied.
 Remove-Item -Path "$outputPath/Scripts/DCS-SRS/bin/lua-srs.pdb" -ErrorAction SilentlyContinue
+
+# Licences of SRS and of the native libraries that come with it
+New-Item -ItemType Directory -Force "$outputPath\Licenses" | Out-Null
+Copy-Item "./LICENSE" -Destination "$outputPath\Licenses\SRS.txt"
+Copy-Item "./src/SharedAudio/opus-license.txt" -Destination "$outputPath\Licenses\Opus.txt"
+Copy-Item "./src/SharedAudio/speexdsp-license.txt" -Destination "$outputPath\Licenses\SpeexDSP.txt"
+Copy-Item "./src/SharedAudio/lame-license.txt" -Destination "$outputPath\Licenses\LAME.txt"
 
 if ($null -ne $redistDownloadJob) {
     Write-Host "Waiting on redist download..."

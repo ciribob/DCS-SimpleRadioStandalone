@@ -1,0 +1,1413 @@
+<UserControl x:Class="SRS.Client.WPF.UI.ClientWindow.ClientSettingsControl.ClientSettings"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+             xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+             xmlns:clientSettingsControl="clr-namespace:SRS.Client.WPF.UI.ClientWindow.ClientSettingsControl"
+             xmlns:p="clr-namespace:SRS.Texts;assembly=SRS.Texts"
+             mc:Ignorable="d"
+             d:DesignHeight="450" d:DesignWidth="800">
+    <ScrollViewer HorizontalScrollBarVisibility="Hidden" VerticalScrollBarVisibility="Visible">
+        <StackPanel>
+            <GroupBox Header="{x:Static p:ClientTexts.GlobalSettingsHeader}">
+                <StackPanel>
+                    <GroupBox Header="{x:Static p:ClientTexts.AutoConnectHeader}">
+                        <Grid>
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="2*" />
+                                <ColumnDefinition Width="2*" />
+
+                            </Grid.ColumnDefinitions>
+                            <Grid.RowDefinitions>
+                                <RowDefinition />
+                                <RowDefinition />
+                                <RowDefinition />
+                                <RowDefinition />
+
+                            </Grid.RowDefinitions>
+                            <Label Grid.Row="0"
+                                   Grid.Column="0"
+                                   HorizontalContentAlignment="Center"
+                                   VerticalContentAlignment="Center"
+                                   Content="{x:Static p:ClientTexts.AutoConnectEnabled}" />
+                            <clientSettingsControl:SettingsToggleControl
+                                Grid.Row="0"
+                                Grid.Column="1"
+                                ToggleValue="{Binding AutoConnectEnabled, Mode=TwoWay}" />
+
+
+                            <Label Grid.Row="1"
+                                   Grid.Column="0"
+                                   HorizontalContentAlignment="Center"
+                                   VerticalContentAlignment="Center"
+                                   Content="{x:Static p:ClientTexts.AutoConnectPrompt}" />
+
+                            <clientSettingsControl:SettingsToggleControl
+                                Grid.Row="1"
+                                Grid.Column="1"
+                                ToggleValue="{Binding AutoConnectPrompt, Mode=TwoWay}" />
+
+
+                            <Label Grid.Row="2"
+                                   Grid.Column="0"
+                                   HorizontalContentAlignment="Center"
+                                   VerticalContentAlignment="Center"
+                                   Content="{x:Static p:ClientTexts.AutoConnectMismatchPrompt}" />
+
+                            <clientSettingsControl:SettingsToggleControl
+                                Grid.Row="2"
+                                Grid.Column="1"
+                                ToggleValue="{Binding AutoConnectMismatchPrompt, Mode=TwoWay}" />
+                        </Grid>
+                    </GroupBox>
+                    <GroupBox Header="{x:Static p:ClientTexts.SRSInterfaceHeader}">
+                        <Grid>
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="2*" />
+                                <ColumnDefinition Width="2*" />
+
+                            </Grid.ColumnDefinitions>
+                            <Grid.RowDefinitions>
+                                <RowDefinition />
+                                <RowDefinition />
+                                <RowDefinition />
+                                <RowDefinition />
+                                <RowDefinition />
+                                <RowDefinition />
+                                <RowDefinition />
+
+                            </Grid.RowDefinitions>
+                            <Label Grid.Row="0"
+                                   Grid.Column="0"
+                                   HorizontalContentAlignment="Center"
+                                   VerticalContentAlignment="Center"
+                                   Content="{x:Static p:ClientTexts.ResetRadioOverlay}" />
+
+                            <Button Grid.Row="0"
+                                    Grid.Column="1"
+                                    HorizontalContentAlignment="Center"
+                                    VerticalContentAlignment="Center"
+                                    Command="{Binding ResetOverlayCommand}"
+                                    Content="{x:Static p:ClientTexts.Reset}" />
+
+
+                            <Label Grid.Row="1"
+                                   Grid.Column="0"
+                                   HorizontalContentAlignment="Center"
+                                   VerticalContentAlignment="Center"
+                                   Content="{x:Static p:ClientTexts.RadioOverlayTaskbarItem}" />
+
+                            <clientSettingsControl:SettingsToggleControl
+                                Grid.Row="1"
+                                Grid.Column="1"
+                                ToggleValue="{Binding HideRadioOverlayTaskbarItem, Mode=TwoWay}" />
+
+                            <Label Grid.Row="2"
+                                   Grid.Column="0"
+                                   HorizontalContentAlignment="Center"
+                                   VerticalContentAlignment="Center"
+                                   Content="{x:Static p:ClientTexts.RefocusDCS}" />
+
+                            <clientSettingsControl:SettingsToggleControl
+                                Grid.Row="2"
+                                Grid.Column="1"
+                                ToggleValue="{Binding RefocusDCS, Mode=TwoWay}" />
+
+                            <Label Grid.Row="3"
+                                   Grid.Column="0"
+                                   HorizontalContentAlignment="Center"
+                                   VerticalContentAlignment="Center"
+                                   Content="{x:Static p:ClientTexts.Minimisetotray}" />
+
+                            <clientSettingsControl:SettingsToggleControl
+                                Grid.Row="3"
+                                Grid.Column="1"
+                                ToggleValue="{Binding MinimiseToTray, Mode=TwoWay}" />
+
+                            <Label Grid.Row="4"
+                                   Grid.Column="0"
+                                   HorizontalContentAlignment="Center"
+                                   VerticalContentAlignment="Center"
+                                   Content="{x:Static p:ClientTexts.Startminimised}" />
+
+                            <clientSettingsControl:SettingsToggleControl
+                                Grid.Row="4"
+                                Grid.Column="1"
+                                ToggleValue="{Binding StartMinimised, Mode=TwoWay}" />
+
+                            <Label Grid.Row="5"
+                                   Grid.Column="0"
+                                   HorizontalContentAlignment="Center"
+                                   VerticalContentAlignment="Center"
+                                   Content="{x:Static p:ClientTexts.ShowTransmitterName}" />
+
+                            <clientSettingsControl:SettingsToggleControl
+                                Grid.Row="5"
+                                Grid.Column="1"
+                                ToggleValue="{Binding ShowTransmitterName, Mode=TwoWay}" />
+
+                            <Label Grid.Row="6"
+                                   Grid.Column="0"
+                                   HorizontalContentAlignment="Center"
+                                   VerticalContentAlignment="Center"
+                                   Content="{x:Static p:ClientTexts.DarkMode}" />
+
+                            <clientSettingsControl:SettingsToggleControl
+                                Grid.Row="6"
+                                Grid.Column="1"
+                                ToggleValue="{Binding DarkModeEnabled, Mode=TwoWay}" />
+
+                        </Grid>
+                    </GroupBox>
+
+                    <GroupBox Header="{x:Static p:ClientTexts.MicrophoneHeader}">
+                        <Grid>
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="2*" />
+                                <ColumnDefinition Width="2*" />
+
+                            </Grid.ColumnDefinitions>
+                            <Grid.RowDefinitions>
+                                <RowDefinition />
+                                <RowDefinition />
+                                <RowDefinition />
+                                <RowDefinition />
+                                <RowDefinition />
+                                <RowDefinition />
+                                <RowDefinition />
+
+                            </Grid.RowDefinitions>
+                            
+                            <Label Grid.Row="1"
+                                   Grid.Column="0"
+                                   HorizontalContentAlignment="Center"
+                                   VerticalContentAlignment="Center"
+                                   Content="{x:Static p:ClientTexts.MicDenoise}" />
+
+                            <clientSettingsControl:SettingsToggleControl
+                                Grid.Row="1"
+                                Grid.Column="1"
+                                ToggleValue="{Binding MicDenoise, Mode=TwoWay}" />
+                        </Grid>
+                    </GroupBox>
+                    <GroupBox Header="{x:Static p:ClientTexts.IncomingAudioHeader}">
+                        <Grid>
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="2*" />
+                                <ColumnDefinition Width="2*" />
+                            </Grid.ColumnDefinitions>
+                            <Grid.RowDefinitions>
+                                <RowDefinition />
+                                <RowDefinition />
+                                <RowDefinition />
+                                <RowDefinition />
+                                <RowDefinition />
+                                <RowDefinition />
+                                <RowDefinition />
+
+                            </Grid.RowDefinitions>
+
+                            <Label Grid.Row="1"
+                                    Grid.Column="0"
+                                    HorizontalContentAlignment="Center"
+                                    VerticalContentAlignment="Center"
+                                    Content="{x:Static p:ClientTexts.IncomingAudioAGC}" /> 
+
+                            <clientSettingsControl:SettingsToggleControl
+                                Grid.Row="1"
+                                Grid.Column="1"
+                                ToggleValue="{Binding IncomingAudioAGC, Mode=TwoWay}" />
+
+                            <Label Grid.Row="2"
+                                 Grid.Column="0"
+                                 HorizontalContentAlignment="Center"
+                                 VerticalContentAlignment="Center"
+                                 IsEnabled="{Binding IncomingAudioAGC}"
+                                 ToolTip="{x:Static p:ClientTexts.IncomingAudioAGCMaxDBToolTip}"
+                                 Content="{x:Static p:ClientTexts.IncomingAudioAGCMaxDB}" />
+                            <StackPanel Grid.Row="2"
+                                        Grid.Column="1"
+                                        IsEnabled="{Binding IncomingAudioAGC}">
+                                <Slider
+                                        HorizontalContentAlignment="Center"
+                                        VerticalContentAlignment="Center"
+                                        SmallChange="1" LargeChange="5"
+                                        ToolTip="{Binding IncomingAudioAGCMaxDB }"
+                                        Minimum="0" Maximum="70" Value="{Binding IncomingAudioAGCMaxDB, Mode=TwoWay}" />
+                                <Label
+                                        HorizontalContentAlignment="Center"
+                                        VerticalContentAlignment="Center"
+                                        Content="{Binding IncomingAudioAGCMaxDB}" />
+                            </StackPanel>
+                            <Label Grid.Row="3"
+                                    Grid.Column="0"
+                                    HorizontalContentAlignment="Center"
+                                    VerticalContentAlignment="Center"
+                                    IsEnabled="{Binding IncomingAudioAGC}"
+                                    ToolTip="{x:Static p:ClientTexts.IncomingAudioAGCTargetLevelToolTip}"
+                                    Content="{x:Static p:ClientTexts.IncomingAudioAGCTargetLevel}" />
+                            <Slider Grid.Row="3"
+                                    Grid.Column="1"
+                                    HorizontalContentAlignment="Center"
+                                    VerticalContentAlignment="Center"
+                                    ToolTip="{Binding IncomingAudioAGCTarget }"
+                                    Minimum="1000" Maximum="30000"
+                                    SmallChange="100" LargeChange="1000"
+                                    Value="{Binding IncomingAudioAGCTarget, Mode=TwoWay}" />
+
+                            <Label Grid.Row="4"
+                                    Grid.Column="0"
+                                    HorizontalContentAlignment="Center"
+                                    VerticalContentAlignment="Center"
+                                    Content="{x:Static p:ClientTexts.IncomingAudioDenoise}" />
+
+                            <clientSettingsControl:SettingsToggleControl
+                                    Grid.Row="4"
+                                    Grid.Column="1"
+                                    ToggleValue="{Binding IncomingAudioDenoise, Mode=TwoWay}" />
+                        </Grid>
+                    </GroupBox>
+                    <GroupBox Header="{x:Static p:ClientTexts.VOXHeader}">
+                        <Grid>
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="2*" />
+                                <ColumnDefinition Width="2*" />
+
+                            </Grid.ColumnDefinitions>
+                            <Grid.RowDefinitions>
+                                <RowDefinition />
+                                <RowDefinition />
+                                <RowDefinition />
+                                <RowDefinition />
+
+                            </Grid.RowDefinitions>
+
+                            <Label Grid.Row="0"
+                                   Grid.Column="0"
+                                   HorizontalContentAlignment="Center"
+                                   VerticalContentAlignment="Center"
+                                   Content="{x:Static p:ClientTexts.VOXEnabled}" />
+
+                            <clientSettingsControl:SettingsToggleControl
+                                Grid.Row="0"
+                                Grid.Column="1"
+                                ToggleValue="{Binding VOXEnabled, Mode=TwoWay}" />
+
+                            <Label Grid.Row="1"
+                                   Grid.Column="0"
+                                   HorizontalContentAlignment="Center"
+                                   VerticalContentAlignment="Center"
+                                   Content="{x:Static p:ClientTexts.VOXMinimimumTXTime}" />
+
+                            <StackPanel Grid.Row="1"
+                                        Grid.Column="1" Margin="10">
+
+                                <Slider x:Name="VOXMinimumTXTime"
+                                        TickPlacement="BottomRight"
+                                        SmallChange="100"
+                                        LargeChange="200"
+                                        IsSnapToTickEnabled="True"
+                                        TickFrequency="100"
+                                        VerticalAlignment="Center"
+                                        VerticalContentAlignment="Center"
+                                        Maximum="2000"
+                                        Value="{Binding VOXMinimumTXTime, Mode=TwoWay}"
+                                        Minimum="0"
+                                        IsEnabled="True" />
+                                <Grid>
+                                    <Grid.ColumnDefinitions>
+                                        <ColumnDefinition Width="*" />
+                                        <ColumnDefinition Width="*" />
+                                        <ColumnDefinition Width="*" />
+                                    </Grid.ColumnDefinitions>
+                                    <Label Grid.Column="0" FontSize="10"
+                                           Content="{x:Static p:ClientTexts.VOXMinimimumTXTime0}"
+                                           HorizontalAlignment="Left" />
+                                    <Label Grid.Column="1" FontSize="10"
+                                           Content="{x:Static p:ClientTexts.VOXMinimimumTXTime1000}"
+                                           HorizontalAlignment="Center" />
+                                    <Label Grid.Column="2" FontSize="10"
+                                           Content="{x:Static p:ClientTexts.VOXMinimimumTXTime2000}"
+                                           HorizontalAlignment="Right" />
+                                </Grid>
+                            </StackPanel>
+
+                            <Label Grid.Row="2"
+                                   Grid.Column="0"
+                                   HorizontalContentAlignment="Center"
+                                   VerticalContentAlignment="Center"
+                                   Content="{x:Static p:ClientTexts.VOXMode}" />
+
+                            <StackPanel Grid.Row="2"
+                                        Grid.Column="1" Margin="10">
+
+                                <Slider x:Name="VOXMode"
+                                        TickPlacement="BottomRight"
+                                        SmallChange="1"
+                                        LargeChange="1"
+                                        IsSnapToTickEnabled="True"
+                                        TickFrequency="1"
+                                        VerticalAlignment="Center"
+                                        VerticalContentAlignment="Center"
+                                        Maximum="3"
+                                        Value="{Binding VOXMode, Mode=TwoWay}"
+                                        Minimum="0"
+                                        ToolTip="{x:Static p:ClientTexts.ToolTipVOXSensitivity}"
+                                        IsEnabled="True" />
+                                <Grid>
+                                    <Grid.ColumnDefinitions>
+                                        <ColumnDefinition Width="*" />
+                                        <ColumnDefinition Width="*" />
+                                        <ColumnDefinition Width="*" />
+                                        <ColumnDefinition Width="*" />
+                                    </Grid.ColumnDefinitions>
+                                    <Label Grid.Column="0" FontSize="10" Content="{x:Static p:ClientTexts.VOXModeHigher}"
+                                           HorizontalAlignment="Left" />
+                                    <Label Grid.Column="3" FontSize="10" Content="{x:Static p:ClientTexts.VOXModeLower}"
+                                           HorizontalAlignment="Right" />
+                                </Grid>
+
+                            </StackPanel>
+
+                            <Label Grid.Row="3"
+                                   Grid.Column="0"
+                                   HorizontalContentAlignment="Center"
+                                   VerticalContentAlignment="Center"
+                                   Content="{x:Static p:ClientTexts.VOXMinimumRMS}" />
+
+                            <StackPanel Grid.Row="3"
+                                        Grid.Column="1" Margin="10">
+
+                                <Slider x:Name="VOXMinimumRMS"
+                                        TickPlacement="BottomRight"
+                                        SmallChange="2"
+                                        LargeChange="4"
+                                        IsSnapToTickEnabled="True"
+                                        TickFrequency="4"
+                                        VerticalAlignment="Center"
+                                        VerticalContentAlignment="Center"
+                                        Maximum="0"
+                                        Value="{Binding VOXMinimumRMS, Mode=TwoWay}"
+                                        Minimum="-96"
+                                        IsEnabled="True" />
+                                <Grid>
+                                    <Grid.ColumnDefinitions>
+                                        <ColumnDefinition Width="*" />
+                                        <ColumnDefinition Width="*" />
+                                        <ColumnDefinition Width="*" />
+                                    </Grid.ColumnDefinitions>
+                                    <Label Grid.Column="0" FontSize="10"
+                                           Content="{x:Static p:ClientTexts.VOXMinimumRMSLower}"
+                                           HorizontalAlignment="Left" />
+                                    <Label Grid.Column="2" FontSize="10"
+                                           Content="{x:Static p:ClientTexts.VOXMinimumRMSHigher}"
+                                           HorizontalAlignment="Right" />
+                                </Grid>
+                            </StackPanel>
+
+                        </Grid>
+                    </GroupBox>
+
+                    <GroupBox Header="{x:Static p:ClientTexts.RecordingHeader}" Visibility="Visible">
+                        <Grid>
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="2*" />
+                                <ColumnDefinition Width="2*" />
+                            </Grid.ColumnDefinitions>
+                            <Grid.RowDefinitions>
+                                <RowDefinition />
+                                <RowDefinition />
+                                <RowDefinition />
+                                <RowDefinition />
+                                <RowDefinition />
+                                <RowDefinition />
+                                <RowDefinition />
+                                <RowDefinition />
+                            </Grid.RowDefinitions>
+                            <Label Grid.Row="0"
+                                   Grid.Column="0"
+                                   HorizontalContentAlignment="Center"
+                                   VerticalContentAlignment="Center"
+                                   Content="{x:Static p:ClientTexts.AllowTransmissionsRecord}" />
+
+                            <clientSettingsControl:SettingsToggleControl
+                                Grid.Row="0"
+                                Grid.Column="1"
+                                ToggleValue="{Binding AllowTransmissionsRecording, Mode=TwoWay}" />
+
+                            <Label Grid.Row="1"
+                                   Grid.Column="0"
+                                   HorizontalContentAlignment="Center"
+                                   VerticalContentAlignment="Center"
+                                   Content="{x:Static p:ClientTexts.RecordTransmissions}" />
+
+                            <clientSettingsControl:SettingsToggleControl
+                                Grid.Row="1"
+                                Grid.Column="1"
+                                ToggleValue="{Binding RecordTransmissions, Mode=TwoWay}" />
+
+                            <Label Grid.Row="2"
+                                   Grid.Column="0"
+                                   HorizontalContentAlignment="Center"
+                                   VerticalContentAlignment="Center"
+                                   Content="{x:Static p:ClientTexts.SingleFileMixdown}" />
+
+                            <clientSettingsControl:SettingsToggleControl
+                                Grid.Row="2"
+                                Grid.Column="1"
+                                ToggleValue="{Binding SingleFileMixdown, Mode=TwoWay}" />
+                            <Label Grid.Row="3"
+                                   Grid.Column="0"
+                                   HorizontalContentAlignment="Center"
+                                   VerticalContentAlignment="Center"
+                                   Content="{x:Static p:ClientTexts.RecordingFormat}" />
+                            <ComboBox x:Name="RecordingFormat"
+                                   Grid.Row="3"
+                                   Grid.Column="1"
+                                   Width="215"
+                                   HorizontalAlignment="Center"
+                                   VerticalAlignment="Top"
+                                   ItemsSource="{Binding RecordingFormats}"
+                                   SelectedItem="{Binding SelectedRecordingFormat, Mode=TwoWay}" />     
+                            <Label Grid.Row="4"
+                                   Grid.Column="0"
+                                   HorizontalContentAlignment="Center"
+                                   VerticalContentAlignment="Center"
+                                   Content="{x:Static p:ClientTexts.RecordingQuality}" />
+                            <StackPanel Grid.Row="4"
+                                        Grid.Column="1" Margin="10">
+
+                                <Slider x:Name="RecordingQuality"
+                                        TickPlacement="BottomRight"
+                                        SmallChange="1"
+                                        LargeChange="3"
+                                        IsSnapToTickEnabled="True"
+                                        TickFrequency="1"
+                                        VerticalAlignment="Center"
+                                        VerticalContentAlignment="Center"
+                                        Maximum="9"
+                                        Value="{Binding RecordingQuality, Mode=TwoWay}"
+                                        Minimum="0"
+                                        IsEnabled="True"
+                                        ToolTip="{x:Static p:ClientTexts.ToolTipRecordQuality}"
+                                        ToolTipService.ShowOnDisabled="True" />
+                                <Grid>
+                                    <Grid.ColumnDefinitions>
+                                        <ColumnDefinition Width="*" />
+                                        <ColumnDefinition Width="*" />
+                                    </Grid.ColumnDefinitions>
+                                    <Label Grid.Column="0" FontSize="10"
+                                           Content="{x:Static p:ClientTexts.RecordingQuality0}"
+                                           HorizontalAlignment="Left" />
+                                    <Label Grid.Column="1" FontSize="10"
+                                           Content="{x:Static p:ClientTexts.RecordingQuality9}"
+                                           HorizontalAlignment="Right" />
+                                </Grid>
+                            </StackPanel>
+
+                            <Label Grid.Row="5"
+                                   Grid.Column="0"
+                                   HorizontalContentAlignment="Center"
+                                   VerticalContentAlignment="Center"
+                                   Content="{x:Static p:ClientTexts.DisallowedAudioTone}" />
+
+                            <clientSettingsControl:SettingsToggleControl
+                                Grid.Row="5"
+                                Grid.Column="1"
+                                ToggleValue="{Binding DisallowedAudioTone, Mode=TwoWay}" />
+                        </Grid>
+                    </GroupBox>
+                    <GroupBox Header="{x:Static p:ClientTexts.MiscellanousHeader}">
+
+                        <Grid>
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="2*" />
+                                <ColumnDefinition Width="2*" />
+
+                            </Grid.ColumnDefinitions>
+                            <Grid.RowDefinitions>
+                                <RowDefinition />
+                                <RowDefinition />
+                                <RowDefinition />
+                                <RowDefinition />
+                                <RowDefinition />
+                                <RowDefinition />
+                                <RowDefinition />
+                                <RowDefinition />
+                                <RowDefinition />
+                                <RowDefinition />
+                                <RowDefinition />
+                                <RowDefinition />
+                                <RowDefinition />
+                                <RowDefinition />
+                                <RowDefinition />
+                                <RowDefinition />
+                                <RowDefinition />
+                                <RowDefinition />
+                                <RowDefinition />
+                                <RowDefinition />
+                                <RowDefinition />
+                                <RowDefinition />
+                                <RowDefinition />
+                                <RowDefinition />
+                                <RowDefinition />
+                                <RowDefinition />
+                                <RowDefinition />
+                                <RowDefinition />
+                                <RowDefinition />
+                                <RowDefinition />
+                                <RowDefinition />
+                                <RowDefinition />
+                                <RowDefinition />
+                                <RowDefinition />
+                                <RowDefinition />
+                                <RowDefinition />
+                                <RowDefinition />
+                                <RowDefinition />
+                            </Grid.RowDefinitions>
+
+
+                            <Label Grid.Row="0"
+                                   Grid.Column="0"
+                                   HorizontalContentAlignment="Center"
+                                   VerticalContentAlignment="Center"
+                                   Content="{x:Static p:ClientTexts.AutoSelectInputProfile}" />
+
+                            <clientSettingsControl:SettingsToggleControl
+                                Grid.Row="0"
+                                Grid.Column="1"
+                                ToggleValue="{Binding AutoSelectInputProfile, Mode=TwoWay}" />
+
+                            <Label Grid.Row="1"
+                                   Grid.Column="0"
+                                   HorizontalContentAlignment="Center"
+                                   VerticalContentAlignment="Center"
+                                   Content="{x:Static p:ClientTexts.CheckForBetaUpdates}" />
+
+                            <clientSettingsControl:SettingsToggleControl
+                                Grid.Row="1"
+                                Grid.Column="1"
+                                ToggleValue="{Binding CheckForBetaUpdates, Mode=TwoWay}" />
+
+
+                            <Label Grid.Row="2"
+                                   Grid.Column="0"
+                                   HorizontalContentAlignment="Center"
+                                   VerticalContentAlignment="Center"
+                                   Content="{x:Static p:ClientTexts.SetSRSPath}" />
+
+                            <Button Grid.Row="2"
+                                    Grid.Column="1"
+                                    Command="{Binding SetSRSPathCommand}"
+                                    Content="{x:Static p:ClientTexts.SetSRSPathBtn}" />
+
+                            <Label Grid.Row="3"
+                                   Grid.Column="0"
+                                   HorizontalContentAlignment="Center"
+                                   VerticalContentAlignment="Center"
+                                   Content="{x:Static p:ClientTexts.RequireAdminToggle}" />
+
+                            <clientSettingsControl:SettingsToggleControl
+                                Grid.Row="3"
+                                Grid.Column="1"
+                                ToggleValue="{Binding RequireAdminToggle, Mode=TwoWay}" />
+
+                            <Label Grid.Row="4"
+                                   Grid.Column="0"
+                                   HorizontalContentAlignment="Center"
+                                   VerticalContentAlignment="Center"
+                                   Content="{x:Static p:ClientTexts.VAICOMTXInhibitEnabled}" />
+
+                            <clientSettingsControl:SettingsToggleControl
+                                Grid.Row="4"
+                                Grid.Column="1"
+                                ToggleValue="{Binding VAICOMTXInhibitEnabled, Mode=TwoWay}" />
+
+                            <Label Grid.Row="5"
+                                   Grid.Column="0"
+                                   HorizontalContentAlignment="Center"
+                                   VerticalContentAlignment="Center"
+                                   Content="{x:Static p:ClientTexts.ExpandInputDevices}" />
+
+                            <clientSettingsControl:SettingsToggleControl
+                                Grid.Row="5"
+                                Grid.Column="1"
+                                ToggleValue="{Binding ExpandInputDevices, Mode=TwoWay}" />
+
+                            <Label Grid.Row="6"
+                                   Grid.Column="0"
+                                   HorizontalContentAlignment="Center"
+                                   VerticalContentAlignment="Center"
+                                   Content="{x:Static p:ClientTexts.AllowXInputController}" />
+
+                            <clientSettingsControl:SettingsToggleControl
+                                Grid.Row="6"
+                                Grid.Column="1"
+                                ToggleValue="{Binding AllowXInputController, Mode=TwoWay}" />
+
+                            <Label Grid.Row="7"
+                                   Grid.Column="0"
+                                   HorizontalContentAlignment="Center"
+                                   VerticalContentAlignment="Center"
+                                   Content="{x:Static p:ClientTexts.PlayConnectionSounds}" />
+
+                            <clientSettingsControl:SettingsToggleControl
+                                Grid.Row="7"
+                                Grid.Column="1"
+                                ToggleValue="{Binding PlayConnectionSounds, Mode=TwoWay}" />
+                        </Grid>
+                    </GroupBox>
+
+                    <GroupBox Header="{x:Static p:ClientTexts.TemplateHeader}" Visibility="Collapsed">
+                        <Grid>
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="2*" />
+                                <ColumnDefinition Width="2*" />
+
+                            </Grid.ColumnDefinitions>
+                            <Grid.RowDefinitions>
+                                <RowDefinition />
+                                <RowDefinition />
+                                <RowDefinition />
+                                <RowDefinition />
+
+                            </Grid.RowDefinitions>
+                        </Grid>
+                    </GroupBox>
+                </StackPanel>
+            </GroupBox>
+            <GroupBox Header="{x:Static p:ClientTexts.ProfileHeader}">
+                <StackPanel Orientation="Vertical" HorizontalAlignment="Center" Margin="10">
+                    <ComboBox x:Name="ControlsProfile"
+                              Width="200"
+                              HorizontalAlignment="Center"
+                              VerticalAlignment="Top" Margin="5" Padding="5"
+                              SelectedItem="{Binding SelectedProfile, Mode=TwoWay}"
+                              ItemsSource="{Binding AvailableProfiles}" />
+                    <StackPanel Orientation="Horizontal" HorizontalAlignment="Center" Margin="10">
+                        <Button Margin="5" Padding="5" Content="{x:Static p:ClientTexts.CreateProfile}"
+                                Command="{Binding CreateProfileCommand}" />
+                        <Button Margin="5" Padding="5" Content="{x:Static p:ClientTexts.CopyProfile}"
+                                Command="{Binding CopyProfileCommand}" />
+                        <Button Margin="5" Padding="5" Content="{x:Static p:ClientTexts.RenameProfile}"
+                                Command="{Binding RenameProfileCommand}" />
+                        <Button Margin="5" Padding="5" Content="{x:Static p:ClientTexts.DeleteProfile}"
+                                Command="{Binding DeleteProfileCommand}" />
+                    </StackPanel>
+                </StackPanel>
+            </GroupBox>
+
+            <GroupBox Header="{x:Static p:ClientTexts.ProfileSettingsHeader}">
+                <Grid>
+                    <Grid.ColumnDefinitions>
+                        <ColumnDefinition Width="2*" />
+                        <ColumnDefinition Width="2*" />
+                    </Grid.ColumnDefinitions>
+                    <Grid.RowDefinitions>
+                        <RowDefinition />
+                        <RowDefinition />
+                        <RowDefinition />
+                        <RowDefinition />
+                        <RowDefinition />
+                        <RowDefinition />
+                        <RowDefinition />
+                        <RowDefinition />
+                        <RowDefinition />
+                        <RowDefinition />
+                        <RowDefinition />
+                        <RowDefinition />
+                        <RowDefinition />
+                        <RowDefinition />
+                        <RowDefinition />
+                        <RowDefinition />
+                        <RowDefinition />
+                        <RowDefinition />
+                        <RowDefinition />
+                        <RowDefinition />
+                        <RowDefinition />
+                        <RowDefinition />
+                        <RowDefinition />
+                        <RowDefinition />
+                        <RowDefinition />
+                        <RowDefinition />
+                        <RowDefinition />
+                        <RowDefinition />
+                        <RowDefinition />
+                        <RowDefinition />
+                        <RowDefinition />
+                        <RowDefinition />
+                        <RowDefinition />
+                        <RowDefinition />
+                        <RowDefinition />
+                        <RowDefinition />
+                        <RowDefinition />
+                        <RowDefinition />
+                    </Grid.RowDefinitions>
+
+                    <GroupBox Header="{x:Static p:ClientTexts.IntegrationHeader}"
+                              Grid.Row="0"
+                              Grid.Column="0"
+                              Grid.ColumnSpan="2">
+                        <Grid>
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="2*" />
+                                <ColumnDefinition Width="2*" />
+                            </Grid.ColumnDefinitions>
+                            <Grid.RowDefinitions>
+                                <RowDefinition />
+                                <RowDefinition />
+                                <RowDefinition />
+                                <RowDefinition />
+                                <RowDefinition />
+                                <RowDefinition />
+                                <RowDefinition />
+                                <RowDefinition />
+                                <RowDefinition />
+                                <RowDefinition />
+                                <RowDefinition />
+                                <RowDefinition />
+                            </Grid.RowDefinitions>
+
+                            <Label Grid.Row="0"
+                                   Grid.Column="0"
+                                   HorizontalContentAlignment="Center"
+                                   VerticalContentAlignment="Center"
+                                   Content="{x:Static p:ClientTexts.RadioSwitchIsPTT}" />
+
+                            <clientSettingsControl:SettingsToggleControl
+                                Grid.Row="0"
+                                Grid.Column="1"
+                                ToggleValue="{Binding RadioSwitchIsPTT, Mode=TwoWay}" />
+
+
+                            <Label Grid.Row="1"
+                                   Grid.Column="0"
+                                   HorizontalContentAlignment="Center"
+                                   VerticalContentAlignment="Center"
+                                   Content="{x:Static p:ClientTexts.AutoSelectChannel}" />
+
+                            <clientSettingsControl:SettingsToggleControl
+                                Grid.Row="1"
+                                Grid.Column="1"
+                                ToggleValue="{Binding AutoSelectChannel, Mode=TwoWay}" />
+
+                            <Label Grid.Row="2"
+                                   Grid.Column="0"
+                                   HorizontalContentAlignment="Center"
+                                   VerticalContentAlignment="Center"
+                                   Content="{x:Static p:ClientTexts.AlwaysAllowHotas}" />
+
+
+                            <clientSettingsControl:SettingsToggleControl
+                                Grid.Row="2"
+                                Grid.Column="1"
+                                ToggleValue="{Binding AlwaysAllowHotasControls, Mode=TwoWay}" />
+
+                            <Label Grid.Row="3"
+                                   Grid.Column="0"
+                                   HorizontalContentAlignment="Center"
+                                   VerticalContentAlignment="Center"
+                                   Content="{x:Static p:ClientTexts.AlwaysAllowTransponderOverlay}" />
+
+                            <clientSettingsControl:SettingsToggleControl
+                                Grid.Row="3"
+                                Grid.Column="1"
+                                ToggleValue="{Binding AlwaysAllowTransponderOverlayControls, Mode=TwoWay}" />
+
+                            <Label Grid.Row="4"
+                                   Grid.Column="0"
+                                   HorizontalContentAlignment="Center"
+                                   VerticalContentAlignment="Center"
+                                   Content="{x:Static p:ClientTexts.AllowDCSPTT}" />
+
+                            <clientSettingsControl:SettingsToggleControl
+                                Grid.Row="4"
+                                Grid.Column="1"
+                                ToggleValue="{Binding AllowDCSPTT, Mode=TwoWay}" />
+
+                            <Label Grid.Row="5"
+                                   Grid.Column="0"
+                                   HorizontalContentAlignment="Center"
+                                   VerticalContentAlignment="Center"
+                                   Content="{x:Static p:ClientTexts.AllowRotaryIncrement}" />
+
+                            <clientSettingsControl:SettingsToggleControl
+                                Grid.Row="5"
+                                Grid.Column="1"
+                                ToggleValue="{Binding AllowRotaryIncrement, Mode=TwoWay}" />
+
+                            <Label Grid.Row="6"
+                                   Grid.Column="0"
+                                   HorizontalContentAlignment="Center"
+                                   VerticalContentAlignment="Center"
+                                   Content="{x:Static p:ClientTexts.PTTReleaseDelay}" />
+
+                            <StackPanel Grid.Row="6"
+                                        Grid.Column="1" Margin="10">
+
+                                <Slider x:Name="PTTReleaseDelay"
+                                        TickPlacement="BottomRight"
+                                        SmallChange="20"
+                                        LargeChange="50"
+                                        IsSnapToTickEnabled="True"
+                                        TickFrequency="50"
+                                        VerticalAlignment="Center"
+                                        VerticalContentAlignment="Center"
+                                        Maximum="1000"
+                                        Value="{Binding PTTReleaseDelay, Mode=TwoWay}"
+                                        Minimum="0"
+                                        IsEnabled="True" />
+                                <Grid>
+                                    <Grid.ColumnDefinitions>
+                                        <ColumnDefinition Width="*" />
+                                        <ColumnDefinition Width="*" />
+                                        <ColumnDefinition Width="*" />
+                                    </Grid.ColumnDefinitions>
+                                    <Label Grid.Column="0" FontSize="10"
+                                           Content="{x:Static p:ClientTexts.PTTReleaseDelay0}" HorizontalAlignment="Left" />
+                                    <Label Grid.Column="1" FontSize="10"
+                                           Content="{x:Static p:ClientTexts.PTTReleaseDelay500}"
+                                           HorizontalAlignment="Center" />
+                                    <Label Grid.Column="2" FontSize="10"
+                                           Content="{x:Static p:ClientTexts.PTTReleaseDelay1000}"
+                                           HorizontalAlignment="Right" />
+                                </Grid>
+
+                            </StackPanel>
+
+                            <Label Grid.Row="7"
+                                   Grid.Column="0"
+                                   HorizontalContentAlignment="Center"
+                                   VerticalContentAlignment="Center"
+                                   Content="{x:Static p:ClientTexts.PTTStartDelay}" />
+
+                            <StackPanel Grid.Row="7"
+                                        Grid.Column="1" Margin="10">
+
+                                <Slider x:Name="PTTStartDelay"
+                                        TickPlacement="BottomRight"
+                                        SmallChange="20"
+                                        LargeChange="50"
+                                        IsSnapToTickEnabled="True"
+                                        TickFrequency="50"
+                                        VerticalAlignment="Center"
+                                        VerticalContentAlignment="Center"
+                                        Maximum="1000"
+                                        Value="{Binding PTTStartDelay, Mode=TwoWay}"
+                                        Minimum="0"
+                                        IsEnabled="True" />
+                                <Grid>
+                                    <Grid.ColumnDefinitions>
+                                        <ColumnDefinition Width="*" />
+                                        <ColumnDefinition Width="*" />
+                                        <ColumnDefinition Width="*" />
+                                    </Grid.ColumnDefinitions>
+                                    <Label Grid.Column="0" FontSize="10"
+                                           Content="{x:Static p:ClientTexts.PTTStartDelay0}" HorizontalAlignment="Left" />
+                                    <Label Grid.Column="1" FontSize="10"
+                                           Content="{x:Static p:ClientTexts.PTTStartDelay500}"
+                                           HorizontalAlignment="Center" />
+                                    <Label Grid.Column="2" FontSize="10"
+                                           Content="{x:Static p:ClientTexts.PTTStartDelay1000}"
+                                           HorizontalAlignment="Right" />
+                                </Grid>
+
+                            </StackPanel>
+
+                            <Label Grid.Row="8"
+                                   Grid.Column="0"
+                                   HorizontalContentAlignment="Center"
+                                   VerticalContentAlignment="Center"
+                                   Content="{x:Static p:ClientTexts.DisableExpansionRadios}" />
+
+
+                            <clientSettingsControl:SettingsToggleControl
+                                Grid.Row="8"
+                                Grid.Column="1"
+                                ToggleValue="{Binding DisableExpansionRadios, Mode=TwoWay}" />
+
+                            
+                            <Label Grid.Row="9"
+                                   Grid.Column="0"
+                                   HorizontalContentAlignment="Center"
+                                   VerticalContentAlignment="Center"
+                                   Content="{x:Static p:ClientTexts.ServerPresetsConfiguration}" />
+                            
+                            <ComboBox 
+                                      Grid.Row="9"
+                                      Grid.Column="1"
+                                      Width="215"
+                                      HorizontalAlignment="Center"
+                                      VerticalAlignment="Top"
+                                      ItemsSource="{Binding ServerPresetConfigurations}"
+                                      SelectedItem="{Binding SelectedServerPresetConfiguration, Mode=TwoWay}" />
+                            
+                            <Label Grid.Row="10"
+                                   Grid.Column="0"
+                                   HorizontalContentAlignment="Center"
+                                   VerticalContentAlignment="Center"
+                                   Content="{x:Static p:ClientTexts.AllowServerEAMRadioPreset}" />
+
+
+                            <clientSettingsControl:SettingsToggleControl
+                                Grid.Row="10"
+                                Grid.Column="1"
+                                ToggleValue="{Binding ServerEAMRadioPresetEnabled, Mode=TwoWay}" />
+                            
+                            <Label Grid.Row="11"
+                                   Grid.Column="0"
+                                   HorizontalContentAlignment="Center"
+                                   VerticalContentAlignment="Center"
+                                   Content="{x:Static p:ClientTexts.InstructorMode}" />
+                            
+                            <clientSettingsControl:SettingsToggleControl
+                                Grid.Row="11"
+                                Grid.Column="1"
+                                ToggleValue="{Binding InstructorModeEnabled, Mode=TwoWay}" />
+                        </Grid>
+                    </GroupBox>
+
+                    <GroupBox Header="{x:Static p:ClientTexts.RadioEffectHeader}"
+                              Grid.Row="1"
+                              Grid.Column="0"
+                              Grid.ColumnSpan="2">
+                        <Grid>
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="2*" />
+                                <ColumnDefinition Width="2*" />
+                            </Grid.ColumnDefinitions>
+                            <Grid.RowDefinitions>
+                                <RowDefinition />
+                                <RowDefinition />
+                                <RowDefinition />
+                                <RowDefinition />
+                                <RowDefinition />
+                                <RowDefinition />
+                                <RowDefinition />
+                                <RowDefinition />
+                                <RowDefinition />
+                                <RowDefinition />
+                                <RowDefinition />
+                                <RowDefinition />
+                                <RowDefinition />
+                                <RowDefinition />
+                                <RowDefinition />
+                                <RowDefinition />
+                                <RowDefinition />
+                                <RowDefinition />
+                                <RowDefinition />
+                                <RowDefinition />
+                            </Grid.RowDefinitions>
+
+
+                            <Label Grid.Row="0"
+                                   Grid.Column="0"
+                                   HorizontalContentAlignment="Center"
+                                   VerticalContentAlignment="Center"
+                                   Content="{x:Static p:ClientTexts.RadioRxEffects}" />
+
+                            <WrapPanel Grid.Row="0"
+                                       Grid.Column="1"
+                                       HorizontalAlignment="Center"
+                                       VerticalAlignment="Center"
+                                       Orientation="Horizontal">
+                                <Label Content="{x:Static p:ClientTexts.RadioRxStart}" />
+
+                                <clientSettingsControl:SettingsToggleControl
+                                    ToggleValue="{Binding RadioRxStart, Mode=TwoWay}" />
+
+                                <Label Content="{x:Static p:ClientTexts.RadioRxEnd}" />
+
+                                <clientSettingsControl:SettingsToggleControl
+                                    ToggleValue="{Binding RadioRxEnd, Mode=TwoWay}" />
+
+                            </WrapPanel>
+
+
+                            <Label Grid.Row="1"
+                                   Grid.Column="0"
+                                   HorizontalContentAlignment="Center"
+                                   VerticalContentAlignment="Center"
+                                   Content="{x:Static p:ClientTexts.RadioTxEffects}" />
+
+                            <WrapPanel Grid.Row="1"
+                                       Grid.Column="1"
+                                       HorizontalAlignment="Center"
+                                       VerticalAlignment="Center"
+                                       Orientation="Vertical">
+                                <WrapPanel Orientation="Horizontal">
+                                    <Label Content="{x:Static p:ClientTexts.RadioTxStart}" />
+
+                                    <clientSettingsControl:SettingsToggleControl
+                                        ToggleValue="{Binding RadioTxStart, Mode=TwoWay}" />
+                                    <Label Content="{x:Static p:ClientTexts.RadioTxEnd}" />
+                                    <clientSettingsControl:SettingsToggleControl
+                                        ToggleValue="{Binding RadioTxEnd, Mode=TwoWay}" />
+                                </WrapPanel>
+
+                            </WrapPanel>
+
+                            <Label Grid.Row="2"
+                                   Grid.Column="0"
+                                   HorizontalContentAlignment="Center"
+                                   VerticalContentAlignment="Center"
+                                   Content="{x:Static p:ClientTexts.RadioStartTransmitEffect}" />
+
+                            <ComboBox x:Name="RadioStartTransmitEffect"
+                                      Grid.Row="2"
+                                      Grid.Column="1"
+                                      Width="215"
+                                      HorizontalAlignment="Center"
+                                      VerticalAlignment="Top"
+                                      ItemsSource="{Binding RadioTransmissionStart}"
+                                      SelectedItem="{Binding SelectedRadioTransmissionStartEffect, Mode=TwoWay}" />
+
+                            <Label Grid.Row="3"
+                                   Grid.Column="0"
+                                   HorizontalContentAlignment="Center"
+                                   VerticalContentAlignment="Center"
+                                   Content="{x:Static p:ClientTexts.RadioEndTransmitEffect}" />
+
+                            <ComboBox x:Name="RadioEndTransmitEffect"
+                                      Grid.Row="3"
+                                      Grid.Column="1"
+                                      Width="215"
+                                      HorizontalAlignment="Center"
+                                      VerticalAlignment="Top"
+                                      ItemsSource="{Binding RadioTransmissionEnd}"
+                                      SelectedItem="{Binding SelectedRadioTransmissionEndEffect, Mode=TwoWay}" />
+
+                            <Label Grid.Row="4"
+                                   Grid.Column="0"
+                                   HorizontalContentAlignment="Center"
+                                   VerticalContentAlignment="Center"
+                                   Content="{x:Static p:ClientTexts.IntercomStartTransmitEffect}" />
+
+                            <ComboBox x:Name="IntercomStartTransmitEffect"
+                                      Grid.Row="4"
+                                      Grid.Column="1"
+                                      Width="215"
+                                      HorizontalAlignment="Center"
+                                      VerticalAlignment="Top"
+                                      ItemsSource="{Binding IntercomTransmissionStart}"
+                                      SelectedItem="{Binding SelectedIntercomStartTransmitEffect, Mode=TwoWay}" />
+
+                            <Label Grid.Row="5"
+                                   Grid.Column="0"
+                                   HorizontalContentAlignment="Center"
+                                   VerticalContentAlignment="Center"
+                                   Content="{x:Static p:ClientTexts.IntercomEndTransmitEffect}" />
+
+                            <ComboBox x:Name="IntercomEndTransmitEffect"
+                                      Grid.Row="5"
+                                      Grid.Column="1"
+                                      Width="215"
+                                      HorizontalAlignment="Center"
+                                      VerticalAlignment="Top"
+                                      ItemsSource="{Binding IntercomTransmissionEnd}"
+                                      SelectedItem="{Binding SelectedIntercomEndTransmitEffect, Mode=TwoWay}" />
+
+                            <Label Grid.Row="6"
+                                   Grid.Column="0"
+                                   HorizontalContentAlignment="Center"
+                                   VerticalContentAlignment="Center"
+                                   Content="{x:Static p:ClientTexts.RadioEncryptionEffectsToggle}" />
+
+                            <clientSettingsControl:SettingsToggleControl
+                                Grid.Row="6"
+                                Grid.Column="1"
+                                ToggleValue="{Binding RadioEncryptionEffectsToggle, Mode=TwoWay}" />
+
+                            <Label Grid.Row="7"
+                                   Grid.Column="0"
+                                   HorizontalContentAlignment="Center"
+                                   VerticalContentAlignment="Center"
+                                   Content="{x:Static p:ClientTexts.RadioMIDSToggle}" />
+
+                            <clientSettingsControl:SettingsToggleControl
+                                Grid.Row="7"
+                                Grid.Column="1"
+                                ToggleValue="{Binding RadioMIDSToggle, Mode=TwoWay}" />
+
+                            <Label Grid.Row="8"
+                                   Grid.Column="0"
+                                   HorizontalContentAlignment="Center"
+                                   VerticalContentAlignment="Center"
+                                   Content="{x:Static p:ClientTexts.RadioSoundEffects}" />
+
+                            <clientSettingsControl:BackgroundEffectVolumeControl
+                                    Grid.Row="8"
+                                    Grid.Column="1"
+                                    MaximumPercentage="100"
+                                    VolumeValue="{Binding RadioSoundEffectsRatio, Mode=TwoWay}" />
+
+                            <Label Grid.Row="9"
+                               Grid.Column="0"
+                               HorizontalContentAlignment="Center"
+                               VerticalContentAlignment="Center"
+                               Content="{x:Static p:ClientTexts.PerRadioModelEffects}" />
+
+                            <clientSettingsControl:SettingsToggleControl
+                                Grid.Row="9"
+                                Grid.Column="1"
+                                ToggleValue="{Binding PerRadioModelEffects, Mode=TwoWay}" />   
+
+
+                            <Label Grid.Row="10"
+                                   Grid.Column="0"
+                                   HorizontalContentAlignment="Center"
+                                   VerticalContentAlignment="Center"
+                                   Content="{x:Static p:ClientTexts.RadioSoundEffectsClipping}" />
+
+                            <clientSettingsControl:SettingsToggleControl
+                                Grid.Row="10"
+                                Grid.Column="1"
+                                ToggleValue="{Binding RadioSoundEffectsClipping, Mode=TwoWay}" />
+                            
+                            <Label Grid.Row="11"
+                                   Grid.Column="0"
+                                   HorizontalContentAlignment="Center"
+                                   VerticalContentAlignment="Center"
+                                   Content="{x:Static p:ClientTexts.NATORadioTone}" />
+                            
+                            <Border Grid.Row="11"
+                                    Grid.Column="1" BorderBrush="CornflowerBlue" BorderThickness="1">
+
+                            <StackPanel Grid.Row="12"
+                                        Grid.Column="1" Margin="10">
+                                <clientSettingsControl:SettingsToggleControl
+
+                                    ToggleValue="{Binding NATORadioToneToggle, Mode=TwoWay}" />
+                                <clientSettingsControl:BackgroundEffectVolumeControl
+                                    VolumeValue="{Binding NATORadioToneVolume,Mode=TwoWay}" />
+
+                            </StackPanel>
+                                </Border>
+
+                            <Label Grid.Row="13"
+                                   Grid.Column="0"
+                                   HorizontalContentAlignment="Center"
+                                   VerticalContentAlignment="Center"
+                                   Content="{x:Static p:ClientTexts.HQEffect}" />
+
+                            <Border Grid.Row="13"
+                                Grid.Column="1" BorderBrush="CornflowerBlue" BorderThickness="1">
+                                <StackPanel Margin="10">
+                                    <clientSettingsControl:SettingsToggleControl
+
+                                        ToggleValue="{Binding HQEffectToggle, Mode=TwoWay}" />
+
+                                    <clientSettingsControl:BackgroundEffectVolumeControl
+                                        VolumeValue="{Binding HQEffectVolume,Mode=TwoWay}" />
+
+                                </StackPanel>
+                            </Border>
+                            <Label Grid.Row="14"
+                                   Grid.Column="0"
+                                   HorizontalContentAlignment="Center"
+                                   VerticalContentAlignment="Center"
+                                   Content="{x:Static p:ClientTexts.BackgroundRadioNoise}" />
+
+                            <clientSettingsControl:SettingsToggleControl
+                                Grid.Row="14"
+                                Grid.Column="1"
+                                ToggleValue="{Binding BackgroundRadioNoiseToggle, Mode=TwoWay}" />
+
+                            <Label Grid.Row="15"
+                                   Grid.Column="0"
+                                   HorizontalContentAlignment="Center"
+                                   VerticalContentAlignment="Center"
+                                   Content="{x:Static p:ClientTexts.NoiseGainDB}" />
+
+                            <clientSettingsControl:GainDBControl
+                                Grid.Row="15"
+                                Grid.Column="1"
+                                IsEnabled="{Binding BackgroundRadioNoiseToggle}"
+                                GainDBValue="{Binding NoiseGainDB,Mode=TwoWay}" />
+
+                            <Label Grid.Row="16"
+                               Grid.Column="0"
+                               HorizontalContentAlignment="Center"
+                               VerticalContentAlignment="Center"
+                               Content="{x:Static p:ClientTexts.HFNoiseGainDB}" />
+
+                        <clientSettingsControl:GainDBControl
+                            Grid.Row="16"
+                            Grid.Column="1"
+                            IsEnabled="{Binding BackgroundRadioNoiseToggle}"
+                            GainDBValue="{Binding HFNoiseGainDB,Mode=TwoWay}" />
+
+                            <Label Grid.Row="17"
+                                   Grid.Column="0"
+                                   HorizontalContentAlignment="Center"
+                                   VerticalContentAlignment="Center"
+                                   Content="{x:Static p:ClientTexts.AmbientEffectToggle}" />
+
+                            <clientSettingsControl:SettingsToggleControl
+                                Grid.Row="17"
+                                Grid.Column="1"
+                                ToggleValue="{Binding AmbientEffectToggle, Mode=TwoWay}" />
+
+                            <Label Grid.Row="18"
+                                   Grid.Column="0"
+                                   HorizontalContentAlignment="Center"
+                                   VerticalContentAlignment="Center"
+                                   Content="{x:Static p:ClientTexts.AmbientEffectIntercomToggle}" />
+
+                            <clientSettingsControl:SettingsToggleControl
+                                Grid.Row="18"
+                                Grid.Column="1"
+                                ToggleValue="{Binding AmbientEffectIntercomToggle, Mode=TwoWay}" />
+
+
+                            <Label Grid.Row="19"
+                                   Grid.Column="0"
+                                   HorizontalContentAlignment="Center"
+                                   VerticalContentAlignment="Center"
+                                   Content="{x:Static p:ClientTexts.AmbientEffectVolume}" />
+
+                            <clientSettingsControl:BackgroundEffectVolumeControl
+                                Grid.Row="19"
+                                Grid.Column="1"
+                                VolumeValue="{Binding AmbientEffectVolume,Mode=TwoWay}" />
+
+                        </Grid>
+                    </GroupBox>
+                    
+                    <GroupBox Header="{x:Static p:ClientTexts.AudioHeader}"
+                              Grid.Row="2"
+                              Grid.Column="0"
+                              Grid.ColumnSpan="2">
+                        <Grid>
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="2*" />
+                                <ColumnDefinition Width="2*" />
+                            </Grid.ColumnDefinitions>
+                            <Grid.RowDefinitions>
+                                <RowDefinition />
+                                <RowDefinition />
+                                <RowDefinition />
+                                <RowDefinition />
+                                <RowDefinition />
+                                <RowDefinition />
+                                <RowDefinition />
+                                <RowDefinition />
+                                <RowDefinition />
+                                <RowDefinition />
+                                <RowDefinition />
+                                <RowDefinition />
+                                <RowDefinition />
+                                <RowDefinition />
+                                <RowDefinition />
+                                <RowDefinition />
+                            </Grid.RowDefinitions>
+
+
+                            <Label Grid.Row="0"
+                                   Grid.Column="0"
+                                   HorizontalContentAlignment="Center"
+                                   VerticalContentAlignment="Center"
+                                   Content="{x:Static p:ClientTexts.Radio1Config}" />
+                            <clientSettingsControl:RadioChannelConfigUi x:Name="Radio1Config"
+                                                                        Grid.Row="0"
+                                                                        Grid.Column="1"
+                                                                        VolumeValue="{Binding RadioChannel1, Mode=TwoWay}" />
+
+                            <Label Grid.Row="1"
+                                   Grid.Column="0"
+                                   HorizontalContentAlignment="Center"
+                                   VerticalContentAlignment="Center"
+                                   Content="{x:Static p:ClientTexts.Radio2Config}" />
+                            <clientSettingsControl:RadioChannelConfigUi x:Name="Radio2Config"
+                                                                        Grid.Row="1"
+                                                                        Grid.Column="1"
+                                                                        VolumeValue="{Binding RadioChannel2, Mode=TwoWay}" />
+
+                            <Label Grid.Row="2"
+                                   Grid.Column="0"
+                                   HorizontalContentAlignment="Center"
+                                   VerticalContentAlignment="Center"
+                                   Content="{x:Static p:ClientTexts.Radio3Config}" />
+                            <clientSettingsControl:RadioChannelConfigUi x:Name="Radio3Config"
+                                                                        Grid.Row="2"
+                                                                        Grid.Column="1"
+                                                                        VolumeValue="{Binding RadioChannel3, Mode=TwoWay}" />
+                            <Label Grid.Row="3"
+                                   Grid.Column="0"
+                                   HorizontalContentAlignment="Center"
+                                   VerticalContentAlignment="Center"
+                                   Content="{x:Static p:ClientTexts.Radio4Config}" />
+                            <clientSettingsControl:RadioChannelConfigUi x:Name="Radio4Config"
+                                                                        Grid.Row="3"
+                                                                        Grid.Column="1"
+                                                                        VolumeValue="{Binding RadioChannel4, Mode=TwoWay}" />
+                            <Label Grid.Row="4"
+                                   Grid.Column="0"
+                                   HorizontalContentAlignment="Center"
+                                   VerticalContentAlignment="Center"
+                                   Content="{x:Static p:ClientTexts.Radio5Config}" />
+                            <clientSettingsControl:RadioChannelConfigUi x:Name="Radio5Config"
+                                                                        Grid.Row="4"
+                                                                        Grid.Column="1"
+                                                                        VolumeValue="{Binding RadioChannel5, Mode=TwoWay}" />
+                            <Label Grid.Row="5"
+                                   Grid.Column="0"
+                                   HorizontalContentAlignment="Center"
+                                   VerticalContentAlignment="Center"
+                                   Content="{x:Static p:ClientTexts.Radio6Config}" />
+                            <clientSettingsControl:RadioChannelConfigUi x:Name="Radio6Config"
+                                                                        Grid.Row="5"
+                                                                        Grid.Column="1"
+                                                                        VolumeValue="{Binding RadioChannel6, Mode=TwoWay}" />
+                            <Label Grid.Row="6"
+                                   Grid.Column="0"
+                                   HorizontalContentAlignment="Center"
+                                   VerticalContentAlignment="Center"
+                                   Content="{x:Static p:ClientTexts.Radio7Config}" />
+                            <clientSettingsControl:RadioChannelConfigUi x:Name="Radio7Config"
+                                                                        Grid.Row="6"
+                                                                        Grid.Column="1"
+                                                                        VolumeValue="{Binding RadioChannel7, Mode=TwoWay}" />
+                            <Label Grid.Row="7"
+                                   Grid.Column="0"
+                                   HorizontalContentAlignment="Center"
+                                   VerticalContentAlignment="Center"
+                                   Content="{x:Static p:ClientTexts.Radio8Config}" />
+                            <clientSettingsControl:RadioChannelConfigUi x:Name="Radio8Config"
+                                                                        Grid.Row="7"
+                                                                        Grid.Column="1"
+                                                                        VolumeValue="{Binding RadioChannel8, Mode=TwoWay}" />
+                            <Label Grid.Row="8"
+                                   Grid.Column="0"
+                                   HorizontalContentAlignment="Center"
+                                   VerticalContentAlignment="Center"
+                                   Content="{x:Static p:ClientTexts.Radio9Config}" />
+                            <clientSettingsControl:RadioChannelConfigUi x:Name="Radio9Config"
+                                                                        Grid.Row="8"
+                                                                        Grid.Column="1"
+                                                                        VolumeValue="{Binding RadioChannel9, Mode=TwoWay}" />
+                            <Label Grid.Row="9"
+                                   Grid.Column="0"
+                                   HorizontalContentAlignment="Center"
+                                   VerticalContentAlignment="Center"
+                                   Content="{x:Static p:ClientTexts.Radio10Config}" />
+                            <clientSettingsControl:RadioChannelConfigUi x:Name="Radio10Config"
+                                                                        Grid.Row="9"
+                                                                        Grid.Column="1"
+                                                                        VolumeValue="{Binding RadioChannel10, Mode=TwoWay}" />
+                            <Label Grid.Row="10"
+                                   Grid.Column="0"
+                                   HorizontalContentAlignment="Center"
+                                   VerticalContentAlignment="Center"
+                                   Content="{x:Static p:ClientTexts.IntercomConfig}" />
+                            <clientSettingsControl:RadioChannelConfigUi x:Name="IntercomConfig"
+                                                                        Grid.Row="10"
+                                                                        Grid.Column="1"
+                                                                        VolumeValue="{Binding Intercom, Mode=TwoWay}" />
+                        </Grid>
+                    </GroupBox>
+                </Grid>
+            </GroupBox>
+        </StackPanel>
+    </ScrollViewer>
+</UserControl>

@@ -1,0 +1,250 @@
+0 key up 1
+1 key up 9
+2 DCS A-10C/2/1 control=IN_COCKPIT iff=COCKPIT | current=True | mustSend=False | name=Pilot | unit=A-10C/2/1/True | selected=7 | position=Pos:[42.1,41.7,1000] | simul=False/ENABLED_INTERNAL_SRS_CONTROLS | ambient=jet/0 | iff={"control":0,"mic":2,"mode1":51,"mode2":-1,"mode3":7712,"mode4":true,"status":2} | 0.freq=100 | 0.freqMax=100 | 0.freqMin=100 | 0.modulation=INTERCOM | 0.name=Intercom | 0.secFreq=0 | 0.volume=0.8 | 1.encKey=4 | 1.encMode=ENCRYPTION_FULL | 1.freq=124800000 | 1.freqMax=151975000 | 1.freqMin=116000000 | 1.freqMode=OVERLAY | 1.modulation=AM | 1.name=ARC-222 | 1.model=arc210 | 1.secFreq=0 | 1.volMode=OVERLAY | 1.volume=0.7 | 2.name=No Radio | 2.secFreq=0 | 3.name=No Radio | 3.secFreq=0 | 4.channel=7 | 4.encKey=1 | 4.encMode=ENCRYPTION_JUST_OVERLAY | 4.freq=124800000 | 4.freqMax=151975000 | 4.freqMin=116000000 | 4.guardFreqMode=OVERLAY | 4.modulation=AM | 4.name=ARC-222 | 4.model=arc210 | 4.rtMode=OVERLAY | 4.secFreq=0 | 4.volume=0.4 | 5.name=No Radio | 5.secFreq=0 | 6.name=No Radio | 6.secFreq=0 | 7.name=No Radio | 7.secFreq=0 | 8.name=No Radio | 8.secFreq=0 | 9.name=No Radio | 9.secFreq=0 | 10.name=No Radio | 10.secFreq=0 | 0.intercomUnit=1 | SENT SRS Client side=0 A-10C/2 [0:100/0/INTERCOM/0 1:124800000/0/AM/0 4:124800000/0/AM/0]
+3 stale | current=False
+4 toggle encryption 5
+5 DCS A-10C/2/1 control=IN_COCKPIT iff=COCKPIT | current=True | 1.enc=True | SENT SRS Client side=0 A-10C/2 [0:100/0/INTERCOM/0 1:124800000/0/AM/4 4:124800000/0/AM/0]
+6 previous radio
+7 DCS A-10C/2/1 control=IN_COCKPIT iff=COCKPIT
+8 tune 5 by 1 -> True
+9 channel up 1 -> 1:
+10 channel up -1
+11 DCS A-10C/2/1 control=IN_COCKPIT iff=COCKPIT
+12 tune 8 to 500 -> True
+13 DCS UH-1H/3/1 control=IN_COCKPIT iff=COCKPIT | unit=UH-1H/3/1/False | iff={"control":0,"mic":2,"mode1":51,"mode2":-1,"mode3":5633,"mode4":true,"status":1} | 1.enc=False | 1.encKey=1 | 1.encMode=ENCRYPTION_COCKPIT_TOGGLE_OVERLAY_CODE | 1.freq=294000000 | 1.freqMax=399975000 | 1.freqMin=225000000 | 1.modulation=FM | 1.name=ARC-164 UHF | 1.retransmit=True | 1.rtMode=COCKPIT | 2.encKey=1 | 2.encMode=ENCRYPTION_COCKPIT_TOGGLE_OVERLAY_CODE | 2.freq=267000000 | 2.freqMax=399975000 | 2.freqMin=225000000 | 2.freqMode=OVERLAY | 2.modulation=FM | 2.name=ARC-164 UHF | 2.model=arc210 | 2.rtMode=COCKPIT | 2.secFreq=243000000 | 3.channel=7 | 3.enc=True | 3.encKey=2 | 3.encMode=ENCRYPTION_FULL | 3.freq=309000000 | 3.freqMax=399975000 | 3.freqMin=225000000 | 3.modulation=FM | 3.name=ARC-164 UHF | 3.model=arc210 | 3.rtMode=OVERLAY | 3.secFreq=243000000 | 3.volume=0.7 | 4.channel=-1 | 4.enc=True | 4.encMode=ENCRYPTION_COCKPIT_TOGGLE_OVERLAY_CODE | 4.freq=273000000 | 4.freqMax=399975000 | 4.freqMin=225000000 | 4.freqMode=OVERLAY | 4.name=ARC-164 UHF | 4.rtMode=DISABLED | 4.volMode=OVERLAY | 4.volume=0.7 | 7.encKey=1 | 7.encMode=ENCRYPTION_COCKPIT_TOGGLE_OVERLAY_CODE | 7.freq=287000000 | 7.freqMax=399975000 | 7.freqMin=225000000 | 7.freqMode=OVERLAY | 7.modulation=FM | 7.name=ARC-164 UHF | 7.model=arc210 | 7.rtMode=OVERLAY | 7.volume=0.2 | 10.enc=True | 10.encKey=1 | 10.encMode=ENCRYPTION_COCKPIT_TOGGLE_OVERLAY_CODE | 10.freq=1030100000 | 10.freqMax=1060000000 | 10.freqMin=1030000000 | 10.freqMode=OVERLAY | 10.guardFreqMode=OVERLAY | 10.modulation=MIDS | 10.name=MIDS | 10.model=arc210 | 10.rtMode=OVERLAY | 10.volume=0.2 | 0.intercomUnit=0 | SENT SRS Client side=0 UH-1H/3 [0:100/0/INTERCOM/0 1:294000000/0/FM/0 2:267000000/243000000/FM/0 3:309000000/243000000/FM/2 4:273000000/0/AM/1 7:287000000/0/FM/0 10:1030100000/0/MIDS/1]
+14 external awacs True
+15 external awacs True
+16 volume down 2
+17 DCS FA-18C_hornet/1/0 control=IN_COCKPIT iff=COCKPIT | unit=FA-18C_hornet/1/0/False | selected=3 | simul=False/EXTERNAL_GAME_CONTROL | iff={"control":0,"mic":2,"mode1":51,"mode2":-1,"mode3":2230,"mode4":true,"status":2} | 1.channel=4 | 1.enc=True | 1.freq=256000000 | 1.freqMode=COCKPIT | 1.retransmit=False | 1.rtMode=DISABLED | 1.secFreq=243000000 | 1.volume=0.6 | 2.channel=4 | 2.encMode=ENCRYPTION_JUST_OVERLAY | 2.freq=125100000 | 2.freqMax=151975000 | 2.freqMin=116000000 | 2.freqMode=COCKPIT | 2.guardFreqMode=OVERLAY | 2.name=ARC-222 | 2.rtMode=OVERLAY | 2.rxOnly=True | 2.secFreq=0 | 2.volume=0.9 | 3.channel=-1 | 3.enc=False | 3.encKey=0 | 3.encMode=NO_ENCRYPTION | 3.freq=1030100000 | 3.freqMax=1060000000 | 3.freqMin=1030000000 | 3.freqMode=OVERLAY | 3.guardFreqMode=OVERLAY | 3.modulation=MIDS | 3.name=MIDS | 3.rtMode=DISABLED | 3.secFreq=0 | 3.volume=0.3 | 4.channel=7 | 4.freq=125100000 | 4.freqMax=151975000 | 4.freqMin=116000000 | 4.freqMode=COCKPIT | 4.name=ARC-222 | 4.rtMode=OVERLAY | 4.volMode=COCKPIT | 4.volume=0.9 | 7.encMode=NO_ENCRYPTION | 7.freq=1 | 7.freqMax=1 | 7.freqMin=1 | 7.freqMode=COCKPIT | 7.modulation=DISABLED | 7.name=No Radio | 7.rtMode=DISABLED | 8.channel=2 | 8.freq=1030100000 | 8.freqMax=1060000000 | 8.freqMin=1030000000 | 8.guardFreqMode=OVERLAY | 8.modulation=MIDS | 8.name=MIDS | 8.model=arc210 | 8.retransmit=True | 8.rtMode=COCKPIT | 8.volume=0.6 | 10.channel=6 | 10.freqMode=COCKPIT | 10.guardFreqMode=COCKPIT | 10.volume=0.9 | 0.intercomUnit=1 | SENT SRS Client side=0 FA-18C_hornet/1 [0:100/0/INTERCOM/0 1:256000000/243000000/FM/1 2:125100000/0/FM/0 3:1030100000/0/MIDS/0 4:125100000/0/AM/1 8:1030100000/0/MIDS/0 10:1030100000/0/MIDS/1]
+18 volume up -1
+19 simultaneous 0 False
+20 DCS FA-18C_hornet/1/0 control=IN_COCKPIT iff=COCKPIT
+21 retransmit 6 True
+22 toggle guard 5
+23 tune 2 by -0.001 -> True
+24 client  side=0 /77 [1:246000000/1/FM/0 2:124900000/1/FM/0 3:1030100000/1/MIDS/0] -> 0,0,0,0,0,0,0,0,0,0,0
+25 ident -> False | mustSend=True
+26 tune 11 by 10 -> True
+27 guard 5 False
+28 tune 5 by -10 -> True
+29 tune 9 by -10 -> True
+30 modes 4405 -> False False False
+31 previous radio
+32 toggle encryption 9
+33 DCS FA-18C_hornet/1/0 control=IN_COCKPIT iff=COCKPIT | mustSend=False | SENT SRS Client side=2 FA-18C_hornet/1 [0:100/0/INTERCOM/0 1:256000000/243000000/FM/1 2:125100000/0/FM/0 3:1030100000/0/MIDS/0 4:125100000/0/AM/1 8:1030100000/0/MIDS/0 10:1030100000/0/MIDS/1]
+34 key down 10
+35 tune 11 by -1 -> True
+36 tune 8 by 0.1 -> True
+37 retransmit 7 False
+38 previous radio
+39 DCS FA-18C_hornet/2/1 control=HOTAS iff=COCKPIT | unit=FA-18C_hornet/2/1/True | selected=6 | control=HOTAS | iff={"control":0,"mic":-1,"mode1":51,"mode2":-1,"mode3":1682,"mode4":true,"status":2} | 1.channel=1 | 1.enc=False | 1.encKey=0 | 1.encMode=NO_ENCRYPTION | 1.freq=251000000 | 1.freqMode=OVERLAY | 1.rtMode=COCKPIT | 1.secFreq=0 | 1.volume=0.8 | 2.encMode=NO_ENCRYPTION | 2.freq=1 | 2.freqMax=1 | 2.freqMin=1 | 2.guardFreqMode=COCKPIT | 2.modulation=DISABLED | 2.name=No Radio | 2.rtMode=DISABLED | 2.rxOnly=False | 3.channel=4 | 3.encKey=1 | 3.encMode=ENCRYPTION_JUST_OVERLAY | 3.freq=125100000 | 3.freqMax=151975000 | 3.freqMin=116000000 | 3.freqMode=COCKPIT | 3.modulation=FM | 3.name=ARC-222 | 3.rtMode=OVERLAY | 3.volume=0.7 | 4.encMode=NO_ENCRYPTION | 4.freq=1 | 4.freqMax=1 | 4.freqMin=1 | 4.guardFreqMode=COCKPIT | 4.modulation=DISABLED | 4.name=No Radio | 4.rtMode=DISABLED | 6.channel=1 | 6.enc=True | 6.encMode=ENCRYPTION_FULL | 6.freq=251000000 | 6.freqMax=399975000 | 6.freqMin=225000000 | 6.freqMode=OVERLAY | 6.guardFreqMode=OVERLAY | 6.modulation=FM | 6.name=ARC-164 UHF | 6.model=arc210 | 6.rtMode=COCKPIT | 6.volMode=OVERLAY | 7.channel=1 | 7.encKey=0 | 7.freq=1030100000 | 7.freqMax=1060000000 | 7.freqMin=1030000000 | 7.freqMode=OVERLAY | 7.guardFreqMode=OVERLAY | 7.modulation=MIDS | 7.name=MIDS | 7.retransmit=True | 7.rtMode=COCKPIT | 7.volMode=OVERLAY | 8.freq=1 | 8.freqMax=1 | 8.freqMin=1 | 8.guardFreqMode=COCKPIT | 8.modulation=DISABLED | 8.name=No Radio | 8.retransmit=False | 8.rtMode=DISABLED | 10.encMode=NO_ENCRYPTION | 10.freq=1 | 10.freqMax=1 | 10.freqMin=1 | 10.modulation=DISABLED | 10.name=No Radio | 10.rtMode=DISABLED | 0.intercomUnit=0 | SENT SRS Client side=2 FA-18C_hornet/2 [0:100/0/INTERCOM/0 1:251000000/0/FM/0 3:125100000/0/FM/0 6:251000000/0/FM/0 7:1030100000/0/MIDS/0]
+40 DCS FA-18C_hornet/2/1 control=HOTAS iff=COCKPIT
+41 tune 3 to 0 -> True
+42 tune 3 to 500 -> True
+43 select 9 -> False
+44 volume up 5
+45 tune 0 to 0 -> True
+46 DCS UH-1H/1/1 control=IN_COCKPIT iff=COCKPIT | unit=UH-1H/1/1/False | selected=10 | control=IN_COCKPIT | simul=True/EXTERNAL_GAME_CONTROL | iff={"control":0,"mic":0,"mode1":51,"mode2":-1,"mode3":366,"mode4":false,"status":0} | 1.channel=5 | 1.encKey=1 | 1.encMode=ENCRYPTION_COCKPIT_TOGGLE_OVERLAY_CODE | 1.freq=125100000 | 1.freqMax=151975000 | 1.freqMin=116000000 | 1.freqMode=COCKPIT | 1.modulation=AM | 1.name=ARC-222 | 1.secFreq=243000000 | 1.volMode=COCKPIT | 1.volume=0.5 | 2.channel=-1 | 2.encMode=ENCRYPTION_COCKPIT_TOGGLE_OVERLAY_CODE | 2.freq=125000000 | 2.freqMax=151975000 | 2.freqMin=116000000 | 2.freqMode=OVERLAY | 2.modulation=AM | 2.name=ARC-222 | 2.rtMode=COCKPIT | 2.secFreq=243000000 | 2.volume=0.7 | 3.channel=-1 | 3.enc=True | 3.encKey=3 | 3.encMode=ENCRYPTION_FULL | 3.freq=124900000 | 3.freqMode=OVERLAY | 3.guardFreqMode=COCKPIT | 3.modulation=AM | 3.rtMode=DISABLED | 3.rxOnly=True | 3.secFreq=243000000 | 3.simul=True | 5.channel=7 | 5.freq=300000000 | 5.freqMax=399975000 | 5.freqMin=225000000 | 5.guardFreqMode=OVERLAY | 5.modulation=FM | 5.name=ARC-164 UHF | 5.model=arc210 | 5.rtMode=OVERLAY | 5.rxOnly=True | 5.simul=True | 5.volMode=OVERLAY | 6.encMode=NO_ENCRYPTION | 6.freq=1 | 6.freqMax=1 | 6.freqMin=1 | 6.freqMode=COCKPIT | 6.guardFreqMode=COCKPIT | 6.modulation=DISABLED | 6.name=No Radio | 6.rtMode=DISABLED | 6.volMode=COCKPIT | 7.freq=1 | 7.freqMax=1 | 7.freqMin=1 | 7.freqMode=COCKPIT | 7.guardFreqMode=COCKPIT | 7.modulation=DISABLED | 7.name=No Radio | 7.retransmit=False | 7.rtMode=DISABLED | 7.volMode=COCKPIT | 0.intercomUnit=1 | SENT SRS Client side=2 UH-1H/1 [0:100/0/INTERCOM/0 1:125100000/243000000/AM/0 2:125000000/243000000/AM/0 3:124900000/243000000/AM/3 5:300000000/0/FM/0]
+47 DCS UH-1H/1/1 control=IN_COCKPIT iff=COCKPIT
+48 key down 7
+49 external awacs False
+50 volume 1 1.1
+51 DCS UH-1H/1/1 control=IN_COCKPIT iff=COCKPIT | selected=0
+52 retransmit 6 False
+53 toggle encryption 10
+54 ident -> False | mustSend=True
+55 modes 4703 -> False False False
+56 iff power -> False
+57 DCS UH-1H/1/1 control=IN_COCKPIT iff=COCKPIT | mustSend=False | ptt=True | SENT SRS Client side=2 UH-1H/1 [0:100/0/INTERCOM/0 1:125100000/243000000/AM/0 2:125000000/243000000/AM/0 3:124900000/243000000/AM/3 5:300000000/0/FM/0]
+58 stale | current=False
+59 tune 6 by 0.001 -> True
+60 toggle encryption 3
+61 key up 9
+62 DCS UH-1H/1/1 control=IN_COCKPIT iff=COCKPIT | current=True | selected=2
+63 DCS UH-1H/1/1 control=IN_COCKPIT iff=COCKPIT
+64 guard 11 True
+65 client  side=0 /77 [1:283000000/1/AM/0 2:124800000/1/FM/0 3:1030100000/1/MIDS/0] -> 0,0,0,0,0,0,0,0,0,0,0
+66 select 6 -> False
+67 volume down 0
+68 DCS UH-1H/100000001/0 control=HOTAS iff=COCKPIT | unit=UH-1H/100000001/0/True | ptt=False | selected=6 | control=HOTAS | iff={"control":0,"mic":0,"mode1":51,"mode2":-1,"mode3":2017,"mode4":true,"status":0} | 1.channel=1 | 1.encMode=ENCRYPTION_FULL | 1.freq=251000000 | 1.freqMax=399975000 | 1.freqMin=225000000 | 1.freqMode=OVERLAY | 1.modulation=FM | 1.name=ARC-164 UHF | 1.secFreq=0 | 1.volume=0.9 | 2.channel=1 | 2.encKey=0 | 2.encMode=NO_ENCRYPTION | 2.freq=251000000 | 2.freqMax=399975000 | 2.freqMin=225000000 | 2.name=ARC-164 UHF | 2.rtMode=DISABLED | 2.volume=0.4 | 3.channel=1 | 3.enc=False | 3.encKey=0 | 3.encMode=NO_ENCRYPTION | 3.freq=124800000 | 3.rxOnly=False | 3.simul=False | 3.volMode=OVERLAY | 3.volume=0.5 | 5.channel=1 | 5.freq=1030100000 | 5.freqMax=1060000000 | 5.freqMin=1030000000 | 5.freqMode=OVERLAY | 5.guardFreqMode=COCKPIT | 5.modulation=MIDS | 5.name=MIDS | 5.rtMode=DISABLED | 5.rxOnly=False | 5.simul=False | 5.volume=0.3 | 6.channel=8 | 6.enc=False | 6.encKey=4 | 6.encMode=ENCRYPTION_FULL | 6.freq=234000000 | 6.freqMax=399975000 | 6.freqMin=225000000 | 6.guardFreqMode=OVERLAY | 6.modulation=AM | 6.name=ARC-164 UHF | 6.simul=True | 6.volMode=OVERLAY | 6.volume=0.4 | 10.channel=1 | 10.enc=False | 10.encKey=2 | 10.encMode=ENCRYPTION_FULL | 10.freq=1030100000 | 10.freqMax=1060000000 | 10.freqMin=1030000000 | 10.freqMode=OVERLAY | 10.modulation=MIDS | 10.name=MIDS | 10.rtMode=OVERLAY | 10.secFreq=243000000 | 10.volume=1 | 0.intercomUnit=0 | SENT SRS Client side=1 UH-1H/100000001 [0:100/0/INTERCOM/0 1:251000000/0/FM/0 2:251000000/243000000/AM/0 3:124800000/243000000/AM/0 5:1030100000/0/MIDS/0 6:234000000/0/AM/0 10:1030100000/243000000/MIDS/0]
+69 iff power -> False | mustSend=True
+70 iff power -> False
+71 DCS UH-1H/100000001/0 control=HOTAS iff=COCKPIT | mustSend=False | iff={"control":0,"mic":0,"mode1":51,"mode2":-1,"mode3":2017,"mode4":true,"status":1} | SENT SRS Client side=1 UH-1H/100000001 [0:100/0/INTERCOM/0 1:251000000/0/FM/0 2:251000000/243000000/AM/0 3:124800000/243000000/AM/0 5:1030100000/0/MIDS/0 6:234000000/0/AM/0 10:1030100000/243000000/MIDS/0]
+72 tune 10 by 0.1 -> True | mustSend=True | 10.channel=-1 | 10.freq=1030200000
+73 DCS UH-1H/100000001/0 control=HOTAS iff=COCKPIT | mustSend=False | ambient=jet/0.5 | SENT SRS Client side=1 UH-1H/100000001 [0:100/0/INTERCOM/0 1:251000000/0/FM/0 2:251000000/243000000/AM/0 3:124800000/243000000/AM/0 5:1030100000/0/MIDS/0 6:234000000/0/AM/0 10:1030200000/243000000/MIDS/0]
+74 client  side=2 /77 [1:234000000/1/FM/0 2:124900000/1/AM/0 3:1030100000/1/MIDS/0] -> 0,0,0,0,0,2,0,0,0,0,0
+75 simultaneous -1 False
+76 iff power -> False | mustSend=True
+77 tune 7 by 0.001 -> True
+78 tune 6 by 10 -> True
+79 DCS UH-1H/2/0 control=HOTAS iff=OVERLAY | mustSend=False | unit=UH-1H/2/0/True | selected=-1 | simul=True/ENABLED_INTERNAL_SRS_CONTROLS | ambient=jet/0 | iff={"control":1,"mic":2,"mode1":51,"mode2":-1,"mode3":2990,"mode4":false,"status":2} | 1.encMode=NO_ENCRYPTION | 1.freq=1 | 1.freqMax=1 | 1.freqMin=1 | 1.freqMode=COCKPIT | 1.modulation=DISABLED | 1.name=No Radio | 1.rtMode=DISABLED | 2.encKey=1 | 2.encMode=ENCRYPTION_COCKPIT_TOGGLE_OVERLAY_CODE | 2.modulation=FM | 2.rtMode=OVERLAY | 2.volume=0.3 | 3.channel=7 | 3.enc=True | 3.encKey=1 | 3.encMode=ENCRYPTION_COCKPIT_TOGGLE_OVERLAY_CODE | 3.freq=298000000 | 3.freqMax=399975000 | 3.freqMin=225000000 | 3.freqMode=COCKPIT | 3.name=ARC-164 UHF | 3.rtMode=OVERLAY | 3.secFreq=0 | 3.volume=0.8 | 4.channel=-1 | 4.enc=False | 4.encMode=ENCRYPTION_JUST_OVERLAY | 4.freq=271000000 | 4.freqMax=399975000 | 4.freqMin=225000000 | 4.modulation=AM | 4.name=ARC-164 UHF | 4.rtMode=OVERLAY | 5.freq=1 | 5.freqMax=1 | 5.freqMin=1 | 5.freqMode=COCKPIT | 5.modulation=DISABLED | 5.name=No Radio | 5.volMode=COCKPIT | 6.channel=1 | 6.encKey=1 | 6.encMode=ENCRYPTION_JUST_OVERLAY | 6.freq=251000000 | 6.freqMode=OVERLAY | 6.guardFreqMode=COCKPIT | 6.modulation=FM | 6.volMode=COCKPIT | 6.volume=0.5 | 9.channel=5 | 9.encKey=1 | 9.encMode=ENCRYPTION_FULL | 9.freq=271000000 | 9.freqMax=399975000 | 9.freqMin=225000000 | 9.modulation=AM | 9.name=ARC-164 UHF | 9.model=arc210 | 9.rtMode=OVERLAY | 9.secFreq=243000000 | 9.volMode=OVERLAY | 9.volume=0.7 | 10.channel=4 | 10.encKey=1 | 10.encMode=ENCRYPTION_JUST_OVERLAY | 10.freq=124800000 | 10.freqMax=151975000 | 10.freqMin=116000000 | 10.freqMode=COCKPIT | 10.modulation=FM | 10.name=ARC-222 | 10.retransmit=True | 10.rtMode=COCKPIT | 10.secFreq=0 | 10.volume=0.5 | 0.intercomUnit=1 | SENT SRS Client side=0 UH-1H/2 [0:100/0/INTERCOM/0 2:251000000/243000000/FM/0 3:298000000/0/AM/1 4:271000000/0/AM/0 6:251000000/0/FM/0 9:271000000/243000000/AM/0 10:124800000/0/FM/0]
+80 setting 2 True
+81 DCS UH-1H/2/0 control=HOTAS iff=OVERLAY
+82 DCS UH-1H/2/0 control=HOTAS iff=OVERLAY | ptt=True
+83 select 9 -> True | selected=9
+84 ident -> True | mustSend=True | iff={"control":1,"mic":2,"mode1":51,"mode2":-1,"mode3":2990,"mode4":false,"status":1}
+85 DCS UH-1H/2/0 control=HOTAS iff=OVERLAY | mustSend=False | SENT SRS Client side=0 UH-1H/2 [0:100/0/INTERCOM/0 2:251000000/243000000/FM/0 3:298000000/0/AM/1 4:271000000/0/AM/0 6:251000000/0/FM/0 9:271000000/243000000/AM/0 10:124800000/0/FM/0]
+86 ident -> True | mustSend=True | iff={"control":1,"mic":2,"mode1":51,"mode2":-1,"mode3":2990,"mode4":false,"status":2}
+87 channel up 4 -> 0:
+88 key 2 282 | 2.encKey=252
+89 volume 1 0.9
+90 DCS UH-1H/2/0 control=HOTAS iff=OVERLAY | mustSend=False | SENT SRS Client side=0 UH-1H/2 [0:100/0/INTERCOM/0 2:251000000/243000000/FM/0 3:298000000/0/AM/1 4:271000000/0/AM/0 6:251000000/0/FM/0 9:271000000/243000000/AM/0 10:124800000/0/FM/0]
+91 channel down 6 -> 3:3: Tanker | mustSend=True | 6.channel=3 | 6.freq=260000000
+92 client  side=0 /77 [1:285000000/1/AM/0 2:125000000/1/FM/0 3:1030100000/1/MIDS/0] -> 0,0,0,0,0,0,0,0,0,0,1
+93 toggle encryption 4 | 4.enc=True
+94 next radio | selected=10
+95 sending True 11
+96 DCS A-10C/2/1 control=IN_COCKPIT iff=COCKPIT | mustSend=False | unit=A-10C/2/1/False | ptt=False | selected=6 | control=IN_COCKPIT | simul=False/EXTERNAL_GAME_CONTROL | iff={"control":0,"mic":-1,"mode1":51,"mode2":-1,"mode3":7533,"mode4":true,"status":0} | 2.channel=3 | 2.enc=True | 2.freq=286000000 | 2.freqMode=COCKPIT | 2.guardFreqMode=OVERLAY | 2.rtMode=DISABLED | 2.secFreq=0 | 2.volMode=OVERLAY | 3.encMode=NO_ENCRYPTION | 3.freq=1 | 3.freqMax=1 | 3.freqMin=1 | 3.modulation=DISABLED | 3.name=No Radio | 3.rtMode=DISABLED | 3.volMode=COCKPIT | 4.freq=1030000000 | 4.freqMax=1060000000 | 4.freqMin=1030000000 | 4.freqMode=OVERLAY | 4.guardFreqMode=OVERLAY | 4.modulation=MIDS | 4.name=MIDS | 4.rtMode=COCKPIT | 4.volume=0.6 | 6.encMode=NO_ENCRYPTION | 6.freq=1 | 6.freqMax=1 | 6.freqMin=1 | 6.freqMode=COCKPIT | 6.modulation=DISABLED | 6.name=No Radio | 9.encMode=NO_ENCRYPTION | 9.freq=1 | 9.freqMax=1 | 9.freqMin=1 | 9.modulation=DISABLED | 9.name=No Radio | 9.rtMode=DISABLED | 9.secFreq=0 | 9.volMode=COCKPIT | 10.encMode=NO_ENCRYPTION | 10.freq=1 | 10.freqMax=1 | 10.freqMin=1 | 10.modulation=DISABLED | 10.name=No Radio | 10.retransmit=False | 10.rtMode=DISABLED | SENT SRS Client side=1 A-10C/2 [0:100/0/INTERCOM/0 2:286000000/0/FM/252 4:1030000000/0/MIDS/1]
+97 tune 7 by 10 -> True
+98 toggle guard 10
+99 key 11 260
+100 tune 4 by -0.001 -> True | mustSend=True
+101 simultaneous 3 False
+102 client  side=2 /77 [1:228000000/1/FM/0 2:124900000/1/AM/0 3:1030100000/1/MIDS/0] -> 0,0,0,0,0,0,0,0,0,0,0
+103 tune 3 by -0.1 -> True
+104 volume up 2 | 2.volume=0.4
+105 toggle guard 11
+106 channel up 11
+107 modes 837 -> False False False
+108 DCS A-10C/2/1 control=IN_COCKPIT iff=COCKPIT | mustSend=False | SENT SRS Client side=2 A-10C/2 [0:100/0/INTERCOM/0 2:286000000/0/FM/252 4:1030000000/0/MIDS/1]
+109 volume up 5
+110 channel down 1 -> 3:1: Tower
+111 volume down 8
+112 DCS A-10C/2/1 control=IN_COCKPIT iff=COCKPIT
+113 next radio
+114 stale | current=False
+115 DCS A-10C/2/1 control=IN_COCKPIT iff=COCKPIT | current=True | 0.volume=0.4
+116 key down 0
+117 DCS FA-18C_hornet/100000001/1 control=IN_COCKPIT iff=DISABLED | unit=FA-18C_hornet/100000001/1/True | selected=-1 | simul=True/EXTERNAL_GAME_CONTROL | iff={"control":2,"mic":2,"mode1":51,"mode2":-1,"mode3":5409,"mode4":false,"status":2} | 0.volume=0.8 | 1.channel=2 | 1.encKey=0 | 1.freq=124800000 | 1.freqMax=151975000 | 1.freqMin=116000000 | 1.modulation=FM | 1.name=ARC-222 | 1.retransmit=True | 1.rtMode=COCKPIT | 1.simul=True | 1.volMode=OVERLAY | 1.volume=0.2 | 2.channel=4 | 2.enc=False | 2.encKey=3 | 2.encMode=ENCRYPTION_FULL | 2.freq=267000000 | 2.guardFreqMode=COCKPIT | 2.modulation=AM | 2.rtMode=COCKPIT | 2.simul=True | 2.volume=0.9 | 3.channel=3 | 3.encMode=ENCRYPTION_COCKPIT_TOGGLE_OVERLAY_CODE | 3.freq=240000000 | 3.freqMax=399975000 | 3.freqMin=225000000 | 3.guardFreqMode=OVERLAY | 3.modulation=AM | 3.name=ARC-164 UHF | 3.rtMode=OVERLAY | 3.rxOnly=True | 3.volume=1 | 4.enc=False | 4.freq=124900000 | 4.freqMax=151975000 | 4.freqMin=116000000 | 4.guardFreqMode=COCKPIT | 4.modulation=FM | 4.name=ARC-222 | 4.rtMode=DISABLED | 4.secFreq=243000000 | 4.volMode=OVERLAY | 4.volume=0.9 | 5.channel=6 | 5.encKey=1 | 5.encMode=ENCRYPTION_JUST_OVERLAY | 5.freq=323000000 | 5.freqMax=399975000 | 5.freqMin=225000000 | 5.guardFreqMode=OVERLAY | 5.modulation=AM | 5.name=ARC-164 UHF | 5.retransmit=True | 5.rtMode=COCKPIT | 5.volMode=OVERLAY | 5.volume=0.7 | 6.channel=-1 | 6.encMode=ENCRYPTION_COCKPIT_TOGGLE_OVERLAY_CODE | 6.freq=1030100000 | 6.freqMax=1060000000 | 6.freqMin=1030000000 | 6.guardFreqMode=OVERLAY | 6.modulation=MIDS | 6.name=MIDS | 6.rtMode=OVERLAY | 6.rxOnly=True | 6.simul=False | 6.volume=0 | SENT SRS Client side=2 FA-18C_hornet/100000001 [0:100/0/INTERCOM/0 1:124800000/0/FM/0 2:267000000/0/AM/0 3:240000000/0/AM/1 4:124900000/243000000/FM/0 5:323000000/0/AM/0 6:1030100000/0/MIDS/0]
+118 simultaneous 5 False | mustSend=True | 5.simul=True
+119 modes 7366 -> False False False
+120 mode 4 -> False
+121 external awacs True
+122 channel down 6 -> 0:
+123 iff power -> False
+124 modes 3290 -> False False False
+125 volume -1 0.3
+126 DCS FA-18C_hornet/100000001/1 control=IN_COCKPIT iff=DISABLED | mustSend=False | ptt=True | 5.simul=False | SENT SRS Client side=2 FA-18C_hornet/100000001 [0:100/0/INTERCOM/0 1:124800000/0/FM/0 2:267000000/0/AM/0 3:240000000/0/AM/1 4:124900000/243000000/FM/0 5:323000000/0/AM/0 6:1030100000/0/MIDS/0]
+127 mode 4 -> False | mustSend=True
+128 client  side=2 /77 [1:304000000/1/AM/0 2:125100000/1/FM/0 3:1030100000/1/MIDS/0] -> 0,0,0,0,0,0,0,0,0,0,0
+129 presets change 8 True -> 0:
+130 DCS FA-18C_hornet/100000001/1 control=IN_COCKPIT iff=DISABLED | mustSend=False | selected=4 | SENT SRS Client side=1 FA-18C_hornet/100000001 [0:100/0/INTERCOM/0 1:124800000/0/FM/0 2:267000000/0/AM/0 3:240000000/0/AM/1 4:124900000/243000000/FM/0 5:323000000/0/AM/0 6:1030100000/0/MIDS/0]
+131 setting 0 True
+132 ident -> False | mustSend=True
+133 simultaneous True
+134 DCS FA-18C_hornet/100000001/1 control=IN_COCKPIT iff=DISABLED | mustSend=False | control=HOTAS | SENT SRS Client side=1 FA-18C_hornet/100000001 [0:100/0/INTERCOM/0 1:124800000/0/FM/0 2:267000000/0/AM/0 3:240000000/0/AM/1 4:124900000/243000000/FM/0 5:323000000/0/AM/0 6:1030100000/0/MIDS/0]
+135 tune 1 by -10 -> True
+136 tune 7 by 1 -> True
+137 volume 11 0.2
+138 key 4 39 | mustSend=True | 4.encKey=39
+139 DCS FA-18C_hornet/100000001/1 control=IN_COCKPIT iff=DISABLED | mustSend=False | SENT SRS Client side=1 FA-18C_hornet/100000001 [0:100/0/INTERCOM/0 1:124800000/0/FM/0 2:267000000/0/AM/0 3:240000000/0/AM/1 4:124900000/243000000/FM/0 5:323000000/0/AM/0 6:1030100000/0/MIDS/0]
+140 channel up 5 -> 0:
+141 DCS A-10C/1/1 control=IN_COCKPIT iff=DISABLED | unit=A-10C/1/1/True | ptt=False | selected=7 | simul=True/ENABLED_INTERNAL_SRS_CONTROLS | iff={"control":2,"mic":2,"mode1":51,"mode2":-1,"mode3":5452,"mode4":true,"status":0} | 1.freq=1 | 1.freqMax=1 | 1.freqMin=1 | 1.modulation=DISABLED | 1.name=No Radio | 1.retransmit=False | 1.rtMode=DISABLED | 1.volMode=COCKPIT | 2.channel=1 | 2.encKey=0 | 2.encMode=NO_ENCRYPTION | 2.freq=252000000 | 2.freqMode=OVERLAY | 2.modulation=FM | 2.rtMode=DISABLED | 2.volMode=COCKPIT | 2.volume=0.8 | 3.encMode=NO_ENCRYPTION | 3.freq=1 | 3.freqMax=1 | 3.freqMin=1 | 3.guardFreqMode=COCKPIT | 3.modulation=DISABLED | 3.name=No Radio | 3.rtMode=DISABLED | 3.rxOnly=False | 4.encKey=1 | 4.freqMode=COCKPIT | 4.guardFreqMode=OVERLAY | 4.retransmit=True | 4.rtMode=COCKPIT | 4.rxOnly=True | 4.secFreq=0 | 4.volume=0.5 | 5.encMode=NO_ENCRYPTION | 5.freq=1 | 5.freqMax=1 | 5.freqMin=1 | 5.guardFreqMode=COCKPIT | 5.modulation=DISABLED | 5.name=No Radio | 5.retransmit=False | 5.rtMode=DISABLED | 5.volMode=COCKPIT | 6.encMode=NO_ENCRYPTION | 6.freq=1 | 6.freqMax=1 | 6.freqMin=1 | 6.guardFreqMode=COCKPIT | 6.modulation=DISABLED | 6.name=No Radio | 6.rtMode=DISABLED | 6.rxOnly=False | 0.intercomUnit=0 | SENT SRS Client side=1 A-10C/1 [0:100/0/INTERCOM/0 2:252000000/0/FM/0 4:124900000/0/FM/0]
+142 DCS A-10C/1/1 control=IN_COCKPIT iff=DISABLED
+143 DCS A-10C/1/1 control=IN_COCKPIT iff=DISABLED | ptt=True
+144 channel down 6 -> 0:
+145 toggle guard 8
+146 channel up 4 -> 0:
+147 simultaneous 8 True | mustSend=True | 8.simul=True
+148 toggle encryption 2
+149 DCS A-10C/1/1 control=IN_COCKPIT iff=DISABLED | mustSend=False | SENT SRS Client side=1 A-10C/1 [0:100/0/INTERCOM/0 2:252000000/0/FM/0 4:124900000/0/FM/0]
+150 stale | current=False
+151 DCS A-10C/1/0 control=HOTAS iff=OVERLAY | current=True | unit=A-10C/1/0/True | ptt=False | simul=False/EXTERNAL_GAME_CONTROL | iff={"control":1,"mic":1,"mode1":51,"mode2":-1,"mode3":4272,"mode4":false,"status":2} | 1.channel=4 | 1.enc=True | 1.encKey=2 | 1.encMode=ENCRYPTION_FULL | 1.freq=301000000 | 1.freqMax=399975000 | 1.freqMin=225000000 | 1.guardFreqMode=OVERLAY | 1.modulation=FM | 1.name=ARC-164 UHF | 1.simul=False | 1.volume=0 | 2.channel=-1 | 2.encKey=1 | 2.encMode=ENCRYPTION_JUST_OVERLAY | 2.guardFreqMode=OVERLAY | 2.modulation=AM | 2.rtMode=COCKPIT | 2.rxOnly=True | 2.simul=False | 2.volume=0.5 | 3.channel=-1 | 3.encMode=ENCRYPTION_JUST_OVERLAY | 3.freq=225000000 | 3.freqMax=399975000 | 3.freqMin=225000000 | 3.freqMode=OVERLAY | 3.guardFreqMode=OVERLAY | 3.modulation=FM | 3.name=ARC-164 UHF | 3.rtMode=OVERLAY | 3.volume=0.4 | 4.channel=3 | 4.enc=True | 4.encMode=ENCRYPTION_COCKPIT_TOGGLE_OVERLAY_CODE | 4.freq=234000000 | 4.freqMax=399975000 | 4.freqMin=225000000 | 4.name=ARC-164 UHF | 5.channel=-1 | 5.enc=True | 5.encMode=ENCRYPTION_FULL | 5.freq=124900000 | 5.freqMax=151975000 | 5.freqMin=116000000 | 5.modulation=FM | 5.name=ARC-222 | 5.rtMode=OVERLAY | 5.secFreq=243000000 | 5.volMode=OVERLAY | 9.channel=2 | 9.encKey=0 | 9.freq=125100000 | 9.freqMax=151975000 | 9.freqMin=116000000 | 9.modulation=FM | 9.name=ARC-222 | 9.secFreq=243000000 | 9.volume=0.9 | 0.intercomUnit=1 | SENT SRS Client side=1 A-10C/1 [0:100/0/INTERCOM/0 1:301000000/0/FM/2 2:252000000/0/AM/0 3:225000000/0/FM/1 4:234000000/0/FM/1 5:124900000/243000000/FM/1 9:125100000/243000000/FM/0]
+152 channel down 6 -> 0:
+153 client  side=1 /77 [1:264000000/1/AM/0 2:125000000/1/AM/0 3:1030100000/1/MIDS/0] -> 0,0,0,0,0,0,0,0,0,1,0
+154 intercom 10 -> 0
+155 sending True 4
+156 tune 1 by 1 -> True
+157 retransmit 4 True
+158 setting 4 False
+159 presets change 10 False -> 0:
+160 DCS A-10C/1/0 control=HOTAS iff=OVERLAY
+161 DCS EAM/100000001/1 control=IN_COCKPIT iff=DISABLED | unit=EAM/100000001/1/False | selected=3 | iff={"control":2,"mic":1,"mode1":51,"mode2":-1,"mode3":90,"mode4":true,"status":1} | 1.channel=1 | 1.enc=False | 1.encKey=4 | 1.freq=124800000 | 1.freqMax=151975000 | 1.freqMin=116000000 | 1.freqMode=OVERLAY | 1.modulation=AM | 1.name=ARC-222 | 1.rtMode=OVERLAY | 1.volMode=OVERLAY | 2.channel=1 | 2.enc=True | 2.encMode=ENCRYPTION_COCKPIT_TOGGLE_OVERLAY_CODE | 2.freq=251000000 | 2.guardFreqMode=COCKPIT | 2.modulation=FM | 2.secFreq=243000000 | 2.volume=0.8 | 3.channel=1 | 3.enc=False | 3.encMode=ENCRYPTION_COCKPIT_TOGGLE_OVERLAY_CODE | 3.freq=124800000 | 3.freqMax=151975000 | 3.freqMin=116000000 | 3.modulation=AM | 3.name=ARC-222 | 3.rxOnly=True | 3.volMode=OVERLAY | 4.channel=4 | 4.enc=False | 4.freq=1030100000 | 4.freqMax=1060000000 | 4.freqMin=1030000000 | 4.guardFreqMode=COCKPIT | 4.modulation=MIDS | 4.name=MIDS | 4.retransmit=False | 4.rtMode=DISABLED | 4.rxOnly=False | 4.volMode=COCKPIT | 4.volume=0.6 | 5.encMode=NO_ENCRYPTION | 5.freq=1 | 5.freqMax=1 | 5.freqMin=1 | 5.modulation=DISABLED | 5.name=No Radio | 5.rtMode=DISABLED | 5.secFreq=0 | 5.volMode=COCKPIT | 6.channel=1 | 6.enc=True | 6.encMode=ENCRYPTION_COCKPIT_TOGGLE_OVERLAY_CODE | 6.freq=1030100000 | 6.freqMax=1060000000 | 6.freqMin=1030000000 | 6.freqMode=OVERLAY | 6.modulation=MIDS | 6.name=MIDS | 6.rtMode=OVERLAY | 6.volume=1 | 9.channel=1 | 9.encKey=4 | 9.encMode=ENCRYPTION_FULL | 9.freq=240000000 | 9.freqMax=399975000 | 9.freqMin=225000000 | 9.guardFreqMode=OVERLAY | 9.modulation=AM | 9.name=ARC-164 UHF | 9.secFreq=0 | 9.volMode=OVERLAY | 9.volume=0.5 | 10.channel=1 | 10.encKey=5 | 10.encMode=ENCRYPTION_FULL | 10.freq=251000000 | 10.freqMax=399975000 | 10.freqMin=225000000 | 10.freqMode=OVERLAY | 10.modulation=FM | 10.name=ARC-164 UHF | 10.retransmit=True | 10.rtMode=COCKPIT | 0.intercomUnit=0 | SENT SRS Client side=1 EAM/100000001 [0:100/0/INTERCOM/0 1:124800000/0/AM/0 2:251000000/243000000/FM/1 3:124800000/0/AM/0 4:1030100000/0/MIDS/0 6:1030100000/0/MIDS/1 9:240000000/0/AM/0 10:251000000/0/FM/0]
+162 mode 4 -> False | mustSend=True
+163 tune 2 by -0.01 -> True | 2.channel=-1 | 2.freq=251090000
+164 key 5 98
+165 volume up 6
+166 ident -> False
+167 client  side=1 /77 [1:283000000/1/AM/0 2:125100000/1/AM/0 3:1030100000/1/MIDS/0] -> 0,0,0,0,5,0,5,0,0,0,0
+168 volume 6 0.8
+169 setting 5 True
+170 tune -1 by 1 -> True
+171 previous radio | selected=2
+172 sending False -1
+173 volume down 0
+174 DCS EAM/100000001/1 control=IN_COCKPIT iff=DISABLED | mustSend=False | SENT SRS Client side=1 EAM/100000001 [0:100/0/INTERCOM/0 1:124800000/0/AM/0 2:251090000/243000000/FM/1 3:124800000/0/AM/0 4:1030100000/0/MIDS/0 6:1030100000/0/MIDS/1 9:240000000/0/AM/0 10:251000000/0/FM/0]
+175 DCS EAM/100000001/1 control=IN_COCKPIT iff=DISABLED | ambient=jet/0.4 | SENT SRS Client side=1 EAM/100000001 [0:100/0/INTERCOM/0 1:124800000/0/AM/0 2:251090000/243000000/FM/1 3:124800000/0/AM/0 4:1030100000/0/MIDS/0 6:1030100000/0/MIDS/1 9:240000000/0/AM/0 10:251000000/0/FM/0]
+176 mode 4 -> False | mustSend=True
+177 volume up 11
+178 next radio | selected=3
+179 next radio | selected=4
+180 DCS UH-1H/1/1 control=HOTAS iff=OVERLAY | mustSend=False | unit=UH-1H/1/1/False | selected=9 | simul=False/ENABLED_INTERNAL_SRS_CONTROLS | ambient=jet/0 | iff={"control":1,"mic":2,"mode1":51,"mode2":-1,"mode3":6042,"mode4":true,"status":2} | 1.encMode=NO_ENCRYPTION | 1.freq=1 | 1.freqMax=1 | 1.freqMin=1 | 1.freqMode=COCKPIT | 1.guardFreqMode=COCKPIT | 1.modulation=DISABLED | 1.name=No Radio | 1.rtMode=DISABLED | 1.volMode=COCKPIT | 2.channel=1 | 2.enc=False | 2.encKey=2 | 2.encMode=ENCRYPTION_FULL | 2.freq=1030100000 | 2.freqMax=1060000000 | 2.freqMin=1030000000 | 2.modulation=MIDS | 2.name=MIDS | 2.rtMode=DISABLED | 2.rxOnly=False | 2.secFreq=0 | 2.volMode=OVERLAY | 2.volume=0.3 | 3.encKey=0 | 3.encMode=NO_ENCRYPTION | 3.guardFreqMode=COCKPIT | 3.rxOnly=False | 3.secFreq=243000000 | 3.volume=0.3 | 4.channel=7 | 4.encMode=ENCRYPTION_JUST_OVERLAY | 4.freq=320000000 | 4.freqMax=399975000 | 4.freqMin=225000000 | 4.guardFreqMode=OVERLAY | 4.modulation=AM | 4.name=ARC-164 UHF | 4.volume=0.1 | 6.encMode=NO_ENCRYPTION | 6.freq=1 | 6.freqMax=1 | 6.freqMin=1 | 6.freqMode=COCKPIT | 6.modulation=DISABLED | 6.name=No Radio | 6.rtMode=DISABLED | 9.encMode=NO_ENCRYPTION | 9.freq=1 | 9.freqMax=1 | 9.freqMin=1 | 9.guardFreqMode=COCKPIT | 9.modulation=DISABLED | 9.name=No Radio | 9.volMode=COCKPIT | 10.encMode=NO_ENCRYPTION | 10.freq=1 | 10.freqMax=1 | 10.freqMin=1 | 10.freqMode=COCKPIT | 10.modulation=DISABLED | 10.name=No Radio | 10.retransmit=False | 10.rtMode=DISABLED | SENT SRS Client side=1 UH-1H/1 [0:100/0/INTERCOM/0 2:1030100000/0/MIDS/0 3:124800000/243000000/AM/0 4:320000000/0/AM/0]
+181 volume 11 1.1
+182 DCS UH-1H/1/1 control=HOTAS iff=OVERLAY
+183 stale | current=False
+184 DCS FA-18C_hornet/2/0 control=IN_COCKPIT iff=DISABLED | current=True | unit=FA-18C_hornet/2/0/True | selected=7 | simul=False/EXTERNAL_GAME_CONTROL | iff={"control":2,"mic":0,"mode1":51,"mode2":-1,"mode3":2463,"mode4":true,"status":0} | 2.channel=-1 | 2.encKey=0 | 2.encMode=NO_ENCRYPTION | 2.freq=282000000 | 2.freqMax=399975000 | 2.freqMin=225000000 | 2.guardFreqMode=OVERLAY | 2.modulation=FM | 2.name=ARC-164 UHF | 2.volume=0.2 | 3.freq=241000000 | 3.freqMax=399975000 | 3.freqMin=225000000 | 3.freqMode=COCKPIT | 3.name=ARC-164 UHF | 3.retransmit=True | 3.rtMode=COCKPIT | 3.secFreq=0 | 3.volume=0.2 | 4.encMode=NO_ENCRYPTION | 4.freq=1 | 4.freqMax=1 | 4.freqMin=1 | 4.guardFreqMode=COCKPIT | 4.modulation=DISABLED | 4.name=No Radio | 0.intercomUnit=1 | SENT SRS Client side=1 FA-18C_hornet/2 [0:100/0/INTERCOM/0 2:282000000/0/FM/0 3:241000000/0/AM/0]
+185 iff power -> False | mustSend=True
+186 modes 9245 -> False False False
+187 simultaneous False | simul=True/EXTERNAL_GAME_CONTROL
+188 channel up 3 -> 0:
+189 client  side=1 /77 [1:236000000/1/FM/0 2:125000000/1/AM/0 3:1030100000/1/MIDS/0] -> 0,0,0,0,0,0,0,0,0,0,0
+190 channel down 10 -> 4:1: A
+191 key down 10
+192 simultaneous False | simul=False/EXTERNAL_GAME_CONTROL | 8.simul=False
+193 channel up 10 -> 4:1: A
+194 iff power -> False
+195 key down 8
+196 modes 9891 -> False False False
+197 select 0 -> True | selected=0
+198 channel down 1 -> 1:1: 124.8
+199 guard 9 True
+200 stale | current=False
+201 tune 2 by 0.1 -> True
+202 channel down 5 -> 0:
+203 tune 3 by -1 -> True
+204 simultaneous True | simul=True/EXTERNAL_GAME_CONTROL
+205 mode 4 -> False
+206 channel down 11
+207 DCS A-10C/100000001/1 control=IN_COCKPIT iff=COCKPIT | current=True | mustSend=False | unit=A-10C/100000001/1/True | selected=2 | iff={"control":0,"mic":0,"mode1":51,"mode2":-1,"mode3":1549,"mode4":true,"status":0} | 1.encKey=0 | 1.freq=312000000 | 1.freqMax=399975000 | 1.freqMin=225000000 | 1.guardFreqMode=OVERLAY | 1.modulation=FM | 1.name=ARC-164 UHF | 1.volMode=OVERLAY | 1.volume=0.6 | 2.freq=1 | 2.freqMax=1 | 2.freqMin=1 | 2.freqMode=COCKPIT | 2.guardFreqMode=COCKPIT | 2.modulation=DISABLED | 2.name=No Radio | 2.volMode=COCKPIT | 3.channel=2 | 3.freq=228000000 | 3.guardFreqMode=OVERLAY | 3.modulation=FM | 3.retransmit=False | 3.volMode=COCKPIT | 3.volume=0 | 4.channel=-1 | 4.enc=True | 4.encMode=ENCRYPTION_COCKPIT_TOGGLE_OVERLAY_CODE | 4.freq=279000000 | 4.freqMax=399975000 | 4.freqMin=225000000 | 4.freqMode=OVERLAY | 4.modulation=FM | 4.name=ARC-164 UHF | 4.retransmit=True | 4.rtMode=COCKPIT | 4.secFreq=243000000 | 4.simul=True | 4.volMode=OVERLAY | 4.volume=0.6 | 5.enc=False | 5.encMode=ENCRYPTION_COCKPIT_TOGGLE_OVERLAY_CODE | 5.freq=254000000 | 5.freqMax=399975000 | 5.freqMin=225000000 | 5.freqMode=OVERLAY | 5.modulation=AM | 5.name=ARC-164 UHF | 5.retransmit=True | 5.rtMode=COCKPIT | 5.rxOnly=True | 5.simul=True | 5.volume=0.5 | 7.channel=-1 | 7.encKey=1 | 7.encMode=ENCRYPTION_JUST_OVERLAY | 7.freq=241000000 | 7.freqMax=399975000 | 7.freqMin=225000000 | 7.freqMode=OVERLAY | 7.modulation=FM | 7.name=ARC-164 UHF | 7.secFreq=243000000 | 7.simul=True | 7.volMode=OVERLAY | 7.volume=0 | 10.channel=-1 | 10.encKey=3 | 10.encMode=ENCRYPTION_FULL | 10.freq=1030100000 | 10.freqMax=1060000000 | 10.freqMin=1030000000 | 10.freqMode=OVERLAY | 10.modulation=MIDS | 10.name=MIDS | 10.rtMode=COCKPIT | 10.volume=0.4 | SENT SRS Client side=1 A-10C/100000001 [0:100/0/INTERCOM/0 1:312000000/0/FM/0 3:228000000/0/FM/0 4:279000000/243000000/FM/1 5:254000000/0/AM/0 7:241000000/243000000/FM/0 10:1030100000/0/MIDS/0]
+208 retransmit 3 True
+209 external awacs False
+210 tune 3 to 126 -> True
+211 DCS A-10C/100000001/1 control=IN_COCKPIT iff=COCKPIT
+212 channel up 2 -> 4:
+213 volume down 4 | 4.volume=0.5
+214 next radio | selected=3
+215 modes 7511 -> False False False | mustSend=True
+216 tune 10 by -0.1 -> True | 10.freq=1030000000
+217 channel up 7 -> 4:1: A | 7.channel=1 | 7.freq=251000000
+218 tune 8 by 1 -> True
+219 volume down 11
+220 channel up -1
+221 channel up 4 -> 4:1: A | 4.channel=1 | 4.freq=251000000
+222 key 6 184
+223 select -1 -> False
+224 toggle encryption 5
+225 guard 4 True | 4.secFreq=1
+226 DCS FA-18C_hornet/3/1 control=IN_COCKPIT iff=DISABLED | mustSend=False | unit=FA-18C_hornet/3/1/True | selected=8 | iff={"control":2,"mic":1,"mode1":51,"mode2":-1,"mode3":272,"mode4":true,"status":0} | 1.channel=-1 | 1.encKey=5 | 1.encMode=ENCRYPTION_FULL | 1.freq=125100000 | 1.freqMax=151975000 | 1.freqMin=116000000 | 1.modulation=AM | 1.name=ARC-222 | 1.rxOnly=True | 1.simul=True | 1.volMode=COCKPIT | 1.volume=0.8 | 3.channel=-1 | 3.encKey=1 | 3.encMode=ENCRYPTION_JUST_OVERLAY | 3.freq=125000000 | 3.freqMax=151975000 | 3.freqMin=116000000 | 3.guardFreqMode=COCKPIT | 3.modulation=AM | 3.name=ARC-222 | 3.rtMode=OVERLAY | 3.secFreq=243000000 | 3.volMode=OVERLAY | 3.volume=0.6 | 4.encKey=2 | 4.encMode=ENCRYPTION_FULL | 4.retransmit=False | 4.rtMode=DISABLED | 4.secFreq=243000000 | 4.simul=False | 4.volMode=COCKPIT | 4.volume=0.2 | 5.encMode=NO_ENCRYPTION | 5.freq=1 | 5.freqMax=1 | 5.freqMin=1 | 5.freqMode=COCKPIT | 5.modulation=DISABLED | 5.name=No Radio | 5.retransmit=False | 5.rtMode=DISABLED | 5.rxOnly=False | 7.encMode=ENCRYPTION_COCKPIT_TOGGLE_OVERLAY_CODE | 7.freq=1030100000 | 7.freqMax=1060000000 | 7.freqMin=1030000000 | 7.guardFreqMode=OVERLAY | 7.modulation=MIDS | 7.name=MIDS | 7.rtMode=OVERLAY | 7.secFreq=0 | 7.simul=False | 7.volMode=COCKPIT | 7.volume=0.9 | 9.channel=4 | 9.encKey=1 | 9.encMode=ENCRYPTION_COCKPIT_TOGGLE_OVERLAY_CODE | 9.freq=125100000 | 9.freqMax=151975000 | 9.freqMin=116000000 | 9.modulation=FM | 9.name=ARC-222 | 9.retransmit=True | 9.rtMode=COCKPIT | 9.secFreq=243000000 | 9.volume=0.7 | 10.encMode=NO_ENCRYPTION | 10.freq=1 | 10.freqMax=1 | 10.freqMin=1 | 10.freqMode=COCKPIT | 10.modulation=DISABLED | 10.name=No Radio | 10.rtMode=DISABLED | SENT SRS Client side=1 FA-18C_hornet/3 [0:100/0/INTERCOM/0 1:125100000/0/AM/0 3:125000000/243000000/AM/0 4:251000000/243000000/FM/2 7:1030100000/0/MIDS/0 9:125100000/243000000/FM/0]
+227 volume down 4
+228 key down 2
+229 client  side=2 /77 [1:292000000/1/AM/0 2:124900000/1/AM/0 3:1030100000/1/MIDS/0] -> 0,1,0,2,0,0,0,3,0,0,0
+230 modes 1759 -> False False False | mustSend=True
+231 key down 6
+232 tune 7 by -10 -> True | 7.channel=-1 | 7.freq=1030000000
+233 ident -> False
+234 channel down 7 -> 126:MIDS 126 | 7.channel=126 | 7.freq=1042600000
+235 modes 4778 -> False False False
+236 modes 5508 -> False False False
+237 DCS FA-18C_hornet/100000001/1 control=IN_COCKPIT iff=COCKPIT | mustSend=False | unit=FA-18C_hornet/100000001/1/True | simul=True/ENABLED_INTERNAL_SRS_CONTROLS | iff={"control":0,"mic":1,"mode1":51,"mode2":-1,"mode3":2724,"mode4":false,"status":0} | 1.freq=230000000 | 1.freqMax=399975000 | 1.freqMin=225000000 | 1.guardFreqMode=COCKPIT | 1.name=ARC-164 UHF | 1.rtMode=OVERLAY | 1.rxOnly=False | 1.volMode=OVERLAY | 1.volume=0.3 | 3.channel=0 | 3.encMode=ENCRYPTION_FULL | 3.retransmit=True | 3.rtMode=COCKPIT | 3.secFreq=0 | 3.volume=0.5 | 4.channel=2 | 4.encKey=1 | 4.encMode=ENCRYPTION_COCKPIT_TOGGLE_OVERLAY_CODE | 4.freq=239000000 | 4.freqMode=COCKPIT | 4.rtMode=OVERLAY | 4.secFreq=0 | 4.volume=0.3 | 5.channel=0 | 5.enc=True | 5.encMode=ENCRYPTION_COCKPIT_TOGGLE_OVERLAY_CODE | 5.freq=308000000 | 5.freqMax=399975000 | 5.freqMin=225000000 | 5.modulation=AM | 5.name=ARC-164 UHF | 5.rxOnly=True | 5.volMode=OVERLAY | 5.volume=0.1 | 7.encMode=NO_ENCRYPTION | 7.freq=1 | 7.freqMax=1 | 7.freqMin=1 | 7.freqMode=COCKPIT | 7.guardFreqMode=COCKPIT | 7.modulation=DISABLED | 7.name=No Radio | 7.rtMode=DISABLED | 9.encMode=NO_ENCRYPTION | 9.freq=1 | 9.freqMax=1 | 9.freqMin=1 | 9.modulation=DISABLED | 9.name=No Radio | 9.retransmit=False | 9.rtMode=DISABLED | 9.secFreq=0 | SENT SRS Client side=1 FA-18C_hornet/100000001 [0:100/0/INTERCOM/0 1:230000000/0/AM/0 3:125000000/0/AM/0 4:239000000/0/FM/1 5:308000000/0/AM/1]
+238 retransmit 6 True
+239 tune 10 by -0.01 -> True
+240 external awacs False
+241 tune 0 by 0.001 -> True
+242 channel up 9 -> 0:
+243 external awacs False
+244 intercom 11 -> 11 | mustSend=True | unit=FA-18C_hornet/100000011/1/True
+245 DCS FA-18C_hornet/100000001/1 control=IN_COCKPIT iff=COCKPIT | mustSend=False | unit=FA-18C_hornet/100000001/1/True | SENT SRS Client side=1 FA-18C_hornet/100000001 [0:100/0/INTERCOM/0 1:230000000/0/AM/0 3:125000000/0/AM/0 4:239000000/0/FM/1 5:308000000/0/AM/1]
+246 stale | current=False
+247 DCS FA-18C_hornet/100000001/1 control=IN_COCKPIT iff=COCKPIT | current=True | iff={"control":0,"mic":1,"mode1":51,"mode2":-1,"mode3":2724,"mode4":false,"status":1} | SENT SRS Client side=1 FA-18C_hornet/100000001 [0:100/0/INTERCOM/0 1:230000000/0/AM/0 3:125000000/0/AM/0 4:239000000/0/FM/1 5:308000000/0/AM/1]
+248 channel up 9 -> 0:
+249 guard 7 True

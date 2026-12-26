@@ -1,0 +1,16 @@
+<Project Sdk="Microsoft.NET.Sdk">
+    <!-- What the windows of a server show and do, without the windows. Knows no user interface framework, so WPF and others can use the same. -->
+    <PropertyGroup>
+        <Description>View models for the windows of an SRS server, for any user interface framework with data binding.</Description>
+    </PropertyGroup>
+    <ItemGroup>
+        <PackageReference Include="CommunityToolkit.Mvvm" />
+        <PackageReference Include="NLog" />
+    </ItemGroup>
+    <ItemGroup>
+        <ProjectReference Include="..\SRS.Server.Core\SRS.Server.Core.csproj" />
+        <ProjectReference Include="..\SRS.Protocol\SRS.Protocol.csproj" />
+        <ProjectReference Include="..\SRS.Settings\SRS.Settings.csproj" />
+        <ProjectReference Include="..\SRS.Updates\SRS.Updates.csproj" />
+    </ItemGroup>
+</Project>

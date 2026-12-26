@@ -1,0 +1,140 @@
+﻿using System;
+using System.Buffers;
+using System.Collections.Frozen;
+using System.Collections.Generic;
+using System.IO;
+using System.Numerics;
+using System.Runtime.InteropServices;
+using System.Text.Json;
+using NAudio.Wave;
+using NAudio.Wave.SampleProviders;
+using NLog;
+using SRS.Audio.Effects;
+using SRS.Audio.RadioModels;
+using SRS.Audio.RadioModels.Dto;
+using SRS.Audio.Receiving;
+using SRS.Protocol.Player;
+
+
+namespace SRS.Audio.Mixing;
+
+
+internal class ClientEffectsPipeline
+{
+    private readonly IClientAudioContext _context;
+    private static readonly Logger Logger = LogManager.GetCurrentClassLogger();
+
+    public ClientEffectsPipeline(IClientAudioContext context)
+    {
+        _context = context;
+    }
+
+    /// <summary>How a radio sounds to the person who listens. The same for all: what differs is the sender's.</summary>
+    private RxRadioModel _radioModel;
+
+    private ISampleProvider BuildRXPipeline(ISampleProvider voiceProvider, RxRadioModel radioModel)
+    {
+        radioModel.RxSource.Source = voiceProvider;
+        voiceProvider = radioModel.RxEffectProvider;
+        return voiceProvider;
+    }
+
+    public int ProcessSegments(Span<float> audioOut, IReadOnlyList<TransmissionSegment> segments)
+    {
+        // one snapshot for the whole buffer
+        var settings = _context.Effects;
+        var radioEffectRatio = settings.EffectsRatio;
+        var captureFM = settings.RealisticRadioRxInterference;
+
+        using var drySourceBuffer = new PooledArray<float>(audioOut.Length);
+        var drySpan = drySourceBuffer.Array.AsSpan(0, drySourceBuffer.Length);
+        drySpan.Clear();
+
+        TransmissionSegment capturedFMSegment = null;
+        foreach (var segment in segments)
+        {
+            if (captureFM && !segment.Packet.NoAudioEffects && segment.Packet.Modulation == Modulation.FM)
+            {
+                // FM Capture effect: only the nearest is heard
+                if (capturedFMSegment == null || capturedFMSegment.Packet.RangeLoss > segment.Packet.RangeLoss)
+                {
+                    capturedFMSegment = segment;
+                }
+            }
+            else
+            {
+                // Everything, just mix.
+                // Accumulate in destination buffer.
+                Mix(drySpan, segment.Audio.AsSpan());
+            }
+        }
+
+        if (capturedFMSegment != null)
+        {
+            // Use the last one (least loss).
+            Mix(drySpan, capturedFMSegment.Audio.AsSpan());
+        }
+
+        
+
+        _radioModel ??= _context.Sounds.Models.LoadRxOrDefaultIntercom(string.Empty);
+
+        // Create dry and wet providers
+        // Wet/effected provider: must use a separate buffer to avoid double-reading
+       
+        var dryProvider = new TransmissionProvider(drySourceBuffer.Array, 0, drySourceBuffer.Length);
+
+        using var wetSourceBuffer = new PooledArray<float>(audioOut.Length);
+        var wetSpan = wetSourceBuffer.Array.AsSpan(0, wetSourceBuffer.Length);
+        drySpan.CopyTo(wetSpan);
+        var wetProvider = BuildRXPipeline(new TransmissionProvider(wetSourceBuffer.Array, 0, wetSourceBuffer.Length), _radioModel);
+
+        // Set up volume providers for wet/dry mix
+        var dryVolume = new VolumeSampleProvider(dryProvider) { Volume = 1.0f - radioEffectRatio };
+        var wetVolume = new VolumeSampleProvider(wetProvider) { Volume = radioEffectRatio };
+
+        // Mix dry and wet
+        var mixer = new MixingSampleProvider(new[] { dryVolume, wetVolume });
+
+        // Wrap with ClippingProvider if needed
+        ISampleProvider finalProvider = mixer;
+        if (settings.RadioEffectsClipping && radioEffectRatio > 0f)
+            finalProvider = new ClippingProvider(mixer, -1f, 1f);
+
+        using var mixerBuffer = new PooledArray<float>(audioOut.Length);
+        int samplesRead = 0;
+        try
+        {
+            samplesRead = finalProvider.Read(mixerBuffer.Array, 0, mixerBuffer.Length);
+            mixerBuffer.Array.AsSpan(0, samplesRead).CopyTo(audioOut);
+        }
+        catch (Exception e)
+        {
+            Logger.Error(e, "Failed to process segments: ");
+            // Something borked - reset for the next packet(s).
+            _radioModel = null;
+        }
+        
+        return samplesRead;
+    }
+
+    internal void Mix(Span<float> target, ReadOnlySpan<float> source)
+    {
+        var vectorSize = Vector<float>.Count;
+        var remainder = source.Length % vectorSize;
+
+
+        for (var i = 0; i < source.Length - remainder; i += vectorSize)
+        {
+            var v_source = Vector.LoadUnsafe(ref MemoryMarshal.GetReference(source), (nuint)i);
+            var v_current = Vector.LoadUnsafe(ref MemoryMarshal.GetReference(target), (nuint)i);
+
+            (v_current + v_source).CopyTo(target.Slice(i, vectorSize));
+        }
+
+        for (var i = source.Length - remainder; i < source.Length; ++i)
+        {
+            target[i] += source[i];
+        }
+    }
+}

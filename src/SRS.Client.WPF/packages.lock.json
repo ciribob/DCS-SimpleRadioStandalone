@@ -1,0 +1,272 @@
+{
+  "version": 2,
+  "dependencies": {
+    "net10.0-windows10.0.22621": {
+      "Extended.Wpf.Toolkit": {
+        "type": "Direct",
+        "requested": "[5.1.2, )",
+        "resolved": "5.1.2",
+        "contentHash": "xjnylqPScjYRJq5pULiSqNf7RiqOG9fgcpji83qbB2i0JSthK4i52JRYpKvDSVW4BDDVeHMjB4JQlIUcpIqGcA=="
+      },
+      "MahApps.Metro": {
+        "type": "Direct",
+        "requested": "[2.4.11, )",
+        "resolved": "2.4.11",
+        "contentHash": "pvk757N/ViZy+zlbB56AakryuZkts328M6pX2mMn/Z7r5ifkScDrS300zSBjLd+eGOPeHgUjH4f7cZbRiMyvQg==",
+        "dependencies": {
+          "ControlzEx": "[4.4.0, 6.0.0)"
+        }
+      },
+      "Microsoft.Xaml.Behaviors.Wpf": {
+        "type": "Direct",
+        "requested": "[1.1.161, )",
+        "resolved": "1.1.161",
+        "contentHash": "V20pH5zYDm6RPjqASdDiidUckWreGntPwDx1YUEMXiRqMVSHvypAiwSeET3ZwoJbFLMTsXXxqsoyhkNOB3Vp4Q=="
+      },
+      "Sentry": {
+        "type": "Direct",
+        "requested": "[6.12.0, )",
+        "resolved": "6.12.0",
+        "contentHash": "7IRSoMWSxzjD204mFrQs0+kU7/ZAQRcqNdiFB8tN9R8CxgwZvP/rrD2nuWmQnFleQwA3yZYcpR8m3EtGfP5x5w=="
+      },
+      "WebRtcVadSharp": {
+        "type": "Direct",
+        "requested": "[1.3.2, )",
+        "resolved": "1.3.2",
+        "contentHash": "OzGRrbWRCAaH5bN81wO0VtUcGLfH+oneY6XwjRqLDdYJX7GqJGJ2o+GH0kdcP3Hc1uXrqKx/TEe+Uw29b1L9mw=="
+      },
+      "Concentus": {
+        "type": "Transitive",
+        "resolved": "2.2.2",
+        "contentHash": "2B9YmHPKO+k7YpAAnqmiXwiMJnfjfj1C868RszOll2iZWLnGTAiC1q21L/d7CvTan7T+hyqU8dR0Dcy3cpjVfQ=="
+      },
+      "ControlzEx": {
+        "type": "Transitive",
+        "resolved": "4.4.0",
+        "contentHash": "pZ5z4hYWwE4R13UMCVs6vII//nL7hz+Nwn4oJlnsZJRGqJNy6Z9KnJiTZfly6lKFu0pMc1aWBZpx+VqFTQKP1Q==",
+        "dependencies": {
+          "Microsoft.Xaml.Behaviors.Wpf": "1.1.19"
+        }
+      },
+      "Microsoft.NETCore.Platforms": {
+        "type": "Transitive",
+        "resolved": "1.1.0",
+        "contentHash": "kz0PEW2lhqygehI/d6XsPCQzD7ff7gUJaVGPVETX611eadGsA3A877GdSlU0LRVMCTH/+P3o2iDTak+S08V2+A=="
+      },
+      "NETStandard.Library": {
+        "type": "Transitive",
+        "resolved": "1.6.1",
+        "contentHash": "WcSp3+vP+yHNgS8EV5J7pZ9IRpeDuARBPN28by8zqff1wJQXm26PVU8L3/fYLBJVU7BtDyqNVWq2KlCVvSSR4A==",
+        "dependencies": {
+          "Microsoft.NETCore.Platforms": "1.1.0"
+        }
+      },
+      "sharedaudio": {
+        "type": "Project"
+      },
+      "srs.adapters.dcs": {
+        "type": "Project",
+        "dependencies": {
+          "NLog": "[6.2.1, )",
+          "SRS.Client.Core": "[1.0.0, )",
+          "SRS.Client.Net": "[1.0.0, )",
+          "SRS.Protocol": "[1.0.0, )",
+          "SRS.Radios": "[1.0.0, )",
+          "SRS.Settings": "[1.0.0, )"
+        }
+      },
+      "srs.audio": {
+        "type": "Project",
+        "dependencies": {
+          "Concentus.Oggfile": "[1.0.7, )",
+          "NAudio.Core": "[2.4.0, )",
+          "NLog": "[6.2.1, )",
+          "SRS.Protocol": "[1.0.0, )"
+        }
+      },
+      "srs.audio.devices": {
+        "type": "Project",
+        "dependencies": {
+          "NAudio.Core": "[2.4.0, )",
+          "NLog": "[6.2.1, )"
+        }
+      },
+      "srs.audio.devices.wasapi": {
+        "type": "Project",
+        "dependencies": {
+          "NAudio.Wasapi": "[2.4.0, )",
+          "NLog": "[6.2.1, )",
+          "SRS.Audio.Devices": "[1.0.0, )"
+        }
+      },
+      "srs.client.core": {
+        "type": "Project",
+        "dependencies": {
+          "NAudio.Core": "[2.4.0, )",
+          "NLog": "[6.2.1, )",
+          "SRS.Audio": "[1.0.0, )",
+          "SRS.Audio.Devices": "[1.0.0, )",
+          "SRS.Client.Net": "[1.0.0, )",
+          "SRS.Input": "[1.0.0, )",
+          "SRS.Protocol": "[1.0.0, )",
+          "SRS.Radios": "[1.0.0, )",
+          "SRS.Settings": "[1.0.0, )"
+        }
+      },
+      "srs.client.desktop": {
+        "type": "Project",
+        "dependencies": {
+          "NLog": "[6.2.1, )",
+          "SRS.Adapters.DCS": "[1.0.0, )",
+          "SRS.Audio.Devices": "[1.0.0, )",
+          "SRS.Client.Core": "[1.0.0, )",
+          "SRS.Client.ViewModels": "[1.0.0, )",
+          "SRS.Input.DirectInput": "[1.0.0, )",
+          "SRS.Settings": "[1.0.0, )",
+          "SRS.Texts": "[1.0.0, )",
+          "WebRtcVadSharp": "[1.3.2, )"
+        }
+      },
+      "srs.client.net": {
+        "type": "Project",
+        "dependencies": {
+          "NLog": "[6.2.1, )",
+          "SRS.Protocol": "[1.0.0, )",
+          "SRS.Settings": "[1.0.0, )"
+        }
+      },
+      "srs.client.viewmodels": {
+        "type": "Project",
+        "dependencies": {
+          "CommunityToolkit.Mvvm": "[8.4.0, )",
+          "NLog": "[6.2.1, )",
+          "SRS.Client.Core": "[1.0.0, )",
+          "SRS.Client.Net": "[1.0.0, )",
+          "SRS.Protocol": "[1.0.0, )",
+          "SRS.Radios": "[1.0.0, )",
+          "SRS.Settings": "[1.0.0, )",
+          "SRS.Updates": "[1.0.0, )"
+        }
+      },
+      "srs.input": {
+        "type": "Project",
+        "dependencies": {
+          "NLog": "[6.2.1, )",
+          "SRS.Settings": "[1.0.0, )"
+        }
+      },
+      "srs.input.directinput": {
+        "type": "Project",
+        "dependencies": {
+          "NLog": "[6.2.1, )",
+          "SRS.Input": "[1.0.0, )",
+          "SRS.Settings": "[1.0.0, )",
+          "SharpDX": "[4.2.0, )",
+          "SharpDX.DirectInput": "[4.2.0, )",
+          "SharpDX.XInput": "[4.2.0, )"
+        }
+      },
+      "srs.protocol": {
+        "type": "Project"
+      },
+      "srs.radios": {
+        "type": "Project",
+        "dependencies": {
+          "NLog": "[6.2.1, )",
+          "SRS.Protocol": "[1.0.0, )",
+          "SRS.Settings": "[1.0.0, )"
+        }
+      },
+      "srs.settings": {
+        "type": "Project",
+        "dependencies": {
+          "NLog": "[6.2.1, )",
+          "SRS.Protocol": "[1.0.0, )"
+        }
+      },
+      "srs.texts": {
+        "type": "Project"
+      },
+      "srs.updates": {
+        "type": "Project",
+        "dependencies": {
+          "NLog": "[6.2.1, )",
+          "Octokit": "[14.0.0, )",
+          "SRS.Protocol": "[1.0.0, )"
+        }
+      },
+      "CommunityToolkit.Mvvm": {
+        "type": "CentralTransitive",
+        "requested": "[8.4.0, )",
+        "resolved": "8.4.0",
+        "contentHash": "tqVU8yc/ADO9oiTRyTnwhFN68hCwvkliMierptWOudIAvWY1mWCh5VFh+guwHJmpMwfg0J0rY+yyd5Oy7ty9Uw=="
+      },
+      "Concentus.Oggfile": {
+        "type": "CentralTransitive",
+        "requested": "[1.0.7, )",
+        "resolved": "1.0.7",
+        "contentHash": "rKWtI5oiTWqK2ol1aWvIT1BRTPi07Uo1hAet0ysQoZQqFo/mxBRwr+ERw89fIdkL3tbMf3ncoW7b3HDGx8Sk4g==",
+        "dependencies": {
+          "Concentus": "2.2.2"
+        }
+      },
+      "NAudio.Core": {
+        "type": "CentralTransitive",
+        "requested": "[2.4.0, )",
+        "resolved": "2.4.0",
+        "contentHash": "VDXi1Wp1CUFgMxYyyajaG8sM9c9v5Mf2AdJkYUnksqwENSqVlrXsPe9l/mG55pNIv9eMYXGHiIxVuhS7+a3BQg=="
+      },
+      "NAudio.Wasapi": {
+        "type": "CentralTransitive",
+        "requested": "[2.4.0, )",
+        "resolved": "2.4.0",
+        "contentHash": "DKwpFzgJkUkge4sR+5t/DND1SbuHOJXQX3BBqnmd0n/zjM/CqBqbKA1wMXKIKdN2R1PtETVDu5C9ODPif37hhw==",
+        "dependencies": {
+          "NAudio.Core": "2.4.0"
+        }
+      },
+      "NLog": {
+        "type": "CentralTransitive",
+        "requested": "[6.2.1, )",
+        "resolved": "6.2.1",
+        "contentHash": "fTGNuJyzkgDc1TBEGXF+FMT4b6kB7gygkSN3dLei2Ziiwx/rugXA+OyyFWZ60P1G/+SzzSKiWHlQ4OklC8AgRg=="
+      },
+      "Octokit": {
+        "type": "CentralTransitive",
+        "requested": "[14.0.0, )",
+        "resolved": "14.0.0",
+        "contentHash": "jGOuTH1l+TCpJH+fwYOp7USzHDuGfN1jKbLz3J2COwyn+wL08eynvpnM6rY2qkzIEXum3PN2p2QkP3BW/p9Qcw=="
+      },
+      "SharpDX": {
+        "type": "CentralTransitive",
+        "requested": "[4.2.0, )",
+        "resolved": "4.2.0",
+        "contentHash": "3pv0LFMvfK/dv1qISJnn8xBeeT6R/FRvr0EV4KI2DGsL84Qlv6P7isWqxGyU0LCwlSVCJN3jgHJ4Bl0KI2PJww==",
+        "dependencies": {
+          "NETStandard.Library": "1.6.1"
+        }
+      },
+      "SharpDX.DirectInput": {
+        "type": "CentralTransitive",
+        "requested": "[4.2.0, )",
+        "resolved": "4.2.0",
+        "contentHash": "is6Lm9zULyeTbUaLXktF+MwzmUYE8jofhA+6qgR1HBIyRJ/c2rZbeG1VvvGf4w6ktfq/q3AvUWTNzwgdU/+XOg==",
+        "dependencies": {
+          "NETStandard.Library": "1.6.1",
+          "SharpDX": "4.2.0"
+        }
+      },
+      "SharpDX.XInput": {
+        "type": "CentralTransitive",
+        "requested": "[4.2.0, )",
+        "resolved": "4.2.0",
+        "contentHash": "mH3soea+aVUaTuFrkwx+zohklDvCczcgtuTiZJbOCyS5GZ/F9se4BsRJ86xTA9baf0drXYbZQj152PN7lnjiwg==",
+        "dependencies": {
+          "NETStandard.Library": "1.6.1",
+          "SharpDX": "4.2.0"
+        }
+      }
+    },
+    "net10.0-windows10.0.22621/win-x64": {}
+  }
+}

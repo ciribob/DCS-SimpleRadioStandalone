@@ -152,7 +152,7 @@ local function exportRadioCH47F(_data, SR)
         
         _pilotCopilotRadios(657,-1)
 
-        _data.capabilities = { dcsPtt = false, dcsIFF = false, dcsRadioSwitch = true, intercomHotMic = false, desc = "" }
+        _data.capabilities = { dcsPtt = false, dcsIFF = false, dcsRadioSwitch = false, intercomHotMic = false, desc = "" }
     else
         _data.radios[1].volume = 1.0
         _data.radios[2].volume = 1.0

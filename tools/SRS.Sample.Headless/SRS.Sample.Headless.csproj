@@ -1,0 +1,16 @@
+<Project Sdk="Microsoft.NET.Sdk">
+    <!-- Shows how to build a program on SRS.Client.Core. Not part of a release. -->
+    <PropertyGroup>
+        <OutputType>Exe</OutputType>
+        <PlatformTarget>x64</PlatformTarget>
+        <!-- its own, not that of SRS -->
+        <AssemblyVersion>0.1.0.0</AssemblyVersion>
+        <IsPackable>false</IsPackable>
+    </PropertyGroup>
+    <ItemGroup>
+        <ProjectReference Include="..\..\src\SRS.Client.Core\SRS.Client.Core.csproj" />
+        <!-- the native libraries for Opus -->
+        <ProjectReference Include="..\..\src\SharedAudio\SharedAudio.csproj" />
+    </ItemGroup>
+    <Import Project="..\..\src\ProgramFiles.props" />
+</Project>

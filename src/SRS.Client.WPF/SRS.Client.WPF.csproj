@@ -1,0 +1,53 @@
+﻿<Project Sdk="Microsoft.NET.Sdk">
+    <PropertyGroup>
+        <TargetFramework>net10.0-windows10.0.22621.0</TargetFramework>
+        <OutputType>WinExe</OutputType>
+        <RootNamespace>SRS.Client.WPF</RootNamespace>
+        <AssemblyName>SR-ClientRadio</AssemblyName>
+        <UseWindowsForms>true</UseWindowsForms>
+        <UseWPF>true</UseWPF>
+        <AllowUnsafeBlocks>true</AllowUnsafeBlocks>
+        <ApplicationIcon>audio-headset.ico</ApplicationIcon>
+        <RuntimeIdentifier>win-x64</RuntimeIdentifier>
+        <CockpitSounds>true</CockpitSounds>
+        <StartupObject>SRS.Client.WPF.App</StartupObject>
+        <ApplicationManifest>Properties\app.manifest</ApplicationManifest>
+    </PropertyGroup>
+    <ItemGroup>
+        <None Update="NLog.config" CopyToOutputDirectory="PreserveNewest" />
+    </ItemGroup>
+    <Import Project="..\ProgramFiles.props" />
+    <ItemGroup>
+        <InternalsVisibleTo Include="SRS.Programs.Tests" />
+    </ItemGroup>
+    <ItemGroup>
+        <ProjectReference Include="..\SRS.Texts\SRS.Texts.csproj" />
+        <ProjectReference Include="..\SRS.Adapters.DCS\SRS.Adapters.DCS.csproj" />
+        <ProjectReference Include="..\SRS.Client.Core\SRS.Client.Core.csproj" />
+        <ProjectReference Include="..\SRS.Audio.Devices.Wasapi\SRS.Audio.Devices.Wasapi.csproj" />
+        <ProjectReference Include="..\SRS.Client.Desktop\SRS.Client.Desktop.csproj" />
+        <ProjectReference Include="..\SRS.Client.Net\SRS.Client.Net.csproj" />
+        <ProjectReference Include="..\SRS.Client.ViewModels\SRS.Client.ViewModels.csproj" />
+        <ProjectReference Include="..\SRS.Radios\SRS.Radios.csproj" />
+        <ProjectReference Include="..\SRS.Updates\SRS.Updates.csproj" />
+        <ProjectReference Include="..\SharedAudio\SharedAudio.csproj" />
+    </ItemGroup>
+    <ItemGroup>
+        <Resource Include="audio-headset.ico" />
+    </ItemGroup>
+    <ItemGroup>
+        <Resource Include="status-disconnected-game.png" />
+        <Resource Include="status-connected.png" />
+        <Resource Include="status-disconnected-error.png" />
+        <Resource Include="status-disconnected.png" />
+    </ItemGroup>
+    <ItemGroup>
+        <PackageReference Include="Extended.Wpf.Toolkit" />
+        <PackageReference Include="MahApps.Metro" />
+        <PackageReference Include="Microsoft.Xaml.Behaviors.Wpf" />
+        <PackageReference Include="Sentry" />
+        <ProjectReference Include="..\SRS.Input.DirectInput\SRS.Input.DirectInput.csproj" />
+        <!-- its native library only reaches projects that reference it themselves -->
+        <PackageReference Include="WebRtcVadSharp" />
+    </ItemGroup>
+</Project>

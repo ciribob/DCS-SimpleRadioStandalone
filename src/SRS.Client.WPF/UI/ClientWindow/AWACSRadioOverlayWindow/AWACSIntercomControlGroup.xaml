@@ -1,0 +1,55 @@
+﻿<UserControl
+    x:Class="SRS.Client.WPF.UI.ClientWindow.AWACSRadioOverlayWindow.IntercomControlGroup"
+    xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:vc="clr-namespace:SRS.Client.WPF.Utils.ValueConverters"
+    xmlns:xctk="http://schemas.xceed.com/wpf/xaml/toolkit"
+    xmlns:p="clr-namespace:SRS.Texts;assembly=SRS.Texts"
+    Name="RadioControlContainer"
+    Width="310"
+    Height="35">
+
+    <StackPanel Orientation="Horizontal">
+
+        <TextBlock x:Name="RadioLabel"
+                   Width="75"
+                   Margin="2"
+                   HorizontalAlignment="Center"
+                   VerticalAlignment="Center"
+                   FontSize="10"
+                   Foreground="#E7E7E7"
+                   Padding="0"
+                   Style="{x:Null}"
+                   Text="{Binding Label}"
+                   TextAlignment="Center" />
+
+        <Ellipse x:Name="RadioActive"
+                 Width="12"
+                 Height="12"
+                 Margin="2"
+                 HorizontalAlignment="Right"
+                 VerticalAlignment="Center"
+                 Fill="{Binding Light, Converter={x:Static vc:OverlayBrushConverter.Instance}}"
+                 MouseDown="Radio_MouseDown"
+                 Stroke="Black"
+                 Style="{x:Null}"
+                 ToolTip="{x:Static p:ClientTexts.ToolTipSelectedRadio}" />
+        <Slider x:Name="RadioVolume"
+                Width="115"
+                Height="20"
+                Margin="2"
+                IsEnabled="{Binding CanChangeVolume}"
+                Maximum="100"
+                Style="{x:Null}" Value="{Binding Volume}" />
+
+        <xctk:IntegerUpDown Name="IntercomNumberSpinner"
+                            Width="50"
+                            Height="20"
+                            Margin="5"
+                            VerticalAlignment="Center"
+                            Maximum="30"
+                            Minimum="1"
+                            Value="{Binding Number}" IsEnabled="{Binding CanChangeNumber}" />
+
+    </StackPanel>
+</UserControl>

@@ -1,5 +1,5 @@
 local function exportRadioAH6J(_data, SR)
-    _data.capabilities = { dcsPtt = false, dcsIFF = false, dcsRadioSwitch = true, intercomHotMic = true, desc = "" }
+    _data.capabilities = { dcsPtt = false, dcsIFF = false, dcsRadioSwitch = false, intercomHotMic = true, desc = "" }
 
     -- All param handles, from Cockpit/Scripts/Radios/
     local devices = {

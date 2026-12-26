@@ -1,0 +1,42 @@
+﻿using System;
+using NLog;
+using SRS.Audio.ThirdParty.Opus.Core;
+using SRS.Protocol;
+
+namespace SRS.Audio.Receiving;
+
+internal abstract class AudioProvider
+{
+
+    protected static readonly Logger Logger = LogManager.GetCurrentClassLogger();
+
+    protected OpusDecoder _decoder;
+
+    protected AudioProvider()
+    {
+        _decoder = OpusDecoder.Create(Constants.OUTPUT_SAMPLE_RATE, 1);
+        _decoder.ForwardErrorCorrection = false;
+        _decoder.MaxDataBytes = Constants.OUTPUT_SAMPLE_RATE * 4;
+    }
+
+    public long LastUpdate { get; set; }
+
+    //is it a new transmission?
+    protected bool LikelyNewTransmission()
+    {
+        //400 ms since last update
+        var now = MonotonicClock.Ticks;
+
+        return TimeSpan.FromTicks(now - LastUpdate) > VoiceJitterBuffer.JITTER_MS;
+    }
+
+    public abstract int AddClientAudioSamples(ClientAudio audio);
+
+
+    //destructor to clear up opus
+    ~AudioProvider()
+    {
+        _decoder?.Dispose();
+        _decoder = null;
+    }
+}

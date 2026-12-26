@@ -1,0 +1,26 @@
+<Project Sdk="Microsoft.NET.Sdk">
+    <PropertyGroup>
+        <TargetFramework>net10.0-windows10.0.22621.0</TargetFramework>
+        <RuntimeIdentifiers>win-x64</RuntimeIdentifiers>
+        <UseWPF>true</UseWPF>
+        <RuntimeIdentifier>win-x64</RuntimeIdentifier>
+        <SelfContained>false</SelfContained>
+    </PropertyGroup>
+    <ItemGroup>
+        <!-- its native library only reaches projects that reference it themselves -->
+        <PackageReference Include="WebRtcVadSharp" />
+    </ItemGroup>
+    <ItemGroup>
+        <Compile Include="..\Support\FakeDesktop.cs" Link="Support\FakeDesktop.cs" />
+        <Compile Include="..\Support\RecordingServer.cs" Link="Support\RecordingServer.cs" />
+        <Compile Include="..\..\tools\Installer\ClosedServer.cs" Link="Installer\ClosedServer.cs" />
+        <Compile Include="..\..\tools\Installer\Installation.cs" Link="Installer\Installation.cs" />
+        <Compile Include="..\..\tools\Installer\ShortcutHelper.cs" Link="Installer\ShortcutHelper.cs" />
+        <Compile Include="..\..\tools\UpdateOptions.cs" Link="Installer\UpdateOptions.cs" />
+    </ItemGroup>
+    <ItemGroup>
+        <ProjectReference Include="..\..\src\SRS.Client.WPF\SRS.Client.WPF.csproj" />
+        <ProjectReference Include="..\..\src\SRS.ExternalAudio\SRS.ExternalAudio.csproj" />
+        <ProjectReference Include="..\..\src\SRS.Server.WPF\SRS.Server.WPF.csproj" />
+    </ItemGroup>
+</Project>

@@ -1,0 +1,10 @@
+<Project Sdk="Microsoft.NET.Sdk">
+    <!-- What SRS needs from microphones and speakers, whatever system they belong to. Knows no real device. -->
+    <PropertyGroup>
+        <Description>What SRS needs from microphones and speakers, whatever system they belong to.</Description>
+    </PropertyGroup>
+    <ItemGroup>
+        <PackageReference Include="NAudio.Core" />
+        <PackageReference Include="NLog" />
+    </ItemGroup>
+</Project>

@@ -1,0 +1,15 @@
+<Project Sdk="Microsoft.NET.Sdk">
+    <!-- The settings of the client, its profiles and the server, and the files they are kept in. -->
+    <PropertyGroup>
+        <Description>The settings of an SRS client, its profiles and a server, and the files they are kept in.</Description>
+    </PropertyGroup>
+    <ItemGroup>
+        <InternalsVisibleTo Include="SRS.Settings.Tests" />
+    </ItemGroup>
+    <ItemGroup>
+        <PackageReference Include="NLog" />
+    </ItemGroup>
+    <ItemGroup>
+        <ProjectReference Include="..\SRS.Protocol\SRS.Protocol.csproj" />
+    </ItemGroup>
+</Project>

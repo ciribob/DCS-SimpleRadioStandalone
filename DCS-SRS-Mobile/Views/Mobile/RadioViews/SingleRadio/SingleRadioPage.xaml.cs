@@ -44,7 +44,7 @@ public partial class SingleRadioPage : ContentPage
                 Coalition = 1,
                 Name = "Android",
                 LatLngPosition = new LatLngPosition(),
-                RadioInfo = ClientStateSingleton.Instance.DcsPlayerRadioInfo.ConvertToRadioBase()
+                RadioInfo = ClientStateSingleton.Instance.DcsPlayerRadioInfo.ToData()
             }
         });
 

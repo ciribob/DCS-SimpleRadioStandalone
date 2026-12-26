@@ -1,0 +1,16 @@
+<Project Sdk="Microsoft.NET.Sdk">
+    <!-- Asks GitHub whether there is a newer SRS, and starts the Windows auto updater if there is one to start. -->
+    <PropertyGroup>
+        <Description>Asks GitHub whether there is a newer SRS.</Description>
+    </PropertyGroup>
+    <ItemGroup>
+        <InternalsVisibleTo Include="SRS.Client.Tests" />
+    </ItemGroup>
+    <ItemGroup>
+        <PackageReference Include="NLog" />
+        <PackageReference Include="Octokit" />
+    </ItemGroup>
+    <ItemGroup>
+        <ProjectReference Include="..\SRS.Protocol\SRS.Protocol.csproj" />
+    </ItemGroup>
+</Project>

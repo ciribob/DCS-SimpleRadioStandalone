@@ -1,0 +1,20 @@
+<Project Sdk="Microsoft.NET.Sdk">
+    <!-- Links a client to DCS and the programs used with it: LotATC and VAICOM. -->
+    <PropertyGroup>
+        <Description>Links an SRS client to DCS World, LotATC and VAICOM.</Description>
+    </PropertyGroup>
+    <ItemGroup>
+        <InternalsVisibleTo Include="SRS.Programs.Tests" />
+        <InternalsVisibleTo Include="SRS.Protocol.Tests" />
+    </ItemGroup>
+    <ItemGroup>
+        <PackageReference Include="NLog" />
+    </ItemGroup>
+    <ItemGroup>
+        <ProjectReference Include="..\SRS.Client.Core\SRS.Client.Core.csproj" />
+        <ProjectReference Include="..\SRS.Client.Net\SRS.Client.Net.csproj" />
+        <ProjectReference Include="..\SRS.Protocol\SRS.Protocol.csproj" />
+        <ProjectReference Include="..\SRS.Radios\SRS.Radios.csproj" />
+        <ProjectReference Include="..\SRS.Settings\SRS.Settings.csproj" />
+    </ItemGroup>
+</Project>

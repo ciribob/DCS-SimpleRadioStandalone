@@ -1,0 +1,10 @@
+<Project Sdk="Microsoft.NET.Sdk">
+    <!-- No code: the native libraries of SRS.Audio, for the programs that use it. -->
+    <PropertyGroup>
+        <TargetFramework>net10.0</TargetFramework>
+        <RuntimeIdentifiers>win-x64;linux-x64</RuntimeIdentifiers>
+    </PropertyGroup>
+    <ItemGroup>
+        <None Update="*.dll;*.so" CopyToOutputDirectory="PreserveNewest" />
+    </ItemGroup>
+</Project>

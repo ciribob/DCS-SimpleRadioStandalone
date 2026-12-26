@@ -1,0 +1,20 @@
+<Project>
+    <Import Project="../Directory.Build.props" />
+    <!-- Those that need no Windows also run on Linux, with the framework of the libraries -->
+    <PropertyGroup>
+        <TargetFramework>net10.0</TargetFramework>
+        <RuntimeIdentifiers>win-x64;linux-x64</RuntimeIdentifiers>
+        <OutputType>Library</OutputType>
+    </PropertyGroup>
+    <ItemGroup>
+        <PackageReference Include="coverlet.collector" />
+        <PackageReference Include="Microsoft.NET.Test.Sdk" />
+        <PackageReference Include="MSTest.TestAdapter" />
+        <PackageReference Include="MSTest.TestFramework" />
+    </ItemGroup>
+    <ItemGroup>
+        <Compile Include="$(MSBuildThisFileDirectory)Support/Golden.cs" Link="Support/Golden.cs" />
+        <!-- golden files, also copied to the output for builds whose source paths are mapped -->
+        <None Include="**/Golden/**" Exclude="bin/**;obj/**" CopyToOutputDirectory="PreserveNewest" />
+    </ItemGroup>
+</Project>

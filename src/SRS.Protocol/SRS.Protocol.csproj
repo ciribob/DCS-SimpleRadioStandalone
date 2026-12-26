@@ -1,0 +1,15 @@
+<Project Sdk="Microsoft.NET.Sdk">
+    <!--
+        What SRS programs send each other: messages, voice packets, players and radios.
+        It has no dependencies, so anything that talks to SRS can use it. Keep it that way.
+    -->
+    <PropertyGroup>
+        <IsAotCompatible>true</IsAotCompatible>
+        <Description>What SRS programs send each other: messages, voice packets, players and radios. No dependencies.</Description>
+    </PropertyGroup>
+    <ItemGroup>
+        <InternalsVisibleTo Include="SRS.Protocol.Tests" />
+        <InternalsVisibleTo Include="SRS.Client.Tests" />
+        <InternalsVisibleTo Include="SRS.Server.Tests" />
+    </ItemGroup>
+</Project>

@@ -1,0 +1,6 @@
+<Project>
+    <!-- In the package: gives programs the radios of External AWACS mode, which SRS.Radios looks for beside the program. -->
+    <ItemGroup>
+        <None Include="$(MSBuildThisFileDirectory)..\Files\awacs-radios.json" Link="awacs-radios.json" CopyToOutputDirectory="PreserveNewest" Visible="false" />
+    </ItemGroup>
+</Project>

@@ -1,0 +1,18 @@
+<Project Sdk="Microsoft.NET.Sdk">
+    <!-- Decoding, effects, mixing and sound devices -->
+    <ItemGroup>
+        <Compile Include="../Support/FakeAudioBackend.cs" Link="Support/FakeAudioBackend.cs" />
+        <Compile Include="../Support/MemorySettings.cs" Link="Support/MemorySettings.cs" />
+        <Compile Include="../Support/TestAudioContext.cs" Link="Support/TestAudioContext.cs" />
+        <Compile Include="../Support/TestServer.cs" Link="Support/TestServer.cs" />
+    </ItemGroup>
+    <ItemGroup>
+        <ProjectReference Include="../../src/SRS.Audio/SRS.Audio.csproj" />
+        <ProjectReference Include="../../src/SRS.Audio.Devices.Wasapi/SRS.Audio.Devices.Wasapi.csproj" />
+        <ProjectReference Include="../../src/SRS.Server.Core/SRS.Server.Core.csproj" />
+    </ItemGroup>
+    <ItemGroup>
+        <None Include="../../src/SharedAudio/*.dll;../../src/SharedAudio/*.so" Link="%(Filename)%(Extension)" CopyToOutputDirectory="PreserveNewest" />
+    </ItemGroup>
+    <Import Project="../../src/ProgramFiles.props" />
+</Project>

@@ -1,0 +1,18 @@
+<Project Sdk="Microsoft.NET.Sdk">
+    <!-- A player's radios: their state, what the controls do to it, what a game changes, and what they can hear. -->
+    <PropertyGroup>
+        <Description>The radios of an SRS player: their state, what the controls do to it, and what they can hear.</Description>
+    </PropertyGroup>
+    <ItemGroup>
+        <None Remove="Files\**" />
+        <None Include="Files\awacs-radios.json" Pack="true" PackagePath="Files/" Visible="false" />
+        <None Update="SRS.Radios.targets" Pack="true" PackagePath="buildTransitive/;build/" />
+    </ItemGroup>
+    <ItemGroup>
+        <PackageReference Include="NLog" />
+    </ItemGroup>
+    <ItemGroup>
+        <ProjectReference Include="..\SRS.Protocol\SRS.Protocol.csproj" />
+        <ProjectReference Include="..\SRS.Settings\SRS.Settings.csproj" />
+    </ItemGroup>
+</Project>

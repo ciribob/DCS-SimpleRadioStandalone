@@ -1,0 +1,274 @@
+server and clients.Client.ClientGuid: String
+server and clients.Client.Name: String
+server and clients.Client.Coalition: Int32
+server and clients.Client.AllowRecord: Boolean
+server and clients.Client.Seat: Int32
+server and clients.Client.RadioInfo.ambient.abType: String
+server and clients.Client.RadioInfo.ambient.vol: Single
+server and clients.Client.RadioInfo.iff.control: 0=COCKPIT, 1=OVERLAY, 2=DISABLED
+server and clients.Client.RadioInfo.iff.mic: Int32
+server and clients.Client.RadioInfo.iff.mode1: Int32
+server and clients.Client.RadioInfo.iff.mode2: Int32
+server and clients.Client.RadioInfo.iff.mode3: Int32
+server and clients.Client.RadioInfo.iff.mode4: Boolean
+server and clients.Client.RadioInfo.iff.status: 0=OFF, 1=NORMAL, 2=IDENT
+server and clients.Client.RadioInfo.radios[].IntercomUnitId: UInt32
+server and clients.Client.RadioInfo.radios[].Model: String
+server and clients.Client.RadioInfo.radios[].Name: String
+server and clients.Client.RadioInfo.radios[].enc: Boolean
+server and clients.Client.RadioInfo.radios[].encKey: Byte
+server and clients.Client.RadioInfo.radios[].freq: Double
+server and clients.Client.RadioInfo.radios[].modulation: 0=AM, 1=FM, 2=INTERCOM, 3=DISABLED, 4=HAVEQUICK, 5=SATCOM, 6=MIDS, 7=SINCGARS
+server and clients.Client.RadioInfo.radios[].retransmit: Boolean
+server and clients.Client.RadioInfo.radios[].secFreq: Double
+server and clients.Client.RadioInfo.unit: String
+server and clients.Client.RadioInfo.unitId: UInt32
+server and clients.Client.LatLngPosition.alt: Double
+server and clients.Client.LatLngPosition.lat: Double
+server and clients.Client.LatLngPosition.lng: Double
+server and clients.Client.Gateway: Boolean
+server and clients.Client.DISEntityId: Int32
+server and clients.Client.GatewayClient: Boolean
+server and clients.MsgType: 0=UPDATE, 1=PING, 2=SYNC, 3=RADIO_UPDATE, 4=SERVER_SETTINGS, 5=CLIENT_DISCONNECT, 6=VERSION_MISMATCH, 7=EXTERNAL_AWACS_MODE_PASSWORD, 8=EXTERNAL_AWACS_MODE_DISCONNECT, 9=GATEWAY_CLIENT_FULL_UPDATE, 10=GATEWAY_CLIENT_METADATA_UPDATE, 11=GATEWAY_CLIENT_DISCONNECT
+server and clients.Clients[].ClientGuid: String
+server and clients.Clients[].Name: String
+server and clients.Clients[].Coalition: Int32
+server and clients.Clients[].AllowRecord: Boolean
+server and clients.Clients[].Seat: Int32
+server and clients.Clients[].RadioInfo.ambient.abType: String
+server and clients.Clients[].RadioInfo.ambient.vol: Single
+server and clients.Clients[].RadioInfo.iff.control: 0=COCKPIT, 1=OVERLAY, 2=DISABLED
+server and clients.Clients[].RadioInfo.iff.mic: Int32
+server and clients.Clients[].RadioInfo.iff.mode1: Int32
+server and clients.Clients[].RadioInfo.iff.mode2: Int32
+server and clients.Clients[].RadioInfo.iff.mode3: Int32
+server and clients.Clients[].RadioInfo.iff.mode4: Boolean
+server and clients.Clients[].RadioInfo.iff.status: 0=OFF, 1=NORMAL, 2=IDENT
+server and clients.Clients[].RadioInfo.radios[].IntercomUnitId: UInt32
+server and clients.Clients[].RadioInfo.radios[].Model: String
+server and clients.Clients[].RadioInfo.radios[].Name: String
+server and clients.Clients[].RadioInfo.radios[].enc: Boolean
+server and clients.Clients[].RadioInfo.radios[].encKey: Byte
+server and clients.Clients[].RadioInfo.radios[].freq: Double
+server and clients.Clients[].RadioInfo.radios[].modulation: 0=AM, 1=FM, 2=INTERCOM, 3=DISABLED, 4=HAVEQUICK, 5=SATCOM, 6=MIDS, 7=SINCGARS
+server and clients.Clients[].RadioInfo.radios[].retransmit: Boolean
+server and clients.Clients[].RadioInfo.radios[].secFreq: Double
+server and clients.Clients[].RadioInfo.unit: String
+server and clients.Clients[].RadioInfo.unitId: UInt32
+server and clients.Clients[].LatLngPosition.alt: Double
+server and clients.Clients[].LatLngPosition.lat: Double
+server and clients.Clients[].LatLngPosition.lng: Double
+server and clients.Clients[].Gateway: Boolean
+server and clients.Clients[].DISEntityId: Int32
+server and clients.Clients[].GatewayClient: Boolean
+server and clients.ServerSettings: any names
+server and clients.ExternalAWACSModePassword: String
+server and clients.Version: String
+
+client list for programs.Clients[].ClientGuid: String
+client list for programs.Clients[].Name: String
+client list for programs.Clients[].Coalition: Int32
+client list for programs.Clients[].AllowRecord: Boolean
+client list for programs.Clients[].Seat: Int32
+client list for programs.Clients[].RadioInfo.ambient.abType: String
+client list for programs.Clients[].RadioInfo.ambient.vol: Single
+client list for programs.Clients[].RadioInfo.iff.control: 0=COCKPIT, 1=OVERLAY, 2=DISABLED
+client list for programs.Clients[].RadioInfo.iff.mic: Int32
+client list for programs.Clients[].RadioInfo.iff.mode1: Int32
+client list for programs.Clients[].RadioInfo.iff.mode2: Int32
+client list for programs.Clients[].RadioInfo.iff.mode3: Int32
+client list for programs.Clients[].RadioInfo.iff.mode4: Boolean
+client list for programs.Clients[].RadioInfo.iff.status: 0=OFF, 1=NORMAL, 2=IDENT
+client list for programs.Clients[].RadioInfo.radios[].IntercomUnitId: UInt32
+client list for programs.Clients[].RadioInfo.radios[].Model: String
+client list for programs.Clients[].RadioInfo.radios[].Name: String
+client list for programs.Clients[].RadioInfo.radios[].enc: Boolean
+client list for programs.Clients[].RadioInfo.radios[].encKey: Byte
+client list for programs.Clients[].RadioInfo.radios[].freq: Double
+client list for programs.Clients[].RadioInfo.radios[].modulation: 0=AM, 1=FM, 2=INTERCOM, 3=DISABLED, 4=HAVEQUICK, 5=SATCOM, 6=MIDS, 7=SINCGARS
+client list for programs.Clients[].RadioInfo.radios[].retransmit: Boolean
+client list for programs.Clients[].RadioInfo.radios[].secFreq: Double
+client list for programs.Clients[].RadioInfo.unit: String
+client list for programs.Clients[].RadioInfo.unitId: UInt32
+client list for programs.Clients[].LatLngPosition.alt: Double
+client list for programs.Clients[].LatLngPosition.lat: Double
+client list for programs.Clients[].LatLngPosition.lng: Double
+client list for programs.Clients[].Gateway: Boolean
+client list for programs.Clients[].DISEntityId: Int32
+client list for programs.Clients[].GatewayClient: Boolean
+client list for programs.ServerVersion: String
+
+AWACS radios file.channel: Int32
+AWACS radios file.enc: Boolean
+AWACS radios file.encKey: Byte
+AWACS radios file.encMode: Int32
+AWACS radios file.expansion: Boolean
+AWACS radios file.freq: Double
+AWACS radios file.freqMax: Double
+AWACS radios file.freqMin: Double
+AWACS radios file.freqMode: Int32
+AWACS radios file.guardFreqMode: Int32
+AWACS radios file.modulation: 0=AM, 1=FM, 2=INTERCOM, 3=DISABLED, 4=HAVEQUICK, 5=SATCOM, 6=MIDS, 7=SINCGARS
+AWACS radios file.name: String
+AWACS radios file.model: String
+AWACS radios file.rtMode: Int32
+AWACS radios file.rxOnly: Boolean
+AWACS radios file.secFreq: Double
+AWACS radios file.volMode: Int32
+AWACS radios file.simul: Boolean
+
+server presets.Name: String
+server presets.Frequency: Double
+
+radios from DCS.ambient.abType: String
+radios from DCS.ambient.vol: Single
+radios from DCS.capabilities.dcsPtt: Boolean
+radios from DCS.capabilities.dcsIFF: Boolean
+radios from DCS.capabilities.dcsRadioSwitch: Boolean
+radios from DCS.capabilities.intercomHotMic: Boolean
+radios from DCS.capabilities.desc: String
+radios from DCS.control: 0=HOTAS, 1=IN_COCKPIT
+radios from DCS.iff.control: 0=COCKPIT, 1=OVERLAY, 2=DISABLED
+radios from DCS.iff.mic: Int32
+radios from DCS.iff.mode1: Int32
+radios from DCS.iff.mode2: Int32
+radios from DCS.iff.mode3: Int32
+radios from DCS.iff.mode4: Boolean
+radios from DCS.iff.status: 0=OFF, 1=NORMAL, 2=IDENT
+radios from DCS.inAircraft: Boolean
+radios from DCS.intercomHotMic: Boolean
+radios from DCS.latLng.alt: Double
+radios from DCS.latLng.lat: Double
+radios from DCS.latLng.lng: Double
+radios from DCS.name: String
+radios from DCS.ptt: Boolean
+radios from DCS.radios[].IntercomUnitId: UInt32
+radios from DCS.radios[].channel: Int32
+radios from DCS.radios[].enc: Boolean
+radios from DCS.radios[].encKey: Byte
+radios from DCS.radios[].encMode: 0=NO_ENCRYPTION, 1=ENCRYPTION_JUST_OVERLAY, 2=ENCRYPTION_FULL, 3=ENCRYPTION_COCKPIT_TOGGLE_OVERLAY_CODE
+radios from DCS.radios[].expansion: Boolean
+radios from DCS.radios[].freq: Double
+radios from DCS.radios[].freqMax: Double
+radios from DCS.radios[].freqMin: Double
+radios from DCS.radios[].freqMode: 0=COCKPIT, 1=OVERLAY
+radios from DCS.radios[].guardFreqMode: 0=COCKPIT, 1=OVERLAY
+radios from DCS.radios[].modulation: 0=AM, 1=FM, 2=INTERCOM, 3=DISABLED, 4=HAVEQUICK, 5=SATCOM, 6=MIDS, 7=SINCGARS
+radios from DCS.radios[].name: String
+radios from DCS.radios[].model: String
+radios from DCS.radios[].retransmit: Boolean
+radios from DCS.radios[].rtMode: 0=COCKPIT, 1=OVERLAY, 2=DISABLED
+radios from DCS.radios[].rxOnly: Boolean
+radios from DCS.radios[].secFreq: Double
+radios from DCS.radios[].simul: Boolean
+radios from DCS.radios[].volMode: 0=COCKPIT, 1=OVERLAY
+radios from DCS.radios[].volume: Single
+radios from DCS.seat: Int32
+radios from DCS.selected: Int16
+radios from DCS.simultaneousTransmission: Boolean
+radios from DCS.simultaneousTransmissionControl: 0=EXTERNAL_GAME_CONTROL, 1=ENABLED_INTERNAL_SRS_CONTROLS
+radios from DCS.unit: String
+radios from DCS.unitId: UInt32
+
+player from DCS.LngLngPosition.alt: Double
+player from DCS.LngLngPosition.lat: Double
+player from DCS.LngLngPosition.lng: Double
+player from DCS.name: String
+player from DCS.seat: Int32
+player from DCS.side: Int32
+
+state for programs.RadioInfo.ambient.abType: String
+state for programs.RadioInfo.ambient.vol: Single
+state for programs.RadioInfo.capabilities.dcsPtt: Boolean
+state for programs.RadioInfo.capabilities.dcsIFF: Boolean
+state for programs.RadioInfo.capabilities.dcsRadioSwitch: Boolean
+state for programs.RadioInfo.capabilities.intercomHotMic: Boolean
+state for programs.RadioInfo.capabilities.desc: String
+state for programs.RadioInfo.control: 0=HOTAS, 1=IN_COCKPIT
+state for programs.RadioInfo.iff.control: 0=COCKPIT, 1=OVERLAY, 2=DISABLED
+state for programs.RadioInfo.iff.mic: Int32
+state for programs.RadioInfo.iff.mode1: Int32
+state for programs.RadioInfo.iff.mode2: Int32
+state for programs.RadioInfo.iff.mode3: Int32
+state for programs.RadioInfo.iff.mode4: Boolean
+state for programs.RadioInfo.iff.status: 0=OFF, 1=NORMAL, 2=IDENT
+state for programs.RadioInfo.inAircraft: Boolean
+state for programs.RadioInfo.intercomHotMic: Boolean
+state for programs.RadioInfo.latLng.alt: Double
+state for programs.RadioInfo.latLng.lat: Double
+state for programs.RadioInfo.latLng.lng: Double
+state for programs.RadioInfo.name: String
+state for programs.RadioInfo.ptt: Boolean
+state for programs.RadioInfo.radios[].IntercomUnitId: UInt32
+state for programs.RadioInfo.radios[].channel: Int32
+state for programs.RadioInfo.radios[].enc: Boolean
+state for programs.RadioInfo.radios[].encKey: Byte
+state for programs.RadioInfo.radios[].encMode: 0=NO_ENCRYPTION, 1=ENCRYPTION_JUST_OVERLAY, 2=ENCRYPTION_FULL, 3=ENCRYPTION_COCKPIT_TOGGLE_OVERLAY_CODE
+state for programs.RadioInfo.radios[].expansion: Boolean
+state for programs.RadioInfo.radios[].freq: Double
+state for programs.RadioInfo.radios[].freqMax: Double
+state for programs.RadioInfo.radios[].freqMin: Double
+state for programs.RadioInfo.radios[].freqMode: 0=COCKPIT, 1=OVERLAY
+state for programs.RadioInfo.radios[].guardFreqMode: 0=COCKPIT, 1=OVERLAY
+state for programs.RadioInfo.radios[].modulation: 0=AM, 1=FM, 2=INTERCOM, 3=DISABLED, 4=HAVEQUICK, 5=SATCOM, 6=MIDS, 7=SINCGARS
+state for programs.RadioInfo.radios[].name: String
+state for programs.RadioInfo.radios[].model: String
+state for programs.RadioInfo.radios[].retransmit: Boolean
+state for programs.RadioInfo.radios[].rtMode: 0=COCKPIT, 1=OVERLAY, 2=DISABLED
+state for programs.RadioInfo.radios[].rxOnly: Boolean
+state for programs.RadioInfo.radios[].secFreq: Double
+state for programs.RadioInfo.radios[].simul: Boolean
+state for programs.RadioInfo.radios[].volMode: 0=COCKPIT, 1=OVERLAY
+state for programs.RadioInfo.radios[].volume: Single
+state for programs.RadioInfo.seat: Int32
+state for programs.RadioInfo.selected: Int16
+state for programs.RadioInfo.simultaneousTransmission: Boolean
+state for programs.RadioInfo.simultaneousTransmissionControl: 0=EXTERNAL_GAME_CONTROL, 1=ENABLED_INTERNAL_SRS_CONTROLS
+state for programs.RadioInfo.unit: String
+state for programs.RadioInfo.unitId: UInt32
+state for programs.RadioSendingState.IsSending: Boolean
+state for programs.RadioSendingState.SendingOn: Int32
+state for programs.RadioSendingState.IsEncrypted: Int32
+state for programs.RadioReceivingState[].LastReceivedAt: Int64
+state for programs.RadioReceivingState[].IsSecondary: Boolean
+state for programs.RadioReceivingState[].IsSimultaneous: Boolean
+state for programs.RadioReceivingState[].ReceivedOn: Int32
+state for programs.RadioReceivingState[].PlayedEndOfTransmission: Boolean
+state for programs.RadioReceivingState[].SentBy: String
+state for programs.RadioReceivingState[].IsReceiving (only written): Boolean
+state for programs.ClientCountConnected: Int32
+state for programs.TunedClients[]: Int32
+
+line of sight to DCS.id: String
+line of sight to DCS.lat: Double
+line of sight to DCS.lng: Double
+line of sight to DCS.alt: Double
+
+line of sight from DCS.id: String
+line of sight from DCS.los: Single
+
+line of sight to LotATC.long1: Double
+line of sight to LotATC.lat1: Double
+line of sight to LotATC.alt1: Double
+line of sight to LotATC.lat2: Double
+line of sight to LotATC.long2: Double
+line of sight to LotATC.alt2: Double
+line of sight to LotATC.clientId: String
+
+from LotATC.controller.altitude: Double
+from LotATC.controller.isFlying: Boolean
+from LotATC.controller.latitude: Double
+from LotATC.controller.longitude: Double
+from LotATC.controller.displayName: String
+from LotATC.los.clientId: String
+from LotATC.los.see: Boolean
+
+from VAICOM.InhibitTX: Boolean
+from VAICOM.MessageType: Int32
+
+command.RadioId: Int32
+command.Frequency: Double
+command.Command: 0=FREQUENCY_DELTA, 1=ACTIVE_RADIO, 2=TOGGLE_GUARD, 3=CHANNEL_UP, 4=CHANNEL_DOWN, 5=SET_VOLUME, 6=TRANSPONDER_POWER, 7=TRANSPONDER_M1_CODE, 8=TRANSPONDER_M3_CODE, 9=TRANSPONDER_M4, 10=TRANSPONDER_IDENT, 11=GUARD, 12=FREQUENCY_SET, 13=TRANSPONDER_M2_CODE, 14=TOGGLE_RADIO_RETRANSMIT, 15=RADIO_RETRANSMIT, 16=TOGGLE_GLOBAL_SIMULTANEOUS_TRANSMISSION, 17=GLOBAL_SIMULTANEOUS_TRANSMISSION, 18=TOGGLE_SIMULTANEOUS_RADIO, 19=SIMULTANEOUS_RADIO, 20=INTERCOM_CHANNEL
+command.Volume: Single
+command.Enabled: Boolean
+command.Code: Int32

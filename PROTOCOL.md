@@ -91,7 +91,8 @@ The control connection is a single, long-lived, reliable, ordered byte stream. A
 maintains one control connection to a server at a time.
 
 The voice socket is connectionless. There is no handshake at the UDP layer. A client's identity is
-its `ClientGuid`, not its source address. A server learns a client's voice endpoint from the
+its `ClientGuid`. A server MAY also require datagrams to come from the IP address of the client's
+control connection (Section 7). A server learns a client's voice endpoint from the
 source address of UDP datagrams that carry the client's GUID, so NAT rebinding is handled by
 re-learning the endpoint (Section 5.1).
 
@@ -208,7 +209,7 @@ The client object describes one client's identity, metadata, and radio state. It
 | `AllowRecord` | boolean | required | Whether the client permits voice recording. |
 | `Seat` | number | optional | Seat index. |
 | `RadioInfo` | object | conditional | Radio state (Section 4.6). Required in `SYNC` and `RADIO_UPDATE`; MUST be absent in `UPDATE`. |
-| `LatLngPosition` | object | optional | Position (Section 4.6.2). |
+| `LatLngPosition` | object | optional | Position (Section 4.6.2). Clients SHOULD always send it: reference servers up to 2.5.0.0 drop later updates of a client that joined without it. |
 | `Gateway` | boolean | optional | When true, the client receives all voice the server forwards. |
 | `DISEntityId` | number | optional | DIS entity identifier; `-1` when unknown. |
 | `GatewayClient` | boolean | optional | When true, the client is proxied by a gateway and does not receive UDP voice. |
@@ -319,8 +320,8 @@ Receivers MUST treat an unknown modulation value as unusable.
 | `lng` | number | Longitude in decimal degrees. |
 | `alt` | number | Altitude. |
 
-Senders SHOULD round position values to at most five decimal places. A latitude or longitude of
-`0` means the position is unknown.
+Senders SHOULD round position values to at most five decimal places. A latitude and
+longitude of both `0` mean the position is unknown.
 
 ### 4.7 Server Settings
 
@@ -350,7 +351,7 @@ The following keys affect protocol behavior:
 | `IRL_RADIO_TX` | Clients model half-duplex transmit blocking. |
 | `IRL_RADIO_RX_INTERFERENCE` | Clients mix interference from simultaneous transmissions. |
 | `SHOW_TRANSMITTER_NAME` | Clients may display transmitter names. |
-| `RADIO_EFFECT_OVERRIDE` | Clients apply radio audio effects. |
+| `RADIO_EFFECT_OVERRIDE` | Clients turn off radio audio effects on the global lobby frequencies. |
 | `SERVER_PRESETS_ENABLED` | The `SERVER_PRESETS` document contains channel presets. |
 | `SERVER_EAM_RADIO_PRESET_ENABLED` | The `SERVER_EAM_RADIO_PRESET` document contains custom EAM radios. |
 
@@ -407,7 +408,8 @@ being driven by DCS.
 4. A result of `0` means failure or disabled EAM. `1` and `2` mean success.
 5. `EXTERNAL_AWACS_MODE_DISCONNECT` resets the client to coalition `0` and clears its name. The
    server broadcasts a `RADIO_UPDATE` with an empty radio state to the other clients; the
-   requesting client is excluded.
+   requesting client is excluded. `Coalition` and `Name` in it are those of the request, so the
+   request should carry `0`. The server has cleared the name, so the SRS client then sends a `RADIO_UPDATE` with it.
 
 The password is sent in clear text; see Section 7.
 
@@ -417,6 +419,12 @@ A connected client MAY act as a gateway for other clients, for example a relay o
 
 - The gateway sends `GATEWAY_CLIENT_FULL_UPDATE` or `GATEWAY_CLIENT_METADATA_UPDATE` with the
   proxied client's object and `Client.GatewayClient = true`.
+- The gateway must have joined with `SYNC` first. The reference server only lets it update and remove
+  clients that it created itself, and ignores the rest.
+- The reference server only accepts gateways from its own computer, from the addresses in `GATEWAY_ALLOWED_IPS`
+  (IP addresses, `192.168.1.0/24` or `10.0.0.10-10.0.0.20`, separated by commas), or from anywhere if `ALLOW_GATEWAYS` is on. It
+  ignores the gateway messages of others and treats them as `Gateway = false`. Releases up to 2.5.0.0 accept all.
+- `RadioInfo.radios` SHOULD have 11 entries. The reference server accepts fewer, but releases up to 2.5.0.0 don't.
 - The server creates or updates that client and broadcasts a normal `RADIO_UPDATE` or `UPDATE` for
   it.
 - `GATEWAY_CLIENT_DISCONNECT` removes one proxied client.
@@ -446,7 +454,8 @@ A **ping datagram** is exactly 22 bytes of ASCII `ClientGuid` and contains nothi
 - A client MUST send a ping datagram when its voice socket starts and at least every
   **15 seconds**.
 - A server MUST treat every exactly-22-byte datagram as a ping and MUST echo the same 22 bytes to
-  the source endpoint.
+  the source endpoint. It MAY ignore one that carries the GUID of a registered client but comes from
+  another IP address than that client's control connection.
 - If the `ClientGuid` belongs to a registered client, the server SHOULD record the datagram's
   source endpoint as that client's voice endpoint. For an unknown GUID, the server MAY still echo
   the datagram but MUST NOT create client state.
@@ -569,7 +578,9 @@ Frequency segment
   - **primary frequency**: `radio.freq` is within 500 Hz of the transmitted frequency, the radio
     frequency is greater than 10 kHz, and `radio.modulation` equals the transmitted modulation;
   - **guard frequency**: `radio.secFreq` is within 500 Hz of the transmitted frequency and greater
-    than 10 kHz. Guard matching does not compare modulation.
+    than 10 kHz. `radio.modulation` must equal the transmitted modulation here too, except that a
+    `HAVEQUICK` radio also hears `AM` on guard.
+    Releases up to 2.5.0.0 do not compare it.
 
   "Within 500 Hz" means the absolute difference is strictly less than 500 Hz. Radios with
   modulation `DISABLED` never match. Receivers MUST treat an unknown modulation value as unusable.
@@ -606,12 +617,17 @@ a client that exceeds it.
 For a voice datagram, the server:
 
 1. Reads the trailing 22-byte sender GUID and looks up the client.
-2. Discards the datagram if the sender is unknown.
+2. Discards the datagram if the sender is unknown, or if it comes from another IP address than the
+   sender's control connection. `ALLOW_VOICE_FROM_OTHER_IPS` turns the second check off. Releases up
+   to 2.5.0.0 do not have it.
+   It also discards datagrams longer than 4096 bytes, and those of a client that sends far more than speech needs: over 1000
+   at once or 500 a second. Releases up to 2.5.0.0 have none of the limits on this list.
 3. Refreshes the sender's voice endpoint unless the sender is a gateway client.
 4. Discards the datagram if the server has muted the sender, or if `SPECTATORS_AUDIO_DISABLED` is
    set and the sender's coalition is `0`.
-5. Applies the relay hop limit.
-6. Builds the recipient set and forwards the **original datagram bytes unchanged**.
+5. Discards the datagram if it has more than 100 frequency segments.
+6. Applies the relay hop limit.
+7. Builds the recipient set and forwards the **original datagram bytes unchanged**.
    `PacketNumber`, GUIDs, audio, and `RetransmissionCount` are not rewritten.
 
 Recipient selection considers every connected client other than the sender:
@@ -623,7 +639,8 @@ Recipient selection considers every connected client other than the sender:
 - Otherwise, if the client has `Gateway = true`, send the datagram.
 - Otherwise, if `COALITION_AUDIO_SECURITY` is enabled and the coalitions differ, skip the client.
 - Otherwise, send the datagram if any transmitted frequency can be heard by one of the client's
-  radios (Section 5.3) and is decryptable:
+  radios (Section 5.3), whether or not it can be decrypted. The receiving client decides what to play:
+  noise, unless
   - the receiving radio's effective key equals the transmitted key, where an unencrypted radio
     has effective key `0`; or
   - the datagram is unencrypted (`0`) and `STRICT_RADIO_ENCRYPTION` is disabled.
@@ -708,8 +725,12 @@ External AWACS Mode passwords are sent in clear text. They select a coalition; t
 authenticate a client's identity, and they do not protect subsequent traffic.
 
 A client is identified solely by the `ClientGuid` carried in control messages and in the trailing
-bytes of voice datagrams. A sender can spoof another client's GUID, and an on-path attacker can
-inject or modify control and voice traffic.
+bytes of voice datagrams. GUIDs are sent to every client, so they are no secret. The reference
+server therefore only accepts control messages about the session's own client, and about gateway
+clients that it created. It only accepts gateways from its own computer and from addresses its owner allows, because a gateway hears
+every side. It only accepts voice from the IP address of the client's control connection.
+Releases up to 2.5.0.0 check neither. An on-path attacker, or somebody behind the same IP address, can
+still inject or modify traffic.
 
 The 22-byte ping is echoed to its source and is not an amplifier: the response is the same size as
 the request. Voice datagrams are forwarded only to endpoints that the server has learned from
@@ -749,18 +770,18 @@ below are relative to that repository's root.
 
 | Area | File |
 | --- | --- |
-| Message envelope | `Common/Models/NetworkMessage.cs` |
-| Control client | `Common/Network/Client/TCPClientHandler.cs` |
-| Control server | `Common/Network/Server/ServerSync.cs` |
-| Control session framing | `Common/Network/Server/SRSClientSession.cs` |
-| Voice packet | `Common/Models/UDPVoicePacket.cs` |
-| Voice server router | `Common/Network/Server/UDPVoiceRouter.cs` |
-| Voice client | `Common/Network/Client/UDPVoiceHandler.cs` |
-| Client and radio models | `Common/Models/Player/` |
-| Audio and timing constants | `Common/Constants.cs` |
-| Server settings and defaults | `Common/Settings/` |
-| Short GUID | `Common/Models/ShortGuid.cs` |
-| UDP packet tests | `DCS-SR-CommonTests/Network/UDPVoicePacketTests.cs` |
+| Message envelope | `src/SRS.Protocol/NetworkMessage.cs` |
+| Control client | `src/SRS.Client.Net/ServerConnection.cs` |
+| Control server | `src/SRS.Server.Core/ServerSync.cs` |
+| Control session framing | `src/SRS.Server.Core/SRSClientSession.cs` |
+| Voice packet | `src/SRS.Protocol/UDPVoicePacket.cs` |
+| Voice server router | `src/SRS.Server.Core/UDPVoiceRouter.cs` |
+| Voice client | `src/SRS.Client.Net/VoiceConnection.cs` |
+| Client and radio models | `src/SRS.Protocol/Player/` |
+| Audio and timing constants | `src/SRS.Protocol/Constants.cs` |
+| Server settings and defaults | `src/SRS.Settings/` |
+| Short GUID | `src/SRS.Protocol/ShortGuid.cs` |
+| UDP packet tests | `tests/SRS.Protocol.Tests/UDPVoicePacketTests.cs` |
 
 ### A.2 JSON Encoding Profile
 
@@ -768,40 +789,51 @@ Control messages are serialized with `System.Text.Json` using:
 
 - `IncludeFields = true`;
 - `DefaultIgnoreCondition = JsonIgnoreCondition.WhenWritingNull`;
-- no naming policy, so CLR property names are emitted with their declared PascalCase spelling and
-  public fields with their declared lower-case spelling;
+- no naming policy: every member has its JSON name in a `[JsonPropertyName]`, so that renaming a class or property in
+  the code can't change it. `WireNamesTests` compares all names with those of 2.4.1.0;
 - no string-enum converter, so enums are emitted as numbers.
 
 `NetworkMessage.Encode()` overwrites `Version` with the running build version and appends `"\n"`.
 That is why every transmitted message ends with LF.
 
-The following CLR members are local-only and are excluded from the wire format with `[JsonIgnore]`:
+The following is local-only and never on the wire. 2.4.1.0 leaves it out with `[JsonIgnore]`; now most of it is in classes
+of its own, `ServerClient` and `RemoteClient`, which are sent as the `ClientData` they extend:
 
-- `SRClientBase`: `Muted`, `VoipPort`, `LineOfSightLoss`, `TransmittingFrequency`,
-  `LastTransmissionReceived`, `ClientSession`, `AllowRecordingStatus`;
-- `PlayerRadioInfoBase`: `LastUpdate`;
+- about a client: `Muted`, `VoipPort`, `LineOfSightLoss`, `TransmittingFrequency`, `LastTransmissionReceived`,
+  `ClientSession`, `AllowRecordingStatus`;
+- `PlayerRadioData`: `LastUpdate`;
 - `Transponder`: `expansion`.
 
-`SRClientBase.Name` is replaced with `"---"` when set to an empty or null string. `RadioBase.Model`
-and `RadioBase.Name` are lower-cased, stripped of non-alphanumeric characters, and truncated to
+`ClientData.Name` is replaced with `"---"` when set to an empty or null string. `RadioData.Model`
+and `RadioData.Name` are lower-cased, stripped of non-alphanumeric characters, and truncated to
 32 characters. These are display-quality rules, not protocol requirements.
 
 ### A.3 Control Connection Behavior
 
 - The server binds the TCP listener to `IPAddress.Any` and the port from `SERVER_PORT`
   (default `5002`).
-- The server reads bytes into a `StringBuilder`, extracts each `"\n"`-terminated message, trims
+- The server reads bytes into a buffer, extracts each `"\n"`-terminated message, trims
   it, and deserializes it. Invalid JSON is logged at trace level and dropped.
+  A message of more than 64 KB closes the connection. (Up to 2.5.0.0 there is no limit.)
 - TCP keepalive is enabled on both sides. The client sets a 10-second connect timeout and a
   90-second send timeout.
 - The client checks its idle timeout every 30 seconds; the default is 600 seconds, from
-  `GlobalSettingsKeys.IdleTimeOut`.
+  `ClientSettings.IdleTimeoutSeconds`.
 - The client disconnects after more than five consecutive decode failures (`MAX_DECODE_ERRORS`).
 - The server considers a full radio update stale after `180 - 5 = 175` seconds and sends one even
   if the client sent only metadata.
 - A client connecting from a banned address is disconnected immediately.
-- A server session with more than 50 MB of pending send data is disconnected as too slow.
-- A client that re-sends `SYNC` receives a fresh snapshot and its state is re-announced.
+- A server session with more than 10 MB of pending send data is disconnected as too slow.
+- The server keeps at most 11 radios and 128 characters for each name of a client. It ignores a GUID of more than 64
+  characters, and more than 2000 clients from one gateway. Releases up to 2.5.0.0 limit none of these.
+- All clients together can have 128 MB waiting; beyond that, those with the most are disconnected.
+- An address other than the server's own can have 50 connections that haven't joined.
+- A client that re-sends `SYNC` receives a fresh snapshot and its state is re-announced. The server answers up to 100 of them
+  at once and 5 a second, and ignores the rest. For `SERVER_SETTINGS`, which goes to everybody, the
+  same limit counts for all clients together.
+- After 10 wrong External AWACS Mode passwords from an address, the server treats all from there as wrong for up to a minute.
+- With `EAM_COALITION_FROM_PASSWORD_ONLY`, off by default, a client's coalition is that of its password while External AWACS Mode
+  is on, and `0` without one, whatever it says itself.
 - When distance and line-of-sight are both disabled, the client transmits a zeroed
   `LatLngPosition`.
 
@@ -830,7 +862,7 @@ and `RadioBase.Name` are lower-cased, stripped of non-alphanumeric characters, a
 
 | Item | Value |
 | --- | --- |
-| `UpdaterChecker.MINIMUM_PROTOCOL_VERSION` | `"1.9.0.0"` |
+| `SRSVersion.MinimumProtocol` | `"1.9.0.0"` |
 | `Constants.MAX_RADIOS` | `11` |
 | `Constants.CLIENT_UPDATE_INTERVAL_LIMIT` | `180` s |
 | `Constants.MIC_SAMPLE_RATE` | `16000` |
@@ -838,7 +870,7 @@ and `RadioBase.Name` are lower-cased, stripped of non-alphanumeric characters, a
 | `Constants.OUTPUT_SAMPLE_RATE` | `48000` |
 | `Constants.OUTPUT_AUDIO_LENGTH_MS` | `40` ms |
 | `Constants.JITTER_BUFFER` | `50` ms |
-| `RadioBase.FreqCloseEnough` | absolute difference `< 500` Hz |
+| `RadioData.FreqCloseEnough` | absolute difference `< 500` Hz |
 | Default `SERVER_PORT` | `5002` |
 | Default `SERVER_IP` | `0.0.0.0` |
 | Default `RETRANSMISSION_NODE_LIMIT` | `0` |
@@ -847,14 +879,14 @@ and `RadioBase.Name` are lower-cased, stripped of non-alphanumeric characters, a
 | Default client idle timeout | `600` s |
 | Opus application | `Application.Voip` |
 
-The server's settings dictionary is built from the `General Settings` section of its
-configuration file, plus the `SERVER_PRESETS` and `SERVER_EAM_RADIO_PRESET` JSON documents when
-enabled. It does not include the bind address, the port, HTTP server settings, or the EAM
+The server's settings dictionary has the settings in `ServerRules.RulesMap`, with defaults for
+what its configuration file doesn't have, plus the `SERVER_PRESETS` and `SERVER_EAM_RADIO_PRESET` JSON documents,
+which are `{}` and `[]` when off. It does not include the bind address, the port, HTTP server settings, or the EAM
 passwords.
 
 ### A.6 Tests
 
-`DCS-SR-CommonTests/Network/UDPVoicePacketTests.cs` contains encode and decode tests for the
+`tests/SRS.Protocol.Tests/UDPVoicePacketTests.cs` contains encode and decode tests for the
 79-byte example in Section 5.6, including the exact byte sequence, GUID placement, and
 retransmission count. These tests are the only code that reads `PacketLength`; production code
 ignores it.

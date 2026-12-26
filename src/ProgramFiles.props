@@ -1,0 +1,15 @@
+<Project>
+    <!--
+        The files that SRS looks for beside the program: sounds, radio models and the radios of External AWACS mode.
+        A program that plays voices imports this. CockpitSounds=true adds the backgrounds of cockpits, which are large.
+    -->
+    <ItemGroup>
+        <None Include="$(MSBuildThisFileDirectory)SRS.Audio\Files\AudioEffects\*.wav" Link="AudioEffects\%(Filename)%(Extension)" CopyToOutputDirectory="PreserveNewest" Visible="false" />
+        <None Include="$(MSBuildThisFileDirectory)SRS.Audio\Files\RadioModels\*" Link="RadioModels\%(Filename)%(Extension)" CopyToOutputDirectory="PreserveNewest" Visible="false" />
+        <None Include="$(MSBuildThisFileDirectory)SRS.Audio\Files\RadioModels\WW2_WIP\*" Link="RadioModels\WW2_WIP\%(Filename)%(Extension)" CopyToOutputDirectory="PreserveNewest" Visible="false" />
+        <None Include="$(MSBuildThisFileDirectory)SRS.Radios\Files\awacs-radios.json" Link="awacs-radios.json" CopyToOutputDirectory="PreserveNewest" Visible="false" />
+    </ItemGroup>
+    <ItemGroup Condition="'$(CockpitSounds)' == 'true'">
+        <None Include="$(MSBuildThisFileDirectory)SRS.Audio\Files\AudioEffects\Ambient\*.wav" Link="AudioEffects\Ambient\%(Filename)%(Extension)" CopyToOutputDirectory="PreserveNewest" Visible="false" />
+    </ItemGroup>
+</Project>

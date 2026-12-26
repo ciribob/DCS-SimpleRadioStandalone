@@ -1,0 +1,20 @@
+<Project Sdk="Microsoft.NET.Sdk">
+    <!-- What a desktop client does besides showing windows: start, sound, keys, and which window is open. Both clients have it. -->
+    <PropertyGroup>
+        <!-- not a package: its texts aren't either -->
+        <IsPackable>false</IsPackable>
+    </PropertyGroup>
+    <ItemGroup>
+        <PackageReference Include="NLog" />
+        <PackageReference Include="WebRtcVadSharp" />
+    </ItemGroup>
+    <ItemGroup>
+        <ProjectReference Include="..\SRS.Adapters.DCS\SRS.Adapters.DCS.csproj" />
+        <ProjectReference Include="..\SRS.Audio.Devices\SRS.Audio.Devices.csproj" />
+        <ProjectReference Include="..\SRS.Client.Core\SRS.Client.Core.csproj" />
+        <ProjectReference Include="..\SRS.Client.ViewModels\SRS.Client.ViewModels.csproj" />
+        <ProjectReference Include="..\SRS.Input.DirectInput\SRS.Input.DirectInput.csproj" />
+        <ProjectReference Include="..\SRS.Settings\SRS.Settings.csproj" />
+        <ProjectReference Include="..\SRS.Texts\SRS.Texts.csproj" />
+    </ItemGroup>
+</Project>

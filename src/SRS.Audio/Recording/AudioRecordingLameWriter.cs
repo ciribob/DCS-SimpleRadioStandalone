@@ -1,0 +1,77 @@
+﻿using System;
+using System.Buffers;
+using System.Collections.Generic;
+using System.IO;
+using System.Runtime.InteropServices;
+using NAudio.Wave;
+using NLog;
+using SRS.Audio.ThirdParty.NAudioLame;
+
+namespace SRS.Audio.Recording;
+
+internal class AudioRecordingLameWriter : AudioRecordingWriterBase
+{
+    private readonly List<string> _mp3FilePaths;
+    private readonly List<LameMP3FileWriter> _mp3FileWriters;
+    private readonly string _quality;
+
+    // construct an audio file writer that uses LAME to encode the streams in an .mp3 file using
+    // the specified sample rate. the streams list provides the audio streams that supply the
+    // audio data, each stream is written to its own file (named per the current date and time
+    // and the stream tag). the writer will process the specified maximum number of samples per
+    // call to ProcessAudio().
+    public AudioRecordingLameWriter(IReadOnlyList<AudioRecordingStream> streams, int sampleRate, int maxSamples,
+        string quality)
+        : base(streams, sampleRate, maxSamples)
+    {
+        _quality = quality;
+        _mp3FilePaths = new List<string>();
+        _mp3FileWriters = new List<LameMP3FileWriter>();
+    }
+
+    // attempt to write up to the max samples from each stream to their output files. this will
+    // start the writer if it is not currently started.
+    protected override void DoPrepareProcessAudio()
+    {
+        if (_mp3FileWriters.Count == 0) Start();
+    }
+
+
+    protected override void DoProcessAudioStream(int streamIndex, ReadOnlySpan<float> samples)
+    {
+        _mp3FileWriters[streamIndex].Write(MemoryMarshal.AsBytes(samples));
+    }
+
+    public override void Start()
+    {
+        // streams are stored in Recordings directory, named "<date>-<time><tag>.mp3"
+        var sanitisedDate = string.Join("-", DateTime.Now.ToShortDateString().Split(Path.GetInvalidFileNameChars()));
+        var sanitisedTime = string.Join("-", DateTime.Now.ToLongTimeString().Split(Path.GetInvalidFileNameChars()));
+        var filePathBase = Path.Combine("Recordings", $"{sanitisedDate}-{sanitisedTime}");
+
+        var lamePreset = (LAMEPreset)Enum.Parse(typeof(LAMEPreset),
+            _quality);
+
+        for (var i = 0; i < Streams.Count; i++)
+        {
+            var tag = Streams[i].Tag;
+            if (tag == null || tag.Length == 0) tag = "";
+            _mp3FilePaths.Add(filePathBase + tag + ".mp3");
+            _mp3FileWriters.Add(new LameMP3FileWriter(_mp3FilePaths[i], WaveFormat, lamePreset));
+        }
+    }
+
+    public override void Stop()
+    {
+        // this should be sufficient to get any left over samples into the files. might be
+        // better to process until streams have no more data, but laziness intensifies...
+        ProcessAudio();
+        ProcessAudio();
+
+        Complete(_mp3FileWriters, writer =>
+        {
+            using (writer) writer.Flush();
+        });
+        _mp3FilePaths.Clear();
+    }
+}

@@ -1,0 +1,221 @@
+﻿using System;
+using System.Buffers;
+using System.Threading;
+using NAudio.Wave;
+using SRS.Audio.ThirdParty.Speex;
+using SRS.Protocol;
+
+namespace SRS.Audio.Receiving;
+
+internal class VoiceJitterBuffer
+{
+    public static readonly TimeSpan JITTER_MS = TimeSpan.FromMilliseconds(400);
+
+    private JitterBuffer<JitterBufferAudio>.Packet _packet = null;
+    private readonly JitterBuffer<JitterBufferAudio> _jitter = new(Constants.OUTPUT_SEGMENT_FRAMES);
+
+    private readonly Lock _lock = new();
+
+    private DeJitteredTransmission _lastTransmission;
+
+    internal VoiceJitterBuffer(WaveFormat waveFormat)
+    {
+        WaveFormat = waveFormat;
+    }
+
+    public WaveFormat WaveFormat { get; }
+
+    private static readonly ArrayPool<float> PCMPool = ArrayPool<float>.Shared;
+
+    JitterBuffer<JitterBufferAudio>.Status Get(int span, out JitterBuffer<JitterBufferAudio>.Packet packet)
+    {
+        // #TODO: lock (_lock) with C# 13
+        using (_lock.EnterScope())
+        {
+            return _jitter.Get(span, out packet);
+        }
+    }
+
+    void Put(JitterBuffer<JitterBufferAudio>.Packet packet)
+    {
+        // #TODO: lock (_lock) with C# 13
+        using (_lock.EnterScope())
+        {
+            _jitter.Put(packet);
+        }
+    }
+
+    void SkipMissing()
+    {
+        using (_lock.EnterScope())
+        {
+            _jitter.SkipMissing(Constants.OUTPUT_SEGMENT_FRAMES);
+        }
+    }
+
+    void Tick()
+    {
+        // #TODO: lock (_lock) with C# 13
+        using (_lock.EnterScope())
+        {
+            _jitter.RemainingSpan(_packet != null ? _packet.span : 0);
+            _jitter.Tick();
+        }
+    }
+
+    /// <summary>What would still play if no packet came any more.</summary>
+    internal long Waiting()
+    {
+        using (_lock.EnterScope())
+        {
+            return _jitter.Waiting + (_packet?.span ?? 0);
+        }
+    }
+
+    bool Available()
+    {
+        using (_lock.EnterScope())
+        {
+            return _jitter.Available;
+        }
+    }
+
+    // Packets are counted, so this many missing ones are over 20 hours of talking. Somebody makes it up then, and stepping
+    // over them one by one could take days, while nobody hears anything
+    private const int MaxMissing = 200_000;
+
+    bool Hydrate()
+    {
+        var missing = 0;
+
+        // Hydrate the packet from the jitter buffer.
+        while (_packet == null && Available())
+        {
+            var status = Get(Constants.OUTPUT_SEGMENT_FRAMES, out _packet);
+            switch (status)
+            {
+                case JitterBuffer<JitterBufferAudio>.Status.OK:
+                    _lastTransmission.Packet = _packet.Data.Packet;
+
+                    break;
+                case JitterBuffer<JitterBufferAudio>.Status.Missing:
+                    _packet = null;
+                    if (++missing == MaxMissing) SkipMissing();
+                    break;
+                default: break;
+            }
+        }
+
+        return _packet != null;
+    }
+
+    int Read(Span<float> buffer)
+    {
+        var read = 0;
+        var desired = buffer.Length;
+        if (_packet != null)
+        {
+            // How much data from the current packet?
+            var fromBuffer = Math.Min(desired, (int)_packet.span);
+            if (fromBuffer > 0)
+            {
+                if (_packet.Data != null)
+                {
+                    // Want to read <fromBuffer> bytes from packet.
+                    var startIndex = (int)(_packet.Data.Audio.Length - _packet.span);
+                    var source = _packet.Data.Audio.AsSpan().Slice(startIndex, fromBuffer);
+                    source.CopyTo(buffer);
+                    _packet.span -= source.Length;
+                    read += source.Length;
+                }
+                else
+                {
+                    // 'fake' packet (insertion case).
+                    _packet.span -= fromBuffer;
+                    read += fromBuffer;
+                }
+
+                if (_packet.span == 0)
+                {
+                    // Drained everything available, need to rehydrate.
+                    _packet = null;
+                }
+            }
+        }
+
+        return read;
+    }
+
+    internal ref DeJitteredTransmission Read(int count)
+    {
+        var pcmBuffer = PCMPool.Rent(count);
+        var pcmSpan = pcmBuffer.AsSpan(0, count);
+        pcmSpan.Clear();
+        var read = 0;
+
+        while (read < count)
+        {
+            var pcmSlice = pcmSpan.Slice(read);
+            read += Read(pcmSlice);
+
+            if (!Hydrate())
+            {
+                // Starved.
+                break;
+            }
+        }
+
+        Tick();
+
+
+        _lastTransmission.PCMAudioLength = read;
+
+        if (read > 0)
+        {
+            _lastTransmission.PCMMonoAudio = pcmBuffer;
+        }
+
+        else
+        {
+            _lastTransmission.PCMMonoAudio = null;
+            PCMPool.Return(pcmBuffer);
+        }
+
+
+        return ref _lastTransmission;
+    }
+
+    internal void AddSamples(JitterBufferAudio jitterBufferAudio)
+    {
+        // External tools (like DCS radio) may send data at their own rhythm.
+        // Assuming it's constant (at least), we should be able to honor them just fine.
+        //Debug.Assert(jitterBufferAudio.Audio.Length == Constants.OUTPUT_SEGMENT_FRAMES);
+        var timestamp = jitterBufferAudio.PacketNumber * (ulong)jitterBufferAudio.Audio.Length;
+        Put(new()
+        {
+            Data = jitterBufferAudio,
+            timestamp = (long)timestamp,
+            span = jitterBufferAudio.Audio.Length,
+        });
+    }
+
+    /// <summary>Forgets what hasn't been played. Only for the thread that reads.</summary>
+    internal void Clear()
+    {
+        using (_lock.EnterScope())
+        {
+            _packet = null;
+            _jitter.Reset();
+        }
+    }
+
+    internal void Dispose(ref DeJitteredTransmission transmission)
+    {
+        if (transmission.PCMMonoAudio != null)
+        {
+            PCMPool.Return(transmission.PCMMonoAudio);
+            transmission.PCMMonoAudio = null;
+            transmission.PCMAudioLength = 0;
+        }
+    }
+}

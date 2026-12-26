@@ -24,7 +24,7 @@ Both do the same and read the same [`server.cfg`](settings.md).
 
 ## Start one
 
-1. Unpack the release, or install it with the [auto updater](../install.md) without scripts.
+1. Unpack the release, or install it with the [auto updater](../install.md#without-dcs-or-for-a-server). In the installer, **untick the box for the DCS client scripts**: a server doesn't need them, and without DCS on the PC nothing is installed otherwise.
 2. Start `Server\SRS-Server.exe`. If Windows asks, allow it on the network.
 3. Connect with a client on the same PC: address `127.0.0.1`.
 

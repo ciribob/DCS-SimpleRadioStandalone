@@ -55,7 +55,7 @@ You don't need **Push To Talk - PTT**. For the intercom, set **Special Intercom 
 | Allow INCOCKPIT DCS Controlled PTT | On |
 | Radio Switch works as Push To Talk (PTT) | Off |
 
-These are the settings SRS starts with, and you set **no keys in SRS**. In DCS, under **Options > Controls** for the aircraft, bind its push-to-talk, and its radio selector if you don't want to click it. Take the push-to-talk that is for SRS or VoIP, or that doesn't open the radio menu. In the UH-1H it is *radio trigger RADIO (VOIP)*, and [here are those of other aircraft](dcs/keys.md#which-push-to-talk-to-bind-in-dcs).
+These are the settings SRS starts with, and you set **no keys in SRS**. In DCS, under **Options > Controls** for the aircraft, bind its push-to-talk, and its radio selector if you don't want to click it. Often there are two keys for the same push-to-talk, and SRS only notices the one that moves the button in the cockpit: [how to find it](dcs/keys.md#which-push-to-talk-to-bind-in-dcs).
 
 It works in the UH-1H, A-10C, F-14, AH-64D and others. To see whether it does in yours, press **?** in the [radio overlay](client/overlays.md): **DCS PTT Controls** has to say *Available in Cockpit*. [How to read it](dcs/keys.md#look-it-up-for-your-aircraft).
 

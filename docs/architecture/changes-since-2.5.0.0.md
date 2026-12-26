@@ -102,6 +102,7 @@ the rest hold for both. What 2.5.0.0 itself brought (radio export from GameGUI, 
 | A saved sound device that isn't plugged in shows as "Default" | It says that the saved device isn't connected | 197 | Fix | Unplug the saved headset and start |
 | "Yes" to an update does nothing if `SRS-AutoUpdater.exe` is missing | A message, then the download page | 122 | Fix | Tests | |
 | The command line server has no options for line of sight and distance | `--lineOfSight` and `--distanceLimit` | | Agreed | `--lineOfSight=true`, then look into `server.cfg` | Tried |
+| An error in an unattended update waits for somebody to close a message, and `-wait` from the SRS folder leaves the installation without a server | It ends with exit code 1, and `-wait` works | 256 | Agreed with 242 and 243 | With the first beta | |
 | `SRS-AutoUpdater.exe -server` closes every server on the computer before it looks for an update, and leaves them off. With `-restart` one starts without its settings and passwords | The installer closes only the servers of its folder, once the download is ready, and starts the same ones again with the same options. One whose settings it can't find stays off | 242, 243 | Agreed | Tried with three servers. The whole update needs a release first | |
 | A running SRS server breaks the update of its folder, after the old programs were deleted | The installer closes it first. Servers in other folders keep running | 215 | Fix | Tried | |
 | The presets folder label is empty for a whole drive | It shows the drive | 123 | Fix | Choose `D:\` | |

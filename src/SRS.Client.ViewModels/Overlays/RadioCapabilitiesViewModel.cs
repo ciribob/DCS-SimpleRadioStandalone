@@ -37,8 +37,8 @@ public sealed partial class RadioCapabilitiesViewModel : ObservableObject
         PushToTalk = Describe(can.pushToTalk, !profile.AllowGamePTT, _words.OverlayOnly);
         RadioSwitch = Describe(can.radioSwitch, profile.AlwaysAllowHotasControls, _words.OverlayOnly);
         Transponder = Describe(can.transponder, profile.AlwaysAllowTransponderOverlay, _words.OverlayOnly);
-        HotMic = Describe(can.intercomHotMic, !profile.AllowGamePTT || profile.AlwaysAllowHotasControls,
-            _words.NotAvailable);
+        // no setting turns it off, so that players can keep it with the same SRS keys for every aircraft
+        HotMic = can.intercomHotMic ? _words.AvailableInCockpit : _words.NotAvailable;
     }
 
     private string Describe(bool inCockpit, bool isDisabled, string otherwise)

@@ -18,7 +18,7 @@ using System.Runtime.InteropServices;
 
 namespace Ciribob.DCS.SimpleRadio.Standalone.Client.Audio.Providers;
 
-public class RadioMixingProvider : ISampleProvider, ITransmissionFrameSink
+public sealed class RadioMixingProvider : ISampleProvider, ITransmissionFrameSink, IDisposable
 {
     private static readonly Logger logger = LogManager.GetCurrentClassLogger();
     private readonly AudioRecordingManager _audioRecordingManager = AudioRecordingManager.Instance;
@@ -310,11 +310,36 @@ public class RadioMixingProvider : ISampleProvider, ITransmissionFrameSink
         }
     }
     private Queue<TransmissionFrame> segments = new();
+    private bool disposedValue;
 
     public void AddTransmissionFrame(TransmissionFrame frame)
     {
         segments.Enqueue(frame);
     }
 
+    private void Dispose(bool disposing)
+    {
+        if (!disposedValue)
+        {
+            if (disposing)
+            {
+                while (segments.TryDequeue(out var frame))
+                {
+                    using (frame)
+                    {
+                        // dispose.
+                    }
+                }
+            }
 
+            disposedValue = true;
+        }
+    }
+
+    public void Dispose()
+    {
+        // Do not change this code. Put cleanup code in 'Dispose(bool disposing)' method
+        Dispose(disposing: true);
+        GC.SuppressFinalize(this);
+    }
 }

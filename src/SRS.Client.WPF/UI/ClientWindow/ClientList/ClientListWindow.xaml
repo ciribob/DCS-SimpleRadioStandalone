@@ -11,7 +11,7 @@
                       SizeToContent="Height"
                       ResizeMode="NoResize">
     <controls:MetroWindow.Resources>
-        <converters:BooleanTextConverter x:Key="Muted" True="Muted" False="" />
+        <converters:BooleanTextConverter x:Key="Muted" True="{x:Static p:ClientTexts.ClientListMuted}" False="" />
     </controls:MetroWindow.Resources>
     <ListBox ItemsSource="{Binding Clients}" HorizontalContentAlignment="Stretch" Padding="5">
         <ListBox.ItemTemplate>
@@ -55,7 +55,7 @@
                                VerticalAlignment="Center" Text="{Binding IsMuted, Converter={StaticResource Muted}}" />
                     <Button Grid.Column="4"
                                   Command="{Binding ToggleMuteCommand}"
-                                  Content="Toggle Mute"
+                                  Content="{x:Static p:ClientTexts.ClientListToggleMute}"
                                   ></Button>
                 </Grid>
             </DataTemplate>

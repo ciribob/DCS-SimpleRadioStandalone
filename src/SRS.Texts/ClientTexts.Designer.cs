@@ -232,6 +232,33 @@ namespace SRS.Texts {
         }
         
         /// <summary>
+        ///   Looks up a localized string similar to Equal.
+        /// </summary>
+        public static string BalanceEqual {
+            get {
+                return ResourceManager.GetString("BalanceEqual", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Left.
+        /// </summary>
+        public static string BalanceLeft {
+            get {
+                return ResourceManager.GetString("BalanceLeft", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Right.
+        /// </summary>
+        public static string BalanceRight {
+            get {
+                return ResourceManager.GetString("BalanceRight", resourceCulture);
+            }
+        }
+        
+        /// <summary>
         ///   Looks up a localized string similar to Close.
         /// </summary>
         public static string BtnClose {
@@ -291,6 +318,24 @@ namespace SRS.Texts {
         public static string CheckForBetaUpdates {
             get {
                 return ResourceManager.GetString("CheckForBetaUpdates", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Muted.
+        /// </summary>
+        public static string ClientListMuted {
+            get {
+                return ResourceManager.GetString("ClientListMuted", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Toggle Mute.
+        /// </summary>
+        public static string ClientListToggleMute {
+            get {
+                return ResourceManager.GetString("ClientListToggleMute", resourceCulture);
             }
         }
         
@@ -396,10 +441,8 @@ namespace SRS.Texts {
         /// <summary>
         ///   Looks up a localized string similar to Dark Mode.
         /// </summary>
-        public static string DarkMode
-        {
-            get
-            {
+        public static string DarkMode {
+            get {
                 return ResourceManager.GetString("DarkMode", resourceCulture);
             }
         }
@@ -1616,6 +1659,24 @@ namespace SRS.Texts {
         }
         
         /// <summary>
+        ///   Looks up a localized string similar to Audio Error.
+        /// </summary>
+        public static string MsgAudioError {
+            get {
+                return ResourceManager.GetString("MsgAudioError", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Problem initialising Audio!.
+        /// </summary>
+        public static string MsgAudioProblem {
+            get {
+                return ResourceManager.GetString("MsgAudioProblem", resourceCulture);
+            }
+        }
+        
+        /// <summary>
         ///   Looks up a localized string similar to SRS Admin Privileges.
         /// </summary>
         public static string MsgBoxAdmin {
@@ -1837,7 +1898,7 @@ namespace SRS.Texts {
         /// <summary>
         ///   Looks up a localized string similar to Please leave this ticked - SRS logging is extremely minimal (you can verify by looking at the source) - and limited to: Country &amp; SRS Version on startup.
         ///
-        ///By keeping this enabled I can judge the usage of SRS, and which versions are still in use for support..
+        ///By keeping this enabled I can judge the usage of SRS, and which versions are still in use for support [rest of string was truncated]&quot;;.
         /// </summary>
         public static string MsgBoxPleaseTickText {
             get {
@@ -1877,9 +1938,7 @@ namespace SRS.Texts {
         ///
         ///Turning this on will allow almost any DirectX device to be used as input expect a Mouse but WILL LIKELY cause issues with other devices being detected. 
         ///
-        ///Use SRS Device Listing (see Discord) instead to enable the missing device.
-        ///
-        ///Do not turn on unless you know what you&apos;re doing :).
+        ///Use SRS Device Listing (see Discord) instead to [rest of string was truncated]&quot;;.
         /// </summary>
         public static string MsgBoxRestartExpandText {
             get {
@@ -1931,6 +1990,478 @@ namespace SRS.Texts {
         public static string MsgBoxThankYouText {
             get {
                 return ResourceManager.GetString("MsgBoxThankYouText", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Choose another device..
+        /// </summary>
+        public static string MsgChooseAnotherDevice {
+            get {
+                return ResourceManager.GetString("MsgChooseAnotherDevice", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Choose another device and connect again..
+        /// </summary>
+        public static string MsgChooseAnotherDeviceAndConnect {
+            get {
+                return ResourceManager.GetString("MsgChooseAnotherDeviceAndConnect", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to CLOSE.
+        /// </summary>
+        public static string MsgClose {
+            get {
+                return ResourceManager.GetString("MsgClose", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Are you sure you want to delete {0} ?.
+        /// </summary>
+        public static string MsgDeleteProfile {
+            get {
+                return ResourceManager.GetString("MsgDeleteProfile", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to It doesn&apos;t support the sound format that SRS needs..
+        /// </summary>
+        public static string MsgDeviceFormat {
+            get {
+                return ResourceManager.GetString("MsgDeviceFormat", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to It isn&apos;t connected any more..
+        /// </summary>
+        public static string MsgDeviceGone {
+            get {
+                return ResourceManager.GetString("MsgDeviceGone", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Another program is using it, and doesn&apos;t share it..
+        /// </summary>
+        public static string MsgDeviceInUse {
+            get {
+                return ResourceManager.GetString("MsgDeviceInUse", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Windows doesn&apos;t let SRS use it. Make sure to allow apps to access your microphone in the privacy settings..
+        /// </summary>
+        public static string MsgDeviceNotAllowed {
+            get {
+                return ResourceManager.GetString("MsgDeviceNotAllowed", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Favourite servers.
+        /// </summary>
+        public static string MsgFavourites {
+            get {
+                return ResourceManager.GetString("MsgFavourites", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Failed to load favourite servers: {0}.
+        /// </summary>
+        public static string MsgFavouritesNotLoaded {
+            get {
+                return ResourceManager.GetString("MsgFavouritesNotLoaded", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Failed to save favourite servers. Please check logs for details..
+        /// </summary>
+        public static string MsgFavouritesNotSaved {
+            get {
+                return ResourceManager.GetString("MsgFavouritesNotSaved", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Favourite server save failure.
+        /// </summary>
+        public static string MsgFavouritesNotSavedTitle {
+            get {
+                return ResourceManager.GetString("MsgFavouritesNotSavedTitle", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to SRS has disconnected from the server..
+        /// </summary>
+        public static string MsgHasDisconnected {
+            get {
+                return ResourceManager.GetString("MsgHasDisconnected", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to SRS Server Incompatible.
+        /// </summary>
+        public static string MsgIncompatible {
+            get {
+                return ResourceManager.GetString("MsgIncompatible", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to The SRS server you&apos;re connecting to is incompatible with this Client..
+        /// </summary>
+        public static string MsgIncompatibleHeading {
+            get {
+                return ResourceManager.GetString("MsgIncompatibleHeading", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Make sure to always run the latest version of the SRS Server &amp; Client
+        ///
+        ///Client Version: {0}
+        ///Server Version: {1}.
+        /// </summary>
+        public static string MsgIncompatibleText {
+            get {
+                return ResourceManager.GetString("MsgIncompatibleText", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Input device error.
+        /// </summary>
+        public static string MsgInputDeviceError {
+            get {
+                return ResourceManager.GetString("MsgInputDeviceError", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to An error occurred while querying your {0} input device.
+        ///This could for example be caused by unplugging your joystick or disabling it in the {1}.
+        ///
+        ///All controls bound to this input device will not work anymore until you press &apos;Rescan Controller Input&apos; in the [rest of string was truncated]&quot;;.
+        /// </summary>
+        public static string MsgInputDeviceErrorText {
+            get {
+                return ResourceManager.GetString("MsgInputDeviceErrorText", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Audio Input Error.
+        /// </summary>
+        public static string MsgInputError {
+            get {
+                return ResourceManager.GetString("MsgInputError", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Problem initialising Audio Input!.
+        /// </summary>
+        public static string MsgInputProblem {
+            get {
+                return ResourceManager.GetString("MsgInputProblem", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Installation Error!.
+        /// </summary>
+        public static string MsgInstallationError {
+            get {
+                return ResourceManager.GetString("MsgInstallationError", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Please check the IP address or host name you entered and try again..
+        /// </summary>
+        public static string MsgInvalidAddressText {
+            get {
+                return ResourceManager.GetString("MsgInvalidAddressText", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to JOIN DISCORD SERVER.
+        /// </summary>
+        public static string MsgJoinDiscord {
+            get {
+                return ResourceManager.GetString("MsgJoinDiscord", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Mic output.
+        /// </summary>
+        public static string MsgMicOutput {
+            get {
+                return ResourceManager.GetString("MsgMicOutput", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to You are missing the {0}.
+        /// </summary>
+        public static string MsgMissingFile {
+            get {
+                return ResourceManager.GetString("MsgMissingFile", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to UAC Error.
+        /// </summary>
+        public static string MsgNoAdmin {
+            get {
+                return ResourceManager.GetString("MsgNoAdmin", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to SRS could not restart with elevated privileges..
+        /// </summary>
+        public static string MsgNoAdminHeading {
+            get {
+                return ResourceManager.GetString("MsgNoAdminHeading", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Unless you have a very specific need you should disable the Require Admin option in the settings..
+        /// </summary>
+        public static string MsgNoAdminText {
+            get {
+                return ResourceManager.GetString("MsgNoAdminText", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to None.
+        /// </summary>
+        public static string MsgNoAircraft {
+            get {
+                return ResourceManager.GetString("MsgNoAircraft", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to The audio service of Windows isn&apos;t running..
+        /// </summary>
+        public static string MsgNoAudioService {
+            get {
+                return ResourceManager.GetString("MsgNoAudioService", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Disabled.
+        /// </summary>
+        public static string MsgNoCrew {
+            get {
+                return ResourceManager.GetString("MsgNoCrew", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Created presets file at path:
+        /// {0} 
+        ///
+        ///Open the file?.
+        /// </summary>
+        public static string MsgOpenPresetFile {
+            get {
+                return ResourceManager.GetString("MsgOpenPresetFile", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to OPEN PRIVACY SETTINGS.
+        /// </summary>
+        public static string MsgOpenPrivacySettings {
+            get {
+                return ResourceManager.GetString("MsgOpenPrivacySettings", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Problem Initialising Audio Output!.
+        /// </summary>
+        public static string MsgOutputProblem {
+            get {
+                return ResourceManager.GetString("MsgOutputProblem", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Problem Initialising Mic Audio Output!.
+        /// </summary>
+        public static string MsgOwnVoiceProblem {
+            get {
+                return ResourceManager.GetString("MsgOwnVoiceProblem", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to If the problem persists, please post your client log to the support Discord server..
+        /// </summary>
+        public static string MsgPostYourLog {
+            get {
+                return ResourceManager.GetString("MsgPostYourLog", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Created Preset File.
+        /// </summary>
+        public static string MsgPresetFileCreated {
+            get {
+                return ResourceManager.GetString("MsgPresetFileCreated", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to The profile could not be copied. The log says why..
+        /// </summary>
+        public static string MsgProfileNotCopied {
+            get {
+                return ResourceManager.GetString("MsgProfileNotCopied", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to The profile could not be opened. The log says why..
+        /// </summary>
+        public static string MsgProfileNotOpened {
+            get {
+                return ResourceManager.GetString("MsgProfileNotOpened", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Reinstall using the Installer and don&apos;t move the client from the installation directory!.
+        /// </summary>
+        public static string MsgReinstall {
+            get {
+                return ResourceManager.GetString("MsgReinstall", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Mic Output and Speaker Output Matching.
+        /// </summary>
+        public static string MsgSameDevice {
+            get {
+                return ResourceManager.GetString("MsgSameDevice", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Warning!.
+        /// </summary>
+        public static string MsgSameDeviceHeading {
+            get {
+                return ResourceManager.GetString("MsgSameDeviceHeading", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Mic Output and Speaker Output should not be set to the same device!
+        ///
+        ///Mic Output is just for recording and not for use as a sidetone. You will hear yourself with a small delay!
+        ///
+        ///Hit disconnect and change Mic Output / Passthrough.
+        /// </summary>
+        public static string MsgSameDeviceText {
+            get {
+                return ResourceManager.GetString("MsgSameDeviceText", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to {0} - saved device not connected.
+        /// </summary>
+        public static string MsgSavedDeviceMissing {
+            get {
+                return ResourceManager.GetString("MsgSavedDeviceMissing", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Multiple SimpleRadio clients started!.
+        /// </summary>
+        public static string MsgSecondClient {
+            get {
+                return ResourceManager.GetString("MsgSecondClient", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Another instance of the SimpleRadio client is already running!.
+        /// </summary>
+        public static string MsgSecondClientHeading {
+            get {
+                return ResourceManager.GetString("MsgSecondClientHeading", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to This one will now quit. Check your system tray for the SRS Icon.
+        /// </summary>
+        public static string MsgSecondClientText {
+            get {
+                return ResourceManager.GetString("MsgSecondClientText", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Speakers.
+        /// </summary>
+        public static string MsgSpeakers {
+            get {
+                return ResourceManager.GetString("MsgSpeakers", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to settings of the system.
+        /// </summary>
+        public static string MsgSystemSettings {
+            get {
+                return ResourceManager.GetString("MsgSystemSettings", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to unknown.
+        /// </summary>
+        public static string MsgUnknownVersion {
+            get {
+                return ResourceManager.GetString("MsgUnknownVersion", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Windows settings.
+        /// </summary>
+        public static string MsgWindowsSettings {
+            get {
+                return ResourceManager.GetString("MsgWindowsSettings", resourceCulture);
             }
         }
         
@@ -2282,6 +2813,51 @@ namespace SRS.Texts {
         public static string ProfileHeader {
             get {
                 return ResourceManager.GetString("ProfileHeader", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Cancel.
+        /// </summary>
+        public static string ProfileNameCancel {
+            get {
+                return ResourceManager.GetString("ProfileNameCancel", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Create.
+        /// </summary>
+        public static string ProfileNameCreate {
+            get {
+                return ResourceManager.GetString("ProfileNameCreate", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Please Enter a Profile Name.
+        /// </summary>
+        public static string ProfileNameEnter {
+            get {
+                return ResourceManager.GetString("ProfileNameEnter", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Rename.
+        /// </summary>
+        public static string ProfileNameRename {
+            get {
+                return ResourceManager.GetString("ProfileNameRename", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to There is already a profile called {0}. Please choose another name..
+        /// </summary>
+        public static string ProfileNameTaken {
+            get {
+                return ResourceManager.GetString("ProfileNameTaken", resourceCulture);
             }
         }
         
@@ -3080,6 +3656,24 @@ namespace SRS.Texts {
         }
         
         /// <summary>
+        ///   Looks up a localized string similar to Off.
+        /// </summary>
+        public static string SwitchOff {
+            get {
+                return ResourceManager.GetString("SwitchOff", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to On.
+        /// </summary>
+        public static string SwitchOn {
+            get {
+                return ResourceManager.GetString("SwitchOn", resourceCulture);
+            }
+        }
+        
+        /// <summary>
         ///   Looks up a localized string similar to Template.
         /// </summary>
         public static string TemplateHeader {
@@ -3292,6 +3886,24 @@ namespace SRS.Texts {
         public static string ToolTipVOXSensitivity {
             get {
                 return ResourceManager.GetString("ToolTipVOXSensitivity", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Quit.
+        /// </summary>
+        public static string TrayQuit {
+            get {
+                return ResourceManager.GetString("TrayQuit", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Show.
+        /// </summary>
+        public static string TrayShow {
+            get {
+                return ResourceManager.GetString("TrayShow", resourceCulture);
             }
         }
         

@@ -510,10 +510,10 @@ https://github.com/ciribob/DCS-SimpleRadioStandalone/releases/latest</value>
     <value>选择无线电 9</value>
   </data>
   <data name="InputRadioChannelDown" xml:space="preserve">
-    <value>上调无线电频道</value>
+    <value>下调无线电频道</value>
   </data>
   <data name="InputRadioChannelUp" xml:space="preserve">
-    <value>下调无线电频道</value>
+    <value>上调无线电频道</value>
   </data>
   <data name="InputRadioOverlay" xml:space="preserve">
     <value>开关无线电浮窗</value>
@@ -1284,10 +1284,221 @@ https://github.com/ciribob/DCS-SimpleRadioStandalone/releases/latest</value>
   <data name="InstructorMode" xml:space="preserve">
     <value>教练模式</value>
   </data>
-  <data name="ClientWindowTitile" xml:space="preserve">
-    <value>已连接的客户端</value>
-  </data>
   <data name="DarkMode" xml:space="preserve">
     <value>深色模式</value>
+  </data>
+  <data name="MsgNoAircraft" xml:space="preserve">
+    <value>无</value>
+  </data>
+  <data name="MsgNoCrew" xml:space="preserve">
+    <value>已禁用</value>
+  </data>
+  <data name="MsgPresetFileCreated" xml:space="preserve">
+    <value>已创建预设文件</value>
+  </data>
+  <data name="MsgOpenPresetFile" xml:space="preserve">
+    <value>已在以下路径创建预设文件：
+ {0} 
+
+要打开该文件吗？</value>
+  </data>
+  <data name="MsgProfileNotOpened" xml:space="preserve">
+    <value>无法打开该配置，原因请查看日志。</value>
+  </data>
+  <data name="MsgProfileNotCopied" xml:space="preserve">
+    <value>无法复制该配置，原因请查看日志。</value>
+  </data>
+  <data name="MsgFavourites" xml:space="preserve">
+    <value>服务器收藏</value>
+  </data>
+  <data name="MsgFavouritesNotLoaded" xml:space="preserve">
+    <value>加载服务器收藏失败：{0}</value>
+  </data>
+  <data name="MsgFavouritesNotSavedTitle" xml:space="preserve">
+    <value>保存服务器收藏失败</value>
+  </data>
+  <data name="MsgFavouritesNotSaved" xml:space="preserve">
+    <value>无法保存服务器收藏，详情请查看日志。</value>
+  </data>
+  <data name="MsgSavedDeviceMissing" xml:space="preserve">
+    <value>{0} - 已保存的设备未连接</value>
+  </data>
+  <data name="MsgInputError" xml:space="preserve">
+    <value>声音输入错误</value>
+  </data>
+  <data name="MsgInputProblem" xml:space="preserve">
+    <value>初始化声音输入时发生错误！</value>
+  </data>
+  <data name="MsgOutputProblem" xml:space="preserve">
+    <value>初始化声音输出时发生错误！</value>
+  </data>
+  <data name="MsgOwnVoiceProblem" xml:space="preserve">
+    <value>初始化麦克风输出时发生错误！</value>
+  </data>
+  <data name="MsgAudioError" xml:space="preserve">
+    <value>声音错误</value>
+  </data>
+  <data name="MsgAudioProblem" xml:space="preserve">
+    <value>初始化声音设备时发生错误！</value>
+  </data>
+  <data name="MsgSpeakers" xml:space="preserve">
+    <value>扬声器</value>
+  </data>
+  <data name="MsgMicOutput" xml:space="preserve">
+    <value>麦克风输出</value>
+  </data>
+  <data name="MsgHasDisconnected" xml:space="preserve">
+    <value>SRS 已与服务器断开连接。</value>
+  </data>
+  <data name="MsgChooseAnotherDevice" xml:space="preserve">
+    <value>请选择其他设备。</value>
+  </data>
+  <data name="MsgChooseAnotherDeviceAndConnect" xml:space="preserve">
+    <value>请选择其他设备并重新连接。</value>
+  </data>
+  <data name="MsgPostYourLog" xml:space="preserve">
+    <value>如果问题仍然存在，请将客户端日志发送到 Discord 支持服务器。</value>
+  </data>
+  <data name="MsgDeviceNotAllowed" xml:space="preserve">
+    <value>Windows 不允许 SRS 使用该设备。请在隐私设置中允许应用访问麦克风。</value>
+  </data>
+  <data name="MsgDeviceGone" xml:space="preserve">
+    <value>该设备已断开连接。</value>
+  </data>
+  <data name="MsgDeviceFormat" xml:space="preserve">
+    <value>该设备不支持 SRS 所需的声音格式。</value>
+  </data>
+  <data name="MsgDeviceInUse" xml:space="preserve">
+    <value>其他程序正在独占使用该设备。</value>
+  </data>
+  <data name="MsgNoAudioService" xml:space="preserve">
+    <value>Windows 音频服务未运行。</value>
+  </data>
+  <data name="MsgDeleteProfile" xml:space="preserve">
+    <value>确实要删除配置“{0}”吗？</value>
+  </data>
+  <data name="MsgInvalidAddressText" xml:space="preserve">
+    <value>请检查输入的 IP 地址或服务器名，然后重试。</value>
+  </data>
+  <data name="MsgIncompatible" xml:space="preserve">
+    <value>SRS 服务器不兼容</value>
+  </data>
+  <data name="MsgIncompatibleHeading" xml:space="preserve">
+    <value>你要连接的 SRS 服务器与此客户端不兼容。</value>
+  </data>
+  <data name="MsgIncompatibleText" xml:space="preserve">
+    <value>请确保 SRS 服务器和客户端都是最新版本
+
+客户端版本：{0}
+服务器版本：{1}</value>
+  </data>
+  <data name="MsgUnknownVersion" xml:space="preserve">
+    <value>未知</value>
+  </data>
+  <data name="MsgSameDevice" xml:space="preserve">
+    <value>麦克风输出与扬声器为同一设备</value>
+  </data>
+  <data name="MsgSameDeviceHeading" xml:space="preserve">
+    <value>警告！</value>
+  </data>
+  <data name="MsgSameDeviceText" xml:space="preserve">
+    <value>麦克风输出不应跟扬声器设置为同一设备！
+
+麦克风输出只为方便录音，不应被用作耳返。你听到自己说话的声音会有延迟。
+
+请点击断开连接后，改变麦克风输出设备。</value>
+  </data>
+  <data name="MsgOpenPrivacySettings" xml:space="preserve">
+    <value>打开隐私设置</value>
+  </data>
+  <data name="MsgJoinDiscord" xml:space="preserve">
+    <value>加入 DISCORD 服务器</value>
+  </data>
+  <data name="MsgClose" xml:space="preserve">
+    <value>关闭</value>
+  </data>
+  <data name="MsgInputDeviceError" xml:space="preserve">
+    <value>输入设备错误</value>
+  </data>
+  <data name="MsgInputDeviceErrorText" xml:space="preserve">
+    <value>读取输入设备 {0} 时发生错误。
+原因可能是摇杆被拔出，或在{1}中被禁用。
+
+在你点击控制页面中的“重扫描控制设备”或重启 SRS 之前，绑定到此设备的所有按键都将无效。</value>
+  </data>
+  <data name="MsgWindowsSettings" xml:space="preserve">
+    <value>Windows 设置</value>
+  </data>
+  <data name="MsgSystemSettings" xml:space="preserve">
+    <value>系统设置</value>
+  </data>
+  <data name="MsgInstallationError" xml:space="preserve">
+    <value>安装错误！</value>
+  </data>
+  <data name="MsgMissingFile" xml:space="preserve">
+    <value>缺少文件 {0}</value>
+  </data>
+  <data name="MsgReinstall" xml:space="preserve">
+    <value>请使用安装程序重新安装，并且不要将客户端移出安装目录！</value>
+  </data>
+  <data name="MsgSecondClient" xml:space="preserve">
+    <value>启动了多个 SRS 客户端！</value>
+  </data>
+  <data name="MsgSecondClientHeading" xml:space="preserve">
+    <value>另一个 SRS 客户端已在运行！</value>
+  </data>
+  <data name="MsgSecondClientText" xml:space="preserve">
+    <value>此客户端将退出。请在系统托盘中查找 SRS 图标</value>
+  </data>
+  <data name="MsgNoAdmin" xml:space="preserve">
+    <value>UAC 错误</value>
+  </data>
+  <data name="MsgNoAdminHeading" xml:space="preserve">
+    <value>SRS 无法以管理员权限重新启动。</value>
+  </data>
+  <data name="MsgNoAdminText" xml:space="preserve">
+    <value>除非确有需要，否则请在设置中关闭“请求管理员权限”选项。</value>
+  </data>
+  <data name="TrayShow" xml:space="preserve">
+    <value>显示</value>
+  </data>
+  <data name="TrayQuit" xml:space="preserve">
+    <value>退出</value>
+  </data>
+  <data name="ProfileNameEnter" xml:space="preserve">
+    <value>请输入配置名称</value>
+  </data>
+  <data name="ProfileNameCreate" xml:space="preserve">
+    <value>创建</value>
+  </data>
+  <data name="ProfileNameRename" xml:space="preserve">
+    <value>重命名</value>
+  </data>
+  <data name="ProfileNameCancel" xml:space="preserve">
+    <value>取消</value>
+  </data>
+  <data name="ProfileNameTaken" xml:space="preserve">
+    <value>已存在名为 {0} 的配置，请使用其他名称。</value>
+  </data>
+  <data name="ClientListToggleMute" xml:space="preserve">
+    <value>开关静音</value>
+  </data>
+  <data name="BalanceLeft" xml:space="preserve">
+    <value>左</value>
+  </data>
+  <data name="BalanceEqual" xml:space="preserve">
+    <value>居中</value>
+  </data>
+  <data name="BalanceRight" xml:space="preserve">
+    <value>右</value>
+  </data>
+  <data name="SwitchOn" xml:space="preserve">
+    <value>开</value>
+  </data>
+  <data name="SwitchOff" xml:space="preserve">
+    <value>关</value>
+  </data>
+  <data name="ClientListMuted" xml:space="preserve">
+    <value>已静音</value>
   </data>
 </root>

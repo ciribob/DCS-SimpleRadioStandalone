@@ -119,3 +119,12 @@ were on the rebuilt server and got a new aircraft over DCS's UDP connection ever
 
 Keys and joysticks, how it sounds to a person, the microphone's own path, the AWACS overlay, the other tabs of the main window, VAICOM, server presets,
 reconnecting by hand, and cockpits as they are in DCS.
+
+## Again after the ten improvements
+
+On 26 December 2026, with commit `c88287a6`, which has all [ten improvements](review-2026-12-26.md):
+
+| | Compared | Result |
+|---|---|---|
+| Messages, radios, push-to-talk and overlay | 306 messages of 102 aircraft types, with four random commands for each: 1,534 comparisons, 524 of them with voice | 15 differences, all the M2 light (#114) |
+| Sound | Terrain and LotATC, many short calls, 55 cockpit sounds | The same level to within 0.1 dB, except the end of short calls (#81) |

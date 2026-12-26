@@ -458,6 +458,19 @@ public class MainViewModelTests
     }
 
     [TestMethod]
+    [DataRow("Home,1.1.1.1,False,\nClub,2.2.2.2:5010,True,secret", "2.2.2.2:5010", "Club", "secret")]
+    [DataRow("Home,1.1.1.1,False,", "127.0.0.1:6000", null, null, DisplayName = "None is marked: the last address")]
+    [DataRow("", "127.0.0.1:6000", null, null, DisplayName = "No favourites")]
+    public void ItStartsWithTheDefaultFavourite(string file, string address, string name, string password) // was known bug #248
+    {
+        File.WriteAllText(Path.Combine(_folder.FullName, "FavouriteServers.csv"), file);
+        var main = New(_client);
+        Assert.AreEqual(address, main.Connection.ServerAddress);
+        Assert.AreEqual(name, main.SelectedFavourite?.Name);
+        Assert.AreEqual(password ?? "", main.ExternalAWACS.Password ?? "");
+    }
+
+    [TestMethod]
     public void TheMapOpensAtThePositionInEveryLanguage() // was known bug #105
     {
         var before = CultureInfo.CurrentCulture;

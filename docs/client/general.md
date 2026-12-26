@@ -62,4 +62,4 @@ If **Server** is green but **VOIP** isn't, the server's UDP port is closed or so
 
 ## Favourites
 
-On the **Favourites** tab, enter a name, an address and optionally the password for External AWACS Mode. To use a favourite, choose it from the list on the General tab. When SRS starts, it shows the address you used last. **Is Default** has no effect at the moment.
+On the **Favourites** tab, enter a name, an address and optionally the password for External AWACS Mode. To use a favourite, choose it from the list on the General tab. When SRS starts, it selects the favourite marked **Is Default** and fills in its address and password. If none is marked, it shows the address you used last. The first favourite you add is marked automatically.

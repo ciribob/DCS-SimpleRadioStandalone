@@ -884,6 +884,8 @@ namespace Installer
             DirectoryCopy(_currentDirectory + "\\Client", path + "\\Client");
             DirectoryCopy(_currentDirectory + "\\ExternalAudio", path + "\\ExternalAudio");
             DirectoryCopy(_currentDirectory + "\\Scripts", path + "\\Scripts");
+            if (Directory.Exists(_currentDirectory + "\\Licenses"))
+                DirectoryCopy(_currentDirectory + "\\Licenses", path + "\\Licenses");
 
 
             //Move old server.cfg

@@ -129,6 +129,14 @@ public class CachedAudioEffect
                 $"Unable to find file for effect {audioEffect} in AudioEffects{Path.DirectorySeparatorChar}{FileName} ",
                 ex);
         }
+
+        if (AudioEffectFloat is not { Length: 0 }) return;
+
+        // playing it again and again would never end
+        Logger.Info($"{FileName} has no sound in it, so effect {audioEffect} is off");
+        AudioEffectFloat = null;
+        RMS = 0;
+        Loaded = false;
     }
 
     /** Needed for list view ***/

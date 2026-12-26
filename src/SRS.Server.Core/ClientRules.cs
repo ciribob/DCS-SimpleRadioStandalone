@@ -1,6 +1,8 @@
 using System;
 using System.Collections.Concurrent;
+using System.Collections.Generic;
 using System.Linq;
+using System.Net;
 using System.Threading;
 using NLog;
 using SRS.Protocol;
@@ -24,11 +26,17 @@ internal sealed class ClientRules(
     ServerEvents events)
 {
     private static readonly Logger Logger = LogManager.GetCurrentClassLogger();
+    private static readonly LogLimiter Repeated = new(Logger);
     private static readonly Version OldestVersion = Version.Parse(SRSVersion.MinimumProtocol);
 
     // Held while something is written and handed over. Otherwise someone who joins could get a change first, and then an
     // older list that undoes it
     private readonly Lock _order = new();
+
+    private readonly Dictionary<IPAddress, int> _wrongPasswords = new();
+    private (string Text, AddressList Addresses) _gatewayAddresses = ("", new AddressList(""));
+    private readonly Allowance _settingsAnswers = new(ClientLimits.AnswerBurst, ClientLimits.AnswersPerSecond);
+    private long _wrongPasswordsSince;
 
     // Everyone is told about a client again after this time, even if nothing changed
     private static readonly long RepeatAfter =
@@ -44,6 +52,15 @@ internal sealed class ClientRules(
 
         var forGatewayClient = message.MsgType is MessageType.GATEWAY_CLIENT_FULL_UPDATE
             or MessageType.GATEWAY_CLIENT_METADATA_UPDATE or MessageType.GATEWAY_CLIENT_DISCONNECT;
+        if ((forGatewayClient || message.Client is { Gateway: true }) && !MayBeGateway(connection))
+        {
+            if (forGatewayClient) return;
+            message.Client!.Gateway = false; // it can stay, and hears what its radios hear
+        }
+
+        if (!forGatewayClient && message.Client != null && settings.Current is { ExternalAWACSMode: true, CoalitionFromPasswordOnly: true })
+            message.Client.Coalition = connection.State.ExternalAWACSCoalition ?? 0;
+
         if (!(forGatewayClient ? HasJoined(connection) : SpeaksForItself(connection, message)))
         {
             // anybody can cause these, as often as they like
@@ -64,10 +81,12 @@ internal sealed class ClientRules(
                 UpdateRadios(connection, client);
                 break;
             case MessageType.SYNC:
+                if (!connection.State.Lists.Take()) break;
                 SendEverything(connection);
                 Announce(MessageType.RADIO_UPDATE, client, client.RadioInfo);
                 break;
             case MessageType.SERVER_SETTINGS:
+                if (!_settingsAnswers.Take()) break;
                 SendSettings();
                 break;
             case MessageType.EXTERNAL_AWACS_MODE_PASSWORD:
@@ -84,7 +103,7 @@ internal sealed class ClientRules(
                 RemoveGatewayClient(connection, client);
                 break;
             default:
-                Logger.Warn($"Received unknown message type {message.MsgType}");
+                Repeated.Warn("unknown type", $"Received unknown message type {message.MsgType}");
                 break;
         }
     }
@@ -94,7 +113,7 @@ internal sealed class ClientRules(
         var guid = connection.State.ClientGuid;
         if (guid == null)
         {
-            Logger.Info("Removed Disconnected Unknown Client");
+            Repeated.Write(LogLevel.Info, "unknown client", "Removed Disconnected Unknown Client");
             return;
         }
 
@@ -124,6 +143,25 @@ internal sealed class ClientRules(
         });
     }
 
+    /// <summary>
+    ///     A gateway hears every side and speaks for others, so not everybody may be one: those on this computer, those
+    ///     the settings name, or all if the settings say so.
+    /// </summary>
+    private bool MayBeGateway(IClientConnection connection)
+    {
+        var current = settings.Current;
+        if (current.GatewaysAllowed || connection.IsLocal) return true;
+
+        if (_gatewayAddresses.Text != current.GatewayAddresses)
+            _gatewayAddresses = (current.GatewayAddresses, new AddressList(current.GatewayAddresses));
+        if (connection.Address is not { } address) return false;
+        if (_gatewayAddresses.Addresses.Contains(address)) return true;
+
+        Repeated.Warn("gateway " + address, $"Ignoring a gateway from {address}. To allow it, add the address to " +
+                                            "GATEWAY_ALLOWED_IPS in server.cfg and connect the gateway again");
+        return false;
+    }
+
     // ---- joining ----
 
     /// <summary>
@@ -148,7 +186,7 @@ internal sealed class ClientRules(
         if (message.MsgType == MessageType.SYNC)
         {
             state.PendingClient = client;
-            SendEverything(connection);
+            if (state.Lists.Take()) SendEverything(connection);
         }
 
         return false;
@@ -168,14 +206,14 @@ internal sealed class ClientRules(
     {
         if (!Version.TryParse(version, out var parsed))
         {
-            Logger.Warn($"Disconnecting Unversioned Client - {connection.Address}");
+            Repeated.Warn("unversioned", $"Disconnecting Unversioned Client - {connection.Address}");
             connection.Disconnect();
             return false;
         }
 
         if (parsed >= OldestVersion) return true;
 
-        Logger.Warn($"Disconnecting Unsupported Client Version - Version {parsed} IP {connection.Address}");
+        Repeated.Warn("old version", $"Disconnecting Unsupported Client Version - Version {parsed} IP {connection.Address}");
         connection.SendAndDisconnect(new NetworkMessage { MsgType = MessageType.VERSION_MISMATCH }.Encode());
         return false;
     }
@@ -187,6 +225,15 @@ internal sealed class ClientRules(
 
         connection.State.ClientGuid = client.ClientGuid;
         connection.State.PendingClient = null;
+
+        // closed by another thread just now, which didn't know yet that there was a client to remove
+        Interlocked.MemoryBarrier();
+        if (!connection.IsOpen)
+        {
+            HandleDisconnect(connection);
+            return false;
+        }
+
         events.RaiseChanged();
         return true;
     }
@@ -257,7 +304,9 @@ internal sealed class ClientRules(
 
     private void StartExternalAWACS(IClientConnection connection, ClientData client, string? password)
     {
-        var coalition = CoalitionFor(password);
+        var coalition = MayTryPassword(connection) ? CoalitionFor(password) : 0;
+        if (coalition == 0 && !string.IsNullOrWhiteSpace(password)) CountWrongPassword(connection);
+        connection.State.ExternalAWACSCoalition = coalition;
         if (clients.TryGetValue(client.ClientGuid, out var known))
         {
             known.Coalition = coalition;
@@ -274,6 +323,34 @@ internal sealed class ClientRules(
         Announce(MessageType.UPDATE, client, null);
     }
 
+    // A program could try them all. Somebody who gave too many wrong ones is told that a right one is wrong as well
+    private bool MayTryPassword(IClientConnection connection)
+    {
+        lock (_wrongPasswords)
+        {
+            if (MonotonicClock.Ticks - _wrongPasswordsSince > TimeSpan.TicksPerMinute)
+            {
+                _wrongPasswords.Clear();
+                _wrongPasswordsSince = MonotonicClock.Ticks;
+            }
+
+            return connection.Address is not { } address ||
+                   _wrongPasswords.GetValueOrDefault(address) < ClientLimits.WrongPasswords;
+        }
+    }
+
+    private void CountWrongPassword(IClientConnection connection)
+    {
+        if (connection.Address is not { } address || !settings.Current.ExternalAWACSMode) return;
+
+        lock (_wrongPasswords)
+        {
+            var count = _wrongPasswords[address] = _wrongPasswords.GetValueOrDefault(address) + 1;
+            if (count == ClientLimits.WrongPasswords)
+                Logger.Warn($"{count} wrong External AWACS Mode passwords from {address}: it has to wait up to a minute");
+        }
+    }
+
     /// <summary>0 when the password is wrong or the mode is off.</summary>
     private int CoalitionFor(string? password)
     {
@@ -285,6 +362,7 @@ internal sealed class ClientRules(
 
     private void EndExternalAWACS(IClientConnection connection, ClientData client)
     {
+        connection.State.ExternalAWACSCoalition = null;
         if (!clients.TryGetValue(client.ClientGuid, out var known)) return;
 
         known.Coalition = 0;
@@ -313,6 +391,14 @@ internal sealed class ClientRules(
             if (!clients.TryAdd(guid, client)) return; // someone else took the GUID just now
 
             connection.State.GatewayClients[guid] = true;
+
+            // closed by another thread just now, so nobody else would remove it
+            Interlocked.MemoryBarrier();
+            if (!connection.IsOpen)
+            {
+                clients.TryRemove(guid, out _);
+                return;
+            }
         }
         else if (!connection.State.GatewayClients.ContainsKey(guid))
         {

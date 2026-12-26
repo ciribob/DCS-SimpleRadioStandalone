@@ -37,6 +37,9 @@ public sealed partial class ConnectionViewModel : ObservableObject
     private Task _leaving = Task.CompletedTask;
     private bool _handlingOffer;
     private string? _nextOffer;
+
+    /// <summary>What the connection was made with. <see cref="ServerAddress" /> can change meanwhile, for the next one.</summary>
+    private string _connectedTo = "";
     private int _preparing;
 
     /// <summary>Finds the addresses of a server name.</summary>
@@ -130,16 +133,16 @@ public sealed partial class ConnectionViewModel : ObservableObject
             return;
         }
 
-        if (ServerAddress == address)
+        if (IsSameServer(_connectedTo, address))
         {
             Logger.Info($"Ignoring auto connect message as we are already connected to the server {address}");
             return;
         }
 
         if (_settings.Current.AutoConnectMismatchPrompt &&
-            !await _dialogs.AskToSwitchServerAsync(address, ServerAddress)) return;
+            !await _dialogs.AskToSwitchServerAsync(address, _connectedTo)) return;
 
-        Logger.Info($"Switching from {ServerAddress} to {address}");
+        Logger.Info($"Switching from {_connectedTo} to {address}");
         ServerAddress = address;
         _preparing++;
         CanConnect = false;
@@ -175,6 +178,7 @@ public sealed partial class ConnectionViewModel : ObservableObject
 
         // or the end of the last connection would end this one too
         await _leaving;
+        _connectedTo = ServerAddress;
         IsConnected = _audio.IsConnected = true;
         await _audio.WarnAboutSameDeviceAsync();
 
@@ -182,7 +186,7 @@ public sealed partial class ConnectionViewModel : ObservableObject
         IPEndPoint? server = null;
         try
         {
-            server = await ResolveAsync(ServerAddress);
+            server = await ResolveAsync(_connectedTo);
         }
         catch (Exception ex) when (ex is SocketException or ArgumentException)
         {
@@ -271,6 +275,17 @@ public sealed partial class ConnectionViewModel : ObservableObject
         }
 
         IsVoiceConnected = false;
+    }
+
+    private static bool IsSameServer(string one, string other)
+    {
+        return WithPort(one).Equals(WithPort(other), StringComparison.OrdinalIgnoreCase);
+
+        static string WithPort(string address)
+        {
+            address = address.Trim();
+            return address.Contains(':') ? address : $"{address}:{DefaultPort}";
+        }
     }
 
     /// <summary>Null when there is no IPv4 address.</summary>

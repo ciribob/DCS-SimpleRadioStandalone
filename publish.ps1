@@ -170,6 +170,13 @@ Copy-Item "./src/SRS.DCS.Gateway/README.md" -Destination "$outputPath\DCS-Voice-
 New-Item -ItemType Directory -Force "$outputPath\DCS-Voice-Gateway\Saved Games\Scripts\Hooks" | Out-Null
 Copy-Item "./src/SRS.DCS.Gateway/Scripts/Hooks/*.lua" -Destination "$outputPath\DCS-Voice-Gateway\Saved Games\Scripts\Hooks"
 
+# Licences of SRS and of the native libraries that come with it
+New-Item -ItemType Directory -Force "$outputPath\Licenses" | Out-Null
+Copy-Item "./LICENSE" -Destination "$outputPath\Licenses\SRS.txt"
+Copy-Item "./src/SharedAudio/opus-license.txt" -Destination "$outputPath\Licenses\Opus.txt"
+Copy-Item "./src/SharedAudio/speexdsp-license.txt" -Destination "$outputPath\Licenses\SpeexDSP.txt"
+Copy-Item "./src/SharedAudio/lame-license.txt" -Destination "$outputPath\Licenses\LAME.txt"
+
 if ($null -ne $redistDownloadJob) {
     Write-Host "Waiting on redist download..."
     Wait-Job -Job $redistDownloadJob

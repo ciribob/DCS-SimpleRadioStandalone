@@ -421,6 +421,9 @@ A connected client MAY act as a gateway for other clients, for example a relay o
   proxied client's object and `Client.GatewayClient = true`.
 - The gateway must have joined with `SYNC` first. The reference server only lets it update and remove
   clients that it created itself, and ignores the rest.
+- The reference server only accepts gateways from its own computer, from the addresses in `GATEWAY_ALLOWED_IPS`
+  (IP addresses, `192.168.1.0/24` or `10.0.0.10-10.0.0.20`, separated by commas), or from anywhere if `ALLOW_GATEWAYS` is on. It
+  ignores the gateway messages of others and treats them as `Gateway = false`. Releases up to 2.5.0.0 accept all.
 - `RadioInfo.radios` must have 11 entries.
 - The server creates or updates that client and broadcasts a normal `RADIO_UPDATE` or `UPDATE` for
   it.
@@ -620,8 +623,10 @@ For a voice datagram, the server:
 3. Refreshes the sender's voice endpoint unless the sender is a gateway client.
 4. Discards the datagram if the server has muted the sender, or if `SPECTATORS_AUDIO_DISABLED` is
    set and the sender's coalition is `0`.
-5. Applies the relay hop limit.
-6. Builds the recipient set and forwards the **original datagram bytes unchanged**.
+5. Discards the datagram if it is longer than 4096 bytes, has more than 100 frequency segments, or if the client sends far more
+   than speech needs: over 500 datagrams at once or 200 a second. Releases up to 2.5.0.0 have no such limits.
+6. Applies the relay hop limit.
+7. Builds the recipient set and forwards the **original datagram bytes unchanged**.
    `PacketNumber`, GUIDs, audio, and `RetransmissionCount` are not rewritten.
 
 Recipient selection considers every connected client other than the sender:
@@ -721,7 +726,8 @@ authenticate a client's identity, and they do not protect subsequent traffic.
 A client is identified solely by the `ClientGuid` carried in control messages and in the trailing
 bytes of voice datagrams. GUIDs are sent to every client, so they are no secret. The reference
 server therefore only accepts control messages about the session's own client, and about gateway
-clients that it created. It only accepts voice from the IP address of the client's control connection.
+clients that it created. It only accepts gateways from its own computer and from addresses its owner allows, because a gateway hears
+every side. It only accepts voice from the IP address of the client's control connection.
 Releases up to 2.5.0.0 check neither. An on-path attacker, or somebody behind the same IP address, can
 still inject or modify traffic.
 
@@ -819,7 +825,13 @@ and `RadioData.Name` are lower-cased, stripped of non-alphanumeric characters, a
 - A server session with more than 10 MB of pending send data is disconnected as too slow.
 - The server keeps at most 11 radios and 128 characters for each name of a client. It ignores a GUID of more than 64
   characters, and more than 2000 clients from one gateway. Releases up to 2.5.0.0 limit none of these.
-- A client that re-sends `SYNC` receives a fresh snapshot and its state is re-announced.
+- All clients together can have 128 MB waiting; beyond that, those with the most are disconnected.
+- An address other than the server's own can have 50 connections that haven't joined.
+- A client that re-sends `SYNC` receives a fresh snapshot and its state is re-announced. The server answers up to 100 of them
+  at once and 5 a second, and ignores the rest. The same goes for `SERVER_SETTINGS`.
+- After 10 wrong External AWACS Mode passwords from an address, the server treats all from there as wrong for up to a minute.
+- With `EAM_COALITION_FROM_PASSWORD_ONLY`, off by default, a client's coalition is that of its password while External AWACS Mode
+  is on, and `0` without one, whatever it says itself.
 - When distance and line-of-sight are both disabled, the client transmits a zeroed
   `LatLngPosition`.
 

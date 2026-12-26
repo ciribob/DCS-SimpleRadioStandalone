@@ -15,6 +15,7 @@ namespace SRS.Client.WPF.UI.ClientWindow.RadioOverlayWindow;
 /// </summary>
 public partial class RadioOverlayWindow : OverlayWindow
 {
+    /// <summary>With three radios, the fewest it shows.</summary>
     private readonly double _originalMinHeight;
 
     private readonly double _radioHeight;
@@ -46,8 +47,9 @@ public partial class RadioOverlayWindow : OverlayWindow
         Left = Settings.Current.RadioX;
         Top = Settings.Current.RadioY;
 
+        // saved for three radios. Files of older versions may have it for five, but the width is right in both
         Width = Settings.Current.RadioWidth;
-        Height = Settings.Current.RadioHeight;
+        Height = Width / AspectRatio;
 
         Start();
     }
@@ -67,22 +69,20 @@ public partial class RadioOverlayWindow : OverlayWindow
         var height = _originalMinHeight + _radioHeight * (count - 3);
         if (MinHeight == height) return;
 
+        // as wide as before, only higher or lower. The shape first: a new MinHeight can already change the height
+        var width = Width;
+        AspectRatio = MinWidth / height;
         MinHeight = height;
-        Recalculate();
-    }
-
-    private void Recalculate()
-    {
-        AspectRatio = MinWidth / MinHeight;
+        Height = width / AspectRatio;
+        Width = width;
         Content_SizeChanged(null, null);
-        Height = Height + 1;
     }
 
     protected override void OnClosing(CancelEventArgs e)
     {
         Settings.Update(s => s with
         {
-            RadioWidth = Width, RadioHeight = Height, RadioOpacity = Opacity, RadioX = Left, RadioY = Top
+            RadioWidth = Width, RadioHeight = Width * _originalMinHeight / MinWidth, RadioOpacity = Opacity, RadioX = Left, RadioY = Top
         });
         base.OnClosing(e);
     }

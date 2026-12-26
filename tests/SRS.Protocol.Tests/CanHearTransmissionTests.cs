@@ -36,7 +36,7 @@ public class CanHearTransmissionTests
 
     // ---- frequency and modulation ----
 
-    [DataTestMethod]
+    [TestMethod]
     [DataRow(251e6, 1, DisplayName = "exact")]
     [DataRow(251e6 + 499, 1, DisplayName = "+499 Hz")]
     [DataRow(251e6 - 499, 1, DisplayName = "-499 Hz")]
@@ -130,7 +130,7 @@ public class CanHearTransmissionTests
     }
     // ---- encryption ----
 
-    [DataTestMethod]
+    [TestMethod]
     [DataRow((byte)7, false, true, DisplayName = "matching key")]
     [DataRow((byte)6, false, false, DisplayName = "wrong key")]
     [DataRow((byte)0, false, true, DisplayName = "clear, lenient server")]
@@ -146,7 +146,7 @@ public class CanHearTransmissionTests
         Assert.AreEqual(expectDecryptable, decryptable);
     }
 
-    [DataTestMethod]
+    [TestMethod]
     [DataRow((byte)0, false, true, DisplayName = "clear transmission")]
     [DataRow((byte)5, false, false, DisplayName = "encrypted transmission")]
     [DataRow((byte)5, true, false, DisplayName = "encrypted transmission, strict")]

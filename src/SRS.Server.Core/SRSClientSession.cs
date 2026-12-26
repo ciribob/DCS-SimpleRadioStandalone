@@ -15,6 +15,7 @@ namespace SRS.Server.Core;
 internal sealed class SRSClientSession : TcpSession, IClientConnection
 {
     private static readonly Logger Logger = LogManager.GetCurrentClassLogger();
+    private static readonly LogLimiter Repeated = new(Logger);
     private readonly BanList _bannedIps;
     private readonly ServerEvents _events;
 
@@ -34,7 +35,14 @@ internal sealed class SRSClientSession : TcpSession, IClientConnection
     }
 
     public ConnectionState State { get; } = new();
-    public IPAddress? Address => (Socket.RemoteEndPoint as IPEndPoint)?.Address;
+    public IPAddress? Address { get; private set; }
+    public bool IsOpen => IsConnected;
+
+    // or through the computer's own network address
+    public bool IsLocal { get; private set; }
+
+    /// <summary>What is on its way to the client, or waiting for that.</summary>
+    public long WaitingBytes => BytesPending + BytesSending;
 
     // Never waits for the client: one that doesn't read would hold the thread
     void IClientConnection.Send(string message)
@@ -57,16 +65,23 @@ internal sealed class SRSClientSession : TcpSession, IClientConnection
     public override bool SendAsync(byte[] buffer, long offset, long size)
     {
         if (_tooSlow != 0) return false;
-        if (BytesPending + BytesSending <= ClientLimits.WaitingBytes) return base.SendAsync(buffer, offset, size);
-
-        if (Interlocked.Exchange(ref _tooSlow, 1) == 0)
+        if (WaitingBytes > ClientLimits.WaitingBytes)
         {
-            Logger.Warn($"Disconnecting {_ip}:{_port} - it doesn't read what it is sent");
-            // elsewhere: leaving tells all the others, and this may be in the middle of sending to them
-            Task.Run(Disconnect);
+            DropTooSlow();
+            return false;
         }
 
-        return false;
+        if (WaitingBytes > 0) ((ServerSync)Server).LimitWaiting();
+        return base.SendAsync(buffer, offset, size);
+    }
+
+    public void DropTooSlow()
+    {
+        if (Interlocked.Exchange(ref _tooSlow, 1) != 0) return;
+
+        Repeated.Warn("too slow", $"Disconnecting {_ip}:{_port} - it doesn't read what it is sent");
+        // elsewhere: leaving tells all the others, and this may be in the middle of sending to them
+        Task.Run(Disconnect);
     }
 
     void IClientConnection.Disconnect()
@@ -82,6 +97,9 @@ internal sealed class SRSClientSession : TcpSession, IClientConnection
 
         _ip = clientIp.Address.ToString();
         _port = clientIp.Port;
+        Address = clientIp.Address;
+        IsLocal = IPAddress.IsLoopback(clientIp.Address) ||
+                  clientIp.Address.Equals((Socket.LocalEndPoint as IPEndPoint)?.Address);
 
         // notice a client that vanished (power, network) in about 45 s; the OS default is two hours
         try
@@ -97,7 +115,13 @@ internal sealed class SRSClientSession : TcpSession, IClientConnection
 
         if (_bannedIps.Contains(clientIp.Address))
         {
-            Logger.Warn("Disconnecting Banned Client -  " + clientIp.Address + " " + clientIp.Port);
+            Repeated.Warn("banned", "Disconnecting Banned Client -  " + clientIp.Address + " " + clientIp.Port);
+
+            Disconnect();
+        }
+        else if (!((ServerSync)Server).HasRoomFor(this, clientIp.Address))
+        {
+            Repeated.Warn("not joined", $"Disconnecting {clientIp}: too many connections from there that haven't joined");
 
             Disconnect();
         }
@@ -146,7 +170,7 @@ internal sealed class SRSClientSession : TcpSession, IClientConnection
     {
         if (_partialLine.WrittenCount + more.Length <= ClientLimits.MessageBytes) return false;
 
-        Logger.Warn($"Disconnecting {_ip}:{_port} - sent a message of more than {ClientLimits.MessageBytes} bytes");
+        Repeated.Warn("too long", $"Disconnecting {_ip}:{_port} - sent a message of more than {ClientLimits.MessageBytes} bytes");
         Disconnect();
         return true;
     }
@@ -169,20 +193,19 @@ internal sealed class SRSClientSession : TcpSession, IClientConnection
         }
         catch (Exception ex)
         {
-            // Can be extremely noisy, use only for debugging!
-            // We conditionally check the trace to avoid building a string with a potentially really long message.
-            if (Logger.IsTraceEnabled) Logger.Trace(ex, $"Unable to process JSON: \n {json}");
+            // Can be extremely noisy, use only for debugging! Without the message, which may have a password in it
+            Logger.Trace(ex, "Unable to process JSON of {0} characters", json.Length);
             return null;
         }
     }
 
     protected override void OnTrySendException(Exception ex)
     {
-        Logger.Error(ex, "Caught Client Session Exception");
+        Repeated.Write(LogLevel.Error, "sending", "Caught Client Session Exception", ex);
     }
 
     protected override void OnError(SocketError error)
     {
-        Logger.Error($"Caught Socket Error: {error}");
+        Repeated.Write(LogLevel.Error, "socket", $"Caught Socket Error: {error}");
     }
 }

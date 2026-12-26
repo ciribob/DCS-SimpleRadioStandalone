@@ -56,7 +56,7 @@ public partial class MainWindow : Window
         {
             DownloadLatestVersion();
         }
-        catch (Exception exception)
+        catch (Exception)
         {
             ShowError();
         }
@@ -342,7 +342,7 @@ public partial class MainWindow : Window
             // no release to download, and nobody there to read about it
             Environment.Exit(0);
         }
-        catch (Exception exception)
+        catch (Exception)
         {
             ShowError();
         }

@@ -130,7 +130,7 @@ internal sealed class VoiceTransmitter(
         if (session.TransmitInhibited) return [];
 
         var player = session.Player.Radios;
-        var radioPTT = ptt.Radio || player.ptt;
+        var radioPTT = ptt.Radio;
         var intercom = player.radios[0];
 
         // An open intercom microphone, unless the player talks on a radio. The Gazelle has one, but doesn't say whether it

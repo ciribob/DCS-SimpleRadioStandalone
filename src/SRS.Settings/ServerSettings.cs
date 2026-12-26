@@ -16,6 +16,12 @@ public sealed record ServerSettings : ServerRules
     public string ExternalAWACSBluePassword { get; init; } = "";
     public string ExternalAWACSRedPassword { get; init; } = "";
 
+    /// <summary>
+    ///     While the mode is on, everybody is on the side of the password they gave, and on none without one. For servers
+    ///     without DCS: players who get their side from a game would have none.
+    /// </summary>
+    public bool CoalitionFromPasswordOnly { get; init; }
+
     // --- exports
     public string ClientExportFilePath { get; init; } = "clients-list.json";
 
@@ -27,6 +33,15 @@ public sealed record ServerSettings : ServerRules
 
     /// <summary>Turns off the check that a client's voice comes from the address it's connected from.</summary>
     public bool VoiceFromOtherAddressesAllowed { get; init; }
+
+    /// <summary>
+    ///     Gateways may connect from anywhere. A gateway hears every side and speaks for others, so usually only those
+    ///     on the server's own computer and in <see cref="GatewayAddresses" /> may.
+    /// </summary>
+    public bool GatewaysAllowed { get; init; }
+
+    /// <summary>IP addresses and ranges that gateways may connect from: "10.0.0.5, 192.168.1.0/24, 10.0.0.10-10.0.0.20".</summary>
+    public string GatewayAddresses { get; init; } = "";
 
     public bool HttpServerEnabled { get; init; }
     public string HttpServerAddress { get; init; } = "localhost";
@@ -44,6 +59,8 @@ public sealed record ServerSettings : ServerRules
         m.Text(Server, "SERVER_IP", s => s.BindAddress, (s, v) => s with { BindAddress = v });
         m.Bool(Server, "UPNP_ENABLED", s => s.UpnpEnabled, (s, v) => s with { UpnpEnabled = v });
         m.Bool(Server, "ALLOW_VOICE_FROM_OTHER_IPS", s => s.VoiceFromOtherAddressesAllowed, (s, v) => s with { VoiceFromOtherAddressesAllowed = v });
+        m.Bool(Server, "ALLOW_GATEWAYS", s => s.GatewaysAllowed, (s, v) => s with { GatewaysAllowed = v });
+        m.Text(Server, "GATEWAY_ALLOWED_IPS", s => s.GatewayAddresses, (s, v) => s with { GatewayAddresses = v });
         m.Bool(Server, "CHECK_FOR_BETA_UPDATES", s => s.CheckForBetaUpdates, (s, v) => s with { CheckForBetaUpdates = v });
         m.Text(Server, "CLIENT_EXPORT_FILE_PATH", s => s.ClientExportFilePath, (s, v) => s with { ClientExportFilePath = v });
         m.Bool(Server, "HTTP_SERVER_ENABLED", s => s.HttpServerEnabled, (s, v) => s with { HttpServerEnabled = v });
@@ -53,6 +70,7 @@ public sealed record ServerSettings : ServerRules
 
         m.Text(ExternalAWACS, "EXTERNAL_AWACS_MODE_BLUE_PASSWORD", s => s.ExternalAWACSBluePassword, (s, v) => s with { ExternalAWACSBluePassword = v });
         m.Text(ExternalAWACS, "EXTERNAL_AWACS_MODE_RED_PASSWORD", s => s.ExternalAWACSRedPassword, (s, v) => s with { ExternalAWACSRedPassword = v });
+        m.Bool(ExternalAWACS, "EAM_COALITION_FROM_PASSWORD_ONLY", s => s.CoalitionFromPasswordOnly, (s, v) => s with { CoalitionFromPasswordOnly = v });
         return m;
     }
 }

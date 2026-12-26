@@ -52,13 +52,14 @@ internal sealed class DCSExport : IGameAdapter
         if (JsonSerializer.Deserialize<DCSRadios>(json.Trim(), Json) is not { } message) return;
         Logger.Debug($"Received from DCS: {json}");
 
-        if (!string.IsNullOrWhiteSpace(message.Name) && message.Name != "Unknown" && message.Name != _session.Name)
-            _session.Name = message.Name;
-
         _session.Player.RadioSource.Seen();
 
-        // External AWACS mode has its own radios
-        if (!_session.Player.ExternalAWACSSelected) await _session.UpdateRadiosAsync(message.ToPlayerRadios());
+        // External AWACS mode has its own name and radios
+        if (_session.Player.ExternalAWACSSelected) return;
+
+        if (!string.IsNullOrWhiteSpace(message.Name) && message.Name != "Unknown" && message.Name != _session.Name)
+            _session.Name = message.Name;
+        await _session.UpdateRadiosAsync(message.ToPlayerRadios());
     }
 
     private async Task ReportAsync()

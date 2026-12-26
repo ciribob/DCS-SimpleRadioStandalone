@@ -1,52 +1,52 @@
 # Decisions before the beta
 
-25 December 2026. The rule from now on: **the rebuild behaves as 2.5.0.0, unless we decide to change something.** This page lists what isn't decided yet.
+25 December 2026. The rule from now on: **the rebuild behaves as 2.5.0.0, unless we decide to change something.** This page has the last decisions.
 Everything marked *Agreed* in [changes-since-2.5.0.0.md](changes-since-2.5.0.0.md) is decided. Numbers are those of [known-bugs.md](known-bugs.md).
 
 ## 1. Differences that people can notice
 
-None of these was decided. What isn't kept goes back to 2.5.0.0.
+**Decided on 25 December 2026: all of them stay**, also D1 and D6, which I had suggested to put back. D2 still has to sound right in the voice test.
 
 | | 2.5.0.0 | Now | # | Suggestion | Decision |
 |---|---|---|---|---|---|
-| D1 | A MIDS call starts and ends with the tones of a normal radio, unless you last sent on MIDS | No start tone, and the MIDS end tone | 44 | **Back** | |
-| D2 | The microphone's noise suppression works in steps of 40 ms | Steps of 10 ms. The voice arrives 30 to 40 ms earlier, and the noise that is left can sound a little different | 82 | Keep, if it sounds right in the voice test | |
-| D3 | The incoming volume control works on what the sound device asks for, so voices click on some devices | Works on whole packets | 81 | Keep | |
-| D4 | An unplugged headset stays silent until you reconnect | The default speakers take over, and the headset when it is back | 76, 196 | Keep | |
-| D5 | HF and VHF sent together: VHF is heard through terrain | Terrain counts for VHF | 28 | Keep | |
-| D6 | Volumes in the overlays change when the handle is let go, and a click beside it does nothing | They change at once, also with a click or the arrow keys | 111 | **Back** | |
-| D7 | Letting go of a hat or button can assign it, and a hat can be bound to its centre | Only pressing assigns. **An existing binding to the centre of a hat stops working** | 90 | Keep, and say so in the release notes | |
-| D8 | "Reset radio overlay" does nothing while the overlay is open | It closes the overlay | 109 | Keep | |
-| D9 | A profile named exactly like the aircraft isn't chosen if its name has a `_` (`FA-18C_hornet`) | It is chosen | 120 | Keep | |
-| D10 | A saved sound device that isn't plugged in is replaced by the default for good | The choice stays saved, and the list says that it isn't connected | 79, 197 | Keep | |
-| D11 | The TX end effect switch changes the RX end effect | It changes the TX one | 40 | Keep | |
-| D12 | External Audio ends with exit code 0 without a server, and cuts off its last moment | Exit code 1, and it takes half a second longer | 97, 99 | Keep, and say so in the release notes | |
-| D13 | An empty `HTTP_SERVER_API_KEY=` lets anybody in who sends an empty key | The server makes a key, so tools that send none get 401 | | Keep, and say so in the release notes | |
-| D14 | MIDS stays audible while sending on it with realistic TX | The same | 169 | Leave as it is | |
+| D1 | A MIDS call starts and ends with the tones of a normal radio, unless you last sent on MIDS | No start tone, and the MIDS end tone | 44 | **Back** | Keep |
+| D2 | The microphone's noise suppression works in steps of 40 ms | Steps of 10 ms. The voice arrives 30 to 40 ms earlier, and the noise that is left can sound a little different | 82 | Keep, if it sounds right in the voice test | Keep |
+| D3 | The incoming volume control works on what the sound device asks for, so voices click on some devices | Works on whole packets | 81 | Keep | Keep |
+| D4 | An unplugged headset stays silent until you reconnect | The default speakers take over, and the headset when it is back | 76, 196 | Keep | Keep |
+| D5 | HF and VHF sent together: VHF is heard through terrain | Terrain counts for VHF | 28 | Keep | Keep |
+| D6 | Volumes in the overlays change when the handle is let go, and a click beside it does nothing | They change at once, also with a click or the arrow keys | 111 | **Back** | Keep |
+| D7 | Letting go of a hat or button can assign it, and a hat can be bound to its centre | Only pressing assigns. **An existing binding to the centre of a hat stops working** | 90 | Keep, and say so in the release notes | Keep |
+| D8 | "Reset radio overlay" does nothing while the overlay is open | It closes the overlay | 109 | Keep | Keep |
+| D9 | A profile named exactly like the aircraft isn't chosen if its name has a `_` (`FA-18C_hornet`) | It is chosen | 120 | Keep | Keep |
+| D10 | A saved sound device that isn't plugged in is replaced by the default for good | The choice stays saved, and the list says that it isn't connected | 79, 197 | Keep | Keep |
+| D11 | The TX end effect switch changes the RX end effect | It changes the TX one | 40 | Keep | Keep |
+| D12 | External Audio ends with exit code 0 without a server, and cuts off its last moment | Exit code 1, and it takes half a second longer | 97, 99 | Keep, and say so in the release notes | Keep |
+| D13 | An empty `HTTP_SERVER_API_KEY=` lets anybody in who sends an empty key | The server makes a key, so tools that send none get 401 | | Keep, and say so in the release notes | Keep |
+| D14 | MIDS stays audible while sending on it with realistic TX | The same | 169 | Leave as it is | Leave as it is |
 
 ## 2. Differences that only repair something
 
 About 95 rows marked *Fix*, and the *Internal* ones: crashes, frozen windows, lost settings, passwords or names, wrong texts, memory that grows, and
 messages that harm a server. 2.5.0.0 plainly did something wrong there, and nobody can rely on it.
 
-**Suggestion:** keep them all. Whoever sees one in the list that should go back can name it.
+**Decided on 25 December 2026:** they all stay. Whoever sees one in the list that should go back can name it.
 
-## 3. Bugs that are still open
+## 3. Bugs of 2.5.0.0 that were still open
 
-All of them are in 2.5.0.0 too, so leaving them is what "identical" means. The question is which are worth fixing now.
+All of them are in 2.5.0.0 too, so leaving them is what "identical" means.
 
-**Suggested before the beta**: small, and either required or annoying.
+**Fixed before the beta**, agreed on 25 December 2026.
 
-| # | What happens | Decision |
-|---|---|---|
-| 216 | The release has no licence texts: GPL, Opus, SpeexDSP, LAME. Changes `publish.ps1` | |
-| 206 | After choosing a favourite while connected, SRS asks to switch to the server it is already on, or reconnects | |
-| 211, 183 | The radio overlay changes its size between aircraft with three and with five radios, and grows by a pixel each time | |
-| 208 | External AWACS mode loses its side and name every 5 seconds for a spectator on a DCS server | |
-| 212 | An error while copying a profile closes SRS | |
-| 214 | A tone file without sound hangs playback and then the window | |
+| # | What happened |
+|---|---|
+| 216 | The release has no licence texts: GPL, Opus, SpeexDSP, LAME. |
+| 206 | After choosing a favourite while connected, SRS asks to switch to the server it is already on, or reconnects |
+| 211, 183 | The radio overlay changes its size between aircraft with three and with five radios, and grows by a pixel each time |
+| 208 | External AWACS mode loses its side and name every 5 seconds for a spectator on a DCS server |
+| 212 | An error while copying a profile closes SRS |
+| 214 | A tone file without sound hangs playback and then the window |
 
-**Suggested after the release**
+**After the release**, agreed as well
 
 | # | What happens | Why later |
 |---|---|---|
@@ -54,7 +54,7 @@ All of them are in 2.5.0.0 too, so leaving them is what "identical" means. The q
 | 203 | Hearing someone on a radio they haven't used for long can stop all sound for a moment | Voice path |
 | 204 | The volume knob does nothing on lobby frequencies without radio effects | Voice path |
 | 80, 83 | Wrong order of arrival times; one decoder used twice with interference on | Voice path, hardly audible |
-| 176 | No limit on connections, password attempts and list requests, and any program can say it is a gateway and hear every side | Limits can hit real groups. Needs thought, not haste |
+| 176 | How many players may join from one address has no limit. The rest is done: gateways need permission, and there are limits for passwords, lists and voice | Could hit real groups behind one address |
 | 33 | Somebody can join with the ID of a player who is offline | Needs a change of the protocol |
 | 210 | Kick and ban do nothing for people a gateway speaks for | |
 | 170 | Whoever hosts a DCS server in their own game isn't connected by the message with only a port | Easy, but in the DCS scripts |

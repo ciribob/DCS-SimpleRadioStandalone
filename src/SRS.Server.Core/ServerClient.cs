@@ -25,4 +25,7 @@ public sealed class ServerClient(ClientData client, Guid session, IPAddress? ses
     public string? TransmittingFrequency { get; set; }
 
     public DateTime LastTransmissionReceived { get; set; }
+
+    /// <summary>For its voice packets: each one goes out to many.</summary>
+    internal Allowance Voice { get; } = new(ClientLimits.VoiceBurst, ClientLimits.VoicePerSecond);
 }

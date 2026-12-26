@@ -1,7 +1,6 @@
 ﻿using Ciribob.DCS.SimpleRadio.Standalone.Common.Audio.Models;
 using Ciribob.DCS.SimpleRadio.Standalone.Common.Audio.Opus.Core;
 using Ciribob.DCS.SimpleRadio.Standalone.Common.Audio.Utility.Speex;
-using Ciribob.DCS.SimpleRadio.Standalone.Common.Models.Player;
 using NAudio.Wave;
 using NLog;
 using System;
@@ -227,8 +226,6 @@ public class JitterBufferProviderInterface
 
     public JitterFrame Read(int count)
     {
-        
-
         var pcmBuffer = new Helpers.PooledArray<float>(count);
         var decoded = Read(pcmBuffer.Span);
         pcmBuffer.Length = decoded;

@@ -17,22 +17,12 @@ using Ciribob.DCS.SimpleRadio.Standalone.Common.Models;
 
 namespace Ciribob.DCS.SimpleRadio.Standalone.Client.Audio.Providers;
 
-public sealed class ClientAudioProvider : AudioProvider
+public sealed class ClientAudioProvider : AudioProvider, IDisposable
 {
     private readonly Random _random = new();
 
     //progress per radio
-    private sealed class RadioDSP
-    {
-        public ClientTransmissionPipelineProvider Pipeline { get; }
-
-        public RadioDSP(WaveFormat waveFormat)
-        {
-            Pipeline = new();
-        }
-    }
-
-    private RadioDSP[] RadioProcessors = new RadioDSP[Constants.MAX_RADIOS];
+    private readonly ClientTransmissionPipelineProvider[] RadioProcessors = new ClientTransmissionPipelineProvider[Constants.MAX_RADIOS];
 
     private readonly JitterBufferProviderInterface jitter;
     private readonly AutomaticGainControlEffect automaticGainControl;
@@ -45,6 +35,7 @@ public sealed class ClientAudioProvider : AudioProvider
 
     private float ambientCockpitEffectVolume = 1.0f;
     private bool ambientCockpitIntercomEffectEnabled = true;
+    private bool disposedValue;
 
     //   private readonly WaveFileWriter waveWriter;
     public ClientAudioProvider(Func<int, ITransmissionFrameSink> receiverLocator)
@@ -280,7 +271,11 @@ public sealed class ClientAudioProvider : AudioProvider
 
         foreach (var receiver in frame.Descriptor.Receivers)
         {
-            var endpoint = resolver(receiver.ReceivedRadio);
+            var radioId = receiver.ReceivedRadio;
+            if (radioId < 0 || radioId >= RadioProcessors.Length)
+                continue;
+
+            var endpoint = resolver(radioId);
             if (endpoint != null)
             {
                 var audio = new PooledArray<float>(frame.Voice.Length);
@@ -311,23 +306,48 @@ public sealed class ClientAudioProvider : AudioProvider
                     Audio = audio, // frame owns audio.
                 };
 
-                RadioProcessors[receiver.ReceivedRadio] ??= new(Constants.OutputWaveFormat);
+                RadioProcessors[radioId] ??= new();
+                try
+                {
+                    // #FIXME: This should be one per emitter radio, not one per receiving radios.
+                    RadioProcessors[radioId].Process(transmissionFrame);
 
-                // #FIXME: This should be one per emitter radio, not one per receiving radios.
-                RadioProcessors[receiver.ReceivedRadio].Pipeline.Process(transmissionFrame);
-
-                endpoint.AddTransmissionFrame(transmissionFrame);
+                    endpoint.AddTransmissionFrame(transmissionFrame);
+                }
+                catch (Exception e)
+                {
+                    Logger.Warn(e, $"Processing failure on {radioId}");
+                    transmissionFrame.Dispose();
+                }
             }
         }
     }
 
-    protected override void Dispose(bool disposing)
+    private void Dispose(bool disposing)
     {
-        base.Dispose(disposing);
-        if (disposing)
+        if (!disposedValue)
         {
-            GlobalSettingsStore.Instance.OnSettingChanged -= OnGlobalSettingChanged;
-            GlobalSettingsStore.Instance.ProfileSettingsStore.OnSettingChanged -= OnProfileSettingChanged;
+            if (disposing)
+            {
+                GlobalSettingsStore.Instance.OnSettingChanged -= OnGlobalSettingChanged;
+                GlobalSettingsStore.Instance.ProfileSettingsStore.OnSettingChanged -= OnProfileSettingChanged;
+
+                foreach (var radioDsp in RadioProcessors)
+                {
+                    radioDsp?.Dispose();
+                }
+
+                jitter.Dispose();
+            }
+
+            disposedValue = true;
         }
+    }
+
+    public void Dispose()
+    {
+        // Do not change this code. Put cleanup code in 'Dispose(bool disposing)' method
+        Dispose(disposing: true);
+        GC.SuppressFinalize(this);
     }
 }

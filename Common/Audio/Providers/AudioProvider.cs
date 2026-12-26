@@ -6,16 +6,12 @@ using NLog;
 
 namespace Ciribob.DCS.SimpleRadio.Standalone.Common.Audio.Providers;
 
-public abstract class AudioProvider : IDisposable
+public abstract class AudioProvider
 {
     protected static readonly Logger Logger = LogManager.GetCurrentClassLogger();
 
-    protected OpusDecoder _decoder;
-    private bool disposedValue;
-
     protected AudioProvider()
     {
-        _decoder = OpusDecoder.Create(Constants.OUTPUT_SAMPLE_RATE, 1);
     }
 
     public long LastUpdate { get; set; }
@@ -30,25 +26,4 @@ public abstract class AudioProvider : IDisposable
     }
 
     public abstract void AddClientAudioSamples(ClientAudio audio);
-
-    protected virtual void Dispose(bool disposing)
-    {
-        if (!disposedValue)
-        {
-            if (disposing)
-            {
-                _decoder?.Dispose();
-            }
-
-            _decoder = null;
-            disposedValue = true;
-        }
-    }
-
-    public void Dispose()
-    {
-        // Do not change this code. Put cleanup code in 'Dispose(bool disposing)' method
-        Dispose(disposing: true);
-        GC.SuppressFinalize(this);
-    }
 }

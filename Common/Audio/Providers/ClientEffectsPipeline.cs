@@ -16,7 +16,7 @@ using System.Numerics.Tensors;
 namespace Ciribob.DCS.SimpleRadio.Standalone.Common.Audio.Providers
 {
 
-    public class ClientEffectsPipeline
+    public sealed class ClientEffectsPipeline : IDisposable
     {
         private static readonly Logger Logger = LogManager.GetCurrentClassLogger();
 
@@ -25,6 +25,7 @@ namespace Ciribob.DCS.SimpleRadio.Standalone.Common.Audio.Providers
         private bool clippingEnabled;
 
         private bool irlRadioRXInterference = false;
+        private bool disposedValue;
 
         public ClientEffectsPipeline()
         {
@@ -144,6 +145,27 @@ namespace Ciribob.DCS.SimpleRadio.Standalone.Common.Audio.Providers
         internal void Mix(Span<float> target, ReadOnlySpan<float> source)
         {
             TensorPrimitives.Add(source, target.Slice(0, source.Length), target);
+        }
+
+        private void Dispose(bool disposing)
+        {
+            if (!disposedValue)
+            {
+                if (disposing)
+                {
+                    GlobalSettingsStore.Instance.ProfileSettingsStore.OnSettingChanged -= OnProfileSettingChanged;
+                    SyncedServerSettings.Instance.OnSettingChanged -= OnServerSettingChanged;
+                }
+
+                disposedValue = true;
+            }
+        }
+
+        public void Dispose()
+        {
+            // Do not change this code. Put cleanup code in 'Dispose(bool disposing)' method
+            Dispose(disposing: true);
+            GC.SuppressFinalize(this);
         }
     }
 }

@@ -17,7 +17,7 @@ using System.Collections.Generic;
 namespace Ciribob.DCS.SimpleRadio.Standalone.Common.Audio.Providers
 {
     // #TODO: ISampleProvider?
-    public class ClientTransmissionPipelineProvider
+    public sealed class ClientTransmissionPipelineProvider : IDisposable
     {
         public ClientTransmissionPipelineProvider()
         {
@@ -336,6 +336,8 @@ namespace Ciribob.DCS.SimpleRadio.Standalone.Common.Audio.Providers
         private bool BackgroundNoiseEffect { get; set; }
 
         private bool clippingEnabled = false;
+        private bool disposedValue;
+
         private bool ClippingEnabled => RadioEffectsRatio > 0f && clippingEnabled;
         private float NoiseGainOffsetDB { get; set; } = 0f;
         private float HFNoiseGainOffsetDB { get; set; } = 0f;
@@ -360,6 +362,26 @@ namespace Ciribob.DCS.SimpleRadio.Standalone.Common.Audio.Providers
             }));
 
             ToneProviders = loadedTones.ToFrozenDictionary();
+        }
+
+        private void Dispose(bool disposing)
+        {
+            if (!disposedValue)
+            {
+                if (disposing)
+                {
+                    GlobalSettingsStore.Instance.ProfileSettingsStore.OnSettingChanged -= OnProfileSettingChanged;
+                }
+
+                disposedValue = true;
+            }
+        }
+
+        public void Dispose()
+        {
+            // Do not change this code. Put cleanup code in 'Dispose(bool disposing)' method
+            Dispose(disposing: true);
+            GC.SuppressFinalize(this);
         }
     }
 }

@@ -12,7 +12,7 @@ namespace Ciribob.DCS.SimpleRadio.Standalone.Common.Audio.Providers;
 
 using ClientAudioJitter = JitterBuffer<ClientAudio>;
 
-public class JitterBufferProviderInterface
+public sealed class JitterBufferProviderInterface : IDisposable
 {
 
     public static readonly TimeSpan JITTER_MS = TimeSpan.FromMilliseconds(400);
@@ -35,7 +35,7 @@ public class JitterBufferProviderInterface
     /// Used to infer when the stream has most likely terminated.
     /// </summary>
     private double _lastAvailableTimestamp;
-
+    private bool disposedValue;
     private readonly Lock _lock = new();
 
     public JitterBufferProviderInterface(WaveFormat waveFormat)
@@ -265,5 +265,25 @@ public class JitterBufferProviderInterface
         _buffered = _buffered - copiedCount;
 
         return copiedCount;
+    }
+
+    private void Dispose(bool disposing)
+    {
+        if (!disposedValue)
+        {
+            if (disposing)
+            {
+                _decoder.Dispose();
+            }
+
+            disposedValue = true;
+        }
+    }
+
+    public void Dispose()
+    {
+        // Do not change this code. Put cleanup code in 'Dispose(bool disposing)' method
+        Dispose(disposing: true);
+        GC.SuppressFinalize(this);
     }
 }

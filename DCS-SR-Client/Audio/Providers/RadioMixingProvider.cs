@@ -4,16 +4,13 @@ using Ciribob.DCS.SimpleRadio.Standalone.Common;
 using Ciribob.DCS.SimpleRadio.Standalone.Common.Audio.Models;
 using Ciribob.DCS.SimpleRadio.Standalone.Common.Audio.Providers;
 using Ciribob.DCS.SimpleRadio.Standalone.Common.Audio.Recording;
-using Ciribob.DCS.SimpleRadio.Standalone.Common.Helpers;
 using Ciribob.DCS.SimpleRadio.Standalone.Common.Models;
 using Ciribob.DCS.SimpleRadio.Standalone.Common.Models.Player;
 using Ciribob.DCS.SimpleRadio.Standalone.Common.Settings;
 using NAudio.Wave;
-using NAudio.Wave.SampleProviders;
 using NLog;
 using System;
 using System.Collections.Generic;
-using System.Numerics.Tensors;
 using System.Runtime.InteropServices;
 
 namespace Ciribob.DCS.SimpleRadio.Standalone.Client.Audio.Providers;
@@ -31,15 +28,27 @@ public sealed class RadioMixingProvider : ISampleProvider, ITransmissionFrameSin
 
     private readonly ClientEffectsPipeline pipeline = new();
 
-    private readonly ProfileSettingsStore profileSettings =
-        GlobalSettingsStore.Instance.ProfileSettingsStore;
-
     private readonly int radioId;
 
     private Modulation lastModulation = Modulation.DISABLED;
 
     private float[] mixBuffer;
     private int availableInBuffer = 0;
+
+    private sealed record RadioMixerSettings(
+    bool RadioTxEffectsStart,
+    bool RadioTxEffectsEnd,
+    bool MidsRadioEffect,
+    bool RadioEncryptionEffects)
+    {
+        public static RadioMixerSettings Load(ProfileSettingsStore store) => new(
+            store.GetClientSettingBool(ProfileSettingsKeys.RadioTxEffects_Start),
+            store.GetClientSettingBool(ProfileSettingsKeys.RadioTxEffects_End),
+            store.GetClientSettingBool(ProfileSettingsKeys.MIDSRadioEffect),
+            store.GetClientSettingBool(ProfileSettingsKeys.RadioEncryptionEffects));
+    }
+
+    private RadioMixerSettings settings;
 
     //  private readonly WaveFileWriter waveWriter;
     public RadioMixingProvider(WaveFormat waveFormat, int radioId)
@@ -58,9 +67,30 @@ public sealed class RadioMixingProvider : ISampleProvider, ITransmissionFrameSin
         };
         effectsProvider = effectsBuffer.ToSampleProvider();
         _cachedAudioEffectsProvider = CachedAudioEffectProvider.Instance;
-        ;
+
+
+        
+        var profileSettings = GlobalSettingsStore.Instance.ProfileSettingsStore;
+        profileSettings.OnSettingChanged += OnProfileSettingChanged;
+        settings = RadioMixerSettings.Load(profileSettings);
 
         //   waveWriter = new NAudio.Wave.WaveFileWriter($@"C:\\temp\\output{Guid.NewGuid()}.wav", new WaveFormat(AudioManager.OUTPUT_SAMPLE_RATE, 2));
+    }
+
+    private void OnProfileSettingChanged(object store, ProfileSettingsStore.SettingChangedEventArgs e)
+    {
+        settings = e.Key switch
+        {
+            ProfileSettingsKeys.RadioTxEffects_Start =>
+                settings with { RadioTxEffectsStart = (bool)e.Value },
+            ProfileSettingsKeys.RadioTxEffects_End =>
+                settings with { RadioTxEffectsEnd = (bool)e.Value },
+            ProfileSettingsKeys.MIDSRadioEffect =>
+                settings with { MidsRadioEffect = (bool)e.Value },
+            ProfileSettingsKeys.RadioEncryptionEffects =>
+                settings with { RadioEncryptionEffects = (bool)e.Value },
+            _ => settings,
+        };
     }
 
     /// <summary>
@@ -254,16 +284,16 @@ public sealed class RadioMixingProvider : ISampleProvider, ITransmissionFrameSin
     {
         lastModulation = modulation;
 
-        if (!profileSettings.GetClientSettingBool(ProfileSettingsKeys.RadioTxEffects_Start)) return;
+        if (!settings.RadioTxEffectsStart) return;
 
-        var midsTone = profileSettings.GetClientSettingBool(ProfileSettingsKeys.MIDSRadioEffect);
+        var midsTone = settings.MidsRadioEffect;
 
         CachedAudioEffect effect = null;
         if (radioId == 0)
         {
             effect = _cachedAudioEffectsProvider.SelectedIntercomTransmissionStartEffect;
         }
-        else if (encrypted && profileSettings.GetClientSettingBool(ProfileSettingsKeys.RadioEncryptionEffects))
+        else if (encrypted && settings.RadioEncryptionEffects)
         {
             effect = _cachedAudioEffectsProvider.KY58EncryptionTransmitTone;
         }
@@ -286,9 +316,9 @@ public sealed class RadioMixingProvider : ISampleProvider, ITransmissionFrameSin
     {
         lastModulation = modulation;
 
-        if (!profileSettings.GetClientSettingBool(ProfileSettingsKeys.RadioTxEffects_End)) return;
+        if (!settings.RadioTxEffectsEnd) return;
 
-        var midsTone = profileSettings.GetClientSettingBool(ProfileSettingsKeys.MIDSRadioEffect);
+        var midsTone = settings.MidsRadioEffect;
 
         CachedAudioEffect effect = null;
         if (radioId == 0)
@@ -330,6 +360,9 @@ public sealed class RadioMixingProvider : ISampleProvider, ITransmissionFrameSin
                         // dispose.
                     }
                 }
+
+                pipeline.Dispose();
+                GlobalSettingsStore.Instance.ProfileSettingsStore.OnSettingChanged -= OnProfileSettingChanged;
             }
 
             disposedValue = true;

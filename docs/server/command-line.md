@@ -46,6 +46,8 @@ Options that turn something on or off need a value, such as `--enableEAM=true`.
 | `--consoleLogs` | Shows connections in the terminal. On by default | |
 | `--coalitionSecurity` | Players only hear their own side | `COALITION_AUDIO_SECURITY` |
 | `--spectatorAudioDisabled` | Spectators can't talk | `SPECTATORS_AUDIO_DISABLED` |
+| `--lineOfSight` | Terrain blocks radio (new) | `LOS_ENABLED` |
+| `--distanceLimit` | Radios have a limited range (new) | `DISTANCE_ENABLED` |
 | `--realRadioTx` | A radio can't receive while it transmits | `IRL_RADIO_TX` |
 | `--realRadioRx` | Simultaneous transmissions interfere with each other | `IRL_RADIO_RX_INTERFERENCE` |
 | `--radioExpansion` | Gives extra radios to aircraft that have few | `RADIO_EXPANSION` |
@@ -74,7 +76,7 @@ Options that turn something on or off need a value, such as `--enableEAM=true`.
 | `--gatewayAllowedIPs` | IP addresses that [gateways](gateways.md) can connect from (new) | `GATEWAY_ALLOWED_IPS` |
 | `--eamCoalitionFromPasswordOnly` | Only the password determines a player's side (new) | `EAM_COALITION_FROM_PASSWORD_ONLY` |
 
-You can only change these in `server.cfg`: `LOS_ENABLED`, `DISTANCE_ENABLED`, `UPNP_ENABLED`, `HTTP_SERVER_API_KEY`, `ALLOW_VOICE_FROM_OTHER_IPS` and `TRANSMISSION_LOG_RETENTION`.
+You can only change these in `server.cfg`: `UPNP_ENABLED`, `HTTP_SERVER_API_KEY`, `ALLOW_VOICE_FROM_OTHER_IPS` and `TRANSMISSION_LOG_RETENTION`.
 
 ## Several servers on one computer
 

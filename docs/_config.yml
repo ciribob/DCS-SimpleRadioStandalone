@@ -1,0 +1,39 @@
+# The documentation website. GitHub Pages builds it from this folder, see developers/documentation.md
+title: SimpleRadio Standalone
+description: Realistic radio voice for DCS World and other games
+remote_theme: just-the-docs/just-the-docs@v0.10.1
+plugins:
+  - jekyll-remote-theme
+  - jekyll-relative-links
+  - jekyll-seo-tag
+search_enabled: true
+heading_anchors: true
+back_to_top: true
+aux_links:
+  "Download": https://github.com/ciribob/DCS-SimpleRadioStandalone/releases/latest
+  "GitHub": https://github.com/ciribob/DCS-SimpleRadioStandalone
+  "Discord": https://discord.gg/baw7g3t
+aux_links_new_tab: true
+gh_edit_link: true
+gh_edit_link_text: Improve this page
+gh_edit_repository: https://github.com/ciribob/DCS-SimpleRadioStandalone
+gh_edit_branch: master
+gh_edit_source: docs
+gh_edit_view_mode: edit
+callouts:
+  note:
+    color: blue
+  new:
+    title: New after 2.5.0.0
+    color: green
+  warning:
+    title: Careful
+    color: red
+relative_links:
+  enabled: true
+  collections: false
+# notes for those who work on the code, not part of the website
+exclude:
+  - architecture/
+  - Readme.txt
+  - Examples.txt

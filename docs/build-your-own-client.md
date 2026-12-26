@@ -6,23 +6,23 @@ nav_order: 2
 
 # Build your own SRS client
 
-The parts of [SRS](https://github.com/ciribob/DCS-SimpleRadioStandalone) are libraries. With them you can make your own user interface, a bot, an ATC tool or a gateway to another voice system. They need .NET 10.
+[SRS](https://github.com/ciribob/DCS-SimpleRadioStandalone) is built from libraries that you can use in your own programs, such as a different user interface, a bot, an ATC tool or a gateway to another voice system. They require .NET 10.
 
-**Licence:** the libraries are GPL-3.0. A program that uses them has to be GPL-3.0 too if you give it to others: they must be able to get its source code.
+**Licence:** the libraries are GPL-3.0. If you distribute a program that uses them, it must also be licensed under GPL-3.0, and its source code must be available.
 
-## Which one do I need?
+## Which library do I need?
 
 | You want to | Use |
 |---|---|
 | Talk and listen | `SRSClient` in **SRS.Client.Core** |
-| Send sound you already have, such as announcements | `SendOnlyClient` in **SRS.Client.Net**, with `VoiceEncoder` from **SRS.Audio** |
-| Let people on another voice system talk on SRS | `GatewayClient` in **SRS.Client.Net**, with `VoiceEncoder` from **SRS.Audio** |
-| Make a desktop client with WPF, Avalonia or similar | **SRS.Client.ViewModels** has view models for the main window (connecting, audio, External AWACS mode), favourites, presets, players and server settings, on top of `SRSClient`. See [Build your own SRS windows](build-your-own-window.md) |
+| Transmit existing audio, such as announcements | `SendOnlyClient` in **SRS.Client.Net**, with `VoiceEncoder` from **SRS.Audio** |
+| Connect people on another voice system to SRS | `GatewayClient` in **SRS.Client.Net**, with `VoiceEncoder` from **SRS.Audio** |
+| Build a desktop client with WPF, Avalonia or similar | **SRS.Client.ViewModels** has view models for the main window (connecting, audio, External AWACS mode), favourites, presets, players and server settings, on top of `SRSClient`. See [Build your own SRS windows](build-your-own-window.md) |
 | Run a server inside your program | `SRSServer` in **SRS.Server.Core** |
-| Make a window for a server | **SRS.Server.ViewModels**: start and stop, settings and the list of clients, on top of `SRSServer` |
+| Build a window for a server | **SRS.Server.ViewModels**: start and stop, settings and the list of clients, on top of `SRSServer` |
 | Only read and write the messages | **SRS.Protocol**, which needs nothing else |
 
-Add these for real devices and games:
+Add these for audio devices, input devices and games:
 
 | Package | For |
 |---|---|
@@ -83,11 +83,11 @@ while (Console.ReadLine() is { } line && line != "q")
 Good to know:
 
 - **Radios:** `client.Session.Controls` tunes and selects them, `client.Session.Player` has their state. Radio 0 is the intercom, so `OwnRadios` starts at radio 1.
-- **Who is talking:** `client.Session.Player.Receiving[radio]` says whether something is received and from whom. There is no event for it: read it on a timer, 20 times a second is plenty.
-- **Threads:** events come on background threads. A user interface has to switch to its own.
-- **Without sound devices:** feed 16 kHz mono sound to `client.Voice.Microphone.Add`, and read 48 kHz stereo from `client.Voice.Mixer.Output`. [SRS.Sample.Headless](https://github.com/ciribob/DCS-SimpleRadioStandalone/tree/master/tools/SRS.Sample.Headless) does that.
+- **Who is talking:** `client.Session.Player.Receiving[radio]` says whether something is received and from whom. There's no event for this, so read it on a timer. 20 times a second is plenty.
+- **Threads:** events are raised on background threads. A user interface has to switch to its own thread.
+- **Without sound devices:** feed 16 kHz mono sound to `client.Voice.Microphone.Add`, and read 48 kHz stereo from `client.Voice.Mixer.Output`. [SRS.Sample.Headless](https://github.com/ciribob/DCS-SimpleRadioStandalone/tree/modernisation/phase1-tests/tools/SRS.Sample.Headless) does that.
 - **Without a game:** `OwnRadios` as above, or the External AWACS mode of the server with `StartExternalAWACSAsync`.
-- **Your own game:** implement `IGameAdapter` and call `session.UpdateRadiosAsync` about once a second. After 10 seconds without it, the radios count as gone.
+- **Your own game:** implement `IGameAdapter` and call `session.UpdateRadiosAsync` about once a second. If you don't call it for 10 seconds, SRS assumes that the radios are gone.
 
 ## Only send
 
@@ -115,7 +115,7 @@ var client = new SendOnlyClient(self, IPEndPoint.Parse("127.0.0.1:5002"));
 client.Connect();
 if (!await client.Connected) return;
 while (!client.VoiceReady && client.IsConnected) await Task.Delay(100);
-await Task.Delay(1000); // others have to learn about the radio first
+await Task.Delay(1000); // give other clients time to learn about this radio
 
 // 16 kHz mono: here a tone of 2 seconds
 var sound = new short[32000];
@@ -136,18 +136,18 @@ foreach (var frame in frames)
     client.Send(sender, frame, [251e6], [(byte)Modulation.AM], [0], 0);
 }
 
-await Task.Delay(500); // whoever listens drops what is left when a client leaves
+await Task.Delay(500); // when a client leaves, listeners discard any audio they haven't played yet
 client.Leave();
 await client.Ended;
 ```
 
 ## Speak for others
 
-`GatewayClient` keeps one connection for many people, and makes it again when it is lost. It has no thread of its own: call `Update` and `Set` for everyone about once a second, always from the same thread. Set `GatewayClient = true` and a GUID of its own for each person. The [DCS voice gateway](dcs-voice-gateway.md) is a complete example, with its code on a branch of its own. A server only accepts a gateway from its own computer, or from addresses that its owner put in `GATEWAY_ALLOWED_IPS`.
+`GatewayClient` uses one connection for many people, and reconnects if it's lost. It doesn't create a thread, so call `Update` and `Set` for everyone about once a second, always from the same thread. Give each person a unique GUID and set `GatewayClient = true`. The [DCS voice gateway](dcs-voice-gateway.md) is a complete example; its code is on a separate branch. By default, a server only accepts gateways on the same computer. The server's owner can [allow other addresses](server/gateways.md#which-gateways-can-connect).
 
 ## Versions
 
-- Packages have the version of the SRS release they belong to. NuGet shows 2.4.1.0 as 2.4.1.
+- Packages have the version of the SRS release they belong to. NuGet shows 2.5.0.0 as 2.5.0.
 - Servers refuse clients that are too old. Update the packages when servers stop accepting your program.
 - The interfaces can still change from release to release.
 
@@ -160,6 +160,6 @@ await client.Ended;
 | Microphone and speakers | Yes | With `SRS.Audio.Devices.MiniAudio` from the branch `modernisation/avalonia-client` |
 | Keys and joysticks | Yes | Yes, but on Wayland keys only while an X11 program has the focus |
 
-Opus and the noise suppression are also included for Linux with an ARM processor and for Mac, but nobody has tried them there. MP3 recordings don't work on those.
+Opus and the noise suppression are also included for Linux with an ARM processor and for Mac, but this hasn't been tested. MP3 recording doesn't work on those systems.
 
-The sounds of aircraft cockpits (`AudioEffects\Ambient`) are not in the packages because of their size. Without them you hear everything else. To have them, copy the folder from an SRS installation to your program.
+The sounds of aircraft cockpits (`AudioEffects\Ambient`) aren't included in the packages because of their size. Everything else works without them. To add them, copy the folder from an SRS installation to your program.

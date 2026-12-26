@@ -5,16 +5,16 @@ nav_order: 4
 
 # The client
 
-`SR-ClientRadio.exe` is what every player runs. Its window has five tabs:
+`SR-ClientRadio.exe` is the program that every player runs. Its window has five tabs:
 
-| Tab | For |
+| Tab | What it's for |
 |---|---|
-| [General](general.md) | Microphone, speakers, connecting, External AWACS Mode, status |
-| [Controls](controls.md) | Keys and buttons |
-| Favourites | Servers you use often, see [General](general.md#favourites) |
+| [General](general.md) | Microphone, speakers, connecting, External AWACS Mode and status |
+| [Controls](controls.md) | Key and button bindings |
+| Favourites | Servers you use often, see [Favourites](general.md#favourites) |
 | [Settings](settings.md) | Everything else |
-| Help | Short help, and links |
+| Help | A short introduction, and links |
 
-Two more windows show your radios: the [radio overlay and the AWACS overlay](overlays.md).
+Two other windows show your radios: the [radio overlay and the AWACS overlay](overlays.md).
 
-Closing the window ends SRS. With **Minimise to tray**, minimising it hides it in the notification area.
+Closing the main window closes SRS. If **Minimise to tray** is on, minimising it hides it in the notification area instead.

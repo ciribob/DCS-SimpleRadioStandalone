@@ -8,41 +8,41 @@ nav_order: 1
 
 ![The server window](../images/server-window.png)
 
-`SRS-Server.exe` starts the server at once. Every change is saved to [`server.cfg`](settings.md) and counts right away, also for people who are connected.
+`SRS-Server.exe` starts the server as soon as you open it. Changes are saved to [`server.cfg`](settings.md) and take effect immediately, including for players who are already connected.
 
-- **Stop Server / Start Server**
-- **Clients:** how many are connected. **Port:** where it listens. Change it in `server.cfg`.
+- **Stop Server / Start Server** stops and restarts it.
+- **Clients** shows how many players are connected, and **Port** the port the server uses. To change the port, edit `server.cfg`.
 - **Client Admin** lists the players:
-  - **Mute** stops their voice for everybody.
-  - **Kick** disconnects them. They can come back.
-  - **Ban** also refuses their address from now on. To undo it, remove the line from `banned.txt` and start the server again.
+  - **Mute** silences a player for everyone.
+  - **Kick** disconnects a player, who can come back.
+  - **Ban** also blocks the player's IP address. To lift a ban, remove the address from `banned.txt` and restart the server.
 
-## The switches
+## Options
 
-| Switch | What it does | In `server.cfg` |
+| Option | What it does | In `server.cfg` |
 |---|---|---|
-| Secure Coalition Radios | Each side only hears its own | `COALITION_AUDIO_SECURITY` |
-| Spectator Audio | Spectators can talk | `SPECTATORS_AUDIO_DISABLED` (the other way round) |
-| Auto Export List | Writes `clients-list.json` | `CLIENT_EXPORT_ENABLED` |
+| Secure Coalition Radios | Players only hear their own side | `COALITION_AUDIO_SECURITY` |
+| Spectator Audio | Lets spectators talk | `SPECTATORS_AUDIO_DISABLED` (reversed) |
+| Auto Export List | Writes the list of players to `clients-list.json` | `CLIENT_EXPORT_ENABLED` |
 | Line of Sight | Terrain blocks radio | `LOS_ENABLED` |
-| Distance Limit | Radio has a range | `DISTANCE_ENABLED` |
-| IRL Radio Tx Behaviour | A radio that talks hears nothing | `IRL_RADIO_TX` |
-| IRL Radio Rx Behaviour | Two on a frequency disturb each other | `IRL_RADIO_RX_INTERFERENCE` |
-| Radio Expansion | More radios for aircraft with few | `RADIO_EXPANSION` |
-| Allow Radio Encryption | Players can encrypt | `ALLOW_RADIO_ENCRYPTION` |
-| Strict Radio Encryption | Encrypted radios don't hear people who don't encrypt | `STRICT_RADIO_ENCRYPTION` |
+| Distance Limit | Radios have a limited range | `DISTANCE_ENABLED` |
+| IRL Radio Tx Behaviour | A radio can't receive while it transmits | `IRL_RADIO_TX` |
+| IRL Radio Rx Behaviour | Simultaneous transmissions interfere with each other | `IRL_RADIO_RX_INTERFERENCE` |
+| Radio Expansion | Gives extra radios to aircraft that have few | `RADIO_EXPANSION` |
+| Allow Radio Encryption | Lets players use encryption | `ALLOW_RADIO_ENCRYPTION` |
+| Strict Radio Encryption | Encrypted radios can't hear unencrypted transmissions | `STRICT_RADIO_ENCRYPTION` |
 | Check for beta updates | Also offers beta versions | `CHECK_FOR_BETA_UPDATES` |
-| External AWACS Mode (EAM) | [External AWACS Mode](../eam.md), with a password for each side | `EXTERNAL_AWACS_MODE` |
-| Test Frequencies | [Who talks on one hears themselves](settings.md#frequencies-with-a-special-meaning) | `TEST_FREQUENCIES` |
-| Show Tuned/Client Count | Players see how many are on a frequency | `SHOW_TUNED_COUNT` |
-| Global Lobby Freq. | [Everybody hears it](settings.md#frequencies-with-a-special-meaning) | `GLOBAL_LOBBY_FREQUENCIES` |
-| Ignore Radio Effect on Global Freq | No radio sound on those, for music | `RADIO_EFFECT_OVERRIDE` |
-| LotATC Transponder Export | Sends transponders to [LotATC](../client/other-programs.md#lotatc) | `LOTATC_EXPORT_ENABLED` |
-| Show Transmitter Name | Players see who is talking | `SHOW_TRANSMITTER_NAME` |
-| Log Received Transmissions | Writes who talked when | `TRANSMISSION_LOG_ENABLED` |
+| External AWACS Mode (EAM) | Allows [External AWACS Mode](../eam.md), with a password for each side | `EXTERNAL_AWACS_MODE` |
+| Test Frequencies | [Players hear themselves on these](settings.md#test-and-lobby-frequencies) | `TEST_FREQUENCIES` |
+| Show Tuned/Client Count | Shows players how many people are on a frequency | `SHOW_TUNED_COUNT` |
+| Global Lobby Freq. | [Everyone can hear these](settings.md#test-and-lobby-frequencies) | `GLOBAL_LOBBY_FREQUENCIES` |
+| Ignore Radio Effect on Global Freq | Turns off the radio effects on lobby frequencies, for example for music | `RADIO_EFFECT_OVERRIDE` |
+| LotATC Transponder Export | Sends transponder data to [LotATC](../client/other-programs.md#lotatc) | `LOTATC_EXPORT_ENABLED` |
+| Show Transmitter Name | Shows players who is talking | `SHOW_TRANSMITTER_NAME` |
+| Log Received Transmissions | Logs who talked and when | `TRANSMISSION_LOG_ENABLED` |
 | Transmission Archive Time | How many old logs to keep | `TRANSMISSION_LOG_RETENTION` |
-| Retransmit Hop/Node Count | How often a call may be passed on. 0 turns retransmit off | `RETRANSMISSION_NODE_LIMIT` |
-| Server Channel Presets | [Sends channels to everybody](settings.md#presets-for-everybody) | `SERVER_PRESETS_ENABLED` |
-| Server Custom EAM Radio Preset | [Sends the radios of External AWACS Mode](settings.md#presets-for-everybody) | `SERVER_EAM_RADIO_PRESET_ENABLED` |
+| Retransmit Hop/Node Count | How many times a transmission can be relayed. 0 turns retransmit off | `RETRANSMISSION_NODE_LIMIT` |
+| Server Channel Presets | [Sends channels to everyone](settings.md#presets-for-everyone) | `SERVER_PRESETS_ENABLED` |
+| Server Custom EAM Radio Preset | [Sends radios for External AWACS Mode](settings.md#presets-for-everyone) | `SERVER_EAM_RADIO_PRESET_ENABLED` |
 
-`SRS-Server.exe -cfg=C:\srs\second.cfg` uses another settings file, for a second server.
+To run a second server, start it with its own settings file: `SRS-Server.exe -cfg=C:\srs\second.cfg`. Give it a different port.

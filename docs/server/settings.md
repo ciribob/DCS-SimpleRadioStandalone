@@ -4,12 +4,12 @@ parent: The server
 nav_order: 3
 ---
 
-# Settings of the server
+# Server settings
 {: .no_toc }
 
-`server.cfg` is a text file. The server makes it at its first start and lists every setting. Stop the server before you edit it by hand, or it writes its own values over yours. The [server window](window.md) changes most of them, and the [command line](command-line.md) nearly all.
+`server.cfg` is a text file that lists every setting. The server creates it the first time it starts. Stop the server before you edit the file, because a running server overwrites your changes. You can also change most settings in the [server window](window.md) or on the [command line](command-line.md).
 
-`true` and `false` turn things on and off.
+Settings that turn something on or off are `true` or `false`.
 
 1. TOC
 {:toc}
@@ -20,101 +20,99 @@ nav_order: 3
 
 | Setting | Default | What it does |
 |---|---|---|
-| `COALITION_AUDIO_SECURITY` | false | Each side only hears its own |
+| `COALITION_AUDIO_SECURITY` | false | Players only hear their own side |
 | `SPECTATORS_AUDIO_DISABLED` | false | Spectators can't talk |
 | `LOS_ENABLED` | false | Terrain blocks radio |
-| `DISTANCE_ENABLED` | false | Radio has a range |
-| `IRL_RADIO_TX` | false | A radio that talks hears nothing |
-| `IRL_RADIO_RX_INTERFERENCE` | false | Two on a frequency disturb each other |
-| `ALLOW_RADIO_ENCRYPTION` | true | Players can encrypt |
-| `STRICT_RADIO_ENCRYPTION` | false | Encrypted radios don't hear people who don't encrypt |
-| `RETRANSMISSION_NODE_LIMIT` | 0 | How often a call may be passed on from radio to radio. 0 turns retransmit off |
+| `DISTANCE_ENABLED` | false | Radios have a limited range |
+| `IRL_RADIO_TX` | false | A radio can't receive while it transmits |
+| `IRL_RADIO_RX_INTERFERENCE` | false | Simultaneous transmissions interfere with each other |
+| `ALLOW_RADIO_ENCRYPTION` | true | Players can use encryption |
+| `STRICT_RADIO_ENCRYPTION` | false | Encrypted radios can't hear unencrypted transmissions |
+| `RETRANSMISSION_NODE_LIMIT` | 0 | How many times a transmission can be relayed from radio to radio. 0 turns retransmit off |
 
-What they mean for a player is under [SRS in DCS](../dcs/index.md#who-hears-you).
+[SRS in DCS](../dcs/index.md#who-can-hear-you) explains what these mean for players.
 
-## Frequencies with a special meaning
+## Test and lobby frequencies
 
-Both are lists in MHz, with a point and separated by commas, such as `247.2,120.3`.
-
-| Setting | Default | What it does |
-|---|---|---|
-| `TEST_FREQUENCIES` | `247.2,120.3` | **Test:** who talks on one hears themselves. Good for checking a microphone. Others on the frequency hear them as usual |
-| `GLOBAL_LOBBY_FREQUENCIES` | `248.22` | **Lobby:** everybody tuned to it hears it, on both sides, at any distance, behind terrain and without encryption. Good for questions and announcements |
-| `RADIO_EFFECT_OVERRIDE` | false | No radio sound on lobby frequencies, for example for music |
-
-A list can be empty. Put the frequencies into your briefing, so that players know them. To play something on one, use [External Audio](../external-audio.md).
-
-## What players can do and see
+Both settings are lists of frequencies in MHz, separated by commas, such as `247.2,120.3`.
 
 | Setting | Default | What it does |
 |---|---|---|
-| `RADIO_EXPANSION` | false | More radios for aircraft with few |
-| `SHOW_TUNED_COUNT` | true | Players see how many are on a frequency |
-| `SHOW_TRANSMITTER_NAME` | false | Players see who is talking |
-| `EXTERNAL_AWACS_MODE` | false | [External AWACS Mode](../eam.md) |
-| `ALLOW_INSTRUCTOR_MODE` | false | Instructors may listen to the [intercom of an aircraft](../eam.md#instructor-mode) |
+| `TEST_FREQUENCIES` | `247.2,120.3` | **Test:** players who transmit on one hear themselves, which is useful for checking a microphone. Others on the frequency hear them as usual |
+| `GLOBAL_LOBBY_FREQUENCIES` | `248.22` | **Lobby:** everyone tuned to one can hear it. Side, range, terrain and encryption don't matter. Useful for questions and announcements |
+| `RADIO_EFFECT_OVERRIDE` | false | Turns off the radio effects on lobby frequencies, for example for music |
+
+A list can be empty. Mention the frequencies in your mission briefing so that players know about them. To play something on one, use [External Audio](../external-audio.md).
+
+## Player features
+
+| Setting | Default | What it does |
+|---|---|---|
+| `RADIO_EXPANSION` | false | Gives extra radios to aircraft that have few |
+| `SHOW_TUNED_COUNT` | true | Shows players how many people are on a frequency |
+| `SHOW_TRANSMITTER_NAME` | false | Shows players who is talking |
+| `EXTERNAL_AWACS_MODE` | false | Allows [External AWACS Mode](../eam.md) |
+| `ALLOW_INSTRUCTOR_MODE` | false | Lets instructors listen to the [intercom of an aircraft](../eam.md#instructor-mode) |
 
 `[External AWACS Mode Settings]`
 
 | Setting | Default | What it does |
 |---|---|---|
-| `EXTERNAL_AWACS_MODE_BLUE_PASSWORD` | | The password of blue |
-| `EXTERNAL_AWACS_MODE_RED_PASSWORD` | | The password of red |
-| `EAM_COALITION_FROM_PASSWORD_ONLY` | false | While External AWACS Mode is on, everybody is on the side of their password, and on none without. Only for servers [without DCS](../without-dcs.md) |
+| `EXTERNAL_AWACS_MODE_BLUE_PASSWORD` | | Password for blue |
+| `EXTERNAL_AWACS_MODE_RED_PASSWORD` | | Password for red |
+| `EAM_COALITION_FROM_PASSWORD_ONLY` | false | While External AWACS Mode is on, only the password determines a player's side. Players without one have no side. Only for servers [without DCS](../without-dcs.md) |
 
 {: .new }
-`EAM_COALITION_FROM_PASSWORD_ONLY`. After 10 wrong passwords, an address has to wait up to a minute.
+`EAM_COALITION_FROM_PASSWORD_ONLY` is new. Also, after 10 wrong passwords, an IP address has to wait for up to a minute.
 
-## Presets for everybody
+## Presets for everyone
 
-A server can send its players two things. Both are read when the server starts, from the folder `Presets` beside `server.cfg`.
+A server can send two kinds of presets to its players. It reads them when it starts, from a `Presets` folder next to `server.cfg`.
 
-**Channels with names** (`SERVER_PRESETS_ENABLED=true`): one text file for each radio, named after it. They are written [like those of a player](../client/presets.md#channels-of-a-radio):
+**Named channels** (`SERVER_PRESETS_ENABLED=true`): one text file per radio, in the [same format as a player's own](../client/presets.md#channels-for-a-radio). For example, `Presets\anarc164uhf1.txt`:
 
 ```
-Presets\anarc164uhf1.txt
-
 Tower|250.0
 AWACS|251.0
 Tanker|252.5
 ```
 
-The name is that of the radio in the overlay, only letters and digits: `AN/ARC-210 COMM2` is `anarc210comm2.txt`. All the names are in the scripts of each aircraft, in `Scripts\DCS-SRS\Scripts\DCS-SRS-Modules`. Players see them on the **Ch.** tab, unless they only want their own.
+The file name is the name of the radio in the overlay, reduced to letters and digits. `AN/ARC-210 COMM2`, for example, becomes `anarc210comm2.txt`. You can find every name in the aircraft scripts, in `Scripts\DCS-SRS\Scripts\DCS-SRS-Modules`. Players see the channels on the **Ch.** tab, unless they've chosen to see only their own.
 
-**The radios of External AWACS Mode** (`SERVER_EAM_RADIO_PRESET_ENABLED=true`): `Presets\awacs-radios-custom.json`, with exactly 11 radios. The format is under [Presets](../client/presets.md#radios-of-the-awacs-overlay).
+**Radios for External AWACS Mode** (`SERVER_EAM_RADIO_PRESET_ENABLED=true`): `Presets\awacs-radios-custom.json`, with exactly 11 radios. See [the format](../client/presets.md#radios-of-the-awacs-overlay).
 
 ## Export and logs
 
 | Setting | Default | What it does |
 |---|---|---|
-| `CLIENT_EXPORT_ENABLED` | false | Writes who is connected to a file every 5 seconds, for a website or a script |
-| `CLIENT_EXPORT_FILE_PATH` | `clients-list.json` | Which file |
-| `LOTATC_EXPORT_ENABLED` | false | Sends the transponders to LotATC every 2 seconds |
-| `LOTATC_EXPORT_IP`, `LOTATC_EXPORT_PORT` | `127.0.0.1`, 10712 | Where LotATC is |
-| `TRANSMISSION_LOG_ENABLED` | false | Writes who talked when on which frequency. One file a day, older ones go to `TransmissionLogArchive` |
-| `TRANSMISSION_LOG_RETENTION` | 2 | How many old ones to keep |
+| `CLIENT_EXPORT_ENABLED` | false | Writes the list of connected players to a file every 5 seconds, for a website or a script |
+| `CLIENT_EXPORT_FILE_PATH` | `clients-list.json` | The file to write to |
+| `LOTATC_EXPORT_ENABLED` | false | Sends transponder data to LotATC every 2 seconds |
+| `LOTATC_EXPORT_IP`, `LOTATC_EXPORT_PORT` | `127.0.0.1`, 10712 | Address and port of LotATC |
+| `TRANSMISSION_LOG_ENABLED` | false | Logs who talked, when and on which frequency. There's one file per day, and older ones are moved to `TransmissionLogArchive` |
+| `TRANSMISSION_LOG_RETENTION` | 2 | How many old logs to keep |
 
-The voice itself is never recorded by the server.
+The server never records voices.
 
-## The server itself
+## Network and updates
 
 `[Server Settings]`
 
 | Setting | Default | What it does |
 |---|---|---|
-| `SERVER_PORT` | 5002 | For TCP and UDP |
-| `SERVER_IP` | `0.0.0.0` | The address for voice. Leave it unless you know that you need it |
-| `UPNP_ENABLED` | true | Asks the router to open the port |
+| `SERVER_PORT` | 5002 | The port for both TCP and UDP |
+| `SERVER_IP` | `0.0.0.0` | The local address used for voice. Only change this if you know you need to |
+| `UPNP_ENABLED` | true | Asks your router to open the port |
 | `CHECK_FOR_BETA_UPDATES` | false | Also reports beta versions |
-| `HTTP_SERVER_ENABLED` | false | The [web interface for scripts](http-api.md) |
-| `HTTP_SERVER_ADDRESS`, `HTTP_SERVER_PORT` | `localhost`, 8080 | Where it listens |
-| `HTTP_SERVER_API_KEY` | a random one | The key it asks for |
+| `HTTP_SERVER_ENABLED` | false | Turns on the [web interface for scripts](http-api.md) |
+| `HTTP_SERVER_ADDRESS`, `HTTP_SERVER_PORT` | `localhost`, 8080 | Address and port of the web interface |
+| `HTTP_SERVER_API_KEY` | random | The key that scripts must send |
 
 {: .new }
-These three are new, and the first two matter if you run a gateway or have players behind a VPN.
+The following three settings are new. They matter if you run a gateway, or if some of your players use a VPN.
 
 | Setting | Default | What it does |
 |---|---|---|
-| `GATEWAY_ALLOWED_IPS` | | Addresses that [gateways](gateways.md) may connect from |
-| `ALLOW_GATEWAYS` | false | Lets gateways connect from anywhere |
-| `ALLOW_VOICE_FROM_OTHER_IPS` | false | Accepts voice from another address than that of the player's connection. Turn it on if players behind a VPN or a mobile network aren't heard |
+| `GATEWAY_ALLOWED_IPS` | | IP addresses that [gateways](gateways.md) can connect from |
+| `ALLOW_GATEWAYS` | false | Allows gateways from any address |
+| `ALLOW_VOICE_FROM_OTHER_IPS` | false | Accepts a player's voice from a different IP address than their connection. Turn this on if players behind a VPN or on a mobile network can't be heard |

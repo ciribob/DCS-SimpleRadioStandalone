@@ -6,19 +6,19 @@ nav_order: 6
 
 # Web interface for scripts
 
-A small HTTP interface to list, kick and ban players, for example from a bot. Turn it on with `HTTP_SERVER_ENABLED=true` or `--httpServerEnabled=true`.
+Scripts and bots can list, kick and ban players over HTTP. Turn this on with `HTTP_SERVER_ENABLED=true`, or `--httpServerEnabled=true` on the command line.
 
-It listens on `http://localhost:8080`. Every request needs the header `X-API-KEY` with the key in `server.cfg`, `HTTP_SERVER_API_KEY`.
+By default, the server listens on `http://localhost:8080`. Every request needs an `X-API-KEY` header with the value of `HTTP_SERVER_API_KEY` from `server.cfg`.
 
 | Request | What it does |
 |---|---|
-| `GET /clients` | Everybody who is connected, as JSON |
-| `POST /client/kick/guid/<GUID>` | Kicks that client |
+| `GET /clients` | Lists all connected clients as JSON |
+| `POST /client/kick/guid/<GUID>` | Kicks the client with that GUID |
 | `POST /client/kick/name/<name>` | Kicks the first client with that name |
-| `POST /client/ban/guid/<GUID>` | Bans that client |
+| `POST /client/ban/guid/<GUID>` | Bans the client with that GUID |
 | `POST /client/ban/name/<name>` | Bans the first client with that name |
 
-The answer is `200`, `401` with a wrong key, or `404` if there is no such client.
+The response is `200` if it worked, `401` if the key is wrong, or `404` if there's no such client.
 
 ```
 curl -H "X-API-KEY: your-key" http://localhost:8080/clients
@@ -26,4 +26,4 @@ curl -X POST -H "X-API-KEY: your-key" http://localhost:8080/client/kick/name/Goo
 ```
 
 {: .warning }
-There is no encryption. Leave it on `localhost`, or put it behind a web server with HTTPS.
+The connection isn't encrypted. Keep it on `localhost`, or put it behind a web server that uses HTTPS.

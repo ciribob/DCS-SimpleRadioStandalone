@@ -409,6 +409,7 @@ public class AudioManager : IHandle<SRClientUpdateMessage>, ITransmissionFrameSi
                     //send audio so play over local too
                     //as its passthrough it comes out as PCM 16
                     _passThroughAudioProvider?.AddClientAudioSamples(clientAudio);
+                    _passThroughAudioProvider?.Tick(frame.Span.Length);
                 }
             }
             else
@@ -616,7 +617,6 @@ public class AudioManager : IHandle<SRClientUpdateMessage>, ITransmissionFrameSi
 
     public void TickClients(int sampleCount)
     {
-        _passThroughAudioProvider?.Tick(sampleCount);
         foreach (var client in _clientsBufferedAudio)
         {
             client.Value.Tick(sampleCount);

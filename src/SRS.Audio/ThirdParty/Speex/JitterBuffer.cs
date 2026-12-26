@@ -94,8 +94,6 @@ internal sealed class JitterBuffer<T>
     int delay_step; /// Size of the steps when adjusting buffering (timestamp units)
     int concealment_size; /// Size of the packet loss concealment "units"
     bool reset_state; /// True if state was just reset
-    int buffer_margin; /// How many frames we want to keep in the buffer (lower bound)
-    int late_cutoff = 50; /// How late must a packet be for it not to be considered at all
     long interp_requested; /// An interpolation is requested by speex_jitter_update_delay()
     bool auto_adjust = true; /// Whether to automatically adjust the delay at any time
 
@@ -104,7 +102,6 @@ internal sealed class JitterBuffer<T>
     int window_size; /// Total window over which the late frames are counted
     int subwindow_size; /// Sub-window size for faster computation
     int max_late_rate; /// Absolute maximum amount of late packets tolerable (in percent)
-    int latency_tradeoff; /// Latency equivalent of losing one percent of packets
     long auto_tradeoff; /// Latency equivalent of losing one percent of packets (automatic default)
 
     int lost_count; /// Number of consecutive lost packets
@@ -133,15 +130,8 @@ internal sealed class JitterBuffer<T>
         }
 
         // Compute cost for one lost packet.
-        var late_factor = 0f;
-        if (latency_tradeoff != 0)
-        {
-            late_factor = latency_tradeoff * 100f / tot_count;
-        }
-        else
-        {
-            late_factor = auto_tradeoff * window_size / tot_count;
-        }
+        // SRS: without the options of the original that SRS never set (buffer_margin, late_cutoff, latency_tradeoff)
+        float late_factor = auto_tradeoff * window_size / tot_count;
 
         long worst = 0;
         long best = 0;
@@ -303,7 +293,7 @@ internal sealed class JitterBuffer<T>
             // Check if packet is late (could still be useful though)
             if (packet.timestamp < next_stop)
             {
-                UpdateTimings(packet.timestamp - next_stop - buffer_margin);
+                UpdateTimings(packet.timestamp - next_stop);
                 late = true;
             }
         }
@@ -478,7 +468,7 @@ internal sealed class JitterBuffer<T>
             // In this case, 0 isn't as a valid timestamp
             if (arrival[i] != 0)
             {
-                UpdateTimings(packets[i].timestamp - arrival[i] - buffer_margin);
+                UpdateTimings(packets[i].timestamp - arrival[i]);
             }
 
             // Copy packet

@@ -1,5 +1,4 @@
 ﻿using SRS.Audio.ThirdParty.LameWrapper;
-using SRS.Audio.ThirdParty.LameWrapper;
 
 namespace SRS.Audio.ThirdParty.NAudioLame;
 

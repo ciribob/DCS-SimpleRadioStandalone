@@ -59,7 +59,7 @@ local function exportRadioF100D(_data, SR)
 
         -- MIC position: transmitting on UHF also triggers IDENT
         if iffIdent < -0.5 then
-            _data.iff.mic = 1
+            _data.iff.mic = 1 -- UHF, radios[2]: this and selected count from 0
 
             if _data.ptt and _data.selected == 1 then
                 _data.iff.status = 2

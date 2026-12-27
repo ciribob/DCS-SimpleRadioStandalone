@@ -88,8 +88,8 @@ Each fix would change what 2.5.0.0 does, so none is made yet.
 | 247 | `-freq` in the chat answers even if `CHAT_COMMANDS_ENABLED` is off | **Decided and done:** the switch works. It is on by default, so nothing changes unless somebody turns it off |
 | 248 | **Is Default** in the favourites does nothing | **Decided and done:** SRS selects that favourite when it starts |
 | 249 | JF-17 on datalink channel 200: the overlay always shows 127 | Fix after the release. Only the number shown is wrong |
-| 250 | IDENT with the cockpit's push-to-talk never starts in the F-5E, F-100D and F-104C | **Decided and done** in the scripts. Still to be tried in DCS |
-| 251 | F-100D and La-7 have no cockpit sound | **Decided and done:** the general jet and propeller sounds |
+| 250 | IDENT with the cockpit's push-to-talk never starts in the F-5E, F-100D and F-104C | **Decided and done.** Tried in DCS, except for the F-104C, a community mod |
+| 251 | F-100D and La-7 have no cockpit sound | **Decided and done:** both cockpits are recorded in DCS |
 | 257 | With **Default Microphone**, SRS switches to the new default if the microphone is unplugged, so a webcam's could go live. 2.5.0.0 was silent until you reconnected | **Decided:** silent until the same one returns |
 | 258 | After **Stop**, Instructor Mode still names the aircraft, and opening its list starts it again | **Decided and done:** the choice is cleared |
 | 259 | The LotATC export stops at about 155 players, because everybody goes into one UDP packet | Ask LotATC whether the list may be split |

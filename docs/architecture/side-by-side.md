@@ -92,7 +92,7 @@ were on the rebuilt server and got a new aircraft over DCS's UDP connection ever
 
 | | 2.5.0.0 | Rebuild |
 |---|---|---|
-| Voice packets, 9.8 million in all | No loss seen | No loss seen |
+| Voice packets, 9.8 million in all | About 2,100 fewer than due, in 9 of the 120 minutes | None missing in any minute |
 | What the server told players about others, checked again and again | 103 times outdated | Always right |
 | Voice to a radio that shouldn't hear it | 37,227 packets | None |
 | Client: delay of an open microphone on AM | 80 to 106 ms, not growing | The same |
@@ -138,3 +138,33 @@ With commit `8bcd052d`, the build in `install-build-2`:
 | Messages, radios, push-to-talk and overlay | The same 1,534 comparisons, 524 of them with voice | 15 differences, all the M2 light (#114) |
 | Voice | Terrain, LotATC and many short calls | The same level to within 0.1 dB, and 0.3 dB for many short calls, whose ends differ (#81) |
 | Cockpit sounds | 55, by the names in the files and in the scripts | The same level to within 0.1 dB. Only the La-7 differs, as it has a sound now (#251). The F-100D's new sound wasn't in this list |
+
+### The last changes, and two more hours
+
+With commit `58a316a7`, which adds the IDENT fixes of the C-101 (#266), lower-case sound names (#267) and radio model names in any case (#268):
+
+| | Compared | Result |
+|---|---|---|
+| Messages, radios, push-to-talk and overlay | The same 1,534 comparisons | 15 differences, all the M2 light (#114) |
+| Voice | Terrain, LotATC and many short calls | The same level to within 0.1 dB, and 0.4 dB for many short calls (#81) |
+| Cockpit sounds | 55 | The same level, except the La-7 (#251) |
+
+Then two hours with 150 simulated players on each server, in 94 aircraft types and all 8 kinds of radio, as on 26 December. Both real clients ran all the time,
+with a microphone left open. After an hour both servers were killed and started again.
+
+| | 2.5.0.0 | Rebuild |
+|---|---|---|
+| Voice packets, 9.8 million to each | 2,136 fewer than due, in 9 of the 120 minutes | None missing in any minute |
+| Delay in the server: typical, longest | 0.2 ms, 21 ms | 0.2 ms, 21 ms |
+| What the server told players about others, about 14,370 checks | 105 times outdated | Always right |
+| Voice to a radio that shouldn't hear it | 37,259 packets | None |
+| Client: delay of the open microphone | 64 to 142 ms, not growing | 64 to 150 ms, not growing |
+| Client: memory | 206 to 333 MB | 207 to 306 MB |
+| Client: processor time | 476 s | 361 s |
+| Server: memory | 92 to 146 MB | 115 to 238 MB, up and down without a trend |
+| Server: processor time | 612 s | 933 s, about an eighth of one core |
+
+- **Both clients showed and sent the same** in all 118 comparisons. During the restart both missed the same 5 packets.
+- **The missing packets of 2.5.0.0** are in the same nine minutes as in the run of 26 December, where they weren't noticed at first. The simulated players
+  do the same in every run, so it isn't the network. Outdated radios in the server would explain it, but that wasn't traced.
+- **The rebuilt server uses more** memory and processor time than that of 2.5.0.0. Neither grows.

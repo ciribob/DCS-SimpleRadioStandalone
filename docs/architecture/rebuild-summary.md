@@ -109,7 +109,7 @@ The rebuilt server uses more memory than the old one. With equal players on both
 
 - **Building and publishing:** the projects are in `src/`, `tests/` and `tools/`. `publish.ps1` has the new paths and also copies licence texts. The released programs keep their file names.
 - **Packages:** versions are in `Directory.Packages.props` for all projects, and shared settings are in `Directory.Build.props`. Lock files work as before.
-- **CI:** `build.yml` has a new job that runs five of the six test projects on Linux. The release and signing workflows are unchanged. "Sign (Test)" fails at the moment because SignPath rejects the request.
+- **CI:** `build.yml` has a new job that runs five of the six test projects on Linux. "Sign (Test)" and the VirusTotal scan after it are switched off for now. The release and signing workflows are unchanged.
 - **PROTOCOL.md:** the messages are the same. It now also describes the server's new checks and limits, and corrects a few details.
 - **AGENTS.md:** updated for the new structure and rules.
 

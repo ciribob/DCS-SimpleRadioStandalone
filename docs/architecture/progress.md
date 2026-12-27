@@ -16,7 +16,7 @@ voice, and a few decisions are open. Old and new clients and servers work togeth
   1,534 comparisons, 15 differences, all of them the M2 light (#114).
 - **Before a beta.** A voice test with two people, unplugging a real headset and joystick, a real installer run and a real unattended update.
   A native speaker should read the Chinese texts.
-- **Since then.** #217, #247, #250, #251, #258 and #264 are fixed. IDENT in the F-5E, F-100D and F-104C (#250) still has to be tried in DCS.
+- **Since then.** #217, #247, #250, #251, #258, #264 and #265 are fixed. The F-100D and La-7 have cockpit sounds of their own.
 - **Still open.** #249, #259 and #260 can wait until after the release. #261 only needs "beta" in the title of the release. See [known-bugs.md](known-bugs.md).
 
 ## What has changed

@@ -60,7 +60,7 @@ local function exportRadioF100D(_data, SR)
         -- MIC mode tie-in: if audio switch is in MIC position,
         -- transmitting on UHF also triggers IDENT
         local iffAudio = SR.getSelectorPosition(520, 0.1)
-        if iffAudio == 1 and _data.ptt and _data.selected == 2 then
+        if iffAudio == 1 and _data.ptt and _data.selected == 1 then
             _data.iff.status = 2
         end
     end
@@ -108,12 +108,12 @@ local function exportRadioF100D(_data, SR)
     if SR.getAmbientVolumeEngine() > 10 then
         local _door = SR.getButtonPosition(38)
         if _door > 0.1 then
-            _data.ambient = {vol = 0.35, abType = 'f100'}
+            _data.ambient = {vol = 0.35, abType = 'jet'}
         else
-            _data.ambient = {vol = 0.15, abType = 'f100'}
+            _data.ambient = {vol = 0.15, abType = 'jet'}
         end
     else
-        _data.ambient = {vol = 0, abType = 'f100'}
+        _data.ambient = {vol = 0, abType = 'jet'}
     end
 
     return _data

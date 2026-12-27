@@ -20,7 +20,7 @@ External AWACS Mode must be turned on by the server, and you need the password f
 
 1. Connect to the server on the **General** tab.
 2. Open **External AWACS Mode (EAM)** and enter the **coalition password** and a **name**.
-3. Press **Connect External AWACS Mode (EAM)**. The password determines whether you join red or blue.
+3. Press **Connect External AWACS Mode (EAM)**. The password determines whether you join red or blue. If it's wrong, SRS tells you.
 4. Press **Toggle AWACS Overlay** to show [your radios](client/overlays.md#awacs-overlay).
 
 ![External AWACS Mode, connected](images/client-eam.png)

@@ -2318,6 +2318,15 @@ namespace SRS.Texts {
         }
         
         /// <summary>
+        ///   Looks up a localized string similar to The server didn&apos;t accept the password for External AWACS mode..
+        /// </summary>
+        public static string MsgPasswordRefused {
+            get {
+                return ResourceManager.GetString("MsgPasswordRefused", resourceCulture);
+            }
+        }
+        
+        /// <summary>
         ///   Looks up a localized string similar to If the problem persists, please post your client log to the support Discord server..
         /// </summary>
         public static string MsgPostYourLog {

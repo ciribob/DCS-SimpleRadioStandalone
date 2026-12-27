@@ -18,7 +18,8 @@ public static class TranslatedWords
             NoAircraft = ClientTexts.MsgNoAircraft, NoCrew = ClientTexts.MsgNoCrew,
             PresetFileCreated = ClientTexts.MsgPresetFileCreated, OpenPresetFile = ClientTexts.MsgOpenPresetFile,
 
-            Error = ClientTexts.MsgBoxError, ProfileNotOpened = ClientTexts.MsgProfileNotOpened,
+            Error = ClientTexts.MsgBoxError, PasswordRefused = ClientTexts.MsgPasswordRefused,
+            ProfileNotOpened = ClientTexts.MsgProfileNotOpened,
             ProfileNotCopied = ClientTexts.MsgProfileNotCopied, DefaultProfileNotRenamed = ClientTexts.MsgBoxErrorRenameText,
             DefaultProfileNotDeleted = ClientTexts.MsgBoxErrorInputText, Favourites = ClientTexts.MsgFavourites,
             FavouritesNotLoaded = ClientTexts.MsgFavouritesNotLoaded,

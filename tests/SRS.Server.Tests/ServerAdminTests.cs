@@ -8,6 +8,7 @@ using System.Text.Json;
 using System.Threading;
 using Microsoft.VisualStudio.TestTools.UnitTesting;
 using SRS.Protocol;
+using SRS.Server.Core;
 using SRS.Tests.Support;
 
 namespace SRS.Server.Tests;
@@ -41,6 +42,23 @@ public class ServerAdminTests
         Assert.IsTrue(server.Server.IsRunning);
         using var viper = server.Connect();
         viper.Join("Viper");
+    }
+
+    [TestMethod]
+    [DataRow("0.0.0.0", "http://*:8080/")]
+    [DataRow("localhost", "http://localhost:8080/")]
+    [DataRow("192.168.1.10", "http://192.168.1.10:8080/")]
+    public void TheApiListensOnTheChosenAddress(string address, string prefix) // was known bug #264
+    {
+        Assert.AreEqual(prefix, HttpServer.Prefix(address, 8080));
+    }
+
+    [TestMethod]
+    [OSCondition(ConditionMode.Exclude, OperatingSystems.Windows)] // there it needs an administrator
+    public void TheApiAnswersOnEveryAddress()
+    {
+        using var server = new OwnServer(s => s with { HttpServerAddress = "0.0.0.0" });
+        Assert.AreEqual(HttpStatusCode.OK, server.Http("GET", "/clients").Status);
     }
 
     [TestMethod]

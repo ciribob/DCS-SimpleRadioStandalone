@@ -1498,4 +1498,7 @@ All controls bound to this input device will not work anymore until you press 'R
   <data name="ClientListMuted" xml:space="preserve">
     <value>Muted</value>
   </data>
+  <data name="MsgPasswordRefused" xml:space="preserve">
+    <value>The server didn't accept the password for External AWACS mode.</value>
+  </data>
 </root>

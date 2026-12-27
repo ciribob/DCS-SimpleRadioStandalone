@@ -161,9 +161,9 @@ internal sealed class Installation
 
         foreach (var directory in Directory.EnumerateDirectories(path))
         {
-            if (directory.ToUpper().Contains("DCS.") || directory.ToUpper().EndsWith("DCS") 
-                                                     || directory.ToUpper().Contains("MCS.") 
-                                                     || directory.ToUpper().EndsWith("MCS"))
+            if (directory.ToUpperInvariant().Contains("DCS.") || directory.ToUpperInvariant().EndsWith("DCS") 
+                                                     || directory.ToUpperInvariant().Contains("MCS.") 
+                                                     || directory.ToUpperInvariant().EndsWith("MCS"))
             {
                 //check for config/network.vault and options.lua
                 var network = directory + "\\config\\network.vault";
@@ -171,7 +171,7 @@ internal sealed class Installation
                 if (File.Exists(network) || File.Exists(config))
                 {
                     var split = directory.Split(Path.DirectorySeparatorChar);
-                    if (!split.Last().ToUpper().Contains("SERVER") && !split.Last().ToUpper().Contains("DEDICATED"))
+                    if (!split.Last().ToUpperInvariant().Contains("SERVER") && !split.Last().ToUpperInvariant().Contains("DEDICATED"))
                     {
                         Logger.Info($"Found DCS Saved Games Path {directory}");
                         paths.Add(directory);

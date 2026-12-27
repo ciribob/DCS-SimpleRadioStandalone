@@ -28,6 +28,14 @@ public class CockpitSoundsTests
         Assert.AreEqual("", string.Join(", ", missing));
     }
 
+    /// <summary>SRS looks for them in lower case, and on Linux F15.wav is another file than f15.wav.</summary>
+    [TestMethod]
+    public void SoundsAreInLowerCase() // was known bug #267
+    {
+        var wrong = Sounds.Select(Path.GetFileName).Where(name => name != name!.ToLowerInvariant());
+        Assert.AreEqual("", string.Join(", ", wrong));
+    }
+
     [TestMethod]
     public void EverySoundHasTheFormatThatSRSCanPlay()
     {

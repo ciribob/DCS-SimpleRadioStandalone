@@ -157,12 +157,9 @@ public sealed class RadioMixingProvider : ISampleProvider, ITransmissionFrameSin
             var longestSegmentLength = 0;
 
             var desiredSampleCount = buffer.Length;
-            var dequeuedSampleCount = 0;
             List<TransmissionFrame> segmentsToProcess = new(segments.Count);
-            while (dequeuedSampleCount < desiredSampleCount && segments.TryDequeue(out var segment))
+            while (segments.TryDequeue(out var segment))
             {
-                // var segment = source.Read(radioId, desired);
-                dequeuedSampleCount += segment.Audio.Length;
                 longestSegmentLength = Math.Max(longestSegmentLength, segment.Audio.Length);
 
                 var receivedFrom = segment.Receiver.Decryptable ? segment.Guid : Guid.Empty;
@@ -215,8 +212,6 @@ public sealed class RadioMixingProvider : ISampleProvider, ITransmissionFrameSin
                     }
 
                     pipeline.ProcessSegments(targetSpan, segmentsToProcess, noiseBuffer.Span, Radio?.model);
-
-                    
 
                     //now clip all mixing
                     AudioManipulationHelper.ClipArray(targetSpan);

@@ -74,27 +74,18 @@ namespace Ciribob.DCS.SimpleRadio.Standalone.Lua
             Native.luaL_register(Handle, name, registrar.ToArray());
         }
 
-        public string CheckString(int arg)
+        /// <summary>
+        /// The text of an argument. Throws if there is none, because luaL_checklstring would raise a Lua error.
+        /// </summary>
+        public string ToString(int arg)
         {
-            
-            UIntPtr len;
-            var bytes = Native.luaL_checklstring(Handle, arg, out len);
-            if (len == 0)
+            var bytes = Native.lua_tolstring(Handle, arg, out var len);
+            if (bytes == IntPtr.Zero)
             {
-                return string.Empty;
+                throw new ArgumentException($"argument {arg} must be a string");
             }
 
             return Marshal.PtrToStringUTF8(bytes, (int)len);
-        }
-
-        public int CheckInteger(int arg)
-        {
-            return (int)Native.luaL_checkinteger(Handle, arg);
-        }
-
-        public double CheckNumber(int arg)
-        {
-            return Native.luaL_checknumber(Handle, arg);
         }
 
         public void Push(string value)
@@ -142,11 +133,6 @@ namespace Ciribob.DCS.SimpleRadio.Standalone.Lua
         public void SetField(int index, string field)
         {
             Native.lua_setfield(Handle, index, field);
-        }
-
-        public int TypError(int index, string expected)
-        {
-            return Native.luaL_typerror(Handle, index, expected);
         }
     }
 }

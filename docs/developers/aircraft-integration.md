@@ -80,7 +80,7 @@ All mods share the same global variables. Make your functions and variables `loc
 
 1. Add `Scripts\DCS-SRS\Scripts\DCS-SRS-Modules\MyAircraft.lua`. It looks the same as above.
 2. If needed, add
-   - a **cockpit sound**: a WAV file, 48 kHz, 16 bit, mono, in `src\SRS.Audio\Files\AudioEffects\Ambient`
+   - a **cockpit sound**: a WAV file with a lower-case name, 48 kHz, 16 bit, mono, in `src\SRS.Audio\Files\AudioEffects\Ambient`
    - a **radio model** in `src\SRS.Audio\Files\RadioModels`, and its name in `SR.RadioModels`
 3. Format it with [StyLua](https://github.com/JohnnyMorganz/StyLua) 2.1.0: `stylua .`
 4. Open a pull request on [GitHub](https://github.com/ciribob/DCS-SimpleRadioStandalone/pulls). Say what you tested in DCS: each radio, guard, push-to-talk and radio switch, and each seat.

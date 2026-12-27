@@ -74,7 +74,7 @@ local function exportRadioC101CC(_data, SR)
 
     --SR.log("IFF iffPower"..iffPower.."\n\n")
 
-    local iffIdent =  SR.getButtonPosition(361) -- -1 is off 0 or more is on
+    local iffIdent =  SR.getButtonPosition(361) -- 0 is MIC, 0.5 is OUT, 1 is IDENT
 
     if iffPower <= 2 then
         _data.iff.status = 1 -- NORMAL
@@ -86,11 +86,11 @@ local function exportRadioC101CC(_data, SR)
         -- SR.log("IFF iffIdent"..iffIdent.."\n\n")
         -- MIC mode switch - if you transmit on UHF then also IDENT
         -- https://github.com/ciribob/DCS-SimpleRadioStandalone/issues/408
-        if iffIdent == -1 then
+        if iffIdent < 0.25 then
 
-            _data.iff.mic = 1
+            _data.iff.mic = 1 -- UHF, radios[2]: this and selected count from 0
 
-            if _data.ptt and _data.selected == 2 then
+            if _data.ptt and _data.selected == 1 then
                 _data.iff.status = 2 -- IDENT (BLINKY THING)
             end
         end

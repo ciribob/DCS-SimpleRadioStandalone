@@ -1,5 +1,5 @@
 local function exportRadioMB339A(_data, SR)
-    _data.capabilities = { dcsPtt = true, dcsIFF = true, dcsRadioSwitch = true, intercomHotMic = false, desc = "To enable the Intercom HotMic pull the INT knob located on ICS" }
+    _data.capabilities = { dcsPtt = true, dcsIFF = true, dcsRadioSwitch = true, intercomHotMic = true, desc = "To enable the Intercom HotMic pull the INT knob located on ICS" }
 
     local main_panel = Export.GetDevice(0)
 

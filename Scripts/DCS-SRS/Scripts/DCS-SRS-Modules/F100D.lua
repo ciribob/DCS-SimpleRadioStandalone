@@ -108,7 +108,7 @@ local function exportRadioF100D(_data, SR)
     _data.control = 0
 
     if SR.getAmbientVolumeEngine() > 10 then
-        local _door = SR.getButtonPosition(38)
+        local _door = SR.getButtonPosition(260)
         if _door > 0.1 then
             _data.ambient = {vol = 0.35, abType = 'f100'}
         else

@@ -101,17 +101,7 @@ internal sealed class SRSClientSession : TcpSession, IClientConnection
         IsLocal = IPAddress.IsLoopback(clientIp.Address) ||
                   clientIp.Address.Equals((Socket.LocalEndPoint as IPEndPoint)?.Address);
 
-        // notice a client that vanished (power, network) in about 45 s; the OS default is two hours
-        try
-        {
-            Socket.SetSocketOption(SocketOptionLevel.Tcp, SocketOptionName.TcpKeepAliveTime, 30);
-            Socket.SetSocketOption(SocketOptionLevel.Tcp, SocketOptionName.TcpKeepAliveInterval, 5);
-            Socket.SetSocketOption(SocketOptionLevel.Tcp, SocketOptionName.TcpKeepAliveRetryCount, 3);
-        }
-        catch (Exception e)
-        {
-            Logger.Warn(e, "Unable to set TCP keepalive times");
-        }
+        if (!TcpKeepAlive.TryEnable(Socket)) Logger.Warn("Unable to set TCP keepalive times");
 
         if (_bannedIps.Contains(clientIp.Address))
         {

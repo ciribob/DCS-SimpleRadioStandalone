@@ -7,14 +7,12 @@ namespace Ciribob.DCS.SimpleRadio.Standalone.Common.Tests.Network;
 public class HttpServerTests
 {
     [TestMethod]
-    [DataRow("0.0.0.0", false, "http://*:8080/")]
-    [DataRow("0.0.0.0", true, "http://0.0.0.0:8080/")]
-    [DataRow("localhost", false, "http://localhost:8080/")]
-    [DataRow("localhost", true, "http://localhost:8080/")]
-    [DataRow("192.168.1.10", false, "http://192.168.1.10:8080/")]
-    [DataRow("*", false, "http://*:8080/")]
-    public void GetListenerPrefixTest(string address, bool isWindows, string expected)
+    [DataRow("0.0.0.0", "http://*:8080/")]
+    [DataRow("localhost", "http://localhost:8080/")]
+    [DataRow("192.168.1.10", "http://192.168.1.10:8080/")]
+    [DataRow("*", "http://*:8080/")]
+    public void GetListenerPrefixTest(string address, string expected)
     {
-        Assert.AreEqual(expected, HttpServer.GetListenerPrefix(address, 8080, isWindows));
+        Assert.AreEqual(expected, HttpServer.GetListenerPrefix(address, 8080));
     }
 }

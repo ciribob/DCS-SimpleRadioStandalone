@@ -29,6 +29,9 @@ public sealed class RadioMixingProvider : ISampleProvider, ITransmissionFrameSin
 
     private readonly ClientEffectsPipeline pipeline = new();
 
+    // Recording path can filter out audio, and therefore needs its own fx chain to stay coherent.
+    private readonly ClientEffectsPipeline recorderTapPipeline = new();
+
     private readonly int radioId;
 
     private Modulation lastModulation = Modulation.DISABLED;
@@ -184,13 +187,6 @@ public sealed class RadioMixingProvider : ISampleProvider, ITransmissionFrameSin
 
             var hasIncomingAudio = segmentsToProcess.Count > 0;
 
-            //copy to the recording service - as we have everything we need to know about the audio
-            //at this point
-            if (hasIncomingAudio)
-            {
-                _audioRecordingManager.AppendClientAudio(radioId, segmentsToProcess);
-            }
-
             // #FIXME: Should copy into mixBuffer, and use that throughout as our primary mixdown here.
             _toneProvider.Update(hasIncomingAudio || availableInBuffer > 0, ky58Tone, lastModulation);
             buffer = buffer.Slice(_toneProvider.Read(MemoryMarshal.AsBytes(buffer)) / sizeof(float));
@@ -198,6 +194,7 @@ public sealed class RadioMixingProvider : ISampleProvider, ITransmissionFrameSin
             // Queue new audio (if any).
             if (hasIncomingAudio)
             {
+                List<TransmissionFrame> recordableSegments = null;
                 try
                 {
                     // Need to be able to hold whatever is left over + incoming audio.
@@ -210,16 +207,16 @@ public sealed class RadioMixingProvider : ISampleProvider, ITransmissionFrameSin
                     var targetSpan = mixBuffer.AsSpan(availableInBuffer, longestSegmentLength);
                     targetSpan.Clear();
 
-
-                    // #TODO: pass receiving radio model name.
                     using var noiseBuffer = new PooledArray<float>(longestSegmentLength);
                     noiseBuffer.Span.Clear();
-                    if (Radio != null)
+                    if (Radio != null && NoiseProvider != null)
                     {
-                        NoiseProvider?.Read(noiseBuffer.Span, Radio.freq);
+                        noiseBuffer.Length = NoiseProvider.Read(noiseBuffer.Span, Radio.freq);
                     }
-                    
+
                     pipeline.ProcessSegments(targetSpan, segmentsToProcess, noiseBuffer.Span, Radio?.model);
+
+                    
 
                     //now clip all mixing
                     AudioManipulationHelper.ClipArray(targetSpan);
@@ -227,6 +224,17 @@ public sealed class RadioMixingProvider : ISampleProvider, ITransmissionFrameSin
 
                     // Drain newly queued audio.
                     buffer = buffer.Slice(ReadMixBuffer(buffer));
+
+                    // To maintain legacy behavior, recorder does not have tones added in.
+                    recordableSegments = _audioRecordingManager.Filter(segmentsToProcess);
+                    
+                    using var recorderBuffer = new PooledArray<float>(longestSegmentLength);
+                    recorderBuffer.Span.Clear();
+
+                    // Always run so it stays coherent with the main pipeline.
+                    // Append client audio will filter based on whether recording is active or not.
+                    recorderTapPipeline.ProcessSegments(recorderBuffer.Span, recordableSegments, noiseBuffer.Span, Radio?.model);
+                    _audioRecordingManager.AppendClientAudio(recorderBuffer.Span, radioId);
                 }
                 catch (Exception e)
                 {
@@ -242,6 +250,17 @@ public sealed class RadioMixingProvider : ISampleProvider, ITransmissionFrameSin
                         }
                     }
                     segmentsToProcess.Clear();
+
+                    if (recordableSegments != null)
+                    {
+                        foreach (var segment in recordableSegments)
+                        {
+                            using (segment)
+                            {
+                                // Dispose it.
+                            }
+                        }
+                    }
                 }
             }
         }
@@ -372,6 +391,7 @@ public sealed class RadioMixingProvider : ISampleProvider, ITransmissionFrameSin
                 }
 
                 pipeline.Dispose();
+                recorderTapPipeline.Dispose();
                 GlobalSettingsStore.Instance.ProfileSettingsStore.OnSettingChanged -= OnProfileSettingChanged;
             }
 

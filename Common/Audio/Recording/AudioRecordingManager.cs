@@ -285,56 +285,49 @@ public class AudioRecordingManager
             _playerRawQueues[radioId]?.Write(audio);
     }
 
-    public void AppendClientAudio(int radioId, IReadOnlyList<TransmissionFrame> segments)
+    public void AppendClientAudio(ReadOnlySpan<float> audio, int radioId)
     {
-        if (_stop || GlobalSettingsStore.Instance.GetClientSettingBool(GlobalSettingsKeys.RecordAudio) == false)
-            return;
-        
-        // Audio is preprocessed, all we need to do is run the filtering and mixdown.
-        PooledArray<float> mixBuffer = null;
+        //only record if we need too
+        if (!_stop && GlobalSettingsStore.Instance.GetClientSettingBool(GlobalSettingsKeys.RecordAudio))
+            _clientRawQueues[radioId]?.Write(audio);
+    }
+
+    public List<TransmissionFrame> Filter(IReadOnlyList<TransmissionFrame> frames)
+    {
         var disallowedTone = GlobalSettingsStore.Instance.GetClientSettingBool(GlobalSettingsKeys.DisallowedAudioTone);
-        foreach (var segment in segments)
+        var filteredFrames = new List<TransmissionFrame>(frames.Count);
+        foreach (var frame in frames)
         {
-            if (_connectedClientsSingleton.TryGetValue(segment.OriginalClientGuid, out var client))
+            if (_connectedClientsSingleton.TryGetValue(frame.OriginalClientGuid, out var client))
             {
-                var segmentSpan = segment.Audio.Span;
-                if (mixBuffer == null || mixBuffer.Length < segmentSpan.Length)
-                {
-                    var previousLength = 0;
-                    var resizedBuffer = new PooledArray<float>(segmentSpan.Length);
-                    if (mixBuffer != null)
-                    {
-                        previousLength = mixBuffer.Length;
-                        using (mixBuffer)
-                        {
-                            mixBuffer.Span.CopyTo(resizedBuffer.Span);
-                        }
-                    }
-
-                    // Make sure the newly allocated area is clear.
-                    resizedBuffer.Span.Slice(previousLength, segmentSpan.Length - previousLength).Clear();
-                    mixBuffer = resizedBuffer;
-                }
-
                 if (client.AllowRecord
-                    || segment.OriginalClientGuid == _clientGuid) // Assume that client intends to record their outgoing transmissions
+                   || frame.OriginalClientGuid == _clientGuid) // Assume that client intends to record their outgoing transmissions
                 {
-                    AudioManipulationHelper.MixArraysClipped(mixBuffer.Span.Slice(0, segmentSpan.Length), segmentSpan);
+                    filteredFrames.Add(frame);
                 }
                 else if (disallowedTone)
                 {
-                    var audioTone = AudioManipulationHelper.SineWaveOut(segmentSpan.Length, SampleRate, 0.25);
-                    AudioManipulationHelper.MixArraysClipped(mixBuffer.Span.Slice(0, segmentSpan.Length), audioTone.AsSpan(0, audioTone.Length));
+                    // Build a new record with filtered audio.
+                    var audioTone = AudioManipulationHelper.SineWaveOut(frame.Audio.Length, SampleRate, 0.25);
+                    var filteredAudio = new PooledArray<float>(frame.Audio.Length);
+                    audioTone.AsSpan().CopyTo(filteredAudio.Span);
+                    filteredFrames.Add(frame with
+                    {
+                        Audio = filteredAudio
+                    });
+                }
+                else
+                {
+                    var silence = new PooledArray<float>(frame.Audio.Length);
+                    silence.Span.Clear();
+                    filteredFrames.Add(frame with
+                    {
+                        Audio = silence
+                    });
                 }
             }
         }
 
-        if (mixBuffer != null)
-        {
-            using (mixBuffer)
-            {
-                _clientRawQueues[radioId].Write(mixBuffer.Span);
-            }
-        }
+        return filteredFrames;
     }
 }

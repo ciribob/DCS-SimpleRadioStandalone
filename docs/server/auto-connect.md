@@ -43,7 +43,7 @@ SRSAuto.SRS_FREQUENCIES = {
 }
 ```
 
-When a player types `-freq`, `-freqs` or `-frequencies` in the **all** chat, they get the list for their side. This always works: `CHAT_COMMANDS_ENABLED` in the file has no effect at the moment.
+When a player types `-freq`, `-freqs` or `-frequencies` in the **all** chat, they get the list for their side. To turn this off, set `SRSAuto.CHAT_COMMANDS_ENABLED = false`.
 
 ## Remind players to use SRS
 

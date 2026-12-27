@@ -189,7 +189,11 @@ public class ViewModelTests
         instructor.ApplyCommand.Execute(null); // twice, and it still knows the real radio
         instructor.StopCommand.Execute(null);
         await WaitAsync(() => Radio1.modulation != Modulation.INTERCOM && Radio1.freq == before);
+        Assert.IsNull(instructor.Selected);
+        instructor.ApplyCommand.Execute(null); // the list was opened and closed: was known bug #258
+        Assert.AreNotEqual(Modulation.INTERCOM, Radio1.modulation);
 
+        instructor.Selected = instructor.Aircraft[1];
         instructor.ApplyCommand.Execute(null);
         await WaitAsync(() => Radio1.modulation == Modulation.INTERCOM);
         AllowInstructorMode(false);

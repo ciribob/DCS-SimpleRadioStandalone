@@ -48,7 +48,7 @@ internal class HttpServer
             _listener = new HttpListener();
             try
             {
-                _listener.Prefixes.Add($"http://{_address}:{_port}/");
+                _listener.Prefixes.Add(Prefix(_address, _port));
                 _listener.Start();
             }
             catch (Exception ex) when (ex is HttpListenerException or ArgumentException)
@@ -67,6 +67,12 @@ internal class HttpServer
         {
             Logger.Info("HTTP Server DISABLED on PORT " + _port);
         }
+    }
+
+    /// <summary>HttpListener refuses 0.0.0.0. Its name for every address is *, which needs an administrator on Windows.</summary>
+    internal static string Prefix(string address, int port)
+    {
+        return $"http://{(address == "0.0.0.0" ? "*" : address)}:{port}/";
     }
 
     public void Stop()

@@ -528,6 +528,12 @@ public class MainViewModelTests
             TestServer.WaitFor(() => client.Session.Clients.Total > 0 && Refreshed().PlayerCount == client.Session.Clients.Total,
                 "the number of players");
 
+            main.ExternalAWACS.Password = "wrong";
+            await main.ExternalAWACS.ToggleCommand.ExecuteAsync(null);
+            StringAssert.Contains(_desktop.Log.Last(), "didn't accept the password"); // was part of known bug #217
+            Assert.IsFalse(main.ExternalAWACS.IsConnected);
+            _desktop.Log.Clear();
+
             main.ExternalAWACS.Name = "Overlord";
             main.ExternalAWACS.Password = "secret";
             main.ExternalAWACS.ToggleCommand.Execute(null);
@@ -536,6 +542,7 @@ public class MainViewModelTests
 
             main.ExternalAWACS.ToggleCommand.Execute(null);
             TestServer.WaitFor(() => !Refreshed().ExternalAWACS.IsConnected, "the end of it");
+            Assert.IsEmpty(_desktop.Log);
 
             main.Connection.Leave();
             TestServer.WaitFor(() => !client.IsConnected && !Refreshed().ExternalAWACS.IsAvailable, "the end");

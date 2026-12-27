@@ -8,7 +8,7 @@ nav_order: 6
 
 Scripts and bots can list, kick and ban players over HTTP. Turn this on with `HTTP_SERVER_ENABLED=true`, or `--httpServerEnabled=true` on the command line.
 
-By default, the server listens on `http://localhost:8080`. Every request needs an `X-API-KEY` header with the value of `HTTP_SERVER_API_KEY` from `server.cfg`.
+By default, the server listens on `http://localhost:8080`. To reach it from other computers, set `HTTP_SERVER_ADDRESS=0.0.0.0`. On Windows, the server then has to run as administrator. Every request needs an `X-API-KEY` header with the value of `HTTP_SERVER_API_KEY` from `server.cfg`.
 
 | Request | What it does |
 |---|---|

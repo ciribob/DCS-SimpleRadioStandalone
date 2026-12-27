@@ -1,4 +1,5 @@
-﻿using CommunityToolkit.Mvvm.ComponentModel;
+﻿using System.Threading.Tasks;
+using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
 using SRS.Client.Core;
 
@@ -8,6 +9,8 @@ namespace SRS.Client.ViewModels;
 public sealed partial class ExternalAWACSViewModel : ObservableObject
 {
     private readonly ISRSClient _client;
+    private readonly IDialogs _dialogs;
+    private readonly ClientWords _words;
 
     /// <summary>The server allows it.</summary>
     [ObservableProperty] private bool _isAvailable;
@@ -18,9 +21,11 @@ public sealed partial class ExternalAWACSViewModel : ObservableObject
     private string _name;
     [ObservableProperty] private string? _password;
 
-    public ExternalAWACSViewModel(ISRSClient client)
+    public ExternalAWACSViewModel(ISRSClient client, IDialogs dialogs, ClientWords? words = null)
     {
         _client = client;
+        _dialogs = dialogs;
+        _words = words ?? new ClientWords();
         _name = client.Session.Name;
         client.Session.Player.Change(radios => radios.name = _name);
         Refresh();
@@ -48,11 +53,14 @@ public sealed partial class ExternalAWACSViewModel : ObservableObject
     }
 
     [RelayCommand]
-    private void Toggle()
+    private async Task ToggleAsync()
     {
-        // the answer of the server shows with the next refresh
+        var isRefused = false;
         if (_client.Session.Player.ExternalAWACSSelected) _client.Session.ExternalAWACS.Stop();
-        else _ = _client.StartExternalAWACSAsync(Password, Name);
+        else isRefused = !await _client.StartExternalAWACSAsync(Password, Name);
         Refresh();
+
+        // not when the connection ended or the server switched the mode off meanwhile
+        if (isRefused && IsAvailable) await _dialogs.ShowErrorAsync(_words.Error, _words.PasswordRefused);
     }
 }

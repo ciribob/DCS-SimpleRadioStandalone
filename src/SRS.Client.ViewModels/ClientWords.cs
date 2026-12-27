@@ -27,6 +27,7 @@ public sealed record ClientWords
 
     // ---- profiles and favourites
     public string Error { get; init; } = "Error";
+    public string PasswordRefused { get; init; } = "The server didn't accept the password for External AWACS mode.";
     public string ProfileNotOpened { get; init; } = "The profile could not be opened. The log says why.";
     public string ProfileNotCopied { get; init; } = "The profile could not be copied. The log says why.";
     public string DefaultProfileNotRenamed { get; init; } = "Cannot rename the default input!";

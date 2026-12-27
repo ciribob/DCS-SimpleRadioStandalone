@@ -52,6 +52,7 @@ public sealed partial class InstructorModeViewModel : ObservableObject
     [RelayCommand]
     public void Stop()
     {
+        if (Selected is { UnitId: > 0 }) Selected = null; // or opening the list would start it again
         _session.ExternalAWACS.LeaveIntercom(_radioId);
     }
 }

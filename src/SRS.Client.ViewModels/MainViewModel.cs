@@ -34,7 +34,7 @@ public sealed partial class MainViewModel : ObservableObject
         _updates = updates;
         Audio = new AudioViewModel(audio, _session.Settings, dialogs, words);
         Connection = new ConnectionViewModel(client, Audio, dialogs);
-        ExternalAWACS = new ExternalAWACSViewModel(client);
+        ExternalAWACS = new ExternalAWACSViewModel(client, dialogs, words);
         Status = new ClientStatusViewModel(_session);
         Favourites = new FavouriteServersViewModel(favourites, _session.Settings, dialogs, words);
         Settings = new SettingsViewModel(_session.Settings, _session.Sounds, dialogs, windows, words);

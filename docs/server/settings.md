@@ -105,7 +105,7 @@ The server never records voices.
 | `UPNP_ENABLED` | true | Asks your router to open the port |
 | `CHECK_FOR_BETA_UPDATES` | false | Also reports beta versions |
 | `HTTP_SERVER_ENABLED` | false | Turns on the [web interface for scripts](http-api.md) |
-| `HTTP_SERVER_ADDRESS`, `HTTP_SERVER_PORT` | `localhost`, 8080 | Address and port of the web interface |
+| `HTTP_SERVER_ADDRESS`, `HTTP_SERVER_PORT` | `localhost`, 8080 | Address and port of the web interface. `0.0.0.0` listens on every address |
 | `HTTP_SERVER_API_KEY` | random | The key that scripts must send |
 
 {: .new }

@@ -66,7 +66,7 @@ All of them are in 2.5.0.0 too, so leaving them is what "identical" means.
 | 159 | MIDS presets of a server show their channel twice | |
 | 160 | `lua-srs.dll` writes no log in a release | |
 | 213 | Preset files with unusual names fit every radio | |
-| 217 | A wrong External AWACS password gives no message. (The dialogs that were only in English are translated since 26 December 2026) | |
+| 217 | A wrong External AWACS password gives no message. (The dialogs that were only in English are translated since 26 December 2026) | **Decided and done:** it shows one |
 | 221 | The installer reports an error if the Visual C++ file is missing | Only in incomplete packages |
 | 178 | GitHub shows a failure when VirusTotal is slow | Running it again helps. Changes the workflow |
 | 219 | The Android app can't be built | Not maintained |
@@ -85,13 +85,13 @@ Each fix would change what 2.5.0.0 does, so none is made yet.
 | 238 | In the server window, a new number of transmission logs to keep only counts after a restart | **Fixed** along with improvement 4 |
 | 245 | The **?** window says a hot mic is "Disabled in SRS" with ALWAYS allow SRS Hotkeys on or in-cockpit PTT off, but it stays open | **Decided:** corrected. That it stays open was decided for a release in November 2023, and only this window was forgotten |
 | 246 | **?** in the overlay says the wrong thing for a few aircraft, because their scripts describe themselves wrongly | **Decided:** corrected. Nothing else changes |
-| 247 | `-freq` in the chat answers even if `CHAT_COMMANDS_ENABLED` is off | Fix after the release, or remove the switch |
+| 247 | `-freq` in the chat answers even if `CHAT_COMMANDS_ENABLED` is off | **Decided and done:** the switch works. It is on by default, so nothing changes unless somebody turns it off |
 | 248 | **Is Default** in the favourites does nothing | **Decided and done:** SRS selects that favourite when it starts |
 | 249 | JF-17 on datalink channel 200: the overlay always shows 127 | Fix after the release. Only the number shown is wrong |
-| 250 | IDENT with the cockpit's push-to-talk never starts in the F-5E, F-100D and F-104C | Fix, once tried in DCS |
-| 251 | F-100D and La-7 have no cockpit sound | Use an existing sound, or record one |
+| 250 | IDENT with the cockpit's push-to-talk never starts in the F-5E, F-100D and F-104C | **Decided and done** in the scripts. Still to be tried in DCS |
+| 251 | F-100D and La-7 have no cockpit sound | **Decided and done:** the general jet and propeller sounds |
 | 257 | With **Default Microphone**, SRS switches to the new default if the microphone is unplugged, so a webcam's could go live. 2.5.0.0 was silent until you reconnected | **Decided:** silent until the same one returns |
-| 258 | After **Stop**, Instructor Mode still names the aircraft, and opening its list starts it again | Clear the choice, after the release |
+| 258 | After **Stop**, Instructor Mode still names the aircraft, and opening its list starts it again | **Decided and done:** the choice is cleared |
 | 259 | The LotATC export stops at about 155 players, because everybody goes into one UDP packet | Ask LotATC whether the list may be split |
 | 260 | A new gateway can't change somebody it added on a 2.5.0.0 server | Documented for authors. Work around it if a gateway needs it |
 | 261 | The updater only takes a beta whose release has "beta" in its **title**, but `release.yml` calls every release "Release x" | Put "beta" in the title of the beta by hand, or testers get the last stable version again |

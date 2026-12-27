@@ -43,12 +43,12 @@ local function exportRadioLa7(_data, SR)
     if SR.getAmbientVolumeEngine() > 10 then
         local _door = SR.getButtonPosition(77)
         if _door > 0.1 then
-            _data.ambient = {vol = 0.35, abType = 'la7'}
+            _data.ambient = {vol = 0.35, abType = 'prop'}
         else
-            _data.ambient = {vol = 0.15, abType = 'la7'}
+            _data.ambient = {vol = 0.15, abType = 'prop'}
         end
     else
-        _data.ambient = {vol = 0, abType = 'la7'}
+        _data.ambient = {vol = 0, abType = 'prop'}
     end
 
     return _data

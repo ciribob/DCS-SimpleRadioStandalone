@@ -122,6 +122,8 @@ the rest hold for both. What 2.5.0.0 itself brought (radio export from GameGUI, 
 | The last half second before leaving isn't in a recording | It is | 164 | Fix | Record, talk, and disconnect in the middle of a word | |
 | Without a `Recordings` folder that can be written to, connecting fails with a message about sound output | Connecting works, and the log says that nothing is recorded | 164 | Fix | Recording on, make a file called `Recordings` instead of the folder | |
 | `-cfg=` with a folder that doesn't exist probably stops SRS from starting (read in the code, not tried) | It starts with default settings and can't save changes. The log says so | | Agreed | A shortcut with a typing error in the folder | |
+| In the F-5E, F-100D and F-104C, talking with the transponder's IDENT switch on MIC doesn't send IDENT | It does. In the F-104C only with an SRS key | 250 | Agreed | Switch on MIC, talk, look at the transponder light in the overlay | |
+| Others hear no cockpit when somebody talks from an F-100D or La-7 | They hear the general jet or propeller sound | 251 | Agreed | Let somebody talk from one | |
 | **Is Default** in the favourites does nothing: SRS starts with the address used last | SRS starts with that favourite selected, and its address and password filled in. **The first favourite somebody adds is marked automatically, so they get it at every start.** Without a mark, the address used last | 248 | Agreed | Mark a favourite, use another server, restart | |
 | Several dialogs and labels are only in English, and the Chinese names of the channel keys are swapped | Everything is in Chinese too | 217 | Agreed | Start with `-lang:zh` | |
 | A favourites file that can't be read shows the whole error | A short message with a title and icon | | Internal | Put a folder called `FavouriteServers.csv` in its place | |
@@ -147,6 +149,8 @@ the rest hold for both. What 2.5.0.0 itself brought (radio export from GameGUI, 
 | A channel without a preset in the radio file stops all updates | It is ignored | 56 | Fix | Channel 0 in `awacs-radios-custom.json`, automatic presets off | |
 | The radio file is read once, until SRS restarts | Read at every connection | 57 | Fix | Edit it, disconnect and connect the mode | |
 | A presets folder without `awacs-radios.json` gives eleven "No Radio" | The radios that come with SRS are used | | Fix | Choose an empty presets folder, start the mode |
+| A wrong password does nothing | A message says that the server didn't accept it | 217 | Agreed | Connect the mode with a wrong password | |
+| After "Stop", instructor mode still names the aircraft, and opening the list starts it again | The choice is cleared | 258 | Agreed | Join an intercom, press Stop, open and close the list | |
 | When the mode ends during instructor mode, the old radio is put back | It is forgotten, as there are no radios any more | 101 | Fix | Disconnect while in instructor mode |
 | Reconnecting quickly can switch the player between both sides | It can't | 60 | Fix | Disconnect and connect the mode at once, with the other side's password | |
 
@@ -190,6 +194,8 @@ the rest hold for both. What 2.5.0.0 itself brought (radio export from GameGUI, 
 | Quick restarts leave old exports running | They end with their run | 48 | Fix | Stop and start several times | |
 | The server window uses more and more memory | It doesn't | 53 | Fix | Leave it running with players for hours | |
 | `HTTP_SERVER_ENABLED=true` without an address crashes the server | It runs without the API, and the log says why | 129 | Fix | Tests | |
+| `HTTP_SERVER_ADDRESS` 0.0.0.0 crashes the server at the start | The web interface answers on every address. On Windows only if the server runs as administrator; without that, the log says why it doesn't start | 264 | Fix | A server on Linux with it, `GET /clients` from another computer | Test |
+| `CHAT_COMMANDS_ENABLED` in `DCS-SRS-AutoConnectGameGUI.lua` does nothing: `-freq` always answers | It works, and is on in the file that comes with SRS | 247 | Agreed | Set it to false on a DCS server and type `-freq` | |
 | `HTTP_SERVER_API_KEY=` left empty lets anybody in who sends an empty key | The server makes a key and saves it. Tools that send an empty one get 401 | | Fix | Empty it and start the server | |
 | A number that can't be read, such as `SERVER_PORT=54O2`, crashes the server | The default is used, and the log says so | 130 | Fix | Try it, and read `serverlog.txt` | |
 | With a `SERVER_IP` that isn't on the computer, the server runs without voice | It says why it can't start. The command line exits with code 1 | 63 | Fix | Set it to an address of another computer | |

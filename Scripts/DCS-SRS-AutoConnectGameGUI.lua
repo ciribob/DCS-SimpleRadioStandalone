@@ -15,7 +15,7 @@ SRSAuto.SERVER_SRS_HOST = "127.0.0.1" -- overridden if SRS_HOST_AUTO is true -- 
 SRSAuto.SERVER_SEND_AUTO_CONNECT = true -- set to false to disable auto connect or just remove this file 
 
 ---- SRS CHAT COMMANDS ----
-SRSAuto.CHAT_COMMANDS_ENABLED = false -- if true type -freq, -freqs or -frequencies in ALL chat in multilayer to see the frequencies
+SRSAuto.CHAT_COMMANDS_ENABLED = true -- if true type -freq, -freqs or -frequencies in ALL chat in multiplayer to see the frequencies
 
 SRSAuto.SRS_FREQUENCIES = {
     ["red"]= "ATC = 124, GCI = 126, Helicopters = 30FM", -- edit this to the red frequency list
@@ -103,6 +103,10 @@ SRSAuto.trimStr = function(_str)
 end
 
 SRSAuto.onChatMessage = function(message, playerID)
+    if not SRSAuto.CHAT_COMMANDS_ENABLED then
+        return
+    end
+
     local _msg = string.lower(SRSAuto.trimStr(message))
 
     if  _msg == "-freq" or _msg == "-frequencies" or _msg == "-freqs" then

@@ -118,9 +118,9 @@ local function exportRadioVSNF104C(_data, SR)
 
         -- MODE set to MIC
         if iff.IdentSw == 0 then
-            _data.iff.mic = 2
+            _data.iff.mic = 1
 
-            if _data.ptt and _data.selected == 2 then
+            if _data.ptt and _data.selected == 1 then
                 _data.iff.status = 2 -- IDENT due to MIC switch
             end
         end

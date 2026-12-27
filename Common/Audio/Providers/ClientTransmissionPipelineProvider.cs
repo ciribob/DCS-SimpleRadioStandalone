@@ -144,73 +144,10 @@ namespace Ciribob.DCS.SimpleRadio.Standalone.Common.Audio.Providers
 
         private ISampleProvider BuildBackgroundNoiseEffect(ISampleProvider voiceProvider, TxRadioModel radioModel, ClientAudioReceiver descriptor)
         {
-            // Frequency at which we switch between HF noise (very grainy/rain sounding) vs white noise.
-            var hfNoiseFrequencyCutoff = 25e6;
-            var isHFNoise = descriptor.Frequency <= hfNoiseFrequencyCutoff;
             var backgroundEffectsProvider = new MixingSampleProvider(voiceProvider.WaveFormat);
-            // Noise, initial power depends on frequency band.
-            // HF very susceptible (higher base), V/UHF not as much.
-            // We can do a rough estimation applying a log-based rule.
-            // Rough figures for attenuation:
-            // 1-30 (HF): 0-17 dB
-            // 30-100: 17-23 dB
-            // 100-200 (VHF): 23-26 dB
-            // 200-400 (UHF): 26-29 dB
-            var noiseGainDB = -Math.Log(descriptor.Frequency / 1e6) * 10 / 2;
 
-            // Apply user defined noise attenuation/gain
-            noiseGainDB += isHFNoise ? HFNoiseGainOffsetDB : NoiseGainOffsetDB;
-            // Apply radio model noise attenuation/gain.
-            //noiseGainDB += radioModel.NoiseGain;
-
-            var noiseGeneratorGainDB = !isHFNoise ? noiseGainDB : -60f;
-
-            // #TODO: noise type should be part of the radio preset really.
-            // Tube/HF noise (red/pink) vs transistor (white/AGWN)
-            ISampleProvider noiseProvider = null;
-            if (descriptor.Frequency > hfNoiseFrequencyCutoff)
-            {
-                noiseProvider = new EffectSampleProvider(new GaussianWhiteNoise(), new NAudio.Effects.GainEffect()
-                {
-                    GainDb = (float)noiseGeneratorGainDB
-                });
-            }
-            else
-            {
-                noiseProvider = new SignalGenerator(voiceProvider.WaveFormat.SampleRate, voiceProvider.WaveFormat.Channels)
-                {
-                    Type = SignalGeneratorType.Pink,
-                    Gain = (float)Decibels.DecibelsToLinear(noiseGeneratorGainDB),
-                };
-            }
-
-            noiseProvider = new EffectSampleProvider(noiseProvider, new FiltersProvider()
-            {
-                Filters = new Dsp.IFilter[] { Dsp.FirstOrderFilter.LowPass(voiceProvider.WaveFormat.SampleRate, 800) },
-            });
-
-            if (descriptor.Frequency <= hfNoiseFrequencyCutoff)
-            {
-                TxRadioModel hfNoise = null;
-                if(!TxRadioModels.TryGetValue("hfnoise", out hfNoise))
-                {
-                    hfNoise = RadioModelFactory.Instance.LoadTxRadio("hfnoise");
-                    TxRadioModels.Add("hfnoise", hfNoise);
-                }
-
-                if (hfNoise != null)
-                {
-                    noiseProvider = new EffectSampleProvider(noiseProvider, BuildRadioPipeline(hfNoise, descriptor));
-                }
-
-                noiseProvider = new VolumeSampleProvider(noiseProvider)
-                {
-                    Volume = (float)Decibels.DecibelsToLinear(noiseGainDB)
-                };
-            }
-
-            backgroundEffectsProvider.AddMixerInput(noiseProvider);
-
+            // #FIXME: Currently we treat the tone as part of the emitter chain.
+            // It is certainly true for the NATO tone, not sure for HQ.
             var tone = GetToneProvider(descriptor.Modulation);
             if (tone != null && tone.Active)
             {
@@ -309,12 +246,6 @@ namespace Ciribob.DCS.SimpleRadio.Standalone.Common.Audio.Providers
                 case ProfileSettingsKeys.RadioBackgroundNoiseEffect:
                     BackgroundNoiseEffect = (bool)e.Value;
                     break;
-                case ProfileSettingsKeys.NoiseGainDB:
-                    NoiseGainOffsetDB = (float)e.Value;
-                    break;
-                case ProfileSettingsKeys.HFNoiseGainDB:
-                    HFNoiseGainOffsetDB = (float)e.Value;
-                    break;
                 case ProfileSettingsKeys.NATOTone:
                     ToneProviders[CachedAudioEffect.AudioEffectTypes.NATO_TONE].Enabled = (bool)e.Value;
                     break;
@@ -339,8 +270,6 @@ namespace Ciribob.DCS.SimpleRadio.Standalone.Common.Audio.Providers
         private bool disposedValue;
 
         private bool ClippingEnabled => RadioEffectsRatio > 0f && clippingEnabled;
-        private float NoiseGainOffsetDB { get; set; } = 0f;
-        private float HFNoiseGainOffsetDB { get; set; } = 0f;
 
         private IDictionary<string, TxRadioModel> TxRadioModels { get; } = new Dictionary<string, TxRadioModel>();
         private IReadOnlyDictionary<CachedAudioEffect.AudioEffectTypes, VolumeCachedEffectProvider> ToneProviders { get; set; }

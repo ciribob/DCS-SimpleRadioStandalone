@@ -68,6 +68,10 @@ public class AudioManager : IHandle<SRClientUpdateMessage>, ITransmissionFrameSi
     private BufferedWaveProvider _micWaveOutBuffer;
 
     private ClientAudioProvider _passThroughAudioProvider;
+    private readonly INoiseProvider noiseSource = new ITU_P372_18_NoiseProvider()
+    {
+        SampleRate = Constants.OUTPUT_SAMPLE_RATE
+    };
 
     private List<PanningSampleProvider> _pannedRadios;
     private List<RadioMixingProvider> _radioMixers;
@@ -86,13 +90,6 @@ public class AudioManager : IHandle<SRClientUpdateMessage>, ITransmissionFrameSi
 
     private WasapiPlayer _wasapiPlayer;
 
-    private CancellationTokenSource _packetHandlerCancellationTokenSource;
-
-    private readonly Channel<byte[]> _audioInputChannel = Channel.CreateUnbounded<byte[]>(new UnboundedChannelOptions
-    {
-        SingleReader = true,
-        SingleWriter = true
-    });
     public AudioManager()
     {
         var profileStore = _globalSettings.ProfileSettingsStore;
@@ -529,9 +526,13 @@ public class AudioManager : IHandle<SRClientUpdateMessage>, ITransmissionFrameSi
 
         _pannedRadios = new(_clientStateSingleton.DcsPlayerRadioInfo.radios.Length);
         _radioMixers = new(_clientStateSingleton.DcsPlayerRadioInfo.radios.Length);
+        
         for (var i = 0; i < _clientStateSingleton.DcsPlayerRadioInfo.radios.Length; i++)
         {
-            var radioMixer = new RadioMixingProvider(Constants.OutputWaveFormat, i);
+            var radioMixer = new RadioMixingProvider(Constants.OutputWaveFormat, i)
+            {
+                NoiseProvider = noiseSource
+            };
             var pannedRadio = new PanningSampleProvider(radioMixer)
             {
                 Pan = GetRadioPanning(i),
@@ -615,6 +616,7 @@ public class AudioManager : IHandle<SRClientUpdateMessage>, ITransmissionFrameSi
 
     public void TickClients(TimeSpan duration)
     {
+        noiseSource.Advance(duration);
         foreach (var client in _clientsBufferedAudio)
         {
             client.Value.Tick(duration);

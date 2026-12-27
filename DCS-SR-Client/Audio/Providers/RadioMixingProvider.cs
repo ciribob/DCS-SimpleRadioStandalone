@@ -4,6 +4,7 @@ using Ciribob.DCS.SimpleRadio.Standalone.Common;
 using Ciribob.DCS.SimpleRadio.Standalone.Common.Audio.Models;
 using Ciribob.DCS.SimpleRadio.Standalone.Common.Audio.Providers;
 using Ciribob.DCS.SimpleRadio.Standalone.Common.Audio.Recording;
+using Ciribob.DCS.SimpleRadio.Standalone.Common.Helpers;
 using Ciribob.DCS.SimpleRadio.Standalone.Common.Models;
 using Ciribob.DCS.SimpleRadio.Standalone.Common.Models.Player;
 using Ciribob.DCS.SimpleRadio.Standalone.Common.Settings;
@@ -35,20 +36,22 @@ public sealed class RadioMixingProvider : ISampleProvider, ITransmissionFrameSin
     private float[] mixBuffer;
     private int availableInBuffer = 0;
 
-    private sealed record RadioMixerSettings(
+    private sealed record Settings(
     bool RadioTxEffectsStart,
     bool RadioTxEffectsEnd,
     bool MidsRadioEffect,
     bool RadioEncryptionEffects)
     {
-        public static RadioMixerSettings Load(ProfileSettingsStore store) => new(
+        public static Settings Load(ProfileSettingsStore store) => new(
             store.GetClientSettingBool(ProfileSettingsKeys.RadioTxEffects_Start),
             store.GetClientSettingBool(ProfileSettingsKeys.RadioTxEffects_End),
             store.GetClientSettingBool(ProfileSettingsKeys.MIDSRadioEffect),
             store.GetClientSettingBool(ProfileSettingsKeys.RadioEncryptionEffects));
     }
 
-    private RadioMixerSettings settings;
+    private Settings settings;
+
+    public INoiseProvider NoiseProvider { get; init; }
 
     //  private readonly WaveFileWriter waveWriter;
     public RadioMixingProvider(WaveFormat waveFormat, int radioId)
@@ -72,7 +75,7 @@ public sealed class RadioMixingProvider : ISampleProvider, ITransmissionFrameSin
         
         var profileSettings = GlobalSettingsStore.Instance.ProfileSettingsStore;
         profileSettings.OnSettingChanged += OnProfileSettingChanged;
-        settings = RadioMixerSettings.Load(profileSettings);
+        settings = Settings.Load(profileSettings);
 
         //   waveWriter = new NAudio.Wave.WaveFileWriter($@"C:\\temp\\output{Guid.NewGuid()}.wav", new WaveFormat(AudioManager.OUTPUT_SAMPLE_RATE, 2));
     }
@@ -190,7 +193,7 @@ public sealed class RadioMixingProvider : ISampleProvider, ITransmissionFrameSin
 
             // #FIXME: Should copy into mixBuffer, and use that throughout as our primary mixdown here.
             _toneProvider.Update(hasIncomingAudio || availableInBuffer > 0, ky58Tone, lastModulation);
-            buffer = buffer.Slice(_toneProvider.Read(MemoryMarshal.AsBytes(buffer)) / 4);
+            buffer = buffer.Slice(_toneProvider.Read(MemoryMarshal.AsBytes(buffer)) / sizeof(float));
 
             // Queue new audio (if any).
             if (hasIncomingAudio)
@@ -209,7 +212,14 @@ public sealed class RadioMixingProvider : ISampleProvider, ITransmissionFrameSin
 
 
                     // #TODO: pass receiving radio model name.
-                    pipeline.ProcessSegments(targetSpan, segmentsToProcess, Radio?.model);
+                    using var noiseBuffer = new PooledArray<float>(longestSegmentLength);
+                    noiseBuffer.Span.Clear();
+                    if (Radio != null)
+                    {
+                        NoiseProvider?.Read(noiseBuffer.Span, Radio.freq);
+                    }
+                    
+                    pipeline.ProcessSegments(targetSpan, segmentsToProcess, noiseBuffer.Span, Radio?.model);
 
                     //now clip all mixing
                     AudioManipulationHelper.ClipArray(targetSpan);

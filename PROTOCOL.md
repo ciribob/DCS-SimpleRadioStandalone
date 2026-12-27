@@ -815,8 +815,10 @@ and `RadioData.Name` are lower-cased, stripped of non-alphanumeric characters, a
 - The server reads bytes into a buffer, extracts each `"\n"`-terminated message, trims
   it, and deserializes it. Invalid JSON is logged at trace level and dropped.
   A message of more than 64 KB closes the connection. (Up to 2.5.0.0 there is no limit.)
-- TCP keepalive is enabled on both sides. The client sets a 10-second connect timeout and a
-  90-second send timeout.
+- TCP keepalive is enabled on both sides: after 30 quiet seconds, then every 5 seconds, and the
+  connection ends after 3 probes without an answer. (Up to 2.5.0.0 both sides keep the default of the
+  operating system, two hours.) The client sets a 10-second connect timeout and a 90-second send
+  timeout.
 - The client checks its idle timeout every 30 seconds; the default is 600 seconds, from
   `ClientSettings.IdleTimeoutSeconds`.
 - The client disconnects after more than five consecutive decode failures (`MAX_DECODE_ERRORS`).

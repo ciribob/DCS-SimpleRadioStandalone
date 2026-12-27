@@ -5,6 +5,7 @@ using System.IO;
 using System.Linq;
 using System.Net;
 using System.Net.Sockets;
+using System.Reflection;
 using System.Text;
 using System.Threading;
 using System.Threading.Tasks;
@@ -54,6 +55,14 @@ internal sealed class ConnectionDriver : IDisposable
         _server = _listener.AcceptTcpClient();
         _server.ReceiveTimeout = 5000;
         _reader = new StreamReader(_server.GetStream(), Encoding.UTF8);
+    }
+
+    /// <summary>What the client's end of the connection is set to.</summary>
+    public int TcpOption(SocketOptionName option)
+    {
+        var stream = (NetworkStream)typeof(ServerConnection)
+            .GetField("_stream", BindingFlags.NonPublic | BindingFlags.Instance)!.GetValue(_tcp)!;
+        return (int)stream.Socket.GetSocketOption(SocketOptionLevel.Tcp, option)!;
     }
 
     public void ConnectToNothing()

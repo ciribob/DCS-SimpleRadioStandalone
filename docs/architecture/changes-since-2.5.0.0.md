@@ -187,6 +187,7 @@ the rest hold for both. What 2.5.0.0 itself brought (radio export from GameGUI, 
 | One bad line resets the file or stops the server | Only that line is ignored | | Fix | Break one line by hand | |
 | Changed test and lobby frequencies reach clients later | At once | 39 | Fix | Change one while a client is connected | |
 | Players who vanish stay listed for up to two hours | About 45 s | 2 | Agreed | Pull a client's network cable | |
+| A client may not notice for a long time that the server vanished | It disconnects after about 45 s | 270 | Agreed | Pull the server's network cable while a client is connected | |
 | A corrupt `server.cfg` is backed up to the current folder | Next to the file | 12 | Fix | With `-cfg=` elsewhere | |
 | Booleans are sometimes `True`, sometimes `true` | Always lower case, also towards clients and the HTTP API | 13 | Agreed | Does any tool compare text exactly? | |
 | No such setting | `ALLOW_VOICE_FROM_OTHER_IPS`, off by default | 32 | Agreed | See Security | |

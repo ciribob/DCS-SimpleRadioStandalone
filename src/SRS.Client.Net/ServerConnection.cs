@@ -168,7 +168,7 @@ public class ServerConnection
                 await client.ConnectAsync(server, attempt.Token);
             }
 
-            client.Client.SetSocketOption(SocketOptionLevel.Socket, SocketOptionName.KeepAlive, true);
+            if (!TcpKeepAlive.TryEnable(client.Client)) Logger.Warn("Unable to set TCP keepalive times");
             _stream = client.GetStream();
             _lastSent = MonotonicClock.Ticks;
 

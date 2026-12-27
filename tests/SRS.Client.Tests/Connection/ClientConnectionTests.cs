@@ -44,6 +44,16 @@ public class ClientConnectionTests
     }
 
     [TestMethod]
+    public void AQuietConnectionIsCheckedAfterHalfAMinute() // #270
+    {
+        Join([]);
+
+        Assert.AreEqual(30, _client.TcpOption(SocketOptionName.TcpKeepAliveTime));
+        Assert.AreEqual(5, _client.TcpOption(SocketOptionName.TcpKeepAliveInterval));
+        Assert.AreEqual(3, _client.TcpOption(SocketOptionName.TcpKeepAliveRetryCount));
+    }
+
+    [TestMethod]
     public void UpdatesChangeTheListedClient()
     {
         Join([], Player("a", "Anna", 251e6));

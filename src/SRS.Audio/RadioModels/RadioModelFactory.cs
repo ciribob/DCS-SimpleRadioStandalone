@@ -106,7 +106,7 @@ internal class RadioModelFactory
             }
         }
 
-        RadioModelTemplates = loadedTemplates.ToFrozenDictionary();
+        RadioModelTemplates = loadedTemplates.ToFrozenDictionary(StringComparer.OrdinalIgnoreCase);
     }
 
     public TxRadioModel LoadTxRadio(string name)

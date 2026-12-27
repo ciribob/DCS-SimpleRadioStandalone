@@ -10,8 +10,6 @@ namespace Ciribob.DCS.SimpleRadio.Standalone.Lua
     // While tempting, should NOT use the Charset.Ansi.
     // lua 'strings' are fairly loose, and the game looks to be using mainly UTF8.
     // We need to go through encoding to do the conversion to/from UTF16 instead.
-    //
-    // Don't import what raises Lua errors (lua_error, luaL_check*): it would longjmp over managed frames.
     internal partial class Native
     {
         internal delegate int LuaFunction(lua_State luaState);
@@ -83,15 +81,30 @@ namespace Ciribob.DCS.SimpleRadio.Standalone.Lua
         [LibraryImport("lua")]
         internal static partial void lua_pushlstring(lua_State L, IntPtr buffer, UIntPtr len);
 
+        [LibraryImport("lua", StringMarshalling = StringMarshalling.Utf8)]
+        internal static partial IntPtr luaL_checklstring(lua_State L, int numArg, out UIntPtr len);
+
+        [LibraryImport("lua")]
+        internal static partial IntPtr luaL_checkinteger(lua_State L, int narg);
+
+        [LibraryImport("lua")]
+        internal static partial double luaL_checknumber(lua_State L, int narg);
+
         [LibraryImport("lua")]
         internal static partial void lua_pushboolean(lua_State L, int b);
         [LibraryImport("lua")]
         internal static partial void lua_pushnil(lua_State L);
 
         [LibraryImport("lua")]
+        internal static partial int lua_error(lua_State L);
+
+        [LibraryImport("lua")]
         internal static partial int lua_pushnumber(lua_State L, double d);
         [LibraryImport("lua")]
         internal static partial int lua_pushinteger(lua_State L, IntPtr d);
+
+        [LibraryImport("lua", StringMarshalling = StringMarshalling.Utf8)]
+        internal static partial int luaL_typerror(lua_State L, int narg, string tname);
 
         [LibraryImport("lua", StringMarshalling = StringMarshalling.Utf8)]
         internal static partial void lua_getfield(lua_State L, int index, string k);

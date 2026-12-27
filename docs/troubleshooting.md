@@ -45,7 +45,7 @@ If the **Game** light isn't green:
 1. Connect to an SRS server. SRS only looks for DCS while it's connected.
 2. Close DCS and run the installer again. Leave **Install DCS Client Scripts** ticked.
 3. Check that `Saved Games\DCS\Mods\Services\DCS-SRS` and `Saved Games\DCS\Scripts\Hooks\DCS-SRS-hook.lua` exist.
-4. Search for `SRS` in `Saved Games\DCS\Logs\dcs.log`. Script errors are logged there.
+4. Search for `SRS` in `Saved Games\DCS\Logs\dcs.log`. Script errors are logged there, and so is the reason if DCS couldn't start SRS.
 5. Another mod may be interfering. As a test, close DCS, rename the `Saved Games\DCS\Scripts` folder and install SRS again.
 
 ## SRS doesn't connect by itself

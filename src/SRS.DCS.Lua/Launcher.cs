@@ -1,5 +1,6 @@
 using System;
 using System.ComponentModel;
+using System.Diagnostics;
 using System.Runtime.InteropServices;
 
 namespace SRS.DCS.Lua;
@@ -10,6 +11,8 @@ namespace SRS.DCS.Lua;
 /// </summary>
 internal static unsafe partial class Launcher
 {
+    private const int ElevationRequired = 740;
+
     public static void Start(string program, string arguments, string folder)
     {
         var startup = new StartupInfo { Size = sizeof(StartupInfo) };
@@ -19,7 +22,16 @@ internal static unsafe partial class Launcher
         ProcessInformation process;
         fixed (char* line = commandLine)
         {
-            if (!CreateProcess(program, line, 0, 0, false, 0, 0, folder, &startup, &process)) throw new Win32Exception();
+            if (!CreateProcess(program, line, 0, 0, false, 0, 0, folder, &startup, &process))
+            {
+                var error = new Win32Exception();
+                if (error.NativeErrorCode != ElevationRequired) throw error;
+
+                // only the shell can ask for administrator rights, and a program started like that gets no handles either
+                using var asked = Process.Start(new ProcessStartInfo(program, arguments)
+                    { WorkingDirectory = folder, UseShellExecute = true });
+                return;
+            }
         }
 
         CloseHandle(process.Thread);

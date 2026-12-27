@@ -54,9 +54,9 @@ public sealed class SRS
         }
         catch (Exception e)
         {
+            // Never lua_error in here: it jumps out of the catch, and .NET crashes DCS at a later exception
             Logger.Error(e, "Error in open");
-            lua.Push(e.Message);
-            return Native.lua_error(lua.Handle);
+            lua.Push(false);
         }
         return 1;
     }
@@ -94,8 +94,9 @@ public sealed class SRS
         catch (Exception e)
         {
             Logger.Error(e, "start_srs");
+            lua.Push(false);
             lua.Push(e.Message);
-            return Native.lua_error(lua.Handle);
+            return 2;
         }
         
         return 1;
@@ -131,8 +132,9 @@ public sealed class SRS
         catch (Exception e)
         {
             Logger.Error(e, "get_srs_path");
+            lua.Push("");
             lua.Push(e.Message);
-            return Native.lua_error(lua.Handle);
+            return 2;
         }
 
         return 1;

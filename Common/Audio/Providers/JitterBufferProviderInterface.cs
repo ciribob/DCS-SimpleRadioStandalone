@@ -18,7 +18,7 @@ public sealed class JitterBufferProviderInterface : IDisposable
     public static readonly TimeSpan JITTER_MS = TimeSpan.FromMilliseconds(400);
 
     private static readonly Logger Logger = LogManager.GetCurrentClassLogger();
-    private readonly ClientAudioJitter _jitter = new(Constants.OUTPUT_SEGMENT_FRAMES);
+    private readonly ClientAudioJitter _jitter = new(Constants.OUTPUT_AUDIO_LENGTH_MS);
     private readonly OpusDecoder _decoder = OpusDecoder.Create(Constants.OUTPUT_SAMPLE_RATE, 1);
 
     // For decoder stability, we cache the decoded samples.

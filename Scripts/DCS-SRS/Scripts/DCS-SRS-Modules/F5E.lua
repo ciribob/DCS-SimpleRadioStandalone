@@ -88,7 +88,7 @@ local function exportRadioF5E(_data, SR)
         -- https://github.com/ciribob/DCS-SimpleRadioStandalone/issues/408
         if iffIdent == -1 then
 
-            _data.iff.mic = 1
+            _data.iff.mic = 1 -- UHF, radios[2]: this and selected count from 0
 
             if _data.ptt and _data.selected == 1 then
                 _data.iff.status = 2 -- IDENT (BLINKY THING)

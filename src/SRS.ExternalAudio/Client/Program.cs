@@ -236,7 +236,7 @@ public class Program
         foreach (var s in modulationStr)
         {
             Modulation mod;
-            if (Modulation.TryParse(s.Trim().ToUpper(), out mod))
+            if (Modulation.TryParse(s.Trim().ToUpperInvariant(), out mod))
             {
                 modulation.Add(mod);
             }

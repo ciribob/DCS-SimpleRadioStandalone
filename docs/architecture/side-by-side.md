@@ -128,3 +128,13 @@ On 26 December 2026, with commit `c88287a6`, which has all [ten improvements](re
 |---|---|---|
 | Messages, radios, push-to-talk and overlay | 306 messages of 102 aircraft types, with four random commands for each: 1,534 comparisons, 524 of them with voice | 15 differences, all the M2 light (#114) |
 | Sound | Terrain and LotATC, many short calls, 55 cockpit sounds | The same level to within 0.1 dB, except the end of short calls (#81) |
+
+## Again on 27 December 2026
+
+With commit `8bcd052d`, the build in `install-build-2`:
+
+| | Compared | Result |
+|---|---|---|
+| Messages, radios, push-to-talk and overlay | The same 1,534 comparisons, 524 of them with voice | 15 differences, all the M2 light (#114) |
+| Voice | Terrain, LotATC and many short calls | The same level to within 0.1 dB, and 0.3 dB for many short calls, whose ends differ (#81) |
+| Cockpit sounds | 55, by the names in the files and in the scripts | The same level to within 0.1 dB. Only the La-7 differs, as it has a sound now (#251). The F-100D's new sound wasn't in this list |

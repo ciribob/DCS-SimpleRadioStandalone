@@ -100,6 +100,9 @@
         <Content Include="AudioEffects\Ambient\F1.wav">
             <CopyToOutputDirectory>Always</CopyToOutputDirectory>
         </Content>
+        <Content Include="AudioEffects\Ambient\F100.wav">
+            <CopyToOutputDirectory>Always</CopyToOutputDirectory>
+        </Content>
         <Content Include="AudioEffects\Ambient\F14.wav">
             <CopyToOutputDirectory>Always</CopyToOutputDirectory>
         </Content>
@@ -146,6 +149,9 @@
             <CopyToOutputDirectory>Always</CopyToOutputDirectory>
         </Content>
         <Content Include="AudioEffects\Ambient\L39.wav">
+            <CopyToOutputDirectory>Always</CopyToOutputDirectory>
+        </Content>
+        <Content Include="AudioEffects\Ambient\La7.wav">
             <CopyToOutputDirectory>Always</CopyToOutputDirectory>
         </Content>
         <Content Include="AudioEffects\Ambient\M2000.wav">

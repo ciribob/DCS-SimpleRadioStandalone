@@ -1,5 +1,7 @@
 local function exportRadioHawk(_data, SR)
 
+    _data.capabilities = { dcsPtt = false, dcsIFF = false, dcsRadioSwitch = true, intercomHotMic = false, desc = "" }
+
     local MHZ = 1000000
 
     _data.radios[2].name = "AN/ARC-164 UHF"

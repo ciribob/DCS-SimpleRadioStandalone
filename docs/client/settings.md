@@ -51,8 +51,7 @@ In 2.5.0.0 and earlier, SRS connected even if **Auto Connect** was off, and igno
 |---|---|---|
 | Incoming Audio Automatic Gain Control | On | Evens out the volume of quiet and loud voices |
 | Max Gain (dB) | 40 | The most it can amplify a quiet voice |
-| Target Level | 14000 | The volume it aims for |
-| Noise Suppression | On | Removes background noise from other people's voices |
+| Target Level | -8 dBFS | The volume it aims for. 0 is the loudest |
 
 ## Intercom hot mic voice detection
 
@@ -62,7 +61,6 @@ In some aircraft, the intercom has a hot mic that transmits all the time. With v
 |---|---|---|
 | Use Voice Detection (VOX) on Intercom Hot Mic | Off | Turns voice detection on |
 | Minimum transmission length | 300 ms | How long it keeps transmitting after you stop speaking |
-| Sensitivity | Lowest | Towards *Higher*, it misses less speech but picks up more noise |
 | Threshold | -59 dB | Ignores sounds quieter than this |
 
 ## Recording

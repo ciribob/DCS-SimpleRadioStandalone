@@ -65,7 +65,7 @@ public static class Program
                    {
                        var now = Stopwatch.GetTimestamp();
                        callbacks.Add(now);
-                       foreach (var sample in samples) finder.Add(sample / 32768f, now);
+                       foreach (var sample in samples) finder.Add(sample, now);
                    }))
             using (var speakers = backend.OpenOutput(output.Id, tone, TimeSpan.FromMilliseconds(buffer)))
             {

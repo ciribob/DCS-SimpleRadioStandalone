@@ -37,7 +37,7 @@ DCS-SR-ExternalAudio.exe --file="C:\sounds\atis.ogg" --freqs=251.0 --modulations
 
 | Option | What it does | Default |
 |---|---|---|
-| `-i`, `--file` | Full path of an MP3 or Ogg file | |
+| `-i`, `--file` | Full path of a sound file, such as MP3, Ogg, WAV, FLAC or Opus, with at least 16 kHz | |
 | `-t`, `--text` | Text to read aloud | |
 | `-I`, `--textFile` | Full path of a text file to read aloud | |
 | `-f`, `--freqs` | Frequencies in MHz, separated by commas | |
@@ -51,6 +51,8 @@ DCS-SR-ExternalAudio.exe --file="C:\sounds\atis.ogg" --freqs=251.0 --modulations
 | `--ambient`, `--ambientVolume` | Cockpit sound in the background, such as `uh1`, and its volume. You need both, because the volume is 0 by default | none |
 | `--unitId` | ID of the unit that transmits. If it's an aircraft's, the crew hears intercom transmissions from it | 1000 |
 | `-R`, `--Record` | Whether players may record it | true |
+| `--model` | The radio it sounds like, such as `arc210` or `arc164` | |
+| `--caching` | How many seconds are prepared ahead. Increase it if the sound stutters | 1 |
 | `-h`, `--minimise` | Minimises its window | false |
 
 If you give fewer modulations than frequencies, the remaining ones are AM.

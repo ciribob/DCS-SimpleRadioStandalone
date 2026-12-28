@@ -1,5 +1,8 @@
 # Where the sound differs from 2.5.0.0
 
+> **Out of date since 28 December 2026.** The sound is now that of [pull request 1062](pull-request-1062.md). This describes the version
+> before, `dae0546b`.
+
 For deciding what to keep. The aim for a first release is to sound like 2.5.0.0, so each difference needs a reason. Nobody has judged any of
 this by ear yet. The numbers are from simulations with the code of both versions, 25 December 2026.
 

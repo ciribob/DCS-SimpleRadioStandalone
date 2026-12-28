@@ -111,6 +111,7 @@ internal sealed class SessionAudioContext(ClientSession session) : IClientAudioC
             HaveQuickToneVolume = profile.HaveQuickToneVolume,
             RadioBackgroundNoise = profile.RadioBackgroundNoise,
             NoiseGainDb = profile.NoiseGainDb,
+            HfNoiseGainDb = profile.HfNoiseGainDb,
             AmbientCockpitNoise = profile.AmbientCockpitNoise,
             AmbientCockpitNoiseVolume = profile.AmbientCockpitNoiseVolume,
             AmbientCockpitIntercomNoise = profile.AmbientCockpitIntercomNoise,

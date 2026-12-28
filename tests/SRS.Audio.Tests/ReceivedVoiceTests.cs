@@ -87,6 +87,7 @@ public class ReceivedVoiceTests
     [DataRow("opus")]
     public void AVoiceIsRecorded(string format)
     {
+        if (!RecordingOptions.Formats.Contains(format)) Assert.Inconclusive("Needs libsndfile");
         var before = Recordings(format);
         using var client = new Listener(Plain);
         client.Context.Recording = new RecordingOptions
@@ -114,6 +115,7 @@ public class ReceivedVoiceTests
     [DataRow("opus")]
     public void TheLastWordsAreRecorded(string format) // was known bug #164
     {
+        if (!RecordingOptions.Formats.Contains(format)) Assert.Inconclusive("Needs libsndfile");
         var before = Recordings(format);
         using var client = new Listener(Plain);
         client.Context.Recording = new RecordingOptions

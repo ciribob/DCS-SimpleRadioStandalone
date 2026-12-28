@@ -76,20 +76,21 @@ public class GameTrafficTests
     }
 
     [TestMethod]
-    public void OtherProgramsAreToldTheLocalTime() // was known bug #165
+    [DataRow(false)]
+    [DataRow(true)]
+    public void DCSIsToldWhoIsHeard(bool onGuard)
     {
-        var elsewhere = DateTime.UtcNow.AddHours(5);
-        var received = RadioReceivingState.Now(3, true);
-        received.SentBy = "Anna";
-        var told = DCSReceivingState.From(received, elsewhere);
+        var radio = DCSRadio.From(new Radio());
+        radio.Show(null, true);
+        Assert.IsTrue(radio is { IsSending: true, IsReceiving: false, IsReceivingSecondary: false });
 
-        Assert.AreEqual(0, (elsewhere - new DateTime(told.LastReceivedAt)).TotalSeconds, 1);
-        Assert.IsTrue(told.IsReceiving);
-        Assert.IsTrue(told.IsSecondary);
-        Assert.AreEqual(3, told.ReceivedOn);
-        Assert.AreEqual("Anna", told.SentBy);
-        Assert.AreEqual(0, DCSReceivingState.From(new RadioReceivingState(), elsewhere).LastReceivedAt);
-        Assert.IsNull(DCSReceivingState.From(null, elsewhere));
+        radio.Show(new RadioReceivingState { LastReceivedAt = MonotonicClock.Ticks, IsSecondary = onGuard, Sender = "Anna" }, false);
+        Assert.AreEqual((!onGuard, onGuard, false), (radio.IsReceiving, radio.IsReceivingSecondary, radio.IsSending));
+        Assert.AreEqual("Anna", radio.ReceivedFrom + radio.ReceivedSecondaryFrom);
+
+        var ended = DCSRadio.From(new Radio());
+        ended.Show(new RadioReceivingState { LastReceivedAt = MonotonicClock.Ticks, HasEnded = true }, false);
+        Assert.IsFalse(ended.IsReceiving);
     }
 
     [TestMethod]

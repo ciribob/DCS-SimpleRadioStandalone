@@ -65,6 +65,17 @@ public class UDPVoicePacketCharacterisationTests
     }
 
     [TestMethod]
+    public void RadiosThatAreOffAreLeftOut()
+    {
+        const byte off = (byte)Player.Modulation.DISABLED;
+        var decoded = UDPVoicePacket.DecodeVoicePacket(Packet([1, 2], [251e6, 1, 30e6], [0, off, 1], [7, 0, 3]).EncodePacket());
+        CollectionAssert.AreEqual(new[] { 251e6, 30e6 }, decoded.Frequencies);
+        CollectionAssert.AreEqual(new byte[] { 0, 1 }, decoded.Modulations);
+        CollectionAssert.AreEqual(new byte[] { 7, 3 }, decoded.Encryptions);
+        Assert.IsNull(UDPVoicePacket.DecodeVoicePacket(Packet([1, 2], [1], [off], [0]).EncodePacket()));
+    }
+
+    [TestMethod]
     public void DecodeWithoutAudioSkipsTheAudioCopy()
     {
         // the server routes with decode: false and never needs the audio bytes
@@ -95,7 +106,7 @@ public class UDPVoicePacketCharacterisationTests
             from audio in Gen.ArrayOf(ArbMap.Default.GeneratorFor<byte>()).Where(a => a.Length <= 1200)
             from count in Gen.Choose(1, 11)
             from freqs in Gen.ArrayOf(Gen.Choose(1, 400_000).Select(k => k * 1000.0), count)
-            from mods in Gen.ArrayOf(Gen.Choose(0, 7).Select(m => (byte)m), count)
+            from mods in Gen.ArrayOf(Gen.Choose(0, 7).Where(m => m != (int)Player.Modulation.DISABLED).Select(m => (byte)m), count)
             from encs in Gen.ArrayOf(ArbMap.Default.GeneratorFor<byte>(), count)
             from unitId in ArbMap.Default.GeneratorFor<uint>()
             from packetNumber in ArbMap.Default.GeneratorFor<ulong>()

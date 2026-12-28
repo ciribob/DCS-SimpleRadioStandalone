@@ -130,15 +130,15 @@ public class RadioEffectsTests
     [TestMethod]
     public void AWeakSignalIsNoisier()
     {
-        double Noise(double power, double frequency = 251e6)
+        double Noise(double power, double frequency = 251e6, float gain = 0)
         {
-            var context = new TestAudioContext(Quiet with { EffectsRatio = 0 });
+            var context = new TestAudioContext(Quiet with { EffectsRatio = 0, HfNoiseGainDb = gain });
             var atmosphere = new ITU_P372_18_NoiseProvider { SampleRate = 48000 };
             var time = TimeSpan.FromMilliseconds(40);
             atmosphere.Advance(time);
             var noise = new float[BufferLength];
             atmosphere.Read(noise, frequency);
-            using var silence = Transmission(new float[BufferLength], power: power);
+            using var silence = Transmission(new float[BufferLength], power: power, frequency: frequency);
             var audio = new float[BufferLength];
             new ClientEffectsPipeline(context).ProcessSegments(audio, [silence], noise, []);
             return Math.Sqrt(audio.Average(sample => (double)sample * sample));
@@ -147,6 +147,7 @@ public class RadioEffectsTests
         // 20 dB less signal is 20 dB more noise
         Assert.AreEqual(10, Noise(-80) / Noise(-60), 1.5);
         Assert.IsGreaterThan(5 * Noise(-80), Noise(-80, 10e6), "HF is noisy");
+        Assert.AreEqual(10, Noise(-80, 10e6) / Noise(-80, 10e6, -20), 1.5, "it has its own volume");
     }
 
     [TestMethod]
@@ -188,7 +189,7 @@ public class RadioEffectsTests
     }
 
     private static TransmissionFrame Transmission(float[] voice, Modulation modulation = Modulation.AM,
-        short encryption = 0, double power = double.PositiveInfinity, string sender = "somebody")
+        short encryption = 0, double power = double.PositiveInfinity, string sender = "somebody", double frequency = 251e6)
     {
         var audio = new PooledArray<float>(voice.Length);
         voice.CopyTo(audio.Span);
@@ -197,7 +198,7 @@ public class RadioEffectsTests
             Guid = sender, OriginalClientGuid = sender, Audio = audio,
             Receiver = new ClientAudioReceiver
             {
-                Modulation = modulation, Encryption = encryption, Frequency = 251e6, Volume = 1, Decryptable = true,
+                Modulation = modulation, Encryption = encryption, Frequency = frequency, Volume = 1, Decryptable = true,
                 ReceivedPowerDbm = power
             }
         };

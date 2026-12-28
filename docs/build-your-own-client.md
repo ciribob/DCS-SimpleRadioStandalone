@@ -157,6 +157,6 @@ await client.Ended;
 | Microphone and speakers | Yes | With `SRS.Audio.Devices.MiniAudio` from the branch `modernisation/avalonia-client` |
 | Keys and joysticks | Yes | Yes, but on Wayland keys only while an X11 program has the focus |
 
-Opus and the noise suppression are also included for Linux with an ARM processor and for Mac, but this hasn't been tested. MP3 recording doesn't work on those systems.
+Opus is also included for Linux with an ARM processor and for Mac, but this hasn't been tested. Outside Windows, recording as MP3, FLAC or Ogg needs `libsndfile` from the system (`libsndfile1` on Debian and Ubuntu). Without it, recordings are Opus files.
 
 The sounds of aircraft cockpits (`AudioEffects\Ambient`) aren't included in the packages because of their size. Everything else works without them. To add them, copy the folder from an SRS installation to your program.

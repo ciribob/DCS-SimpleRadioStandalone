@@ -904,30 +904,26 @@
 598 GOT #599 Ben------------------- original=Ben------------------- unit=2 hops=0 audio=570209 on 124800000/AM/0, 30000000/AM/0, 100/INTERCOM/2
 599 GOT #600 Carl------------------ original=Carl------------------ unit=3 hops=2 audio=580209 on 252000000/AM/1, 251000000/MIDS/0, 252000000/AM/0
   PLAYED #600 from Carl------------------ original=Carl------------------ radio=9 252000000/AM key=0 decryptable=True volume=0.25 unit=3 power=-60 secondary=False plain=False ambient=Carl audio=580209
-SENT #9 ME original=Anna------------------ unit=3 hops=1 audio=090009 on 30000000/DISABLED/0
-SENT #36 ME original=Dora------------------ unit=2 hops=2 audio=240009 on 30000000/DISABLED/0, 124800000/FM/0, 124800000/FM/0
-SENT #44 ME original=Dora------------------ unit=1 hops=1 audio=2C0009 on 252000000/DISABLED/2, 243000000/FM/0, 100/AM/1
-SENT #71 ME original=Ben------------------- unit=2 hops=1 audio=470009 on 100/DISABLED/0, 252000000/FM/0, 5000000/HAVEQUICK/2, 243000000/AM/0, 30000000/FM/0
-SENT #98 ME original=Dora------------------ unit=2 hops=2 audio=620009 on 100/DISABLED/0
-SENT #103 ME original=Ben------------------- unit=2 hops=2 audio=670009 on 100/DISABLED/0
+SENT #36 ME original=Dora------------------ unit=2 hops=2 audio=240009 on 124800000/FM/0, 124800000/FM/0
+SENT #44 ME original=Dora------------------ unit=1 hops=1 audio=2C0009 on 243000000/FM/0, 100/AM/1
+SENT #71 ME original=Ben------------------- unit=2 hops=1 audio=470009 on 252000000/FM/0, 5000000/HAVEQUICK/2, 243000000/AM/0, 30000000/FM/0
 SENT #111 ME original=Carl------------------ unit=1 hops=1 audio=6F0009 on 30000000/MIDS/0, 243000000/FM/0
 SENT #138 ME original=Ben------------------- unit=2 hops=1 audio=8A0009 on 243000000/AM/0, 251000400/HAVEQUICK/0, 100/FM/0
 SENT #145 ME original=Stranger-------------- unit=1 hops=2 audio=910009 on 5000000/AM/0
-SENT #171 ME original=Dora------------------ unit=2 hops=1 audio=AB0009 on 251000400/DISABLED/0, 251000400/MIDS/0, 251000400/MIDS/2
+SENT #171 ME original=Dora------------------ unit=2 hops=1 audio=AB0009 on 251000400/MIDS/0, 251000400/MIDS/2
 SENT #178 ME original=Ben------------------- unit=2 hops=2 audio=B20009 on 100/INTERCOM/2, 5000000/MIDS/0, 252000000/MIDS/0, 243000000/AM/2, 5000000/AM/2
 SENT #201 ME original=Ben------------------- unit=2 hops=2 audio=C90009 on 243000000/AM/0
 SENT #202 ME original=Dora------------------ unit=2 hops=1 audio=CA0009 on 243000000/AM/0
 SENT #227 ME original=Anna------------------ unit=1 hops=1 audio=E30009 on 30000000/MIDS/0, 124800000/FM/0, 243000000/FM/2
 SENT #297 ME original=Anna------------------ unit=3 hops=2 audio=290109 on 100/FM/2, 30000000/AM/0
 SENT #300 ME original=Carl------------------ unit=3 hops=2 audio=2C0109 on 100/FM/2, 5000000/AM/0
-SENT #314 ME original=Carl------------------ unit=3 hops=1 audio=3A0109 on 243000000/AM/2, 243000000/AM/0, 30000000/DISABLED/0
-SENT #315 ME original=Carl------------------ unit=3 hops=2 audio=3B0109 on 100/INTERCOM/0, 100/FM/0, 30000000/DISABLED/0
-SENT #321 ME original=Ben------------------- unit=2 hops=2 audio=410109 on 100/DISABLED/2, 124800000/FM/0, 5000000/AM/0
-SENT #411 ME original=Anna------------------ unit=3 hops=1 audio=9B0109 on 100/DISABLED/2, 251000400/DISABLED/2, 30000000/FM/0
-SENT #419 ME original=Anna------------------ unit=1 hops=1 audio=A30109 on 252000000/HAVEQUICK/0, 100/DISABLED/0, 252000000/HAVEQUICK/0
+SENT #314 ME original=Carl------------------ unit=3 hops=1 audio=3A0109 on 243000000/AM/2, 243000000/AM/0
+SENT #315 ME original=Carl------------------ unit=3 hops=2 audio=3B0109 on 100/INTERCOM/0, 100/FM/0
+SENT #321 ME original=Ben------------------- unit=2 hops=2 audio=410109 on 124800000/FM/0, 5000000/AM/0
+SENT #411 ME original=Anna------------------ unit=3 hops=1 audio=9B0109 on 30000000/FM/0
+SENT #419 ME original=Anna------------------ unit=1 hops=1 audio=A30109 on 252000000/HAVEQUICK/0, 252000000/HAVEQUICK/0
 SENT #453 ME original=Dora------------------ unit=1 hops=2 audio=C50109 on 100/INTERCOM/0, 243000000/AM/0, 100/MIDS/2
 SENT #472 ME original=Dora------------------ unit=3 hops=2 audio=D80109 on 30000000/AM/0, 251000000/MIDS/2, 243000000/HAVEQUICK/0
 SENT #524 ME original=Dora------------------ unit=1 hops=1 audio=0C0209 on 100/INTERCOM/0, 251000000/FM/0, 251000400/AM/1
-SENT #529 ME original=Carl------------------ unit=2 hops=1 audio=110209 on 252000000/DISABLED/0, 243000000/DISABLED/0, 124800000/HAVEQUICK/0
-SENT #551 ME original=Ben------------------- unit=3 hops=2 audio=270209 on 243000000/DISABLED/2
+SENT #529 ME original=Carl------------------ unit=2 hops=1 audio=110209 on 124800000/HAVEQUICK/0
 SENT #582 ME original=Stranger-------------- unit=3 hops=1 audio=460209 on 243000000/AM/0, 252000000/HAVEQUICK/0, 252000000/FM/0, 5000000/AM/0

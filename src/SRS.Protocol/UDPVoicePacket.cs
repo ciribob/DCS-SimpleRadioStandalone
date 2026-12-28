@@ -1,5 +1,6 @@
 ﻿using System;
 using System.Text;
+using SRS.Protocol.Player;
 
 namespace SRS.Protocol;
 
@@ -247,13 +248,28 @@ public class UDPVoicePacket
         var encryptions = new byte[freqCount];
 
         var frequencyOffset = PacketHeaderLength + ecnAudio1;
+        var valid = 0;
         for (var i = 0; i < freqCount; i++)
         {
-            frequencies[i] = BitConverter.ToDouble(encodedOpusAudio, frequencyOffset);
-            modulations[i] = encodedOpusAudio[frequencyOffset + 8];
-            encryptions[i] = encodedOpusAudio[frequencyOffset + 9];
+            // nobody can hear what a radio sends that is switched off
+            var modulation = encodedOpusAudio[frequencyOffset + 8];
+            if (modulation != (byte)Modulation.DISABLED)
+            {
+                frequencies[valid] = BitConverter.ToDouble(encodedOpusAudio, frequencyOffset);
+                modulations[valid] = modulation;
+                encryptions[valid] = encodedOpusAudio[frequencyOffset + 9];
+                valid++;
+            }
 
             frequencyOffset += FrequencySegmentLength;
+        }
+
+        if (valid == 0 && freqCount > 0) return null;
+        if (valid < freqCount)
+        {
+            Array.Resize(ref frequencies, valid);
+            Array.Resize(ref modulations, valid);
+            Array.Resize(ref encryptions, valid);
         }
 
         var unitId = BitConverter.ToUInt32(encodedOpusAudio, PacketHeaderLength + ecnAudio1 + freqLength);
@@ -277,4 +293,4 @@ public class UDPVoicePacket
             RetransmissionCount = retransmissionCount
         };
     }
-}
+}

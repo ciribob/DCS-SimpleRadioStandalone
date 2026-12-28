@@ -31,6 +31,9 @@ internal sealed record RadioEffectOptions
     /// <summary>Relative to the voice.</summary>
     public float NoiseGainDb { get; init; }
 
+    /// <summary>The same for HF, which is far noisier.</summary>
+    public float HfNoiseGainDb { get; init; }
+
     // --- the cockpit behind the voice
     public bool AmbientCockpitNoise { get; init; } = true;
 

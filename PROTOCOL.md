@@ -509,6 +509,8 @@ Each frequency segment is:
 | 8 | 1 | `uint8` | Modulation. |
 | 9 | 1 | `uint8` | Encryption key (`0` means none). |
 
+A segment with the modulation `DISABLED` is ignored. A datagram that has no other segments is dropped.
+
 The number of frequency segments is `FrequencyPartLength / 10`. `FrequencyPartLength` MUST be a
 multiple of 10. A voice datagram carries one or more frequency segments.
 

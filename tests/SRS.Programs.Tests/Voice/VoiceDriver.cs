@@ -170,7 +170,7 @@ internal sealed class VoiceDriver : IDisposable
                     IPEndPoint from = null;
                     var bytes = _socket.Receive(ref from);
                     if (bytes.Length == 22) _socket.Send(bytes, bytes.Length, from);
-                    else Received.Enqueue(UDPVoicePacket.DecodeVoicePacket(bytes));
+                    else if (UDPVoicePacket.DecodeVoicePacket(bytes) is { } packet) Received.Enqueue(packet);
                 }
             }
             catch (Exception ex) when (ex is SocketException or ObjectDisposedException)

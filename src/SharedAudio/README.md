@@ -5,8 +5,7 @@ Files in this folder are for `win-x64` (`.dll`) and `linux-x64` (`.so`). Other p
 | | win-x64 | linux-x64 | linux-arm64 | osx-arm64 | osx-x64 |
 |---|---|---|---|---|---|
 | Opus (needed for any voice) | yes | yes | yes | yes, see below | yes |
-| SpeexDSP (noise suppression) | yes | yes | yes | yes | yes |
-| LAME (MP3 recordings) | yes | yes | **missing** | **missing** | **missing** |
+| libsndfile (MP3, FLAC and Ogg recordings) | yes | from the system | from the system | from the system | from the system |
 
 Opus for Linux and Mac is 1.6.1 from the NuGet package
 [DSharpPlus.Natives.Opus](https://www.nuget.org/packages/DSharpPlus.Natives.Opus/1.6.1.27) 1.6.1.27 (SHA-256 of the package:
@@ -17,9 +16,11 @@ the Intel and ARM parts of the package's one file. The Windows file wasn't chang
 Nobody has tried the Mac files or those for ARM. On a Mac with an ARM processor, `opus_encoder_ctl` and `opus_decoder_ctl` probably
 need other declarations in C#, because they take a varying number of arguments.
 
-SpeexDSP for Linux and Mac comes unchanged from the NuGet package
-[DSharpPlus.Natives.Speex](https://www.nuget.org/packages/DSharpPlus.Natives.Speex/1.2.1.8) 1.2.1.8 (SHA-256 of the package:
-`20722b858902500955e6e9f84ae5bc221db0e141654e9cce2cf61261d8de40df`). Its licence is in `speexdsp-license.txt`. The Linux files
-need glibc, so they don't work on Alpine. The Windows file is older (1.2rc3) and wasn't changed.
+libsndfile for Windows is 1.2.2 and comes from gcask's [pull request 1062](https://github.com/ciribob/DCS-SimpleRadioStandalone/pull/1062) (SHA-256:
+`4e3bd2de8e1485110eaebef8e1239471f73d608773831c323bf528e05645655e`). It isn't signed, and where it was built isn't written down yet. It contains
+LAME, mpg123, FLAC, Ogg, Vorbis and Opus. See `sndfile-license.txt` and `lame-license.txt`. On Debian and Ubuntu it is the package `libsndfile1`;
+without it recordings are Opus files.
 
-LAME is used under the GNU LGPL, see `lame-license.txt`. `publish.ps1` puts all three licences and that of SRS in the `Licenses` folder of a release.
+The jitter buffer in C# is derived from that of SpeexDSP, see `speexdsp-license.txt`.
+
+**Still to do:** `publish.ps1` doesn't copy `sndfile-license.txt` to the `Licenses` folder yet.

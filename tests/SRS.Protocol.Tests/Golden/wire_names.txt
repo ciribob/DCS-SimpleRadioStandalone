@@ -236,16 +236,6 @@ state for programs.RadioInfo.simultaneousTransmission: Boolean
 state for programs.RadioInfo.simultaneousTransmissionControl: 0=EXTERNAL_GAME_CONTROL, 1=ENABLED_INTERNAL_SRS_CONTROLS
 state for programs.RadioInfo.unit: String
 state for programs.RadioInfo.unitId: UInt32
-state for programs.RadioSendingState.IsSending: Boolean
-state for programs.RadioSendingState.SendingOn: Int32
-state for programs.RadioSendingState.IsEncrypted: Int32
-state for programs.RadioReceivingState[].LastReceivedAt: Int64
-state for programs.RadioReceivingState[].IsSecondary: Boolean
-state for programs.RadioReceivingState[].IsSimultaneous: Boolean
-state for programs.RadioReceivingState[].ReceivedOn: Int32
-state for programs.RadioReceivingState[].PlayedEndOfTransmission: Boolean
-state for programs.RadioReceivingState[].SentBy: String
-state for programs.RadioReceivingState[].IsReceiving (only written): Boolean
 state for programs.ClientCountConnected: Int32
 state for programs.TunedClients[]: Int32
 state for programs.TransmitterNames: any names

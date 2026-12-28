@@ -90,9 +90,7 @@ internal sealed class DCSExport : IGameAdapter
             var bytes = Encoding.UTF8.GetBytes(JsonSerializer.Serialize(new DCSState
             {
                 Radios = shown,
-                Sending = sending,
                 TransmitterNames = names,
-                Receiving = Array.ConvertAll(player.Receiving, state => DCSReceivingState.From(state, DateTime.Now)),
                 ClientsConnected = _session.Clients.Total,
                 TunedClients = listeners
             }, Json) + "\n");
@@ -110,4 +108,4 @@ internal sealed class DCSExport : IGameAdapter
             Logger.Error(ex, "Could not report the radios to DCS");
         }
     }
-}
+}

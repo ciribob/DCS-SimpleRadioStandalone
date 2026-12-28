@@ -35,6 +35,12 @@ the rest hold for both. What 2.5.0.0 itself brought (radio export from GameGUI, 
   changed, the original is kept next to it as `.old-format.bak`. Older versions can read the new files, except for the few values
   they never handled (#17, #18).
 
+## The sound: pull request 1062
+
+Since 28 December 2026 the sound is that of gcask's rework. **[pull-request-1062.md](pull-request-1062.md) lists what is different, and comes before
+the rows about sound below.** Settings that are gone: noise suppression for received voices, sensitivity of voice detection, MP3 quality.
+Voice for radios that are switched off is no longer passed on by the server.
+
 ## What players hear
 
 | 2.5.0.0 | Now | # | Kind | How to check | Checked |

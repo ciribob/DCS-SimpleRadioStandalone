@@ -64,7 +64,7 @@ Libraries and programs are in `src/`, their tests in `tests/`, everything else t
 | `src/SRS.Client.Desktop/` | What a desktop client needs besides view models: start, sound, keys, which window is open |
 | `src/SRS.Updates/` | Check for new releases |
 | `src/SRS.Texts/` | Translated texts that the client and server windows share |
-| `src/SharedAudio/` | The native libraries of `SRS.Audio`: Opus, SpeexDSP and LAME. No code. What each platform has is in its `README.md` |
+| `src/SharedAudio/` | The native libraries of `SRS.Audio`: Opus and libsndfile. No code. What each platform has is in its `README.md` |
 | `src/SRS.Client.WPF/` | WPF client and radio overlay (`SR-ClientRadio.exe`) |
 | `src/SRS.Server.WPF/` | WPF server GUI (`SRS-Server.exe`) |
 | `src/SRS.Server.CommandLine/` | Headless server (`SRS-Server-Commandline`); publishes win-x64 and linux-x64 |

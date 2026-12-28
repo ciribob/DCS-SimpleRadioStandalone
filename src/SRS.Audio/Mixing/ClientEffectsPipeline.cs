@@ -21,6 +21,8 @@ internal sealed class ClientEffectsPipeline
 {
     private static readonly Logger Logger = LogManager.GetCurrentClassLogger();
 
+    private const double HighestHfFrequency = 25e6;
+
     private readonly IClientAudioContext _context;
 
     private readonly DcBlockerEffect _amDcBlocker = new()
@@ -108,7 +110,8 @@ internal sealed class ClientEffectsPipeline
         {
             // #TODO: Link to the AGC, compute per receiver over a long window.
             var voiceReferenceRmsDb = Math.Clamp(_context.Voices.IncomingAudioAGCTarget, -60, 0); // dbFS, typ. speech
-            var noiseBaseGainDb = settings.NoiseGainDb + voiceReferenceRmsDb;
+            var isHf = segments.Count > 0 && segments[0].Receiver.Frequency <= HighestHfFrequency;
+            var noiseBaseGainDb = (isHf ? settings.HfNoiseGainDb : settings.NoiseGainDb) + voiceReferenceRmsDb;
 
             using var noiseBuffer = new PooledArray<float>(longestNoiseLength);
 

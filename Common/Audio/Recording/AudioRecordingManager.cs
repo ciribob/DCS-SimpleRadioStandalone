@@ -2,7 +2,6 @@
 using System.Collections.Generic;
 using System.Diagnostics;
 using System.Threading;
-using Ciribob.DCS.SimpleRadio.Standalone.Common.Audio.Models;
 using Ciribob.DCS.SimpleRadio.Standalone.Common.Audio.Utility;
 using Ciribob.DCS.SimpleRadio.Standalone.Common.Helpers;
 using Ciribob.DCS.SimpleRadio.Standalone.Common.Models;
@@ -11,6 +10,45 @@ using Ciribob.DCS.SimpleRadio.Standalone.Common.Settings;
 using NLog;
 
 namespace Ciribob.DCS.SimpleRadio.Standalone.Common.Audio.Recording;
+
+public sealed class RecordableFrameSet : IDisposable
+{
+    // All recordable frames.
+    public IReadOnlyList<TransmissionFrame> Frames { get; }
+    private readonly List<TransmissionFrame> ownedFrames; // For disallowed tones.
+    private bool disposedValue;
+
+    internal RecordableFrameSet(IReadOnlyList<TransmissionFrame> frames, List<TransmissionFrame> ownedFrames)
+    {
+        Frames = frames;
+        this.ownedFrames = ownedFrames;
+    }
+
+    private void Dispose(bool disposing)
+    {
+        if (!disposedValue)
+        {
+            if (disposing)
+            {
+                foreach (var frame in ownedFrames)
+                {
+                    using (frame)
+                    {
+                        // Dispose it.
+                    }
+                }
+            }
+            ownedFrames.Clear();
+            disposedValue = true;
+        }
+    }
+    public void Dispose()
+    {
+        // Do not change this code. Put cleanup code in 'Dispose(bool disposing)' method
+        Dispose(disposing: true);
+        GC.SuppressFinalize(this);
+    }
+}
 
 public class AudioRecordingManager
 {
@@ -292,42 +330,60 @@ public class AudioRecordingManager
             _clientRawQueues[radioId]?.Write(audio);
     }
 
-    public List<TransmissionFrame> Filter(IReadOnlyList<TransmissionFrame> frames)
+    public RecordableFrameSet Filter(IReadOnlyList<TransmissionFrame> frames)
     {
         var disallowedTone = GlobalSettingsStore.Instance.GetClientSettingBool(GlobalSettingsKeys.DisallowedAudioTone);
         var filteredFrames = new List<TransmissionFrame>(frames.Count);
-        foreach (var frame in frames)
-        {
-            if (_connectedClientsSingleton.TryGetValue(frame.OriginalClientGuid, out var client))
+        var ownedFrames = new List<TransmissionFrame>(frames.Count);
+        try
+        { 
+            foreach (var frame in frames)
             {
-                if (client.AllowRecord
-                   || frame.OriginalClientGuid == _clientGuid) // Assume that client intends to record their outgoing transmissions
+                if (_connectedClientsSingleton.TryGetValue(frame.OriginalClientGuid, out var client))
                 {
-                    filteredFrames.Add(frame);
-                }
-                else if (disallowedTone)
-                {
-                    // Build a new record with filtered audio.
-                    var audioTone = AudioManipulationHelper.SineWaveOut(frame.Audio.Length, SampleRate, 0.25);
-                    var filteredAudio = new PooledArray<float>(frame.Audio.Length);
-                    audioTone.AsSpan().CopyTo(filteredAudio.Span);
-                    filteredFrames.Add(frame with
+                    if (client.AllowRecord
+                       || frame.OriginalClientGuid == _clientGuid) // Assume that client intends to record their outgoing transmissions
                     {
-                        Audio = filteredAudio
-                    });
-                }
-                else
-                {
-                    var silence = new PooledArray<float>(frame.Audio.Length);
-                    silence.Span.Clear();
-                    filteredFrames.Add(frame with
+                        filteredFrames.Add(frame);
+                    }
+                    else if (disallowedTone)
                     {
-                        Audio = silence
-                    });
+                        // Build a new record with filtered audio.
+                        var audioTone = AudioManipulationHelper.SineWaveOut(frame.Audio.Length, SampleRate, 0.25);
+                        var filteredAudio = new PooledArray<float>(frame.Audio.Length);
+                        audioTone.AsSpan().CopyTo(filteredAudio.Span);
+
+                        var replacement = frame with
+                        {
+                            Audio = filteredAudio
+                        };
+                        ownedFrames.Add(replacement);
+                        filteredFrames.Add(replacement);
+                    }
+                    else
+                    {
+                        var silence = new PooledArray<float>(frame.Audio.Length);
+                        silence.Span.Clear();
+                        var replacement = frame with
+                        {
+                            Audio = silence
+                        };
+                        ownedFrames.Add(replacement);
+                        filteredFrames.Add(replacement);
+                    }
                 }
             }
-        }
 
-        return filteredFrames;
+            return new(filteredFrames, ownedFrames);
+        }
+        catch
+        {
+            foreach (var frame in ownedFrames)
+            {
+                using (frame) { }
+            }
+
+            throw;
+        }
     }
 }

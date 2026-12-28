@@ -19,7 +19,7 @@ namespace Ciribob.DCS.SimpleRadio.Standalone.Client.Audio.Providers;
 public sealed class RadioMixingProvider : ISampleProvider, ITransmissionFrameSink, IDisposable
 {
     private static readonly Logger logger = LogManager.GetCurrentClassLogger();
-    private readonly AudioRecordingManager _audioRecordingManager = AudioRecordingManager.Instance;
+    
 
     private readonly RadioToneProvider _toneProvider = new();
     private readonly CachedAudioEffectProvider _cachedAudioEffectsProvider;
@@ -30,7 +30,7 @@ public sealed class RadioMixingProvider : ISampleProvider, ITransmissionFrameSin
     private readonly ClientEffectsPipeline pipeline = new();
 
     // Recording path can filter out audio, and therefore needs its own fx chain to stay coherent.
-    private readonly ClientEffectsPipeline recorderTapPipeline = new();
+    private readonly IRecorderTap recorderTap = new ClientEffectsRecorderTap();
 
     private readonly int radioId;
 
@@ -199,7 +199,6 @@ public sealed class RadioMixingProvider : ISampleProvider, ITransmissionFrameSin
             // Queue new audio (if any).
             if (hasIncomingAudio)
             {
-                List<TransmissionFrame> recordableSegments = null;
                 try
                 {
                     // Need to be able to hold whatever is left over + incoming audio.
@@ -238,19 +237,7 @@ public sealed class RadioMixingProvider : ISampleProvider, ITransmissionFrameSin
                     // Drain newly queued audio.
                     buffer = buffer.Slice(ReadMixBuffer(buffer));
 
-                    // To maintain legacy behavior, recorder does not have tones added in.
-                    recordableSegments = _audioRecordingManager.Filter(segmentsToProcess);
-
-                    if (recordableSegments.Count > 0)
-                    {
-                        using var recorderBuffer = new PooledArray<float>(longestSegmentLength);
-                        recorderBuffer.Span.Clear();
-
-                        // Always run so it stays coherent with the main pipeline.
-                        // Append client audio will filter based on whether recording is active or not.
-                        recorderTapPipeline.ProcessSegments(recorderBuffer.Span, recordableSegments, ambientNoiseBuffer.Span, selfNoiseBuffer.Span, Radio?.model);
-                        _audioRecordingManager.AppendClientAudio(recorderBuffer.Span, radioId);
-                    }
+                    recorderTap.Record(radioId, Radio?.model, segmentsToProcess, ambientNoiseBuffer.Span, selfNoiseBuffer.Span);
                 }
                 catch (Exception e)
                 {
@@ -267,16 +254,7 @@ public sealed class RadioMixingProvider : ISampleProvider, ITransmissionFrameSin
                     }
                     segmentsToProcess.Clear();
 
-                    if (recordableSegments != null)
-                    {
-                        foreach (var segment in recordableSegments)
-                        {
-                            using (segment)
-                            {
-                                // Dispose it.
-                            }
-                        }
-                    }
+                    
                 }
             }
         }
@@ -407,7 +385,6 @@ public sealed class RadioMixingProvider : ISampleProvider, ITransmissionFrameSin
                 }
 
                 pipeline.Dispose();
-                recorderTapPipeline.Dispose();
                 GlobalSettingsStore.Instance.ProfileSettingsStore.OnSettingChanged -= OnProfileSettingChanged;
             }
 

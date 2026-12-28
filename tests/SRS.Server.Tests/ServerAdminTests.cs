@@ -46,6 +46,7 @@ public class ServerAdminTests
 
     [TestMethod]
     [DataRow("0.0.0.0", "http://*:8080/")]
+    [DataRow("*", "http://*:8080/")]
     [DataRow("localhost", "http://localhost:8080/")]
     [DataRow("192.168.1.10", "http://192.168.1.10:8080/")]
     public void TheApiListensOnTheChosenAddress(string address, string prefix) // was known bug #264

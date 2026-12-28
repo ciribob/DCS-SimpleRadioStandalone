@@ -86,7 +86,7 @@ public class GlobalSettingsStore : ObservableSettingsStore<GlobalSettingsKeys>
         { GlobalSettingsKeys.DenoiseAttenuation.ToString(), "-30" },
 
         { GlobalSettingsKeys.IncomingAudioAGC.ToString(), "true" },
-        { GlobalSettingsKeys.IncomingAudioAGCTarget.ToString(), "14000" },
+        { GlobalSettingsKeys.IncomingAudioAGCTarget.ToString(), "-8" },
         { GlobalSettingsKeys.IncomingAudioAGCDecrement.ToString(), "-60" },
         { GlobalSettingsKeys.IncomingAudioAGCLevelMax.ToString(), "40" },
 

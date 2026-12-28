@@ -134,20 +134,27 @@ public class RadioEffectsTests
         {
             var context = new TestAudioContext(Quiet with { EffectsRatio = 0, HfNoiseGainDb = gain });
             var atmosphere = new ITU_P372_18_NoiseProvider { SampleRate = 48000 };
-            var time = TimeSpan.FromMilliseconds(40);
-            atmosphere.Advance(time);
+            var pipeline = new ClientEffectsPipeline(context);
             var noise = new float[BufferLength];
-            atmosphere.Read(noise, frequency);
-            using var silence = Transmission(new float[BufferLength], power: power, frequency: frequency);
             var audio = new float[BufferLength];
-            new ClientEffectsPipeline(context).ProcessSegments(audio, [silence], noise, []);
-            return Math.Sqrt(audio.Average(sample => (double)sample * sample));
+            double sum = 0;
+            const int buffers = 100; // it is random: 40 ms alone can be 20% louder than the next
+            for (var i = 0; i < buffers; i++)
+            {
+                atmosphere.Advance(TimeSpan.FromMilliseconds(40));
+                atmosphere.Read(noise, frequency);
+                using var silence = Transmission(new float[BufferLength], power: power, frequency: frequency);
+                pipeline.ProcessSegments(audio, [silence], noise, []);
+                sum += audio.Average(sample => (double)sample * sample);
+            }
+
+            return Math.Sqrt(sum / buffers);
         }
 
         // 20 dB less signal is 20 dB more noise
-        Assert.AreEqual(10, Noise(-80) / Noise(-60), 1.5);
+        Assert.AreEqual(10, Noise(-80) / Noise(-60), 1);
         Assert.IsGreaterThan(5 * Noise(-80), Noise(-80, 10e6), "HF is noisy");
-        Assert.AreEqual(10, Noise(-80, 10e6) / Noise(-80, 10e6, -20), 1.5, "it has its own volume");
+        Assert.AreEqual(10, Noise(-80, 10e6) / Noise(-80, 10e6, -20), 1, "it has its own volume");
     }
 
     [TestMethod]

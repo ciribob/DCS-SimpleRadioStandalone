@@ -9,9 +9,10 @@ using System.Text;
 using System.Threading;
 using System.Threading.Tasks;
 using Microsoft.VisualStudio.TestTools.UnitTesting;
-using SRS.Audio.ThirdParty.Opus.Core;
-using SRS.Audio.ThirdParty.Opus;
+using SRS.Audio;
 using SRS.Audio.Receiving;
+using SRS.Audio.ThirdParty.Opus;
+using SRS.Audio.ThirdParty.Opus.Core;
 using SRS.Client.Core;
 using SRS.Client.Core.Voice;
 using SRS.Protocol;
@@ -81,6 +82,7 @@ public class SRSClientTests
     {
         await using var anna = Client("Anna", 251e6);
         anna.Session.Settings.Update(s => s with { RecordAudio = true, RecordingFormat = format });
+        if (!RecordingOptions.Formats.Contains(format)) format = "opus"; // what it does without libsndfile
         var before = Recordings(format);
         await anna.ConnectAsync(TestServer.Endpoint);
         TestServer.WaitFor(() => anna.Voice.Ready, "voice");
@@ -448,4 +450,4 @@ public class SRSClientTests
             foreach (var client in _clients) client.Dispose();
         }
     }
-}
+}

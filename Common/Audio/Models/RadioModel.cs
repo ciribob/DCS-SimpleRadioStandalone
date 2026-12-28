@@ -164,16 +164,33 @@ namespace Ciribob.DCS.SimpleRadio.Standalone.Common.Audio.Models
         {
             public required float Gain { get; set; }
             public required float Threshold { get; set; }
+            public float? OutputGain { get; set; }
 
             public override NAudio.Effects.IAudioEffect ToAudioEffect()
             {
+                // DCS' saturationGain is the drive into the saturator. Its threshold
+                // has no direct equivalent in NAudio's SaturationEffect, so it is
+                // currently informational only.
+                var driveDb = Gain;
                 return new NAudio.Effects.SaturationEffect()
                 {
-                    DriveDb = Threshold,
-                    OutputGainDb = Gain
+                    DriveDb = driveDb,
+                    OutputGainDb = OutputGain ?? -driveDb
                 };
             }
         };
+
+        internal static class CompressorRatioHelper
+        {
+            public static float Normalize(float value)
+            {
+                // DCS exposes a compressor slope (output dB per input dB above threshold).
+                // A slope in (0, 1] is equivalent to a ratio of 1 / slope.
+                if (value <= 0f) return 1f;
+                if (value <= 1f) return 1f / value;
+                return value;
+            }
+        }
 
         internal sealed class CompressorEffect : IEffect
         {
@@ -191,7 +208,7 @@ namespace Ciribob.DCS.SimpleRadio.Standalone.Common.Audio.Models
                     MakeUpGainDb = MakeUp,
                     ReleaseMs = (float)TimeSpan.FromSeconds(Release).TotalMilliseconds,
                     ThresholdDb = Threshold,
-                    Ratio = Ratio,
+                    Ratio = CompressorRatioHelper.Normalize(Ratio),
                 };
             }
         };
@@ -215,7 +232,7 @@ namespace Ciribob.DCS.SimpleRadio.Standalone.Common.Audio.Models
                         MakeUpGainDb = MakeUp,
                         ReleaseMs = (float)TimeSpan.FromSeconds(Release).TotalMilliseconds,
                         ThresholdDb = Threshold,
-                        Ratio = Ratio,
+                        Ratio = CompressorRatioHelper.Normalize(Ratio),
                     },
                     Sidechain = SidechainEffect.ToAudioEffect()
                 };
@@ -470,7 +487,7 @@ namespace Ciribob.DCS.SimpleRadio.Standalone.Common.Audio.Models
                         MakeUp = 6,
                         Release = 0.2f,
                         Threshold = -33,
-                        Ratio = 0.85f,
+                        Ratio = 1f / 0.85f, // DCS compressorSlope 0.85
                         SidechainEffect = new FiltersEffect
                         {
                             Filters = new[]
@@ -571,7 +588,7 @@ namespace Ciribob.DCS.SimpleRadio.Standalone.Common.Audio.Models
                         MakeUp = -1,
                         Release = 0.2f,
                         Threshold = -17,
-                        Ratio = 0.85f,
+                        Ratio = 1f / 0.85f, // DCS compressorSlope 0.85
                         SidechainEffect = new FiltersEffect
                         {
                             Filters = new Dto.IFilter[]

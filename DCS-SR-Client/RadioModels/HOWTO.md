@@ -61,12 +61,12 @@ Higher order are available by passing an order field, with the desired order - g
     "makeUp": 6,
     "release": 0.2,
     "threshold": -33,
-    "ratio": 0.85
+    "ratio": 1.176
 }
 ```
 
 gain and threshold expressed in dB.
-Translating from DCS' presets, ratio = 1 / slope, or maybe 1 / (1 - slope).
+Translating from DCS' presets, ratio = 1 / slope. Values in (0, 1] are treated as DCS slopes and converted automatically.
 attack and release time are expressed in seconds.
 
 ### Sidechain Compressor
@@ -91,7 +91,7 @@ attack and release time are expressed in seconds.
 ```
 
 gain and threshold expressed in dB.
-Translating from DCS' presets, ratio = 1 / slope, or maybe 1 / (1 - slope).
+Translating from DCS' presets, ratio = 1 / slope. Values in (0, 1] are treated as DCS slopes and converted automatically.
 attack and release time are expressed in seconds.
 
 sidechain is an effects chain applied on the same input signal that will go through the compressor.
@@ -107,6 +107,9 @@ That signal is only used to drive the compressor logic.
 ```
 
 gain and threshold expressed in dB.
+`gain` is used as the saturator drive.
+`threshold` is currently informational only, as NAudio's saturation effect does not expose a threshold parameter.
+`outputGain` is an optional output trim in dB; it defaults to `-gain` to keep the stage level roughly neutral.
 
 ### Chain
 

@@ -2,6 +2,7 @@
 using Ciribob.DCS.SimpleRadio.Standalone.Common.Audio.Effects;
 using Ciribob.DCS.SimpleRadio.Standalone.Common.Audio.Models.Dto;
 using Ciribob.DCS.SimpleRadio.Standalone.Common.Audio.Providers;
+using Ciribob.DCS.SimpleRadio.Standalone.Common.Helpers;
 using NAudio.Wave;
 using NLog;
 using System;
@@ -268,6 +269,7 @@ namespace Ciribob.DCS.SimpleRadio.Standalone.Common.Audio.Models
         public RadioEffect RxEffectProvider { get; }
 
         public float NoiseGain { get; }
+        public double RXSensitivityDbm => RadioCalculator.RXSensitivityDbm;
 
         internal RxRadioModel(Models.Dto.RadioModel dtoPreset)
         {

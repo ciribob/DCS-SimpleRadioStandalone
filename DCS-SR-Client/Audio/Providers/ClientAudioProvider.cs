@@ -3,7 +3,6 @@ using System.Collections.Generic;
 using Ciribob.DCS.SimpleRadio.Standalone.Common.Audio.Models;
 using Ciribob.DCS.SimpleRadio.Standalone.Common.Models.Player;
 using Ciribob.DCS.SimpleRadio.Standalone.Common.Settings;
-using NAudio.Wave;
 using System.Numerics;
 using System.Runtime.InteropServices;
 using Ciribob.DCS.SimpleRadio.Standalone.Common.Audio.Utility;
@@ -176,56 +175,39 @@ public sealed class ClientAudioProvider : AudioProvider, IDisposable
     }
 
     // #TODO: Move to dedicated audio provider.
-    private void AdjustVolumeForLoss(Modulation modulation, double receivingPower, float lineOfSightLoss, Span<float> pcmAudio)
+    private void ApplyLineOfSightLoss(Modulation modulation, float lineOfSightLoss, Span<float> pcmAudio)
     {
         if (modulation == Modulation.MIDS || modulation == Modulation.SATCOM || modulation == Modulation.INTERCOM)
             return;
+
+        var applyLineOfSightLoss = lineOfSightLoss > 0;
+        if (!applyLineOfSightLoss)
+        {
+            return;
+        }
 
 
         var vectorSize = Vector<float>.Count;
         var remainder = pcmAudio.Length % vectorSize;
         var limit = pcmAudio.Length - remainder;
 
-
         // https://btburnett.com/csharp/2024/12/09/using-vectorization-in-csharp-to-boost-performance#lets-do-this
-
-        var v_powerLossFactor = Vector<float>.One; // No loss.
-
-        //add in radio loss
-        //if less than loss reduce volume
-        var applyPowerLoss = receivingPower > 0.85;
-        if (applyPowerLoss) // less than 20% or lower left
-            v_powerLossFactor -= new Vector<float>((float)receivingPower); //gives linear signal loss from 15% down to 0%
-
-        var v_lineOfSightLossFactor = Vector<float>.One; // No loss.
-
-        //0 is no loss so if more than 0 reduce volume
-        var applyLineOfSightLoss = lineOfSightLoss > 0;
-        if (applyLineOfSightLoss)
-            v_lineOfSightLossFactor -= new Vector<float>(lineOfSightLoss);
+        var v_lineOfSightLossFactor = Vector<float>.One - new Vector<float>(lineOfSightLoss);
 
         ref float pcmAudioPtr = ref MemoryMarshal.GetReference(pcmAudio);
-        
-        
         for (var i = 0; i < limit; i += vectorSize)
         {
             var v_samples = Vector.LoadUnsafe(ref pcmAudioPtr, (nuint)i);
-            v_samples *= v_powerLossFactor;
             v_samples *= v_lineOfSightLossFactor;
 
             v_samples.StoreUnsafe(ref pcmAudioPtr, (nuint)i);
         }
 
-        for (var i = remainder; i < pcmAudio.Length; i++)
+        for (var i = limit; i < pcmAudio.Length; i++)
         {
             var audioFloat = pcmAudio[i];
 
-            
-            if (applyPowerLoss)
-                
-                audioFloat = (float)(audioFloat * (1.0f - receivingPower));
-
-            if (applyLineOfSightLoss) audioFloat = audioFloat * (1.0f - lineOfSightLoss);
+            audioFloat = audioFloat * (1.0f - lineOfSightLoss);
 
             pcmAudio[i] = audioFloat;
         }
@@ -291,7 +273,7 @@ public sealed class ClientAudioProvider : AudioProvider, IDisposable
                         frame.Voice.Span.CopyTo(audio.Span);
                     }
 
-                    AdjustVolumeForLoss(receiver.Modulation, receiver.ReceivingPower, receiver.LineOfSightLoss, audio.Span);
+                    ApplyLineOfSightLoss(receiver.Modulation, receiver.LineOfSightLoss, audio.Span);
                 }
                 else
                 {

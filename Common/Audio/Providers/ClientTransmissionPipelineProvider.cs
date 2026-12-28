@@ -99,11 +99,7 @@ namespace Ciribob.DCS.SimpleRadio.Standalone.Common.Audio.Providers
 
             wetProvider = new ClippingProvider(wetProvider, -1, 1);
             // Mix dry and wet, and apply volume on the end result.
-            var mixer = new VolumeSampleProvider(wetProvider)
-            {
-                Volume = frame.Receiver.Volume
-            };
-
+            var mixer = wetProvider;
 
             using var mixerBuffer = new PooledArray<float>(wetBuffer.Length);
             try

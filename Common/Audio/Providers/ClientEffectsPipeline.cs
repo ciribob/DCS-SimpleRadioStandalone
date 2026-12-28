@@ -5,12 +5,15 @@ using Ciribob.DCS.SimpleRadio.Standalone.Common.Models.Player;
 using Ciribob.DCS.SimpleRadio.Standalone.Common.Network.Singletons;
 using Ciribob.DCS.SimpleRadio.Standalone.Common.Settings;
 using Ciribob.DCS.SimpleRadio.Standalone.Common.Settings.Setting;
+using NAudio.Effects;
 using NAudio.Utils;
 using NAudio.Wave;
+using NAudio.Wave.SampleProviders;
 using NLog;
 using System;
 using System.Collections.Generic;
-using System.IO;
+using System.Linq;
+using System.Numerics;
 using System.Numerics.Tensors;
 
 
@@ -47,6 +50,13 @@ namespace Ciribob.DCS.SimpleRadio.Standalone.Common.Audio.Providers
         private ServerSettings serverSettings;
         private bool disposedValue;
 
+        private readonly DcBlockerEffect amDcBlocker = new()
+        {
+            CutoffFrequency = 10f, // Low to preserve 25-75Hz beats.
+        };
+
+        private readonly GainEffect gainEffect = new();
+
         public ClientEffectsPipeline()
         {
 
@@ -57,6 +67,9 @@ namespace Ciribob.DCS.SimpleRadio.Standalone.Common.Audio.Providers
             var serverStore = SyncedServerSettings.Instance;
             serverStore.OnSettingChanged += OnServerSettingChanged;
             serverSettings = ServerSettings.Load(serverStore);
+
+            amDcBlocker.Configure(Constants.OutputWaveFormat);
+            gainEffect.Configure(Constants.OutputWaveFormat);
             
         }
 
@@ -89,24 +102,39 @@ namespace Ciribob.DCS.SimpleRadio.Standalone.Common.Audio.Providers
             var drySpan = drySourceBuffer.Span;
             drySpan.Clear();
 
+
+            List<TransmissionFrame> amSignals = new(segments.Count);
             TransmissionFrame capturedFMSegment = null;
             foreach (var segment in segments)
             {
-                if (serverSettings.IrlRadioRxInterference && !segment.Receiver.NoAudioEffects && segment.Receiver.Modulation == Modulation.FM)
+                var straightMix = true;
+                if (serverSettings.IrlRadioRxInterference && !segment.Receiver.NoAudioEffects)
                 {
-                    // FM Capture effect: sort out the segments and try to see if we latched
-                    if (capturedFMSegment == null || capturedFMSegment.Receiver.ReceivingPower < segment.Receiver.ReceivingPower)
+                    switch (segment.Receiver.Modulation)
                     {
-                        capturedFMSegment = segment;
+                        case Modulation.FM:
+                            if (capturedFMSegment == null || capturedFMSegment.Receiver.ReceivedPowerDbm < segment.Receiver.ReceivedPowerDbm)
+                            {
+                                capturedFMSegment = segment;
+                            }
+                            straightMix = false;
+                            break;
+                        case Modulation.AM:
+                            amSignals.Add(segment);
+                            straightMix = false;
+                            break;
                     }
                 }
-                else
+
+                if (straightMix)
                 {
-                    // Everything, just mix.
+                    // Everything else, just mix.
                     // Accumulate in destination buffer.
                     Mix(drySpan, segment.Audio.Span);
                 }
             }
+
+            ProcessAMSignals(drySpan, amSignals);
 
             if (capturedFMSegment != null)
             {
@@ -122,21 +150,55 @@ namespace Ciribob.DCS.SimpleRadio.Standalone.Common.Audio.Providers
                 RxRadioModels.Add(desiredName, radioModel);
             }
 
-            // Need to apply noise reduction.
-            // For this, we need to correctly route the signals and the noise separately.
-            // Then we can get the highest RMS, and compute the amount of noise reduction from there.
-            // Not perfect, should be good enough in most instances.
-            var noiseGainDb = radioModel.NoiseGain + profileSettings.NoiseGainDb;
 
-
-            using (var adjustedNoise = new PooledArray<float>(noise.Length))
+            if (noise.Length > 0)
             {
-                TensorPrimitives.Multiply(noise, (float)Decibels.DecibelsToLinear(noiseGainDb), adjustedNoise.Span);
-                Mix(drySpan, adjustedNoise.Span);
+                // Increase noise volume based on SNR.
+                var refPowerDbm = segments
+                    .Select(s => s.Receiver.ReceivedPowerDbm)
+                    .Where(p => double.IsFinite(p))
+                    .DefaultIfEmpty(double.NaN)
+                    .Max();
+
+                // Need to apply noise reduction.
+                // For this, we need to correctly route the signals and the noise separately.
+                // Then we can get the highest RMS, and compute the amount of noise reduction from there.
+                // Not perfect, should be good enough in most instances.
+                var noiseGainLinear = Decibels.DecibelsToLinear(radioModel.NoiseGain + profileSettings.NoiseGainDb);
+                if (!double.IsNaN(refPowerDbm) && segments.Count > 0)
+                {
+                    // #TODO: Link to the AGC, compute per receiver over a long window.
+                    const double voiceReferenceRms = 0.2; // -14dBFS, typ. speech.
+                    const double staticCutoffMarginDb = 50;
+                    var marginDb = Math.Max(0, refPowerDbm - radioModel.RXSensitivityDbm);
+                    if (marginDb < staticCutoffMarginDb)
+                    {
+                        var ratio = RadioCalculator.StaticAmplitudeRatio(refPowerDbm, radioModel.RXSensitivityDbm);
+                        var noiseRms = Math.Sqrt(TensorPrimitives.SumOfSquares(noise) / noise.Length);
+                        if (noiseRms > 0)
+                        {
+                            noiseGainLinear += voiceReferenceRms * ratio;
+                        }
+                    }
+                }
+
+                using (var adjustedNoise = new PooledArray<float>(noise.Length))
+                {
+                    TensorPrimitives.Multiply(noise, (float)noiseGainLinear, adjustedNoise.Span);
+                    Mix(drySpan, adjustedNoise.Span);
+                }
             }
 
             radioModel.RxEffectProvider.Bypass = profileSettings.RadioEffectRatio == 0;
             radioModel.RxEffectProvider.Mix = profileSettings.RadioEffectRatio;
+
+            if (segments.Count > 0)
+            {
+                gainEffect.LinearGain = segments[0].Receiver.Volume;
+            }
+
+            gainEffect.Process(drySpan);
+
 
             // Apply the effect pre-clipping.
             radioModel.RxEffectProvider.Process(drySpan);
@@ -164,6 +226,184 @@ namespace Ciribob.DCS.SimpleRadio.Standalone.Common.Audio.Providers
         internal void Mix(Span<float> target, ReadOnlySpan<float> source)
         {
             TensorPrimitives.Add(source, target.Slice(0, source.Length), target);
+        }
+
+        private int oscillator = 0;
+
+        private static double EmitterFrequencyWithOffset(TransmissionFrame frame)
+        {
+            return frame.Receiver.Frequency + (25 * (BitConverter.ToUInt32(frame.Guid.ToByteArray(), 0) % 4));
+        }
+
+        private static float EmitterModulationIndex(TransmissionFrame frame)
+        {
+            return 0.85f + 0.1f * ((BitConverter.ToUInt32(frame.Guid.ToByteArray(), 0) % 100) / 100f);
+        }
+
+        private static double RelativeAmplitude(double powerDbm, double referenceDbm)
+        {
+            if (!double.IsFinite(powerDbm) || !double.IsFinite(referenceDbm))
+                return 1; // sentinel = distance model off, no weighting
+            return Decibels.DecibelsToLinear(powerDbm - referenceDbm);
+        }
+
+        private void ProcessAMSignals(Span<float> target, List<TransmissionFrame> amSignals)
+        {
+            if (amSignals.Count == 0)
+            {
+                amDcBlocker.Reset();
+                return;
+            }
+
+            // Highest power is reference.
+            var reference = amSignals.MaxBy(frame => frame.Receiver.ReceivedPowerDbm);
+            var referenceFrequency = EmitterFrequencyWithOffset(reference);
+            var referenceReceivedPowerDbm = reference.Receiver.ReceivedPowerDbm;
+
+
+            // Run IQ computation.
+            using var envelopeI = new PooledArray<float>(target.Length);
+            using var envelopeQ = new PooledArray<float>(envelopeI.Length);
+
+            // Those are accumulators, need to start empty.
+            envelopeI.Span.Clear();
+            envelopeQ.Span.Clear();
+
+            var thisRunOffset = oscillator;
+            foreach (var signal in amSignals)
+            {
+                // Compute the frequency offset between ours and the incoming signal.
+                // TODO: Should assume a PLL (Phase Lock Loop), where the carrier actually lines up to the *strongest* one.
+                var beatFreq = EmitterFrequencyWithOffset(signal) - referenceFrequency;
+                using var phaseAngle = BuildPhaseAngle(signal.Audio.Length, beatFreq, thisRunOffset);
+
+                // We can fix how much/strong the carrier is compared to the main signal.
+                // We should look for the strongest signal, then play off of that in amplitude.
+                // This will lead to beat tones for similar power, but little to none if the difference is strong enough,
+                // And leave more of the ring modulation aspect.
+                const float carrierPower = 1f;
+
+                // Inputs
+                var signalSlice = signal.Audio.Span;
+
+                var amplitude = (float)RelativeAmplitude(signal.Receiver.ReceivedPowerDbm, referenceReceivedPowerDbm);
+
+                using var modIndexedSignal = new PooledArray<float>(signalSlice.Length);
+                TensorPrimitives.Multiply(signalSlice, EmitterModulationIndex(signal), modIndexedSignal.Span);
+
+                // No need to clear, they will be initialized by the first vectorized ops.
+                using var signalISlice = new PooledArray<float>(modIndexedSignal.Length);
+                using var signalQSlice = new PooledArray<float>(modIndexedSignal.Length);
+
+                var phaseSlice = phaseAngle.Span[..signalSlice.Length];
+
+                // Outputs
+                var envelopeSliceI = envelopeI.Span[..signalSlice.Length];
+                var envelopeSliceQ = envelopeQ.Span[..signalSlice.Length];
+
+
+                // Even for the same signal, if the emitter transmits on frequencies that are near enough,
+                // they will self jam themselves.
+                if (true)
+                {
+                    // signalI[n] = cos(theta[n])
+                    // signalQ[n] = sin(theta[n])
+                    // TODO: SinCosPi is currently _not_ vectorized. Update when it is!
+                    TensorPrimitives.Cos(phaseSlice, signalISlice.Span);
+                    TensorPrimitives.Sin(phaseSlice, signalQSlice.Span);
+
+                    // signalI[n] = (carrier + x[n]) * cos
+                    // signalQ[n] = (carrier + x[n]) * sin
+                    TensorPrimitives.AddMultiply(modIndexedSignal.Span, carrierPower, signalISlice.Span, signalISlice.Span);
+                    TensorPrimitives.AddMultiply(modIndexedSignal.Span, carrierPower, signalQSlice.Span, signalQSlice.Span);
+
+                    TensorPrimitives.Multiply(signalISlice.Span, amplitude, signalISlice.Span);
+                    TensorPrimitives.Multiply(signalQSlice.Span, amplitude, signalQSlice.Span);
+
+                    // Now we can accumulate to our envelope.
+                    // envelopeI[n] += signalI[n]
+                    // envelopeQ[n] += signalQ[n]
+                    TensorPrimitives.Add(envelopeSliceI, signalISlice.Span, envelopeSliceI);
+                    TensorPrimitives.Add(envelopeSliceQ, signalQSlice.Span, envelopeSliceQ);
+                }
+            }
+
+            // Rollover every second essentially, where Fm/Fn has gone full circle.
+            oscillator = (oscillator + target.Length) % Constants.OUTPUT_SAMPLE_RATE;
+
+            using var demodulatedSamples = new PooledArray<float>(envelopeI.Length);
+            demodulatedSamples.Span.Clear();
+
+            // Now compute the length to get the resulting samples.
+            // envelopeI[n] = envelopeI[n]^2
+            TensorPrimitives.Multiply(envelopeI.Span, envelopeI.Span, envelopeI.Span);
+            // envelopeQ[n] = envelopeQ[n]^2
+            TensorPrimitives.Multiply(envelopeQ.Span, envelopeQ.Span, envelopeQ.Span);
+
+            // samples[n] = envelopeQ[n] + envelopeI[n]
+            TensorPrimitives.Add(envelopeI.Span, envelopeQ.Span, demodulatedSamples.Span);
+
+            // samples[n] = sqrt(samples[n])
+            TensorPrimitives.Sqrt(demodulatedSamples.Span, demodulatedSamples.Span);
+
+            amDcBlocker.Process(demodulatedSamples.Span);
+
+            TensorPrimitives.Add(target, demodulatedSamples.Span, target);
+        }
+
+        private PooledArray<float> BuildPhaseAngle(int length, double beat, int offset)
+        {
+            var phaseAngle = new PooledArray<float>(length);
+
+
+            // ]-2pi,2pi[ depending on the beat direction.
+            var rotationSpeedRadPerSec = (Math.Tau * beat / Constants.OUTPUT_SAMPLE_RATE) % Math.Tau;
+#if true
+            // Fill the array with incrementing integers, starting at offset.
+            var vectorSize = Vector<float>.Count;
+            var remainder = phaseAngle.Length % vectorSize;
+            var limit = phaseAngle.Length - remainder;
+
+            // Prepare our increment vectors.
+            var v_increment = Vector<float>.Indices + new Vector<float>(offset);
+            var v_step = Vector<float>.One;
+            var v_rotationScale = new Vector<float>((float)rotationSpeedRadPerSec);
+            var v_tau = new Vector<float>((float)Math.Tau);
+
+            for (var v = 0; v < limit; v += vectorSize)
+            {
+                // v_angles = (v * vstep + v_increment) * v_rotationScale
+                var v_angles = Vector.FusedMultiplyAdd(Vector.Create((float)v), v_step, v_increment) * v_rotationScale;
+
+                // bring-your-own modulus.
+                v_angles = v_angles - Vector.Floor(v_angles / v_tau) * v_tau;
+                Vector.StoreUnsafe(v_angles, ref phaseAngle.Span[v]);
+            }
+
+            // Process any remaining non-vectorizable element.
+            for (var i = limit; i < phaseAngle.Length; i++)
+            {
+                phaseAngle.Span[i] = (float)(((offset + i) * rotationSpeedRadPerSec) % Math.Tau);
+
+            }
+#else
+            // Non-vectored version for reference.
+
+            // Phase continuity: start from the last known offset.
+            var currentPhase = (rotationSpeedRadPerSec * offset) % Math.Tau;
+
+            // Precompute theta for the run - 2*n/F_s.
+            // This somewhat simulates Phase Locking (ish).
+            for (var i = 0; i < phaseAngle.Length; ++i)
+            {
+                phaseAngle.Span[i] = (float)currentPhase;
+                currentPhase = (currentPhase + rotationSpeedRadPerSec) % Math.Tau;
+            }
+#endif
+
+            // TODO: Revisit whenever TensorPrimitives.SinCosPi gets vectorized.
+            //TensorPrimitives.Multiply(phaseAngle.Span, (float)(Math.PI / SampleRate), phaseAngle.Span);
+            return phaseAngle;
         }
 
         private void Dispose(bool disposing)

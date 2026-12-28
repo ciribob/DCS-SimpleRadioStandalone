@@ -1,5 +1,4 @@
-﻿using Ciribob.DCS.SimpleRadio.Standalone.Common.Models;
-using Ciribob.DCS.SimpleRadio.Standalone.Common.Models.Player;
+﻿using Ciribob.DCS.SimpleRadio.Standalone.Common.Models.Player;
 using System;
 
 namespace Ciribob.DCS.SimpleRadio.Standalone.Common.Audio.Models;
@@ -12,7 +11,7 @@ public class ClientAudioReceiver
     public float Volume { get; set; }
     public short Encryption { get; set; }
     public bool Decryptable { get; set; }
-    public double ReceivingPower { get; set; }
+    public double ReceivedPowerDbm { get; set; } = double.PositiveInfinity;
     public float LineOfSightLoss { get; set; }
     public bool IsSecondary { get; set; }
     public bool NoAudioEffects { get; set; }

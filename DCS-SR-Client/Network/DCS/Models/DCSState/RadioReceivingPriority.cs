@@ -9,7 +9,7 @@ public class RadioReceivingPriority
     public double Frequency;
     public float LineOfSightLoss;
     public short Modulation;
-    public double ReceivingPowerLossPercent;
+    public double ReceivedPowerDbm;
     public DCSRadio ReceivingRadio;
 
     public RadioReceivingState ReceivingState;

@@ -149,9 +149,10 @@ namespace Ciribob.DCS.SimpleRadio.Standalone.Client.Audio.Managers
                         out decryptable);
 
                     var losLoss = 0.0f;
-                    var receivPowerLossPercent = 0.0;
 
                     if (radio != null && state != null)
+                    {
+                        var receivedPowerDbm = double.PositiveInfinity;
                         if (
                                 radio.modulation == Modulation.INTERCOM
                                 || radio.modulation ==
@@ -161,10 +162,11 @@ namespace Ciribob.DCS.SimpleRadio.Standalone.Client.Audio.Managers
                                 || (
                                     HasLineOfSight(udpVoicePacket, out losLoss)
                                     && InRange(udpVoicePacket.Guid, udpVoicePacket.Frequencies[i],
-                                        out receivPowerLossPercent)
+                                        out receivedPowerDbm)
                                     && !blockedRadios.Contains(state.ReceivedOn)
                                 )
                             )
+                        {
                             // This is already done in CanHearTransmission!!
                             //decryptable =
                             //    (udpVoicePacket.Encryptions[i] == radio.encKey && radio.enc) ||
@@ -176,10 +178,12 @@ namespace Ciribob.DCS.SimpleRadio.Standalone.Client.Audio.Managers
                                 Frequency = udpVoicePacket.Frequencies[i],
                                 LineOfSightLoss = losLoss,
                                 Modulation = udpVoicePacket.Modulations[i],
-                                ReceivingPowerLossPercent = receivPowerLossPercent,
+                                ReceivedPowerDbm = receivedPowerDbm,
                                 ReceivingRadio = radio,
                                 ReceivingState = state
                             });
+                        }
+                    }
                 }
 
                 // Sort receiving radios to play audio on correct one
@@ -210,9 +214,9 @@ namespace Ciribob.DCS.SimpleRadio.Standalone.Client.Audio.Managers
                             Encryption = destinationRadio.Encryption,
                             Decryptable = destinationRadio.Decryptable,
                             // mark if we can decrypt it
-                            ReceivingPower =
+                            ReceivedPowerDbm =
                                 destinationRadio
-                                    .ReceivingPowerLossPercent, //loss of 1.0 or greater is total loss
+                                    .ReceivedPowerDbm,
                             LineOfSightLoss =
                                 destinationRadio
                                     .LineOfSightLoss, // Loss of 1.0 or greater is total loss
@@ -373,13 +377,11 @@ namespace Ciribob.DCS.SimpleRadio.Standalone.Client.Audio.Managers
             losLoss = 0;
             return false;
         }
-        private bool InRange(string transmissingClientGuid, double frequency, out double signalStrength)
+        private bool InRange(string transmissingClientGuid, double frequencyHz, out double receivePowerDbm)
         {
-            signalStrength = 0;
+            receivePowerDbm = double.PositiveInfinity;
             if (!ServerSettings.GetSettingAsBool(ServerSettingsKeys.DISTANCE_ENABLED)) return true;
-
-            SRClientBase transmittingClient;
-            if (Clients.TryGetValue(transmissingClientGuid, out transmittingClient))
+            if (Clients.TryGetValue(transmissingClientGuid, out var transmittingClient))
             {
                 double dist = 0;
                 var myLatLng = Client.PlayerCoaltionLocationMetadata.LngLngPosition;
@@ -389,13 +391,9 @@ namespace Ciribob.DCS.SimpleRadio.Standalone.Client.Audio.Managers
 
                 //Calculate with Haversine (distance over ground) + Pythagoras (crow flies distance)
                 dist = RadioCalculator.CalculateDistanceHaversine(myLatLng, clientLatLng);
+                receivePowerDbm = RadioCalculator.ReceivedPowerDbm(dist, frequencyHz);
 
-                var max = RadioCalculator.FriisMaximumTransmissionRange(frequency);
-                // % loss of signal
-                // 0 is no loss 1.0 is full loss
-                signalStrength = dist / max;
-
-                return max > dist;
+                return receivePowerDbm > RadioCalculator.RXSensitivityDbm;
             }
 
             return false;

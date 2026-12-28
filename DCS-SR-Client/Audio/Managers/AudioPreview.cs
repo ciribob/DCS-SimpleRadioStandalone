@@ -6,6 +6,7 @@ using Ciribob.DCS.SimpleRadio.Standalone.Common.Audio.Utility;
 using Ciribob.DCS.SimpleRadio.Standalone.Common.Helpers;
 using Ciribob.DCS.SimpleRadio.Standalone.Common.Settings;
 using NAudio.CoreAudioApi;
+using NAudio.CoreAudioApi.Interfaces;
 using NAudio.Wave;
 using NLog;
 using System;
@@ -60,28 +61,49 @@ internal class AudioPreview
     public float MicMax { get; set; } = -100;
     public float SpeakerMax { get; set; } = -100;
 
-    public void StartPreview()
+    private static WasapiPlayer BuildPlayer(MMDevice device, IWaveProvider provider)
     {
         try
         {
-            MMDevice speakers = (MMDevice)_audioOutputSingleton.SelectedAudioOutput.Value;
-
-            _wasapiPlayer = new WasapiPlayerBuilder()
-                .WithDevice(speakers)
+            var player = new WasapiPlayerBuilder()
+                .WithDevice(device)
                 .WithCategory(AudioStreamCategory.GameChat)
                 .WithLowLatency()
                 .WithEventSync()
                 .WithSharedMode()
                 .WithRawMode()
                 .Build();
+            player.Init(provider);
+            return player;
+        }
+        catch (CoreAudioException e) when (e.ErrorCode == AudioClientErrorCode.RawModeUnsupported)
+        {
+            Logger.Warn(e, "Raw mode is not supported with selected device - trying without.");
+            // Well, retry without raw mode.
+            var player = new WasapiPlayerBuilder()
+                .WithDevice(device)
+                .WithCategory(AudioStreamCategory.GameChat)
+                .WithLowLatency()
+                .WithEventSync()
+                .WithSharedMode()
+                .Build();
+            player.Init(provider);
+            return player;
+        }
+    }
 
+    public void StartPreview()
+    {
+        try
+        {
+            MMDevice speakers = (MMDevice)_audioOutputSingleton.SelectedAudioOutput.Value;
             _buffBufferedWaveProvider =
                 new BufferedWaveProvider(WaveFormat.CreateIeeeFloatWaveFormat(Constants.OUTPUT_SAMPLE_RATE, 1))
                 {
                     ReadFully = true,
                     DiscardOnBufferOverflow = true
                 };
-            
+
 
             var filter = new RadioFilter(_buffBufferedWaveProvider.ToSampleProvider());
 
@@ -92,7 +114,7 @@ internal class AudioPreview
                 Volume = SpeakerBoost
             };
 
-            _wasapiPlayer.Init(_volumeSampleProvider);
+            _wasapiPlayer = BuildPlayer(speakers, _volumeSampleProvider.ToWaveProvider());
             _wasapiPlayer.Play();
         }
         catch (Exception ex)

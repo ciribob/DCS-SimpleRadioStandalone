@@ -207,6 +207,7 @@ public sealed class JitterBufferProviderInterface : IDisposable
                                 }
 
                                 _samples.AsSpan(frameSize, remainingPostFrame).Clear();
+                                _buffered += remainingPostFrame;
                                 var copied = DrainFromCache(destination);
                                 totalDecoded += copied;
                             }

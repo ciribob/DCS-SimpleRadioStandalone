@@ -32,8 +32,7 @@ namespace Ciribob.DCS.SimpleRadio.Standalone.Lua
 
         static Native.Register[] registry = [
             State.CreateRegister("start_srs", Start_SRS),
-            State.CreateRegister("get_srs_path", Get_SRS_Path),
-            new()
+            State.CreateRegister("get_srs_path", Get_SRS_Path)
         ];
 
         [UnmanagedCallersOnly(EntryPoint = "luaopen_srs")]
@@ -54,7 +53,6 @@ namespace Ciribob.DCS.SimpleRadio.Standalone.Lua
             }
             catch (Exception e)
             {
-                // Never lua_error in here: it jumps out of the catch, and .NET crashes DCS at a later exception
                 Logger.Error(e, "Error in open");
                 lua.Push(false);
             }

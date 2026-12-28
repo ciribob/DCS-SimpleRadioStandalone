@@ -1,4 +1,5 @@
 ﻿using System;
+using System.Collections.Generic;
 using System.Runtime.InteropServices;
 using System.Text;
 
@@ -11,7 +12,11 @@ internal struct State
 
     public static Native.Register CreateRegister(string name, Native.LuaFunction func)
     {
-        return new(name, func);
+        return new()
+        {
+            name = name,
+            function = func
+        };
     }
 
     public State(IntPtr state)
@@ -23,7 +28,7 @@ internal struct State
     /// Pushes a table with the functions, for luaopen_* to return. It's also in the global of that name, as with
     /// luaL_register, unless a script already uses the name for something else.
     /// </summary>
-    public void Register(string name, Native.Register[] functions)
+    public void Register(string name, IEnumerable<Native.Register> registrar)
     {
         Push(name);
         Native.lua_rawget(Handle, Native.LUA_GLOBALSINDEX);
@@ -31,15 +36,14 @@ internal struct State
         if (existing != Native.Types.LUA_TTABLE)
         {
             Native.lua_settop(Handle, -2);
-            Native.lua_createtable(Handle, 0, functions.Length);
+            Native.lua_createtable(Handle, 0, 0);
         }
 
-        foreach (var function in functions)
+        foreach (var entry in registrar)
         {
-            Push(function.Name);
             // the delegates are in static fields, so the pointers stay valid
-            Native.lua_pushcclosure(Handle, Marshal.GetFunctionPointerForDelegate(function.Function), 0);
-            Native.lua_rawset(Handle, -3);
+            Native.lua_pushcclosure(Handle, Marshal.GetFunctionPointerForDelegate(entry.function), 0);
+            SetField(-2, entry.name);
         }
 
         if (existing == Native.Types.LUA_TNIL)
@@ -50,16 +54,15 @@ internal struct State
         }
     }
 
-    /// <summary>The argument as text. Numbers count as text, as always in Lua.</summary>
-    public bool TryGetString(int arg, out string value)
+    /// <summary>The argument as text. Throws if it isn't: only call it where that is caught.</summary>
+    public string CheckString(int arg)
     {
-        value = string.Empty;
+        // numbers count as text, as always in Lua
         if (Native.lua_type(Handle, arg) is not (Native.Types.LUA_TSTRING or Native.Types.LUA_TNUMBER))
-            return false;
+            throw new ArgumentException($"argument {arg} must be a string");
 
-        var bytes = Native.lua_tolstring(Handle, arg, out var length);
-        value = Marshal.PtrToStringUTF8(bytes, (int)length);
-        return true;
+        var bytes = Native.lua_tolstring(Handle, arg, out var len);
+        return Marshal.PtrToStringUTF8(bytes, (int)len);
     }
 
     public void Push(string value)
@@ -79,11 +82,8 @@ internal struct State
         Native.lua_pushboolean(Handle, value ? 1 : 0);
     }
 
-    /// <summary>Sets a field of the table at the top</summary>
-    public void SetField(string field, string value)
+    public void SetField(int index, string field)
     {
-        Push(field);
-        Push(value);
-        Native.lua_rawset(Handle, -3);
+        Native.lua_setfield(Handle, index, field);
     }
 }

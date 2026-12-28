@@ -29,6 +29,10 @@
     <ItemGroup>
         <ProjectReference Include="..\Common\Common.csproj" />
     </ItemGroup>
+    <ItemGroup>
+        <None Include="..\SharedAudio\opus.dll" Link="opus.dll" CopyToOutputDirectory="PreserveNewest" />
+        <None Include="..\SharedAudio\opus.so" Link="opus.so" CopyToOutputDirectory="PreserveNewest" />
+    </ItemGroup>
     <Choose>
         <When Condition="'$(VisualStudioVersion)' == '10.0' And '$(IsCodedUITest)' == 'True'">
             <ItemGroup>

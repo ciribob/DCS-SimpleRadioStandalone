@@ -17,8 +17,8 @@ namespace Ciribob.DCS.SimpleRadio.Standalone.Common.Audio.Opus.Core
             {
                 fixed (byte* packetPtr = packet)
                 {
-                    // Note: https://github.com/xiph/opus/issues/315
-                    return API.opus_packet_get_samples_per_frame(packetPtr, samplingRate);
+                    var samples = API.opus_packet_get_nb_samples(packetPtr, packet.Length, samplingRate);
+                    return samples > 0 ? samples : 0;
                 }
             }
         }

@@ -47,6 +47,9 @@ internal class API
     internal static extern unsafe int opus_decoder_get_nb_samples(IntPtr st, byte* data, int len);
     [DllImport("opus", CallingConvention = CallingConvention.Cdecl)]
     internal static extern unsafe int opus_packet_get_samples_per_frame(byte* data, int len);
+
+    [DllImport("opus", CallingConvention = CallingConvention.Cdecl)]
+    internal static extern unsafe int opus_packet_get_nb_samples(byte* data, int len, int sampleRate);
 }
 
 public enum Ctl

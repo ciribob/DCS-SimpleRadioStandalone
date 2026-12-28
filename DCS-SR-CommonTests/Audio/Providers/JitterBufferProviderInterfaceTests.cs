@@ -1,0 +1,176 @@
+using System;
+using System.Linq;
+using Ciribob.DCS.SimpleRadio.Standalone.Common;
+using Ciribob.DCS.SimpleRadio.Standalone.Common.Audio.Models;
+using Ciribob.DCS.SimpleRadio.Standalone.Common.Audio.Opus;
+using Ciribob.DCS.SimpleRadio.Standalone.Common.Audio.Opus.Core;
+using Ciribob.DCS.SimpleRadio.Standalone.Common.Audio.Providers;
+using Ciribob.DCS.SimpleRadio.Standalone.Common.Models.Player;
+using Microsoft.VisualStudio.TestTools.UnitTesting;
+
+namespace Ciribob.DCS.SimpleRadio.Standalone.Common.Tests.Audio.Providers;
+
+[TestClass]
+public class JitterBufferProviderInterfaceTests
+{
+    private static readonly TimeSpan FrameDuration = TimeSpan.FromMilliseconds(Constants.OUTPUT_AUDIO_LENGTH_MS);
+    private const int FrameSamples = Constants.OUTPUT_SEGMENT_FRAMES;
+
+    [TestMethod]
+    public void Read_WhenEmpty_ReturnsNoSamples()
+    {
+        using var provider = new JitterBufferProviderInterface(Constants.OutputWaveFormat);
+
+        using var frame = provider.Read(FrameDuration);
+
+        Assert.AreEqual(0, frame.Voice.Length);
+    }
+
+    [TestMethod]
+    public void Read_ReordersPacketsBySequenceNumber()
+    {
+        var firstGuid = Guid.NewGuid();
+        var secondGuid = Guid.NewGuid();
+        var encoded = EncodeFrame();
+
+        using var provider = new JitterBufferProviderInterface(Constants.OutputWaveFormat);
+        provider.AddSamples(CreateAudio(2, secondGuid, encoded));
+        provider.AddSamples(CreateAudio(1, firstGuid, encoded));
+
+        using var first = provider.Read(FrameDuration);
+        using var second = provider.Read(FrameDuration);
+
+        Assert.AreEqual(FrameSamples, first.Voice.Length);
+        Assert.AreEqual(FrameSamples, second.Voice.Length);
+        Assert.AreEqual(firstGuid, first.Descriptor.Guid);
+        Assert.AreEqual(secondGuid, second.Descriptor.Guid);
+    }
+
+    [TestMethod]
+    public void Read_SplitsLargePacketAcrossSmallerReads()
+    {
+        var guid = Guid.NewGuid();
+        var encoded = EncodeFrame();
+        var chunkDuration = TimeSpan.FromMilliseconds(10);
+        var chunkSamples = 480;
+
+        using var provider = new JitterBufferProviderInterface(Constants.OutputWaveFormat);
+        provider.AddSamples(CreateAudio(1, guid, encoded));
+
+        var total = 0;
+        for (var i = 0; i < 4; i++)
+        {
+            using var frame = provider.Read(chunkDuration);
+            Assert.AreEqual(chunkSamples, frame.Voice.Length);
+            Assert.AreEqual(guid, frame.Descriptor.Guid);
+            total += frame.Voice.Length;
+        }
+
+        Assert.AreEqual(FrameSamples, total);
+
+        using var starved = provider.Read(chunkDuration);
+        Assert.AreEqual(0, starved.Voice.Length);
+    }
+
+    [TestMethod]
+    public void Read_DecodesMultiFrameOpusPacket()
+    {
+        var guid = Guid.NewGuid();
+        // At 48 kHz, a 40 ms encode is emitted as two 20 ms frames in one packet.
+        var encoded = EncodeFrame(Constants.OUTPUT_SAMPLE_RATE, FrameSamples);
+
+        using var provider = new JitterBufferProviderInterface(Constants.OutputWaveFormat);
+        provider.AddSamples(CreateAudio(1, guid, encoded));
+
+        using var frame = provider.Read(FrameDuration);
+
+        Assert.AreEqual(FrameSamples, frame.Voice.Length);
+        Assert.AreEqual(guid, frame.Descriptor.Guid);
+    }
+
+    [TestMethod]
+    public void Read_ConcealsMissingPacketAndResumesWithNextPacket()
+    {
+        var firstGuid = Guid.NewGuid();
+        var thirdGuid = Guid.NewGuid();
+        var encoded = EncodeFrame();
+
+        using var provider = new JitterBufferProviderInterface(Constants.OutputWaveFormat);
+        provider.AddSamples(CreateAudio(1, firstGuid, encoded));
+        provider.AddSamples(CreateAudio(3, thirdGuid, encoded));
+
+        using var first = provider.Read(FrameDuration);
+        using var missing = provider.Read(FrameDuration);
+        using var third = provider.Read(FrameDuration);
+
+        Assert.AreEqual(FrameSamples, first.Voice.Length);
+        Assert.AreEqual(firstGuid, first.Descriptor.Guid);
+
+        Assert.AreEqual(FrameSamples, missing.Voice.Length);
+        // Concealment keeps the previous descriptor for continuity.
+        Assert.AreEqual(firstGuid, missing.Descriptor.Guid);
+
+        Assert.AreEqual(FrameSamples, third.Voice.Length);
+        Assert.AreEqual(thirdGuid, third.Descriptor.Guid);
+    }
+
+    [TestMethod]
+    public void Read_ConcealsLongMissingSpanWithZeroedTail()
+    {
+        var firstGuid = Guid.NewGuid();
+        var fourthGuid = Guid.NewGuid();
+        var encoded = EncodeFrame();
+
+        using var provider = new JitterBufferProviderInterface(Constants.OutputWaveFormat);
+        provider.AddSamples(CreateAudio(1, firstGuid, encoded));
+        provider.AddSamples(CreateAudio(4, fourthGuid, encoded));
+
+        using var first = provider.Read(FrameDuration);
+        Assert.AreEqual(FrameSamples, first.Voice.Length);
+        Assert.AreEqual(firstGuid, first.Descriptor.Guid);
+
+        // Missing 80 ms: decode the largest valid Opus concealment frame (60 ms),
+        // then zero-fill the remaining 20 ms.
+        using var missing = provider.Read(TimeSpan.FromMilliseconds(2 * Constants.OUTPUT_AUDIO_LENGTH_MS));
+        var missingSamples = 2 * FrameSamples;
+        var plcSamples = (int)TimeSpan.FromMilliseconds(60).TotalSamples(Constants.OUTPUT_SAMPLE_RATE);
+
+        Assert.AreEqual(missingSamples, missing.Voice.Length);
+        Assert.IsFalse(missing.Voice.Span.Slice(plcSamples).ToArray().Any(sample => sample != 0f));
+
+        using var fourth = provider.Read(FrameDuration);
+        Assert.AreEqual(FrameSamples, fourth.Voice.Length);
+        Assert.AreEqual(fourthGuid, fourth.Descriptor.Guid);
+    }
+
+    private static byte[] EncodeFrame()
+    {
+        return EncodeFrame(Constants.MIC_SAMPLE_RATE, Constants.MIC_SEGMENT_FRAMES);
+    }
+
+    private static byte[] EncodeFrame(int sampleRate, int sampleCount)
+    {
+        using var encoder = OpusEncoder.Create(sampleRate, 1, Application.Voip);
+        var pcm = new float[sampleCount];
+        for (var i = 0; i < pcm.Length; i++)
+        {
+            pcm[i] = 0.1f * MathF.Sin(2 * MathF.PI * 440 * i / sampleRate);
+        }
+
+        var encoded = new byte[4000];
+        var length = encoder.Encode(pcm, encoded);
+        return encoded.AsSpan(0, length).ToArray();
+    }
+
+    private static ClientAudio CreateAudio(ulong packetNumber, Guid clientGuid, byte[] encoded)
+    {
+        return new ClientAudio
+        {
+            EncodedAudio = encoded,
+            PacketNumber = packetNumber,
+            ClientGuid = clientGuid,
+            OriginalClientGuid = clientGuid,
+            Receivers = Array.Empty<ClientAudioReceiver>()
+        };
+    }
+}

@@ -1,6 +1,4 @@
 ﻿using System;
-using System.Collections.Generic;
-using System.Linq;
 using System.Runtime.InteropServices;
 using System.Text;
 
@@ -11,56 +9,9 @@ internal struct State
 {
     public IntPtr Handle { get; }
 
-    public sealed class TableBuilder : IDisposable
-    {
-        State State { get; }
-        public TableBuilder(State state, int arrayCount, int kvCount)
-        {
-            State = state;
-            Native.lua_createtable(State.Handle, arrayCount, kvCount);
-        }
-
-        public TableBuilder AddField(string name, string value)
-        {
-            State.Push(value);
-            State.SetField(-2, name);
-            return this;
-        }
-
-        public TableBuilder AddField(string name, bool value)
-        {
-            State.Push(value);
-            State.SetField(-2, name);
-            return this;
-        }
-
-        public TableBuilder AddField(string name, int value)
-        {
-            State.Push(value);
-            State.SetField(-2, name);
-            return this;
-        }
-
-        public TableBuilder AddField(string name, double value)
-        {
-            State.Push(value);
-            State.SetField(-2, name);
-            return this;
-        }
-
-        public void Dispose()
-        {
-            // No op, just used for scoping.
-        }
-    }
-
     public static Native.Register CreateRegister(string name, Native.LuaFunction func)
     {
-        return new()
-        {
-            name = name,
-            function = func
-        };
+        return new(name, func);
     }
 
     public State(IntPtr state)
@@ -68,32 +19,47 @@ internal struct State
         Handle = state;
     }
 
-    public void Register(string name, IEnumerable<Native.Register> registrar)
+    /// <summary>
+    /// Pushes a table with the functions, for luaopen_* to return. It's also in the global of that name, as with
+    /// luaL_register, unless a script already uses the name for something else.
+    /// </summary>
+    public void Register(string name, Native.Register[] functions)
     {
-        Native.luaL_register(Handle, name, registrar.ToArray());
-    }
-
-    public string CheckString(int arg)
-    {
-        
-        UIntPtr len;
-        var bytes = Native.luaL_checklstring(Handle, arg, out len);
-        if (len == 0)
+        Push(name);
+        Native.lua_rawget(Handle, Native.LUA_GLOBALSINDEX);
+        var existing = Native.lua_type(Handle, -1);
+        if (existing != Native.Types.LUA_TTABLE)
         {
-            return string.Empty;
+            Native.lua_settop(Handle, -2);
+            Native.lua_createtable(Handle, 0, functions.Length);
         }
 
-        return Marshal.PtrToStringUTF8(bytes, (int)len);
+        foreach (var function in functions)
+        {
+            Push(function.Name);
+            // the delegates are in static fields, so the pointers stay valid
+            Native.lua_pushcclosure(Handle, Marshal.GetFunctionPointerForDelegate(function.Function), 0);
+            Native.lua_rawset(Handle, -3);
+        }
+
+        if (existing == Native.Types.LUA_TNIL)
+        {
+            Push(name);
+            Native.lua_pushvalue(Handle, -2);
+            Native.lua_rawset(Handle, Native.LUA_GLOBALSINDEX);
+        }
     }
 
-    public int CheckInteger(int arg)
+    /// <summary>The argument as text. Numbers count as text, as always in Lua.</summary>
+    public bool TryGetString(int arg, out string value)
     {
-        return (int)Native.luaL_checkinteger(Handle, arg);
-    }
+        value = string.Empty;
+        if (Native.lua_type(Handle, arg) is not (Native.Types.LUA_TSTRING or Native.Types.LUA_TNUMBER))
+            return false;
 
-    public double CheckNumber(int arg)
-    {
-        return Native.luaL_checknumber(Handle, arg);
+        var bytes = Native.lua_tolstring(Handle, arg, out var length);
+        value = Marshal.PtrToStringUTF8(bytes, (int)length);
+        return true;
     }
 
     public void Push(string value)
@@ -113,38 +79,11 @@ internal struct State
         Native.lua_pushboolean(Handle, value ? 1 : 0);
     }
 
-    public void Push(int value)
+    /// <summary>Sets a field of the table at the top</summary>
+    public void SetField(string field, string value)
     {
-        Native.lua_pushinteger(Handle, value);
-    }
-
-    public void Push(double value)
-    {
-        Native.lua_pushnumber(Handle, value);
-    }
-
-    public bool IsTable(int index)
-    {
-        return Native.lua_istable(Handle, index);
-    }
-
-    public TableBuilder CreateTable(int arrayCount, int kvCount)
-    {
-        return new TableBuilder(this, arrayCount, kvCount);
-    }
-
-    public void GetField(int index, string field)
-    {
-        Native.lua_getfield(Handle, index, field);
-    }
-
-    public void SetField(int index, string field)
-    {
-        Native.lua_setfield(Handle, index, field);
-    }
-
-    public int TypError(int index, string expected)
-    {
-        return Native.luaL_typerror(Handle, index, expected);
+        Push(field);
+        Push(value);
+        Native.lua_rawset(Handle, -3);
     }
 }

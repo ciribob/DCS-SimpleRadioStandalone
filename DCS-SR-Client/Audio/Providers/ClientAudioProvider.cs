@@ -149,45 +149,6 @@ public sealed class ClientAudioProvider : AudioProvider, IDisposable
         }
     }
 
-    // #TODO: Move to dedicated audio provider.
-    private void ApplyLineOfSightLoss(Modulation modulation, float lineOfSightLoss, Span<float> pcmAudio)
-    {
-        if (modulation == Modulation.MIDS || modulation == Modulation.SATCOM || modulation == Modulation.INTERCOM)
-            return;
-
-        var applyLineOfSightLoss = lineOfSightLoss > 0;
-        if (!applyLineOfSightLoss)
-        {
-            return;
-        }
-
-
-        var vectorSize = Vector<float>.Count;
-        var remainder = pcmAudio.Length % vectorSize;
-        var limit = pcmAudio.Length - remainder;
-
-        // https://btburnett.com/csharp/2024/12/09/using-vectorization-in-csharp-to-boost-performance#lets-do-this
-        var v_lineOfSightLossFactor = Vector<float>.One - new Vector<float>(lineOfSightLoss);
-
-        ref float pcmAudioPtr = ref MemoryMarshal.GetReference(pcmAudio);
-        for (var i = 0; i < limit; i += vectorSize)
-        {
-            var v_samples = Vector.LoadUnsafe(ref pcmAudioPtr, (nuint)i);
-            v_samples *= v_lineOfSightLossFactor;
-
-            v_samples.StoreUnsafe(ref pcmAudioPtr, (nuint)i);
-        }
-
-        for (var i = limit; i < pcmAudio.Length; i++)
-        {
-            var audioFloat = pcmAudio[i];
-
-            audioFloat = audioFloat * (1.0f - lineOfSightLoss);
-
-            pcmAudio[i] = audioFloat;
-        }
-    }
-
     private void AddEncryptionFailureEffect(Span<float> pcmAudio)
     {
         for (var i = 0; i < pcmAudio.Length; i++) pcmAudio[i] = RandomFloat();
@@ -246,8 +207,6 @@ public sealed class ClientAudioProvider : AudioProvider, IDisposable
                     {
                         frame.Voice.Span.CopyTo(audio.Span);
                     }
-
-                    ApplyLineOfSightLoss(receiver.Modulation, receiver.LineOfSightLoss, audio.Span);
                 }
                 else
                 {

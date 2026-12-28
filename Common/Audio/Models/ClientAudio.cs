@@ -12,7 +12,6 @@ public class ClientAudioReceiver
     public short Encryption { get; set; }
     public bool Decryptable { get; set; }
     public double ReceivedPowerDbm { get; set; } = double.PositiveInfinity;
-    public float LineOfSightLoss { get; set; }
     public bool IsSecondary { get; set; }
     public bool NoAudioEffects { get; set; }
     public bool HasEncryption => Encryption > 0;

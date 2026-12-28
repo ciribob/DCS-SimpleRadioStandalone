@@ -43,14 +43,9 @@ public class RadioCalculator
     public static double FrequencyToWaveLength(double frequencyHz)
         => SpeedOfLight / frequencyHz;
 
-    public static double CalculateDistanceHaversine(LatLngPosition myLatLng, LatLngPosition clientLatLng)
+    public static double CalculateGroundDistanceHaversine(LatLngPosition myLatLng, LatLngPosition clientLatLng)
     {
-        if (myLatLng.lat == clientLatLng.lat || myLatLng.lng == clientLatLng.lng)
-            //the above will cause a divide by 0 error so this is protection against that....
-            //should be *almost* impossible...
-            return Math.Abs(myLatLng.alt - clientLatLng.alt);
-
-        const double R = 6371e3; // meters
+        const double R = ItuP526Diffraction.EarthRadiusKm * 1e3; // meters
         var φ1 = double.DegreesToRadians(myLatLng.lat);
         var φ2 = double.DegreesToRadians(clientLatLng.lat);
         var Δφ = double.DegreesToRadians(clientLatLng.lat - myLatLng.lat);
@@ -59,9 +54,20 @@ public class RadioCalculator
         var a = Math.Sin(Δφ / 2) * Math.Sin(Δφ / 2) +
                 Math.Cos(φ1) * Math.Cos(φ2) *
                 Math.Sin(Δλ / 2) * Math.Sin(Δλ / 2);
+        a = Math.Clamp(a, 0.0, 1.0);
         var c = 2 * Math.Atan2(Math.Sqrt(a), Math.Sqrt(1 - a));
-        var d = R * c;
-        return Math.Abs(PythagDistance(d, myLatLng.alt - clientLatLng.alt));
+        return R * c;
+    }
+
+    public static double CalculateDistanceHaversine(LatLngPosition myLatLng, LatLngPosition clientLatLng)
+    {
+        if (myLatLng.lat == clientLatLng.lat || myLatLng.lng == clientLatLng.lng)
+            //the above will cause a divide by 0 error so this is protection against that....
+            //should be *almost* impossible...
+            return Math.Abs(myLatLng.alt - clientLatLng.alt);
+
+        var groundDistance = CalculateGroundDistanceHaversine(myLatLng, clientLatLng);
+        return Math.Abs(PythagDistance(groundDistance, myLatLng.alt - clientLatLng.alt));
     }
 
     //we have haversine great circle distance - but as they're aircraft we need to offset for height as that gives the real distance

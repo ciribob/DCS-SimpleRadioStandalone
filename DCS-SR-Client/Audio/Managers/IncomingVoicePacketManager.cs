@@ -115,6 +115,8 @@ namespace Ciribob.DCS.SimpleRadio.Standalone.Client.Audio.Managers
                 var irlRxInterference = ServerSettings.GetSettingAsBool(ServerSettingsKeys.IRL_RADIO_RX_INTERFERENCE);
                 var overrideEffectsOnGlobalFrequencies = ServerSettings.GetSettingAsBool(ServerSettingsKeys.RADIO_EFFECT_OVERRIDE);
                 var globalFrequencies = ServerSettings.GlobalFrequencies;
+                var ignoreLineOfSight = !ServerSettings.GetSettingAsBool(ServerSettingsKeys.LOS_ENABLED) ||
+                                        IsHfAmLineOfSightIgnored(udpVoicePacket);
 
                 // #TODO: Use a visitor(ish) pattern.
                 // Pass the packet to the different radios, have them individually check whether they want to handle it or not.
@@ -148,8 +150,6 @@ namespace Ciribob.DCS.SimpleRadio.Standalone.Client.Audio.Managers
                         out state,
                         out decryptable);
 
-                    var losLoss = 0.0f;
-
                     if (radio != null && state != null)
                     {
                         var receivedPowerDbm = globalFrequency? RadioCalculator.DefaultReceivedPowerDbm: double.PositiveInfinity;
@@ -160,9 +160,9 @@ namespace Ciribob.DCS.SimpleRadio.Standalone.Client.Audio.Managers
                                     .MIDS // IGNORE LOS and Distance for MIDS - we assume a Link16 Network is in place
                                 || globalFrequency
                                 || (
-                                    HasLineOfSight(udpVoicePacket, out losLoss)
+                                    HasLineOfSight(udpVoicePacket, ignoreLineOfSight)
                                     && InRange(udpVoicePacket.Guid, udpVoicePacket.Frequencies[i],
-                                        out receivedPowerDbm)
+                                        !ignoreLineOfSight, out receivedPowerDbm)
                                     && !blockedRadios.Contains(state.ReceivedOn)
                                 )
                             )
@@ -176,7 +176,6 @@ namespace Ciribob.DCS.SimpleRadio.Standalone.Client.Audio.Managers
                                 Decryptable = decryptable,
                                 Encryption = udpVoicePacket.Encryptions[i],
                                 Frequency = udpVoicePacket.Frequencies[i],
-                                LineOfSightLoss = losLoss,
                                 Modulation = udpVoicePacket.Modulations[i],
                                 ReceivedPowerDbm = receivedPowerDbm,
                                 ReceivingRadio = radio,
@@ -217,11 +216,6 @@ namespace Ciribob.DCS.SimpleRadio.Standalone.Client.Audio.Managers
                             ReceivedPowerDbm =
                                 destinationRadio
                                     .ReceivedPowerDbm,
-                            LineOfSightLoss =
-                                destinationRadio
-                                    .LineOfSightLoss, // Loss of 1.0 or greater is total loss
-
-
                             IsSecondary = destinationRadio.ReceivingState.IsSecondary
                         };
 
@@ -351,11 +345,8 @@ namespace Ciribob.DCS.SimpleRadio.Standalone.Client.Audio.Managers
 
         #region Airwave simulation
 
-        private bool HasLineOfSight(UDPVoicePacket udpVoicePacket, out float losLoss)
+        private static bool IsHfAmLineOfSightIgnored(UDPVoicePacket udpVoicePacket)
         {
-            losLoss = 0; //0 is NO LOSS
-            if (!ServerSettings.GetSettingAsBool(ServerSettingsKeys.LOS_ENABLED)) return true;
-
             //anything below 30 MHz and AM ignore (AM stand-in for actual HF modulations)
             for (var i = 0; i < udpVoicePacket.Frequencies.Length; i++)
                 if (udpVoicePacket.Modulations[i] == (int)Modulation.AM
@@ -363,45 +354,80 @@ namespace Ciribob.DCS.SimpleRadio.Standalone.Client.Audio.Managers
                     //assume HF is bouncing off the sky for now
                     return true;
 
-            SRClientBase transmittingClient;
-            if (Clients.TryGetValue(udpVoicePacket.Guid, out transmittingClient))
+            return false;
+        }
+
+        private bool HasLineOfSight(UDPVoicePacket udpVoicePacket, bool ignoreLineOfSight)
+        {
+            if (ignoreLineOfSight) return true;
+
+            if (Clients.TryGetValue(udpVoicePacket.Guid, out var transmittingClient))
             {
                 var myLatLng = Client.PlayerCoaltionLocationMetadata.LngLngPosition;
                 var clientLatLng = transmittingClient.LatLngPosition;
-                if (myLatLng == null || clientLatLng == null || !myLatLng.IsValid() || !clientLatLng.IsValid()) return true;
+                if (myLatLng == null || clientLatLng == null ||
+                    !myLatLng.IsValid() || !clientLatLng.IsValid())
+                    return true;
 
-                losLoss = transmittingClient.LineOfSightLoss;
-                return transmittingClient.LineOfSightLoss < 1.0f; // 1.0 or greater  is TOTAL loss
+                // 1.0 or greater is total terrain loss. Smooth-earth diffraction is applied separately.
+                return transmittingClient.LineOfSightLoss < 1.0f;
             }
 
-            losLoss = 0;
             return false;
         }
-        private bool InRange(string transmissingClientGuid, double frequencyHz, out double receivePowerDbm)
+
+        private bool InRange(string transmissingClientGuid, double frequencyHz, bool applyDiffraction,
+            out double receivePowerDbm)
         {
             receivePowerDbm = double.PositiveInfinity;
-            if (!ServerSettings.GetSettingAsBool(ServerSettingsKeys.DISTANCE_ENABLED))
+            var distanceEnabled = ServerSettings.GetSettingAsBool(ServerSettingsKeys.DISTANCE_ENABLED);
+
+            if (!distanceEnabled && !applyDiffraction)
             {
                 receivePowerDbm = RadioCalculator.DefaultReceivedPowerDbm;
                 return true;
             }
 
-            if (Clients.TryGetValue(transmissingClientGuid, out var transmittingClient))
+            if (!Clients.TryGetValue(transmissingClientGuid, out var transmittingClient))
             {
-                double dist = 0;
-                var myLatLng = Client.PlayerCoaltionLocationMetadata.LngLngPosition;
-                var clientLatLng = transmittingClient.LatLngPosition;
-                //No DCS Position - do we have LotATC Position?
-                if (myLatLng == null || clientLatLng == null || !myLatLng.IsValid() || !clientLatLng.IsValid()) return true;
+                if (distanceEnabled) return false;
 
-                //Calculate with Haversine (distance over ground) + Pythagoras (crow flies distance)
-                dist = RadioCalculator.CalculateDistanceHaversine(myLatLng, clientLatLng);
-                receivePowerDbm = RadioCalculator.ReceivedPowerDbm(dist, frequencyHz);
-
-                return receivePowerDbm > RadioCalculator.RXSensitivityDbm;
+                receivePowerDbm = RadioCalculator.DefaultReceivedPowerDbm;
+                return true;
             }
 
-            return false;
+            var myLatLng = Client.PlayerCoaltionLocationMetadata.LngLngPosition;
+            var clientLatLng = transmittingClient.LatLngPosition;
+            var hasValidPosition = myLatLng != null && clientLatLng != null &&
+                                   myLatLng.IsValid() && clientLatLng.IsValid();
+
+            if (distanceEnabled)
+            {
+                //No DCS Position - do we have LotATC Position?
+                if (!hasValidPosition) return true;
+
+                //Calculate with Haversine (distance over ground) + Pythagoras (crow flies distance)
+                var dist = RadioCalculator.CalculateDistanceHaversine(myLatLng, clientLatLng);
+                receivePowerDbm = RadioCalculator.ReceivedPowerDbm(dist, frequencyHz);
+            }
+            else
+            {
+                receivePowerDbm = RadioCalculator.DefaultReceivedPowerDbm;
+            }
+
+            if (applyDiffraction && hasValidPosition)
+            {
+                var groundDistance = RadioCalculator.CalculateGroundDistanceHaversine(myLatLng, clientLatLng);
+                var diffractionLossDb = ItuP526Diffraction.DiffractionLossDb(
+                    groundDistance,
+                    frequencyHz,
+                    clientLatLng.alt,
+                    myLatLng.alt);
+
+                receivePowerDbm -= diffractionLossDb;
+            }
+
+            return receivePowerDbm > RadioCalculator.RXSensitivityDbm;
         }
 
         #endregion Airwave simulation

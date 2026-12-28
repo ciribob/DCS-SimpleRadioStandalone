@@ -7,7 +7,6 @@ public class RadioReceivingPriority
     public bool Decryptable;
     public byte Encryption;
     public double Frequency;
-    public float LineOfSightLoss;
     public short Modulation;
     public double ReceivedPowerDbm;
     public DCSRadio ReceivingRadio;

@@ -156,7 +156,6 @@ public sealed class UDPClientAudioProcessor
                                 Encryption = encryptions[0],
                                 Volume = 1,
                                 Decryptable = true,
-                                LineOfSightLoss = 0,
                                 ReceivedPowerDbm = 0,
                                 ReceivedRadio = sendingOn,
                             }

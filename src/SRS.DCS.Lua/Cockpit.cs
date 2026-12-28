@@ -23,15 +23,23 @@ internal static unsafe class Cockpit
         CreateRegister("list_indication", ListIndication),
         CreateRegister("list_cockpit_params", L => CallCockpit(L, "list_cockpit_params")),
         CreateRegister("get_param", GetParam),
-        CreateRegister("close", Close),
-        new()
+        CreateRegister("close", Close)
     ];
 
     // require("srs.cockpit")
     [UnmanagedCallersOnly(EntryPoint = "luaopen_srs_cockpit")]
     public static int LuaOpen(IntPtr L)
     {
-        new State(L).Register("srs_cockpit", registry);
+        var lua = new State(L);
+        try
+        {
+            lua.Register("srs_cockpit", registry);
+        }
+        catch (Exception)
+        {
+            lua.Push(false);
+        }
+
         return 1;
     }
 

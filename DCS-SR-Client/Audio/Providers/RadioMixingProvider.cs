@@ -213,19 +213,31 @@ public sealed class RadioMixingProvider : ISampleProvider, ITransmissionFrameSin
 
                     using var ambientNoiseBuffer = new PooledArray<float>(longestSegmentLength);
                     using var selfNoiseBuffer = new PooledArray<float>(longestSegmentLength);
-                    ambientNoiseBuffer.Length = 0;
-                    selfNoiseBuffer.Length = 0;
+                    
                     if (Radio != null && Radio.modulation.IsTransmittable())
                     {
                         if (AmbientNoiseProvider != null && Radio.modulation.IsAnalog() && double.IsFinite(Radio.freq) && Radio.freq >= 100_000 /*100kHz*/)
                         {
                             ambientNoiseBuffer.Length = AmbientNoiseProvider.Read(ambientNoiseBuffer.Span, Radio.freq);
                         }
+                        else
+                        {
+                            ambientNoiseBuffer.Length = 0;
+                        }
 
                         if (SelfNoiseProvider != null && !Radio.modulation.IsDigital())
                         {
                             selfNoiseBuffer.Length = SelfNoiseProvider.Read(selfNoiseBuffer.Span, Radio.freq);
                         }
+                        else
+                        {
+                            selfNoiseBuffer.Length = 0;
+                        }
+                    }
+                    else
+                    {
+                        ambientNoiseBuffer.Length = 0;
+                        selfNoiseBuffer.Length = 0;
                     }
 
                     pipeline.ProcessSegments(targetSpan, segmentsToProcess, ambientNoiseBuffer.Span, selfNoiseBuffer.Span, Radio?.model);

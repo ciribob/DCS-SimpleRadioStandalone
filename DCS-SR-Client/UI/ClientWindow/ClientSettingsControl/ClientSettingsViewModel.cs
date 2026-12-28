@@ -334,17 +334,6 @@ public class ClientSettingsViewModel : PropertyChangedBaseClass, IHandle<NewUnit
         }
     }
 
-
-    public int VOXMode
-    {
-        get => _globalSettings.GetClientSettingInt(GlobalSettingsKeys.VOXMode);
-        set
-        {
-            _globalSettings.SetClientSetting(GlobalSettingsKeys.VOXMode, value);
-            NotifyPropertyChanged();
-        }
-    }
-
     public double VOXMinimumRMS
     {
         get => _globalSettings.GetClientSettingDouble(GlobalSettingsKeys.VOXMinimumDB);
@@ -1144,7 +1133,6 @@ public class ClientSettingsViewModel : PropertyChangedBaseClass, IHandle<NewUnit
 
         NotifyPropertyChanged(nameof(VOXEnabled));
         NotifyPropertyChanged(nameof(VOXMinimimumTXTime));
-        NotifyPropertyChanged(nameof(VOXMode));
         NotifyPropertyChanged(nameof(VOXMinimumRMS));
 
         NotifyPropertyChanged(nameof(AllowTransmissionsRecording));

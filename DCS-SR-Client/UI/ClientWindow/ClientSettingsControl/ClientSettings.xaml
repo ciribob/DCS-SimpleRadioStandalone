@@ -269,7 +269,6 @@
                                 <RowDefinition />
                                 <RowDefinition />
                                 <RowDefinition />
-                                <RowDefinition />
 
                             </Grid.RowDefinitions>
 
@@ -327,46 +326,9 @@
                                    Grid.Column="0"
                                    HorizontalContentAlignment="Center"
                                    VerticalContentAlignment="Center"
-                                   Content="{x:Static p:Resources.VOXMode}" />
-
-                            <StackPanel Grid.Row="2"
-                                        Grid.Column="1" Margin="10">
-
-                                <Slider x:Name="VOXMode"
-                                        TickPlacement="BottomRight"
-                                        SmallChange="1"
-                                        LargeChange="1"
-                                        IsSnapToTickEnabled="True"
-                                        TickFrequency="1"
-                                        VerticalAlignment="Center"
-                                        VerticalContentAlignment="Center"
-                                        Maximum="3"
-                                        Value="{Binding VOXMode, Mode=TwoWay}"
-                                        Minimum="0"
-                                        ToolTip="{x:Static p:Resources.ToolTipVOXSensitivity}"
-                                        IsEnabled="True" />
-                                <Grid>
-                                    <Grid.ColumnDefinitions>
-                                        <ColumnDefinition Width="*" />
-                                        <ColumnDefinition Width="*" />
-                                        <ColumnDefinition Width="*" />
-                                        <ColumnDefinition Width="*" />
-                                    </Grid.ColumnDefinitions>
-                                    <Label Grid.Column="0" FontSize="10" Content="{x:Static p:Resources.VOXModeHigher}"
-                                           HorizontalAlignment="Left" />
-                                    <Label Grid.Column="3" FontSize="10" Content="{x:Static p:Resources.VOXModeLower}"
-                                           HorizontalAlignment="Right" />
-                                </Grid>
-
-                            </StackPanel>
-
-                            <Label Grid.Row="3"
-                                   Grid.Column="0"
-                                   HorizontalContentAlignment="Center"
-                                   VerticalContentAlignment="Center"
                                    Content="{x:Static p:Resources.VOXMinimumRMS}" />
 
-                            <StackPanel Grid.Row="3"
+                            <StackPanel Grid.Row="2"
                                         Grid.Column="1" Margin="10">
 
                                 <Slider x:Name="VOXMinimumRMS"

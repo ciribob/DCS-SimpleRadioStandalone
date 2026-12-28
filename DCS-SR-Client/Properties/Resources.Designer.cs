@@ -407,10 +407,8 @@ namespace Ciribob.DCS.SimpleRadio.Standalone.Client.Properties {
         /// <summary>
         ///   Looks up a localized string similar to Dark Mode.
         /// </summary>
-        public static string DarkMode
-        {
-            get
-            {
+        public static string DarkMode {
+            get {
                 return ResourceManager.GetString("DarkMode", resourceCulture);
             }
         }
@@ -3432,33 +3430,6 @@ namespace Ciribob.DCS.SimpleRadio.Standalone.Client.Properties {
         public static string VOXMinimumRMSLower {
             get {
                 return ResourceManager.GetString("VOXMinimumRMSLower", resourceCulture);
-            }
-        }
-        
-        /// <summary>
-        ///   Looks up a localized string similar to Voice Detection Sensitivity.
-        /// </summary>
-        public static string VOXMode {
-            get {
-                return ResourceManager.GetString("VOXMode", resourceCulture);
-            }
-        }
-        
-        /// <summary>
-        ///   Looks up a localized string similar to Higher.
-        /// </summary>
-        public static string VOXModeHigher {
-            get {
-                return ResourceManager.GetString("VOXModeHigher", resourceCulture);
-            }
-        }
-        
-        /// <summary>
-        ///   Looks up a localized string similar to Lower.
-        /// </summary>
-        public static string VOXModeLower {
-            get {
-                return ResourceManager.GetString("VOXModeLower", resourceCulture);
             }
         }
     }

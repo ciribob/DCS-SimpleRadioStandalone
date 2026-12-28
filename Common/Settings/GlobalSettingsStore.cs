@@ -121,7 +121,6 @@ public class GlobalSettingsStore : ObservableSettingsStore<GlobalSettingsKeys>
         { GlobalSettingsKeys.DisallowedAudioTone.ToString(), "false" },
 
         { GlobalSettingsKeys.VOX.ToString(), "false" },
-        { GlobalSettingsKeys.VOXMode.ToString(), "3" },
         { GlobalSettingsKeys.VOXMinimumTime.ToString(), "300" },
         { GlobalSettingsKeys.VOXMinimumDB.ToString(), "-59.0" },
 

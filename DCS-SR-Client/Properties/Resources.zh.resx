@@ -1160,15 +1160,6 @@ https://github.com/ciribob/DCS-SimpleRadioStandalone/releases/latest</value>
   <data name="VOXMinimumRMSLower" xml:space="preserve">
     <value>更低</value>
   </data>
-  <data name="VOXMode" xml:space="preserve">
-    <value>感应激活灵敏度</value>
-  </data>
-  <data name="VOXModeHigher" xml:space="preserve">
-    <value>更高</value>
-  </data>
-  <data name="VOXModeLower" xml:space="preserve">
-    <value>更低</value>
-  </data>
   <data name="OverlayPresetCreate" xml:space="preserve">
     <value>创建预设</value>
   </data>
@@ -1277,10 +1268,10 @@ https://github.com/ciribob/DCS-SimpleRadioStandalone/releases/latest</value>
   <data name="InstructorMode" xml:space="preserve">
     <value>教练模式</value>
   </data>
-  <data name="ClientWindowTitile" xml:space="preserve">
-    <value>已连接的客户端</value>
-  </data>
   <data name="DarkMode" xml:space="preserve">
     <value>深色模式</value>
+  </data>
+  <data name="ClientWindowTitile" xml:space="preserve">
+    <value>已连接的客户端</value>
   </data>
 </root>

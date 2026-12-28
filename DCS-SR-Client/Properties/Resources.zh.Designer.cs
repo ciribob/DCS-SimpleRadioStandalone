@@ -3259,32 +3259,5 @@ namespace Ciribob.DCS.SimpleRadio.Standalone.Client.Properties {
                 return ResourceManager.GetString("VOXMinimumRMSLower", resourceCulture);
             }
         }
-        
-        /// <summary>
-        ///   Looks up a localized string similar to 感应激活灵敏度.
-        /// </summary>
-        public static string VOXMode {
-            get {
-                return ResourceManager.GetString("VOXMode", resourceCulture);
-            }
-        }
-        
-        /// <summary>
-        ///   Looks up a localized string similar to 更高.
-        /// </summary>
-        public static string VOXModeHigher {
-            get {
-                return ResourceManager.GetString("VOXModeHigher", resourceCulture);
-            }
-        }
-        
-        /// <summary>
-        ///   Looks up a localized string similar to 更低.
-        /// </summary>
-        public static string VOXModeLower {
-            get {
-                return ResourceManager.GetString("VOXModeLower", resourceCulture);
-            }
-        }
     }
 }

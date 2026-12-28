@@ -93,7 +93,6 @@ namespace Ciribob.DCS.SimpleRadio.Standalone.Common.Settings
         RecordingFormat,
         DisallowedAudioTone,
         VOX,
-        VOXMode,
         VOXMinimumTime,
         VOXMinimumDB,
 

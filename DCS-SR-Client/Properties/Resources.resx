@@ -1153,15 +1153,6 @@ Requires Tx or Rx Effects On</value>
   <data name="VOXMinimumRMSLower" xml:space="preserve">
     <value>Lower</value>
   </data>
-  <data name="VOXMode" xml:space="preserve">
-    <value>Voice Detection Sensitivity</value>
-  </data>
-  <data name="VOXModeHigher" xml:space="preserve">
-    <value>Higher</value>
-  </data>
-  <data name="VOXModeLower" xml:space="preserve">
-    <value>Lower</value>
-  </data>
   <data name="OverlayPresetCreate" xml:space="preserve">
     <value>Create</value>
   </data>

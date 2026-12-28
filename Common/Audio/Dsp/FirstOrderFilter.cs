@@ -79,6 +79,7 @@ namespace Ciribob.DCS.SimpleRadio.Standalone.Common.Audio.Dsp
                 var sample = source[i];
                 ly_n1 = (float)(lb0 * sample + lb1 * lx_n1 - la1 * ly_n1);
                 lx_n1 = sample;
+                destination[i] = ly_n1;
             }
 
             y_n1 = ly_n1;

@@ -345,6 +345,14 @@ public sealed class ClientStateSingleton : PropertyChangedBaseClass, IHandle<TCP
     public bool IsPttPressed => _ptt || DcsPlayerRadioInfo.ptt;
     public bool IsIntercomPttPressed => _intercomPtt;
 
+    public void UpdatePTTState()
+    {
+        //inhibit for up to 5 seconds since the last message from VAICOM if active.
+        var pttActive = !InhibitTX.InhibitTX || (TimeSpan.FromTicks(DateTime.Now.Ticks - InhibitTX.LastReceivedAt) >= TimeSpan.FromSeconds(5));
+
+        DcsPlayerRadioInfo.UpdatePTT(pttActive && IsPttPressed, pttActive && _intercomPtt);
+    }
+
     public void StartPTTListening()
     {
         _ptt = false;
@@ -595,10 +603,7 @@ public sealed class ClientStateSingleton : PropertyChangedBaseClass, IHandle<TCP
         _intercomPtt = intercomPtt;
         _ptt = ptt;
 
-        //inhibit for up to 5 seconds since the last message from VAICOM if active.
-        var pttActive = !InhibitTX.InhibitTX || (TimeSpan.FromTicks(DateTime.Now.Ticks - InhibitTX.LastReceivedAt) >= TimeSpan.FromSeconds(5));
-
-        DcsPlayerRadioInfo.UpdatePTT(pttActive && _ptt, pttActive && _intercomPtt);
+        UpdatePTTState();
     }
     #endregion
 }

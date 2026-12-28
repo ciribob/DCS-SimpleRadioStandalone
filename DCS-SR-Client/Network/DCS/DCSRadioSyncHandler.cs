@@ -571,6 +571,8 @@ public class DCSRadioSyncHandler : IHandle<EAMConnectedMessage>, IHandle<EAMDisc
         else
             playerRadioInfo.ptt = message.ptt;
 
+        _clientStateSingleton.UpdatePTTState();
+
         //HANDLE IFF/TRANSPONDER UPDATE
         //TODO tidy up the IFF/Transponder handling and this giant function in general as its silly big :(
 

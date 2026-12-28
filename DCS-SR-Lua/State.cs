@@ -1,7 +1,6 @@
 ﻿using Ciribob.DCS.SimpleRadio.Standalone.Common.Network;
 using System;
 using System.Collections.Generic;
-using System.Linq;
 using System.Runtime.InteropServices;
 using System.Text;
 
@@ -69,32 +68,45 @@ namespace Ciribob.DCS.SimpleRadio.Standalone.Lua
             Handle = state;
         }
 
+        /// <summary>
+        /// Pushes a table with the functions, for luaopen_* to return. It's also in the global of that name, as with
+        /// luaL_register, unless a script already uses the name for something else.
+        /// </summary>
         public void Register(string name, IEnumerable<Native.Register> registrar)
         {
-            Native.luaL_register(Handle, name, registrar.ToArray());
-        }
-
-        public string CheckString(int arg)
-        {
-            
-            UIntPtr len;
-            var bytes = Native.luaL_checklstring(Handle, arg, out len);
-            if (len == 0)
+            Push(name);
+            Native.lua_rawget(Handle, Native.LUA_GLOBALSINDEX);
+            var existing = Native.lua_type(Handle, -1);
+            if (existing != Native.Types.LUA_TTABLE)
             {
-                return string.Empty;
+                Native.lua_settop(Handle, -2);
+                Native.lua_createtable(Handle, 0, 0);
             }
 
+            foreach (var entry in registrar)
+            {
+                // the delegates are in static fields, so the pointers stay valid
+                Native.lua_pushcclosure(Handle, Marshal.GetFunctionPointerForDelegate(entry.function), 0);
+                SetField(-2, entry.name);
+            }
+
+            if (existing == Native.Types.LUA_TNIL)
+            {
+                Push(name);
+                Native.lua_pushvalue(Handle, -2);
+                Native.lua_rawset(Handle, Native.LUA_GLOBALSINDEX);
+            }
+        }
+
+        /// <summary>The argument as text. Throws if it isn't: only call it where that is caught.</summary>
+        public string CheckString(int arg)
+        {
+            // numbers count as text, as always in Lua
+            if (Native.lua_type(Handle, arg) is not (Native.Types.LUA_TSTRING or Native.Types.LUA_TNUMBER))
+                throw new ArgumentException($"argument {arg} must be a string");
+
+            var bytes = Native.lua_tolstring(Handle, arg, out var len);
             return Marshal.PtrToStringUTF8(bytes, (int)len);
-        }
-
-        public int CheckInteger(int arg)
-        {
-            return (int)Native.luaL_checkinteger(Handle, arg);
-        }
-
-        public double CheckNumber(int arg)
-        {
-            return Native.luaL_checknumber(Handle, arg);
         }
 
         public void Push(string value)
@@ -142,11 +154,6 @@ namespace Ciribob.DCS.SimpleRadio.Standalone.Lua
         public void SetField(int index, string field)
         {
             Native.lua_setfield(Handle, index, field);
-        }
-
-        public int TypError(int index, string expected)
-        {
-            return Native.luaL_typerror(Handle, index, expected);
         }
     }
 }

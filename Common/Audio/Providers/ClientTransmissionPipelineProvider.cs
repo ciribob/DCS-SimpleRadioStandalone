@@ -66,6 +66,7 @@ namespace Ciribob.DCS.SimpleRadio.Standalone.Common.Audio.Providers
 
 
             TxRadioModel radioModel = null;
+            RadioEffect txEffectProvider = null;
 
             // Always run so we keep the effects chain warm.
             if (IsIntercomLike(frame.Receiver.Modulation))
@@ -85,14 +86,15 @@ namespace Ciribob.DCS.SimpleRadio.Standalone.Common.Audio.Providers
             
             if (radioModel != null)
             {
-                radioModel.TxEffectProvider.Bypass = RadioEffectsRatio == 0;
-                radioModel.TxEffectProvider.Mix = RadioEffectsRatio;
+                txEffectProvider = BuildRadioPipeline(radioModel, frame.Receiver);
+                txEffectProvider.Bypass = RadioEffectsRatio == 0;
+                txEffectProvider.Mix = RadioEffectsRatio;
             }
 
             // Apply the transmission model.
             using var wetBuffer = new PooledArray<float>(dryBuffer.Length);
             var samplesRead = provider.Read(wetBuffer.Span);
-            radioModel?.TxEffectProvider.Process(wetBuffer.Span.Slice(0, samplesRead));
+            txEffectProvider?.Process(wetBuffer.Span.Slice(0, samplesRead));
 
             // Now finalize.
             ISampleProvider wetProvider = new TransmissionProvider(wetBuffer.Memory);

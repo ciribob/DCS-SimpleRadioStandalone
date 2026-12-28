@@ -42,11 +42,8 @@ jobs:
         name: DCS-SimpleRadioStandalone-${{ steps.artifact-slug.outputs.slug }}-unsigned
         path: install-build
         retention-days: 1
-  # Disabled for now, like the SignPath job in release.yml. The scan needs the signed files, so it is skipped too.
-  # To switch on: replace "if: false" with
-  #   if: ${{ github.event_name != 'pull_request' && github.repository == 'ciribob/DCS-SimpleRadioStandalone' }}
   sign:
-    if: false
+    if: ${{ github.event_name != 'pull_request' && github.repository == 'ciribob/DCS-SimpleRadioStandalone' }}
     permissions:
       actions: read
       contents: read

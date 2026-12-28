@@ -28,7 +28,7 @@ jobs:
       install-zip-id: ${{ steps.upload.outputs.artifact-id }}
     steps:
     - name: submit signing request
-      uses: signpath/github-action-submit-signing-request@v2
+      uses: signpath/github-action-submit-signing-request@v3
       with:
         api-token: '${{ secrets.api-token }}'
         organization-id: '${{ secrets.organization-id }}'

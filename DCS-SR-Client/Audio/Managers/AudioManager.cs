@@ -68,10 +68,6 @@ public class AudioManager : IHandle<SRClientUpdateMessage>, ITransmissionFrameSi
     private BufferedWaveProvider _micWaveOutBuffer;
 
     private ClientAudioProvider _passThroughAudioProvider;
-    private readonly INoiseProvider noiseSource = new ITU_P372_18_NoiseProvider()
-    {
-        SampleRate = Constants.OUTPUT_SAMPLE_RATE
-    };
 
     private List<PanningSampleProvider> _pannedRadios;
     private List<RadioMixingProvider> _radioMixers;
@@ -529,10 +525,7 @@ public class AudioManager : IHandle<SRClientUpdateMessage>, ITransmissionFrameSi
         
         for (var i = 0; i < _clientStateSingleton.DcsPlayerRadioInfo.radios.Length; i++)
         {
-            var radioMixer = new RadioMixingProvider(Constants.OutputWaveFormat, i)
-            {
-                AmbientNoiseProvider = noiseSource
-            };
+            var radioMixer = new RadioMixingProvider(Constants.OutputWaveFormat, i);
             var pannedRadio = new PanningSampleProvider(radioMixer)
             {
                 Pan = GetRadioPanning(i),
@@ -616,10 +609,19 @@ public class AudioManager : IHandle<SRClientUpdateMessage>, ITransmissionFrameSi
 
     public void TickClients(TimeSpan duration)
     {
-        noiseSource.Advance(duration);
-        foreach (var client in _clientsBufferedAudio)
+        var clients = _clientsBufferedAudio;
+        foreach (var client in clients)
         {
             client.Value.Tick(duration);
+        }
+
+        var radioMixers = _radioMixers;
+        if (radioMixers != null)
+        {
+            foreach (var radio in radioMixers)
+            {
+                radio.Advance(duration);
+            }
         }
     }
 

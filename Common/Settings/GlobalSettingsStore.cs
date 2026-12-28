@@ -29,7 +29,7 @@ public class GlobalSettingsStore : ObservableSettingsStore<GlobalSettingsKeys>
         { GlobalSettingsKeys.SettingsProfiles.ToString(), new[] { "default.cfg" } }
     };
 
-    private static readonly int CurrentVersion = 1;
+    private static readonly int CurrentVersion = 2;
 
     private readonly Dictionary<string, string> defaultGlobalSettings = new()
     {

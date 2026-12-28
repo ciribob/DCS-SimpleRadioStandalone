@@ -38,14 +38,6 @@ public class RadioCalculator
         => TransmissonPowerdBm + TxAntennaGainDbi + RxAntennaGainDbi
         - FreeSpaceLossDb(distanceMeters, frequencyHz);
 
-    // Noise amplitude relative to nominal voice RMS, for a receiver margin above sensitivity.
-    // SNR(dB) = marginDb  =>  amplitude ratio = 10^(-marginDb/20)
-    public static double StaticAmplitudeRatio(double receivedPowerDbm, double sensitivityDbm)
-    {
-        var attenuationDbm = -(receivedPowerDbm - sensitivityDbm);
-        return double.IsFinite(attenuationDbm) ? Decibels.DecibelsToLinear(attenuationDbm) : 0f;
-    }
-
     public static double FrequencyToWaveLength(double frequencyHz)
         => SpeedOfLight / frequencyHz;
 

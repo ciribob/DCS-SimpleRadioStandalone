@@ -46,8 +46,16 @@ namespace Ciribob.DCS.SimpleRadio.Standalone.Common.Audio.Providers
                 store.GetSettingAsBool(ServerSettingsKeys.IRL_RADIO_RX_INTERFERENCE));
         }
 
+        public sealed record GlobalSettings(int voiceRmsTargetDbFS)
+        {
+            public static GlobalSettings Load(GlobalSettingsStore store) => new(
+                Math.Clamp(store.GetClientSettingInt(GlobalSettingsKeys.IncomingAudioAGCTarget), -60, 0));
+        }
+
         private ProfileSettings profileSettings;
         private ServerSettings serverSettings;
+
+        private GlobalSettings globalSettings;
         private bool disposedValue;
 
         private readonly DcBlockerEffect amDcBlocker = new()
@@ -59,8 +67,10 @@ namespace Ciribob.DCS.SimpleRadio.Standalone.Common.Audio.Providers
 
         public ClientEffectsPipeline()
         {
-
-            var profileStore = GlobalSettingsStore.Instance.ProfileSettingsStore;
+            var globalStore = GlobalSettingsStore.Instance;
+            globalStore.OnSettingChanged += OnGlobalSettingChanged;
+            globalSettings = GlobalSettings.Load(globalStore);
+            var profileStore = globalStore.ProfileSettingsStore;
             profileStore.OnSettingChanged += OnProfileSettingChanged;
             profileSettings = ProfileSettings.Load(profileStore);
 
@@ -71,6 +81,15 @@ namespace Ciribob.DCS.SimpleRadio.Standalone.Common.Audio.Providers
             amDcBlocker.Configure(Constants.OutputWaveFormat);
             gainEffect.Configure(Constants.OutputWaveFormat);
             
+        }
+
+        private void OnGlobalSettingChanged(object store, GlobalSettingsStore.SettingChangedEventArgs e)
+        {
+            globalSettings = e.Key switch
+            {
+                GlobalSettingsKeys.IncomingAudioAGCTarget => globalSettings with { voiceRmsTargetDbFS = Math.Clamp((int)e.Value, -60, 0) },
+                _ => globalSettings
+            };
         }
 
         private void OnProfileSettingChanged(object store, ProfileSettingsStore.SettingChangedEventArgs e)
@@ -156,47 +175,46 @@ namespace Ciribob.DCS.SimpleRadio.Standalone.Common.Audio.Providers
                 .Where(p => double.IsFinite(p))
                 .DefaultIfEmpty(double.NaN)
                 .Max();
-            var userNoiseGainDb = profileSettings.NoiseGainDb;
 
-            // #TODO: Link to the AGC, compute per receiver over a long window.
-            const int voiceReferenceRmsDb = -14; // dbFS, typ. speech
-            if (ambientNoise.Length > 0)
+            var longestNoiseLength = Math.Max(ambientNoise.Length, selfNoise.Length);
+            if (longestNoiseLength > 0)
             {
+                // #TODO: Link to the AGC, compute per receiver over a long window.
+                var voiceReferenceRmsDb = globalSettings.voiceRmsTargetDbFS; // dbFS, typ. speech
+                var noiseBaseGainDb = profileSettings.NoiseGainDb + voiceReferenceRmsDb;
 
-                var kTbDbm = RadioCalculator.ThermalNoisePowerDbm(RadioCalculator.DefaultReceiverBandwidthHz);
-                
-                
+                using var noiseBuffer = new PooledArray<float>(longestNoiseLength);
 
-                var ambientGainDb = voiceReferenceRmsDb + kTbDbm - (double.IsFinite(refPowerDbm) ? refPowerDbm : radioModel.RXSensitivityDbm) + userNoiseGainDb;
-
-#if false // This is for the self-noise.
-                // Need to apply noise reduction.
-                // For this, we need to correctly route the signals and the noise separately.
-                // Then we can get the highest RMS, and compute the amount of noise reduction from there.
-                // Not perfect, should be good enough in most instances.
-                var noiseGainLinear = Decibels.DecibelsToLinear(radioModel.NoiseGain + profileSettings.NoiseGainDb);
-                if (!double.IsNaN(refPowerDbm) && segments.Count > 0)
+                if (ambientNoise.Length > 0)
                 {
-                    
-                    const double staticCutoffMarginDb = 50;
-                    var marginDb = Math.Max(0, refPowerDbm - radioModel.RXSensitivityDbm);
-                    if (marginDb < staticCutoffMarginDb)
-                    {
-                        var ratio = RadioCalculator.StaticAmplitudeRatio(refPowerDbm, radioModel.RXSensitivityDbm);
-                        var noiseRms = Math.Sqrt(TensorPrimitives.SumOfSquares(ambientNoise) / ambientNoise.Length);
-                        if (noiseRms > 0)
-                        {
-                            noiseGainLinear += Decibels.DecibelsToLinear(voiceReferenceRmsDb) * ratio;
-                        }
-                    }
-                }
-#endif
+                    var kTbDbm = RadioCalculator.ThermalNoisePowerDbm(RadioCalculator.DefaultReceiverBandwidthHz);
 
-                using (var adjustedAmbientNoise = new PooledArray<float>(ambientNoise.Length))
-                {
+                    var ambientGainDb = noiseBaseGainDb + kTbDbm - (double.IsFinite(refPowerDbm) ? refPowerDbm : radioModel.RXSensitivityDbm);
                     var ambientLinearGain = (float)Decibels.DecibelsToLinear(ambientGainDb);
-                    TensorPrimitives.Multiply(ambientNoise, ambientLinearGain, adjustedAmbientNoise.Span);
-                    Mix(drySpan, adjustedAmbientNoise.Span);
+
+                    var adjustedAmbientNoise = noiseBuffer.Span.Slice(0, ambientNoise.Length);
+                    TensorPrimitives.Multiply(ambientNoise, ambientLinearGain, adjustedAmbientNoise);
+                    Mix(drySpan, adjustedAmbientNoise);
+                }
+
+                if (selfNoise.Length > 0)
+                {
+                    var selfAttenuationDb = radioModel.NoiseGain;
+                    var attenuationDbm = -(refPowerDbm - radioModel.RXSensitivityDbm);
+                    if (double.IsFinite(attenuationDbm))
+                    {
+                        // Make sure we cannot 'gain' noise accidentally.
+                        attenuationDbm = Math.Min(0, attenuationDbm);
+
+                        // The previously set value acts as a floor - we cannot go below it.
+                        selfAttenuationDb = Math.Max((float)attenuationDbm, selfAttenuationDb);
+                    }
+
+                    var selfNoiseGainDb = noiseBaseGainDb + selfAttenuationDb;
+                    var adjustedSelfNoise = noiseBuffer.Span.Slice(0, selfNoise.Length);
+                    var selfLinearGain = (float)Decibels.DecibelsToLinear(selfNoiseGainDb);
+                    TensorPrimitives.Multiply(selfNoise, selfLinearGain, adjustedSelfNoise);
+                    Mix(drySpan, adjustedSelfNoise);
                 }
             }
 

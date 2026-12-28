@@ -152,7 +152,7 @@ namespace Ciribob.DCS.SimpleRadio.Standalone.Client.Audio.Managers
 
                     if (radio != null && state != null)
                     {
-                        var receivedPowerDbm = double.PositiveInfinity;
+                        var receivedPowerDbm = globalFrequency? 0: double.PositiveInfinity;
                         if (
                                 radio.modulation == Modulation.INTERCOM
                                 || radio.modulation ==
@@ -380,7 +380,12 @@ namespace Ciribob.DCS.SimpleRadio.Standalone.Client.Audio.Managers
         private bool InRange(string transmissingClientGuid, double frequencyHz, out double receivePowerDbm)
         {
             receivePowerDbm = double.PositiveInfinity;
-            if (!ServerSettings.GetSettingAsBool(ServerSettingsKeys.DISTANCE_ENABLED)) return true;
+            if (!ServerSettings.GetSettingAsBool(ServerSettingsKeys.DISTANCE_ENABLED))
+            {
+                receivePowerDbm = 0;
+                return true;
+            }
+
             if (Clients.TryGetValue(transmissingClientGuid, out var transmittingClient))
             {
                 double dist = 0;

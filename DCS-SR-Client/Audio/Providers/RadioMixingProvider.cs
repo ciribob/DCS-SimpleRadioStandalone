@@ -54,8 +54,8 @@ public sealed class RadioMixingProvider : ISampleProvider, ITransmissionFrameSin
 
     private Settings settings;
 
-    public INoiseProvider AmbientNoiseProvider { get; init; }
-    public INoiseProvider SelfNoiseProvider { get; init; }
+    private INoiseProvider AmbientNoiseProvider { get; init; }
+    private INoiseProvider SelfNoiseProvider { get; init; }
 
     //  private readonly WaveFileWriter waveWriter;
     public RadioMixingProvider(WaveFormat waveFormat, int radioId)
@@ -74,9 +74,16 @@ public sealed class RadioMixingProvider : ISampleProvider, ITransmissionFrameSin
         };
         effectsProvider = effectsBuffer.ToSampleProvider();
         _cachedAudioEffectsProvider = CachedAudioEffectProvider.Instance;
+        SelfNoiseProvider = new RadioDeviceNoiseProvider()
+        {
+            SampleRate = WaveFormat.SampleRate
+        };
 
+        AmbientNoiseProvider = new ITU_P372_18_NoiseProvider()
+        {
+            SampleRate = WaveFormat.SampleRate
+        };
 
-        
         var profileSettings = GlobalSettingsStore.Instance.ProfileSettingsStore;
         profileSettings.OnSettingChanged += OnProfileSettingChanged;
         settings = Settings.Load(profileSettings);
@@ -206,19 +213,21 @@ public sealed class RadioMixingProvider : ISampleProvider, ITransmissionFrameSin
                     targetSpan.Clear();
 
                     using var ambientNoiseBuffer = new PooledArray<float>(longestSegmentLength);
-                    ambientNoiseBuffer.Span.Clear();
-                    if (Radio != null && AmbientNoiseProvider != null)
-                    {
-                        ambientNoiseBuffer.Length = AmbientNoiseProvider.Read(ambientNoiseBuffer.Span, Radio.freq);
-                    }
-
                     using var selfNoiseBuffer = new PooledArray<float>(longestSegmentLength);
-                    selfNoiseBuffer.Span.Clear();
-                    if (Radio != null && SelfNoiseProvider != null)
+                    ambientNoiseBuffer.Length = 0;
+                    selfNoiseBuffer.Length = 0;
+                    if (Radio != null && Radio.modulation.IsTransmittable())
                     {
-                        selfNoiseBuffer.Length = SelfNoiseProvider.Read(selfNoiseBuffer.Span, Radio.freq);
-                    }
+                        if (AmbientNoiseProvider != null && Radio.modulation.IsAnalog() && double.IsFinite(Radio.freq) && Radio.freq >= 100_000 /*100kHz*/)
+                        {
+                            ambientNoiseBuffer.Length = AmbientNoiseProvider.Read(ambientNoiseBuffer.Span, Radio.freq);
+                        }
 
+                        if (SelfNoiseProvider != null && !Radio.modulation.IsDigital())
+                        {
+                            selfNoiseBuffer.Length = SelfNoiseProvider.Read(selfNoiseBuffer.Span, Radio.freq);
+                        }
+                    }
 
                     pipeline.ProcessSegments(targetSpan, segmentsToProcess, ambientNoiseBuffer.Span, selfNoiseBuffer.Span, Radio?.model);
 
@@ -231,14 +240,17 @@ public sealed class RadioMixingProvider : ISampleProvider, ITransmissionFrameSin
 
                     // To maintain legacy behavior, recorder does not have tones added in.
                     recordableSegments = _audioRecordingManager.Filter(segmentsToProcess);
-                    
-                    using var recorderBuffer = new PooledArray<float>(longestSegmentLength);
-                    recorderBuffer.Span.Clear();
 
-                    // Always run so it stays coherent with the main pipeline.
-                    // Append client audio will filter based on whether recording is active or not.
-                    recorderTapPipeline.ProcessSegments(recorderBuffer.Span, recordableSegments, ambientNoiseBuffer.Span, selfNoiseBuffer.Span, Radio?.model);
-                    _audioRecordingManager.AppendClientAudio(recorderBuffer.Span, radioId);
+                    if (recordableSegments.Count > 0)
+                    {
+                        using var recorderBuffer = new PooledArray<float>(longestSegmentLength);
+                        recorderBuffer.Span.Clear();
+
+                        // Always run so it stays coherent with the main pipeline.
+                        // Append client audio will filter based on whether recording is active or not.
+                        recorderTapPipeline.ProcessSegments(recorderBuffer.Span, recordableSegments, ambientNoiseBuffer.Span, selfNoiseBuffer.Span, Radio?.model);
+                        _audioRecordingManager.AppendClientAudio(recorderBuffer.Span, radioId);
+                    }
                 }
                 catch (Exception e)
                 {
@@ -408,5 +420,11 @@ public sealed class RadioMixingProvider : ISampleProvider, ITransmissionFrameSin
         // Do not change this code. Put cleanup code in 'Dispose(bool disposing)' method
         Dispose(disposing: true);
         GC.SuppressFinalize(this);
+    }
+
+    internal void Advance(TimeSpan duration)
+    {
+        SelfNoiseProvider?.Advance(duration);
+        AmbientNoiseProvider?.Advance(duration);
     }
 }

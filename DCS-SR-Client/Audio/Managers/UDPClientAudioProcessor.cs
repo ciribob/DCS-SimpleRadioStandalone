@@ -157,7 +157,7 @@ public sealed class UDPClientAudioProcessor
                                 Volume = 1,
                                 Decryptable = true,
                                 LineOfSightLoss = 0,
-                                ReceivedPowerDbm = double.PositiveInfinity,
+                                ReceivedPowerDbm = 0,
                                 ReceivedRadio = sendingOn,
                             }
                         ],

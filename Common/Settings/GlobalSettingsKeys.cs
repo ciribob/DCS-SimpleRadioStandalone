@@ -90,7 +90,6 @@ namespace Ciribob.DCS.SimpleRadio.Standalone.Common.Settings
         AllowRecording,
         RecordAudio,
         SingleFileMixdown,
-        RecordingQuality,
         RecordingFormat,
         DisallowedAudioTone,
         VOX,

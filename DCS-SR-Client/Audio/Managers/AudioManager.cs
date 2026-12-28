@@ -531,7 +531,7 @@ public class AudioManager : IHandle<SRClientUpdateMessage>, ITransmissionFrameSi
         {
             var radioMixer = new RadioMixingProvider(Constants.OutputWaveFormat, i)
             {
-                NoiseProvider = noiseSource
+                AmbientNoiseProvider = noiseSource
             };
             var pannedRadio = new PanningSampleProvider(radioMixer)
             {

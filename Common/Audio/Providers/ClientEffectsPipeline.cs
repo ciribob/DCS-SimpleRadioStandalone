@@ -96,7 +96,7 @@ namespace Ciribob.DCS.SimpleRadio.Standalone.Common.Audio.Providers
 
         private IDictionary<string, RxRadioModel> RxRadioModels { get; } = new Dictionary<string, RxRadioModel>();
 
-        public int ProcessSegments(Span<float> audioOut, IReadOnlyList<TransmissionFrame> segments, ReadOnlySpan<float> noise, string modelName = null)
+        public int ProcessSegments(Span<float> audioOut, IReadOnlyList<TransmissionFrame> segments, ReadOnlySpan<float> ambientNoise, string modelName = null)
         {
             using var drySourceBuffer = new PooledArray<float>(audioOut.Length);
             var drySpan = drySourceBuffer.Span;
@@ -150,8 +150,9 @@ namespace Ciribob.DCS.SimpleRadio.Standalone.Common.Audio.Providers
                 RxRadioModels.Add(desiredName, radioModel);
             }
 
-
-            if (noise.Length > 0)
+            // #TODO: Link to the AGC, compute per receiver over a long window.
+            const int voiceReferenceRmsDb = -14; // dbFS, typ. speech
+            if (ambientNoise.Length > 0)
             {
                 // Increase noise volume based on SNR.
                 var refPowerDbm = segments
@@ -167,25 +168,25 @@ namespace Ciribob.DCS.SimpleRadio.Standalone.Common.Audio.Providers
                 var noiseGainLinear = Decibels.DecibelsToLinear(radioModel.NoiseGain + profileSettings.NoiseGainDb);
                 if (!double.IsNaN(refPowerDbm) && segments.Count > 0)
                 {
-                    // #TODO: Link to the AGC, compute per receiver over a long window.
-                    const double voiceReferenceRms = 0.2; // -14dBFS, typ. speech.
+                    
                     const double staticCutoffMarginDb = 50;
                     var marginDb = Math.Max(0, refPowerDbm - radioModel.RXSensitivityDbm);
                     if (marginDb < staticCutoffMarginDb)
                     {
                         var ratio = RadioCalculator.StaticAmplitudeRatio(refPowerDbm, radioModel.RXSensitivityDbm);
-                        var noiseRms = Math.Sqrt(TensorPrimitives.SumOfSquares(noise) / noise.Length);
+                        var noiseRms = Math.Sqrt(TensorPrimitives.SumOfSquares(ambientNoise) / ambientNoise.Length);
                         if (noiseRms > 0)
                         {
-                            noiseGainLinear += voiceReferenceRms * ratio;
+                            noiseGainLinear += Decibels.DecibelsToLinear(voiceReferenceRmsDb) * ratio;
                         }
                     }
                 }
 
-                using (var adjustedNoise = new PooledArray<float>(noise.Length))
+                using (var adjustedAmbientNoise = new PooledArray<float>(ambientNoise.Length))
                 {
-                    TensorPrimitives.Multiply(noise, (float)noiseGainLinear, adjustedNoise.Span);
-                    Mix(drySpan, adjustedNoise.Span);
+                    var ambientLinearGain = (float)Decibels.DecibelsToLinear(voiceReferenceRmsDb + profileSettings.NoiseGainDb);
+                    TensorPrimitives.Multiply(ambientNoise, ambientLinearGain, adjustedAmbientNoise.Span);
+                    Mix(drySpan, adjustedAmbientNoise.Span);
                 }
             }
 

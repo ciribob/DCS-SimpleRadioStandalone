@@ -54,7 +54,7 @@ public sealed class RadioMixingProvider : ISampleProvider, ITransmissionFrameSin
 
     private Settings settings;
 
-    public INoiseProvider NoiseProvider { get; init; }
+    public INoiseProvider AmbientNoiseProvider { get; init; }
 
     //  private readonly WaveFileWriter waveWriter;
     public RadioMixingProvider(WaveFormat waveFormat, int radioId)
@@ -204,14 +204,14 @@ public sealed class RadioMixingProvider : ISampleProvider, ITransmissionFrameSin
                     var targetSpan = mixBuffer.AsSpan(availableInBuffer, longestSegmentLength);
                     targetSpan.Clear();
 
-                    using var noiseBuffer = new PooledArray<float>(longestSegmentLength);
-                    noiseBuffer.Span.Clear();
-                    if (Radio != null && NoiseProvider != null)
+                    using var ambientNoiseBuffer = new PooledArray<float>(longestSegmentLength);
+                    ambientNoiseBuffer.Span.Clear();
+                    if (Radio != null && AmbientNoiseProvider != null)
                     {
-                        noiseBuffer.Length = NoiseProvider.Read(noiseBuffer.Span, Radio.freq);
+                        ambientNoiseBuffer.Length = AmbientNoiseProvider.Read(ambientNoiseBuffer.Span, Radio.freq);
                     }
 
-                    pipeline.ProcessSegments(targetSpan, segmentsToProcess, noiseBuffer.Span, Radio?.model);
+                    pipeline.ProcessSegments(targetSpan, segmentsToProcess, ambientNoiseBuffer.Span, Radio?.model);
 
                     //now clip all mixing
                     AudioManipulationHelper.ClipArray(targetSpan);
@@ -228,7 +228,7 @@ public sealed class RadioMixingProvider : ISampleProvider, ITransmissionFrameSin
 
                     // Always run so it stays coherent with the main pipeline.
                     // Append client audio will filter based on whether recording is active or not.
-                    recorderTapPipeline.ProcessSegments(recorderBuffer.Span, recordableSegments, noiseBuffer.Span, Radio?.model);
+                    recorderTapPipeline.ProcessSegments(recorderBuffer.Span, recordableSegments, ambientNoiseBuffer.Span, Radio?.model);
                     _audioRecordingManager.AppendClientAudio(recorderBuffer.Span, radioId);
                 }
                 catch (Exception e)

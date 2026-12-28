@@ -19,11 +19,25 @@ namespace Ciribob.DCS.SimpleRadio.Standalone.Common.Audio.Providers
     // #TODO: ISampleProvider?
     public sealed class ClientTransmissionPipelineProvider : IDisposable
     {
+        private readonly GlobalSettingsStore _globalSettings = GlobalSettingsStore.Instance;
+        private readonly AutomaticGainControlEffect radioChainAgc = new();
+        private readonly LimiterEffect outputLimiter = new();
+
         public ClientTransmissionPipelineProvider()
         {
             LoadTones();
 
-            var profileStore = GlobalSettingsStore.Instance.ProfileSettingsStore;
+            outputLimiter.CeilingDb = -0.5f;
+            outputLimiter.LookaheadMs = 1f;
+            outputLimiter.Configure(Constants.OutputWaveFormat);
+            radioChainAgc.Configure(Constants.OutputWaveFormat);
+
+            _globalSettings.OnSettingChanged += OnGlobalSettingChanged;
+            OnGlobalSettingChanged(_globalSettings, new(GlobalSettingsKeys.IncomingAudioAGC, _globalSettings.GetClientSettingBool(GlobalSettingsKeys.IncomingAudioAGC)));
+            OnGlobalSettingChanged(_globalSettings, new(GlobalSettingsKeys.IncomingAudioAGCTarget, _globalSettings.GetClientSettingInt(GlobalSettingsKeys.IncomingAudioAGCTarget)));
+            OnGlobalSettingChanged(_globalSettings, new(GlobalSettingsKeys.IncomingAudioAGCLevelMax, _globalSettings.GetClientSettingInt(GlobalSettingsKeys.IncomingAudioAGCLevelMax)));
+
+            var profileStore = _globalSettings.ProfileSettingsStore;
             profileStore.OnSettingChanged += OnProfileSettingChanged;
 
             // Apply initial settings.
@@ -52,13 +66,30 @@ namespace Ciribob.DCS.SimpleRadio.Standalone.Common.Audio.Providers
             }
         }
 
+        private void ApplyGainControl(Span<float> buffer)
+        {
+            radioChainAgc.Process(buffer);
+            outputLimiter.Process(buffer);
+        }
+
         public void Process(TransmissionFrame frame)
         {
-            // descriptor here is only used for the settings - audioOut has the audio we want to process.
-            if (frame.Receiver.NoAudioEffects)
-                return;
-
             var audioOut = frame.Audio.Span;
+
+            if (frame.Receiver.NoAudioEffects)
+            {
+                // Still apply normalization.
+                try
+                {
+                    ApplyGainControl(audioOut);
+                }
+                catch (Exception e)
+                {
+                    Logger.Error(e, "Failed to apply audio normalization");
+                }
+                return;
+            }
+            
             // Dry/original provider
             using var dryBuffer = new PooledArray<float>(audioOut.Length);
             audioOut.CopyTo(dryBuffer.Span);
@@ -96,20 +127,23 @@ namespace Ciribob.DCS.SimpleRadio.Standalone.Common.Audio.Providers
             var samplesRead = provider.Read(wetBuffer.Span);
             txEffectProvider?.Process(wetBuffer.Span.Slice(0, samplesRead));
 
-            // Now finalize.
-            ISampleProvider wetProvider = new TransmissionProvider(wetBuffer.Memory);
-
-            wetProvider = new ClippingProvider(wetProvider, -1, 1);
-            // Mix dry and wet, and apply volume on the end result.
-            var mixer = wetProvider;
-
-            using var mixerBuffer = new PooledArray<float>(wetBuffer.Length);
+            // Normalize the post-radio-model level and limit peaks before passing
+            // the audio to the receiver/recording paths.
+            var outputSpan = wetBuffer.Span.Slice(0, samplesRead);
             try
             {
-                samplesRead = mixer.Read(mixerBuffer.Span);
-                mixerBuffer.Span.Slice(0, samplesRead).CopyTo(audioOut);
+                if (samplesRead > 0)
+                {
+                    ApplyGainControl(outputSpan);
+                    outputSpan.CopyTo(audioOut);
+                }
+
+                if (samplesRead < audioOut.Length)
+                {
+                    audioOut.Slice(samplesRead).Clear();
+                }
             }
-            catch(Exception e)
+            catch (Exception e)
             {
                 Logger.Error(e, "Failed to process client audio: ");
                 // Something borked - reset for the next packet(s).
@@ -223,6 +257,22 @@ namespace Ciribob.DCS.SimpleRadio.Standalone.Common.Audio.Providers
             return radioModel;
         }
 
+        private void OnGlobalSettingChanged(object store, GlobalSettingsStore.SettingChangedEventArgs e)
+        {
+            switch (e.Key)
+            {
+                case GlobalSettingsKeys.IncomingAudioAGC:
+                    radioChainAgc.Bypass = !(bool)e.Value;
+                    break;
+                case GlobalSettingsKeys.IncomingAudioAGCTarget:
+                    radioChainAgc.TargetDb = (int)e.Value;
+                    break;
+                case GlobalSettingsKeys.IncomingAudioAGCLevelMax:
+                    radioChainAgc.MaxGainDb = (int)e.Value;
+                    break;
+            }
+        }
+
         private void OnProfileSettingChanged(object store, ProfileSettingsStore.SettingChangedEventArgs e)
         {
             switch (e.Key)
@@ -297,7 +347,8 @@ namespace Ciribob.DCS.SimpleRadio.Standalone.Common.Audio.Providers
             {
                 if (disposing)
                 {
-                    GlobalSettingsStore.Instance.ProfileSettingsStore.OnSettingChanged -= OnProfileSettingChanged;
+                    _globalSettings.OnSettingChanged -= OnGlobalSettingChanged;
+                    _globalSettings.ProfileSettingsStore.OnSettingChanged -= OnProfileSettingChanged;
                 }
 
                 disposedValue = true;

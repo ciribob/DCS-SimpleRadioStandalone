@@ -7,7 +7,6 @@ using System.Numerics;
 using System.Runtime.InteropServices;
 using Ciribob.DCS.SimpleRadio.Standalone.Common.Audio.Utility;
 using Ciribob.DCS.SimpleRadio.Standalone.Common.Helpers;
-using NAudio.Effects;
 using Ciribob.DCS.SimpleRadio.Standalone.Common.Audio.Providers;
 using Ciribob.DCS.SimpleRadio.Standalone.Common;
 using System.Collections.Immutable;
@@ -24,7 +23,6 @@ public sealed class ClientAudioProvider : AudioProvider, IDisposable
     private readonly ClientTransmissionPipelineProvider[] RadioProcessors = new ClientTransmissionPipelineProvider[Constants.MAX_RADIOS];
 
     private readonly JitterBufferProviderInterface jitter;
-    private readonly AutomaticGainControlEffect automaticGainControl;
     private readonly Dictionary<string, int> ambientEffectsProgress = new();
 
     private readonly Func<int, ITransmissionFrameSink> receiverLocator;
@@ -41,22 +39,15 @@ public sealed class ClientAudioProvider : AudioProvider, IDisposable
     {
         var waveFormat = Constants.OutputWaveFormat;
         jitter = new(waveFormat);
-        automaticGainControl = new();
-        automaticGainControl.Configure(waveFormat);
         this.receiverLocator = receiverLocator;
 
         var profileStore = GlobalSettingsStore.Instance.ProfileSettingsStore;
         profileStore.OnSettingChanged += OnProfileSettingChanged;
-        GlobalSettingsStore.Instance.OnSettingChanged += OnGlobalSettingChanged;
 
         // Initial settings.
         OnProfileSettingChanged(profileStore, new(ProfileSettingsKeys.AmbientCockpitNoiseEffect, profileStore.GetClientSettingBool(ProfileSettingsKeys.AmbientCockpitNoiseEffect)));
         OnProfileSettingChanged(profileStore, new(ProfileSettingsKeys.AmbientCockpitNoiseEffectVolume, profileStore.GetClientSettingFloat(ProfileSettingsKeys.AmbientCockpitNoiseEffectVolume)));
         OnProfileSettingChanged(profileStore, new(ProfileSettingsKeys.AmbientCockpitIntercomNoiseEffect, profileStore.GetClientSettingBool(ProfileSettingsKeys.AmbientCockpitIntercomNoiseEffect)));
-
-        OnGlobalSettingChanged(GlobalSettingsStore.Instance, new(GlobalSettingsKeys.IncomingAudioAGC, GlobalSettingsStore.Instance.GetClientSettingBool(GlobalSettingsKeys.IncomingAudioAGC)));
-        OnGlobalSettingChanged(GlobalSettingsStore.Instance, new(GlobalSettingsKeys.IncomingAudioAGCTarget, GlobalSettingsStore.Instance.GetClientSettingInt(GlobalSettingsKeys.IncomingAudioAGCTarget)));
-        OnGlobalSettingChanged(GlobalSettingsStore.Instance, new(GlobalSettingsKeys.IncomingAudioAGCLevelMax, GlobalSettingsStore.Instance.GetClientSettingInt(GlobalSettingsKeys.IncomingAudioAGCLevelMax)));
     }
 
     private void OnProfileSettingChanged(object store, ProfileSettingsStore.SettingChangedEventArgs e)
@@ -71,22 +62,6 @@ public sealed class ClientAudioProvider : AudioProvider, IDisposable
                 break;
             case ProfileSettingsKeys.AmbientCockpitIntercomNoiseEffect:
                 ambientCockpitIntercomEffectEnabled = (bool)e.Value;
-                break;
-        }
-    }
-
-    private void OnGlobalSettingChanged(object store, GlobalSettingsStore.SettingChangedEventArgs e)
-    {
-        switch (e.Key)
-        {
-            case GlobalSettingsKeys.IncomingAudioAGC:
-                automaticGainControl.Bypass = !(bool)e.Value;
-                break;
-            case GlobalSettingsKeys.IncomingAudioAGCTarget:
-                automaticGainControl.TargetDb = (int)e.Value;
-                break;
-            case GlobalSettingsKeys.IncomingAudioAGCLevelMax:
-                automaticGainControl.MaxGainDb = (int)e.Value;
                 break;
         }
     }
@@ -239,7 +214,6 @@ public sealed class ClientAudioProvider : AudioProvider, IDisposable
         
         // Preprocess phase - coherent across all receivers, this is what happened on the *sender* side
         // (ie what the mic picked up).
-        automaticGainControl.Process(frame.Voice.Span);
 
         // Always compute and advance ambient, so that it's coherent.
         using var ambientBuffer = new PooledArray<float>(frame.Voice.Length);
@@ -311,7 +285,6 @@ public sealed class ClientAudioProvider : AudioProvider, IDisposable
         {
             if (disposing)
             {
-                GlobalSettingsStore.Instance.OnSettingChanged -= OnGlobalSettingChanged;
                 GlobalSettingsStore.Instance.ProfileSettingsStore.OnSettingChanged -= OnProfileSettingChanged;
 
                 foreach (var radioDsp in RadioProcessors)

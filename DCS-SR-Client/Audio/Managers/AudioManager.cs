@@ -566,16 +566,20 @@ public class AudioManager : IHandle<SRClientUpdateMessage>, ITransmissionFrameSi
 
             _volumeSampleProvider = null;
 
-            foreach (var mixer in _radioMixers)
+            if (_radioMixers != null)
             {
-                using (mixer)
+                foreach (var mixer in _radioMixers)
                 {
-                    // Dispose.
+                    using (mixer)
+                    {
+                        // Dispose.
+                    }
                 }
-            }
 
-            _radioMixers = new();
-            _pannedRadios = new();
+                _radioMixers = null;
+            }
+            
+            _pannedRadios = null;
 
             _finalMixdown?.RemoveAllMixerInputs();
             _finalMixdown = null;

@@ -32,8 +32,7 @@ public sealed class SRS
 
     private readonly static Native.Register[] _registry = [
         State.CreateRegister("start_srs", Start_SRS),
-        State.CreateRegister("get_srs_path", Get_SRS_Path),
-        new()
+        State.CreateRegister("get_srs_path", Get_SRS_Path)
     ];
 
     [UnmanagedCallersOnly(EntryPoint = "luaopen_srs")]
@@ -49,12 +48,10 @@ public sealed class SRS
             SRSVersion.SetHost(typeof(SRS).Assembly);
 
             // push constants.
-            lua.Push(SRSVersion.Current);
-            lua.SetField(-2, "VERSION");
+            lua.SetField("VERSION", SRSVersion.Current);
         }
         catch (Exception e)
         {
-            // Never lua_error in here: it jumps out of the catch, and .NET crashes DCS at a later exception
             Logger.Error(e, "Error in open");
             lua.Push(false);
         }
@@ -76,7 +73,9 @@ public sealed class SRS
         var lua = new State(state);
         try
         {
-            var host = lua.CheckString(1);
+            if (!lua.TryGetString(1, out var host))
+                throw new ArgumentException("the server's address must be a string");
+
             Logger.Trace("start_srs({host})", host);
             if (IsRunning())
             {

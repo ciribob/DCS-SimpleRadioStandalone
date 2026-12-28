@@ -125,13 +125,13 @@ public abstract class AudioBackendTests
         public long Frames => Interlocked.Read(ref _frames);
         public WaveFormat WaveFormat { get; } = WaveFormat.CreateIeeeFloatWaveFormat(rate, channels);
 
-        public int Read(float[] buffer, int offset, int count)
+        public int Read(Span<float> buffer)
         {
             if (Frames > failAfter) throw new InvalidOperationException("no more sound");
-            for (var i = 0; i < count / channels; i++, _frames++)
+            for (var i = 0; i < buffer.Length / channels; i++, _frames++)
             for (var channel = 0; channel < channels; channel++)
-                buffer[offset + i * channels + channel] = (float)(0.1 * Math.Sin(_frames * 2 * Math.PI * pitch / rate));
-            return count;
+                buffer[i * channels + channel] = (float)(0.1 * Math.Sin(_frames * 2 * Math.PI * pitch / rate));
+            return buffer.Length;
         }
     }
 }
@@ -167,7 +167,7 @@ public abstract class CableBackendTests : AudioBackendTests
     [DataRow(16000, 1)]
     public void WhatIsPlayedIsRecorded(int rate, int channels)
     {
-        var heard = new List<short>();
+        var heard = new List<float>();
         using (var microphone = Backend.OpenInput(Input, MicrophoneRate, sound => heard.AddRange(sound.ToArray())))
         using (var speakers = Backend.OpenOutput(Output, new Source(rate, channels, pitch: 440), Buffer))
         {
@@ -181,7 +181,7 @@ public abstract class CableBackendTests : AudioBackendTests
         var pitch = sound.Zip(sound.Skip(1), (a, b) => a < 0 && b >= 0).Count(up => up) /
                     (sound.Length / (double)MicrophoneRate);
         Assert.AreEqual(440, pitch, 5);
-        Assert.IsTrue(sound.Max() > 1000, $"level {sound.Max()}");
+        Assert.IsTrue(sound.Max() > 0.03f, $"level {sound.Max()}");
     }
 
     [TestMethod]

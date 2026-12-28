@@ -1,5 +1,6 @@
 ﻿using System;
 using System.Collections.Generic;
+using System.Globalization;
 using SRS.Settings.Files;
 
 namespace SRS.Settings;
@@ -10,6 +11,7 @@ public sealed record ClientSettings
 {
     private const string Client = "Client Settings";
     private const string Network = "Network Settings";
+    private const string LoudnessKey = "IncomingAudioAGCTargetDB";
 
     /// <summary>The names in global.cfg.</summary>
     public static readonly SettingsMap<ClientSettings> Map = CreateMap();
@@ -46,15 +48,13 @@ public sealed record ClientSettings
     public string MicOutputDeviceId { get; init; } = "";
     public double SpeakerBoost { get; init; } = 0.514;
     public bool Denoise { get; init; } = true;
-    public int DenoiseAttenuation { get; init; } = -30;
     public bool IncomingAudioAGC { get; init; } = true;
-    public int IncomingAudioAGCTarget { get; init; } = 14000;
-    public int IncomingAudioAGCDecrement { get; init; } = -60;
+
+    /// <summary>How loud received voices are made, in dBFS.</summary>
+    public int IncomingAudioAGCTarget { get; init; } = -8;
+
     public int IncomingAudioAGCLevelMax { get; init; } = 40;
-    public bool IncomingAudioDenoise { get; init; } = true;
-    public int IncomingAudioDenoiseAttenuation { get; init; } = -30;
     public bool VOX { get; init; }
-    public int VOXMode { get; init; } = 3;
     public int VOXMinimumTime { get; init; } = 300;
     public double VOXMinimumDb { get; init; } = -59.0;
 
@@ -62,7 +62,6 @@ public sealed record ClientSettings
     public bool AllowRecording { get; init; }
     public bool RecordAudio { get; init; }
     public bool SingleFileMixdown { get; init; }
-    public string RecordingQuality { get; init; } = "V3";
     public string RecordingFormat { get; init; } = "mp3";
     public bool DisallowedAudioTone { get; init; }
 
@@ -108,27 +107,18 @@ public sealed record ClientSettings
         m.Text(Client, "MicAudioOutputDeviceId", s => s.MicOutputDeviceId, (s, v) => s with { MicOutputDeviceId = v });
         m.Double(Client, "SpeakerBoost", s => s.SpeakerBoost, (s, v) => s with { SpeakerBoost = v });
         m.Bool(Client, "Denoise", s => s.Denoise, (s, v) => s with { Denoise = v });
-        m.Int(Client, "DenoiseAttenuation", s => s.DenoiseAttenuation, (s, v) => s with { DenoiseAttenuation = v });
         m.Bool(Client, "IncomingAudioAGC", s => s.IncomingAudioAGC, (s, v) => s with { IncomingAudioAGC = v });
-        m.Int(Client, "IncomingAudioAGCTarget", s => s.IncomingAudioAGCTarget,
-            (s, v) => s with { IncomingAudioAGCTarget = v });
-        m.Int(Client, "IncomingAudioAGCDecrement", s => s.IncomingAudioAGCDecrement,
-            (s, v) => s with { IncomingAudioAGCDecrement = v });
+        m.Int(Client, LoudnessKey, s => s.IncomingAudioAGCTarget, (s, v) => s with { IncomingAudioAGCTarget = v },
+            max: 0);
         m.Int(Client, "IncomingAudioAGCLevelMax", s => s.IncomingAudioAGCLevelMax,
             (s, v) => s with { IncomingAudioAGCLevelMax = v });
-        m.Bool(Client, "IncomingAudioDenoise", s => s.IncomingAudioDenoise,
-            (s, v) => s with { IncomingAudioDenoise = v });
-        m.Int(Client, "IncomingAudioDenoiseAttenuation", s => s.IncomingAudioDenoiseAttenuation,
-            (s, v) => s with { IncomingAudioDenoiseAttenuation = v });
         m.Bool(Client, "VOX", s => s.VOX, (s, v) => s with { VOX = v });
-        m.Int(Client, "VOXMode", s => s.VOXMode, (s, v) => s with { VOXMode = v });
         m.Int(Client, "VOXMinimumTime", s => s.VOXMinimumTime, (s, v) => s with { VOXMinimumTime = v });
         m.Double(Client, "VOXMinimumDB", s => s.VOXMinimumDb, (s, v) => s with { VOXMinimumDb = v });
 
         m.Bool(Client, "AllowRecording", s => s.AllowRecording, (s, v) => s with { AllowRecording = v });
         m.Bool(Client, "RecordAudio", s => s.RecordAudio, (s, v) => s with { RecordAudio = v });
         m.Bool(Client, "SingleFileMixdown", s => s.SingleFileMixdown, (s, v) => s with { SingleFileMixdown = v });
-        m.Text(Client, "RecordingQuality", s => s.RecordingQuality, (s, v) => s with { RecordingQuality = v });
         m.Text(Client, "RecordingFormat", s => s.RecordingFormat, (s, v) => s with { RecordingFormat = v });
         m.Bool(Client, "DisallowedAudioTone", s => s.DisallowedAudioTone, (s, v) => s with { DisallowedAudioTone = v });
         m.Bool(Client, "VAICOMTXInhibitEnabled", s => s.AllowTransmitInhibit, (s, v) => s with { AllowTransmitInhibit = v });
@@ -142,5 +132,20 @@ public sealed record ClientSettings
         {
             m.Int(Network, key, get, set, 0, 65535);
         }
+    }
+
+    /// <summary>
+    ///     Up to 2.5.0.0 the loudness was a level of 16 bit samples, under another name. That one stays as it is, for those who
+    ///     go back: to 2.5.0.0, -8 would be next to nothing.
+    /// </summary>
+    internal static void TakeOverLoudness(ConfigFile file)
+    {
+        if (file.Get(Client, LoudnessKey) != null) return;
+        if (!int.TryParse(file.Get(Client, "IncomingAudioAGCTarget"), NumberStyles.Integer, CultureInfo.InvariantCulture,
+                out var old)) return;
+
+        // 14000, which was the default, becomes -8
+        var decibels = old > 0 ? (int)Math.Floor(20 * Math.Log10(Math.Min(old, short.MaxValue) / (double)short.MaxValue)) : old;
+        file.Set(Client, LoudnessKey, decibels.ToString(CultureInfo.InvariantCulture));
     }
 }

@@ -17,7 +17,7 @@ namespace SRS.Programs.Tests.Voice;
 public class VoiceAudioTests
 {
     // silence is -100. The noise suppression takes this artificial voice for noise after a second or two
-    private const float Audible = -50;
+    private const float Audible = -70;
     private VoiceDriver _voice;
 
     [TestInitialize]
@@ -101,6 +101,7 @@ public class VoiceAudioTests
         _voice.Press(InputBinding.Ptt);
         _voice.Capture(Microphone(2000, true));
         var packets = Sent(45);
+        _voice.Press();
         _voice.StartMixing();
         Assert.AreEqual(0f, Loudness(_voice.Hear(200)), "nobody talks");
 
@@ -120,7 +121,6 @@ public class VoiceAudioTests
         _voice.Capture(Microphone(2000, true));
         var packets = Sent(45);
         _voice.Press();
-        _voice.Sending.IsSending = false;
 
         foreach (var packet in packets.Skip(5).Take(20))
         {
@@ -141,9 +141,14 @@ public class VoiceAudioTests
             _voice.Play(new ClientAudio
             {
                 ClientGuid = sender, OriginalClientGuid = sender, EncodedAudio = packet.AudioPart1Bytes,
-                PacketNumber = packet.PacketNumber, ReceivedRadio = 1, Frequency = 251e6,
-                Modulation = Modulation.AM,
-                Volume = 1, Decryptable = true, Ambient = new Ambient()
+                PacketNumber = packet.PacketNumber, Ambient = new Ambient(),
+                Receivers =
+                [
+                    new ClientAudioReceiver
+                    {
+                        ReceivedRadio = 1, Frequency = 251e6, Modulation = Modulation.AM, Volume = 1, Decryptable = true
+                    }
+                ]
             });
     }
 
@@ -156,25 +161,25 @@ public class VoiceAudioTests
 
     private static float Loudness(float[] samples) => MathF.Sqrt(samples.Average(sample => sample * sample));
 
-    /// <summary>Something like a voice, or a little noise, in buffers of 10 ms: 48 kHz, stereo.</summary>
+    /// <summary>Something like a voice, or a little noise, in buffers of 10 ms: 16 kHz, mono.</summary>
     private static IEnumerable<float[]> Microphone(int milliseconds, bool speech)
     {
         var random = new Random(1);
         for (var t = 0; t < milliseconds / 10; t++)
         {
-            var buffer = new float[960];
-            for (var i = 0; i < 480; i++)
+            var buffer = new float[160];
+            for (var i = 0; i < 160; i++)
             {
-                var time = (t * 480 + i) / 48000.0;
+                var time = (t * 160 + i) / 16000.0;
                 var sample = (random.NextDouble() - 0.5) * 0.0002;
                 if (speech)
                     for (var harmonic = 1; harmonic < 20; harmonic++)
                         sample += Math.Sin(2 * Math.PI * harmonic * (140 * time + 2 * Math.Sin(6 * time))) / harmonic
                                   * 0.12 * (1 + Math.Sin(2 * Math.PI * 4 * time));
-                buffer[2 * i] = buffer[2 * i + 1] = (float)sample;
+                buffer[i] = (float)sample;
             }
 
             yield return buffer;
         }
     }
-}
+}

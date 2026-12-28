@@ -2,7 +2,6 @@
 using System.Collections.Generic;
 using System.Runtime.Versioning;
 using NAudio.CoreAudioApi;
-using NAudio.Dmo;
 using NAudio.Wave;
 using NLog;
 
@@ -13,7 +12,6 @@ namespace SRS.Audio.Devices.Wasapi;
 public sealed class WasapiBackend : IAudioBackend
 {
     private static readonly Logger Logger = LogManager.GetCurrentClassLogger();
-    internal static readonly Lazy<bool> NeedsManagedResampler = new(LacksWindowsResampler);
 
     public IReadOnlyList<AudioDevice> Inputs()
     {
@@ -68,18 +66,24 @@ public sealed class WasapiBackend : IAudioBackend
 
     public IAudioStream OpenInput(string? deviceId, int sampleRate, AudioCaptured captured)
     {
-        return new WasapiInput(Input(deviceId), sampleRate, captured, NeedsManagedResampler.Value);
+        return new WasapiInput(Input(deviceId), sampleRate, captured);
     }
 
     public IAudioStream OpenOutput(string? deviceId, ISampleProvider source, TimeSpan buffer)
     {
-        var device = deviceId == null ? SRSWasapiOut.GetDefaultAudioEndpoint() : Find(deviceId);
-        return new WasapiOutput(device, source, buffer, NeedsManagedResampler.Value);
+        var device = deviceId == null ? Default(DataFlow.Render, Role.Console) : Find(deviceId);
+        return new WasapiOutput(device, source, buffer);
     }
 
     private static MMDevice Input(string? id)
     {
-        return id == null ? WasapiCapture.GetDefaultCaptureDevice() : Find(id);
+        return id == null ? Default(DataFlow.Capture, Role.Console) : Find(id);
+    }
+
+    private static MMDevice Default(DataFlow flow, Role role)
+    {
+        using var devices = new MMDeviceEnumerator();
+        return devices.GetDefaultAudioEndpoint(flow, role);
     }
 
     private static MMDevice Find(string id)
@@ -96,7 +100,7 @@ public sealed class WasapiBackend : IAudioBackend
             try
             {
                 // a device that can't tell its format can't be used either
-                using var client = device.AudioClient;
+                using var client = device.CreateAudioClient();
                 var format = client.MixFormat;
                 Logger.Info($"{logName} - {device.DeviceFriendlyName} {device.ID} " +
                             $"CHN:{format.Channels} Rate:{format.SampleRate}");
@@ -108,27 +112,5 @@ public sealed class WasapiBackend : IAudioBackend
             }
 
         return found;
-    }
-
-    // Version of Windows without bundled multimedia stuff as part of European anti-trust settlement
-    // https://support.microsoft.com/en-us/help/11529/what-is-a-windows-7-n-edition
-    private static bool LacksWindowsResampler()
-    {
-        if (WineDetector.IsRunningUnderWine())
-        {
-            Logger.Warn("WINE / Linux Detected - using inbuilt resampler");
-            return true;
-        }
-
-        try
-        {
-            new DmoResampler().Dispose();
-            return false;
-        }
-        catch (Exception)
-        {
-            Logger.Warn("Windows N Detected - using inbuilt resampler");
-            return true;
-        }
     }
 }

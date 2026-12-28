@@ -12,6 +12,9 @@
         <PackageReference Include="NLog" />
     </ItemGroup>
     <ItemGroup>
+        <InternalsVisibleTo Include="SRS.Client.Tests" />
+    </ItemGroup>
+    <ItemGroup>
         <ProjectReference Include="..\SRS.Protocol\SRS.Protocol.csproj" />
         <ProjectReference Include="..\SRS.Settings\SRS.Settings.csproj" />
     </ItemGroup>

@@ -2,7 +2,7 @@ using SRS.Protocol.Player;
 
 namespace SRS.Audio.Receiving;
 
-/// <summary>A voice packet, and how one of our radios receives it. It stays with its sound until that is mixed.</summary>
+/// <summary>A voice packet, and which of our radios receive it.</summary>
 internal sealed record ClientAudio
 {
     public byte[] EncodedAudio { get; init; }
@@ -16,13 +16,19 @@ internal sealed record ClientAudio
 
     public uint UnitId { get; init; }
     public Ambient Ambient { get; init; }
+    public ClientAudioReceiver[] Receivers { get; init; }
+}
 
+/// <summary>How one of our radios receives a voice.</summary>
+internal sealed record ClientAudioReceiver
+{
     /// <summary>The number of our radio, 0 is the intercom.</summary>
     public int ReceivedRadio { get; init; }
 
     public double Frequency { get; init; }
     public Modulation Modulation { get; init; }
     public short Encryption { get; init; }
+    public bool HasEncryption => Encryption > 0;
 
     /// <summary>Otherwise there is only noise.</summary>
     public bool Decryptable { get; init; }
@@ -34,9 +40,6 @@ internal sealed record ClientAudio
 
     public bool NoAudioEffects { get; init; }
 
-    /// <summary>How much of the range is used up: 0 is right beside us, and nothing is left from 1.</summary>
-    public double RangeLoss { get; init; }
-
-    /// <summary>0 is a full line of sight, 1 none.</summary>
-    public float LineOfSightLoss { get; init; }
+    /// <summary>How strong the signal is. Infinite where that doesn't matter, such as on the intercom.</summary>
+    public double ReceivedPowerDbm { get; init; } = double.PositiveInfinity;
 }

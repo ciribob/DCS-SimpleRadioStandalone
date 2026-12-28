@@ -1,5 +1,6 @@
 ﻿using System;
 using System.IO;
+using System.Runtime.InteropServices;
 using NAudio.Wave;
 using NLog;
 using SRS.Protocol;
@@ -64,18 +65,13 @@ public class CachedAudioEffect
                             reader.WaveFormat.SampleRate == RequiredFormat.SampleRate &&
                             reader.WaveFormat.Channels == 1)
                         {
-                            var tmpBytes = new byte[reader.Length];
-                            var read = reader.Read(tmpBytes, 0, tmpBytes.Length);
+                            var bytes = new byte[reader.Length];
+                            reader.ReadExactly(bytes);
                             Logger.Info(
                                 $"Read Effect {audioEffect} from Stream Successfully - Format {reader.WaveFormat}");
 
-                            //convert to short  - 16 - then to float 32
-                            var tmpShort = PCM16.ByteArrayToShortArray(tmpBytes);
-
-                            //now to float
-                            AudioEffectFloat = PCM16.ShortPCM16ArrayToFloat32Array(tmpShort);
-
-                            RMS = Decibels.CalculateRMS(AudioEffectFloat, 0, AudioEffectFloat.Length);
+                            AudioEffectFloat = ToFloats(MemoryMarshal.Cast<byte, short>(bytes));
+                            RMS = Decibels.CalculateRMS(AudioEffectFloat);
 
                             Loaded = true;
                         }
@@ -97,18 +93,13 @@ public class CachedAudioEffect
                             reader.WaveFormat.SampleRate == RequiredFormat.SampleRate &&
                             reader.WaveFormat.Channels == 1)
                         {
-                            var tmpBytes = new byte[reader.Length];
-                            var read = reader.Read(tmpBytes, 0, tmpBytes.Length);
+                            var bytes = new byte[reader.Length];
+                            reader.ReadExactly(bytes);
                             Logger.Info(
                                 $"Read Effect {audioEffect} from {file} Successfully - Format {reader.WaveFormat}");
 
-                            //convert to short  - 16 - then to float 32
-                            var tmpShort = PCM16.ByteArrayToShortArray(tmpBytes);
-
-                            //now to float
-                            AudioEffectFloat = PCM16.ShortPCM16ArrayToFloat32Array(tmpShort);
-                            
-                            RMS = Decibels.CalculateRMS(AudioEffectFloat, 0, AudioEffectFloat.Length);
+                            AudioEffectFloat = ToFloats(MemoryMarshal.Cast<byte, short>(bytes));
+                            RMS = Decibels.CalculateRMS(AudioEffectFloat);
 
                             Loaded = true;
                         }
@@ -152,5 +143,12 @@ public class CachedAudioEffect
     public override string ToString()
     {
         return Text;
+    }
+
+    private static float[] ToFloats(ReadOnlySpan<short> samples)
+    {
+        var floats = new float[samples.Length];
+        for (var i = 0; i < samples.Length; i++) floats[i] = samples[i] / 32768f;
+        return floats;
     }
 }

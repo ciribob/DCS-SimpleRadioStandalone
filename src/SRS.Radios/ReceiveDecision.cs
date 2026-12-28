@@ -50,26 +50,24 @@ public static class ReceiveDecision
                 out var state,
                 out var decryptable);
 
-            var losLoss = 0.0f;
-            var receivePowerLossPercent = 0.0;
+            var power = globalFrequency ? RadioCalculator.DefaultReceivedPowerDbm : double.PositiveInfinity;
 
             if (radio != null && state != null)
                 if (radio.modulation == Modulation.INTERCOM
                     || radio.modulation == Modulation.MIDS // no LOS or distance: assume a Link16 network. Not blocked while transmitting either (#169)
                     || globalFrequency
                     || (HasLineOfSight(packet.Frequencies[i], (Modulation)packet.Modulations[i], myPosition,
-                            transmitter, settings, out losLoss)
-                        && InRange(packet.Frequencies[i], myPosition, transmitter, settings,
-                            out receivePowerLossPercent)
+                            transmitter, settings)
+                        && InRange(packet.Frequencies[i], (Modulation)packet.Modulations[i], myPosition, transmitter,
+                            settings, out power)
                         && !blockedRadios.Contains(state.ReceivedOn)))
                     priorities.Add(new RadioReceivingPriority
                     {
                         Decryptable = decryptable,
                         Encryption = packet.Encryptions[i],
                         Frequency = packet.Frequencies[i],
-                        LineOfSightLoss = losLoss,
                         Modulation = packet.Modulations[i],
-                        ReceivingPowerLossPercent = receivePowerLossPercent,
+                        ReceivedPowerDbm = power,
                         ReceivingRadio = radio,
                         ReceivingState = state
                     });
@@ -144,56 +142,52 @@ public static class ReceiveDecision
         return yScore - xScore;
     }
 
+    /// <summary>What the game says about terrain in between. That the earth is round is up to <see cref="InRange" />.</summary>
     public static bool HasLineOfSight(double frequency, Modulation modulation, LatLngPosition myPosition,
-        Transmitter? transmitter,
-        ReceiveSettings settings, out float losLoss)
+        Transmitter? transmitter, ReceiveSettings settings)
     {
-        losLoss = 0; //0 is NO LOSS
-        if (!settings.LineOfSightEnabled) return true;
+        if (IgnoresLineOfSight(frequency, modulation, settings)) return true;
+        if (transmitter == null) return false;
+        if (!ArePlaced(myPosition, transmitter)) return true;
 
-        //anything below 30 MHz and AM ignore (AM stand-in for actual HF modulations)
-        if (modulation == Modulation.AM && frequency <= RadioCalculator.HF_FREQUENCY_LOS_IGNORED)
-            //assume HF is bouncing off the sky for now
-            return true;
-
-        if (transmitter != null)
-        {
-            var clientLatLng = transmitter.Position;
-            if (myPosition == null || clientLatLng == null || !myPosition.IsValid() || !clientLatLng.IsValid())
-                return true;
-
-            losLoss = transmitter.LineOfSightLoss;
-            return transmitter.LineOfSightLoss < 1.0f; // 1.0 or greater  is TOTAL loss
-        }
-
-        losLoss = 0;
-        return false;
+        return transmitter.LineOfSightLoss < 1.0f; // 1.0 or greater  is TOTAL loss
     }
 
-    public static bool InRange(double frequency, LatLngPosition myPosition, Transmitter? transmitter,
-        ReceiveSettings settings, out double signalStrength)
+    /// <summary>Whether enough of a signal is left to be received.</summary>
+    public static bool InRange(double frequency, Modulation modulation, LatLngPosition myPosition,
+        Transmitter? transmitter, ReceiveSettings settings, out double power)
     {
-        signalStrength = 0;
-        if (!settings.DistanceEnabled) return true;
+        power = RadioCalculator.DefaultReceivedPowerDbm;
+        var curvature = !IgnoresLineOfSight(frequency, modulation, settings);
+        if (!settings.DistanceEnabled && !curvature) return true;
+        if (transmitter == null) return !settings.DistanceEnabled;
 
-        if (transmitter != null)
-        {
-            var clientLatLng = transmitter.Position;
-            //No DCS Position - do we have LotATC Position?
-            if (myPosition == null || clientLatLng == null || !myPosition.IsValid() || !clientLatLng.IsValid())
-                return true;
+        //No DCS Position - do we have LotATC Position?
+        if (!ArePlaced(myPosition, transmitter)) return true;
 
-            //Calculate with Haversine (distance over ground) + Pythagoras (crow flies distance)
-            var dist = RadioCalculator.CalculateDistanceHaversine(myPosition, clientLatLng);
+        var position = transmitter.Position!;
+        if (settings.DistanceEnabled)
+            power = RadioCalculator.ReceivedPowerDbm(
+                RadioCalculator.CalculateDistanceHaversine(myPosition, position), frequency);
 
-            var max = RadioCalculator.FriisMaximumTransmissionRange(frequency);
-            // % loss of signal
-            // 0 is no loss 1.0 is full loss
-            signalStrength = dist / max;
+        if (curvature)
+            power -= ItuP526Diffraction.DiffractionLossDb(
+                RadioCalculator.CalculateGroundDistance(myPosition, position), frequency, position.alt, myPosition.alt);
 
-            return max > dist;
-        }
+        return power > Constants.RX_SENSITIVITY_DBM;
+    }
 
-        return false;
+    private static bool IgnoresLineOfSight(double frequency, Modulation modulation, ReceiveSettings settings)
+    {
+        //anything below 30 MHz and AM ignore (AM stand-in for actual HF modulations)
+        //assume HF is bouncing off the sky for now
+        return !settings.LineOfSightEnabled ||
+               (modulation == Modulation.AM && frequency <= RadioCalculator.HF_FREQUENCY_LOS_IGNORED);
+    }
+
+    private static bool ArePlaced(LatLngPosition? myPosition, Transmitter transmitter)
+    {
+        return myPosition != null && transmitter.Position != null && myPosition.IsValid() &&
+               transmitter.Position.IsValid();
     }
 }

@@ -1,68 +1,68 @@
-0 [Switch6] voice=True selected=6 sending=True/6 own: #2 from  original=ME radio=6 243000000/AM key=0 decryptable=True volume=1 unit=0 loss=0/0 secondary=False plain=False ambient= audio=000007 tone: start 6 encrypted=False AM
-1 [] voice=True selected=6 sending=False/6 tone: end 6 AM
+0 [Switch6] voice=True selected=6 sending=True/6 own: #2 from  original=ME radio=6 243000000/AM key=0 decryptable=True volume=1 unit=0 power=0 secondary=False plain=False ambient= audio=000007
+1 [] voice=True selected=6 sending=False/6
 2 [] voice=True selected=6 sending=False/6
 3 [Switch9] voice=True selected=6 sending=False/6
-4 [Ptt] voice=True selected=6 sending=True/6 own: #3 from  original=ME radio=6 243000000/AM key=0 decryptable=True volume=1 unit=0 loss=0/0 secondary=False plain=False ambient= audio=040007 tone: start 6 encrypted=False AM
-5 [IntercomPTT] voice=True selected=6 sending=False/6 tone: end 6 AM
-6 [Ptt] voice=False selected=6 sending=True/6 own: #4 from  original=ME radio=6 243000000/AM key=0 decryptable=True volume=1 unit=0 loss=0/0 secondary=False plain=False ambient= audio=060007 tone: start 6 encrypted=False AM
-7 [] voice=False selected=6 sending=False/6 tone: end 6 AM
-8 [Ptt] voice=False selected=8 sending=True/8 own: #5 from  original=ME radio=8 252000000/MIDS key=2 decryptable=True volume=1 unit=0 loss=0/0 secondary=False plain=False ambient= audio=080007 tone: start 8 encrypted=True MIDS
-9 [Switch4+Ptt] voice=True selected=8 sending=True/8 own: #6 from  original=ME radio=8 252000000/MIDS key=2 decryptable=True volume=1 unit=0 loss=0/0 secondary=False plain=False ambient= audio=090007
-10 [Ptt] voice=False selected=8 sending=True/8 own: #7 from  original=ME radio=8 252000000/MIDS key=2 decryptable=True volume=1 unit=0 loss=0/0 secondary=False plain=False ambient= audio=0A0007
-11 [Ptt] voice=True selected=8 sending=False/8 tone: end 8 MIDS
+4 [Ptt] voice=True selected=6 sending=True/6 own: #3 from  original=ME radio=6 243000000/AM key=0 decryptable=True volume=1 unit=0 power=0 secondary=False plain=False ambient= audio=040007
+5 [IntercomPTT] voice=True selected=6 sending=False/6
+6 [Ptt] voice=False selected=6 sending=True/6 own: #4 from  original=ME radio=6 243000000/AM key=0 decryptable=True volume=1 unit=0 power=0 secondary=False plain=False ambient= audio=060007
+7 [] voice=False selected=6 sending=False/6
+8 [Ptt] voice=False selected=8 sending=True/8 own: #5 from  original=ME radio=8 252000000/MIDS key=2 decryptable=True volume=1 unit=0 power=0 secondary=False plain=False ambient= audio=080007
+9 [Switch4+Ptt] voice=True selected=8 sending=True/8 own: #6 from  original=ME radio=8 252000000/MIDS key=2 decryptable=True volume=1 unit=0 power=0 secondary=False plain=False ambient= audio=090007
+10 [Ptt] voice=False selected=8 sending=True/8 own: #7 from  original=ME radio=8 252000000/MIDS key=2 decryptable=True volume=1 unit=0 power=0 secondary=False plain=False ambient= audio=0A0007
+11 [Ptt] voice=True selected=8 sending=False/8
 12 [] voice=True selected=8 sending=False/8
-13 [Ptt] voice=False selected=8 sending=True/8 own: #8 from  original=ME radio=8 252000000/MIDS key=2 decryptable=True volume=1 unit=0 loss=0/0 secondary=False plain=False ambient= audio=0D0007 tone: start 8 encrypted=True MIDS
-14 [IntercomPTT] voice=True selected=8 sending=True/8 own: #9 from  original=ME radio=8 252000000/MIDS key=2 decryptable=True volume=1 unit=0 loss=0/0 secondary=False plain=False ambient= audio=0E0007
-15 [IntercomPTT] voice=False selected=8 sending=False/8 tone: end 8 MIDS
+13 [Ptt] voice=False selected=8 sending=True/8 own: #8 from  original=ME radio=8 252000000/MIDS key=2 decryptable=True volume=1 unit=0 power=0 secondary=False plain=False ambient= audio=0D0007
+14 [IntercomPTT] voice=True selected=8 sending=True/8 own: #9 from  original=ME radio=8 252000000/MIDS key=2 decryptable=True volume=1 unit=0 power=0 secondary=False plain=False ambient= audio=0E0007
+15 [IntercomPTT] voice=False selected=8 sending=False/8
 16 [] voice=True selected=2 sending=False/8
-17 [Switch2+Ptt] voice=False selected=2 sending=True/2 own: #10 from  original=ME radio=2 5000000/AM key=0 decryptable=True volume=1 unit=0 loss=0/0 secondary=False plain=False ambient= audio=110007 tone: start 2 encrypted=False AM
-18 [Ptt] voice=False selected=2 sending=True/2 own: #11 from  original=ME radio=2 5000000/AM key=0 decryptable=True volume=1 unit=0 loss=0/0 secondary=False plain=False ambient= audio=120007
-19 [Ptt] voice=True selected=2 sending=False/2 tone: end 2 AM
-20 [Ptt] voice=True selected=2 sending=True/2 own: #12 from  original=ME radio=2 5000000/AM key=0 decryptable=True volume=1 unit=0 loss=0/0 secondary=False plain=False ambient= audio=140007 tone: start 2 encrypted=False AM
-21 [] voice=True selected=2 sending=False/2 tone: end 2 AM
+17 [Switch2+Ptt] voice=False selected=2 sending=True/2 own: #10 from  original=ME radio=2 5000000/AM key=0 decryptable=True volume=1 unit=0 power=0 secondary=False plain=False ambient= audio=110007
+18 [Ptt] voice=False selected=2 sending=True/2 own: #11 from  original=ME radio=2 5000000/AM key=0 decryptable=True volume=1 unit=0 power=0 secondary=False plain=False ambient= audio=120007
+19 [Ptt] voice=True selected=2 sending=False/2
+20 [Ptt] voice=True selected=2 sending=True/2 own: #12 from  original=ME radio=2 5000000/AM key=0 decryptable=True volume=1 unit=0 power=0 secondary=False plain=False ambient= audio=140007
+21 [] voice=True selected=2 sending=False/2
 22 [] voice=True selected=2 sending=False/2
-23 [Switch3+Ptt] voice=True selected=3 sending=True/3 own: #13 from  original=ME radio=3 252000000/AM key=0 decryptable=True volume=1 unit=0 loss=0/0 secondary=False plain=False ambient= audio=170007 tone: start 3 encrypted=False AM
-24 [Switch7] voice=True selected=1 sending=True/1 own: #14 from  original=ME radio=1 243000000/MIDS key=0 decryptable=True volume=1 unit=0 loss=0/0 secondary=False plain=False ambient= audio=180007 tone: start 1 encrypted=False MIDS
-25 [] voice=True selected=1 sending=False/1 tone: end 1 MIDS
-26 [Ptt] voice=False selected=1 sending=True/1 own: #15 from  original=ME radio=1 243000000/MIDS key=0 decryptable=True volume=1 unit=0 loss=0/0 secondary=False plain=False ambient= audio=1A0007 tone: start 1 encrypted=False MIDS
-27 [Ptt] voice=False selected=1 sending=True/1 own: #16 from  original=ME radio=1 243000000/MIDS key=0 decryptable=True volume=1 unit=0 loss=0/0 secondary=False plain=False ambient= audio=1B0007
-28 [Switch9+Ptt] voice=True selected=1 sending=True/1 own: #17 from  original=ME radio=1 243000000/MIDS key=0 decryptable=True volume=1 unit=0 loss=0/0 secondary=False plain=False ambient= audio=1C0007
-29 [Switch10] voice=True selected=1 sending=True/1 own: #18 from  original=ME radio=1 243000000/MIDS key=0 decryptable=True volume=1 unit=0 loss=0/0 secondary=False plain=False ambient= audio=1D0007
-30 [] voice=True selected=1 sending=False/1 tone: end 1 MIDS
-31 [] voice=True selected=1 sending=True/1 own: #19 from  original=ME radio=1 243000000/MIDS key=0 decryptable=True volume=1 unit=0 loss=0/0 secondary=False plain=False ambient= audio=1F0007 tone: start 1 encrypted=False MIDS
-32 [Switch8+Ptt] voice=False selected=4 sending=True/0 own: #20 from  original=ME radio=0 100/INTERCOM key=0 decryptable=True volume=1 unit=0 loss=0/0 secondary=False plain=False ambient= audio=200007 tone: start 0 encrypted=False INTERCOM
-33 [Ptt] voice=True selected=4 sending=True/0 own: #21 from  original=ME radio=0 100/INTERCOM key=0 decryptable=True volume=1 unit=0 loss=0/0 secondary=False plain=False ambient= audio=210007
-34 [Switch8] voice=True selected=4 sending=True/0 own: #22 from  original=ME radio=0 100/INTERCOM key=0 decryptable=True volume=1 unit=0 loss=0/0 secondary=False plain=False ambient= audio=220007
-35 [Ptt] voice=True selected=4 sending=True/0 own: #23 from  original=ME radio=0 100/INTERCOM key=0 decryptable=True volume=1 unit=0 loss=0/0 secondary=False plain=False ambient= audio=230007
-36 [] voice=True selected=4 sending=True/0 own: #24 from  original=ME radio=0 100/INTERCOM key=0 decryptable=True volume=1 unit=0 loss=0/0 secondary=False plain=False ambient= audio=240007
-37 [IntercomPTT] voice=False selected=4 sending=False/0 tone: end 0 INTERCOM
-38 [Ptt] voice=True selected=4 sending=True/0 own: #25 from  original=ME radio=0 100/INTERCOM key=0 decryptable=True volume=1 unit=0 loss=0/0 secondary=False plain=False ambient= audio=260007 tone: start 0 encrypted=False INTERCOM
-39 [Ptt] voice=True selected=4 sending=True/0 own: #26 from  original=ME radio=0 100/INTERCOM key=0 decryptable=True volume=1 unit=0 loss=0/0 secondary=False plain=False ambient= audio=270007
-40 [Ptt] voice=False selected=9 sending=False/0 tone: end 0 INTERCOM
-41 [Switch5+Ptt] voice=True selected=9 sending=True/9 own: #27 from  original=ME radio=9 251000400/FM key=0 decryptable=True volume=1 unit=0 loss=0/0 secondary=False plain=False ambient= audio=290007 tone: start 9 encrypted=False FM
-42 [IntercomPTT] voice=False selected=9 sending=False/9 tone: end 9 FM
-43 [Ptt] voice=True selected=9 sending=True/9 own: #28 from  original=ME radio=9 251000400/FM key=0 decryptable=True volume=1 unit=0 loss=0/0 secondary=False plain=False ambient= audio=2B0007 tone: start 9 encrypted=False FM
-44 [Switch7] voice=True selected=9 sending=True/9 own: #29 from  original=ME radio=9 251000400/FM key=0 decryptable=True volume=1 unit=0 loss=0/0 secondary=False plain=False ambient= audio=2C0007
-45 [Ptt] voice=False selected=9 sending=True/9 own: #30 from  original=ME radio=9 251000400/FM key=0 decryptable=True volume=1 unit=0 loss=0/0 secondary=False plain=False ambient= audio=2D0007
-46 [] voice=False selected=9 sending=True/9 own: #31 from  original=ME radio=9 251000400/FM key=0 decryptable=True volume=1 unit=0 loss=0/0 secondary=False plain=False ambient= audio=2E0007
-47 [] voice=True selected=9 sending=True/9 own: #32 from  original=ME radio=9 251000400/FM key=0 decryptable=True volume=1 unit=0 loss=0/0 secondary=False plain=False ambient= audio=2F0007
-48 [Switch5+Ptt] voice=False selected=5 sending=True/5 own: #33 from  original=ME radio=5 251000000/AM key=0 decryptable=True volume=1 unit=0 loss=0/0 secondary=False plain=False ambient= audio=300007 tone: start 5 encrypted=False AM
-49 [] voice=False selected=5 sending=False/5 tone: end 5 AM
-50 [Ptt] voice=False selected=5 sending=True/5 own: #34 from  original=ME radio=5 251000000/AM key=0 decryptable=True volume=1 unit=0 loss=0/0 secondary=False plain=False ambient= audio=320007 tone: start 5 encrypted=False AM
-51 [Ptt] voice=True selected=5 sending=True/5 own: #35 from  original=ME radio=5 251000000/AM key=0 decryptable=True volume=1 unit=0 loss=0/0 secondary=False plain=False ambient= audio=330007
-52 [] voice=False selected=5 sending=False/5 tone: end 5 AM
-53 [Ptt] voice=False selected=5 sending=True/5 own: #36 from  original=ME radio=5 251000000/AM key=0 decryptable=True volume=1 unit=0 loss=0/0 secondary=False plain=False ambient= audio=350007 tone: start 5 encrypted=False AM
-54 [] voice=True selected=5 sending=True/0 own: #37 from  original=ME radio=0 100/INTERCOM key=2 decryptable=True volume=1 unit=0 loss=0/0 secondary=False plain=False ambient= audio=360007 tone: start 0 encrypted=True INTERCOM
-55 [IntercomPTT] voice=True selected=5 sending=True/0 own: #38 from  original=ME radio=0 100/INTERCOM key=2 decryptable=True volume=1 unit=0 loss=0/0 secondary=False plain=False ambient= audio=370007
-56 [Ptt] voice=False selected=2 sending=True/2 own: #39 from  original=ME radio=2 124800000/FM key=0 decryptable=True volume=1 unit=0 loss=0/0 secondary=False plain=False ambient= audio=380007 tone: start 2 encrypted=False FM
-57 [] voice=True selected=2 sending=False/2 tone: end 2 FM
-58 [Intercom+Ptt] voice=True selected=0 sending=True/0 own: #40 from  original=ME radio=0 100/INTERCOM key=0 decryptable=True volume=1 unit=0 loss=0/0 secondary=False plain=False ambient= audio=3A0007 tone: start 0 encrypted=False INTERCOM
-59 [] voice=False selected=0 sending=False/0 tone: end 0 INTERCOM
+23 [Switch3+Ptt] voice=True selected=3 sending=True/3 own: #13 from  original=ME radio=3 252000000/AM key=0 decryptable=True volume=1 unit=0 power=0 secondary=False plain=False ambient= audio=170007
+24 [Switch7] voice=True selected=1 sending=True/1 own: #14 from  original=ME radio=1 243000000/MIDS key=0 decryptable=True volume=1 unit=0 power=0 secondary=False plain=False ambient= audio=180007
+25 [] voice=True selected=1 sending=False/1
+26 [Ptt] voice=False selected=1 sending=True/1 own: #15 from  original=ME radio=1 243000000/MIDS key=0 decryptable=True volume=1 unit=0 power=0 secondary=False plain=False ambient= audio=1A0007
+27 [Ptt] voice=False selected=1 sending=True/1 own: #16 from  original=ME radio=1 243000000/MIDS key=0 decryptable=True volume=1 unit=0 power=0 secondary=False plain=False ambient= audio=1B0007
+28 [Switch9+Ptt] voice=True selected=1 sending=True/1 own: #17 from  original=ME radio=1 243000000/MIDS key=0 decryptable=True volume=1 unit=0 power=0 secondary=False plain=False ambient= audio=1C0007
+29 [Switch10] voice=True selected=1 sending=True/1 own: #18 from  original=ME radio=1 243000000/MIDS key=0 decryptable=True volume=1 unit=0 power=0 secondary=False plain=False ambient= audio=1D0007
+30 [] voice=True selected=1 sending=False/1
+31 [] voice=True selected=1 sending=True/1 own: #19 from  original=ME radio=1 243000000/MIDS key=0 decryptable=True volume=1 unit=0 power=0 secondary=False plain=False ambient= audio=1F0007
+32 [Switch8+Ptt] voice=False selected=4 sending=True/0 own: #20 from  original=ME radio=0 100/INTERCOM key=0 decryptable=True volume=1 unit=0 power=0 secondary=False plain=False ambient= audio=200007
+33 [Ptt] voice=True selected=4 sending=True/0 own: #21 from  original=ME radio=0 100/INTERCOM key=0 decryptable=True volume=1 unit=0 power=0 secondary=False plain=False ambient= audio=210007
+34 [Switch8] voice=True selected=4 sending=True/0 own: #22 from  original=ME radio=0 100/INTERCOM key=0 decryptable=True volume=1 unit=0 power=0 secondary=False plain=False ambient= audio=220007
+35 [Ptt] voice=True selected=4 sending=True/0 own: #23 from  original=ME radio=0 100/INTERCOM key=0 decryptable=True volume=1 unit=0 power=0 secondary=False plain=False ambient= audio=230007
+36 [] voice=True selected=4 sending=True/0 own: #24 from  original=ME radio=0 100/INTERCOM key=0 decryptable=True volume=1 unit=0 power=0 secondary=False plain=False ambient= audio=240007
+37 [IntercomPTT] voice=False selected=4 sending=False/0
+38 [Ptt] voice=True selected=4 sending=True/0 own: #25 from  original=ME radio=0 100/INTERCOM key=0 decryptable=True volume=1 unit=0 power=0 secondary=False plain=False ambient= audio=260007
+39 [Ptt] voice=True selected=4 sending=True/0 own: #26 from  original=ME radio=0 100/INTERCOM key=0 decryptable=True volume=1 unit=0 power=0 secondary=False plain=False ambient= audio=270007
+40 [Ptt] voice=False selected=9 sending=False/0
+41 [Switch5+Ptt] voice=True selected=9 sending=True/9 own: #27 from  original=ME radio=9 251000400/FM key=0 decryptable=True volume=1 unit=0 power=0 secondary=False plain=False ambient= audio=290007
+42 [IntercomPTT] voice=False selected=9 sending=False/9
+43 [Ptt] voice=True selected=9 sending=True/9 own: #28 from  original=ME radio=9 251000400/FM key=0 decryptable=True volume=1 unit=0 power=0 secondary=False plain=False ambient= audio=2B0007
+44 [Switch7] voice=True selected=9 sending=True/9 own: #29 from  original=ME radio=9 251000400/FM key=0 decryptable=True volume=1 unit=0 power=0 secondary=False plain=False ambient= audio=2C0007
+45 [Ptt] voice=False selected=9 sending=True/9 own: #30 from  original=ME radio=9 251000400/FM key=0 decryptable=True volume=1 unit=0 power=0 secondary=False plain=False ambient= audio=2D0007
+46 [] voice=False selected=9 sending=True/9 own: #31 from  original=ME radio=9 251000400/FM key=0 decryptable=True volume=1 unit=0 power=0 secondary=False plain=False ambient= audio=2E0007
+47 [] voice=True selected=9 sending=True/9 own: #32 from  original=ME radio=9 251000400/FM key=0 decryptable=True volume=1 unit=0 power=0 secondary=False plain=False ambient= audio=2F0007
+48 [Switch5+Ptt] voice=False selected=5 sending=True/5 own: #33 from  original=ME radio=5 251000000/AM key=0 decryptable=True volume=1 unit=0 power=0 secondary=False plain=False ambient= audio=300007
+49 [] voice=False selected=5 sending=False/5
+50 [Ptt] voice=False selected=5 sending=True/5 own: #34 from  original=ME radio=5 251000000/AM key=0 decryptable=True volume=1 unit=0 power=0 secondary=False plain=False ambient= audio=320007
+51 [Ptt] voice=True selected=5 sending=True/5 own: #35 from  original=ME radio=5 251000000/AM key=0 decryptable=True volume=1 unit=0 power=0 secondary=False plain=False ambient= audio=330007
+52 [] voice=False selected=5 sending=False/5
+53 [Ptt] voice=False selected=5 sending=True/5 own: #36 from  original=ME radio=5 251000000/AM key=0 decryptable=True volume=1 unit=0 power=0 secondary=False plain=False ambient= audio=350007
+54 [] voice=True selected=5 sending=True/0 own: #37 from  original=ME radio=0 100/INTERCOM key=2 decryptable=True volume=1 unit=0 power=0 secondary=False plain=False ambient= audio=360007
+55 [IntercomPTT] voice=True selected=5 sending=True/0 own: #38 from  original=ME radio=0 100/INTERCOM key=2 decryptable=True volume=1 unit=0 power=0 secondary=False plain=False ambient= audio=370007
+56 [Ptt] voice=False selected=2 sending=True/2 own: #39 from  original=ME radio=2 124800000/FM key=0 decryptable=True volume=1 unit=0 power=0 secondary=False plain=False ambient= audio=380007
+57 [] voice=True selected=2 sending=False/2
+58 [Intercom+Ptt] voice=True selected=0 sending=True/0 own: #40 from  original=ME radio=0 100/INTERCOM key=0 decryptable=True volume=1 unit=0 power=0 secondary=False plain=False ambient= audio=3A0007
+59 [] voice=False selected=0 sending=False/0
 60 [] voice=True selected=0 sending=False/0
-61 [Ptt] voice=True selected=0 sending=True/0 own: #41 from  original=ME radio=0 100/INTERCOM key=0 decryptable=True volume=1 unit=0 loss=0/0 secondary=False plain=False ambient= audio=3D0007 tone: start 0 encrypted=False INTERCOM
-62 [] voice=True selected=0 sending=False/0 tone: end 0 INTERCOM
-63 [Ptt] voice=False selected=0 sending=True/0 own: #42 from  original=ME radio=0 100/INTERCOM key=0 decryptable=True volume=1 unit=0 loss=0/0 secondary=False plain=False ambient= audio=3F0007 tone: start 0 encrypted=False INTERCOM
-64 [Ptt] voice=True selected=-1 sending=False/0 tone: end 0 INTERCOM
+61 [Ptt] voice=True selected=0 sending=True/0 own: #41 from  original=ME radio=0 100/INTERCOM key=0 decryptable=True volume=1 unit=0 power=0 secondary=False plain=False ambient= audio=3D0007
+62 [] voice=True selected=0 sending=False/0
+63 [Ptt] voice=False selected=0 sending=True/0 own: #42 from  original=ME radio=0 100/INTERCOM key=0 decryptable=True volume=1 unit=0 power=0 secondary=False plain=False ambient= audio=3F0007
+64 [Ptt] voice=True selected=-1 sending=False/0
 65 [Ptt] voice=False selected=-1 sending=False/0
 66 [Ptt] voice=True selected=-1 sending=False/0
 67 [] voice=True selected=-1 sending=False/0
@@ -70,17 +70,17 @@
 69 [Ptt] voice=True selected=-1 sending=False/0
 70 [Ptt] voice=True selected=-1 sending=False/0
 71 [Ptt] voice=False selected=-1 sending=False/0
-72 [Ptt] voice=False selected=0 sending=True/5 own: #43 from  original=ME radio=5 251000400/AM key=2 decryptable=True volume=1 unit=0 loss=0/0 secondary=False plain=False ambient= audio=480007 tone: start 5 encrypted=True AM
-73 [] voice=True selected=0 sending=False/5 tone: end 5 AM
-74 [Ptt] voice=True selected=0 sending=True/5 own: #44 from  original=ME radio=5 251000400/AM key=2 decryptable=True volume=1 unit=0 loss=0/0 secondary=False plain=False ambient= audio=4A0007 tone: start 5 encrypted=True AM
-75 [Ptt] voice=False selected=0 sending=True/5 own: #45 from  original=ME radio=5 251000400/AM key=2 decryptable=True volume=1 unit=0 loss=0/0 secondary=False plain=False ambient= audio=4B0007
-76 [Switch5] voice=False selected=0 sending=False/5 tone: end 5 AM
+72 [Ptt] voice=False selected=0 sending=True/5 own: #43 from  original=ME radio=5 251000400/AM key=2 decryptable=True volume=1 unit=0 power=0 secondary=False plain=False ambient= audio=480007
+73 [] voice=True selected=0 sending=False/5
+74 [Ptt] voice=True selected=0 sending=True/5 own: #44 from  original=ME radio=5 251000400/AM key=2 decryptable=True volume=1 unit=0 power=0 secondary=False plain=False ambient= audio=4A0007
+75 [Ptt] voice=False selected=0 sending=True/5 own: #45 from  original=ME radio=5 251000400/AM key=2 decryptable=True volume=1 unit=0 power=0 secondary=False plain=False ambient= audio=4B0007
+76 [Switch5] voice=False selected=0 sending=False/5
 77 [Ptt] voice=True selected=0 sending=False/5
-78 [Ptt] voice=True selected=0 sending=True/5 own: #46 from  original=ME radio=5 251000400/AM key=2 decryptable=True volume=1 unit=0 loss=0/0 secondary=False plain=False ambient= audio=4E0007 tone: start 5 encrypted=True AM
-79 [Ptt] voice=False selected=0 sending=True/5 own: #47 from  original=ME radio=5 251000400/AM key=2 decryptable=True volume=1 unit=0 loss=0/0 secondary=False plain=False ambient= audio=4F0007
-80 [IntercomPTT] voice=True selected=4 sending=False/5 tone: end 5 AM
-81 [Ptt] voice=True selected=4 sending=True/4 own: #48 from  original=ME radio=4 251000000/FM key=0 decryptable=True volume=1 unit=0 loss=0/0 secondary=False plain=False ambient= audio=510007 tone: start 4 encrypted=False FM
-82 [Switch8+Ptt] voice=True selected=8 sending=False/4 tone: end 4 FM
+78 [Ptt] voice=True selected=0 sending=True/5 own: #46 from  original=ME radio=5 251000400/AM key=2 decryptable=True volume=1 unit=0 power=0 secondary=False plain=False ambient= audio=4E0007
+79 [Ptt] voice=False selected=0 sending=True/5 own: #47 from  original=ME radio=5 251000400/AM key=2 decryptable=True volume=1 unit=0 power=0 secondary=False plain=False ambient= audio=4F0007
+80 [IntercomPTT] voice=True selected=4 sending=False/5
+81 [Ptt] voice=True selected=4 sending=True/4 own: #48 from  original=ME radio=4 251000000/FM key=0 decryptable=True volume=1 unit=0 power=0 secondary=False plain=False ambient= audio=510007
+82 [Switch8+Ptt] voice=True selected=8 sending=False/4
 83 [Switch2] voice=True selected=2 sending=False/4
 84 [] voice=True selected=2 sending=False/4
 85 [Ptt] voice=True selected=2 sending=False/4
@@ -94,22 +94,22 @@
 93 [] voice=True selected=7 sending=False/4
 94 [] voice=True selected=7 sending=False/4
 95 [Ptt] voice=True selected=7 sending=False/4
-96 [] voice=False selected=7 sending=True/0 own: #49 from  original=ME radio=0 100/INTERCOM key=0 decryptable=True volume=1 unit=0 loss=0/0 secondary=False plain=False ambient= audio=600007 tone: start 0 encrypted=False INTERCOM
-97 [] voice=True selected=7 sending=True/7 own: #50 from  original=ME radio=7 251000000/AM key=0 decryptable=True volume=1 unit=0 loss=0/0 secondary=False plain=False ambient= audio=610007 tone: start 7 encrypted=False AM
-98 [] voice=True selected=7 sending=True/0 own: #51 from  original=ME radio=0 100/INTERCOM key=0 decryptable=True volume=1 unit=0 loss=0/0 secondary=False plain=False ambient= audio=620007 tone: start 0 encrypted=False INTERCOM
-99 [] voice=False selected=7 sending=True/0 own: #52 from  original=ME radio=0 100/INTERCOM key=0 decryptable=True volume=1 unit=0 loss=0/0 secondary=False plain=False ambient= audio=630007
-100 [Ptt] voice=True selected=7 sending=False/0 tone: end 0 INTERCOM
-101 [IntercomPTT] voice=True selected=7 sending=True/0 own: #53 from  original=ME radio=0 100/INTERCOM key=0 decryptable=True volume=1 unit=0 loss=0/0 secondary=False plain=False ambient= audio=650007 tone: start 0 encrypted=False INTERCOM
-102 [Ptt] voice=False selected=7 sending=False/0 tone: end 0 INTERCOM
-103 [] voice=True selected=7 sending=True/0 own: #54 from  original=ME radio=0 100/INTERCOM key=0 decryptable=True volume=1 unit=0 loss=0/0 secondary=False plain=False ambient= audio=670007 tone: start 0 encrypted=False INTERCOM
-104 [] voice=True selected=7 sending=False/0 tone: end 0 DISABLED
+96 [] voice=False selected=7 sending=True/0 own: #49 from  original=ME radio=0 100/INTERCOM key=0 decryptable=True volume=1 unit=0 power=0 secondary=False plain=False ambient= audio=600007
+97 [] voice=True selected=7 sending=True/7 own: #50 from  original=ME radio=7 251000000/AM key=0 decryptable=True volume=1 unit=0 power=0 secondary=False plain=False ambient= audio=610007
+98 [] voice=True selected=7 sending=True/0 own: #51 from  original=ME radio=0 100/INTERCOM key=0 decryptable=True volume=1 unit=0 power=0 secondary=False plain=False ambient= audio=620007
+99 [] voice=False selected=7 sending=True/0 own: #52 from  original=ME radio=0 100/INTERCOM key=0 decryptable=True volume=1 unit=0 power=0 secondary=False plain=False ambient= audio=630007
+100 [Ptt] voice=True selected=7 sending=False/0
+101 [IntercomPTT] voice=True selected=7 sending=True/0 own: #53 from  original=ME radio=0 100/INTERCOM key=0 decryptable=True volume=1 unit=0 power=0 secondary=False plain=False ambient= audio=650007
+102 [Ptt] voice=False selected=7 sending=False/0
+103 [] voice=True selected=7 sending=True/0 own: #54 from  original=ME radio=0 100/INTERCOM key=0 decryptable=True volume=1 unit=0 power=0 secondary=False plain=False ambient= audio=670007
+104 [] voice=True selected=7 sending=False/0
 105 [] voice=True selected=7 sending=False/0
 106 [] voice=True selected=7 sending=False/0
 107 [] voice=True selected=7 sending=False/0
-108 [Ptt] voice=True selected=7 sending=True/7 own: #55 from  original=ME radio=7 124800000/FM key=0 decryptable=True volume=1 unit=0 loss=0/0 secondary=False plain=False ambient= audio=6C0007 tone: start 7 encrypted=False FM
-109 [Ptt] voice=True selected=7 sending=True/7 own: #56 from  original=ME radio=7 124800000/FM key=0 decryptable=True volume=1 unit=0 loss=0/0 secondary=False plain=False ambient= audio=6D0007
-110 [Ptt] voice=True selected=7 sending=True/7 own: #57 from  original=ME radio=7 124800000/FM key=0 decryptable=True volume=1 unit=0 loss=0/0 secondary=False plain=False ambient= audio=6E0007
-111 [] voice=True selected=7 sending=False/7 tone: end 7 FM
+108 [Ptt] voice=True selected=7 sending=True/7 own: #55 from  original=ME radio=7 124800000/FM key=0 decryptable=True volume=1 unit=0 power=0 secondary=False plain=False ambient= audio=6C0007
+109 [Ptt] voice=True selected=7 sending=True/7 own: #56 from  original=ME radio=7 124800000/FM key=0 decryptable=True volume=1 unit=0 power=0 secondary=False plain=False ambient= audio=6D0007
+110 [Ptt] voice=True selected=7 sending=True/7 own: #57 from  original=ME radio=7 124800000/FM key=0 decryptable=True volume=1 unit=0 power=0 secondary=False plain=False ambient= audio=6E0007
+111 [] voice=True selected=7 sending=False/7
 112 [Ptt] voice=True selected=9 sending=False/7
 113 [Ptt] voice=True selected=9 sending=False/7
 114 [Ptt] voice=False selected=9 sending=False/7
@@ -117,24 +117,24 @@
 116 [IntercomPTT] voice=True selected=9 sending=False/7
 117 [Ptt] voice=True selected=9 sending=False/7
 118 [] voice=True selected=9 sending=False/7
-119 [Switch7+Ptt] voice=True selected=7 sending=True/7 own: #58 from  original=ME radio=7 252000000/AM key=2 decryptable=True volume=1 unit=0 loss=0/0 secondary=False plain=False ambient= audio=770007 tone: start 7 encrypted=True AM
-120 [Ptt] voice=True selected=7 sending=False/7 tone: end 7 AM
+119 [Switch7+Ptt] voice=True selected=7 sending=True/7 own: #58 from  original=ME radio=7 252000000/AM key=2 decryptable=True volume=1 unit=0 power=0 secondary=False plain=False ambient= audio=770007
+120 [Ptt] voice=True selected=7 sending=False/7
 121 [Switch5+Ptt] voice=False selected=5 sending=False/7
-122 [] voice=False selected=5 sending=True/0 own: #59 from  original=ME radio=0 100/INTERCOM key=0 decryptable=True volume=1 unit=0 loss=0/0 secondary=False plain=False ambient= audio=7A0007 tone: start 0 encrypted=False INTERCOM
-123 [Switch3+Ptt] voice=True selected=3 sending=False/0 tone: end 0 INTERCOM
-124 [] voice=True selected=3 sending=True/0 own: #60 from  original=ME radio=0 100/INTERCOM key=0 decryptable=True volume=1 unit=0 loss=0/0 secondary=False plain=False ambient= audio=7C0007 tone: start 0 encrypted=False INTERCOM
-125 [Ptt] voice=True selected=3 sending=False/0 tone: end 0 INTERCOM
+122 [] voice=False selected=5 sending=True/0 own: #59 from  original=ME radio=0 100/INTERCOM key=0 decryptable=True volume=1 unit=0 power=0 secondary=False plain=False ambient= audio=7A0007
+123 [Switch3+Ptt] voice=True selected=3 sending=False/0
+124 [] voice=True selected=3 sending=True/0 own: #60 from  original=ME radio=0 100/INTERCOM key=0 decryptable=True volume=1 unit=0 power=0 secondary=False plain=False ambient= audio=7C0007
+125 [Ptt] voice=True selected=3 sending=False/0
 126 [Ptt] voice=True selected=3 sending=False/0
-127 [Switch10+Ptt] voice=False selected=10 sending=True/10 own: #61 from  original=ME radio=10 399000000/AM key=0 decryptable=True volume=1 unit=0 loss=0/0 secondary=False plain=False ambient= audio=7F0007 tone: start 10 encrypted=False AM
-128 [] voice=False selected=5 sending=False/10 tone: end 10 AM
+127 [Switch10+Ptt] voice=False selected=10 sending=True/10 own: #61 from  original=ME radio=10 399000000/AM key=0 decryptable=True volume=1 unit=0 power=0 secondary=False plain=False ambient= audio=7F0007
+128 [] voice=False selected=5 sending=False/10
 129 [] voice=True selected=5 sending=False/10
-130 [Ptt] voice=True selected=5 sending=True/5 own: #62 from  original=ME radio=5 251000000/MIDS key=0 decryptable=True volume=1 unit=0 loss=0/0 secondary=False plain=False ambient= audio=820007 tone: start 5 encrypted=False MIDS
-131 [Ptt] voice=True selected=5 sending=True/5 own: #63 from  original=ME radio=5 251000000/MIDS key=0 decryptable=True volume=1 unit=0 loss=0/0 secondary=False plain=False ambient= audio=830007
-132 [Switch8+Ptt] voice=True selected=8 sending=True/8 own: #64 from  original=ME radio=8 252000000/AM key=0 decryptable=True volume=1 unit=0 loss=0/0 secondary=False plain=False ambient= audio=840007 tone: start 8 encrypted=False AM
-133 [IntercomPTT] voice=False selected=8 sending=False/8 tone: end 8 AM
+130 [Ptt] voice=True selected=5 sending=True/5 own: #62 from  original=ME radio=5 251000000/MIDS key=0 decryptable=True volume=1 unit=0 power=0 secondary=False plain=False ambient= audio=820007
+131 [Ptt] voice=True selected=5 sending=True/5 own: #63 from  original=ME radio=5 251000000/MIDS key=0 decryptable=True volume=1 unit=0 power=0 secondary=False plain=False ambient= audio=830007
+132 [Switch8+Ptt] voice=True selected=8 sending=True/8 own: #64 from  original=ME radio=8 252000000/AM key=0 decryptable=True volume=1 unit=0 power=0 secondary=False plain=False ambient= audio=840007
+133 [IntercomPTT] voice=False selected=8 sending=False/8
 134 [IntercomPTT] voice=False selected=8 sending=False/8
-135 [Ptt] voice=True selected=8 sending=True/8 own: #65 from  original=ME radio=8 252000000/AM key=0 decryptable=True volume=1 unit=0 loss=0/0 secondary=False plain=False ambient= audio=870007 tone: start 8 encrypted=False AM
-136 [Ptt] voice=True selected=1 sending=False/8 tone: end 8 MIDS
+135 [Ptt] voice=True selected=8 sending=True/8 own: #65 from  original=ME radio=8 252000000/AM key=0 decryptable=True volume=1 unit=0 power=0 secondary=False plain=False ambient= audio=870007
+136 [Ptt] voice=True selected=1 sending=False/8
 137 [Ptt] voice=True selected=1 sending=False/8
 138 [] voice=True selected=1 sending=False/8
 139 [] voice=True selected=1 sending=False/8
@@ -142,23 +142,23 @@
 141 [] voice=True selected=1 sending=False/8
 142 [IntercomPTT] voice=True selected=1 sending=False/8
 143 [Ptt] voice=True selected=1 sending=False/8
-144 [Ptt] voice=True selected=2 sending=True/1 own: #66 from  original=ME radio=1 124800000/AM key=0 decryptable=True volume=1 unit=0 loss=0/0 secondary=False plain=False ambient= audio=900007 tone: start 1 encrypted=False AM
-145 [] voice=True selected=2 sending=False/1 tone: end 1 AM
-146 [Ptt] voice=True selected=2 sending=True/1 own: #67 from  original=ME radio=1 124800000/AM key=0 decryptable=True volume=1 unit=0 loss=0/0 secondary=False plain=False ambient= audio=920007 tone: start 1 encrypted=False AM
-147 [Ptt] voice=False selected=2 sending=True/1 own: #68 from  original=ME radio=1 124800000/AM key=0 decryptable=True volume=1 unit=0 loss=0/0 secondary=False plain=False ambient= audio=930007
-148 [Switch4+Ptt] voice=False selected=2 sending=True/1 own: #69 from  original=ME radio=1 124800000/AM key=0 decryptable=True volume=1 unit=0 loss=0/0 secondary=False plain=False ambient= audio=940007
-149 [] voice=True selected=2 sending=False/1 tone: end 1 AM
-150 [Switch6+Ptt] voice=False selected=2 sending=True/1 own: #70 from  original=ME radio=1 124800000/AM key=0 decryptable=True volume=1 unit=0 loss=0/0 secondary=False plain=False ambient= audio=960007 tone: start 1 encrypted=False AM
-151 [Ptt] voice=True selected=2 sending=True/1 own: #71 from  original=ME radio=1 124800000/AM key=0 decryptable=True volume=1 unit=0 loss=0/0 secondary=False plain=False ambient= audio=970007
-152 [Ptt] voice=True selected=6 sending=False/1 tone: end 1 HAVEQUICK
+144 [Ptt] voice=True selected=2 sending=True/1 own: #66 from  original=ME radio=1 124800000/AM key=0 decryptable=True volume=1 unit=0 power=0 secondary=False plain=False ambient= audio=900007
+145 [] voice=True selected=2 sending=False/1
+146 [Ptt] voice=True selected=2 sending=True/1 own: #67 from  original=ME radio=1 124800000/AM key=0 decryptable=True volume=1 unit=0 power=0 secondary=False plain=False ambient= audio=920007
+147 [Ptt] voice=False selected=2 sending=True/1 own: #68 from  original=ME radio=1 124800000/AM key=0 decryptable=True volume=1 unit=0 power=0 secondary=False plain=False ambient= audio=930007
+148 [Switch4+Ptt] voice=False selected=2 sending=True/1 own: #69 from  original=ME radio=1 124800000/AM key=0 decryptable=True volume=1 unit=0 power=0 secondary=False plain=False ambient= audio=940007
+149 [] voice=True selected=2 sending=False/1
+150 [Switch6+Ptt] voice=False selected=2 sending=True/1 own: #70 from  original=ME radio=1 124800000/AM key=0 decryptable=True volume=1 unit=0 power=0 secondary=False plain=False ambient= audio=960007
+151 [Ptt] voice=True selected=2 sending=True/1 own: #71 from  original=ME radio=1 124800000/AM key=0 decryptable=True volume=1 unit=0 power=0 secondary=False plain=False ambient= audio=970007
+152 [Ptt] voice=True selected=6 sending=False/1
 153 [Ptt] voice=False selected=6 sending=False/1
 154 [Switch1] voice=False selected=1 sending=False/1
-155 [] voice=False selected=1 sending=True/1 own: #72 from  original=ME radio=1 251000400/HAVEQUICK key=0 decryptable=True volume=1 unit=0 loss=0/0 secondary=False plain=False ambient= audio=9B0007 tone: start 1 encrypted=False HAVEQUICK
-156 [Ptt] voice=True selected=1 sending=False/1 tone: end 1 HAVEQUICK
-157 [IntercomPTT] voice=False selected=1 sending=True/0 own: #73 from  original=ME radio=0 100/INTERCOM key=0 decryptable=True volume=1 unit=0 loss=0/0 secondary=False plain=False ambient= audio=9D0007 tone: start 0 encrypted=False INTERCOM
-158 [Ptt] voice=False selected=1 sending=True/0 own: #74 from  original=ME radio=0 100/INTERCOM key=0 decryptable=True volume=1 unit=0 loss=0/0 secondary=False plain=False ambient= audio=9E0007
-159 [Ptt] voice=False selected=1 sending=True/0 own: #75 from  original=ME radio=0 100/INTERCOM key=0 decryptable=True volume=1 unit=0 loss=0/0 secondary=False plain=False ambient= audio=9F0007
-160 [Switch2+Ptt] voice=True selected=8 sending=False/0 tone: end 0 INTERCOM
+155 [] voice=False selected=1 sending=True/1 own: #72 from  original=ME radio=1 251000400/HAVEQUICK key=0 decryptable=True volume=1 unit=0 power=0 secondary=False plain=False ambient= audio=9B0007
+156 [Ptt] voice=True selected=1 sending=False/1
+157 [IntercomPTT] voice=False selected=1 sending=True/0 own: #73 from  original=ME radio=0 100/INTERCOM key=0 decryptable=True volume=1 unit=0 power=0 secondary=False plain=False ambient= audio=9D0007
+158 [Ptt] voice=False selected=1 sending=True/0 own: #74 from  original=ME radio=0 100/INTERCOM key=0 decryptable=True volume=1 unit=0 power=0 secondary=False plain=False ambient= audio=9E0007
+159 [Ptt] voice=False selected=1 sending=True/0 own: #75 from  original=ME radio=0 100/INTERCOM key=0 decryptable=True volume=1 unit=0 power=0 secondary=False plain=False ambient= audio=9F0007
+160 [Switch2+Ptt] voice=True selected=8 sending=False/0
 161 [Switch8] voice=False selected=8 sending=False/0
 162 [Ptt] voice=True selected=8 sending=False/0
 163 [Switch9+Ptt] voice=False selected=8 sending=False/0
@@ -176,13 +176,13 @@
 175 [Ptt] voice=True selected=9 sending=False/0
 176 [] voice=True selected=9 sending=False/0
 177 [] voice=True selected=9 sending=False/0
-178 [] voice=True selected=9 sending=True/9 own: #76 from  original=ME radio=9 30000000/AM key=0 decryptable=True volume=1 unit=0 loss=0/0 secondary=False plain=False ambient= audio=B20007 tone: start 9 encrypted=False AM
-179 [Ptt] voice=True selected=9 sending=True/9 own: #77 from  original=ME radio=9 30000000/AM key=0 decryptable=True volume=1 unit=0 loss=0/0 secondary=False plain=False ambient= audio=B30007
-180 [Ptt] voice=False selected=9 sending=True/9 own: #78 from  original=ME radio=9 30000000/AM key=0 decryptable=True volume=1 unit=0 loss=0/0 secondary=False plain=False ambient= audio=B40007
-181 [Ptt] voice=True selected=9 sending=True/9 own: #79 from  original=ME radio=9 30000000/AM key=0 decryptable=True volume=1 unit=0 loss=0/0 secondary=False plain=False ambient= audio=B50007
-182 [Intercom+Ptt] voice=True selected=9 sending=True/9 own: #80 from  original=ME radio=9 30000000/AM key=0 decryptable=True volume=1 unit=0 loss=0/0 secondary=False plain=False ambient= audio=B60007
-183 [Ptt] voice=True selected=9 sending=True/9 own: #81 from  original=ME radio=9 30000000/AM key=0 decryptable=True volume=1 unit=0 loss=0/0 secondary=False plain=False ambient= audio=B70007
-184 [Ptt] voice=True selected=0 sending=False/9 tone: end 9 AM
+178 [] voice=True selected=9 sending=True/9 own: #76 from  original=ME radio=9 30000000/AM key=0 decryptable=True volume=1 unit=0 power=0 secondary=False plain=False ambient= audio=B20007
+179 [Ptt] voice=True selected=9 sending=True/9 own: #77 from  original=ME radio=9 30000000/AM key=0 decryptable=True volume=1 unit=0 power=0 secondary=False plain=False ambient= audio=B30007
+180 [Ptt] voice=False selected=9 sending=True/9 own: #78 from  original=ME radio=9 30000000/AM key=0 decryptable=True volume=1 unit=0 power=0 secondary=False plain=False ambient= audio=B40007
+181 [Ptt] voice=True selected=9 sending=True/9 own: #79 from  original=ME radio=9 30000000/AM key=0 decryptable=True volume=1 unit=0 power=0 secondary=False plain=False ambient= audio=B50007
+182 [Intercom+Ptt] voice=True selected=9 sending=True/9 own: #80 from  original=ME radio=9 30000000/AM key=0 decryptable=True volume=1 unit=0 power=0 secondary=False plain=False ambient= audio=B60007
+183 [Ptt] voice=True selected=9 sending=True/9 own: #81 from  original=ME radio=9 30000000/AM key=0 decryptable=True volume=1 unit=0 power=0 secondary=False plain=False ambient= audio=B70007
+184 [Ptt] voice=True selected=0 sending=False/9
 185 [] voice=True selected=0 sending=False/9
 186 [Ptt] voice=True selected=0 sending=False/9
 187 [] voice=True selected=0 sending=False/9
@@ -197,11 +197,11 @@
 196 [Ptt] voice=True selected=6 sending=False/9
 197 [Ptt] voice=False selected=6 sending=False/9
 198 [] voice=True selected=6 sending=False/9
-199 [Intercom] voice=True selected=0 sending=True/0 own: #82 from  original=ME radio=0 100/INTERCOM key=0 decryptable=True volume=1 unit=0 loss=0/0 secondary=False plain=False ambient= audio=C70007 tone: start 0 encrypted=False INTERCOM
-200 [] voice=False selected=6 sending=True/6 own: #83 from  original=ME radio=6 124800000/AM key=1 decryptable=True volume=1 unit=0 loss=0/0 secondary=False plain=False ambient= audio=C80007 tone: start 6 encrypted=True AM
-201 [IntercomPTT] voice=True selected=6 sending=False/6 tone: end 6 AM
-202 [Ptt] voice=True selected=6 sending=True/0 own: #84 from  original=ME radio=0 100/INTERCOM key=0 decryptable=True volume=1 unit=0 loss=0/0 secondary=False plain=False ambient= audio=CA0007 tone: start 0 encrypted=False INTERCOM
-203 [] voice=True selected=6 sending=False/0 tone: end 0 INTERCOM
+199 [Intercom] voice=True selected=0 sending=True/0 own: #82 from  original=ME radio=0 100/INTERCOM key=0 decryptable=True volume=1 unit=0 power=0 secondary=False plain=False ambient= audio=C70007
+200 [] voice=False selected=6 sending=True/6 own: #83 from  original=ME radio=6 124800000/AM key=1 decryptable=True volume=1 unit=0 power=0 secondary=False plain=False ambient= audio=C80007
+201 [IntercomPTT] voice=True selected=6 sending=False/6
+202 [Ptt] voice=True selected=6 sending=True/0 own: #84 from  original=ME radio=0 100/INTERCOM key=0 decryptable=True volume=1 unit=0 power=0 secondary=False plain=False ambient= audio=CA0007
+203 [] voice=True selected=6 sending=False/0
 204 [Ptt] voice=True selected=6 sending=False/0
 205 [] voice=True selected=6 sending=False/0
 206 [Ptt] voice=False selected=6 sending=False/0
@@ -209,28 +209,28 @@
 208 [Ptt] voice=True selected=5 sending=False/0
 209 [] voice=True selected=5 sending=False/0
 210 [Ptt] voice=False selected=5 sending=False/0
-211 [IntercomPTT] voice=True selected=5 sending=True/0 own: #85 from  original=ME radio=0 100/INTERCOM key=2 decryptable=True volume=1 unit=0 loss=0/0 secondary=False plain=False ambient= audio=D30007 tone: start 0 encrypted=True INTERCOM
-212 [Ptt] voice=True selected=5 sending=False/0 tone: end 0 INTERCOM
-213 [IntercomPTT] voice=True selected=5 sending=True/0 own: #86 from  original=ME radio=0 100/INTERCOM key=2 decryptable=True volume=1 unit=0 loss=0/0 secondary=False plain=False ambient= audio=D50007 tone: start 0 encrypted=True INTERCOM
-214 [Switch7+Ptt] voice=True selected=7 sending=False/0 tone: end 0 INTERCOM
+211 [IntercomPTT] voice=True selected=5 sending=True/0 own: #85 from  original=ME radio=0 100/INTERCOM key=2 decryptable=True volume=1 unit=0 power=0 secondary=False plain=False ambient= audio=D30007
+212 [Ptt] voice=True selected=5 sending=False/0
+213 [IntercomPTT] voice=True selected=5 sending=True/0 own: #86 from  original=ME radio=0 100/INTERCOM key=2 decryptable=True volume=1 unit=0 power=0 secondary=False plain=False ambient= audio=D50007
+214 [Switch7+Ptt] voice=True selected=7 sending=False/0
 215 [] voice=True selected=7 sending=False/0
-216 [Ptt] voice=True selected=0 sending=True/0 own: #87 from  original=ME radio=0 100/INTERCOM key=1 decryptable=True volume=1 unit=0 loss=0/0 secondary=False plain=False ambient= audio=D80007 tone: start 0 encrypted=True INTERCOM
-217 [Switch10+Ptt] voice=True selected=0 sending=True/0 own: #88 from  original=ME radio=0 100/INTERCOM key=1 decryptable=True volume=1 unit=0 loss=0/0 secondary=False plain=False ambient= audio=D90007
-218 [Ptt] voice=True selected=0 sending=True/0 own: #89 from  original=ME radio=0 100/INTERCOM key=1 decryptable=True volume=1 unit=0 loss=0/0 secondary=False plain=False ambient= audio=DA0007
-219 [] voice=True selected=0 sending=False/0 tone: end 0 INTERCOM
-220 [Ptt] voice=True selected=0 sending=True/0 own: #90 from  original=ME radio=0 100/INTERCOM key=1 decryptable=True volume=1 unit=0 loss=0/0 secondary=False plain=False ambient= audio=DC0007 tone: start 0 encrypted=True INTERCOM
-221 [Switch9+Ptt] voice=False selected=0 sending=True/0 own: #91 from  original=ME radio=0 100/INTERCOM key=1 decryptable=True volume=1 unit=0 loss=0/0 secondary=False plain=False ambient= audio=DD0007
-222 [] voice=True selected=0 sending=False/0 tone: end 0 INTERCOM
+216 [Ptt] voice=True selected=0 sending=True/0 own: #87 from  original=ME radio=0 100/INTERCOM key=1 decryptable=True volume=1 unit=0 power=0 secondary=False plain=False ambient= audio=D80007
+217 [Switch10+Ptt] voice=True selected=0 sending=True/0 own: #88 from  original=ME radio=0 100/INTERCOM key=1 decryptable=True volume=1 unit=0 power=0 secondary=False plain=False ambient= audio=D90007
+218 [Ptt] voice=True selected=0 sending=True/0 own: #89 from  original=ME radio=0 100/INTERCOM key=1 decryptable=True volume=1 unit=0 power=0 secondary=False plain=False ambient= audio=DA0007
+219 [] voice=True selected=0 sending=False/0
+220 [Ptt] voice=True selected=0 sending=True/0 own: #90 from  original=ME radio=0 100/INTERCOM key=1 decryptable=True volume=1 unit=0 power=0 secondary=False plain=False ambient= audio=DC0007
+221 [Switch9+Ptt] voice=False selected=0 sending=True/0 own: #91 from  original=ME radio=0 100/INTERCOM key=1 decryptable=True volume=1 unit=0 power=0 secondary=False plain=False ambient= audio=DD0007
+222 [] voice=True selected=0 sending=False/0
 223 [] voice=True selected=0 sending=False/0
-224 [Ptt] voice=True selected=9 sending=True/9 own: #92 from  original=ME radio=9 251000400/AM key=0 decryptable=True volume=1 unit=0 loss=0/0 secondary=False plain=False ambient= audio=E00007 tone: start 9 encrypted=False AM
-225 [Switch4] voice=False selected=9 sending=False/9 tone: end 9 AM
+224 [Ptt] voice=True selected=9 sending=True/9 own: #92 from  original=ME radio=9 251000400/AM key=0 decryptable=True volume=1 unit=0 power=0 secondary=False plain=False ambient= audio=E00007
+225 [Switch4] voice=False selected=9 sending=False/9
 226 [] voice=True selected=9 sending=False/9
 227 [Switch5] voice=False selected=9 sending=False/9
 228 [] voice=False selected=9 sending=False/9
 229 [IntercomPTT] voice=True selected=9 sending=False/9
-230 [Switch7+Ptt] voice=True selected=9 sending=True/9 own: #93 from  original=ME radio=9 251000400/AM key=0 decryptable=True volume=1 unit=0 loss=0/0 secondary=False plain=False ambient= audio=E60007 tone: start 9 encrypted=False AM
-231 [] voice=True selected=9 sending=True/9 own: #94 from  original=ME radio=9 251000400/AM key=0 decryptable=True volume=1 unit=0 loss=0/0 secondary=False plain=False ambient= audio=E70007
-232 [Ptt] voice=True selected=1 sending=False/9 tone: end 9 AM
+230 [Switch7+Ptt] voice=True selected=9 sending=True/9 own: #93 from  original=ME radio=9 251000400/AM key=0 decryptable=True volume=1 unit=0 power=0 secondary=False plain=False ambient= audio=E60007
+231 [] voice=True selected=9 sending=True/9 own: #94 from  original=ME radio=9 251000400/AM key=0 decryptable=True volume=1 unit=0 power=0 secondary=False plain=False ambient= audio=E70007
+232 [Ptt] voice=True selected=1 sending=False/9
 233 [Ptt] voice=False selected=1 sending=False/9
 234 [] voice=True selected=1 sending=False/9
 235 [IntercomPTT] voice=False selected=1 sending=False/9
@@ -240,35 +240,35 @@
 239 [Ptt] voice=True selected=1 sending=False/9
 240 [IntercomPTT] voice=True selected=9 sending=False/9
 241 [] voice=False selected=9 sending=False/9
-242 [Ptt] voice=True selected=9 sending=True/9 own: #95 from  original=ME radio=9 30000000/AM key=2 decryptable=True volume=1 unit=0 loss=0/0 secondary=False plain=False ambient= audio=F20007 tone: start 9 encrypted=True AM
-243 [Ptt] voice=False selected=9 sending=True/9 own: #96 from  original=ME radio=9 30000000/AM key=2 decryptable=True volume=1 unit=0 loss=0/0 secondary=False plain=False ambient= audio=F30007
-244 [Ptt] voice=True selected=9 sending=True/9 own: #97 from  original=ME radio=9 30000000/AM key=2 decryptable=True volume=1 unit=0 loss=0/0 secondary=False plain=False ambient= audio=F40007
-245 [Switch2+Ptt] voice=False selected=9 sending=True/9 own: #98 from  original=ME radio=9 30000000/AM key=2 decryptable=True volume=1 unit=0 loss=0/0 secondary=False plain=False ambient= audio=F50007
-246 [Switch10+Ptt] voice=True selected=9 sending=False/9 tone: end 9 AM
-247 [Switch8+Ptt] voice=False selected=9 sending=True/9 own: #99 from  original=ME radio=9 30000000/AM key=2 decryptable=True volume=1 unit=0 loss=0/0 secondary=False plain=False ambient= audio=F70007 tone: start 9 encrypted=True AM
-248 [IntercomPTT] voice=True selected=8 sending=True/0 own: #100 from  original=ME radio=0 100/INTERCOM key=0 decryptable=True volume=1 unit=0 loss=0/0 secondary=False plain=False ambient= audio=F80007 tone: start 0 encrypted=False INTERCOM
-249 [Switch5+Ptt] voice=True selected=8 sending=False/0 tone: end 0 INTERCOM
+242 [Ptt] voice=True selected=9 sending=True/9 own: #95 from  original=ME radio=9 30000000/AM key=2 decryptable=True volume=1 unit=0 power=0 secondary=False plain=False ambient= audio=F20007
+243 [Ptt] voice=False selected=9 sending=True/9 own: #96 from  original=ME radio=9 30000000/AM key=2 decryptable=True volume=1 unit=0 power=0 secondary=False plain=False ambient= audio=F30007
+244 [Ptt] voice=True selected=9 sending=True/9 own: #97 from  original=ME radio=9 30000000/AM key=2 decryptable=True volume=1 unit=0 power=0 secondary=False plain=False ambient= audio=F40007
+245 [Switch2+Ptt] voice=False selected=9 sending=True/9 own: #98 from  original=ME radio=9 30000000/AM key=2 decryptable=True volume=1 unit=0 power=0 secondary=False plain=False ambient= audio=F50007
+246 [Switch10+Ptt] voice=True selected=9 sending=False/9
+247 [Switch8+Ptt] voice=False selected=9 sending=True/9 own: #99 from  original=ME radio=9 30000000/AM key=2 decryptable=True volume=1 unit=0 power=0 secondary=False plain=False ambient= audio=F70007
+248 [IntercomPTT] voice=True selected=8 sending=True/0 own: #100 from  original=ME radio=0 100/INTERCOM key=0 decryptable=True volume=1 unit=0 power=0 secondary=False plain=False ambient= audio=F80007
+249 [Switch5+Ptt] voice=True selected=8 sending=False/0
 250 [Ptt] voice=False selected=8 sending=False/0
 251 [Switch3] voice=True selected=8 sending=False/0
 252 [] voice=False selected=8 sending=False/0
 253 [Switch3+Ptt] voice=True selected=8 sending=False/0
 254 [Switch2] voice=True selected=8 sending=False/0
 255 [Ptt] voice=True selected=8 sending=False/0
-256 [Ptt] voice=False selected=2 sending=True/2 own: #101 from  original=ME radio=2 124800000/MIDS key=0 decryptable=True volume=1 unit=0 loss=0/0 secondary=False plain=False ambient= audio=000107 tone: start 2 encrypted=False MIDS
-257 [Ptt] voice=True selected=2 sending=True/2 own: #102 from  original=ME radio=2 124800000/MIDS key=0 decryptable=True volume=1 unit=0 loss=0/0 secondary=False plain=False ambient= audio=010107
-258 [Ptt] voice=True selected=2 sending=True/2 own: #103 from  original=ME radio=2 124800000/MIDS key=0 decryptable=True volume=1 unit=0 loss=0/0 secondary=False plain=False ambient= audio=020107
-259 [Ptt] voice=True selected=2 sending=True/2 own: #104 from  original=ME radio=2 124800000/MIDS key=0 decryptable=True volume=1 unit=0 loss=0/0 secondary=False plain=False ambient= audio=030107
-260 [Ptt] voice=True selected=2 sending=True/2 own: #105 from  original=ME radio=2 124800000/MIDS key=0 decryptable=True volume=1 unit=0 loss=0/0 secondary=False plain=False ambient= audio=040107
-261 [Ptt] voice=False selected=2 sending=True/2 own: #106 from  original=ME radio=2 124800000/MIDS key=0 decryptable=True volume=1 unit=0 loss=0/0 secondary=False plain=False ambient= audio=050107
-262 [Ptt] voice=True selected=2 sending=True/2 own: #107 from  original=ME radio=2 124800000/MIDS key=0 decryptable=True volume=1 unit=0 loss=0/0 secondary=False plain=False ambient= audio=060107
-263 [Ptt] voice=True selected=2 sending=True/2 own: #108 from  original=ME radio=2 124800000/MIDS key=0 decryptable=True volume=1 unit=0 loss=0/0 secondary=False plain=False ambient= audio=070107
-264 [] voice=True selected=7 sending=False/2 tone: end 2 MIDS
+256 [Ptt] voice=False selected=2 sending=True/2 own: #101 from  original=ME radio=2 124800000/MIDS key=0 decryptable=True volume=1 unit=0 power=0 secondary=False plain=False ambient= audio=000107
+257 [Ptt] voice=True selected=2 sending=True/2 own: #102 from  original=ME radio=2 124800000/MIDS key=0 decryptable=True volume=1 unit=0 power=0 secondary=False plain=False ambient= audio=010107
+258 [Ptt] voice=True selected=2 sending=True/2 own: #103 from  original=ME radio=2 124800000/MIDS key=0 decryptable=True volume=1 unit=0 power=0 secondary=False plain=False ambient= audio=020107
+259 [Ptt] voice=True selected=2 sending=True/2 own: #104 from  original=ME radio=2 124800000/MIDS key=0 decryptable=True volume=1 unit=0 power=0 secondary=False plain=False ambient= audio=030107
+260 [Ptt] voice=True selected=2 sending=True/2 own: #105 from  original=ME radio=2 124800000/MIDS key=0 decryptable=True volume=1 unit=0 power=0 secondary=False plain=False ambient= audio=040107
+261 [Ptt] voice=False selected=2 sending=True/2 own: #106 from  original=ME radio=2 124800000/MIDS key=0 decryptable=True volume=1 unit=0 power=0 secondary=False plain=False ambient= audio=050107
+262 [Ptt] voice=True selected=2 sending=True/2 own: #107 from  original=ME radio=2 124800000/MIDS key=0 decryptable=True volume=1 unit=0 power=0 secondary=False plain=False ambient= audio=060107
+263 [Ptt] voice=True selected=2 sending=True/2 own: #108 from  original=ME radio=2 124800000/MIDS key=0 decryptable=True volume=1 unit=0 power=0 secondary=False plain=False ambient= audio=070107
+264 [] voice=True selected=7 sending=False/2
 265 [] voice=False selected=7 sending=False/2
-266 [Switch3+Ptt] voice=False selected=3 sending=True/3 own: #109 from  original=ME radio=3 243000000/HAVEQUICK key=0 decryptable=True volume=1 unit=0 loss=0/0 secondary=False plain=False ambient= audio=0A0107 tone: start 3 encrypted=False HAVEQUICK
-267 [] voice=True selected=3 sending=False/3 tone: end 3 HAVEQUICK
+266 [Switch3+Ptt] voice=False selected=3 sending=True/3 own: #109 from  original=ME radio=3 243000000/HAVEQUICK key=0 decryptable=True volume=1 unit=0 power=0 secondary=False plain=False ambient= audio=0A0107
+267 [] voice=True selected=3 sending=False/3
 268 [Switch7+Ptt] voice=False selected=3 sending=False/3
-269 [Ptt] voice=False selected=3 sending=True/3 own: #110 from  original=ME radio=3 243000000/HAVEQUICK key=0 decryptable=True volume=1 unit=0 loss=0/0 secondary=False plain=False ambient= audio=0D0107 tone: start 3 encrypted=False HAVEQUICK
-270 [IntercomPTT] voice=True selected=3 sending=False/3 tone: end 3 HAVEQUICK
+269 [Ptt] voice=False selected=3 sending=True/3 own: #110 from  original=ME radio=3 243000000/HAVEQUICK key=0 decryptable=True volume=1 unit=0 power=0 secondary=False plain=False ambient= audio=0D0107
+270 [IntercomPTT] voice=True selected=3 sending=False/3
 271 [Switch6+Ptt] voice=True selected=6 sending=False/3
 272 [Ptt] voice=True selected=8 sending=False/3
 273 [Intercom+Ptt] voice=True selected=8 sending=False/3
@@ -278,79 +278,79 @@
 277 [Ptt] voice=True selected=8 sending=False/3
 278 [Switch7+Ptt] voice=True selected=8 sending=False/3
 279 [Ptt] voice=False selected=8 sending=False/3
-280 [Ptt] voice=True selected=9 sending=True/9 own: #111 from  original=ME radio=9 251000000/AM key=1 decryptable=True volume=1 unit=0 loss=0/0 secondary=False plain=False ambient= audio=180107 tone: start 9 encrypted=True AM
-281 [] voice=False selected=9 sending=False/9 tone: end 9 AM
-282 [Ptt] voice=False selected=9 sending=True/9 own: #112 from  original=ME radio=9 251000000/AM key=1 decryptable=True volume=1 unit=0 loss=0/0 secondary=False plain=False ambient= audio=1A0107 tone: start 9 encrypted=True AM
-283 [Switch10+Ptt] voice=False selected=9 sending=True/9 own: #113 from  original=ME radio=9 251000000/AM key=1 decryptable=True volume=1 unit=0 loss=0/0 secondary=False plain=False ambient= audio=1B0107
-284 [Ptt] voice=False selected=9 sending=False/9 tone: end 9 AM
-285 [Ptt] voice=False selected=9 sending=True/9 own: #114 from  original=ME radio=9 251000000/AM key=1 decryptable=True volume=1 unit=0 loss=0/0 secondary=False plain=False ambient= audio=1D0107 tone: start 9 encrypted=True AM
-286 [IntercomPTT] voice=False selected=9 sending=True/0 own: #115 from  original=ME radio=0 100/INTERCOM key=0 decryptable=True volume=1 unit=0 loss=0/0 secondary=False plain=False ambient= audio=1E0107 tone: start 0 encrypted=False INTERCOM
-287 [Switch9+Ptt] voice=True selected=9 sending=True/9 own: #116 from  original=ME radio=9 251000000/AM key=1 decryptable=True volume=1 unit=0 loss=0/0 secondary=False plain=False ambient= audio=1F0107 tone: start 9 encrypted=True AM
-288 [] voice=True selected=7 sending=False/9 tone: end 9 AM
-289 [Ptt] voice=False selected=7 sending=True/7 own: #117 from  original=ME radio=7 124800000/FM key=0 decryptable=True volume=1 unit=0 loss=0/0 secondary=False plain=False ambient= audio=210107 tone: start 7 encrypted=False FM
-290 [] voice=False selected=7 sending=False/7 tone: end 7 FM
-291 [Ptt] voice=True selected=7 sending=True/7 own: #118 from  original=ME radio=7 124800000/FM key=0 decryptable=True volume=1 unit=0 loss=0/0 secondary=False plain=False ambient= audio=230107 tone: start 7 encrypted=False FM
-292 [] voice=True selected=7 sending=False/7 tone: end 7 FM
-293 [Ptt] voice=True selected=7 sending=True/7 own: #119 from  original=ME radio=7 124800000/FM key=0 decryptable=True volume=1 unit=0 loss=0/0 secondary=False plain=False ambient= audio=250107 tone: start 7 encrypted=False FM
-294 [] voice=True selected=7 sending=False/7 tone: end 7 FM
+280 [Ptt] voice=True selected=9 sending=True/9 own: #111 from  original=ME radio=9 251000000/AM key=1 decryptable=True volume=1 unit=0 power=0 secondary=False plain=False ambient= audio=180107
+281 [] voice=False selected=9 sending=False/9
+282 [Ptt] voice=False selected=9 sending=True/9 own: #112 from  original=ME radio=9 251000000/AM key=1 decryptable=True volume=1 unit=0 power=0 secondary=False plain=False ambient= audio=1A0107
+283 [Switch10+Ptt] voice=False selected=9 sending=True/9 own: #113 from  original=ME radio=9 251000000/AM key=1 decryptable=True volume=1 unit=0 power=0 secondary=False plain=False ambient= audio=1B0107
+284 [Ptt] voice=False selected=9 sending=False/9
+285 [Ptt] voice=False selected=9 sending=True/9 own: #114 from  original=ME radio=9 251000000/AM key=1 decryptable=True volume=1 unit=0 power=0 secondary=False plain=False ambient= audio=1D0107
+286 [IntercomPTT] voice=False selected=9 sending=True/0 own: #115 from  original=ME radio=0 100/INTERCOM key=0 decryptable=True volume=1 unit=0 power=0 secondary=False plain=False ambient= audio=1E0107
+287 [Switch9+Ptt] voice=True selected=9 sending=True/9 own: #116 from  original=ME radio=9 251000000/AM key=1 decryptable=True volume=1 unit=0 power=0 secondary=False plain=False ambient= audio=1F0107
+288 [] voice=True selected=7 sending=False/9
+289 [Ptt] voice=False selected=7 sending=True/7 own: #117 from  original=ME radio=7 124800000/FM key=0 decryptable=True volume=1 unit=0 power=0 secondary=False plain=False ambient= audio=210107
+290 [] voice=False selected=7 sending=False/7
+291 [Ptt] voice=True selected=7 sending=True/7 own: #118 from  original=ME radio=7 124800000/FM key=0 decryptable=True volume=1 unit=0 power=0 secondary=False plain=False ambient= audio=230107
+292 [] voice=True selected=7 sending=False/7
+293 [Ptt] voice=True selected=7 sending=True/7 own: #119 from  original=ME radio=7 124800000/FM key=0 decryptable=True volume=1 unit=0 power=0 secondary=False plain=False ambient= audio=250107
+294 [] voice=True selected=7 sending=False/7
 295 [Switch3] voice=True selected=7 sending=False/7
-296 [Ptt] voice=True selected=3 sending=True/3 own: #120 from  original=ME radio=3 252000000/AM key=2 decryptable=True volume=1 unit=0 loss=0/0 secondary=False plain=False ambient= audio=280107 tone: start 3 encrypted=True AM
-297 [Switch8] voice=False selected=3 sending=True/3 own: #121 from  original=ME radio=3 252000000/AM key=2 decryptable=True volume=1 unit=0 loss=0/0 secondary=False plain=False ambient= audio=290107
-298 [] voice=True selected=3 sending=True/3 own: #122 from  original=ME radio=3 252000000/AM key=2 decryptable=True volume=1 unit=0 loss=0/0 secondary=False plain=False ambient= audio=2A0107
-299 [IntercomPTT] voice=False selected=3 sending=True/0 own: #123 from  original=ME radio=0 100/INTERCOM key=1 decryptable=True volume=1 unit=0 loss=0/0 secondary=False plain=False ambient= audio=2B0107 tone: start 0 encrypted=True INTERCOM
-300 [Ptt] voice=True selected=3 sending=True/3 own: #124 from  original=ME radio=3 252000000/AM key=2 decryptable=True volume=1 unit=0 loss=0/0 secondary=False plain=False ambient= audio=2C0107 tone: start 3 encrypted=True AM
-301 [Ptt] voice=True selected=3 sending=True/3 own: #125 from  original=ME radio=3 252000000/AM key=2 decryptable=True volume=1 unit=0 loss=0/0 secondary=False plain=False ambient= audio=2D0107
-302 [Ptt] voice=False selected=3 sending=True/3 own: #126 from  original=ME radio=3 252000000/AM key=2 decryptable=True volume=1 unit=0 loss=0/0 secondary=False plain=False ambient= audio=2E0107
-303 [Ptt] voice=True selected=3 sending=True/3 own: #127 from  original=ME radio=3 252000000/AM key=2 decryptable=True volume=1 unit=0 loss=0/0 secondary=False plain=False ambient= audio=2F0107
-304 [Intercom+Ptt] voice=False selected=0 sending=True/0 own: #128 from  original=ME radio=0 100/INTERCOM key=0 decryptable=True volume=1 unit=0 loss=0/0 secondary=False plain=False ambient= audio=300107 tone: start 0 encrypted=False INTERCOM
-305 [Ptt] voice=False selected=0 sending=True/0 own: #129 from  original=ME radio=0 100/INTERCOM key=0 decryptable=True volume=1 unit=0 loss=0/0 secondary=False plain=False ambient= audio=310107
-306 [Ptt] voice=True selected=0 sending=True/0 own: #130 from  original=ME radio=0 100/INTERCOM key=0 decryptable=True volume=1 unit=0 loss=0/0 secondary=False plain=False ambient= audio=320107
-307 [] voice=False selected=0 sending=False/0 tone: end 0 INTERCOM
-308 [IntercomPTT] voice=True selected=0 sending=True/0 own: #131 from  original=ME radio=0 100/INTERCOM key=0 decryptable=True volume=1 unit=0 loss=0/0 secondary=False plain=False ambient= audio=340107 tone: start 0 encrypted=False INTERCOM
-309 [Switch8] voice=False selected=0 sending=False/0 tone: end 0 INTERCOM
+296 [Ptt] voice=True selected=3 sending=True/3 own: #120 from  original=ME radio=3 252000000/AM key=2 decryptable=True volume=1 unit=0 power=0 secondary=False plain=False ambient= audio=280107
+297 [Switch8] voice=False selected=3 sending=True/3 own: #121 from  original=ME radio=3 252000000/AM key=2 decryptable=True volume=1 unit=0 power=0 secondary=False plain=False ambient= audio=290107
+298 [] voice=True selected=3 sending=True/3 own: #122 from  original=ME radio=3 252000000/AM key=2 decryptable=True volume=1 unit=0 power=0 secondary=False plain=False ambient= audio=2A0107
+299 [IntercomPTT] voice=False selected=3 sending=True/0 own: #123 from  original=ME radio=0 100/INTERCOM key=1 decryptable=True volume=1 unit=0 power=0 secondary=False plain=False ambient= audio=2B0107
+300 [Ptt] voice=True selected=3 sending=True/3 own: #124 from  original=ME radio=3 252000000/AM key=2 decryptable=True volume=1 unit=0 power=0 secondary=False plain=False ambient= audio=2C0107
+301 [Ptt] voice=True selected=3 sending=True/3 own: #125 from  original=ME radio=3 252000000/AM key=2 decryptable=True volume=1 unit=0 power=0 secondary=False plain=False ambient= audio=2D0107
+302 [Ptt] voice=False selected=3 sending=True/3 own: #126 from  original=ME radio=3 252000000/AM key=2 decryptable=True volume=1 unit=0 power=0 secondary=False plain=False ambient= audio=2E0107
+303 [Ptt] voice=True selected=3 sending=True/3 own: #127 from  original=ME radio=3 252000000/AM key=2 decryptable=True volume=1 unit=0 power=0 secondary=False plain=False ambient= audio=2F0107
+304 [Intercom+Ptt] voice=False selected=0 sending=True/0 own: #128 from  original=ME radio=0 100/INTERCOM key=0 decryptable=True volume=1 unit=0 power=0 secondary=False plain=False ambient= audio=300107
+305 [Ptt] voice=False selected=0 sending=True/0 own: #129 from  original=ME radio=0 100/INTERCOM key=0 decryptable=True volume=1 unit=0 power=0 secondary=False plain=False ambient= audio=310107
+306 [Ptt] voice=True selected=0 sending=True/0 own: #130 from  original=ME radio=0 100/INTERCOM key=0 decryptable=True volume=1 unit=0 power=0 secondary=False plain=False ambient= audio=320107
+307 [] voice=False selected=0 sending=False/0
+308 [IntercomPTT] voice=True selected=0 sending=True/0 own: #131 from  original=ME radio=0 100/INTERCOM key=0 decryptable=True volume=1 unit=0 power=0 secondary=False plain=False ambient= audio=340107
+309 [Switch8] voice=False selected=0 sending=False/0
 310 [Ptt] voice=True selected=0 sending=False/0
-311 [IntercomPTT] voice=True selected=0 sending=True/0 own: #132 from  original=ME radio=0 100/INTERCOM key=0 decryptable=True volume=1 unit=0 loss=0/0 secondary=False plain=False ambient= audio=370107 tone: start 0 encrypted=False INTERCOM
-312 [Intercom+Ptt] voice=False selected=0 sending=True/0 own: #133 from  original=ME radio=0 100/INTERCOM key=2 decryptable=True volume=1 unit=0 loss=0/0 secondary=False plain=False ambient= audio=380107
-313 [] voice=False selected=0 sending=True/0 own: #134 from  original=ME radio=0 100/INTERCOM key=2 decryptable=True volume=1 unit=0 loss=0/0 secondary=False plain=False ambient= audio=390107
-314 [Ptt] voice=True selected=0 sending=True/0 own: #135 from  original=ME radio=0 100/INTERCOM key=2 decryptable=True volume=1 unit=0 loss=0/0 secondary=False plain=False ambient= audio=3A0107
-315 [Ptt] voice=True selected=0 sending=True/0 own: #136 from  original=ME radio=0 100/INTERCOM key=2 decryptable=True volume=1 unit=0 loss=0/0 secondary=False plain=False ambient= audio=3B0107
-316 [Intercom+Ptt] voice=False selected=0 sending=True/0 own: #137 from  original=ME radio=0 100/INTERCOM key=2 decryptable=True volume=1 unit=0 loss=0/0 secondary=False plain=False ambient= audio=3C0107
-317 [Intercom] voice=True selected=0 sending=True/0 own: #138 from  original=ME radio=0 100/INTERCOM key=2 decryptable=True volume=1 unit=0 loss=0/0 secondary=False plain=False ambient= audio=3D0107
-318 [] voice=True selected=0 sending=True/0 own: #139 from  original=ME radio=0 100/INTERCOM key=2 decryptable=True volume=1 unit=0 loss=0/0 secondary=False plain=False ambient= audio=3E0107
-319 [IntercomPTT] voice=True selected=0 sending=True/0 own: #140 from  original=ME radio=0 100/INTERCOM key=2 decryptable=True volume=1 unit=0 loss=0/0 secondary=False plain=False ambient= audio=3F0107
-320 [] voice=True selected=6 sending=True/0 own: #141 from  original=ME radio=0 100/INTERCOM key=0 decryptable=True volume=1 unit=0 loss=0/0 secondary=False plain=False ambient= audio=400107
-321 [] voice=False selected=6 sending=False/0 tone: end 0 INTERCOM
-322 [] voice=True selected=6 sending=True/0 own: #142 from  original=ME radio=0 100/INTERCOM key=0 decryptable=True volume=1 unit=0 loss=0/0 secondary=False plain=False ambient= audio=420107 tone: start 0 encrypted=False INTERCOM
-323 [Ptt] voice=True selected=6 sending=True/6 own: #143 from  original=ME radio=6 30000000/AM key=0 decryptable=True volume=1 unit=0 loss=0/0 secondary=False plain=False ambient= audio=430107 tone: start 6 encrypted=False AM
-324 [Ptt] voice=True selected=6 sending=True/6 own: #144 from  original=ME radio=6 30000000/AM key=0 decryptable=True volume=1 unit=0 loss=0/0 secondary=False plain=False ambient= audio=440107
-325 [] voice=True selected=6 sending=True/0 own: #145 from  original=ME radio=0 100/INTERCOM key=0 decryptable=True volume=1 unit=0 loss=0/0 secondary=False plain=False ambient= audio=450107 tone: start 0 encrypted=False INTERCOM
-326 [IntercomPTT] voice=True selected=6 sending=True/0 own: #146 from  original=ME radio=0 100/INTERCOM key=0 decryptable=True volume=1 unit=0 loss=0/0 secondary=False plain=False ambient= audio=460107
-327 [Ptt] voice=True selected=6 sending=True/6 own: #147 from  original=ME radio=6 30000000/AM key=0 decryptable=True volume=1 unit=0 loss=0/0 secondary=False plain=False ambient= audio=470107 tone: start 6 encrypted=False AM
-328 [] voice=True selected=4 sending=False/6 tone: end 6 MIDS
+311 [IntercomPTT] voice=True selected=0 sending=True/0 own: #132 from  original=ME radio=0 100/INTERCOM key=0 decryptable=True volume=1 unit=0 power=0 secondary=False plain=False ambient= audio=370107
+312 [Intercom+Ptt] voice=False selected=0 sending=True/0 own: #133 from  original=ME radio=0 100/INTERCOM key=2 decryptable=True volume=1 unit=0 power=0 secondary=False plain=False ambient= audio=380107
+313 [] voice=False selected=0 sending=True/0 own: #134 from  original=ME radio=0 100/INTERCOM key=2 decryptable=True volume=1 unit=0 power=0 secondary=False plain=False ambient= audio=390107
+314 [Ptt] voice=True selected=0 sending=True/0 own: #135 from  original=ME radio=0 100/INTERCOM key=2 decryptable=True volume=1 unit=0 power=0 secondary=False plain=False ambient= audio=3A0107
+315 [Ptt] voice=True selected=0 sending=True/0 own: #136 from  original=ME radio=0 100/INTERCOM key=2 decryptable=True volume=1 unit=0 power=0 secondary=False plain=False ambient= audio=3B0107
+316 [Intercom+Ptt] voice=False selected=0 sending=True/0 own: #137 from  original=ME radio=0 100/INTERCOM key=2 decryptable=True volume=1 unit=0 power=0 secondary=False plain=False ambient= audio=3C0107
+317 [Intercom] voice=True selected=0 sending=True/0 own: #138 from  original=ME radio=0 100/INTERCOM key=2 decryptable=True volume=1 unit=0 power=0 secondary=False plain=False ambient= audio=3D0107
+318 [] voice=True selected=0 sending=True/0 own: #139 from  original=ME radio=0 100/INTERCOM key=2 decryptable=True volume=1 unit=0 power=0 secondary=False plain=False ambient= audio=3E0107
+319 [IntercomPTT] voice=True selected=0 sending=True/0 own: #140 from  original=ME radio=0 100/INTERCOM key=2 decryptable=True volume=1 unit=0 power=0 secondary=False plain=False ambient= audio=3F0107
+320 [] voice=True selected=6 sending=True/0 own: #141 from  original=ME radio=0 100/INTERCOM key=0 decryptable=True volume=1 unit=0 power=0 secondary=False plain=False ambient= audio=400107
+321 [] voice=False selected=6 sending=False/0
+322 [] voice=True selected=6 sending=True/0 own: #142 from  original=ME radio=0 100/INTERCOM key=0 decryptable=True volume=1 unit=0 power=0 secondary=False plain=False ambient= audio=420107
+323 [Ptt] voice=True selected=6 sending=True/6 own: #143 from  original=ME radio=6 30000000/AM key=0 decryptable=True volume=1 unit=0 power=0 secondary=False plain=False ambient= audio=430107
+324 [Ptt] voice=True selected=6 sending=True/6 own: #144 from  original=ME radio=6 30000000/AM key=0 decryptable=True volume=1 unit=0 power=0 secondary=False plain=False ambient= audio=440107
+325 [] voice=True selected=6 sending=True/0 own: #145 from  original=ME radio=0 100/INTERCOM key=0 decryptable=True volume=1 unit=0 power=0 secondary=False plain=False ambient= audio=450107
+326 [IntercomPTT] voice=True selected=6 sending=True/0 own: #146 from  original=ME radio=0 100/INTERCOM key=0 decryptable=True volume=1 unit=0 power=0 secondary=False plain=False ambient= audio=460107
+327 [Ptt] voice=True selected=6 sending=True/6 own: #147 from  original=ME radio=6 30000000/AM key=0 decryptable=True volume=1 unit=0 power=0 secondary=False plain=False ambient= audio=470107
+328 [] voice=True selected=4 sending=False/6
 329 [Ptt] voice=True selected=4 sending=False/6
-330 [Ptt] voice=False selected=4 sending=True/4 own: #148 from  original=ME radio=4 251000000/HAVEQUICK key=1 decryptable=True volume=1 unit=0 loss=0/0 secondary=False plain=False ambient= audio=4A0107 tone: start 4 encrypted=True HAVEQUICK
-331 [] voice=False selected=4 sending=False/4 tone: end 4 HAVEQUICK
-332 [Ptt] voice=True selected=4 sending=True/4 own: #149 from  original=ME radio=4 251000000/HAVEQUICK key=1 decryptable=True volume=1 unit=0 loss=0/0 secondary=False plain=False ambient= audio=4C0107 tone: start 4 encrypted=True HAVEQUICK
-333 [] voice=True selected=4 sending=False/4 tone: end 4 HAVEQUICK
-334 [Switch5] voice=True selected=5 sending=True/5 own: #150 from  original=ME radio=5 124800000/MIDS key=0 decryptable=True volume=1 unit=0 loss=0/0 secondary=False plain=False ambient= audio=4E0107 tone: start 5 encrypted=False MIDS
-335 [Switch2] voice=True selected=2 sending=True/2 own: #151 from  original=ME radio=2 124800000/MIDS key=0 decryptable=True volume=1 unit=0 loss=0/0 secondary=False plain=False ambient= audio=4F0107 tone: start 2 encrypted=False MIDS
-336 [Ptt] voice=False selected=3 sending=True/3 own: #152 from  original=ME radio=3 252000000/AM key=0 decryptable=True volume=1 unit=0 loss=0/0 secondary=False plain=False ambient= audio=500107 tone: start 3 encrypted=False AM
-337 [IntercomPTT] voice=True selected=3 sending=True/0 own: #153 from  original=ME radio=0 100/INTERCOM key=0 decryptable=True volume=1 unit=0 loss=0/0 secondary=False plain=False ambient= audio=510107 tone: start 0 encrypted=False INTERCOM
-338 [Ptt] voice=True selected=3 sending=True/3 own: #154 from  original=ME radio=3 252000000/AM key=0 decryptable=True volume=1 unit=0 loss=0/0 secondary=False plain=False ambient= audio=520107 tone: start 3 encrypted=False AM
-339 [] voice=True selected=3 sending=False/3 tone: end 3 AM
+330 [Ptt] voice=False selected=4 sending=True/4 own: #148 from  original=ME radio=4 251000000/HAVEQUICK key=1 decryptable=True volume=1 unit=0 power=0 secondary=False plain=False ambient= audio=4A0107
+331 [] voice=False selected=4 sending=False/4
+332 [Ptt] voice=True selected=4 sending=True/4 own: #149 from  original=ME radio=4 251000000/HAVEQUICK key=1 decryptable=True volume=1 unit=0 power=0 secondary=False plain=False ambient= audio=4C0107
+333 [] voice=True selected=4 sending=False/4
+334 [Switch5] voice=True selected=5 sending=True/5 own: #150 from  original=ME radio=5 124800000/MIDS key=0 decryptable=True volume=1 unit=0 power=0 secondary=False plain=False ambient= audio=4E0107
+335 [Switch2] voice=True selected=2 sending=True/2 own: #151 from  original=ME radio=2 124800000/MIDS key=0 decryptable=True volume=1 unit=0 power=0 secondary=False plain=False ambient= audio=4F0107
+336 [Ptt] voice=False selected=3 sending=True/3 own: #152 from  original=ME radio=3 252000000/AM key=0 decryptable=True volume=1 unit=0 power=0 secondary=False plain=False ambient= audio=500107
+337 [IntercomPTT] voice=True selected=3 sending=True/0 own: #153 from  original=ME radio=0 100/INTERCOM key=0 decryptable=True volume=1 unit=0 power=0 secondary=False plain=False ambient= audio=510107
+338 [Ptt] voice=True selected=3 sending=True/3 own: #154 from  original=ME radio=3 252000000/AM key=0 decryptable=True volume=1 unit=0 power=0 secondary=False plain=False ambient= audio=520107
+339 [] voice=True selected=3 sending=False/3
 340 [] voice=True selected=3 sending=False/3
-341 [Ptt] voice=True selected=3 sending=True/3 own: #155 from  original=ME radio=3 252000000/AM key=0 decryptable=True volume=1 unit=0 loss=0/0 secondary=False plain=False ambient= audio=550107 tone: start 3 encrypted=False AM
-342 [Ptt] voice=True selected=3 sending=True/3 own: #156 from  original=ME radio=3 252000000/AM key=0 decryptable=True volume=1 unit=0 loss=0/0 secondary=False plain=False ambient= audio=560107
-343 [] voice=True selected=3 sending=False/3 tone: end 3 AM
-344 [Ptt] voice=True selected=9 sending=True/9 own: #157 from  original=ME radio=9 243000000/AM key=0 decryptable=True volume=1 unit=0 loss=0/0 secondary=False plain=False ambient= audio=580107 tone: start 9 encrypted=False AM
-345 [] voice=True selected=9 sending=True/9 own: #158 from  original=ME radio=9 243000000/AM key=0 decryptable=True volume=1 unit=0 loss=0/0 secondary=False plain=False ambient= audio=590107
-346 [Ptt] voice=False selected=9 sending=True/9 own: #159 from  original=ME radio=9 243000000/AM key=0 decryptable=True volume=1 unit=0 loss=0/0 secondary=False plain=False ambient= audio=5A0107
-347 [Ptt] voice=True selected=9 sending=True/9 own: #160 from  original=ME radio=9 243000000/AM key=0 decryptable=True volume=1 unit=0 loss=0/0 secondary=False plain=False ambient= audio=5B0107
-348 [Ptt] voice=False selected=9 sending=True/9 own: #161 from  original=ME radio=9 243000000/AM key=0 decryptable=True volume=1 unit=0 loss=0/0 secondary=False plain=False ambient= audio=5C0107
-349 [Ptt] voice=True selected=9 sending=True/9 own: #162 from  original=ME radio=9 243000000/AM key=0 decryptable=True volume=1 unit=0 loss=0/0 secondary=False plain=False ambient= audio=5D0107
-350 [Switch4] voice=True selected=9 sending=False/9 tone: end 9 AM
-351 [Ptt] voice=True selected=9 sending=True/9 own: #163 from  original=ME radio=9 243000000/AM key=0 decryptable=True volume=1 unit=0 loss=0/0 secondary=False plain=False ambient= audio=5F0107 tone: start 9 encrypted=False AM
-352 [Ptt] voice=True selected=0 sending=False/9 tone: end 9 DISABLED
+341 [Ptt] voice=True selected=3 sending=True/3 own: #155 from  original=ME radio=3 252000000/AM key=0 decryptable=True volume=1 unit=0 power=0 secondary=False plain=False ambient= audio=550107
+342 [Ptt] voice=True selected=3 sending=True/3 own: #156 from  original=ME radio=3 252000000/AM key=0 decryptable=True volume=1 unit=0 power=0 secondary=False plain=False ambient= audio=560107
+343 [] voice=True selected=3 sending=False/3
+344 [Ptt] voice=True selected=9 sending=True/9 own: #157 from  original=ME radio=9 243000000/AM key=0 decryptable=True volume=1 unit=0 power=0 secondary=False plain=False ambient= audio=580107
+345 [] voice=True selected=9 sending=True/9 own: #158 from  original=ME radio=9 243000000/AM key=0 decryptable=True volume=1 unit=0 power=0 secondary=False plain=False ambient= audio=590107
+346 [Ptt] voice=False selected=9 sending=True/9 own: #159 from  original=ME radio=9 243000000/AM key=0 decryptable=True volume=1 unit=0 power=0 secondary=False plain=False ambient= audio=5A0107
+347 [Ptt] voice=True selected=9 sending=True/9 own: #160 from  original=ME radio=9 243000000/AM key=0 decryptable=True volume=1 unit=0 power=0 secondary=False plain=False ambient= audio=5B0107
+348 [Ptt] voice=False selected=9 sending=True/9 own: #161 from  original=ME radio=9 243000000/AM key=0 decryptable=True volume=1 unit=0 power=0 secondary=False plain=False ambient= audio=5C0107
+349 [Ptt] voice=True selected=9 sending=True/9 own: #162 from  original=ME radio=9 243000000/AM key=0 decryptable=True volume=1 unit=0 power=0 secondary=False plain=False ambient= audio=5D0107
+350 [Switch4] voice=True selected=9 sending=False/9
+351 [Ptt] voice=True selected=9 sending=True/9 own: #163 from  original=ME radio=9 243000000/AM key=0 decryptable=True volume=1 unit=0 power=0 secondary=False plain=False ambient= audio=5F0107
+352 [Ptt] voice=True selected=0 sending=False/9
 353 [] voice=True selected=0 sending=False/9
 354 [] voice=True selected=0 sending=False/9
 355 [Switch9+Ptt] voice=True selected=0 sending=False/9
@@ -359,62 +359,62 @@
 358 [Ptt] voice=True selected=0 sending=False/9
 359 [Ptt] voice=True selected=0 sending=False/9
 360 [Ptt] voice=True selected=0 sending=False/9
-361 [Ptt] voice=True selected=0 sending=True/0 own: #164 from  original=ME radio=0 100/INTERCOM key=0 decryptable=True volume=1 unit=0 loss=0/0 secondary=False plain=False ambient= audio=690107 tone: start 0 encrypted=False INTERCOM
-362 [Ptt] voice=True selected=0 sending=True/0 own: #165 from  original=ME radio=0 100/INTERCOM key=0 decryptable=True volume=1 unit=0 loss=0/0 secondary=False plain=False ambient= audio=6A0107
-363 [Ptt] voice=False selected=0 sending=True/0 own: #166 from  original=ME radio=0 100/INTERCOM key=0 decryptable=True volume=1 unit=0 loss=0/0 secondary=False plain=False ambient= audio=6B0107
-364 [] voice=True selected=0 sending=False/0 tone: end 0 INTERCOM
+361 [Ptt] voice=True selected=0 sending=True/0 own: #164 from  original=ME radio=0 100/INTERCOM key=0 decryptable=True volume=1 unit=0 power=0 secondary=False plain=False ambient= audio=690107
+362 [Ptt] voice=True selected=0 sending=True/0 own: #165 from  original=ME radio=0 100/INTERCOM key=0 decryptable=True volume=1 unit=0 power=0 secondary=False plain=False ambient= audio=6A0107
+363 [Ptt] voice=False selected=0 sending=True/0 own: #166 from  original=ME radio=0 100/INTERCOM key=0 decryptable=True volume=1 unit=0 power=0 secondary=False plain=False ambient= audio=6B0107
+364 [] voice=True selected=0 sending=False/0
 365 [] voice=True selected=0 sending=False/0
-366 [Ptt] voice=True selected=0 sending=True/0 own: #167 from  original=ME radio=0 100/INTERCOM key=0 decryptable=True volume=1 unit=0 loss=0/0 secondary=False plain=False ambient= audio=6E0107 tone: start 0 encrypted=False INTERCOM
-367 [] voice=False selected=0 sending=False/0 tone: end 0 INTERCOM
-368 [Ptt] voice=True selected=9 sending=True/0 own: #168 from  original=ME radio=0 100/INTERCOM key=0 decryptable=True volume=1 unit=0 loss=0/0 secondary=False plain=False ambient= audio=700107 tone: start 0 encrypted=False INTERCOM
-369 [Switch5+Ptt] voice=True selected=9 sending=True/0 own: #169 from  original=ME radio=0 100/INTERCOM key=0 decryptable=True volume=1 unit=0 loss=0/0 secondary=False plain=False ambient= audio=710107
-370 [Switch2+Ptt] voice=True selected=9 sending=True/0 own: #170 from  original=ME radio=0 100/INTERCOM key=0 decryptable=True volume=1 unit=0 loss=0/0 secondary=False plain=False ambient= audio=720107
-371 [Switch7+Ptt] voice=True selected=9 sending=True/0 own: #171 from  original=ME radio=0 100/INTERCOM key=0 decryptable=True volume=1 unit=0 loss=0/0 secondary=False plain=False ambient= audio=730107
-372 [Switch5] voice=True selected=9 sending=True/0 own: #172 from  original=ME radio=0 100/INTERCOM key=0 decryptable=True volume=1 unit=0 loss=0/0 secondary=False plain=False ambient= audio=740107
-373 [IntercomPTT] voice=True selected=9 sending=True/0 own: #173 from  original=ME radio=0 100/INTERCOM key=0 decryptable=True volume=1 unit=0 loss=0/0 secondary=False plain=False ambient= audio=750107
-374 [Ptt] voice=False selected=9 sending=True/0 own: #174 from  original=ME radio=0 100/INTERCOM key=0 decryptable=True volume=1 unit=0 loss=0/0 secondary=False plain=False ambient= audio=760107
-375 [Ptt] voice=True selected=9 sending=True/0 own: #175 from  original=ME radio=0 100/INTERCOM key=0 decryptable=True volume=1 unit=0 loss=0/0 secondary=False plain=False ambient= audio=770107
-376 [Switch3+Ptt] voice=True selected=3 sending=True/3 own: #176 from  original=ME radio=3 30000000/AM key=2 decryptable=True volume=1 unit=0 loss=0/0 secondary=False plain=False ambient= audio=780107 tone: start 3 encrypted=True AM
-377 [] voice=True selected=3 sending=False/3 tone: end 3 AM
+366 [Ptt] voice=True selected=0 sending=True/0 own: #167 from  original=ME radio=0 100/INTERCOM key=0 decryptable=True volume=1 unit=0 power=0 secondary=False plain=False ambient= audio=6E0107
+367 [] voice=False selected=0 sending=False/0
+368 [Ptt] voice=True selected=9 sending=True/0 own: #168 from  original=ME radio=0 100/INTERCOM key=0 decryptable=True volume=1 unit=0 power=0 secondary=False plain=False ambient= audio=700107
+369 [Switch5+Ptt] voice=True selected=9 sending=True/0 own: #169 from  original=ME radio=0 100/INTERCOM key=0 decryptable=True volume=1 unit=0 power=0 secondary=False plain=False ambient= audio=710107
+370 [Switch2+Ptt] voice=True selected=9 sending=True/0 own: #170 from  original=ME radio=0 100/INTERCOM key=0 decryptable=True volume=1 unit=0 power=0 secondary=False plain=False ambient= audio=720107
+371 [Switch7+Ptt] voice=True selected=9 sending=True/0 own: #171 from  original=ME radio=0 100/INTERCOM key=0 decryptable=True volume=1 unit=0 power=0 secondary=False plain=False ambient= audio=730107
+372 [Switch5] voice=True selected=9 sending=True/0 own: #172 from  original=ME radio=0 100/INTERCOM key=0 decryptable=True volume=1 unit=0 power=0 secondary=False plain=False ambient= audio=740107
+373 [IntercomPTT] voice=True selected=9 sending=True/0 own: #173 from  original=ME radio=0 100/INTERCOM key=0 decryptable=True volume=1 unit=0 power=0 secondary=False plain=False ambient= audio=750107
+374 [Ptt] voice=False selected=9 sending=True/0 own: #174 from  original=ME radio=0 100/INTERCOM key=0 decryptable=True volume=1 unit=0 power=0 secondary=False plain=False ambient= audio=760107
+375 [Ptt] voice=True selected=9 sending=True/0 own: #175 from  original=ME radio=0 100/INTERCOM key=0 decryptable=True volume=1 unit=0 power=0 secondary=False plain=False ambient= audio=770107
+376 [Switch3+Ptt] voice=True selected=3 sending=True/3 own: #176 from  original=ME radio=3 30000000/AM key=2 decryptable=True volume=1 unit=0 power=0 secondary=False plain=False ambient= audio=780107
+377 [] voice=True selected=3 sending=False/3
 378 [] voice=False selected=3 sending=False/3
-379 [Ptt] voice=False selected=3 sending=True/3 own: #177 from  original=ME radio=3 30000000/AM key=2 decryptable=True volume=1 unit=0 loss=0/0 secondary=False plain=False ambient= audio=7B0107 tone: start 3 encrypted=True AM
-380 [Switch4] voice=True selected=3 sending=False/3 tone: end 3 AM
+379 [Ptt] voice=False selected=3 sending=True/3 own: #177 from  original=ME radio=3 30000000/AM key=2 decryptable=True volume=1 unit=0 power=0 secondary=False plain=False ambient= audio=7B0107
+380 [Switch4] voice=True selected=3 sending=False/3
 381 [] voice=True selected=3 sending=False/3
 382 [] voice=True selected=3 sending=False/3
 383 [] voice=True selected=3 sending=False/3
 384 [Ptt] voice=True selected=5 sending=False/3
-385 [IntercomPTT] voice=True selected=5 sending=True/0 own: #178 from  original=ME radio=0 100/INTERCOM key=1 decryptable=True volume=1 unit=0 loss=0/0 secondary=False plain=False ambient= audio=810107 tone: start 0 encrypted=True INTERCOM
-386 [Ptt] voice=False selected=5 sending=False/0 tone: end 0 INTERCOM
+385 [IntercomPTT] voice=True selected=5 sending=True/0 own: #178 from  original=ME radio=0 100/INTERCOM key=1 decryptable=True volume=1 unit=0 power=0 secondary=False plain=False ambient= audio=810107
+386 [Ptt] voice=False selected=5 sending=False/0
 387 [Ptt] voice=True selected=5 sending=False/0
 388 [Ptt] voice=False selected=5 sending=False/0
 389 [] voice=False selected=5 sending=False/0
 390 [Ptt] voice=True selected=5 sending=False/0
-391 [Switch4] voice=True selected=4 sending=True/4 own: #179 from  original=ME radio=4 251000000/MIDS key=0 decryptable=True volume=1 unit=0 loss=0/0 secondary=False plain=False ambient= audio=870107 tone: start 4 encrypted=False MIDS
-392 [Ptt] voice=False selected=7 sending=False/4 tone: end 4 MIDS
-393 [] voice=True selected=7 sending=True/0 own: #180 from  original=ME radio=0 100/INTERCOM key=2 decryptable=True volume=1 unit=0 loss=0/0 secondary=False plain=False ambient= audio=890107 tone: start 0 encrypted=True INTERCOM
-394 [Switch9] voice=True selected=7 sending=True/7 own: #181 from  original=ME radio=7 251000400/HAVEQUICK key=0 decryptable=True volume=1 unit=0 loss=0/0 secondary=False plain=False ambient= audio=8A0107 tone: start 7 encrypted=False HAVEQUICK
-395 [Switch1] voice=True selected=1 sending=True/0 own: #182 from  original=ME radio=0 100/INTERCOM key=2 decryptable=True volume=1 unit=0 loss=0/0 secondary=False plain=False ambient= audio=8B0107 tone: start 0 encrypted=True INTERCOM
-396 [IntercomPTT] voice=True selected=1 sending=True/0 own: #183 from  original=ME radio=0 100/INTERCOM key=2 decryptable=True volume=1 unit=0 loss=0/0 secondary=False plain=False ambient= audio=8C0107
-397 [Switch4+Ptt] voice=False selected=4 sending=False/0 tone: end 0 INTERCOM
-398 [Ptt] voice=True selected=4 sending=True/0 own: #184 from  original=ME radio=0 100/INTERCOM key=2 decryptable=True volume=1 unit=0 loss=0/0 secondary=False plain=False ambient= audio=8E0107 tone: start 0 encrypted=True INTERCOM
-399 [IntercomPTT] voice=True selected=4 sending=True/0 own: #185 from  original=ME radio=0 100/INTERCOM key=2 decryptable=True volume=1 unit=0 loss=0/0 secondary=False plain=False ambient= audio=8F0107
-400 [Ptt] voice=True selected=8 sending=False/0 tone: end 0 DISABLED
+391 [Switch4] voice=True selected=4 sending=True/4 own: #179 from  original=ME radio=4 251000000/MIDS key=0 decryptable=True volume=1 unit=0 power=0 secondary=False plain=False ambient= audio=870107
+392 [Ptt] voice=False selected=7 sending=False/0
+393 [] voice=True selected=7 sending=True/0 own: #180 from  original=ME radio=0 100/INTERCOM key=2 decryptable=True volume=1 unit=0 power=0 secondary=False plain=False ambient= audio=890107
+394 [Switch9] voice=True selected=7 sending=True/7 own: #181 from  original=ME radio=7 251000400/HAVEQUICK key=0 decryptable=True volume=1 unit=0 power=0 secondary=False plain=False ambient= audio=8A0107
+395 [Switch1] voice=True selected=1 sending=True/0 own: #182 from  original=ME radio=0 100/INTERCOM key=2 decryptable=True volume=1 unit=0 power=0 secondary=False plain=False ambient= audio=8B0107
+396 [IntercomPTT] voice=True selected=1 sending=True/0 own: #183 from  original=ME radio=0 100/INTERCOM key=2 decryptable=True volume=1 unit=0 power=0 secondary=False plain=False ambient= audio=8C0107
+397 [Switch4+Ptt] voice=False selected=4 sending=False/0
+398 [Ptt] voice=True selected=4 sending=True/0 own: #184 from  original=ME radio=0 100/INTERCOM key=2 decryptable=True volume=1 unit=0 power=0 secondary=False plain=False ambient= audio=8E0107
+399 [IntercomPTT] voice=True selected=4 sending=True/0 own: #185 from  original=ME radio=0 100/INTERCOM key=2 decryptable=True volume=1 unit=0 power=0 secondary=False plain=False ambient= audio=8F0107
+400 [Ptt] voice=True selected=8 sending=False/0
 401 [Ptt] voice=True selected=8 sending=False/0
 402 [] voice=False selected=8 sending=False/0
-403 [Ptt] voice=False selected=8 sending=True/8 own: #186 from  original=ME radio=8 30000000/MIDS key=0 decryptable=True volume=1 unit=0 loss=0/0 secondary=False plain=False ambient= audio=930107 tone: start 8 encrypted=False MIDS
-404 [] voice=False selected=8 sending=False/8 tone: end 8 MIDS
+403 [Ptt] voice=False selected=8 sending=True/8 own: #186 from  original=ME radio=8 30000000/MIDS key=0 decryptable=True volume=1 unit=0 power=0 secondary=False plain=False ambient= audio=930107
+404 [] voice=False selected=8 sending=False/8
 405 [Ptt] voice=False selected=8 sending=False/8
 406 [] voice=False selected=8 sending=False/8
 407 [Switch10+Ptt] voice=True selected=8 sending=False/8
-408 [Ptt] voice=True selected=4 sending=True/4 own: #187 from  original=ME radio=4 5000000/FM key=0 decryptable=True volume=1 unit=0 loss=0/0 secondary=False plain=False ambient= audio=980107 tone: start 4 encrypted=False FM
-409 [Ptt] voice=True selected=4 sending=True/4 own: #188 from  original=ME radio=4 5000000/FM key=0 decryptable=True volume=1 unit=0 loss=0/0 secondary=False plain=False ambient= audio=990107
-410 [Ptt] voice=False selected=4 sending=True/4 own: #189 from  original=ME radio=4 5000000/FM key=0 decryptable=True volume=1 unit=0 loss=0/0 secondary=False plain=False ambient= audio=9A0107
-411 [Ptt] voice=True selected=4 sending=True/4 own: #190 from  original=ME radio=4 5000000/FM key=0 decryptable=True volume=1 unit=0 loss=0/0 secondary=False plain=False ambient= audio=9B0107
-412 [Ptt] voice=True selected=4 sending=True/4 own: #191 from  original=ME radio=4 5000000/FM key=0 decryptable=True volume=1 unit=0 loss=0/0 secondary=False plain=False ambient= audio=9C0107
-413 [Ptt] voice=True selected=4 sending=True/4 own: #192 from  original=ME radio=4 5000000/FM key=0 decryptable=True volume=1 unit=0 loss=0/0 secondary=False plain=False ambient= audio=9D0107
-414 [Ptt] voice=False selected=4 sending=True/4 own: #193 from  original=ME radio=4 5000000/FM key=0 decryptable=True volume=1 unit=0 loss=0/0 secondary=False plain=False ambient= audio=9E0107
-415 [Ptt] voice=False selected=4 sending=True/4 own: #194 from  original=ME radio=4 5000000/FM key=0 decryptable=True volume=1 unit=0 loss=0/0 secondary=False plain=False ambient= audio=9F0107
-416 [Ptt] voice=False selected=4 sending=False/4 tone: end 4 AM
+408 [Ptt] voice=True selected=4 sending=True/4 own: #187 from  original=ME radio=4 5000000/FM key=0 decryptable=True volume=1 unit=0 power=0 secondary=False plain=False ambient= audio=980107
+409 [Ptt] voice=True selected=4 sending=True/4 own: #188 from  original=ME radio=4 5000000/FM key=0 decryptable=True volume=1 unit=0 power=0 secondary=False plain=False ambient= audio=990107
+410 [Ptt] voice=False selected=4 sending=True/4 own: #189 from  original=ME radio=4 5000000/FM key=0 decryptable=True volume=1 unit=0 power=0 secondary=False plain=False ambient= audio=9A0107
+411 [Ptt] voice=True selected=4 sending=True/4 own: #190 from  original=ME radio=4 5000000/FM key=0 decryptable=True volume=1 unit=0 power=0 secondary=False plain=False ambient= audio=9B0107
+412 [Ptt] voice=True selected=4 sending=True/4 own: #191 from  original=ME radio=4 5000000/FM key=0 decryptable=True volume=1 unit=0 power=0 secondary=False plain=False ambient= audio=9C0107
+413 [Ptt] voice=True selected=4 sending=True/4 own: #192 from  original=ME radio=4 5000000/FM key=0 decryptable=True volume=1 unit=0 power=0 secondary=False plain=False ambient= audio=9D0107
+414 [Ptt] voice=False selected=4 sending=True/4 own: #193 from  original=ME radio=4 5000000/FM key=0 decryptable=True volume=1 unit=0 power=0 secondary=False plain=False ambient= audio=9E0107
+415 [Ptt] voice=False selected=4 sending=True/4 own: #194 from  original=ME radio=4 5000000/FM key=0 decryptable=True volume=1 unit=0 power=0 secondary=False plain=False ambient= audio=9F0107
+416 [Ptt] voice=False selected=4 sending=False/4
 417 [Ptt] voice=False selected=4 sending=False/4
 418 [IntercomPTT] voice=True selected=4 sending=False/4
 419 [] voice=True selected=4 sending=False/4
@@ -426,87 +426,87 @@
 425 [] voice=True selected=3 sending=False/4
 426 [] voice=True selected=3 sending=False/4
 427 [] voice=True selected=3 sending=False/4
-428 [] voice=False selected=3 sending=True/9 own: #195 from  original=ME radio=9 124800000/AM key=0 decryptable=True volume=1 unit=0 loss=0/0 secondary=False plain=False ambient= audio=AC0107 tone: start 9 encrypted=False AM
-429 [] voice=True selected=3 sending=False/9 tone: end 9 AM
-430 [IntercomPTT] voice=True selected=3 sending=True/9 own: #196 from  original=ME radio=9 124800000/AM key=0 decryptable=True volume=1 unit=0 loss=0/0 secondary=False plain=False ambient= audio=AE0107 tone: start 9 encrypted=False AM
-431 [Ptt] voice=True selected=3 sending=True/9 own: #197 from  original=ME radio=9 124800000/AM key=0 decryptable=True volume=1 unit=0 loss=0/0 secondary=False plain=False ambient= audio=AF0107
-432 [Switch3+Ptt] voice=True selected=7 sending=False/9 tone: end 9 FM
-433 [Switch8] voice=True selected=8 sending=True/8 own: #198 from  original=ME radio=8 251000400/HAVEQUICK key=0 decryptable=True volume=1 unit=0 loss=0/0 secondary=False plain=False ambient= audio=B10107 tone: start 8 encrypted=False HAVEQUICK
-434 [Ptt] voice=False selected=8 sending=True/8 own: #199 from  original=ME radio=8 251000400/HAVEQUICK key=0 decryptable=True volume=1 unit=0 loss=0/0 secondary=False plain=False ambient= audio=B20107
-435 [Switch10+Ptt] voice=False selected=10 sending=False/8 tone: end 8 HAVEQUICK
-436 [Ptt] voice=True selected=10 sending=True/10 own: #200 from  original=ME radio=10 399000000/AM key=0 decryptable=True volume=1 unit=0 loss=0/0 secondary=False plain=False ambient= audio=B40107 tone: start 10 encrypted=False AM
-437 [Intercom] voice=True selected=0 sending=True/0 own: #201 from  original=ME radio=0 100/INTERCOM key=0 decryptable=True volume=1 unit=0 loss=0/0 secondary=False plain=False ambient= audio=B50107 tone: start 0 encrypted=False INTERCOM
-438 [Ptt] voice=False selected=0 sending=True/0 own: #202 from  original=ME radio=0 100/INTERCOM key=0 decryptable=True volume=1 unit=0 loss=0/0 secondary=False plain=False ambient= audio=B60107
-439 [] voice=True selected=0 sending=True/0 own: #203 from  original=ME radio=0 100/INTERCOM key=0 decryptable=True volume=1 unit=0 loss=0/0 secondary=False plain=False ambient= audio=B70107
-440 [Ptt] voice=False selected=-1 sending=False/0 tone: end 0 INTERCOM
+428 [] voice=False selected=3 sending=True/9 own: #195 from  original=ME radio=9 124800000/AM key=0 decryptable=True volume=1 unit=0 power=0 secondary=False plain=False ambient= audio=AC0107
+429 [] voice=True selected=3 sending=False/9
+430 [IntercomPTT] voice=True selected=3 sending=True/9 own: #196 from  original=ME radio=9 124800000/AM key=0 decryptable=True volume=1 unit=0 power=0 secondary=False plain=False ambient= audio=AE0107
+431 [Ptt] voice=True selected=3 sending=True/9 own: #197 from  original=ME radio=9 124800000/AM key=0 decryptable=True volume=1 unit=0 power=0 secondary=False plain=False ambient= audio=AF0107
+432 [Switch3+Ptt] voice=True selected=7 sending=False/9
+433 [Switch8] voice=True selected=8 sending=True/8 own: #198 from  original=ME radio=8 251000400/HAVEQUICK key=0 decryptable=True volume=1 unit=0 power=0 secondary=False plain=False ambient= audio=B10107
+434 [Ptt] voice=False selected=8 sending=True/8 own: #199 from  original=ME radio=8 251000400/HAVEQUICK key=0 decryptable=True volume=1 unit=0 power=0 secondary=False plain=False ambient= audio=B20107
+435 [Switch10+Ptt] voice=False selected=10 sending=False/8
+436 [Ptt] voice=True selected=10 sending=True/10 own: #200 from  original=ME radio=10 399000000/AM key=0 decryptable=True volume=1 unit=0 power=0 secondary=False plain=False ambient= audio=B40107
+437 [Intercom] voice=True selected=0 sending=True/0 own: #201 from  original=ME radio=0 100/INTERCOM key=0 decryptable=True volume=1 unit=0 power=0 secondary=False plain=False ambient= audio=B50107
+438 [Ptt] voice=False selected=0 sending=True/0 own: #202 from  original=ME radio=0 100/INTERCOM key=0 decryptable=True volume=1 unit=0 power=0 secondary=False plain=False ambient= audio=B60107
+439 [] voice=True selected=0 sending=True/0 own: #203 from  original=ME radio=0 100/INTERCOM key=0 decryptable=True volume=1 unit=0 power=0 secondary=False plain=False ambient= audio=B70107
+440 [Ptt] voice=False selected=-1 sending=False/0
 441 [] voice=True selected=-1 sending=False/0
 442 [Ptt] voice=True selected=-1 sending=False/0
-443 [] voice=True selected=-1 sending=True/0 own: #204 from  original=ME radio=0 100/INTERCOM key=0 decryptable=True volume=1 unit=0 loss=0/0 secondary=False plain=False ambient= audio=BB0107 tone: start 0 encrypted=False INTERCOM
-444 [] voice=True selected=-1 sending=True/0 own: #205 from  original=ME radio=0 100/INTERCOM key=0 decryptable=True volume=1 unit=0 loss=0/0 secondary=False plain=False ambient= audio=BC0107
-445 [] voice=True selected=-1 sending=True/0 own: #206 from  original=ME radio=0 100/INTERCOM key=0 decryptable=True volume=1 unit=0 loss=0/0 secondary=False plain=False ambient= audio=BD0107
-446 [Ptt] voice=True selected=-1 sending=False/0 tone: end 0 INTERCOM
+443 [] voice=True selected=-1 sending=True/0 own: #204 from  original=ME radio=0 100/INTERCOM key=0 decryptable=True volume=1 unit=0 power=0 secondary=False plain=False ambient= audio=BB0107
+444 [] voice=True selected=-1 sending=True/0 own: #205 from  original=ME radio=0 100/INTERCOM key=0 decryptable=True volume=1 unit=0 power=0 secondary=False plain=False ambient= audio=BC0107
+445 [] voice=True selected=-1 sending=True/0 own: #206 from  original=ME radio=0 100/INTERCOM key=0 decryptable=True volume=1 unit=0 power=0 secondary=False plain=False ambient= audio=BD0107
+446 [Ptt] voice=True selected=-1 sending=False/0
 447 [Ptt] voice=False selected=-1 sending=False/0
 448 [Ptt] voice=False selected=5 sending=False/0
 449 [Ptt] voice=True selected=5 sending=False/0
 450 [Switch7] voice=False selected=5 sending=False/0
 451 [IntercomPTT] voice=False selected=5 sending=False/0
 452 [Ptt] voice=True selected=5 sending=False/0
-453 [IntercomPTT] voice=True selected=5 sending=True/5 own: #207 from  original=ME radio=5 243000000/FM key=0 decryptable=True volume=1 unit=0 loss=0/0 secondary=False plain=False ambient= audio=C50107 tone: start 5 encrypted=False FM
-454 [] voice=True selected=5 sending=False/5 tone: end 5 FM
+453 [IntercomPTT] voice=True selected=5 sending=True/5 own: #207 from  original=ME radio=5 243000000/FM key=0 decryptable=True volume=1 unit=0 power=0 secondary=False plain=False ambient= audio=C50107
+454 [] voice=True selected=5 sending=False/5
 455 [] voice=True selected=5 sending=False/5
 456 [] voice=True selected=4 sending=False/5
-457 [Ptt] voice=True selected=4 sending=True/4 own: #208 from  original=ME radio=4 252000000/HAVEQUICK key=1 decryptable=True volume=1 unit=0 loss=0/0 secondary=False plain=False ambient= audio=C90107 tone: start 4 encrypted=True HAVEQUICK
-458 [] voice=True selected=4 sending=False/4 tone: end 4 HAVEQUICK
-459 [Ptt] voice=True selected=4 sending=True/4 own: #209 from  original=ME radio=4 252000000/HAVEQUICK key=1 decryptable=True volume=1 unit=0 loss=0/0 secondary=False plain=False ambient= audio=CB0107 tone: start 4 encrypted=True HAVEQUICK
-460 [Ptt] voice=False selected=4 sending=True/4 own: #210 from  original=ME radio=4 252000000/HAVEQUICK key=1 decryptable=True volume=1 unit=0 loss=0/0 secondary=False plain=False ambient= audio=CC0107
-461 [Ptt] voice=True selected=4 sending=True/4 own: #211 from  original=ME radio=4 252000000/HAVEQUICK key=1 decryptable=True volume=1 unit=0 loss=0/0 secondary=False plain=False ambient= audio=CD0107
-462 [IntercomPTT] voice=True selected=4 sending=False/4 tone: end 4 HAVEQUICK
+457 [Ptt] voice=True selected=4 sending=True/4 own: #208 from  original=ME radio=4 252000000/HAVEQUICK key=1 decryptable=True volume=1 unit=0 power=0 secondary=False plain=False ambient= audio=C90107
+458 [] voice=True selected=4 sending=False/4
+459 [Ptt] voice=True selected=4 sending=True/4 own: #209 from  original=ME radio=4 252000000/HAVEQUICK key=1 decryptable=True volume=1 unit=0 power=0 secondary=False plain=False ambient= audio=CB0107
+460 [Ptt] voice=False selected=4 sending=True/4 own: #210 from  original=ME radio=4 252000000/HAVEQUICK key=1 decryptable=True volume=1 unit=0 power=0 secondary=False plain=False ambient= audio=CC0107
+461 [Ptt] voice=True selected=4 sending=True/4 own: #211 from  original=ME radio=4 252000000/HAVEQUICK key=1 decryptable=True volume=1 unit=0 power=0 secondary=False plain=False ambient= audio=CD0107
+462 [IntercomPTT] voice=True selected=4 sending=False/4
 463 [IntercomPTT] voice=True selected=4 sending=False/4
 464 [Intercom] voice=False selected=6 sending=False/4
-465 [Ptt] voice=False selected=6 sending=True/6 own: #212 from  original=ME radio=6 252000000/AM key=0 decryptable=True volume=1 unit=0 loss=0/0 secondary=False plain=False ambient= audio=D10107 tone: start 6 encrypted=False AM
-466 [IntercomPTT] voice=True selected=6 sending=True/0 own: #213 from  original=ME radio=0 100/INTERCOM key=0 decryptable=True volume=1 unit=0 loss=0/0 secondary=False plain=False ambient= audio=D20107 tone: start 0 encrypted=False INTERCOM
-467 [Switch1+Ptt] voice=False selected=6 sending=True/6 own: #214 from  original=ME radio=6 252000000/AM key=0 decryptable=True volume=1 unit=0 loss=0/0 secondary=False plain=False ambient= audio=D30107 tone: start 6 encrypted=False AM
-468 [Ptt] voice=True selected=6 sending=True/6 own: #215 from  original=ME radio=6 252000000/AM key=0 decryptable=True volume=1 unit=0 loss=0/0 secondary=False plain=False ambient= audio=D40107
-469 [Ptt] voice=True selected=6 sending=True/6 own: #216 from  original=ME radio=6 252000000/AM key=0 decryptable=True volume=1 unit=0 loss=0/0 secondary=False plain=False ambient= audio=D50107
-470 [] voice=True selected=6 sending=False/6 tone: end 6 AM
-471 [Ptt] voice=True selected=6 sending=True/6 own: #217 from  original=ME radio=6 252000000/AM key=0 decryptable=True volume=1 unit=0 loss=0/0 secondary=False plain=False ambient= audio=D70107 tone: start 6 encrypted=False AM
-472 [] voice=True selected=3 sending=False/6 tone: end 6 AM
-473 [Ptt] voice=True selected=3 sending=True/3 own: #218 from  original=ME radio=3 124800000/FM key=0 decryptable=True volume=1 unit=0 loss=0/0 secondary=False plain=False ambient= audio=D90107 tone: start 3 encrypted=False FM
-474 [Ptt] voice=True selected=3 sending=True/3 own: #219 from  original=ME radio=3 124800000/FM key=0 decryptable=True volume=1 unit=0 loss=0/0 secondary=False plain=False ambient= audio=DA0107
-475 [Intercom+Ptt] voice=True selected=0 sending=True/0 own: #220 from  original=ME radio=0 100/INTERCOM key=1 decryptable=True volume=1 unit=0 loss=0/0 secondary=False plain=False ambient= audio=DB0107 tone: start 0 encrypted=True INTERCOM
-476 [] voice=False selected=0 sending=False/0 tone: end 0 INTERCOM
+465 [Ptt] voice=False selected=6 sending=True/6 own: #212 from  original=ME radio=6 252000000/AM key=0 decryptable=True volume=1 unit=0 power=0 secondary=False plain=False ambient= audio=D10107
+466 [IntercomPTT] voice=True selected=6 sending=True/0 own: #213 from  original=ME radio=0 100/INTERCOM key=0 decryptable=True volume=1 unit=0 power=0 secondary=False plain=False ambient= audio=D20107
+467 [Switch1+Ptt] voice=False selected=6 sending=True/6 own: #214 from  original=ME radio=6 252000000/AM key=0 decryptable=True volume=1 unit=0 power=0 secondary=False plain=False ambient= audio=D30107
+468 [Ptt] voice=True selected=6 sending=True/6 own: #215 from  original=ME radio=6 252000000/AM key=0 decryptable=True volume=1 unit=0 power=0 secondary=False plain=False ambient= audio=D40107
+469 [Ptt] voice=True selected=6 sending=True/6 own: #216 from  original=ME radio=6 252000000/AM key=0 decryptable=True volume=1 unit=0 power=0 secondary=False plain=False ambient= audio=D50107
+470 [] voice=True selected=6 sending=False/6
+471 [Ptt] voice=True selected=6 sending=True/6 own: #217 from  original=ME radio=6 252000000/AM key=0 decryptable=True volume=1 unit=0 power=0 secondary=False plain=False ambient= audio=D70107
+472 [] voice=True selected=3 sending=False/6
+473 [Ptt] voice=True selected=3 sending=True/3 own: #218 from  original=ME radio=3 124800000/FM key=0 decryptable=True volume=1 unit=0 power=0 secondary=False plain=False ambient= audio=D90107
+474 [Ptt] voice=True selected=3 sending=True/3 own: #219 from  original=ME radio=3 124800000/FM key=0 decryptable=True volume=1 unit=0 power=0 secondary=False plain=False ambient= audio=DA0107
+475 [Intercom+Ptt] voice=True selected=0 sending=True/0 own: #220 from  original=ME radio=0 100/INTERCOM key=1 decryptable=True volume=1 unit=0 power=0 secondary=False plain=False ambient= audio=DB0107
+476 [] voice=False selected=0 sending=False/0
 477 [] voice=False selected=0 sending=False/0
-478 [Ptt] voice=True selected=0 sending=True/0 own: #221 from  original=ME radio=0 100/INTERCOM key=1 decryptable=True volume=1 unit=0 loss=0/0 secondary=False plain=False ambient= audio=DE0107 tone: start 0 encrypted=True INTERCOM
-479 [Switch1] voice=True selected=1 sending=False/0 tone: end 0 INTERCOM
+478 [Ptt] voice=True selected=0 sending=True/0 own: #221 from  original=ME radio=0 100/INTERCOM key=1 decryptable=True volume=1 unit=0 power=0 secondary=False plain=False ambient= audio=DE0107
+479 [Switch1] voice=True selected=1 sending=False/0
 480 [Ptt] voice=False selected=1 sending=False/0
-481 [] voice=True selected=1 sending=True/0 own: #222 from  original=ME radio=0 100/INTERCOM key=0 decryptable=True volume=1 unit=0 loss=0/0 secondary=False plain=False ambient= audio=E10107 tone: start 0 encrypted=False INTERCOM
-482 [Switch2] voice=False selected=1 sending=False/0 tone: end 0 INTERCOM
+481 [] voice=True selected=1 sending=True/0 own: #222 from  original=ME radio=0 100/INTERCOM key=0 decryptable=True volume=1 unit=0 power=0 secondary=False plain=False ambient= audio=E10107
+482 [Switch2] voice=False selected=1 sending=False/0
 483 [] voice=False selected=1 sending=False/0
 484 [Ptt] voice=True selected=1 sending=False/0
 485 [] voice=False selected=1 sending=False/0
-486 [] voice=True selected=1 sending=True/0 own: #223 from  original=ME radio=0 100/INTERCOM key=0 decryptable=True volume=1 unit=0 loss=0/0 secondary=False plain=False ambient= audio=E60107 tone: start 0 encrypted=False INTERCOM
-487 [] voice=True selected=1 sending=True/0 own: #224 from  original=ME radio=0 100/INTERCOM key=0 decryptable=True volume=1 unit=0 loss=0/0 secondary=False plain=False ambient= audio=E70107
-488 [] voice=True selected=5 sending=True/0 own: #225 from  original=ME radio=0 100/INTERCOM key=1 decryptable=True volume=1 unit=0 loss=0/0 secondary=False plain=False ambient= audio=E80107
-489 [Switch4+Ptt] voice=True selected=4 sending=True/0 own: #226 from  original=ME radio=0 100/INTERCOM key=1 decryptable=True volume=1 unit=0 loss=0/0 secondary=False plain=False ambient= audio=E90107
-490 [Ptt] voice=False selected=4 sending=True/4 own: #227 from  original=ME radio=4 243000000/FM key=0 decryptable=True volume=1 unit=0 loss=0/0 secondary=False plain=False ambient= audio=EA0107 tone: start 4 encrypted=False FM
-491 [] voice=True selected=4 sending=True/0 own: #228 from  original=ME radio=0 100/INTERCOM key=1 decryptable=True volume=1 unit=0 loss=0/0 secondary=False plain=False ambient= audio=EB0107 tone: start 0 encrypted=True INTERCOM
-492 [] voice=True selected=4 sending=True/4 own: #229 from  original=ME radio=4 243000000/FM key=0 decryptable=True volume=1 unit=0 loss=0/0 secondary=False plain=False ambient= audio=EC0107 tone: start 4 encrypted=False FM
-493 [Switch7] voice=True selected=7 sending=True/0 own: #230 from  original=ME radio=0 100/INTERCOM key=1 decryptable=True volume=1 unit=0 loss=0/0 secondary=False plain=False ambient= audio=ED0107 tone: start 0 encrypted=True INTERCOM
-494 [Switch10+Ptt] voice=False selected=10 sending=True/10 own: #231 from  original=ME radio=10 399000000/AM key=0 decryptable=True volume=1 unit=0 loss=0/0 secondary=False plain=False ambient= audio=EE0107 tone: start 10 encrypted=False AM
-495 [Switch2] voice=True selected=2 sending=True/0 own: #232 from  original=ME radio=0 100/INTERCOM key=1 decryptable=True volume=1 unit=0 loss=0/0 secondary=False plain=False ambient= audio=EF0107 tone: start 0 encrypted=True INTERCOM
-496 [] voice=False selected=6 sending=False/0 tone: end 0 INTERCOM
+486 [] voice=True selected=1 sending=True/0 own: #223 from  original=ME radio=0 100/INTERCOM key=0 decryptable=True volume=1 unit=0 power=0 secondary=False plain=False ambient= audio=E60107
+487 [] voice=True selected=1 sending=True/0 own: #224 from  original=ME radio=0 100/INTERCOM key=0 decryptable=True volume=1 unit=0 power=0 secondary=False plain=False ambient= audio=E70107
+488 [] voice=True selected=5 sending=True/0 own: #225 from  original=ME radio=0 100/INTERCOM key=1 decryptable=True volume=1 unit=0 power=0 secondary=False plain=False ambient= audio=E80107
+489 [Switch4+Ptt] voice=True selected=4 sending=True/0 own: #226 from  original=ME radio=0 100/INTERCOM key=1 decryptable=True volume=1 unit=0 power=0 secondary=False plain=False ambient= audio=E90107
+490 [Ptt] voice=False selected=4 sending=True/4 own: #227 from  original=ME radio=4 243000000/FM key=0 decryptable=True volume=1 unit=0 power=0 secondary=False plain=False ambient= audio=EA0107
+491 [] voice=True selected=4 sending=True/0 own: #228 from  original=ME radio=0 100/INTERCOM key=1 decryptable=True volume=1 unit=0 power=0 secondary=False plain=False ambient= audio=EB0107
+492 [] voice=True selected=4 sending=True/4 own: #229 from  original=ME radio=4 243000000/FM key=0 decryptable=True volume=1 unit=0 power=0 secondary=False plain=False ambient= audio=EC0107
+493 [Switch7] voice=True selected=7 sending=True/0 own: #230 from  original=ME radio=0 100/INTERCOM key=1 decryptable=True volume=1 unit=0 power=0 secondary=False plain=False ambient= audio=ED0107
+494 [Switch10+Ptt] voice=False selected=10 sending=True/10 own: #231 from  original=ME radio=10 399000000/AM key=0 decryptable=True volume=1 unit=0 power=0 secondary=False plain=False ambient= audio=EE0107
+495 [Switch2] voice=True selected=2 sending=True/0 own: #232 from  original=ME radio=0 100/INTERCOM key=1 decryptable=True volume=1 unit=0 power=0 secondary=False plain=False ambient= audio=EF0107
+496 [] voice=False selected=6 sending=False/0
 497 [] voice=True selected=6 sending=False/0
-498 [Switch7+Ptt] voice=True selected=7 sending=True/7 own: #233 from  original=ME radio=7 5000000/MIDS key=0 decryptable=True volume=1 unit=0 loss=0/0 secondary=False plain=False ambient= audio=F20107 tone: start 7 encrypted=False MIDS
-499 [Switch1] voice=True selected=7 sending=True/7 own: #234 from  original=ME radio=7 5000000/MIDS key=0 decryptable=True volume=1 unit=0 loss=0/0 secondary=False plain=False ambient= audio=F30107
-500 [] voice=False selected=7 sending=True/7 own: #235 from  original=ME radio=7 5000000/MIDS key=0 decryptable=True volume=1 unit=0 loss=0/0 secondary=False plain=False ambient= audio=F40107
-501 [Ptt] voice=False selected=7 sending=True/7 own: #236 from  original=ME radio=7 5000000/MIDS key=0 decryptable=True volume=1 unit=0 loss=0/0 secondary=False plain=False ambient= audio=F50107
-502 [Ptt] voice=True selected=7 sending=True/7 own: #237 from  original=ME radio=7 5000000/MIDS key=0 decryptable=True volume=1 unit=0 loss=0/0 secondary=False plain=False ambient= audio=F60107
-503 [] voice=True selected=7 sending=True/7 own: #238 from  original=ME radio=7 5000000/MIDS key=0 decryptable=True volume=1 unit=0 loss=0/0 secondary=False plain=False ambient= audio=F70107
-504 [] voice=True selected=-1 sending=False/7 tone: end 7 AM
+498 [Switch7+Ptt] voice=True selected=7 sending=True/7 own: #233 from  original=ME radio=7 5000000/MIDS key=0 decryptable=True volume=1 unit=0 power=0 secondary=False plain=False ambient= audio=F20107
+499 [Switch1] voice=True selected=7 sending=True/7 own: #234 from  original=ME radio=7 5000000/MIDS key=0 decryptable=True volume=1 unit=0 power=0 secondary=False plain=False ambient= audio=F30107
+500 [] voice=False selected=7 sending=True/7 own: #235 from  original=ME radio=7 5000000/MIDS key=0 decryptable=True volume=1 unit=0 power=0 secondary=False plain=False ambient= audio=F40107
+501 [Ptt] voice=False selected=7 sending=True/7 own: #236 from  original=ME radio=7 5000000/MIDS key=0 decryptable=True volume=1 unit=0 power=0 secondary=False plain=False ambient= audio=F50107
+502 [Ptt] voice=True selected=7 sending=True/7 own: #237 from  original=ME radio=7 5000000/MIDS key=0 decryptable=True volume=1 unit=0 power=0 secondary=False plain=False ambient= audio=F60107
+503 [] voice=True selected=7 sending=True/7 own: #238 from  original=ME radio=7 5000000/MIDS key=0 decryptable=True volume=1 unit=0 power=0 secondary=False plain=False ambient= audio=F70107
+504 [] voice=True selected=-1 sending=False/7
 505 [Ptt] voice=True selected=-1 sending=False/7
 506 [] voice=False selected=-1 sending=False/7
-507 [Switch2+Ptt] voice=True selected=2 sending=True/2 own: #239 from  original=ME radio=2 251000000/FM key=0 decryptable=True volume=1 unit=0 loss=0/0 secondary=False plain=False ambient= audio=FB0107 tone: start 2 encrypted=False FM
-508 [] voice=True selected=2 sending=False/2 tone: end 2 FM
+507 [Switch2+Ptt] voice=True selected=2 sending=True/2 own: #239 from  original=ME radio=2 251000000/FM key=0 decryptable=True volume=1 unit=0 power=0 secondary=False plain=False ambient= audio=FB0107
+508 [] voice=True selected=2 sending=False/2
 509 [] voice=True selected=2 sending=False/2
 510 [] voice=True selected=2 sending=False/2
 511 [] voice=True selected=2 sending=False/2
@@ -515,42 +515,42 @@
 514 [] voice=False selected=-1 sending=False/2
 515 [] voice=False selected=-1 sending=False/2
 516 [Ptt] voice=True selected=-1 sending=False/2
-517 [Switch10] voice=False selected=10 sending=True/10 own: #240 from  original=ME radio=10 399000000/AM key=0 decryptable=True volume=1 unit=0 loss=0/0 secondary=False plain=False ambient= audio=050207 tone: start 10 encrypted=False AM
-518 [Ptt] voice=True selected=10 sending=True/10 own: #241 from  original=ME radio=10 399000000/AM key=0 decryptable=True volume=1 unit=0 loss=0/0 secondary=False plain=False ambient= audio=060207
-519 [] voice=False selected=10 sending=False/10 tone: end 10 AM
-520 [Ptt] voice=True selected=9 sending=True/9 own: #242 from  original=ME radio=9 30000000/HAVEQUICK key=0 decryptable=True volume=1 unit=0 loss=0/0 secondary=False plain=False ambient= audio=080207 tone: start 9 encrypted=False HAVEQUICK
-521 [Ptt] voice=True selected=9 sending=True/9 own: #243 from  original=ME radio=9 30000000/HAVEQUICK key=0 decryptable=True volume=1 unit=0 loss=0/0 secondary=False plain=False ambient= audio=090207
-522 [] voice=True selected=9 sending=True/9 own: #244 from  original=ME radio=9 30000000/HAVEQUICK key=0 decryptable=True volume=1 unit=0 loss=0/0 secondary=False plain=False ambient= audio=0A0207
-523 [Ptt] voice=True selected=9 sending=True/9 own: #245 from  original=ME radio=9 30000000/HAVEQUICK key=0 decryptable=True volume=1 unit=0 loss=0/0 secondary=False plain=False ambient= audio=0B0207
-524 [Switch1] voice=False selected=1 sending=False/9 tone: end 9 HAVEQUICK
-525 [Switch4+Ptt] voice=True selected=4 sending=True/4 own: #246 from  original=ME radio=4 243000000/FM key=1 decryptable=True volume=1 unit=0 loss=0/0 secondary=False plain=False ambient= audio=0D0207 tone: start 4 encrypted=True FM
-526 [] voice=True selected=4 sending=True/4 own: #247 from  original=ME radio=4 243000000/FM key=1 decryptable=True volume=1 unit=0 loss=0/0 secondary=False plain=False ambient= audio=0E0207
-527 [Ptt] voice=False selected=4 sending=True/4 own: #248 from  original=ME radio=4 243000000/FM key=1 decryptable=True volume=1 unit=0 loss=0/0 secondary=False plain=False ambient= audio=0F0207
-528 [Ptt] voice=True selected=9 sending=True/9 own: #249 from  original=ME radio=9 124800000/FM key=0 decryptable=True volume=1 unit=0 loss=0/0 secondary=False plain=False ambient= audio=100207 tone: start 9 encrypted=False FM
-529 [] voice=True selected=9 sending=False/9 tone: end 9 FM
+517 [Switch10] voice=False selected=10 sending=True/10 own: #240 from  original=ME radio=10 399000000/AM key=0 decryptable=True volume=1 unit=0 power=0 secondary=False plain=False ambient= audio=050207
+518 [Ptt] voice=True selected=10 sending=True/10 own: #241 from  original=ME radio=10 399000000/AM key=0 decryptable=True volume=1 unit=0 power=0 secondary=False plain=False ambient= audio=060207
+519 [] voice=False selected=10 sending=False/10
+520 [Ptt] voice=True selected=9 sending=True/9 own: #242 from  original=ME radio=9 30000000/HAVEQUICK key=0 decryptable=True volume=1 unit=0 power=0 secondary=False plain=False ambient= audio=080207
+521 [Ptt] voice=True selected=9 sending=True/9 own: #243 from  original=ME radio=9 30000000/HAVEQUICK key=0 decryptable=True volume=1 unit=0 power=0 secondary=False plain=False ambient= audio=090207
+522 [] voice=True selected=9 sending=True/9 own: #244 from  original=ME radio=9 30000000/HAVEQUICK key=0 decryptable=True volume=1 unit=0 power=0 secondary=False plain=False ambient= audio=0A0207
+523 [Ptt] voice=True selected=9 sending=True/9 own: #245 from  original=ME radio=9 30000000/HAVEQUICK key=0 decryptable=True volume=1 unit=0 power=0 secondary=False plain=False ambient= audio=0B0207
+524 [Switch1] voice=False selected=1 sending=False/9
+525 [Switch4+Ptt] voice=True selected=4 sending=True/4 own: #246 from  original=ME radio=4 243000000/FM key=1 decryptable=True volume=1 unit=0 power=0 secondary=False plain=False ambient= audio=0D0207
+526 [] voice=True selected=4 sending=True/4 own: #247 from  original=ME radio=4 243000000/FM key=1 decryptable=True volume=1 unit=0 power=0 secondary=False plain=False ambient= audio=0E0207
+527 [Ptt] voice=False selected=4 sending=True/4 own: #248 from  original=ME radio=4 243000000/FM key=1 decryptable=True volume=1 unit=0 power=0 secondary=False plain=False ambient= audio=0F0207
+528 [Ptt] voice=True selected=9 sending=True/9 own: #249 from  original=ME radio=9 124800000/FM key=0 decryptable=True volume=1 unit=0 power=0 secondary=False plain=False ambient= audio=100207
+529 [] voice=True selected=9 sending=False/9
 530 [Ptt] voice=False selected=9 sending=False/9
 531 [] voice=True selected=9 sending=False/9
 532 [] voice=True selected=9 sending=False/9
 533 [Ptt] voice=False selected=9 sending=False/9
-534 [] voice=True selected=9 sending=True/9 own: #250 from  original=ME radio=9 124800000/FM key=0 decryptable=True volume=1 unit=0 loss=0/0 secondary=False plain=False ambient= audio=160207 tone: start 9 encrypted=False FM
-535 [Ptt] voice=True selected=9 sending=True/9 own: #251 from  original=ME radio=9 124800000/FM key=0 decryptable=True volume=1 unit=0 loss=0/0 secondary=False plain=False ambient= audio=170207
-536 [Switch9+Ptt] voice=True selected=9 sending=True/9 own: #252 from  original=ME radio=9 252000000/FM key=2 decryptable=True volume=1 unit=0 loss=0/0 secondary=False plain=False ambient= audio=180207
-537 [] voice=False selected=9 sending=True/0 own: #253 from  original=ME radio=0 100/INTERCOM key=0 decryptable=True volume=1 unit=0 loss=0/0 secondary=False plain=False ambient= audio=190207 tone: start 0 encrypted=False INTERCOM
-538 [] voice=True selected=9 sending=True/0 own: #254 from  original=ME radio=0 100/INTERCOM key=0 decryptable=True volume=1 unit=0 loss=0/0 secondary=False plain=False ambient= audio=1A0207
-539 [Ptt] voice=False selected=9 sending=True/9 own: #255 from  original=ME radio=9 252000000/FM key=2 decryptable=True volume=1 unit=0 loss=0/0 secondary=False plain=False ambient= audio=1B0207 tone: start 9 encrypted=True FM
-540 [Ptt] voice=False selected=9 sending=True/9 own: #256 from  original=ME radio=9 252000000/FM key=2 decryptable=True volume=1 unit=0 loss=0/0 secondary=False plain=False ambient= audio=1C0207
-541 [Ptt] voice=True selected=9 sending=True/9 own: #257 from  original=ME radio=9 252000000/FM key=2 decryptable=True volume=1 unit=0 loss=0/0 secondary=False plain=False ambient= audio=1D0207
-542 [Switch1+Ptt] voice=True selected=1 sending=True/1 own: #258 from  original=ME radio=1 5000000/MIDS key=0 decryptable=True volume=1 unit=0 loss=0/0 secondary=False plain=False ambient= audio=1E0207 tone: start 1 encrypted=False MIDS
-543 [Switch3] voice=True selected=3 sending=True/3 own: #259 from  original=ME radio=3 251000400/FM key=0 decryptable=True volume=1 unit=0 loss=0/0 secondary=False plain=False ambient= audio=1F0207 tone: start 3 encrypted=False FM
-544 [Ptt] voice=True selected=9 sending=True/9 own: #260 from  original=ME radio=9 251000000/MIDS key=0 decryptable=True volume=1 unit=0 loss=0/0 secondary=False plain=False ambient= audio=200207 tone: start 9 encrypted=False MIDS
-545 [Switch3+Ptt] voice=False selected=3 sending=True/3 own: #261 from  original=ME radio=3 251000000/AM key=0 decryptable=True volume=1 unit=0 loss=0/0 secondary=False plain=False ambient= audio=210207 tone: start 3 encrypted=False AM
-546 [Ptt] voice=False selected=3 sending=True/3 own: #262 from  original=ME radio=3 251000000/AM key=0 decryptable=True volume=1 unit=0 loss=0/0 secondary=False plain=False ambient= audio=220207
-547 [Ptt] voice=False selected=3 sending=True/3 own: #263 from  original=ME radio=3 251000000/AM key=0 decryptable=True volume=1 unit=0 loss=0/0 secondary=False plain=False ambient= audio=230207
-548 [Ptt] voice=True selected=3 sending=True/3 own: #264 from  original=ME radio=3 251000000/AM key=0 decryptable=True volume=1 unit=0 loss=0/0 secondary=False plain=False ambient= audio=240207
-549 [Ptt] voice=True selected=3 sending=True/3 own: #265 from  original=ME radio=3 251000000/AM key=0 decryptable=True volume=1 unit=0 loss=0/0 secondary=False plain=False ambient= audio=250207
-550 [Ptt] voice=True selected=3 sending=True/3 own: #266 from  original=ME radio=3 251000000/AM key=0 decryptable=True volume=1 unit=0 loss=0/0 secondary=False plain=False ambient= audio=260207
-551 [] voice=True selected=3 sending=True/0 own: #267 from  original=ME radio=0 100/INTERCOM key=0 decryptable=True volume=1 unit=0 loss=0/0 secondary=False plain=False ambient= audio=270207 tone: start 0 encrypted=False INTERCOM
-552 [] voice=True selected=2 sending=False/0 tone: end 0 DISABLED
+534 [] voice=True selected=9 sending=True/9 own: #250 from  original=ME radio=9 124800000/FM key=0 decryptable=True volume=1 unit=0 power=0 secondary=False plain=False ambient= audio=160207
+535 [Ptt] voice=True selected=9 sending=True/9 own: #251 from  original=ME radio=9 124800000/FM key=0 decryptable=True volume=1 unit=0 power=0 secondary=False plain=False ambient= audio=170207
+536 [Switch9+Ptt] voice=True selected=9 sending=True/9 own: #252 from  original=ME radio=9 252000000/FM key=2 decryptable=True volume=1 unit=0 power=0 secondary=False plain=False ambient= audio=180207
+537 [] voice=False selected=9 sending=True/0 own: #253 from  original=ME radio=0 100/INTERCOM key=0 decryptable=True volume=1 unit=0 power=0 secondary=False plain=False ambient= audio=190207
+538 [] voice=True selected=9 sending=True/0 own: #254 from  original=ME radio=0 100/INTERCOM key=0 decryptable=True volume=1 unit=0 power=0 secondary=False plain=False ambient= audio=1A0207
+539 [Ptt] voice=False selected=9 sending=True/9 own: #255 from  original=ME radio=9 252000000/FM key=2 decryptable=True volume=1 unit=0 power=0 secondary=False plain=False ambient= audio=1B0207
+540 [Ptt] voice=False selected=9 sending=True/9 own: #256 from  original=ME radio=9 252000000/FM key=2 decryptable=True volume=1 unit=0 power=0 secondary=False plain=False ambient= audio=1C0207
+541 [Ptt] voice=True selected=9 sending=True/9 own: #257 from  original=ME radio=9 252000000/FM key=2 decryptable=True volume=1 unit=0 power=0 secondary=False plain=False ambient= audio=1D0207
+542 [Switch1+Ptt] voice=True selected=1 sending=True/1 own: #258 from  original=ME radio=1 5000000/MIDS key=0 decryptable=True volume=1 unit=0 power=0 secondary=False plain=False ambient= audio=1E0207
+543 [Switch3] voice=True selected=3 sending=True/3 own: #259 from  original=ME radio=3 251000400/FM key=0 decryptable=True volume=1 unit=0 power=0 secondary=False plain=False ambient= audio=1F0207
+544 [Ptt] voice=True selected=9 sending=True/9 own: #260 from  original=ME radio=9 251000000/MIDS key=0 decryptable=True volume=1 unit=0 power=0 secondary=False plain=False ambient= audio=200207
+545 [Switch3+Ptt] voice=False selected=3 sending=True/3 own: #261 from  original=ME radio=3 251000000/AM key=0 decryptable=True volume=1 unit=0 power=0 secondary=False plain=False ambient= audio=210207
+546 [Ptt] voice=False selected=3 sending=True/3 own: #262 from  original=ME radio=3 251000000/AM key=0 decryptable=True volume=1 unit=0 power=0 secondary=False plain=False ambient= audio=220207
+547 [Ptt] voice=False selected=3 sending=True/3 own: #263 from  original=ME radio=3 251000000/AM key=0 decryptable=True volume=1 unit=0 power=0 secondary=False plain=False ambient= audio=230207
+548 [Ptt] voice=True selected=3 sending=True/3 own: #264 from  original=ME radio=3 251000000/AM key=0 decryptable=True volume=1 unit=0 power=0 secondary=False plain=False ambient= audio=240207
+549 [Ptt] voice=True selected=3 sending=True/3 own: #265 from  original=ME radio=3 251000000/AM key=0 decryptable=True volume=1 unit=0 power=0 secondary=False plain=False ambient= audio=250207
+550 [Ptt] voice=True selected=3 sending=True/3 own: #266 from  original=ME radio=3 251000000/AM key=0 decryptable=True volume=1 unit=0 power=0 secondary=False plain=False ambient= audio=260207
+551 [] voice=True selected=3 sending=True/0 own: #267 from  original=ME radio=0 100/INTERCOM key=0 decryptable=True volume=1 unit=0 power=0 secondary=False plain=False ambient= audio=270207
+552 [] voice=True selected=2 sending=False/0
 553 [Switch5+Ptt] voice=True selected=2 sending=False/0
 554 [Intercom+Ptt] voice=False selected=2 sending=False/0
 555 [] voice=True selected=2 sending=False/0
@@ -558,46 +558,46 @@
 557 [Ptt] voice=True selected=2 sending=False/0
 558 [Ptt] voice=True selected=2 sending=False/0
 559 [Ptt] voice=True selected=2 sending=False/0
-560 [] voice=False selected=9 sending=True/9 own: #268 from  original=ME radio=9 30000000/AM key=0 decryptable=True volume=1 unit=0 loss=0/0 secondary=False plain=False ambient= audio=300207 tone: start 9 encrypted=False AM
-561 [Switch8+Ptt] voice=True selected=9 sending=True/9 own: #269 from  original=ME radio=9 30000000/AM key=0 decryptable=True volume=1 unit=0 loss=0/0 secondary=False plain=False ambient= audio=310207
-562 [Switch9+Ptt] voice=True selected=9 sending=True/9 own: #270 from  original=ME radio=9 30000000/AM key=0 decryptable=True volume=1 unit=0 loss=0/0 secondary=False plain=False ambient= audio=320207
-563 [Ptt] voice=True selected=9 sending=True/9 own: #271 from  original=ME radio=9 30000000/AM key=0 decryptable=True volume=1 unit=0 loss=0/0 secondary=False plain=False ambient= audio=330207
-564 [Ptt] voice=False selected=9 sending=True/9 own: #272 from  original=ME radio=9 30000000/AM key=0 decryptable=True volume=1 unit=0 loss=0/0 secondary=False plain=False ambient= audio=340207
-565 [Ptt] voice=False selected=9 sending=True/9 own: #273 from  original=ME radio=9 30000000/AM key=0 decryptable=True volume=1 unit=0 loss=0/0 secondary=False plain=False ambient= audio=350207
-566 [] voice=True selected=9 sending=True/9 own: #274 from  original=ME radio=9 30000000/AM key=0 decryptable=True volume=1 unit=0 loss=0/0 secondary=False plain=False ambient= audio=360207
-567 [] voice=True selected=9 sending=True/9 own: #275 from  original=ME radio=9 30000000/AM key=0 decryptable=True volume=1 unit=0 loss=0/0 secondary=False plain=False ambient= audio=370207
-568 [] voice=False selected=6 sending=False/9 tone: end 9 HAVEQUICK
-569 [Ptt] voice=True selected=6 sending=True/6 own: #276 from  original=ME radio=6 252000000/AM key=0 decryptable=True volume=1 unit=0 loss=0/0 secondary=False plain=False ambient= audio=390207 tone: start 6 encrypted=False AM
-570 [Switch1] voice=True selected=1 sending=True/1 own: #277 from  original=ME radio=1 252000000/MIDS key=0 decryptable=True volume=1 unit=0 loss=0/0 secondary=False plain=False ambient= audio=3A0207 tone: start 1 encrypted=False MIDS
-571 [Ptt] voice=True selected=1 sending=True/1 own: #278 from  original=ME radio=1 252000000/MIDS key=0 decryptable=True volume=1 unit=0 loss=0/0 secondary=False plain=False ambient= audio=3B0207
-572 [] voice=True selected=1 sending=False/1 tone: end 1 MIDS
+560 [] voice=False selected=9 sending=True/9 own: #268 from  original=ME radio=9 30000000/AM key=0 decryptable=True volume=1 unit=0 power=0 secondary=False plain=False ambient= audio=300207
+561 [Switch8+Ptt] voice=True selected=9 sending=True/9 own: #269 from  original=ME radio=9 30000000/AM key=0 decryptable=True volume=1 unit=0 power=0 secondary=False plain=False ambient= audio=310207
+562 [Switch9+Ptt] voice=True selected=9 sending=True/9 own: #270 from  original=ME radio=9 30000000/AM key=0 decryptable=True volume=1 unit=0 power=0 secondary=False plain=False ambient= audio=320207
+563 [Ptt] voice=True selected=9 sending=True/9 own: #271 from  original=ME radio=9 30000000/AM key=0 decryptable=True volume=1 unit=0 power=0 secondary=False plain=False ambient= audio=330207
+564 [Ptt] voice=False selected=9 sending=True/9 own: #272 from  original=ME radio=9 30000000/AM key=0 decryptable=True volume=1 unit=0 power=0 secondary=False plain=False ambient= audio=340207
+565 [Ptt] voice=False selected=9 sending=True/9 own: #273 from  original=ME radio=9 30000000/AM key=0 decryptable=True volume=1 unit=0 power=0 secondary=False plain=False ambient= audio=350207
+566 [] voice=True selected=9 sending=True/9 own: #274 from  original=ME radio=9 30000000/AM key=0 decryptable=True volume=1 unit=0 power=0 secondary=False plain=False ambient= audio=360207
+567 [] voice=True selected=9 sending=True/9 own: #275 from  original=ME radio=9 30000000/AM key=0 decryptable=True volume=1 unit=0 power=0 secondary=False plain=False ambient= audio=370207
+568 [] voice=False selected=6 sending=False/9
+569 [Ptt] voice=True selected=6 sending=True/6 own: #276 from  original=ME radio=6 252000000/AM key=0 decryptable=True volume=1 unit=0 power=0 secondary=False plain=False ambient= audio=390207
+570 [Switch1] voice=True selected=1 sending=True/1 own: #277 from  original=ME radio=1 252000000/MIDS key=0 decryptable=True volume=1 unit=0 power=0 secondary=False plain=False ambient= audio=3A0207
+571 [Ptt] voice=True selected=1 sending=True/1 own: #278 from  original=ME radio=1 252000000/MIDS key=0 decryptable=True volume=1 unit=0 power=0 secondary=False plain=False ambient= audio=3B0207
+572 [] voice=True selected=1 sending=False/1
 573 [] voice=True selected=1 sending=False/1
 574 [] voice=True selected=1 sending=False/1
 575 [] voice=True selected=1 sending=False/1
 576 [IntercomPTT] voice=True selected=2 sending=False/1
 577 [] voice=True selected=2 sending=False/1
-578 [] voice=True selected=2 sending=True/2 own: #279 from  original=ME radio=2 251000400/AM key=0 decryptable=True volume=1 unit=0 loss=0/0 secondary=False plain=False ambient= audio=420207 tone: start 2 encrypted=False AM
-579 [] voice=True selected=2 sending=False/2 tone: end 2 AM
-580 [Ptt] voice=False selected=2 sending=True/2 own: #280 from  original=ME radio=2 251000400/AM key=0 decryptable=True volume=1 unit=0 loss=0/0 secondary=False plain=False ambient= audio=440207 tone: start 2 encrypted=False AM
-581 [Ptt] voice=True selected=2 sending=True/2 own: #281 from  original=ME radio=2 251000400/AM key=0 decryptable=True volume=1 unit=0 loss=0/0 secondary=False plain=False ambient= audio=450207
-582 [Switch3+Ptt] voice=False selected=3 sending=True/2 own: #282 from  original=ME radio=2 251000400/AM key=0 decryptable=True volume=1 unit=0 loss=0/0 secondary=False plain=False ambient= audio=460207
-583 [Ptt] voice=True selected=3 sending=True/2 own: #283 from  original=ME radio=2 251000400/AM key=0 decryptable=True volume=1 unit=0 loss=0/0 secondary=False plain=False ambient= audio=470207
-584 [Ptt] voice=True selected=9 sending=True/9 own: #284 from  original=ME radio=9 252000000/AM key=0 decryptable=True volume=1 unit=0 loss=0/0 secondary=False plain=False ambient= audio=480207 tone: start 9 encrypted=False AM
-585 [] voice=True selected=9 sending=False/9 tone: end 9 AM
-586 [Switch10+Ptt] voice=True selected=9 sending=True/9 own: #285 from  original=ME radio=9 252000000/AM key=0 decryptable=True volume=1 unit=0 loss=0/0 secondary=False plain=False ambient= audio=4A0207 tone: start 9 encrypted=False AM
-587 [Ptt] voice=True selected=9 sending=True/9 own: #286 from  original=ME radio=9 252000000/AM key=0 decryptable=True volume=1 unit=0 loss=0/0 secondary=False plain=False ambient= audio=4B0207
-588 [Ptt] voice=False selected=9 sending=True/9 own: #287 from  original=ME radio=9 252000000/AM key=0 decryptable=True volume=1 unit=0 loss=0/0 secondary=False plain=False ambient= audio=4C0207
-589 [] voice=False selected=9 sending=False/9 tone: end 9 AM
-590 [Ptt] voice=True selected=9 sending=True/9 own: #288 from  original=ME radio=9 252000000/AM key=0 decryptable=True volume=1 unit=0 loss=0/0 secondary=False plain=False ambient= audio=4E0207 tone: start 9 encrypted=False AM
-591 [] voice=False selected=9 sending=False/9 tone: end 9 AM
+578 [] voice=True selected=2 sending=True/2 own: #279 from  original=ME radio=2 251000400/AM key=0 decryptable=True volume=1 unit=0 power=0 secondary=False plain=False ambient= audio=420207
+579 [] voice=True selected=2 sending=False/2
+580 [Ptt] voice=False selected=2 sending=True/2 own: #280 from  original=ME radio=2 251000400/AM key=0 decryptable=True volume=1 unit=0 power=0 secondary=False plain=False ambient= audio=440207
+581 [Ptt] voice=True selected=2 sending=True/2 own: #281 from  original=ME radio=2 251000400/AM key=0 decryptable=True volume=1 unit=0 power=0 secondary=False plain=False ambient= audio=450207
+582 [Switch3+Ptt] voice=False selected=3 sending=True/2 own: #282 from  original=ME radio=2 251000400/AM key=0 decryptable=True volume=1 unit=0 power=0 secondary=False plain=False ambient= audio=460207
+583 [Ptt] voice=True selected=3 sending=True/2 own: #283 from  original=ME radio=2 251000400/AM key=0 decryptable=True volume=1 unit=0 power=0 secondary=False plain=False ambient= audio=470207
+584 [Ptt] voice=True selected=9 sending=True/9 own: #284 from  original=ME radio=9 252000000/AM key=0 decryptable=True volume=1 unit=0 power=0 secondary=False plain=False ambient= audio=480207
+585 [] voice=True selected=9 sending=False/9
+586 [Switch10+Ptt] voice=True selected=9 sending=True/9 own: #285 from  original=ME radio=9 252000000/AM key=0 decryptable=True volume=1 unit=0 power=0 secondary=False plain=False ambient= audio=4A0207
+587 [Ptt] voice=True selected=9 sending=True/9 own: #286 from  original=ME radio=9 252000000/AM key=0 decryptable=True volume=1 unit=0 power=0 secondary=False plain=False ambient= audio=4B0207
+588 [Ptt] voice=False selected=9 sending=True/9 own: #287 from  original=ME radio=9 252000000/AM key=0 decryptable=True volume=1 unit=0 power=0 secondary=False plain=False ambient= audio=4C0207
+589 [] voice=False selected=9 sending=False/9
+590 [Ptt] voice=True selected=9 sending=True/9 own: #288 from  original=ME radio=9 252000000/AM key=0 decryptable=True volume=1 unit=0 power=0 secondary=False plain=False ambient= audio=4E0207
+591 [] voice=False selected=9 sending=False/9
 592 [IntercomPTT] voice=True selected=6 sending=False/9
-593 [Ptt] voice=True selected=6 sending=True/6 own: #289 from  original=ME radio=6 243000000/HAVEQUICK key=0 decryptable=True volume=1 unit=0 loss=0/0 secondary=False plain=False ambient= audio=510207 tone: start 6 encrypted=False HAVEQUICK
-594 [IntercomPTT] voice=True selected=6 sending=True/0 own: #290 from  original=ME radio=0 100/INTERCOM key=0 decryptable=True volume=1 unit=0 loss=0/0 secondary=False plain=False ambient= audio=520207 tone: start 0 encrypted=False INTERCOM
-595 [] voice=True selected=6 sending=True/6 own: #291 from  original=ME radio=6 243000000/HAVEQUICK key=0 decryptable=True volume=1 unit=0 loss=0/0 secondary=False plain=False ambient= audio=530207 tone: start 6 encrypted=False HAVEQUICK
-596 [Ptt] voice=False selected=6 sending=True/6 own: #292 from  original=ME radio=6 243000000/HAVEQUICK key=0 decryptable=True volume=1 unit=0 loss=0/0 secondary=False plain=False ambient= audio=540207
-597 [Ptt] voice=True selected=6 sending=True/6 own: #293 from  original=ME radio=6 243000000/HAVEQUICK key=0 decryptable=True volume=1 unit=0 loss=0/0 secondary=False plain=False ambient= audio=550207
-598 [] voice=True selected=6 sending=True/6 own: #294 from  original=ME radio=6 243000000/HAVEQUICK key=0 decryptable=True volume=1 unit=0 loss=0/0 secondary=False plain=False ambient= audio=560207
-599 [] voice=True selected=6 sending=True/6 own: #295 from  original=ME radio=6 243000000/HAVEQUICK key=0 decryptable=True volume=1 unit=0 loss=0/0 secondary=False plain=False ambient= audio=570207
+593 [Ptt] voice=True selected=6 sending=True/6 own: #289 from  original=ME radio=6 243000000/HAVEQUICK key=0 decryptable=True volume=1 unit=0 power=0 secondary=False plain=False ambient= audio=510207
+594 [IntercomPTT] voice=True selected=6 sending=True/0 own: #290 from  original=ME radio=0 100/INTERCOM key=0 decryptable=True volume=1 unit=0 power=0 secondary=False plain=False ambient= audio=520207
+595 [] voice=True selected=6 sending=True/6 own: #291 from  original=ME radio=6 243000000/HAVEQUICK key=0 decryptable=True volume=1 unit=0 power=0 secondary=False plain=False ambient= audio=530207
+596 [Ptt] voice=False selected=6 sending=True/6 own: #292 from  original=ME radio=6 243000000/HAVEQUICK key=0 decryptable=True volume=1 unit=0 power=0 secondary=False plain=False ambient= audio=540207
+597 [Ptt] voice=True selected=6 sending=True/6 own: #293 from  original=ME radio=6 243000000/HAVEQUICK key=0 decryptable=True volume=1 unit=0 power=0 secondary=False plain=False ambient= audio=550207
+598 [] voice=True selected=6 sending=True/6 own: #294 from  original=ME radio=6 243000000/HAVEQUICK key=0 decryptable=True volume=1 unit=0 power=0 secondary=False plain=False ambient= audio=560207
+599 [] voice=True selected=6 sending=True/6 own: #295 from  original=ME radio=6 243000000/HAVEQUICK key=0 decryptable=True volume=1 unit=0 power=0 secondary=False plain=False ambient= audio=570207
 SENT #1 ME original=ME unit=3 hops=0 audio=000007 on 243000000/AM/0
 SENT #2 ME original=ME unit=3 hops=0 audio=040007 on 243000000/AM/0
 SENT #3 ME original=ME unit=3 hops=0 audio=060007 on 243000000/AM/0

@@ -2,6 +2,8 @@
 using System.Collections.Generic;
 using System.Linq;
 using System.Net;
+using System.Threading;
+using System.Threading.Channels;
 using System.Threading.Tasks;
 using NLog;
 using SRS.Client.Net;
@@ -54,11 +56,12 @@ public class ExternalAudioClient
 
             Logger.Info("Sending Audio... Please Wait");
             // only now: others learn about this client while the speech is made
-            var frames = await Task.Run(() => new AudioGenerator(_options).GetOpusBytes());
-            if (!await VoiceReadyAsync(client)) return false;
-
-            if (!await SendAsync(client, new VoiceSender(self.ClientGuid), frames))
+            using var stop = new CancellationTokenSource();
+            var frames = await Task.Run(() => new AudioGenerator(_options).StartEncodingAsync(stop.Token), stop.Token);
+            if (!await VoiceReadyAsync(client) ||
+                !await SendAsync(client, new VoiceSender(self.ClientGuid), frames, stop.Token))
             {
+                await stop.CancelAsync();
                 Logger.Error("Client Disconnected");
                 return false;
             }
@@ -93,6 +96,7 @@ public class ExternalAudioClient
         };
         radios.radios[1].freq = _frequencies[0];
         radios.radios[1].modulation = (Modulation)_modulations[0];
+        radios.radios[1].Model = _options.Model;
 
         return new ClientData
         {
@@ -128,8 +132,12 @@ public class ExternalAudioClient
         return true;
     }
 
-    private async Task<bool> SendAsync(SendOnlyClient client, VoiceSender sender, List<byte[]> frames)
+    private async Task<bool> SendAsync(SendOnlyClient client, VoiceSender sender, ChannelReader<byte[]> frames,
+        CancellationToken stop)
     {
+        // a full cache makes up for a slow disk or a pause of the encoder
+        await frames.WaitToReadAsync(stop);
+
         var done = new TaskCompletionSource<bool>(TaskCreationOptions.RunContinuationsAsynchronously);
         var encryptions = new byte[_frequencies.Length];
         var count = 0;
@@ -143,16 +151,16 @@ public class ExternalAudioClient
                 return;
             }
 
-            if (count >= frames.Count)
+            if (!frames.TryRead(out var frame))
             {
-                done.TrySetResult(true);
+                if (frames.Completion.IsFaulted) done.TrySetException(frames.Completion.Exception!.InnerExceptions);
+                else if (frames.Completion.IsCompleted) done.TrySetResult(true);
                 return;
             }
 
-            client.Send(sender, frames[count], _frequencies, _modulations, encryptions, _options.UnitId);
+            client.Send(sender, frame, _frequencies, _modulations, encryptions, _options.UnitId);
             count++;
-            if (count % 50 == 0)
-                Logger.Info($"Playing audio - sent {count * 40}ms - {count / (float)frames.Count * 100.0:F0}% ");
+            if (count % 50 == 0) Logger.Info($"Playing audio - sent {count * 40}ms");
         }, FrameLength);
         timer.Start();
         return await done.Task;

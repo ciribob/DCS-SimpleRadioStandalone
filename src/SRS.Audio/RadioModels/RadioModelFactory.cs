@@ -4,50 +4,42 @@ using System.Collections.Generic;
 using System.IO;
 using System.Linq;
 using System.Text.Json;
-using System.Text.Json.Serialization;
-using NAudio.Utils;
-using NAudio.Wave;
-using NAudio.Wave.SampleProviders;
 using NLog;
-using SRS.Audio.Dsp;
 using SRS.Audio.Effects;
 using SRS.Audio.RadioModels.Dto;
 
 namespace SRS.Audio.RadioModels;
 
-internal class TxRadioModel
+/// <summary>What the sender's radio does to a voice.</summary>
+internal sealed class TxRadioModel
 {
-    public DeferredSourceProvider TxSource { get; } = new DeferredSourceProvider();
-
-    public ISampleProvider TxEffectProvider { get; init; }
-
-    public ISampleProvider EncryptionProvider { get; init; }
-
-    public float NoiseGain { get; init; }
-
-    public TxRadioModel(RadioModels.Dto.RadioModel dtoPreset)
+    public TxRadioModel(RadioModel preset)
     {
-        TxEffectProvider = dtoPreset.TxEffect.ToSampleProvider(TxSource);
-
-        if (dtoPreset.EncryptionEffect != null)
+        Effect = new RadioEffect
         {
-            EncryptionProvider = dtoPreset.EncryptionEffect.ToSampleProvider(TxEffectProvider);
-        }
-
-        NoiseGain = dtoPreset.NoiseGain;
+            TransmissionEffect = preset.TxEffect.ToAudioEffect(),
+            EncryptionEffect = preset.EncryptionEffect?.ToAudioEffect()
+        };
+        Effect.Configure(AudioTime.OutputFormat);
     }
+
+    public RadioEffect Effect { get; }
 }
 
-internal class RxRadioModel
+/// <summary>What the player's own radio does to everything it receives.</summary>
+internal sealed class RxRadioModel
 {
-    public DeferredSourceProvider RxSource { get; } = new DeferredSourceProvider();
-
-    public ISampleProvider RxEffectProvider { get; init; }
-
-    public RxRadioModel(RadioModels.Dto.RadioModel dtoPreset)
+    public RxRadioModel(RadioModel preset)
     {
-        RxEffectProvider = dtoPreset.RxEffect.ToSampleProvider(RxSource);
+        Effect = new RadioEffect { TransmissionEffect = preset.RxEffect.ToAudioEffect() };
+        Effect.Configure(AudioTime.OutputFormat);
+        NoiseGain = preset.NoiseGain;
     }
+
+    public RadioEffect Effect { get; }
+
+    /// <summary>In dB. The noise of the radio itself, when the signal is strong.</summary>
+    public float NoiseGain { get; }
 }
 
 internal class RadioModelFactory
@@ -166,7 +158,7 @@ internal class RadioModelFactory
 internal class DefaultRadioModels
 {
     // ARC-210 as default radio FX.
-    public static Dto.RadioModel BuildArc210() => new()
+    public static RadioModel BuildArc210() => new()
     {
         Version = 1,
         TxEffect = new ChainEffect()
@@ -175,7 +167,7 @@ internal class DefaultRadioModels
             {
                 new FiltersEffect()
                 {
-                    Filters = new Dto.IFilter[]
+                    Filters = new IFilter[]
                     {
                         new BiQuadHighPassFilter
                         {
@@ -201,13 +193,13 @@ internal class DefaultRadioModels
                     Threshold = -23,
                 },
 
-                new SidechainCompressorEffect()
+                new Dto.SidechainCompressorEffect()
                 {
                     Attack = 0.01f,
                     MakeUp = 6,
                     Release = 0.2f,
                     Threshold = -33,
-                    Ratio = 1.18f,
+                    Ratio = 1f / 0.85f, // DCS compressorSlope 0.85
                     SidechainEffect = new FiltersEffect
                     {
                         Filters = new[]
@@ -221,7 +213,7 @@ internal class DefaultRadioModels
                 },
                 new FiltersEffect()
                 {
-                    Filters = new Dto.IFilter[]
+                    Filters = new IFilter[]
                     {
                         new BiQuadHighPassFilter
                         {
@@ -234,10 +226,6 @@ internal class DefaultRadioModels
                             Q = 0.39f
                         }
                     }
-                },
-                new GainEffect()
-                {
-                    Gain = 12,
                 }
 
             }
@@ -246,15 +234,17 @@ internal class DefaultRadioModels
 
         RxEffect = new FiltersEffect()
         {
-            Filters = new Dto.IFilter[]
+            Filters = new IFilter[]
             {
-                new FirstOrderHighPassFilter
+                new BiQuadHighPassFilter
                 {
                     Frequency = 270,
+                    Q = 0.707f
                 },
-                new FirstOrderLowPassFilter
+                new BiQuadNOrderLowPassFilter
                 {
-                    Frequency = 4500
+                    Frequency = 4500,
+                    Order = 12
                 }
             },
         },
@@ -264,7 +254,7 @@ internal class DefaultRadioModels
         NoiseGain = -33,
     };
 
-    public static Dto.RadioModel BuildIntercom() => new()
+    public static RadioModel BuildIntercom() => new()
     {
         Version = 1,
         TxEffect = new ChainEffect()
@@ -273,7 +263,7 @@ internal class DefaultRadioModels
             {
                 new FiltersEffect()
                 {
-                    Filters = new Dto.IFilter[]
+                    Filters = new IFilter[]
                     {
                         new BiQuadHighPassFilter
                         {
@@ -290,10 +280,6 @@ internal class DefaultRadioModels
                         {
                             Frequency = 6036,
                             Q = 0.4f
-                        },
-                        new FirstOrderLowPassFilter
-                        {
-                            Frequency = 5538
                         }
                     },
                 },
@@ -304,16 +290,16 @@ internal class DefaultRadioModels
                     Threshold = -33,
                 },
 
-                new SidechainCompressorEffect
+                new Dto.SidechainCompressorEffect
                 {
                     Attack = 0.01f,
                     MakeUp = -1,
                     Release = 0.2f,
                     Threshold = -17,
-                    Ratio = 1.18f,
+                    Ratio = 1f / 0.85f, // DCS compressorSlope 0.85
                     SidechainEffect = new FiltersEffect
                     {
-                        Filters = new Dto.IFilter[]
+                        Filters = new IFilter[]
                         {
                             new FirstOrderHighPassFilter
                             {
@@ -325,7 +311,7 @@ internal class DefaultRadioModels
 
                 new FiltersEffect
                 {
-                    Filters = new Dto.IFilter[]
+                    Filters = new IFilter[]
                     {
                         new BiQuadHighPassFilter
                         {
@@ -338,30 +324,15 @@ internal class DefaultRadioModels
                             Q = 0.3f
                         }
                     },
-                },
-
-                new GainEffect
-                {
-                    Gain = 8,
                 }
             }
         },
 
         RxEffect = new FiltersEffect()
         {
-            Filters = new Dto.IFilter[]
-            {
-                new FirstOrderHighPassFilter
-                {
-                    Frequency = 270,
-                },
-                new FirstOrderLowPassFilter
-                {
-                    Frequency = 4500
-                }
-            },
+            Filters = [],
         },
 
         NoiseGain = -60,
     };
-}
+}

@@ -23,4 +23,25 @@ internal sealed class TestAudioContext : IClientAudioContext
     {
         return Clients.TryGetValue(guid, out client);
     }
+
+    public TunedRadio Tuned { get; set; } = new(251e6, Modulation.AM, false, "", false);
+    public bool IsSending => Tuned.Sending;
+
+    /// <summary>Who is heard now, and on guard.</summary>
+    public (string Sender, bool OnGuard)? Heard { get; private set; }
+
+    public TunedRadio Radio(int radio)
+    {
+        return Tuned;
+    }
+
+    public void Receiving(int radio, string sender, bool onGuard)
+    {
+        Heard = (sender, onGuard);
+    }
+
+    public void ReceivingEnded(int radio)
+    {
+        Heard = null;
+    }
 }

@@ -12,7 +12,7 @@ internal class ClippingProvider : ISampleProvider
 
     public WaveFormat WaveFormat => _source.WaveFormat;
 
-    private readonly ISampleProvider _source;
+    private ISampleProvider _source;
 
     public ClippingProvider(ISampleProvider source, float min, float max)
     {
@@ -21,9 +21,9 @@ internal class ClippingProvider : ISampleProvider
         Max = max;
     }
 
-    public int Read(float[] buffer, int offset, int count)
+    public int Read(Span<float> buffer)
     {
-        int samplesRead = _source.Read(buffer, offset, count);
+        int samplesRead = _source.Read(buffer);
 
         var vectorSize = Vector<float>.Count;
         var remainder = samplesRead % vectorSize;
@@ -32,18 +32,18 @@ internal class ClippingProvider : ISampleProvider
 
         for (var i = 0; i < samplesRead - remainder; i += vectorSize)
         {
-            var samples_v = Vector.LoadUnsafe(ref buffer[0], (nuint)(offset + i));
+            var samples_v = Vector.LoadUnsafe(ref buffer[0], (nuint)(i));
 
             samples_v = Vector.Max(v_min, Vector.Min(samples_v, v_max));
-            samples_v.CopyTo(buffer, offset + i);
+            samples_v.CopyTo(buffer.Slice(i));
         }
 
         // at most vectorSize - 1.
         for (var i = samplesRead - remainder; i < samplesRead; ++i)
         {
-            buffer[offset + i] = Math.Max(Math.Min(buffer[offset + i], Max), Min);
+            buffer[i] = Math.Max(Math.Min(buffer[i], Max), Min);
         }
-        
+
         return samplesRead;
     }
-}
+}

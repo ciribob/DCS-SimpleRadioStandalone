@@ -5,6 +5,7 @@ using System.Linq;
 using System.Threading;
 using Microsoft.VisualStudio.TestTools.UnitTesting;
 using NAudio.Wave;
+using SRS.Audio.Codecs;
 using SRS.Audio.Mixing;
 using SRS.Audio.Receiving;
 using SRS.Audio.Recording;
@@ -24,33 +25,20 @@ public class ReceivedVoiceTests
     private const int Radio = 1;
 
     private static readonly RadioEffectOptions Plain = new()
-        { EffectsRatio = 0, RadioRxStartEffect = false, RadioRxEndEffect = false };
+    {
+        EffectsRatio = 0, RadioRxStartEffect = false, RadioRxEndEffect = false, RadioTxStartEffect = false,
+        RadioTxEndEffect = false, RadioBackgroundNoise = false
+    };
 
     [TestMethod]
-    public void AVoiceIsHeardOnBothSidesForAsLongAsItLasts()
+    public void AVoiceIsHeardForAsLongAsItLasts()
     {
         using var client = new Listener(Plain);
         client.Receive(25); // one second
 
-        var (left, right) = client.Listen(40);
-        var expected = 0.1 / Math.Sqrt(2); // half of it on each side
-        Assert.AreEqual(expected, Loudness(left.Skip(4800).Take(33600)), 0.015, "left");
-        Assert.AreEqual(expected, Loudness(right.Skip(4800).Take(33600)), 0.015, "right");
-        Assert.AreEqual(1.0, left.Count(sample => Math.Abs(sample) > 0.001) / 48000.0, 0.1, "seconds");
-    }
-
-    [TestMethod]
-    public void EachClientInAProgramHasItsOwnSettings()
-    {
-        using var left = new Listener(Plain with { Balances = [0, -1] });
-        using var right = new Listener(Plain with { Balances = [0, 1] });
-        left.Receive(10);
-        right.Receive(10);
-
-        var heardByLeft = left.Listen(10);
-        var heardByRight = right.Listen(10);
-        Assert.IsTrue(Loudness(heardByLeft.Left) > 0.05 && Loudness(heardByLeft.Right) < 0.001);
-        Assert.IsTrue(Loudness(heardByRight.Right) > 0.05 && Loudness(heardByRight.Left) < 0.001);
+        var heard = client.Listen(40);
+        Assert.AreEqual(0.2 / Math.Sqrt(2), Loudness(heard.Skip(4800).Take(33600)), 0.03);
+        Assert.AreEqual(1.0, heard.Count(sample => Math.Abs(sample) > 0.001) / 48000.0, 0.1, "seconds");
     }
 
     [TestMethod]
@@ -65,15 +53,37 @@ public class ReceivedVoiceTests
         Assert.AreEqual(0.2, SecondsHeard(tones, Modulation.MIDS), 0.05, "MIDS");
     }
 
+    /// <summary>What came during the tone used to be mixed on top of each other.</summary>
+    [TestMethod]
+    [DataRow(480)]
+    [DataRow(1920)]
+    public void TheVoiceFollowsTheWholeTone(int read)
+    {
+        // 148 ms
+        using var tone = new Listener(Plain with { RadioRxStartEffect = true, RadioStartSound = "RADIO_TRANS_START_ALTERNATE.wav" });
+        using var voice = new Listener(Plain);
+        tone.Receive(10);
+        voice.Receive(10);
+        var with = tone.Listen(38400 / read, read);
+        var without = voice.Listen(38400 / read, read);
+
+        var length = tone.Context.Sounds.Effects.RadioStart("RADIO_TRANS_START_ALTERNATE.wav").AudioEffectFloat.Length;
+        Assert.IsGreaterThan(7000, length);
+        // the volume changes where a buffer ends, so those of the two can differ a little
+        for (var i = 0; i < 19200; i++) Assert.AreEqual(without[i], with[i + length], 0.02f, $"sample {i}");
+    }
+
     private static double SecondsHeard(RadioEffectOptions profile, Modulation modulation)
     {
         using var client = new Listener(profile);
         client.Receive(5, modulation);
-        return client.Listen(40).Left.Count(sample => Math.Abs(sample) > 0.0005) / 48000.0;
+        return client.Listen(40).Count(sample => Math.Abs(sample) > 0.0005) / 48000.0;
     }
 
     [TestMethod]
     [DataRow("mp3")]
+    [DataRow("flac")]
+    [DataRow("ogg")]
     [DataRow("opus")]
     public void AVoiceIsRecorded(string format)
     {
@@ -99,6 +109,8 @@ public class ReceivedVoiceTests
 
     [TestMethod]
     [DataRow("mp3")]
+    [DataRow("flac")]
+    [DataRow("ogg")]
     [DataRow("opus")]
     public void TheLastWordsAreRecorded(string format) // was known bug #164
     {
@@ -111,9 +123,9 @@ public class ReceivedVoiceTests
 
         client.Recording.Start("me");
         var tone = Enumerable.Range(0, 48000).Select(i => (float)Math.Sin(i * 0.05) * 0.3f).ToArray();
-        client.Recording.AppendPlayerAudio(tone, 4800, Radio);
+        client.Recording.AppendPlayerAudio(tone.AsSpan(0, 4800), Radio);
         Thread.Sleep(700); // it looks for audio twice a second
-        client.Recording.AppendPlayerAudio(tone, tone.Length, Radio);
+        client.Recording.AppendPlayerAudio(tone, Radio);
         client.Recording.Stop();
 
         var file = Recordings(format).Except(before).Single();
@@ -128,7 +140,7 @@ public class ReceivedVoiceTests
         using var client = new Listener(Plain);
         client.Context.Recording = new RecordingOptions
         {
-            RecordAudio = true, RecordingFormat = "mp3", RecordingQuality = "not one of LAME"
+            RecordAudio = true, RecordingFormat = "none of these"
         };
 
         // what goes wrong on the thread of the recording would end this test run
@@ -146,8 +158,8 @@ public class ReceivedVoiceTests
         usual.Receive(25);
         odd.Receive(25);
 
-        var expected = usual.Listen(90, 480).Left;
-        var actual = odd.Listen(97, 441).Left;
+        var expected = usual.Listen(90, 480);
+        var actual = odd.Listen(97, 441);
         var difference = Enumerable.Range(0, 42000).Max(i => Math.Abs(expected[i] - actual[i]));
         Assert.IsLessThan(0.001f, difference);
     }
@@ -179,7 +191,7 @@ public class ReceivedVoiceTests
             for (var packet = 0; packet < 60; packet++)
             {
                 client.Receive(1, first: packet, lost: packet % 25 == 24);
-                heard.AddRange(client.Listen(4, 480).Left);
+                heard.AddRange(client.Listen(4, 480));
             }
 
             Assert.IsGreaterThan(0.05, Loudness(heard));
@@ -199,21 +211,61 @@ public class ReceivedVoiceTests
         return Math.Sqrt(audio.Average(sample => (double)sample * sample));
     }
 
+    [TestMethod]
+    public void WhoIsHeardShowsWhileTheyAreHeard()
+    {
+        using var client = new Listener(Plain);
+        Assert.IsNull(client.Context.Heard);
+        client.Receive(3);
+        client.Listen(12, 480);
+        Assert.AreEqual((Sender, false), client.Context.Heard);
+        client.Listen(2, 480);
+        Assert.IsNull(client.Context.Heard, "it is over");
+    }
+
+    [TestMethod]
+    public void WhatCannotBeDecryptedIsNoiseFromNobody()
+    {
+        using var client = new Listener(Plain);
+        client.Receive(3, decryptable: false);
+        Assert.IsGreaterThan(0.01, Loudness(client.Listen(3)));
+        Assert.IsNull(client.Context.Heard);
+    }
+
+    [TestMethod]
+    public void TalkingHasTones()
+    {
+        using var client = new Listener(Plain with { RadioTxStartEffect = true, RadioTxEndEffect = true });
+        Assert.AreEqual(0, Loudness(client.Listen(5)));
+        client.Context.Tuned = client.Context.Tuned with { Sending = true };
+        Assert.IsGreaterThan(0.001, Loudness(client.Listen(20)), "at the start");
+        Assert.AreEqual(0, Loudness(client.Listen(5)));
+        client.Context.Tuned = client.Context.Tuned with { Sending = false };
+        Assert.IsGreaterThan(0.001, Loudness(client.Listen(20)), "at the end");
+    }
+
+    [TestMethod]
+    [DataRow(true)]
+    [DataRow(false)]
+    public void TheNoiseOfRadiosCanBeTurnedOff(bool noise)
+    {
+        using var client = new Listener(Plain with { RadioBackgroundNoise = noise });
+        client.Receive(10, level: 0);
+        Assert.AreEqual(noise, Loudness(client.Listen(10)) > 0.0001);
+    }
+
     private sealed class Listener : IDisposable
     {
-        private readonly OpusEncoder _encoder = OpusEncoder.Create(Constants.MIC_SAMPLE_RATE, 1, Application.Voip);
+        private readonly VoiceEncoder _encoder = new();
         private readonly RadioMixingProvider _radio;
         private readonly ClientAudioProvider _voice;
 
-        public Listener(RadioEffectOptions profile, bool clean = false)
+        public Listener(RadioEffectOptions profile, bool agc = false)
         {
-            Context = new TestAudioContext(profile);
-            Context.Voices = new ReceivedVoiceOptions { IncomingAudioAGC = clean, IncomingAudioDenoise = clean };
+            Context = new TestAudioContext(profile) { Voices = new ReceivedVoiceOptions { IncomingAudioAGC = agc } };
             Recording = new AudioRecordingManager(Context);
-            _voice = new ClientAudioProvider(Context);
-            _radio = new RadioMixingProvider(WaveFormat.CreateIeeeFloatWaveFormat(Constants.OUTPUT_SAMPLE_RATE, 2),
-                Radio, Context, Recording);
-            _radio.AddMixerInput(_voice);
+            _radio = new RadioMixingProvider(Radio, Context, Recording);
+            _voice = new ClientAudioProvider(Context, _ => _radio);
         }
 
         public TestAudioContext Context { get; }
@@ -222,30 +274,33 @@ public class ReceivedVoiceTests
         public void Dispose()
         {
             _encoder.Dispose();
+            _voice.Dispose();
         }
 
         /// <summary>Packets of 40 ms, as the microphone sends them.</summary>
         public void Receive(int packets, Modulation modulation = Modulation.AM, int first = 0, bool lost = false,
-            int radio = Radio)
+            int radio = Radio, bool decryptable = true, float level = 0.2f)
         {
+            var frame = new float[Constants.MIC_SEGMENT_FRAMES];
             for (var packet = first; packet < first + packets; packet++)
             {
-                var pcm = new byte[Constants.MIC_SEGMENT_FRAMES * 2];
-                for (var i = 0; i < Constants.MIC_SEGMENT_FRAMES; i++)
-                {
-                    var t = (double)(packet * Constants.MIC_SEGMENT_FRAMES + i) / Constants.MIC_SAMPLE_RATE;
-                    BitConverter.TryWriteBytes(pcm.AsSpan(i * 2),
-                        (short)(0.2 * short.MaxValue * Math.Sin(2 * Math.PI * 440 * t)));
-                }
-
-                var encoded = _encoder.Encode(pcm, pcm.Length, out var length);
+                for (var i = 0; i < frame.Length; i++)
+                    frame[i] = (float)(level * Math.Sin(2 * Math.PI * 440 * (packet * frame.Length + i) /
+                                                        Constants.MIC_SAMPLE_RATE));
+                var encoded = _encoder.Encode(frame);
                 if (lost) continue;
                 _voice.AddClientAudioSamples(new ClientAudio
                 {
-                    EncodedAudio = encoded.AsSpan(0, length).ToArray(), ClientGuid = Sender,
-                    OriginalClientGuid = Sender,
-                    ReceivedRadio = radio, Frequency = 251e6, Modulation = modulation, Volume = 1,
-                    Decryptable = true, PacketNumber = (ulong)packet + 1, Ambient = new Ambient()
+                    EncodedAudio = encoded, ClientGuid = Sender, OriginalClientGuid = Sender,
+                    PacketNumber = (ulong)packet + 1, Ambient = new Ambient(),
+                    Receivers =
+                    [
+                        new ClientAudioReceiver
+                        {
+                            ReceivedRadio = radio, Frequency = 251e6, Modulation = modulation, Volume = 1,
+                            Decryptable = decryptable
+                        }
+                    ]
                 });
             }
         }
@@ -254,21 +309,24 @@ public class ReceivedVoiceTests
         public float[] TalkAndRead(int packet, int radio)
         {
             Receive(1, first: packet, radio: radio);
-            return _voice.Read(radio, Constants.OUTPUT_SEGMENT_FRAMES)?.Audio ?? [];
+            return Listen(1);
         }
 
-        public (float[] Left, float[] Right) Listen(int buffers, int frames = 0)
+        public float[] Listen(int buffers, int frames = 0)
         {
             if (frames == 0) frames = Constants.OUTPUT_SEGMENT_FRAMES;
+            var time = TimeSpan.FromSeconds(frames / 48000.0);
             var heard = new List<float>();
+            var buffer = new float[frames];
             for (var i = 0; i < buffers; i++)
             {
-                var buffer = new float[frames * 2];
-                _radio.Read(buffer, 0, buffer.Length);
+                _voice.Tick(time);
+                _radio.EndTick();
+                _radio.Read(buffer);
                 heard.AddRange(buffer);
             }
 
-            return (heard.Where((_, i) => i % 2 == 0).ToArray(), heard.Where((_, i) => i % 2 == 1).ToArray());
+            return heard.ToArray();
         }
     }
 }

@@ -5,6 +5,7 @@ using System.Linq;
 using System.Text;
 using Microsoft.VisualStudio.TestTools.UnitTesting;
 using SRS.Audio.Mixing;
+using SRS.Audio.Noise;
 using SRS.Audio.Receiving;
 using SRS.Protocol;
 using SRS.Protocol.Player;
@@ -18,8 +19,7 @@ public class RadioEffectsTests
 {
     private static readonly int BufferLength = Constants.OUTPUT_SAMPLE_RATE * 40 / 1000;
 
-    // the noise is random, so it is turned down to nothing
-    private static readonly RadioEffectOptions Quiet = new() { NoiseGainDb = -200, HfNoiseGainDb = -200 };
+    private static readonly RadioEffectOptions Quiet = new();
 
     public static IEnumerable<object[]> TransmittedCases()
     {
@@ -51,9 +51,9 @@ public class RadioEffectsTests
         var output = new StringBuilder();
         for (var i = 0; i < 3; i++)
         {
-            var audio = Voice(i);
-            pipeline.Process(Transmission(modulation, (short)encryption), audio);
-            Describe(audio, output);
+            using var frame = Transmission(Voice(i), modulation, (short)encryption);
+            pipeline.Process(frame);
+            Describe(frame.Audio.Span.ToArray(), output);
         }
 
         Golden.AssertText($"tx_{name}.txt", output.ToString());
@@ -71,12 +71,11 @@ public class RadioEffectsTests
         var output = new StringBuilder();
         for (var i = 0; i < 3; i++)
         {
-            var transmission = new DeJitteredTransmission
-                { Packet = Transmission(Modulation.AM), PCMMonoAudio = Voice(i), PCMAudioLength = BufferLength };
             var audio = new float[BufferLength];
             // two people talking at once
-            pipeline.ProcessSegments(audio,
-                new[] { new TransmissionSegment(transmission), new TransmissionSegment(transmission) });
+            using var first = Transmission(Voice(i));
+            using var second = Transmission(Voice(i));
+            pipeline.ProcessSegments(audio, [first, second], [], []);
             Describe(audio, output);
         }
 
@@ -84,26 +83,70 @@ public class RadioEffectsTests
     }
 
     [TestMethod]
-    [DataRow(0.2, 0.8)]
-    [DataRow(0.8, 0.2)]
-    public void TheNearerOfTwoFMCallersIsHeard(double firstLoss, double secondLoss) // was known bug #158
+    [DataRow(-60, -80)]
+    [DataRow(-80, -60)]
+    public void TheNearerOfTwoFMCallersIsHeard(double firstPower, double secondPower) // was known bug #158
     {
         var context = new TestAudioContext(Quiet with { EffectsRatio = 0 });
         context.Effects = context.Effects with { RealisticRadioRxInterference = true };
         var audio = new float[BufferLength];
-        new ClientEffectsPipeline(context).ProcessSegments(audio, [Caller(firstLoss, 0.1f), Caller(secondLoss, 0.3f)]);
-        Assert.AreEqual(firstLoss < secondLoss ? 0.1f : 0.3f, audio[100], 0.001f);
+        new ClientEffectsPipeline(context).ProcessSegments(audio,
+            [Caller(firstPower, 0.1f), Caller(secondPower, 0.3f)], [], []);
+        Assert.AreEqual(firstPower > secondPower ? 0.1f : 0.3f, audio[100], 0.001f);
 
-        TransmissionSegment Caller(double loss, float level)
+        TransmissionFrame Caller(double power, float level)
         {
-            var transmission = new DeJitteredTransmission
-            {
-                Packet = new ClientAudio
-                    { Modulation = Modulation.FM, Frequency = 30e6, Volume = 1, Decryptable = true, RangeLoss = loss },
-                PCMMonoAudio = Enumerable.Repeat(level, BufferLength).ToArray(), PCMAudioLength = BufferLength
-            };
-            return new TransmissionSegment(transmission);
+            return Transmission(Enumerable.Repeat(level, BufferLength).ToArray(), Modulation.FM, power: power);
         }
+    }
+
+    [TestMethod]
+    public void TwoAMCallersDisturbEachOther()
+    {
+        var context = new TestAudioContext(Quiet with { EffectsRatio = 0, RealisticRadioRxInterference = true });
+        var pipeline = new ClientEffectsPipeline(context);
+        var alone = Loudness(1);
+        // their frequencies are never exactly the same, which is a whistle. A far weaker one makes none
+        Assert.IsGreaterThan(alone * 1.8, Loudness(2, -60));
+        Assert.IsLessThan(alone * 1.1, Loudness(2, -100));
+        return;
+
+        double Loudness(int callers, double second = 0)
+        {
+            var heard = new List<float>();
+            for (var i = 0; i < 25; i++)
+            {
+                using var first = Transmission(Voice(i), sender: "Anna", power: -60);
+                using var other = Transmission(Voice(i + 100), sender: "Bert", power: second);
+                var audio = new float[BufferLength];
+                pipeline.ProcessSegments(audio, callers == 1 ? [first] : [first, other], [], []);
+                heard.AddRange(audio);
+            }
+
+            return Math.Sqrt(heard.Skip(BufferLength * 5).Average(sample => (double)sample * sample));
+        }
+    }
+
+    [TestMethod]
+    public void AWeakSignalIsNoisier()
+    {
+        double Noise(double power, double frequency = 251e6)
+        {
+            var context = new TestAudioContext(Quiet with { EffectsRatio = 0 });
+            var atmosphere = new ITU_P372_18_NoiseProvider { SampleRate = 48000 };
+            var time = TimeSpan.FromMilliseconds(40);
+            atmosphere.Advance(time);
+            var noise = new float[BufferLength];
+            atmosphere.Read(noise, frequency);
+            using var silence = Transmission(new float[BufferLength], power: power);
+            var audio = new float[BufferLength];
+            new ClientEffectsPipeline(context).ProcessSegments(audio, [silence], noise, []);
+            return Math.Sqrt(audio.Average(sample => (double)sample * sample));
+        }
+
+        // 20 dB less signal is 20 dB more noise
+        Assert.AreEqual(10, Noise(-80) / Noise(-60), 1.5);
+        Assert.IsGreaterThan(5 * Noise(-80), Noise(-80, 10e6), "HF is noisy");
     }
 
     [TestMethod]
@@ -111,18 +154,53 @@ public class RadioEffectsTests
     {
         var context = new TestAudioContext(Quiet);
         var pipeline = new ClientTransmissionPipelineProvider(context);
-        pipeline.Process(Transmission(Modulation.AM), Voice(0));
+        using (var first = Transmission(Voice(0))) pipeline.Process(first);
 
         context.Effects = context.Effects with { EffectsRatio = 0 };
-        var audio = Voice(1);
-        pipeline.Process(Transmission(Modulation.AM), audio);
-        CollectionAssert.AreEqual(Voice(1), audio);
+        for (var i = 1; i < 25; i++) // a change fades in
+        {
+            using var frame = Transmission(Voice(i));
+            pipeline.Process(frame);
+            if (i < 24) continue;
+            var clean = Level(Voice(i));
+            Assert.AreEqual(clean.High / clean.Low, Level(frame.Audio.Span).High / Level(frame.Audio.Span).Low, 0.1);
+        }
+
+        return;
+
+        // of both tones: the radio would change how much there is of each
+        static (double Low, double High) Level(ReadOnlySpan<float> audio)
+        {
+            return (Part(audio, 310), Part(audio, 1700));
+        }
+
+        static double Part(ReadOnlySpan<float> audio, double pitch)
+        {
+            double sin = 0, cos = 0;
+            for (var i = 0; i < audio.Length; i++)
+            {
+                sin += audio[i] * Math.Sin(2 * Math.PI * pitch * i / 48000);
+                cos += audio[i] * Math.Cos(2 * Math.PI * pitch * i / 48000);
+            }
+
+            return Math.Sqrt(sin * sin + cos * cos);
+        }
     }
 
-    private static ClientAudio Transmission(Modulation modulation, short encryption = 0)
+    private static TransmissionFrame Transmission(float[] voice, Modulation modulation = Modulation.AM,
+        short encryption = 0, double power = double.PositiveInfinity, string sender = "somebody")
     {
-        return new ClientAudio
-            { Modulation = modulation, Encryption = encryption, Frequency = 251e6, Volume = 1, Decryptable = true };
+        var audio = new PooledArray<float>(voice.Length);
+        voice.CopyTo(audio.Span);
+        return new TransmissionFrame
+        {
+            Guid = sender, OriginalClientGuid = sender, Audio = audio,
+            Receiver = new ClientAudioReceiver
+            {
+                Modulation = modulation, Encryption = encryption, Frequency = 251e6, Volume = 1, Decryptable = true,
+                ReceivedPowerDbm = power
+            }
+        };
     }
 
     private static float[] Voice(int buffer)
@@ -145,4 +223,4 @@ public class RadioEffectsTests
     {
         return (Math.Round(value, 3) + 0.0).ToString("0.000", CultureInfo.InvariantCulture);
     }
-}
+}

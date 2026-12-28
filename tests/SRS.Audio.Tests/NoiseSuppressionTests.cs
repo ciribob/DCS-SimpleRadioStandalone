@@ -1,45 +1,55 @@
 ﻿using System;
+using System.Collections.Generic;
 using System.Linq;
 using Microsoft.VisualStudio.TestTools.UnitTesting;
-using SRS.Audio.Dsp;
+using NAudio.Effects;
+using NAudio.Wave;
+using SRS.Audio.Mixing;
 using SRS.Audio.Receiving;
 using SRS.Protocol;
+using SRS.Protocol.Player;
 using SRS.Tests.Support;
 
 namespace SRS.Audio.Tests;
 
-/// <summary>Speex holds back one frame of sound, so how it is used decides about delay.</summary>
+/// <summary>What cleans up a voice needs to hear some of it first.</summary>
 [TestClass]
 public class NoiseSuppressionTests
 {
     [TestMethod]
-    [DataRow(true, 10)]
-    [DataRow(false, 0)]
-    public void TheMicrophoneIsDelayedBy(bool denoise, int milliseconds)
+    public void TheMicrophoneIsDelayed()
     {
-        using var speex = new SpeexProcessor(16000);
-
-        var sound = Tones(16000);
-        var processed = sound.Select(s => (short)(s * 32767)).ToArray();
-        for (var at = 0; at < processed.Length; at += Constants.MIC_SEGMENT_FRAMES)
-            speex.Process(new ArraySegment<short>(processed, at, Constants.MIC_SEGMENT_FRAMES), denoise, -30);
-        Assert.AreEqual(milliseconds, Delay(sound, processed.Select(s => s / 32767f).ToArray(), 16000), 0.5);
+        var denoiser = new NoiseSuppressionEffect();
+        denoiser.Configure(WaveFormat.CreateIeeeFloatWaveFormat(16000, 1));
+        Assert.AreEqual(32, Through(denoiser, 16000, Constants.MIC_SEGMENT_FRAMES), 0.5);
     }
 
     [TestMethod]
-    [DataRow(true, true, 10)]
-    [DataRow(true, false, 10)]
-    [DataRow(false, true, 10)]
-    [DataRow(false, false, 0)]
-    public void AReceivedVoiceIsDelayedBy(bool denoise, bool agc, int milliseconds)
+    public void AReceivedVoiceIsHardlyDelayed()
     {
-        var speex = new SpeexPreprocessorProvider();
+        var context = new TestAudioContext(new RadioEffectOptions { EffectsRatio = 0, RadioBackgroundNoise = false });
+        var pipeline = new ClientTransmissionPipelineProvider(context);
         var sound = Tones(48000);
+        var processed = new List<float>();
+        foreach (var part in sound.Chunk(480))
+        {
+            var audio = new PooledArray<float>(part.Length);
+            part.CopyTo(audio.Span);
+            using var frame = new TransmissionFrame
+                { Audio = audio, Receiver = new ClientAudioReceiver { Modulation = Modulation.AM } };
+            pipeline.Process(frame);
+            processed.AddRange(audio.Span);
+        }
+
+        Assert.AreEqual(1, Delay(sound, processed.ToArray(), 48000), 0.5, "the limiter looks 1 ms ahead");
+    }
+
+    private static double Through(AudioEffect effect, int rate, int length)
+    {
+        var sound = Tones(rate);
         var processed = sound.ToArray();
-        for (var at = 0; at < processed.Length; at += Constants.OUTPUT_SEGMENT_FRAMES)
-            speex.Process(processed.AsSpan(at, Constants.OUTPUT_SEGMENT_FRAMES),
-                new ReceivedVoiceOptions { IncomingAudioDenoise = denoise, IncomingAudioAGC = agc });
-        Assert.AreEqual(milliseconds, Delay(sound, processed, 48000), 0.5);
+        for (var at = 0; at < processed.Length; at += length) effect.Process(processed.AsSpan(at, length));
+        return Delay(sound, processed, rate);
     }
 
     /// <summary>Two seconds of bursts that are as irregular as speech.</summary>
@@ -60,4 +70,4 @@ public class NoiseSuppressionTests
                 .MaxBy(d => Enumerable.Range(0, sound.Length - longest).Sum(i => (double)sound[i] * processed[i + d])) *
             1000.0 / rate;
     }
-}
+}

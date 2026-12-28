@@ -1,12 +1,10 @@
 using System;
-using System.Diagnostics;
 using System.IO;
 using System.Linq;
 using Microsoft.VisualStudio.TestTools.UnitTesting;
 using NAudio.Wave;
 using SRS.Audio.Effects;
 using SRS.Audio.Receiving;
-using SRS.Audio.ThirdParty.Speex;
 
 namespace SRS.Audio.Tests;
 
@@ -47,19 +45,38 @@ public class HostilePlayersTests
     [TestMethod]
     public void AJumpInThePacketNumbersDoesNotStopTheSound() // was known bug #229
     {
-        var buffer = new VoiceJitterBuffer(new WaveFormat(48000, 1));
-        buffer.AddSamples(Packet(1));
-        buffer.Read(1920);
-        buffer.AddSamples(Packet(1_000_000_000_000));
+        using var buffer = new VoiceJitterBuffer();
+        buffer.AddSamples(Packet(1, Voices.Tone(1)[0]));
+        buffer.Read(Frame).Dispose();
+        buffer.AddSamples(Packet(1_000_000_000_000, Voices.Tone(1)[0]));
 
-        var time = Stopwatch.StartNew();
-        var heard = Enumerable.Range(0, 50).Any(_ => buffer.Read(1920).PCMAudioLength > 0);
-        Assert.IsTrue(heard, "it plays, however far away it is");
-        Assert.IsLessThan(3000, time.ElapsedMilliseconds);
+        using var next = buffer.Read(Frame);
+        Assert.AreEqual(1920, next.Voice.Length, "it plays at once, however far away it is");
+        Assert.IsTrue(next.Voice.Span.ToArray().Any(sample => Math.Abs(sample) > 0.01f));
+        using var end = buffer.Read(Frame);
+        Assert.AreEqual(0, end.Voice.Length);
     }
 
-    private static JitterBufferAudio Packet(ulong number)
+    [TestMethod]
+    public void ABrokenPacketIsSkipped()
     {
-        return new JitterBufferAudio { Audio = Enumerable.Repeat(0.5f, 1920).ToArray(), PacketNumber = number };
+        using var buffer = new VoiceJitterBuffer();
+        // nothing, and something that says it is two frames of 20 ms, but isn't
+        foreach (var broken in new byte[][] { [], [0x4B, 0xFF, 0xFF, 0xFF] })
+        {
+            buffer.AddSamples(Packet(1, broken));
+            for (var i = 0; i < 50; i++) buffer.Read(TimeSpan.FromMilliseconds(10)).Dispose();
+
+            buffer.AddSamples(Packet(2, Voices.Tone(1)[0]));
+            using var next = buffer.Read(Frame);
+            Assert.AreEqual(1920, next.Voice.Length, "the next one plays");
+        }
+    }
+
+    private static readonly TimeSpan Frame = TimeSpan.FromMilliseconds(40);
+
+    private static ClientAudio Packet(ulong number, byte[] opus)
+    {
+        return new ClientAudio { EncodedAudio = opus, PacketNumber = number, Receivers = [] };
     }
 }

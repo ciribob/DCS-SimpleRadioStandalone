@@ -57,13 +57,11 @@ public static class Decibels
 
     // https://electronics.stackexchange.com/questions/85435/why-do-16-bit-systems-have-a-minimum-dbfs-of-96
     //https://stackoverflow.com/questions/4152201/calculate-decibels
-    public static double CalculateRMS(short[] pcmShort, int offset = 0, int limit = 0)
+    public static double CalculateRMS(ReadOnlySpan<short> pcmShort)
     {
-        if (limit == 0) limit = pcmShort.Length;
-
         //convert diff into db
         double sum = 0;
-        for (var i = offset; i < limit + offset; i++)
+        for (var i = 0; i < pcmShort.Length; i++)
             if (pcmShort[i] != 0)
             {
                 var sample = pcmShort[i] / 32768.0;
@@ -71,26 +69,26 @@ public static class Decibels
             }
 
         if (sum == 0) return -96.6d;
-        var rms = Math.Sqrt(sum / limit);
+        var rms = Math.Sqrt(sum / pcmShort.Length);
 
         if (rms == 0) return 0d;
 
         return 20 * Math.Log10(rms);
     }
 
-    public static double CalculateRMS(float[] buffer, int offset, int sampleCount)
+    public static double CalculateRMS(ReadOnlySpan<float> buffer)
     {
         //convert diff into db
 
         double sum = 0;
-        for (var i = offset; i < sampleCount + offset; i++)
+        for (var i = 0; i < buffer.Length; i++)
         {
             double sample = buffer[i];
             sum += sample * sample;
         }
 
         if (sum == 0) return -96.6d;
-        var rms = Math.Sqrt(sum / sampleCount);
+        var rms = Math.Sqrt(sum / buffer.Length);
 
         if (rms == 0) return 0d;
 
@@ -124,4 +122,4 @@ public static class Decibels
         double dbChange = 10 * Math.Log(reductionFactor, 2);
         return currentDb + dbChange;
     }
-}
+}

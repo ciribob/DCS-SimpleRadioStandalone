@@ -43,8 +43,8 @@ public class RadioTests
         double To(double lat, double lng) => RadioCalculator.CalculateDistanceHaversine(here,
             new LatLngPosition { lat = lat, lng = lng, alt = 100 });
 
-        Assert.AreEqual(111_195, To(43, 41), 100);
-        Assert.AreEqual(82_600, To(42, 42), 100);
+        Assert.AreEqual(111_319, To(43, 41), 100);
+        Assert.AreEqual(82_726, To(42, 42), 100);
         Assert.AreEqual(0, To(42, 41));
     }
 

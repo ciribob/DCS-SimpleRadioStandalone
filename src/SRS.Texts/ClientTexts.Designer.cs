@@ -1099,7 +1099,7 @@ namespace SRS.Texts {
         }
         
         /// <summary>
-        ///   Looks up a localized string similar to Target Level (&quot;loudness&quot;).
+        ///   Looks up a localized string similar to Target Level (&quot;loudness&quot;) (dBFS).
         /// </summary>
         public static string IncomingAudioAGCTargetLevel {
             get {
@@ -1109,20 +1109,11 @@ namespace SRS.Texts {
         
         /// <summary>
         ///   Looks up a localized string similar to How much amplitude the incoming audio will occupy.
-        ///Recommended: 20000.
+        ///Recommended: -18 to -8.
         /// </summary>
         public static string IncomingAudioAGCTargetLevelToolTip {
             get {
                 return ResourceManager.GetString("IncomingAudioAGCTargetLevelToolTip", resourceCulture);
-            }
-        }
-        
-        /// <summary>
-        ///   Looks up a localized string similar to Noise Suppression .
-        /// </summary>
-        public static string IncomingAudioDenoise {
-            get {
-                return ResourceManager.GetString("IncomingAudioDenoise", resourceCulture);
             }
         }
         
@@ -1564,52 +1555,6 @@ namespace SRS.Texts {
         public static string LotATCConnectionStatusLabel {
             get {
                 return ResourceManager.GetString("LotATCConnectionStatusLabel", resourceCulture);
-            }
-        }
-        
-        /// <summary>
-        ///   Looks up a localized string similar to Microphone Automatic Gain Control.
-        /// </summary>
-        public static string MicAGC {
-            get {
-                return ResourceManager.GetString("MicAGC", resourceCulture);
-            }
-        }
-        
-        /// <summary>
-        ///   Looks up a localized string similar to Max Gain (dB).
-        /// </summary>
-        public static string MicAGCMaxDB {
-            get {
-                return ResourceManager.GetString("MicAGCMaxDB", resourceCulture);
-            }
-        }
-        
-        /// <summary>
-        ///   Looks up a localized string similar to Amount of volume &apos;boost&apos; your voice gets. Recommended: 40dB.
-        /// </summary>
-        public static string MicAGCMaxDBToolTip {
-            get {
-                return ResourceManager.GetString("MicAGCMaxDBToolTip", resourceCulture);
-            }
-        }
-        
-        /// <summary>
-        ///   Looks up a localized string similar to Target Level (&quot;loudness&quot;).
-        /// </summary>
-        public static string MicAGCTargetLevel {
-            get {
-                return ResourceManager.GetString("MicAGCTargetLevel", resourceCulture);
-            }
-        }
-        
-        /// <summary>
-        ///   Looks up a localized string similar to How much amplitude your voice will occupy.
-        ///Recommended: 15000.
-        /// </summary>
-        public static string MicAGCTargetLevelToolTip {
-            get {
-                return ResourceManager.GetString("MicAGCTargetLevelToolTip", resourceCulture);
             }
         }
         
@@ -3224,33 +3169,6 @@ namespace SRS.Texts {
         }
         
         /// <summary>
-        ///   Looks up a localized string similar to Recording Quality (mp3 only).
-        /// </summary>
-        public static string RecordingQuality {
-            get {
-                return ResourceManager.GetString("RecordingQuality", resourceCulture);
-            }
-        }
-        
-        /// <summary>
-        ///   Looks up a localized string similar to 0 - Highest.
-        /// </summary>
-        public static string RecordingQuality0 {
-            get {
-                return ResourceManager.GetString("RecordingQuality0", resourceCulture);
-            }
-        }
-        
-        /// <summary>
-        ///   Looks up a localized string similar to Lowest - 9.
-        /// </summary>
-        public static string RecordingQuality9 {
-            get {
-                return ResourceManager.GetString("RecordingQuality9", resourceCulture);
-            }
-        }
-        
-        /// <summary>
         ///   Looks up a localized string similar to Record Transmissions.
         /// </summary>
         public static string RecordTransmissions {
@@ -3809,15 +3727,6 @@ namespace SRS.Texts {
         }
         
         /// <summary>
-        ///   Looks up a localized string similar to Quality can only be set if Record Transmissions is set to off.
-        /// </summary>
-        public static string ToolTipRecordQuality {
-            get {
-                return ResourceManager.GetString("ToolTipRecordQuality", resourceCulture);
-            }
-        }
-        
-        /// <summary>
         ///   Looks up a localized string similar to Retransmit.
         /// </summary>
         public static string ToolTipRetransmit {
@@ -3886,15 +3795,6 @@ namespace SRS.Texts {
         public static string ToolTipVOXButton {
             get {
                 return ResourceManager.GetString("ToolTipVOXButton", resourceCulture);
-            }
-        }
-        
-        /// <summary>
-        ///   Looks up a localized string similar to The higher the sensitivity the less likely voice will be missed, but the higher the chance of a false positive.
-        /// </summary>
-        public static string ToolTipVOXSensitivity {
-            get {
-                return ResourceManager.GetString("ToolTipVOXSensitivity", resourceCulture);
             }
         }
         
@@ -4084,33 +3984,6 @@ namespace SRS.Texts {
         public static string VOXMinimumRMSLower {
             get {
                 return ResourceManager.GetString("VOXMinimumRMSLower", resourceCulture);
-            }
-        }
-        
-        /// <summary>
-        ///   Looks up a localized string similar to Voice Detection Sensitivity.
-        /// </summary>
-        public static string VOXMode {
-            get {
-                return ResourceManager.GetString("VOXMode", resourceCulture);
-            }
-        }
-        
-        /// <summary>
-        ///   Looks up a localized string similar to Higher.
-        /// </summary>
-        public static string VOXModeHigher {
-            get {
-                return ResourceManager.GetString("VOXModeHigher", resourceCulture);
-            }
-        }
-        
-        /// <summary>
-        ///   Looks up a localized string similar to Lower.
-        /// </summary>
-        public static string VOXModeLower {
-            get {
-                return ResourceManager.GetString("VOXModeLower", resourceCulture);
             }
         }
     }

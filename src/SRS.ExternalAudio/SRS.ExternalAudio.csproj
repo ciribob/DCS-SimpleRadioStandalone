@@ -31,8 +31,7 @@
     <PackageReference Include="Microsoft.CognitiveServices.Speech" />
     <PackageReference Include="NAudio" />
     <PackageReference Include="NAudio.Core" />
-    <PackageReference Include="NAudio.Vorbis" />
-    <PackageReference Include="NVorbis" />
+    <PackageReference Include="NAudio.SoundFile" />
     <PackageReference Include="System.Speech" />
   </ItemGroup>
 </Project>

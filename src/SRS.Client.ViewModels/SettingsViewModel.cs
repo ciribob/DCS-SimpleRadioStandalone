@@ -132,12 +132,6 @@ public sealed partial class SettingsViewModel : ObservableObject
         set => Set(s => s with { VOXMinimumTime = value });
     }
 
-    public int VOXMode
-    {
-        get => Settings.VOXMode;
-        set => Set(s => s with { VOXMode = value });
-    }
-
     public double VOXMinimumRMS
     {
         get => Settings.VOXMinimumDb;
@@ -154,13 +148,6 @@ public sealed partial class SettingsViewModel : ObservableObject
     {
         get => Settings.RecordAudio;
         set => Set(s => s with { RecordAudio = value });
-    }
-
-    /// <summary>0 is the best.</summary>
-    public int RecordingQuality
-    {
-        get => int.TryParse(Settings.RecordingQuality.TrimStart('V'), out var quality) ? quality : 3;
-        set => Set(s => s with { RecordingQuality = $"V{value}" });
     }
 
     public bool SingleFileMixdown
@@ -246,12 +233,6 @@ public sealed partial class SettingsViewModel : ObservableObject
     {
         get => Settings.IncomingAudioAGCTarget;
         set => Set(s => s with { IncomingAudioAGCTarget = value });
-    }
-
-    public bool IncomingAudioDenoise
-    {
-        get => Settings.IncomingAudioDenoise;
-        set => Set(s => s with { IncomingAudioDenoise = value });
     }
 
     public bool PlayConnectionSounds
@@ -347,4 +328,4 @@ public sealed partial class SettingsViewModel : ObservableObject
         _settings.Update(change);
         OnPropertyChanged(property);
     }
-}
+}

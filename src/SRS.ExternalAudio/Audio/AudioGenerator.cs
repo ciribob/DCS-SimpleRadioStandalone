@@ -1,34 +1,30 @@
 ﻿using System;
-using System.Collections.Generic;
 using System.Globalization;
 using System.IO;
-using System.Runtime.InteropServices;
 using System.Speech.AudioFormat;
 using System.Speech.Synthesis;
+using System.Threading;
+using System.Threading.Channels;
 using System.Threading.Tasks;
 using Google.Apis.Auth.OAuth2;
-using Google.Apis.Services;
 using Google.Cloud.TextToSpeech.V1;
-using Grpc.Core;
 using Microsoft.CognitiveServices.Speech;
-using Microsoft.CognitiveServices.Speech.Audio;
-using NAudio.Vorbis;
+using NAudio.SoundFile;
 using NAudio.Wave;
 using NAudio.Wave.SampleProviders;
 using NLog;
-using NVorbis;
 using SRS.Audio.Codecs;
-using SRS.Audio.Devices.Wasapi;
 using SRS.ExternalAudio.Client;
-
+using SRS.Protocol;
 
 namespace SRS.ExternalAudio.Audio;
 
+/// <summary>Turns a file or a text into voice packets, while they are sent.</summary>
 public class AudioGenerator
 {
     private static readonly Logger Logger = LogManager.GetCurrentClassLogger();
 
-    public static readonly int INPUT_SAMPLE_RATE = 16000;
+    private static readonly WaveFormat VoiceFormat = new(Constants.MIC_SAMPLE_RATE, 16, 1);
 
     private readonly Program.Options _opts;
 
@@ -53,7 +49,7 @@ public class AudioGenerator
 
     public VoiceGender SpeakerGender { get; set; }
 
-    private byte[] GoogleTTS(string msg)
+    private IWaveProvider GoogleTTS(string msg)
     {
         try
         {
@@ -118,8 +114,10 @@ public class AudioGenerator
 
             Google.Cloud.TextToSpeech.V1.AudioConfig config = new Google.Cloud.TextToSpeech.V1.AudioConfig
             {
-                AudioEncoding = AudioEncoding.Linear16,
-                SampleRateHertz = INPUT_SAMPLE_RATE
+                AudioEncoding = AudioEncoding.Pcm,
+                SampleRateHertz = Constants.MIC_SAMPLE_RATE,
+                // the voices of Windows go from -10 to 10, those of Google from a quarter to double
+                SpeakingRate = Math.Clamp(_opts.speed, 0.25, 2)
             };
 
             var response = client.SynthesizeSpeech(new SynthesizeSpeechRequest
@@ -129,34 +127,18 @@ public class AudioGenerator
                 AudioConfig = config
             });
 
-            var tempFile = Path.GetTempFileName();
-
-            using (var stream = File.Create(tempFile))
-            {
-                response.AudioContent.WriteTo(stream);
-            }
-
-            byte[] bytes = null;
-            using (var reader = new WaveFileReader(tempFile))
-            {
-                bytes = new byte[reader.Length];
-                var read = reader.Read(bytes, 0, bytes.Length);
-                Logger.Info($"Success with Google TTS - read {read} bytes");
-            }
-
-            //cleanup
-            File.Delete(tempFile);
-
-            return bytes;
+            var bytes = response.AudioContent.ToByteArray();
+            Logger.Info($"Success with Google TTS - read {bytes.Length} bytes");
+            return new RawSourceWaveStream(bytes, 0, bytes.Length, VoiceFormat);
         }
         catch (Exception ex)
         {
             Logger.Error(ex, $"Error with Google Text to Speech: {ex.Message}");
         }
-        return new byte[0];
+        return null;
     }
 
-    private async Task<byte[]> AzureTTS(string msg)
+    private async Task<IWaveProvider> AzureTTSAsync(string msg)
     {
         try
         {
@@ -171,36 +153,25 @@ public class AudioGenerator
             //speechConfig.SpeechSynthesisVoiceName = "en-US-AvaMultilingualNeural";
             speechConfig.SpeechSynthesisVoiceName = _opts.Voice;
 
-            var speechSynthesizer = new Microsoft.CognitiveServices.Speech.SpeechSynthesizer(speechConfig, null);
+            speechConfig.SetSpeechSynthesisOutputFormat(SpeechSynthesisOutputFormat.Raw16Khz16BitMonoPcm);
 
-            var result = await speechSynthesizer.SpeakTextAsync(msg);
-            var stream = AudioDataStream.FromResult(result);
+            using var speechSynthesizer = new Microsoft.CognitiveServices.Speech.SpeechSynthesizer(speechConfig, null);
+            using var result = await speechSynthesizer.SpeakTextAsync(msg);
+            if (result.Reason != ResultReason.SynthesizingAudioCompleted)
+                throw new InvalidOperationException(SpeechSynthesisCancellationDetails.FromResult(result).ErrorDetails);
 
-            var tempFile = Path.GetTempFileName();
-            await stream.SaveToWaveFileAsync(tempFile);
-
-            byte[] bytes = null;
-            using (var reader = new WaveFileReader(tempFile))
-            {
-                bytes = new byte[reader.Length];
-                var read = reader.Read(bytes, 0, bytes.Length);
-                Logger.Info($"Success with Azure TTS - read {read} bytes");
-            }
-
-            //cleanup
-            File.Delete(tempFile);
-
-            return bytes;
+            Logger.Info($"Success with Azure TTS - read {result.AudioData.Length} bytes");
+            return new RawSourceWaveStream(result.AudioData, 0, result.AudioData.Length, VoiceFormat);
         }
         catch (Exception ex)
         {
             Logger.Error(ex, $"Error with Azure Text to Speech: {ex.Message}");
         }
-        return new byte[0];
+        return null;
     }
 
 
-    private byte[] LocalTTS(string msg)
+    private IWaveProvider LocalTTS(string msg)
     {
         try
         {
@@ -235,12 +206,12 @@ public class AudioGenerator
                 synth.Volume = intVol;
                 
                 synth.SetOutputToAudioStream(stream,
-                    new SpeechAudioFormatInfo(INPUT_SAMPLE_RATE, AudioBitsPerSample.Sixteen, AudioChannel.Mono));
+                    new SpeechAudioFormatInfo(Constants.MIC_SAMPLE_RATE, AudioBitsPerSample.Sixteen, AudioChannel.Mono));
 
                 synth.Speak(msg);
         
-                return stream.ToArray();
-               
+                var bytes = stream.ToArray();
+                return new RawSourceWaveStream(bytes, 0, bytes.Length, VoiceFormat);
             }
         }
         catch (Exception ex)
@@ -248,90 +219,141 @@ public class AudioGenerator
             Logger.Error(ex, $"Error with Microsoft Text to Speech: {ex.Message}");
         }
 
-        return new byte[0];
+        return null;
     }
 
-    public List<byte[]> GetOpusBytes()
+    /// <summary>
+    ///     Starts to read or speak. Only as much is prepared as the cache holds, so it can be read as soon as this returns,
+    ///     however long the whole is.
+    /// </summary>
+    /// <exception cref="InvalidOperationException">There is nothing to send.</exception>
+    public async Task<ChannelReader<byte[]>> StartEncodingAsync(CancellationToken stop)
     {
-        List<byte[]> opusBytes = new List<byte[]>();
+        var sound = _opts.File != null ? ReadFile(_opts.File) : await SpeakAsync();
+        if (sound == null) throw new InvalidOperationException("There is no sound to send");
 
-        byte[] resampledBytes;
+        var samples = ToVoice(sound);
+        // speech is made at the right volume already, as far as that is possible
+        if (_opts.File != null) samples = new VolumeSampleProvider(samples) { Volume = _opts.Volume };
 
-        if (_opts.File != null && _opts.File.ToLowerInvariant().EndsWith(".mp3"))
-        {
-            Logger.Info($"Reading MP3 it looks like a file");
-            resampledBytes = ReadFile(new Mp3FileReader(_opts.File), "MP3");
-        }
-        else if (_opts.File != null && _opts.File.ToLowerInvariant().EndsWith(".ogg"))
-        {
-            Logger.Info($"Reading OGG it looks like a file");
-            resampledBytes = ReadFile(new VorbisWaveReader(_opts.File), "Ogg");
-        }
-        else
-        {
-            Logger.Info($"Doing Text To Speech as its not an MP3/Ogg path");
-
-            var msg = _opts.Text;
-            if (_opts.TextFile != null)
-            {
-                Logger.Info($"Reading text in file from path: {_opts.TextFile}");
-                msg = File.ReadAllText(_opts.TextFile);
-            }
-
-            if (!string.IsNullOrEmpty(_opts.GoogleCredentials))
-            {
-                resampledBytes = GoogleTTS(msg);
-            }
-            else if (!string.IsNullOrEmpty(_opts.AzureCredentials))
-            {
-                resampledBytes = AzureTTS(msg).GetAwaiter().GetResult();
-            }
-            else
-            {
-                resampledBytes = LocalTTS(msg);
-            }
-        }
-
-        Logger.Info($"Encode as Opus");
-        using (var encoder = new VoiceEncoder())
-        {
-            encoder.Add(MemoryMarshal.Cast<byte, short>(resampledBytes), opusBytes);
-            encoder.Finish(opusBytes);
-        }
-
-        Logger.Info($"Finished encoding as Opus");
-
-        return opusBytes;
+        var cache = Math.Max(1, (int)(_opts.Caching * 1000 / Constants.MIC_INPUT_AUDIO_LENGTH_MS));
+        Logger.Info($"Encode as Opus. Caching {_opts.Caching} s");
+        var frames = Channel.CreateBounded<byte[]>(new BoundedChannelOptions(cache)
+            { SingleReader = true, SingleWriter = true });
+        _ = Task.Run(() => EncodeAsync(samples, sound as IDisposable, frames.Writer, stop), stop);
+        return frames.Reader;
     }
 
-    /// <summary>The whole file as 16 kHz mono, at the chosen volume.</summary>
-    private byte[] ReadFile(WaveStream reader, string kind)
+    private async Task<IWaveProvider> SpeakAsync()
     {
-        using (reader)
+        Logger.Info("Doing Text To Speech as there is no file");
+        var msg = _opts.Text;
+        if (_opts.TextFile != null)
         {
-            Logger.Info($"Reading {kind} @ {_opts.File} - {reader.WaveFormat}");
-            if (reader.WaveFormat.SampleRate < INPUT_SAMPLE_RATE)
-            {
-                Logger.Error($"{kind} Sample rate must be at least 16000 but is {reader.WaveFormat.SampleRate} - Quitting. Use Audacity or another tool to resample as 16000 or Higher");
-                Environment.Exit(1);
-            }
+            Logger.Info($"Reading text in file from path: {_opts.TextFile}");
+            msg = await File.ReadAllTextAsync(_opts.TextFile);
+        }
 
-            // in one go: the Ogg decoder gives slightly different sound when it is read in pieces
-            var file = new byte[reader.Length];
-            var length = reader.Read(file, 0, file.Length);
-            var all = new RawSourceWaveStream(file, 0, length, reader.WaveFormat);
-            var mono = new VolumeSampleProvider(all.ToSampleProvider()) { Volume = _opts.Volume }.ToMono().ToWaveProvider16();
-            using var resampler = new EventDrivenResampler(WasapiBackend.NeedsManagedResampler.Value,
-                mono.WaveFormat, new WaveFormat(INPUT_SAMPLE_RATE, 1));
+        if (!string.IsNullOrEmpty(_opts.GoogleCredentials)) return GoogleTTS(msg);
+        if (!string.IsNullOrEmpty(_opts.AzureCredentials)) return await AzureTTSAsync(msg);
+        return LocalTTS(msg);
+    }
 
-            var resampled = new List<byte>();
-            var second = new byte[mono.WaveFormat.AverageBytesPerSecond];
+    private static async Task EncodeAsync(ISampleProvider samples, IDisposable source, ChannelWriter<byte[]> frames,
+        CancellationToken stop)
+    {
+        Exception error = null;
+        try
+        {
+            using var encoder = new VoiceEncoder();
+            var frame = new float[Constants.MIC_SEGMENT_FRAMES];
             int read;
-            while ((read = mono.Read(second, 0, second.Length)) > 0)
-                resampled.AddRange(MemoryMarshal.AsBytes(resampler.Resample(second, read)));
+            while ((read = ReadFully(samples, frame)) > 0)
+            {
+                // the last one is filled up with silence
+                frame.AsSpan(read).Clear();
+                if (encoder.Encode(frame) is { } opus) await frames.WriteAsync(opus, stop);
+                if (read < frame.Length) break;
+            }
 
-            Logger.Info($"Converted to Mono 16bit PCM 16000KHz from {mono.WaveFormat}");
-            return resampled.ToArray();
+            Logger.Info("Finished encoding as Opus");
         }
+        catch (Exception ex)
+        {
+            error = ex;
+        }
+        finally
+        {
+            source?.Dispose();
+            frames.Complete(error);
+        }
+    }
+
+    /// <summary>Decoders and resamplers can give less than what is asked for, long before the end.</summary>
+    private static int ReadFully(ISampleProvider samples, Span<float> frame)
+    {
+        var filled = 0;
+        while (filled < frame.Length && samples.Read(frame[filled..]) is > 0 and var read) filled += read;
+        return filled;
+    }
+
+    private static ISampleProvider ToVoice(IWaveProvider sound)
+    {
+        var mono = sound.ToSampleProvider().ToMono();
+        if (sound.WaveFormat.SampleRate == Constants.MIC_SAMPLE_RATE) return mono;
+
+        try
+        {
+            return new MediaFoundationResampler(mono.ToWaveProvider(), Constants.MIC_SAMPLE_RATE).ToSampleProvider();
+        }
+        catch (Exception)
+        {
+            Logger.Warn("MediaFoundationResampler not available. Using WDL.");
+            return new WdlResamplingSampleProvider(mono, Constants.MIC_SAMPLE_RATE);
+        }
+    }
+
+    private static IWaveProvider ReadFile(string file)
+    {
+        Logger.Info($"Reading @ {file}");
+        if (!File.Exists(file)) throw new FileNotFoundException("The file doesn't exist", file);
+
+        var reader = Open(file);
+        Logger.Info($"Read file - {reader.WaveFormat}");
+        if (reader.WaveFormat.SampleRate >= Constants.MIC_SAMPLE_RATE) return reader;
+
+        var rate = reader.WaveFormat.SampleRate;
+        (reader as IDisposable)?.Dispose();
+        throw new NotSupportedException(
+            $"Sample rate must be at least 16000 but is {rate} - Use Audacity or another tool to resample as 16000 or Higher");
+    }
+
+    private static IWaveProvider Open(string file)
+    {
+        // Windows first: it knows most formats
+        try
+        {
+            var reader = new MediaFoundationReader(file);
+            Logger.Info("Decoding with MediaFoundation.");
+            return reader;
+        }
+        catch (Exception)
+        {
+        }
+
+        if (file.EndsWith(".opus", StringComparison.OrdinalIgnoreCase))
+            try
+            {
+                var reader = new OpusWaveProvider(file);
+                Logger.Info("Decoding with Opus.");
+                return reader;
+            }
+            catch (Exception)
+            {
+                // another kind of sound with that name
+            }
+
+        Logger.Info("Decoding with sndfile.");
+        return new SoundFileReader(file);
     }
 }

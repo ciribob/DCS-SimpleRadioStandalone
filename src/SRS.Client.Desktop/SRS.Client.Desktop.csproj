@@ -6,7 +6,6 @@
     </PropertyGroup>
     <ItemGroup>
         <PackageReference Include="NLog" />
-        <PackageReference Include="WebRtcVadSharp" />
     </ItemGroup>
     <ItemGroup>
         <ProjectReference Include="..\SRS.Adapters.DCS\SRS.Adapters.DCS.csproj" />

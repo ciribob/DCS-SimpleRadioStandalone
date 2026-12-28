@@ -1,8 +1,11 @@
 ﻿using System;
+using NAudio.Dsp;
+using NAudio.Effects;
+using NAudio.Wave;
 using NLog;
 using SRS.Audio;
 using SRS.Audio.Codecs;
-using SRS.Audio.Dsp;
+using SRS.Audio.Mixing;
 using SRS.Audio.Receiving;
 using SRS.Audio.Recording;
 using SRS.Protocol;
@@ -10,48 +13,58 @@ using SRS.Protocol;
 namespace SRS.Client.Core.Voice;
 
 /// <summary>
-///     Turns sound from a microphone into frames of 40 ms: voice detection, noise suppression, encoding. Where the sound
+///     Turns sound from a microphone into frames of 40 ms: noise suppression, voice detection, encoding. Where the sound
 ///     comes from is the program's business.
 /// </summary>
-public sealed class Microphone : IDisposable
+public sealed class Microphone : IDisposable, ITransmissionFrameSink
 {
     private static readonly Logger Logger = LogManager.GetCurrentClassLogger();
-    private readonly IVoiceDetector? _detector;
+    private static readonly TimeSpan FrameLength = TimeSpan.FromMilliseconds(Constants.MIC_INPUT_AUDIO_LENGTH_MS);
+    private readonly NoiseSuppressionEffect _denoiser = new();
+    private readonly VoiceActivityDetector _detector = new(Constants.MIC_SAMPLE_RATE, Constants.MIC_INPUT_AUDIO_LENGTH_MS);
     private readonly VoiceEncoder _encoder = new();
-    private readonly short[] _frame = new short[Constants.MIC_SEGMENT_FRAMES];
+    private readonly float[] _frame = new float[Constants.MIC_SEGMENT_FRAMES];
     private readonly ClientAudioProvider _own;
     private readonly AudioRecordingManager _recording;
     private readonly Func<byte[], bool, ClientAudio?> _send;
     private readonly ClientSession _session;
-    private readonly SpeexProcessor _speex;
     private int _errors;
     private int _filled;
 
     internal Microphone(ClientSession session, SessionAudioContext context, AudioRecordingManager recording,
-        IVoiceDetector? detector, Func<byte[], bool, ClientAudio?> send)
+        Func<byte[], bool, ClientAudio?> send)
     {
         _session = session;
         _recording = recording;
-        _detector = detector;
         _send = send;
-        _own = new ClientAudioProvider(context);
-        _speex = new SpeexProcessor(Constants.MIC_SAMPLE_RATE);
+        _own = new ClientAudioProvider(context, _ => this);
+        _denoiser.Configure(WaveFormat.CreateIeeeFloatWaveFormat(Constants.MIC_SAMPLE_RATE, 1));
     }
 
     /// <summary>The loudness of the last frame, in dB. It also shows while the player isn't talking.</summary>
     public float Level { get; private set; } = -100;
 
+    /// <summary>The player's own voice as others get it.</summary>
+    void ITransmissionFrameSink.AddTransmissionFrame(TransmissionFrame frame)
+    {
+        using (frame)
+        {
+            Sent?.Invoke(frame.Audio.Span.ToArray());
+            _recording.AppendPlayerAudio(frame.Audio.Span, frame.Receiver.ReceivedRadio);
+        }
+    }
+
     public void Dispose()
     {
         _encoder.Dispose();
-        _speex.Dispose();
+        _own.Dispose();
     }
 
     /// <summary>The player's own voice as others get it, 48 kHz mono. Raised on the thread that calls <see cref="Add" />.</summary>
     public event Action<float[]>? Sent;
 
     /// <summary>Takes any amount of sound, 16 kHz mono. Always call it from the same thread.</summary>
-    public void Add(ReadOnlySpan<short> samples)
+    public void Add(ReadOnlySpan<float> samples)
     {
         while (samples.Length > 0)
         {
@@ -80,16 +93,17 @@ public sealed class Microphone : IDisposable
     internal void Lost()
     {
         _filled = 0;
+        _detector.Reset();
         Level = -100;
     }
 
     private void SendFrame()
     {
-        // before the noise suppression changes it
-        var speech = !_session.Settings.Current.VOX || _detector == null || HasSpeech(_detector);
-
         var settings = _session.Settings.Current;
-        _speex.Process(new ArraySegment<short>(_frame), settings.Denoise, settings.DenoiseAttenuation);
+        _denoiser.Bypass = !settings.Denoise;
+        _denoiser.Process(_frame);
+
+        var speech = !settings.VOX || HasSpeech(settings.VOXMinimumDb);
         Level = (float)Decibels.CalculateRMS(_frame);
 
         var encoded = _encoder.Encode(_frame);
@@ -102,20 +116,15 @@ public sealed class Microphone : IDisposable
         var sent = _send(encoded, speech);
         if (sent == null) return;
 
-        var own = _own.Read(sent.ReceivedRadio, _own.AddClientAudioSamples(sent));
-        if (own == null) return;
-
-        Sent?.Invoke(own.Audio);
-        _recording.AppendPlayerAudio(own.Audio, own.Audio.Length, sent.ReceivedRadio);
+        _own.AddClientAudioSamples(sent);
+        _own.Tick(FrameLength);
     }
 
-    private bool HasSpeech(IVoiceDetector detector)
+    private bool HasSpeech(double minimumDb)
     {
-        // the detector ignores background hum well, but not loud or distant voices
-        var settings = _session.Settings.Current;
-        var half = _frame.Length / 2;
-        return (detector.HasSpeech(_frame.AsSpan(0, half), settings.VOXMode) ||
-                detector.HasSpeech(_frame.AsSpan(half), settings.VOXMode))
-               && Decibels.CalculateRMS(_frame) > settings.VOXMinimumDb;
+        // the detector compares with the noise it has heard so far, the setting is absolute
+        _detector.ThresholdDb = (float)minimumDb - _detector.NoiseFloorDb;
+        foreach (var sample in _frame) _detector.Process(sample);
+        return _detector.IsVoiceActive;
     }
 }

@@ -8,27 +8,6 @@ namespace SRS.Audio.Dsp;
 internal static class VoiceMath
 {
     /// <summary>
-    ///     How much of a transmission is left after losses to range and terrain, from 0 to 1.
-    ///     The loss counts twice, which is how weak signals have sounded since 2.3.0.1 (known bug #42).
-    /// </summary>
-    /// <param name="rangeLoss">The fraction of the maximum range the transmission had to cover.</param>
-    /// <param name="lineOfSightLoss">0 is no loss.</param>
-    public static float VolumeAfterLoss(double rangeLoss, float lineOfSightLoss)
-    {
-        // linear, from 15% down to 0% at the edge of the range
-        var volume = rangeLoss > 0.85 ? (float)(1.0 - rangeLoss) : 1f;
-        if (lineOfSightLoss > 0) volume *= 1f - lineOfSightLoss;
-        return volume * volume;
-    }
-
-    public static void Multiply(Span<float> audio, float volume)
-    {
-        var vectors = MemoryMarshal.Cast<float, Vector<float>>(audio);
-        foreach (ref var vector in vectors) vector *= volume;
-        foreach (ref var sample in audio[(vectors.Length * Vector<float>.Count)..]) sample *= volume;
-    }
-
-    /// <summary>
     ///     Adds a sound that repeats, leaving out the samples that would clip.
     /// </summary>
     /// <param name="position">Where in the sound to start.</param>

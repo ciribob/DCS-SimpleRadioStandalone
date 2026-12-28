@@ -11,10 +11,7 @@ namespace SRS.Audio.RadioModels.Dto;
 
 internal class JsonIFilterConverter : JsonConverter<IFilter>
 {
-    private static readonly IReadOnlySet<string> ValidTypes = new HashSet<string>()
-    {
-        "lowpass", "highpass", "peak",
-    }.ToFrozenSet();
+    private static readonly IReadOnlySet<string> ValidTypes = new HashSet<string>(["lowpass", "highpass", "peak"]).ToFrozenSet();
     public override IFilter Read(ref Utf8JsonReader reader, Type typeToConvert, JsonSerializerOptions options)
     {
         if (reader.TokenType != JsonTokenType.StartObject)
@@ -23,10 +20,11 @@ internal class JsonIFilterConverter : JsonConverter<IFilter>
         }
 
         string type = null;
-        float? frequency = null;
+        int? frequency = null;
 
         float? q = null;
         float? gain = null;
+        int? order = null;
 
         while (reader.Read())
         {
@@ -42,55 +40,36 @@ internal class JsonIFilterConverter : JsonConverter<IFilter>
                     throw new JsonException($"Filter must have a type property defined.");
                 }
 
+                if (q.HasValue && order.HasValue)
+                {
+                    throw new JsonException("Can only have one of Q or Order specified.");
+                }
+
+                if (gain.HasValue)
+                {
+                    switch (type)
+                    {
+                        case "lowpass":
+                            throw new JsonException("gain not supported for lowpass.");
+                        case "highpass":
+                            throw new JsonException("gain not supported for highpass.");
+                    }
+                }
 
                 // BiQuads.
                 if (q.HasValue)
                 {
-                    switch (type)
-                    {
-                        case "lowpass":
-                            return new BiQuadLowPassFilter
-                            {
-                                Frequency = frequency.Value,
-                                Q = q.Value
-                            };
-                        case "highpass":
-                            return new BiQuadHighPassFilter
-                            {
-                                Frequency = frequency.Value,
-                                Q = q.Value
-                            };
-                        case "peak":
-                            if (!gain.HasValue)
-                            {
-                                throw new JsonException("peak must have a gain property set.");
-                            }
-
-                            return new BiQuadPeakingEQFilter
-                            {
-                                Frequency = frequency.Value,
-                                Q = q.Value,
-                                Gain = gain.Value
-                            };
-                    }
+                    return BuildBiQuadFilter(type, frequency.Value, q.Value, gain);
+                }
+                else if (order.HasValue)
+                {
+                    return BuildNOrderFilter(type, frequency.Value, order.Value);
                 }
                 else
                 {
                     // First order.
+                    return BuildFirstOrderFilter(type, frequency.Value);
 
-                    switch (type)
-                    {
-                        case "lowpass":
-                            return new FirstOrderLowPassFilter
-                            {
-                                Frequency = frequency.Value
-                            };
-                        case "highpass":
-                            return new FirstOrderHighPassFilter
-                            {
-                                Frequency = frequency.Value,
-                            };
-                    }
                 }
                 throw new JsonException();
             }
@@ -114,7 +93,7 @@ internal class JsonIFilterConverter : JsonConverter<IFilter>
                     break;
                 case "frequency":
                     reader.Read();
-                    frequency = reader.GetSingle();
+                    frequency = reader.GetInt32();
                     if (frequency <= 0)
                     {
                         throw new JsonException($"frequency must be positive.");
@@ -132,6 +111,14 @@ internal class JsonIFilterConverter : JsonConverter<IFilter>
                     reader.Read();
                     gain = reader.GetSingle();
                     break;
+                case "order":
+                    reader.Read();
+                    order = reader.GetInt32();
+                    if (order <= 0)
+                    {
+                        throw new JsonException($"Order must be positive.");
+                    }
+                    break;
                 default:
                     throw new JsonException($"Unexpected property \"{propertyName}\"");
             }
@@ -144,4 +131,77 @@ internal class JsonIFilterConverter : JsonConverter<IFilter>
     {
         throw new NotImplementedException();
     }
-}
+
+    private static IFilter BuildFirstOrderFilter(string type, int frequency)
+    {
+        switch (type)
+        {
+            case "lowpass":
+                return new FirstOrderLowPassFilter
+                {
+                    Frequency = frequency
+                };
+            case "highpass":
+                return new FirstOrderHighPassFilter
+                {
+                    Frequency = frequency,
+                };
+        }
+
+        throw new JsonException($"Unsupported first order type {type}");
+    }
+
+    private static IFilter BuildNOrderFilter(string type, int frequency, int order)
+    {
+        switch (type)
+        {
+            case "lowpass":
+                return new BiQuadNOrderLowPassFilter
+                {
+                    Frequency = frequency,
+                    Order = order
+                };
+            case "highpass":
+                return new BiQuadNOrderHighPassFilter
+                {
+                    Frequency = frequency,
+                    Order = order
+                };
+        }
+
+        throw new JsonException($"Unsupported n-order type {type}");
+    }
+
+    private static IFilter BuildBiQuadFilter(string type, int frequency, float q, float? gain)
+    {
+        switch (type)
+        {
+            case "lowpass":
+                return new BiQuadLowPassFilter
+                {
+                    Frequency = frequency,
+                    Q = q
+                };
+            case "highpass":
+                return new BiQuadHighPassFilter
+                {
+                    Frequency = frequency,
+                    Q = q
+                };
+            case "peak":
+                if (!gain.HasValue)
+                {
+                    throw new JsonException("peak must have a gain property set.");
+                }
+
+                return new BiQuadPeakingEQFilter
+                {
+                    Frequency = frequency,
+                    Q = q,
+                    Gain = gain.Value
+                };
+        }
+
+        throw new JsonException($"Unsupported biquad type {type}");
+    }
+}

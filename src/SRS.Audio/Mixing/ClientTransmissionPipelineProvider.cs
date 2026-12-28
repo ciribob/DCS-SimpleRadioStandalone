@@ -1,106 +1,134 @@
 ﻿using System;
-using System.Buffers;
 using System.Collections.Frozen;
 using System.Collections.Generic;
-using System.IO;
-using System.Linq;
-using System.Text;
-using System.Text.Json;
-using System.Threading.Tasks;
-using NAudio.Codecs;
+using NAudio.Effects;
 using NAudio.Utils;
 using NAudio.Wave;
 using NAudio.Wave.SampleProviders;
 using NLog;
-using SRS.Audio.Dsp;
 using SRS.Audio.Effects;
-using SRS.Audio.RadioModels;
-using SRS.Audio.RadioModels.Dto;
 using SRS.Audio.Receiving;
+using SRS.Protocol;
 using SRS.Protocol.Player;
+
+using SRS.Audio.RadioModels;
 
 namespace SRS.Audio.Mixing;
 
-// #TODO: ISampleProvider?
-internal class ClientTransmissionPipelineProvider
+/// <summary>What the sender's radio does to a voice, and making every voice about as loud.</summary>
+internal sealed class ClientTransmissionPipelineProvider
 {
     private readonly IClientAudioContext _context;
+    private readonly AutomaticGainControlEffect _radioChainAgc = new();
+    private readonly LimiterEffect _outputLimiter = new();
 
     public ClientTransmissionPipelineProvider(IClientAudioContext context)
     {
         _context = context;
         LoadTones();
+
+        _outputLimiter.CeilingDb = -0.5f;
+        _outputLimiter.LookaheadMs = 1f;
+        _outputLimiter.Configure(AudioTime.OutputFormat);
+        ApplyVoiceSettings();
+        _radioChainAgc.Configure(AudioTime.OutputFormat);
     }
 
-    public void Process(ClientAudio transmission, Span<float> audioOut)
+    private void ApplyVoiceSettings()
     {
-        if (transmission.NoAudioEffects)
-            return;
+        var voices = _context.Voices;
+        _radioChainAgc.Bypass = !voices.IncomingAudioAGC;
+        _radioChainAgc.TargetDb = Math.Clamp(voices.IncomingAudioAGCTarget, -60, 0);
+        _radioChainAgc.MaxGainDb = voices.IncomingAudioAGCLevelMax;
+    }
 
+    private void ApplyGainControl(Span<float> buffer)
+    {
+        _radioChainAgc.Process(buffer);
+        _outputLimiter.Process(buffer);
+    }
+
+    public void Process(TransmissionFrame frame)
+    {
         // one snapshot for the whole buffer
         Settings = _context.Effects;
         ApplyToneSettings();
+        ApplyVoiceSettings();
 
-        // Copy to regular array for compatibility with ISampleProvider.
-        var floatPool = ArrayPool<float>.Shared;
-        var drySourceBuffer = floatPool.Rent(audioOut.Length);
-        audioOut.CopyTo(drySourceBuffer);
+        var audioOut = frame.Audio.Span;
+
+        if (frame.Receiver.NoAudioEffects)
+        {
+            // Still apply normalization.
+            try
+            {
+                ApplyGainControl(audioOut);
+            }
+            catch (Exception e)
+            {
+                Logger.Error(e, "Failed to apply audio normalization");
+            }
+            return;
+        }
 
         // Dry/original provider
-        var dryProvider = new TransmissionProvider(drySourceBuffer, 0, audioOut.Length);
+        using var dryBuffer = new PooledArray<float>(audioOut.Length);
+        audioOut.CopyTo(dryBuffer.Span);
+        ISampleProvider provider = new TransmissionProvider(dryBuffer.Memory);
 
-        // Wet/effected provider: must use a separate buffer to avoid double-reading
-        var wetSourceBuffer = floatPool.Rent(audioOut.Length);
-        audioOut.CopyTo(wetSourceBuffer);
-        ISampleProvider wetProvider = new TransmissionProvider(wetSourceBuffer, 0, audioOut.Length);
+        TxRadioModel radioModel = null;
+        RadioEffect txEffectProvider = null;
 
-        if (RadioEffectsRatio > 0f)
+        // Always run so we keep the effects chain warm.
+        if (IsIntercomLike(frame.Receiver.Modulation))
         {
-            if (IsIntercomLike(transmission.Modulation))
+            if (!TxRadioModels.TryGetValue("intercom", out radioModel))
             {
-                if (!TxRadioModels.TryGetValue("intercom", out var intercomModel))
-                {
-                    intercomModel = _context.Sounds.Models.LoadTxOrDefaultIntercom("intercom");
-                    TxRadioModels.Add("intercom", intercomModel);
-                }
-                wetProvider = BuildRadioPipeline(wetProvider, intercomModel, transmission);
-            }
-            else
-            {
-                var preset = GetRadioModel(transmission);
-                wetProvider = BuildRadioEffectsChain(wetProvider, preset, transmission);
+                radioModel = _context.Sounds.Models.LoadTxOrDefaultIntercom("intercom");
+                TxRadioModels.Add("intercom", radioModel);
             }
         }
-
-        // Set up volume providers for wet/dry mix
-        var dryVolume = new VolumeSampleProvider(dryProvider) { Volume = Math.Max(1.0f - RadioEffectsRatio, 0.0f) };
-        var wetVolume = new VolumeSampleProvider(wetProvider) { Volume = RadioEffectsRatio };
-
-        // Mix dry and wet, and apply volume on the end result.
-        var mixer = new VolumeSampleProvider(new MixingSampleProvider(new[] { dryVolume, wetVolume }))
+        else
         {
-            Volume = transmission.Volume
-        };
+            radioModel = GetRadioModel(frame);
+            provider = BuildRadioEffectsChain(provider, radioModel, frame.Receiver);
 
-        var mixerBuffer = floatPool.Rent(audioOut.Length);
+        }
+
+        if (radioModel != null)
+        {
+            txEffectProvider = BuildRadioPipeline(radioModel, frame.Receiver);
+            txEffectProvider.Bypass = RadioEffectsRatio == 0;
+            txEffectProvider.Mix = RadioEffectsRatio;
+        }
+
+        // Apply the transmission model.
+        using var wetBuffer = new PooledArray<float>(dryBuffer.Length);
+        var samplesRead = provider.Read(wetBuffer.Span);
+        txEffectProvider?.Process(wetBuffer.Span.Slice(0, samplesRead));
+
+        // Normalize the post-radio-model level and limit peaks before passing
+        // the audio to the receiver/recording paths.
+        var outputSpan = wetBuffer.Span.Slice(0, samplesRead);
         try
         {
-            int samplesRead = mixer.Read(mixerBuffer, 0, audioOut.Length);
-            mixerBuffer.AsSpan(0, samplesRead).CopyTo(audioOut);
+            if (samplesRead > 0)
+            {
+                ApplyGainControl(outputSpan);
+                outputSpan.CopyTo(audioOut);
+            }
+
+            if (samplesRead < audioOut.Length)
+            {
+                audioOut.Slice(samplesRead).Clear();
+            }
         }
-        catch(Exception e)
+        catch (Exception e)
         {
             Logger.Error(e, "Failed to process client audio: ");
             // Something borked - reset for the next packet(s).
             TxRadioModels.Clear();
         }
-        finally
-        {
-            floatPool.Return(mixerBuffer);
-        }
-
-        floatPool.Return(drySourceBuffer);
-        floatPool.Return(wetSourceBuffer);
     }
 
     private static bool IsIntercomLike(Modulation modulation)
@@ -112,7 +140,7 @@ internal class ClientTransmissionPipelineProvider
 
     private static readonly Logger Logger = LogManager.GetCurrentClassLogger();
 
-    private ISampleProvider BuildRadioEffectsChain(ISampleProvider voiceProvider, TxRadioModel radioModel, ClientAudio transmission)
+    private ISampleProvider BuildRadioEffectsChain(ISampleProvider voiceProvider, TxRadioModel radioModel, ClientAudioReceiver descriptor)
     {
         if (ClippingEnabled)
         {
@@ -121,90 +149,18 @@ internal class ClientTransmissionPipelineProvider
 
         if (Settings.RadioBackgroundNoise)
         {
-            voiceProvider = BuildBackgroundNoiseEffect(voiceProvider, radioModel, transmission);
+            voiceProvider = BuildBackgroundNoiseEffect(voiceProvider, radioModel, descriptor);
         }
-
-        // Only apply radio pipeline if effect amount > 0
-        if (RadioEffectsRatio > 0f)
-        {
-            voiceProvider = BuildRadioPipeline(voiceProvider, radioModel, transmission);
-        }
-
-        voiceProvider = new ClippingProvider(voiceProvider, -1, 1);
-
         return voiceProvider;
     }
 
-    private ISampleProvider BuildBackgroundNoiseEffect(ISampleProvider voiceProvider, TxRadioModel radioModel, ClientAudio transmission)
+    private ISampleProvider BuildBackgroundNoiseEffect(ISampleProvider voiceProvider, TxRadioModel radioModel, ClientAudioReceiver descriptor)
     {
-        // Frequency at which we switch between HF noise (very grainy/rain sounding) vs white noise.
-        var hfNoiseFrequencyCutoff = 25e6;
-        var isHFNoise = transmission.Frequency <= hfNoiseFrequencyCutoff;
         var backgroundEffectsProvider = new MixingSampleProvider(voiceProvider.WaveFormat);
-        // Noise, initial power depends on frequency band.
-        // HF very susceptible (higher base), V/UHF not as much.
-        // We can do a rough estimation applying a log-based rule.
-        // Rough figures for attenuation:
-        // 1-30 (HF): 0-17 dB
-        // 30-100: 17-23 dB
-        // 100-200 (VHF): 23-26 dB
-        // 200-400 (UHF): 26-29 dB
-        var noiseGainDB = -Math.Log(transmission.Frequency / 1e6) * 10 / 2;
 
-        // Apply user defined noise attenuation/gain
-        noiseGainDB += isHFNoise ? Settings.HfNoiseGainDb : Settings.NoiseGainDb;
-        // Apply radio model noise attenuation/gain.
-        noiseGainDB += radioModel.NoiseGain;
-
-        var noiseGeneratorGainDB = !isHFNoise ? noiseGainDB : 0f;
-
-        // #TODO: noise type should be part of the radio preset really.
-        // Tube/HF noise (red/pink) vs transistor (white/AGWN)
-        ISampleProvider noiseProvider = null;
-        if (transmission.Frequency > hfNoiseFrequencyCutoff)
-        {
-            noiseProvider = new VolumeSampleProvider(new GaussianWhiteNoise())
-            {
-                Volume = (float)Decibels.DecibelsToLinear(noiseGeneratorGainDB),
-            };
-        }
-        else
-        {
-            noiseProvider = new SignalGenerator(voiceProvider.WaveFormat.SampleRate, voiceProvider.WaveFormat.Channels)
-            {
-                Type = SignalGeneratorType.Pink,
-                Gain = (float)Decibels.DecibelsToLinear(noiseGeneratorGainDB),
-            };
-        }
-
-        noiseProvider = new FiltersProvider(noiseProvider)
-        {
-            Filters = new Dsp.IFilter[] { Dsp.FirstOrderFilter.LowPass(voiceProvider.WaveFormat.SampleRate, 800) },
-        };
-
-        if (transmission.Frequency <= hfNoiseFrequencyCutoff)
-        {
-            TxRadioModel hfNoise = null;
-            if(!TxRadioModels.TryGetValue("hfnoise", out hfNoise))
-            {
-                hfNoise = _context.Sounds.Models.LoadTxRadio("hfnoise");
-                TxRadioModels.Add("hfnoise", hfNoise);
-            }
-
-            if (hfNoise != null)
-            {
-                noiseProvider = BuildRadioPipeline(noiseProvider, hfNoise, transmission);
-            }
-
-            noiseProvider = new VolumeSampleProvider(noiseProvider)
-            {
-                Volume = (float)Decibels.DecibelsToLinear(noiseGainDB)
-            };
-        }
-
-        backgroundEffectsProvider.AddMixerInput(noiseProvider);
-
-        var tone = GetToneProvider(transmission.Modulation);
+        // #FIXME: Currently we treat the tone as part of the emitter chain.
+        // It is certainly true for the NATO tone, not sure for HQ.
+        var tone = GetToneProvider(descriptor.Modulation);
         if (tone != null && tone.Active)
         {
             backgroundEffectsProvider.AddMixerInput(tone);
@@ -224,20 +180,10 @@ internal class ClientTransmissionPipelineProvider
         return backgroundEffectsProvider;
     }
 
-    private ISampleProvider BuildRadioPipeline(ISampleProvider voiceProvider, TxRadioModel radioModel, ClientAudio details)
+    private RadioEffect BuildRadioPipeline(TxRadioModel radioModel, ClientAudioReceiver details)
     {
-        radioModel.TxSource.Source = voiceProvider;
-        var encryptionEffects = Settings.RadioEncryptionEffects && (details.Modulation == Modulation.MIDS || details.Encryption > 0);
-        if (encryptionEffects && radioModel.EncryptionProvider != null)
-        {
-            voiceProvider = radioModel.EncryptionProvider;
-        }
-        else
-        {
-            voiceProvider = radioModel.TxEffectProvider;
-        }
-
-        return voiceProvider;
+        radioModel.Effect.Encryption = Settings.RadioEncryptionEffects && (details.Modulation == Modulation.MIDS || details.Encryption > 0);
+        return radioModel.Effect;
     }
 
     private VolumeCachedEffectProvider GetToneProvider(Modulation modulation)
@@ -255,14 +201,14 @@ internal class ClientTransmissionPipelineProvider
         return null;
     }
 
-    private TxRadioModel GetRadioModel(ClientAudio transmission)
+    private TxRadioModel GetRadioModel(TransmissionFrame frame)
     {
 
         ClientData sender = null;
-        var guid = transmission.ClientGuid;
+        var guid = frame.Guid;
         if (guid == null)
         {
-            guid = transmission.OriginalClientGuid;
+            guid = frame.OriginalClientGuid;
         }
 
         var candidateModel = string.Empty;
@@ -273,7 +219,7 @@ internal class ClientTransmissionPipelineProvider
                 // Try to find which radio the transmission is coming from.
                 // "best match".
                 // #FIXME this doesn't discriminate if multiple radios are set to the same frequency
-                var candidate = Array.Find(sender.RadioInfo.radios, radio => radio.modulation == transmission.Modulation && RadioData.FreqCloseEnough(transmission.Frequency, radio.freq));
+                var candidate = Array.Find(sender.RadioInfo.radios, radio => radio.modulation == frame.Receiver.Modulation && RadioData.FreqCloseEnough(frame.Receiver.Frequency, radio.freq));
 
                 if (candidate != null)
                 {
@@ -292,7 +238,7 @@ internal class ClientTransmissionPipelineProvider
     }
 
     private RadioEffectOptions Settings { get; set; }
-    private float RadioEffectsRatio => Settings.EffectsRatio;
+    private float RadioEffectsRatio => Math.Clamp(Settings.EffectsRatio, 0f, 1f);
     private bool ClippingEnabled => RadioEffectsRatio > 0f && Settings.RadioEffectsClipping;
 
     private void ApplyToneSettings()
@@ -309,16 +255,15 @@ internal class ClientTransmissionPipelineProvider
     private IDictionary<string, TxRadioModel> TxRadioModels { get; } = new Dictionary<string, TxRadioModel>();
     private IReadOnlyDictionary<CachedAudioEffect.AudioEffectTypes, VolumeCachedEffectProvider> ToneProviders { get; set; }
 
-    
-
     private void LoadTones()
     {
         var loadedTones = new Dictionary<CachedAudioEffect.AudioEffectTypes, VolumeCachedEffectProvider>();
-        
+
         var effectProvider = _context.Sounds.Effects;
         loadedTones.Add(CachedAudioEffect.AudioEffectTypes.NATO_TONE, new VolumeCachedEffectProvider(new CachedEffectProvider(effectProvider.NATOTone)));
         loadedTones.Add(CachedAudioEffect.AudioEffectTypes.HAVEQUICK_TONE, new VolumeCachedEffectProvider(new CachedEffectProvider(effectProvider.HAVEQUICKTone)));
 
         ToneProviders = loadedTones.ToFrozenDictionary();
     }
+
 }

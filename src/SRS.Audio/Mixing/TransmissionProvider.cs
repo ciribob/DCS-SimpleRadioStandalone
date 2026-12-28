@@ -8,23 +8,27 @@ using SRS.Protocol;
 
 namespace SRS.Audio.Mixing;
 
-internal class TransmissionProvider : ISampleProvider
+internal sealed class TransmissionProvider : ISampleProvider
 {
     public WaveFormat WaveFormat { get; } = WaveFormat.CreateIeeeFloatWaveFormat(Constants.OUTPUT_SAMPLE_RATE, 1);
     private Memory<float> Buffer { get; set; }
-    public TransmissionProvider(float[] buffer, int offset, int count)
+
+    public TransmissionProvider(Memory<float> buffer)
     {
-       Buffer = new Memory<float>(buffer, offset, count - offset);
+        Buffer = buffer;
     }
 
-    public int Read(float[] buffer, int offset, int count)
+    public int Read(Span<float> buffer)
     {
-        var available = Math.Min(Buffer.Length, count);
-        Buffer.Span.Slice(0, available).CopyTo(new Span<float>(buffer, offset, available));
-        if (available < count)
+        if (buffer.IsEmpty)
         {
-            Array.Clear(buffer, offset + available, count - available);
+            return 0;
         }
-        return count;
+
+        var available = Math.Min(Buffer.Length, buffer.Length);
+        Buffer.Span.Slice(0, available).CopyTo(buffer.Slice(0, available));
+        Buffer = Buffer.Slice(available);
+
+        return available;
     }
-}
+}

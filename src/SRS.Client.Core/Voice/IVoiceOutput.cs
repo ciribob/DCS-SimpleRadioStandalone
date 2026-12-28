@@ -1,14 +1,10 @@
 using SRS.Audio.Receiving;
-using SRS.Protocol.Player;
 
 namespace SRS.Client.Core.Voice;
 
-/// <summary>Where voice and the tones of the player's own transmissions go. Normally the <see cref="VoiceMixer" />.</summary>
+/// <summary>Where received voice goes. Normally the <see cref="VoiceMixer" />.</summary>
 internal interface IVoiceOutput
 {
-    /// <summary>A packet to play on one radio.</summary>
+    /// <summary>A packet to play on all radios that receive it.</summary>
     void Play(ClientAudio audio);
-
-    void TransmissionStarted(int radio, bool encrypted, Modulation modulation);
-    void TransmissionEnded(int radio, Modulation modulation);
-}
+}

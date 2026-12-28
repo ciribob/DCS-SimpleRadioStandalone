@@ -190,6 +190,17 @@ public class Program
                 "Sets the Unit ID of the transmitter - if you set this to the same as an aircraft you can then communicate over intercom with that aircraft",
             Required = false, Default = 1000u)]
         public uint UnitId { get; set; }
+
+        [Option("caching",
+            HelpText =
+                "Caching duration (in seconds) - how much audio is prepared ahead. Less needs less memory. Increase if you have stuttering.",
+            Required = false, Default = 1f)]
+        public float Caching { get; set; } = 1;
+
+        [Option("model",
+            HelpText = "Which radio it sounds like (arc210, arc164...). See the RadioModels folder",
+            Required = false, Default = "")]
+        public string Model { get; set; } = "";
     }
     public static async Task<int> Main(string[] args)
     {

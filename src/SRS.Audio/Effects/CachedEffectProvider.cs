@@ -8,14 +8,14 @@ internal class CachedEffectProvider : ISampleProvider
 {
     public WaveFormat WaveFormat { get; } = WaveFormat.CreateIeeeFloatWaveFormat(Constants.OUTPUT_SAMPLE_RATE, 1);
 
-    public int Read(float[] buffer, int offset, int count)
+    public int Read(Span<float> buffer)
     {
         var processed = 0;
         do
         {
             var availableSamples = _effect.AudioEffectFloat.Length - Position;
-            var samplesToCopy = Math.Min(availableSamples, count - processed);
-            Array.Copy(_effect.AudioEffectFloat, Position, buffer, offset + processed, samplesToCopy);
+            var samplesToCopy = Math.Min(availableSamples, buffer.Length - processed);
+            _effect.AudioEffectFloat.AsSpan(Position, samplesToCopy).CopyTo(buffer[processed..]);
             Position += samplesToCopy;
 
             if (Position == _effect.AudioEffectFloat.Length)
@@ -24,7 +24,7 @@ internal class CachedEffectProvider : ISampleProvider
             }
 
             processed += samplesToCopy;
-        } while (processed < count);
+        } while (processed < buffer.Length);
 
         return processed;
     }

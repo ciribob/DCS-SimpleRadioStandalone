@@ -25,8 +25,8 @@ public class RadioModelNamesTests
         try
         {
             var models = new RadioModelFactory();
-            Assert.AreEqual(-7f, models.LoadTxRadio(name)?.NoiseGain);
-            Assert.IsNotNull(models.LoadRxRadio(name));
+            Assert.AreEqual(-7f, models.LoadRxRadio(name)?.NoiseGain);
+            Assert.IsNotNull(models.LoadTxRadio(name));
             Assert.IsNull(models.LoadTxRadio("another"));
         }
         finally

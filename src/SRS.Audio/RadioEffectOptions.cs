@@ -28,8 +28,8 @@ internal sealed record RadioEffectOptions
     public bool HaveQuickTone { get; init; } = true;
     public float HaveQuickToneVolume { get; init; } = 0.3f;
     public bool RadioBackgroundNoise { get; init; } = true;
+    /// <summary>Relative to the voice.</summary>
     public float NoiseGainDb { get; init; }
-    public float HfNoiseGainDb { get; init; }
 
     // --- the cockpit behind the voice
     public bool AmbientCockpitNoise { get; init; } = true;

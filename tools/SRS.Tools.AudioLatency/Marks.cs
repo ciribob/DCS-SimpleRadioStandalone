@@ -21,10 +21,10 @@ internal sealed class MarkedTone(int sampleRate) : ISampleProvider
 
     public WaveFormat WaveFormat { get; } = WaveFormat.CreateIeeeFloatWaveFormat(sampleRate, 1);
 
-    public int Read(float[] buffer, int offset, int count)
+    public int Read(Span<float> buffer)
     {
         var now = Stopwatch.GetTimestamp();
-        for (var i = 0; i < count; i++, _position++)
+        for (var i = 0; i < buffer.Length; i++, _position++)
         {
             if (_position == _nextMark)
                 lock (Marks)
@@ -35,10 +35,10 @@ internal sealed class MarkedTone(int sampleRate) : ISampleProvider
             // never the same distance, or every mark would fall on the same part of a frame
             if (_position >= _nextMark + _markLength) _nextMark += sampleRate / 2 + _random.Next(sampleRate / 10);
             var level = _position >= _nextMark ? MarkLevel : ToneLevel;
-            buffer[offset + i] = (float)(level * Math.Sin(_position * 2 * Math.PI * 1000 / sampleRate));
+            buffer[i] = (float)(level * Math.Sin(_position * 2 * Math.PI * 1000 / sampleRate));
         }
 
-        return count;
+        return buffer.Length;
     }
 }
 
@@ -97,4 +97,4 @@ internal sealed class MarkFinder(int sampleRate)
             : $"median {delays[delays.Length / 2],6:0.0} ms   min {delays[0],6:0.0}   max {delays[^1],6:0.0}   " +
               $"marks {delays.Length}/{sent.Length}   gaps {Gaps.Count} {string.Join(" ", Gaps.Take(5).Select(at => $"at {at:0.00}s"))}";
     }
-}
+}

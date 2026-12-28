@@ -4,62 +4,31 @@ using SRS.Protocol.Player;
 
 namespace SRS.Radios;
 
-public class RadioCalculator
+public static class RadioCalculator
 {
-    public static readonly double HF_FREQUENCY_LOS_IGNORED = 3e+7;
-    public static readonly int TransmissonPowerdBm = 40; //10 watts
-    public static readonly int RxAntennaGain = 1;
-    public static readonly int TxAntennaGain = 1;
+    /// <summary>What a radio receives while the server doesn't care about distance.</summary>
+    public const double DefaultReceivedPowerDbm = -60;
 
-    public static readonly double MagicPartiallySolvedFriis = 995267.9264;
+    public const double MHz = 1e6;
+    public const double HF_FREQUENCY_LOS_IGNORED = 3e+7;
 
-    //From https://tsc-60.cellmail.com/tsc-60/TSC-118/rtn_ncs_products_arc164_pdf.pdf
-    // AN/ARC-164 UHF Airborne Radio
-    public static readonly double RXSensivity = -90; // -80dBm
+    private const double SpeedOfLight = 299_792_458.0;
+    private const double MinimumDistance = 1; // m
+    private const double TransmissionPowerDbm = 40; // 10 W
 
+    /// <summary>ITU-R P.525-5 Eq. (5), with antennas that neither add nor lose anything.</summary>
+    /// <param name="distance">In m.</param>
+    /// <param name="frequency">In Hz.</param>
+    public static double ReceivedPowerDbm(double distance, double frequency)
+    {
+        var loss = 20 * Math.Log10(4 * Math.PI * Math.Max(distance, MinimumDistance) / FrequencyToWaveLength(frequency));
+        return TransmissionPowerDbm - loss;
+    }
+
+    /// <summary>In m.</summary>
     public static double FrequencyToWaveLength(double frequency)
     {
-        // speed of light /  frequency (hz)
-        return 299792458 / frequency;
-    }
-
-    public static double FriisTransmissionReceivedPower(double distance, double frequency)
-    {
-        //Friis equation http://www.daycounter.com/Calculators/Friis-Calculator.phtml
-        //Prx= Ptx(dB)+ Gtx(dB)+ Grx(dB)  -  20log(4*PI*d/lambda);
-
-        return TransmissonPowerdBm + RxAntennaGain + TxAntennaGain -
-               20 * Math.Log10(
-                   4 * Math.PI * distance /
-                   FrequencyToWaveLength(frequency)
-               );
-    }
-
-    // TODO - this equation will be used to mix in static audio to the transmission audio
-    // static will creep in in the last 20 % and be ramped up in volume based on distance
-    public static double FriisMaximumTransmissionRange(double frequency)
-    {
-        //Friis equation http://www.daycounter.com/Calculators/Friis-Calculator.phtml
-        //Prx= Ptx(dB)+ Gtx(dB)+ Grx(dB)  -  20log(4*PI*d/lambda);
-        //Re-arranged to give maximum distance at receiving power of -90 based on transmitting power
-        //of 40 watts
-
-        //Hard coded value 995267.9264 based on re-arranged Friis with 40dbm transmissing
-        return MagicPartiallySolvedFriis *
-            FrequencyToWaveLength(frequency) / Math.PI;
-    }
-
-    //we can hear if the received power is more than the RX sensivity
-    //Eventually this will scale the audio volume with distance
-    public static bool CanHearTransmission(double distance, double frequency)
-    {
-        // return FriisTransmissionReceivedPower(distance, frequency) > RXSensivity;
-        return FriisMaximumTransmissionRange(frequency) > distance;
-    }
-
-    public static double DegreeToRadian(double angle)
-    {
-        return Math.PI * angle / 180.0;
+        return SpeedOfLight / frequency;
     }
 
     public static double CalculateDistanceHaversine(LatLngPosition myLatLng, LatLngPosition clientLatLng)
@@ -67,18 +36,23 @@ public class RadioCalculator
         if (myLatLng.lat == clientLatLng.lat && myLatLng.lng == clientLatLng.lng)
             return Math.Abs(myLatLng.alt - clientLatLng.alt);
 
-        const double R = 6371e3; // meters
-        var φ1 = DegreeToRadian(myLatLng.lat);
-        var φ2 = DegreeToRadian(clientLatLng.lat);
-        var Δφ = DegreeToRadian(clientLatLng.lat - myLatLng.lat);
-        var Δλ = DegreeToRadian(clientLatLng.lng - myLatLng.lng);
+        return Math.Abs(PythagDistance(CalculateGroundDistance(myLatLng, clientLatLng), myLatLng.alt - clientLatLng.alt));
+    }
+
+    /// <summary>Along the surface of the earth, in m.</summary>
+    public static double CalculateGroundDistance(LatLngPosition myLatLng, LatLngPosition clientLatLng)
+    {
+        const double R = ItuP526Diffraction.EarthRadiusKm * 1e3; // meters
+        var φ1 = double.DegreesToRadians(myLatLng.lat);
+        var φ2 = double.DegreesToRadians(clientLatLng.lat);
+        var Δφ = double.DegreesToRadians(clientLatLng.lat - myLatLng.lat);
+        var Δλ = double.DegreesToRadians(clientLatLng.lng - myLatLng.lng);
 
         var a = Math.Sin(Δφ / 2) * Math.Sin(Δφ / 2) +
                 Math.Cos(φ1) * Math.Cos(φ2) *
                 Math.Sin(Δλ / 2) * Math.Sin(Δλ / 2);
-        var c = 2 * Math.Atan2(Math.Sqrt(a), Math.Sqrt(1 - a));
-        var d = R * c;
-        return Math.Abs(PythagDistance(d, myLatLng.alt - clientLatLng.alt));
+        a = Math.Clamp(a, 0.0, 1.0);
+        return R * 2 * Math.Atan2(Math.Sqrt(a), Math.Sqrt(1 - a));
     }
 
     //we have haversine great circle distance - but as they're aircraft we need to offset for height as that gives the real distance
@@ -91,8 +65,6 @@ public class RadioCalculator
         //distance^2 and height^2 
         return Math.Sqrt(distance * distance + height * height);
     }
-
-    public const double MHz = 1e6;
 
     public static class Link16
     {
@@ -135,4 +107,4 @@ public class RadioCalculator
             return Math.Clamp(Channel, 0, 127);
         }
     }
-}
+}

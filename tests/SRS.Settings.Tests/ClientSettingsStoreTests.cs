@@ -337,9 +337,29 @@ public class ClientSettingsStoreTests
     public void ABadValueOnlyResetsThatSetting()
     {
         Write("global.cfg",
-            "[Client Settings]\nVOXMode=loud\nDarkMode=true\n[Network Settings]\nDCSIncomingUDP=99999\n");
+            "[Client Settings]\nVOXMinimumTime=long\nDarkMode=true\n[Network Settings]\nDCSIncomingUDP=99999\n");
         var store = NewStore();
-        Assert.AreEqual((3, true, 9084),
-            (store.Current.VOXMode, AppSettings.In(store).Current.DarkMode, DCSSettings.In(store).Current.DCSIncomingPort));
+        Assert.AreEqual((300, true, 9084),
+            (store.Current.VOXMinimumTime, AppSettings.In(store).Current.DarkMode, DCSSettings.In(store).Current.DCSIncomingPort));
+    }
+
+    [TestMethod]
+    [DataRow("14000", -8)] // the default until 2.5.0.0
+    [DataRow("20000", -5)]
+    [DataRow("1000", -31)]
+    [DataRow("99999", 0)]
+    [DataRow("-18", -18)]
+    public void TheLoudnessOfOlderVersionsIsConverted(string saved, int expected)
+    {
+        // whatever the version of the file is: betas of the rebuild had both
+        foreach (var version in new[] { 1, 2 })
+        {
+            Write("global.cfg", $"[Client Settings]\nVersion={version}\nIncomingAudioAGCTarget={saved}\n");
+            var store = NewStore();
+            Assert.AreEqual(expected, store.Current.IncomingAudioAGCTarget);
+            store.Update(s => s with { IncomingAudioAGCTarget = -20 });
+            Assert.AreEqual(-20, NewStore().Current.IncomingAudioAGCTarget);
+            StringAssert.Contains(Read("global.cfg"), $"IncomingAudioAGCTarget={saved}", "2.5.0.0 would be silent with -20");
+        }
     }
 }

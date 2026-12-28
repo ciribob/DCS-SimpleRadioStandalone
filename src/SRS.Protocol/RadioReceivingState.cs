@@ -15,11 +15,17 @@ public class RadioReceivingState
 
     [JsonPropertyName("SentBy")] public string? SentBy { get; set; }
 
-    [JsonPropertyName("IsReceiving")] public bool IsReceiving => TimeSpan.FromTicks(MonotonicClock.Ticks - LastReceivedAt).TotalMilliseconds < 350;
+    /// <summary>The id of the client that sent it.</summary>
+    [JsonIgnore] public string? Sender { get; init; }
+
+    /// <summary>Everything that was received is played.</summary>
+    [JsonIgnore] public bool HasEnded { get; init; }
+
+    [JsonPropertyName("IsReceiving")] public bool IsReceiving => !HasEnded && TimeSpan.FromTicks(MonotonicClock.Ticks - LastReceivedAt).TotalMilliseconds < 350;
 
     public static RadioReceivingState Now(int radio, bool onGuard)
     {
         return new RadioReceivingState
             { ReceivedOn = radio, IsSecondary = onGuard, LastReceivedAt = MonotonicClock.Ticks };
     }
-}
+}

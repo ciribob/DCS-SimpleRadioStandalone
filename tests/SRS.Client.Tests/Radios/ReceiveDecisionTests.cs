@@ -90,18 +90,41 @@ public class ReceiveDecisionTests
     }
 
     [TestMethod]
-    public void LineOfSightLossIsReportedAndTotalLossBlocks()
+    public void OnlyTotalTerrainLossBlocks()
     {
         var radios = Radios((251e6, Modulation.AM));
+        double Power(float loss)
+        {
+            return ReceiveDecision.Decide(Packet(251e6, Modulation.AM), radios, High(Batumi),
+                Transmitter(High(Kutaisi), loss), NoneBlocked, Realistic).Single().ReceivedPowerDbm;
+        }
 
-        var partial = ReceiveDecision.Decide(Packet(251e6, Modulation.AM), radios, Batumi,
-            Transmitter(Kutaisi, 0.5f), NoneBlocked, Realistic);
-        Assert.AreEqual(1, partial.Count);
-        Assert.AreEqual(0.5f, partial[0].LineOfSightLoss);
-        Assert.IsTrue(partial[0].ReceivingPowerLossPercent is > 0 and < 1);
+        Assert.IsTrue(Power(0) is > Constants.RX_SENSITIVITY_DBM and < 0);
+        Assert.AreEqual(Power(0), Power(0.5f), "how much of it doesn't matter");
+        Assert.AreEqual(0, ReceiveDecision.Decide(Packet(251e6, Modulation.AM), radios, High(Batumi),
+            Transmitter(High(Kutaisi), 1.0f), NoneBlocked, Realistic).Count);
+    }
 
-        Assert.AreEqual(0, ReceiveDecision.Decide(Packet(251e6, Modulation.AM), radios, Batumi,
-            Transmitter(Kutaisi, 1.0f), NoneBlocked, Realistic).Count);
+    [TestMethod]
+    public void TheEarthIsRound()
+    {
+        // both on the ground, a hundred km apart: DCS says there is no terrain in between, but they are behind the horizon
+        var radios = Radios((251e6, Modulation.AM));
+        var losOnly = Realistic with { DistanceEnabled = false };
+        Assert.IsEmpty(ReceiveDecision.Decide(Packet(251e6, Modulation.AM), radios, Low(Batumi),
+            Transmitter(Low(Kutaisi)), NoneBlocked, losOnly));
+        Assert.HasCount(1, ReceiveDecision.Decide(Packet(251e6, Modulation.AM), radios, High(Batumi),
+            Transmitter(High(Kutaisi)), NoneBlocked, losOnly));
+    }
+
+    private static LatLngPosition Low(LatLngPosition position)
+    {
+        return new LatLngPosition { lat = position.lat, lng = position.lng, alt = 5 };
+    }
+
+    private static LatLngPosition High(LatLngPosition position)
+    {
+        return new LatLngPosition { lat = position.lat, lng = position.lng, alt = 5000 };
     }
 
     [TestMethod]
@@ -126,7 +149,6 @@ public class ReceiveDecisionTests
         var result = ReceiveDecision.Decide(Packet(hf, Modulation.AM), Radios((hf, Modulation.AM)), Batumi,
             Transmitter(Kutaisi, 1.0f), NoneBlocked, Realistic);
         Assert.AreEqual(1, result.Count);
-        Assert.AreEqual(0f, result[0].LineOfSightLoss);
     }
 
     [TestMethod]

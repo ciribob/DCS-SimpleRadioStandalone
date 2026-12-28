@@ -1,5 +1,6 @@
 using System.Diagnostics.CodeAnalysis;
 using System.Text.Json.Serialization;
+using SRS.Protocol;
 using SRS.Protocol.Player;
 using SRS.Radios.State;
 
@@ -49,6 +50,25 @@ internal sealed class DCSRadio
     [JsonPropertyName("volMode")] public Radio.VolumeMode VolMode { get; set; }
 
     [JsonPropertyName("volume")] public float Volume { get; set; } = 1.0f;
+
+    // what happens on it right now: only sent, never read
+    [JsonPropertyName("IsReceiving")] public bool IsReceiving { get; private set; }
+    [JsonPropertyName("ReceivedFrom")] public string ReceivedFrom { get; private set; } = "";
+
+    // on guard
+    [JsonPropertyName("IsReceivingSecondary")] public bool IsReceivingSecondary { get; private set; }
+    [JsonPropertyName("ReceivedSecondaryFrom")] public string ReceivedSecondaryFrom { get; private set; } = "";
+    [JsonPropertyName("IsSending")] public bool IsSending { get; private set; }
+
+    public void Show(RadioReceivingState? receiving, bool sending)
+    {
+        IsSending = sending;
+        if (receiving is not { IsReceiving: true }) return;
+
+        var sender = receiving.Sender ?? "";
+        (IsReceiving, ReceivedFrom) = receiving.IsSecondary ? (false, "") : (true, sender);
+        (IsReceivingSecondary, ReceivedSecondaryFrom) = receiving.IsSecondary ? (true, sender) : (false, "");
+    }
 
     [return: NotNullIfNotNull(nameof(radio))]
     public static DCSRadio? From(Radio? radio)

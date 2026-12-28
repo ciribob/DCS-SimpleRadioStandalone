@@ -1,221 +1,173 @@
 ﻿using System;
-using System.Buffers;
 using System.Threading;
-using NAudio.Wave;
+using NLog;
+using SRS.Audio.ThirdParty.Opus.Core;
 using SRS.Audio.ThirdParty.Speex;
 using SRS.Protocol;
 
 namespace SRS.Audio.Receiving;
 
-internal class VoiceJitterBuffer
+/// <summary>
+///     Puts the packets of one sender in order, and decodes them only when it is their turn. Opus makes up for those that
+///     are missing. Times are in ms.
+/// </summary>
+internal sealed class VoiceJitterBuffer : IDisposable
 {
-    public static readonly TimeSpan JITTER_MS = TimeSpan.FromMilliseconds(400);
+    // silent for this long, the next packet starts afresh, whatever its number is
+    private const int EndOfTransmission = 400;
 
-    private JitterBuffer<JitterBufferAudio>.Packet _packet = null;
-    private readonly JitterBuffer<JitterBufferAudio> _jitter = new(Constants.OUTPUT_SEGMENT_FRAMES);
+    // nobody loses this much and goes on in the same transmission. The numbers come from another player's program
+    private const int LongestGap = 1000;
 
+    private static readonly Logger Logger = LogManager.GetCurrentClassLogger();
+    private readonly OpusDecoder _decoder = OpusDecoder.Create(Constants.OUTPUT_SAMPLE_RATE, 1);
+    private readonly JitterBuffer<ClientAudio> _jitter = new(Constants.OUTPUT_AUDIO_LENGTH_MS);
     private readonly Lock _lock = new();
 
-    private DeJitteredTransmission _lastTransmission;
+    // what is decoded, but not read yet
+    private float[] _decoded = new float[Constants.OUTPUT_SEGMENT_FRAMES];
+    private int _decodedCount;
 
-    internal VoiceJitterBuffer(WaveFormat waveFormat)
+    private TransmissionDescriptor _descriptor = new() { Receivers = [] };
+    private double _silence;
+
+    public void Dispose()
     {
-        WaveFormat = waveFormat;
+        _decoder.Dispose();
     }
 
-    public WaveFormat WaveFormat { get; }
-
-    private static readonly ArrayPool<float> PCMPool = ArrayPool<float>.Shared;
-
-    JitterBuffer<JitterBufferAudio>.Status Get(int span, out JitterBuffer<JitterBufferAudio>.Packet packet)
+    /// <summary>From any thread. The sound isn't decoded here, as the packets can be out of order.</summary>
+    public void AddSamples(ClientAudio audio)
     {
-        // #TODO: lock (_lock) with C# 13
-        using (_lock.EnterScope())
+        // External tools (like DCS radio) may send packets of another length. Assuming it's constant (at least), we should
+        // be able to honor them just fine.
+        var samples = OpusPacket.GetSamplesCount(audio.EncodedAudio, _decoder.OutputSamplingRate);
+        var span = (long)AudioTime.OfSamples(samples, _decoder.OutputSamplingRate).TotalMilliseconds;
+        if (span <= 0) return; // not Opus
+
+        lock (_lock)
         {
-            return _jitter.Get(span, out packet);
+            _jitter.Put(new JitterBuffer<ClientAudio>.Packet
+                { Data = audio, timestamp = unchecked((long)audio.PacketNumber * span), span = span });
         }
     }
 
-    void Put(JitterBuffer<JitterBufferAudio>.Packet packet)
+    /// <summary>The next stretch of sound, or less if there isn't enough. Always from the same thread.</summary>
+    public JitterFrame Read(TimeSpan duration)
     {
-        // #TODO: lock (_lock) with C# 13
-        using (_lock.EnterScope())
+        var voice = new PooledArray<float>(duration.TotalSamples(_decoder.OutputSamplingRate));
+        try
         {
-            _jitter.Put(packet);
+            voice.Length = Read(voice.Span);
         }
-    }
-
-    void SkipMissing()
-    {
-        using (_lock.EnterScope())
+        catch (Exception ex)
         {
-            _jitter.SkipMissing(Constants.OUTPUT_SEGMENT_FRAMES);
-        }
-    }
-
-    void Tick()
-    {
-        // #TODO: lock (_lock) with C# 13
-        using (_lock.EnterScope())
-        {
-            _jitter.RemainingSpan(_packet != null ? _packet.span : 0);
-            _jitter.Tick();
-        }
-    }
-
-    /// <summary>What would still play if no packet came any more.</summary>
-    internal long Waiting()
-    {
-        using (_lock.EnterScope())
-        {
-            return _jitter.Waiting + (_packet?.span ?? 0);
-        }
-    }
-
-    bool Available()
-    {
-        using (_lock.EnterScope())
-        {
-            return _jitter.Available;
-        }
-    }
-
-    // Packets are counted, so this many missing ones are over 20 hours of talking. Somebody makes it up then, and stepping
-    // over them one by one could take days, while nobody hears anything
-    private const int MaxMissing = 200_000;
-
-    bool Hydrate()
-    {
-        var missing = 0;
-
-        // Hydrate the packet from the jitter buffer.
-        while (_packet == null && Available())
-        {
-            var status = Get(Constants.OUTPUT_SEGMENT_FRAMES, out _packet);
-            switch (status)
-            {
-                case JitterBuffer<JitterBufferAudio>.Status.OK:
-                    _lastTransmission.Packet = _packet.Data.Packet;
-
-                    break;
-                case JitterBuffer<JitterBufferAudio>.Status.Missing:
-                    _packet = null;
-                    if (++missing == MaxMissing) SkipMissing();
-                    break;
-                default: break;
-            }
+            // somebody sends broken packets: no reason for everyone else to become silent
+            Logger.Warn(ex, "Unable to decode a voice");
+            voice.Length = 0;
+            Clear();
         }
 
-        return _packet != null;
+        return new JitterFrame { Descriptor = _descriptor, Voice = voice };
     }
 
-    int Read(Span<float> buffer)
+    /// <summary>Forgets what hasn't been played. Only for the thread that reads.</summary>
+    public void Clear()
     {
-        var read = 0;
-        var desired = buffer.Length;
-        if (_packet != null)
+        lock (_lock)
         {
-            // How much data from the current packet?
-            var fromBuffer = Math.Min(desired, (int)_packet.span);
-            if (fromBuffer > 0)
-            {
-                if (_packet.Data != null)
-                {
-                    // Want to read <fromBuffer> bytes from packet.
-                    var startIndex = (int)(_packet.Data.Audio.Length - _packet.span);
-                    var source = _packet.Data.Audio.AsSpan().Slice(startIndex, fromBuffer);
-                    source.CopyTo(buffer);
-                    _packet.span -= source.Length;
-                    read += source.Length;
-                }
-                else
-                {
-                    // 'fake' packet (insertion case).
-                    _packet.span -= fromBuffer;
-                    read += fromBuffer;
-                }
+            _jitter.Reset();
+        }
 
-                if (_packet.span == 0)
-                {
-                    // Drained everything available, need to rehydrate.
-                    _packet = null;
-                }
-            }
+        _decodedCount = 0;
+    }
+
+    private int Read(Span<float> samples)
+    {
+        var read = TakeDecoded(samples);
+        while (read < samples.Length)
+        {
+            var wanted = AudioTime.OfSamples(samples.Length - read, _decoder.OutputSamplingRate).TotalMilliseconds;
+            if (!Next(wanted, out var status, out var packet)) break;
+
+            _silence = 0;
+            if (status == JitterBuffer<ClientAudio>.Status.OK) Decode(packet);
+            else MakeUp((int)packet.span, status == JitterBuffer<ClientAudio>.Status.Missing);
+            read += TakeDecoded(samples[read..]);
         }
 
         return read;
     }
 
-    internal ref DeJitteredTransmission Read(int count)
+    /// <returns>False if there is nothing more to play now.</returns>
+    private bool Next(double wanted, out JitterBuffer<ClientAudio>.Status status,
+        out JitterBuffer<ClientAudio>.Packet packet)
     {
-        var pcmBuffer = PCMPool.Rent(count);
-        var pcmSpan = pcmBuffer.AsSpan(0, count);
-        pcmSpan.Clear();
-        var read = 0;
-
-        while (read < count)
+        lock (_lock)
         {
-            var pcmSlice = pcmSpan.Slice(read);
-            read += Read(pcmSlice);
-
-            if (!Hydrate())
+            if (_jitter.Gap is not { } gap)
             {
-                // Starved.
-                break;
+                status = default;
+                packet = null;
+                // what comes next follows on from here, unless this was the end
+                if (_silence < EndOfTransmission && _silence + wanted >= EndOfTransmission) _jitter.Reset();
+                _silence += wanted;
+                return false;
             }
-        }
 
-        Tick();
+            // the time that is missing has passed already, or is made up
+            if (gap > LongestGap) _jitter.Skip(gap);
+            else if (gap > 0 && _silence > 0) _jitter.Skip(Math.Min(gap, (long)_silence));
 
-
-        _lastTransmission.PCMAudioLength = read;
-
-        if (read > 0)
-        {
-            _lastTransmission.PCMMonoAudio = pcmBuffer;
-        }
-
-        else
-        {
-            _lastTransmission.PCMMonoAudio = null;
-            PCMPool.Return(pcmBuffer);
-        }
-
-
-        return ref _lastTransmission;
-    }
-
-    internal void AddSamples(JitterBufferAudio jitterBufferAudio)
-    {
-        // External tools (like DCS radio) may send data at their own rhythm.
-        // Assuming it's constant (at least), we should be able to honor them just fine.
-        //Debug.Assert(jitterBufferAudio.Audio.Length == Constants.OUTPUT_SEGMENT_FRAMES);
-        var timestamp = jitterBufferAudio.PacketNumber * (ulong)jitterBufferAudio.Audio.Length;
-        Put(new()
-        {
-            Data = jitterBufferAudio,
-            timestamp = (long)timestamp,
-            span = jitterBufferAudio.Audio.Length,
-        });
-    }
-
-    /// <summary>Forgets what hasn't been played. Only for the thread that reads.</summary>
-    internal void Clear()
-    {
-        using (_lock.EnterScope())
-        {
-            _packet = null;
-            _jitter.Reset();
+            status = _jitter.Get(Math.Max(1, (int)Math.Ceiling(wanted)), out packet);
+            _jitter.Tick();
+            return true;
         }
     }
 
-    internal void Dispose(ref DeJitteredTransmission transmission)
+    private void Decode(JitterBuffer<ClientAudio>.Packet packet)
     {
-        if (transmission.PCMMonoAudio != null)
+        var count = _decoder.GetSamplesCount(packet.Data.EncodedAudio);
+        _decodedCount = _decoder.DecodeFloat(packet.Data.EncodedAudio, Room(count));
+        _descriptor = new TransmissionDescriptor
         {
-            PCMPool.Return(transmission.PCMMonoAudio);
-            transmission.PCMMonoAudio = null;
-            transmission.PCMAudioLength = 0;
+            Ambient = packet.Data.Ambient,
+            Guid = packet.Data.ClientGuid,
+            OriginalClientGuid = packet.Data.OriginalClientGuid,
+            Receivers = packet.Data.Receivers
+        };
+    }
+
+    /// <summary>For a packet that didn't come, or to have more waiting from now on.</summary>
+    /// <param name="conceal">Opus continues the voice, and fades it out. Otherwise it is silence.</param>
+    private void MakeUp(int milliseconds, bool conceal)
+    {
+        var count = TimeSpan.FromMilliseconds(milliseconds).TotalSamples(_decoder.OutputSamplingRate);
+        var room = Room(count);
+        room.Clear();
+        // Opus only does certain lengths
+        foreach (var length in OpusDecoder.FrameSizes)
+        {
+            var frame = length.TotalSamples(_decoder.OutputSamplingRate);
+            while (conceal && room.Length >= frame) room = room[_decoder.DecodeFloat([], room[..frame])..];
         }
+
+        _decodedCount = count;
+    }
+
+    private Span<float> Room(int count)
+    {
+        if (_decoded.Length < count) _decoded = new float[count];
+        return _decoded.AsSpan(0, count);
+    }
+
+    private int TakeDecoded(Span<float> samples)
+    {
+        var count = Math.Min(_decodedCount, samples.Length);
+        _decoded.AsSpan(0, count).CopyTo(samples);
+        _decodedCount -= count;
+        // what is left always starts at the beginning
+        Array.Copy(_decoded, count, _decoded, 0, _decodedCount);
+        return count;
     }
 }

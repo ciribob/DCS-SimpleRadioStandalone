@@ -179,13 +179,6 @@ public class SettingsViewModelTests
     }
 
     [TestMethod]
-    public void AnUnreadableRecordingQualityIsTheNormalOne()
-    {
-        _settings.Update(s => s with { RecordingQuality = "best" });
-        Assert.AreEqual(3, _page.RecordingQuality);
-    }
-
-    [TestMethod]
     public async Task KeysAreSetAndCleared()
     {
         var page = new KeysViewModel(_settings, _keys, _desktop);
@@ -276,4 +269,4 @@ public class SettingsViewModelTests
             ? string.Join("|", list.Cast<object>().Select(Text))
             : FormattableString.Invariant($"{value}");
     }
-}
+}

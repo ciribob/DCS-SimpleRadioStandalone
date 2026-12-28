@@ -125,13 +125,11 @@ public static class Program
             Action Talk()
             {
                 var sound = new float[MicrophoneRate / 100];
-                var samples = new short[sound.Length];
                 return () =>
                 {
-                    tone.Read(sound, 0, sound.Length);
-                    for (var i = 0; i < sound.Length; i++) samples[i] = (short)(sound[i] * 32767);
+                    tone.Read(sound);
                     speaker.Voice.PushToTalk.Update([InputBinding.Ptt]);
-                    speaker.Voice.Microphone.Add(samples);
+                    speaker.Voice.Microphone.Add(sound);
                 };
             }
 
@@ -141,7 +139,7 @@ public static class Program
                 var heard = false;
                 return () =>
                 {
-                    listener.Voice.Mixer.Output.Read(sound, 0, sound.Length);
+                    listener.Voice.Mixer.Output.Read(sound);
                     var now = Stopwatch.GetTimestamp();
                     heard |= sound.Any(sample => sample != 0);
                     if (!heard) return;
@@ -182,7 +180,7 @@ public static class Program
         var settings = new ClientSettingsStore(path);
         settings.Update(s => s with
         {
-            Denoise = false, IncomingAudioAGC = false, IncomingAudioDenoise = false
+            Denoise = false, IncomingAudioAGC = false
         });
         settings.Profiles.Update(s => s with
         {
@@ -197,4 +195,4 @@ public static class Program
         return new SRSClient(new ClientSession(settings) { Name = "Latency" },
             session => new OwnRadios(session, OwnRadios.Tunable(251e6)) { Coalition = 2 });
     }
-}
+}

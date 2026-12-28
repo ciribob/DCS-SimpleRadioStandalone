@@ -20,18 +20,17 @@ public sealed class VoiceClient : IDisposable
     private readonly ClientSession _session;
     private readonly VoiceTransmitter _transmitter;
 
-    /// <param name="detector">For voice activation (VOX). Without it, every sound counts as speech.</param>
-    public VoiceClient(ClientSession session, IPEndPoint server, IVoiceDetector? detector = null)
+    public VoiceClient(ClientSession session, IPEndPoint server)
     {
         _session = session;
         var context = new SessionAudioContext(session);
         _recording = new AudioRecordingManager(context);
         _connection = new VoiceConnection(session.Guid, server);
-        PushToTalk = new PushToTalk(session);
+        PushToTalk = new PushToTalk(session) { CanSend = () => _transmitter!.CanSend() };
         Mixer = new VoiceMixer(context, _recording);
-        _transmitter = new VoiceTransmitter(session, PushToTalk, _connection, session.Voice, Mixer);
+        _transmitter = new VoiceTransmitter(session, PushToTalk, _connection, session.Voice);
         _receiver = new VoiceReceiver(session, PushToTalk, _connection, Mixer);
-        Microphone = new Microphone(session, context, _recording, detector, _transmitter.Send);
+        Microphone = new Microphone(session, context, _recording, _transmitter.Send);
     }
 
     public PushToTalk PushToTalk { get; }
@@ -75,7 +74,7 @@ public sealed class VoiceClient : IDisposable
     internal void MicrophoneLost()
     {
         Microphone.Lost();
-        _transmitter.End();
+        _transmitter.MicrophoneLost();
         Logger.Warn("The microphone is gone. Nothing is sent until it is back");
     }
 
@@ -85,4 +84,4 @@ public sealed class VoiceClient : IDisposable
         _receiver.Stop();
         _transmitter.Stop();
     }
-}
+}

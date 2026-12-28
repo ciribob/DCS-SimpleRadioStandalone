@@ -3,6 +3,7 @@ SRS.Adapters.DCS.DCSAutoConnect
 SRS.Adapters.DCS.DCSSettings
 SRS.Adapters.DCS.LotATC.LotATCAdapter
 SRS.Adapters.DCS.VAICOM.VAICOMAdapter
+SRS.Audio.Codecs.OpusWaveProvider
 SRS.Audio.Codecs.VoiceEncoder
 SRS.Audio.Decibels
 SRS.Audio.Devices.AudioCaptured
@@ -34,7 +35,6 @@ SRS.Client.Core.SRSDisconnect
 SRS.Client.Core.SRSDisconnectReason
 SRS.Client.Core.UDPCommandListener
 SRS.Client.Core.UDPListener
-SRS.Client.Core.Voice.IVoiceDetector
 SRS.Client.Core.Voice.Microphone
 SRS.Client.Core.Voice.PushToTalk
 SRS.Client.Core.Voice.VoiceClient

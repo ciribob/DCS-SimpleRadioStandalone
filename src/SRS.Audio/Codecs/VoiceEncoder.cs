@@ -1,6 +1,5 @@
 ﻿using System;
 using System.Collections.Generic;
-using System.Runtime.InteropServices;
 using SRS.Audio.ThirdParty.Opus;
 using SRS.Audio.ThirdParty.Opus.Core;
 using SRS.Protocol;
@@ -11,13 +10,14 @@ namespace SRS.Audio.Codecs;
 public sealed class VoiceEncoder : IDisposable
 {
     private readonly OpusEncoder _encoder = OpusEncoder.Create(Constants.MIC_SAMPLE_RATE, 1, Application.Voip);
-    private readonly short[] _frame = new short[Constants.MIC_SEGMENT_FRAMES];
-    private readonly byte[] _pcm = new byte[Constants.MIC_SEGMENT_FRAMES * 2];
+    private readonly float[] _frame = new float[Constants.MIC_SEGMENT_FRAMES];
+    private readonly byte[] _opus;
     private int _filled;
 
     public VoiceEncoder()
     {
         _encoder.ForwardErrorCorrection = false;
+        _opus = new byte[_encoder.MaxDataBytes];
     }
 
     public void Dispose()
@@ -26,7 +26,7 @@ public sealed class VoiceEncoder : IDisposable
     }
 
     /// <summary>Takes any amount of sound, and adds the frames that are complete to a list.</summary>
-    public void Add(ReadOnlySpan<short> samples, ICollection<byte[]> frames)
+    public void Add(ReadOnlySpan<float> samples, ICollection<byte[]> frames)
     {
         while (samples.Length > 0)
         {
@@ -58,10 +58,9 @@ public sealed class VoiceEncoder : IDisposable
 
     /// <param name="frame">Exactly 40 ms.</param>
     /// <returns>Null if there is nothing to send.</returns>
-    public byte[] Encode(ReadOnlySpan<short> frame)
+    public byte[] Encode(ReadOnlySpan<float> frame)
     {
-        MemoryMarshal.AsBytes(frame).CopyTo(_pcm);
-        var encoded = _encoder.Encode(_pcm, _pcm.Length, out var length);
-        return encoded == null || length <= 0 ? null : encoded.AsSpan(0, length).ToArray();
+        var length = _encoder.Encode(frame, _opus);
+        return length <= 0 ? null : _opus.AsSpan(0, length).ToArray();
     }
-}
+}

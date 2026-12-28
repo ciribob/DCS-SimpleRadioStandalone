@@ -7,9 +7,11 @@ public class RadioReceivingPriority
     public bool Decryptable;
     public byte Encryption;
     public double Frequency;
-    public float LineOfSightLoss;
     public short Modulation;
-    public double ReceivingPowerLossPercent;
+
+    /// <summary>Infinite where it doesn't matter, such as on the intercom.</summary>
+    public double ReceivedPowerDbm;
+
     public required Radio ReceivingRadio;
 
     public required RadioReceivingState ReceivingState;

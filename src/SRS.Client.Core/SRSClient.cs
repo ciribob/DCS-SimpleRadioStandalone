@@ -29,9 +29,6 @@ public sealed class SRSClient : ISRSClient
         _games = games;
     }
 
-    /// <summary>For voice activation (VOX). Made for every connection. Without it, every sound counts as speech.</summary>
-    public Func<IVoiceDetector>? VoiceDetector { get; init; }
-
     public ClientSession Session { get; }
     public bool IsConnected => Session.Player.IsConnected;
     public VoiceClient? Voice { get; private set; }
@@ -144,7 +141,6 @@ public sealed class SRSClient : ISRSClient
         private readonly ServerConnection _tcp;
 
         private TaskCompletionSource<bool>? _awacs;
-        private IVoiceDetector? _detector;
         private int _ended;
         private GameLinks? _games;
         private SRSDisconnect? _incompatible;
@@ -232,8 +228,7 @@ public sealed class SRSClient : ISRSClient
             _session.ExternalAWACS.Ending += _tcp.EndExternalAWACSAsync;
             _session.Player.IsConnected = true;
 
-            _detector = _client.VoiceDetector?.Invoke();
-            _client.Voice = _voice = new VoiceClient(_session, _server, _detector);
+            _client.Voice = _voice = new VoiceClient(_session, _server);
             await RaiseAsync(_client.Connected, handler => handler(_server));
             if (_leaving) return;
 
@@ -283,7 +278,6 @@ public sealed class SRSClient : ISRSClient
 
                 // after the handlers: they may still be using it
                 _voice?.Dispose();
-                (_detector as IDisposable)?.Dispose();
             }
             finally
             {
@@ -312,4 +306,4 @@ public sealed class SRSClient : ISRSClient
             await RaiseAsync(_client.ExternalAWACSEnded, handler => handler());
         }
     }
-}
+}

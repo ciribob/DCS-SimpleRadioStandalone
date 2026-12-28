@@ -56,10 +56,9 @@ internal sealed class VoiceDriver : IDisposable
 
         _udp = new VoiceConnection(Guid, _server.Endpoint);
         _udp.Connect();
-        var output = new Output(this);
-        _ptt = new PushToTalk(_session);
-        _transmitter = new VoiceTransmitter(_session, _ptt, _udp, new VoiceSender(Guid), output);
-        _receiver = new VoiceReceiver(_session, _ptt, _udp, output);
+        _ptt = new PushToTalk(_session) { CanSend = () => _transmitter.CanSend() };
+        _transmitter = new VoiceTransmitter(_session, _ptt, _udp, new VoiceSender(Guid));
+        _receiver = new VoiceReceiver(_session, _ptt, _udp, new Output(this));
         _receiver.Start();
         if (!SpinWait.SpinUntil(() => _udp.Ready, 5000)) throw new TimeoutException("no answer from the server");
     }
@@ -70,10 +69,8 @@ internal sealed class VoiceDriver : IDisposable
     public RadioReceivingState[] Receiving => _session.Player.Receiving;
     public RadioSendingState Sending => _session.Player.Sending;
 
-    /// <summary>What went to the mixer, and the tones for the player's own transmissions.</summary>
+    /// <summary>What went to the mixer.</summary>
     public ConcurrentQueue<ClientAudio> Played { get; } = new();
-
-    public ConcurrentQueue<string> Tones { get; } = new();
 
     public void Dispose()
     {
@@ -115,22 +112,14 @@ internal sealed class VoiceDriver : IDisposable
     /// <summary>What the server got so far.</summary>
     public List<UDPVoicePacket> Sent => _server.Received.ToList();
 
-    /// <summary>Microphone audio as Windows delivers it: 32 bit float, 48 kHz, stereo.</summary>
+    /// <summary>Microphone audio as Windows delivers it: 16 kHz, mono.</summary>
     public void Capture(IEnumerable<float[]> buffers)
     {
         var context = new SessionAudioContext(_session);
-        using var detector = new WebRtcVoiceDetector();
         _microphone?.Dispose();
-        _microphone = new Microphone(_session, context, new AudioRecordingManager(context), detector,
+        _microphone = new Microphone(_session, context, new AudioRecordingManager(context),
             _transmitter.Send);
-        var resampler = new EventDrivenResampler(false, WaveFormat.CreateIeeeFloatWaveFormat(48000, 2),
-            new WaveFormat(Constants.MIC_SAMPLE_RATE, 16, 1));
-        foreach (var buffer in buffers)
-        {
-            var bytes = new byte[buffer.Length * 4];
-            Buffer.BlockCopy(buffer, 0, bytes, 0, bytes.Length);
-            _microphone.Add(resampler.Resample(bytes, bytes.Length));
-        }
+        foreach (var buffer in buffers) _microphone.Add(buffer);
     }
 
     public float MicrophoneLevel => _microphone.Level;
@@ -148,19 +137,13 @@ internal sealed class VoiceDriver : IDisposable
     public float[] Hear(int milliseconds)
     {
         var samples = new float[milliseconds * 96];
-        _mixer.Output.Read(samples, 0, samples.Length);
+        _mixer.Output.Read(samples);
         return samples;
     }
 
     private sealed class Output(VoiceDriver driver) : IVoiceOutput
     {
         public void Play(ClientAudio audio) => driver.Played.Enqueue(audio);
-
-        public void TransmissionStarted(int radio, bool encrypted, Modulation modulation) =>
-            driver.Tones.Enqueue($"start {radio} encrypted={encrypted} {modulation}");
-
-        public void TransmissionEnded(int radio, Modulation modulation) =>
-            driver.Tones.Enqueue($"end {radio} {modulation}");
     }
 
     /// <summary>Answers pings and keeps every voice packet.</summary>

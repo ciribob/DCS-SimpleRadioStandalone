@@ -1,24 +1,26 @@
 ﻿using System;
+using System.Linq;
+using System.Runtime.CompilerServices;
+using System.Runtime.InteropServices;
 
 namespace SRS.Audio.ThirdParty.Opus.Core;
 
 /// <summary>
 ///     Opus audio decoder.
 /// </summary>
-public class OpusDecoder : IDisposable
+public sealed class OpusDecoder : IDisposable
 {
     private IntPtr _decoder;
+    private bool disposedValue;
 
-    private bool disposed;
-
-    private byte[] tempDecodingBuffer;
+    // Decoder wants a multiple of 2.5ms frame, and only specific ones.
+    public static readonly TimeSpan[] FrameSizes = new[] { 120, 60, 40, 20, 10, 5, 2.5 }.Select(durationMS => TimeSpan.FromMilliseconds(durationMS)).ToArray();
 
     private OpusDecoder(IntPtr decoder, int outputSamplingRate, int outputChannels)
     {
         _decoder = decoder;
         OutputSamplingRate = outputSamplingRate;
         OutputChannels = outputChannels;
-        MaxDataBytes = 2000;
     }
 
     /// <summary>
@@ -32,30 +34,9 @@ public class OpusDecoder : IDisposable
     public int OutputChannels { get; }
 
     /// <summary>
-    ///     Gets or sets the size of memory allocated for decoding data.
-    /// </summary>
-    public int MaxDataBytes { get; set; }
-
-    /// <summary>
     ///     Gets or sets whether forward error correction is enabled or not.
     /// </summary>
     public bool ForwardErrorCorrection { get; set; }
-
-    public void Dispose()
-    {
-        if (disposed)
-            return;
-
-        GC.SuppressFinalize(this);
-
-        if (_decoder != IntPtr.Zero)
-        {
-            API.opus_decoder_destroy(_decoder);
-            _decoder = IntPtr.Zero;
-        }
-
-        disposed = true;
-    }
 
     /// <summary>
     ///     Creates a new Opus decoder.
@@ -80,10 +61,28 @@ public class OpusDecoder : IDisposable
         return new OpusDecoder(decoder, outputSampleRate, outputChannels);
     }
 
-    private void EnsureBuffer(int bytesRequired)
+    public int GetSamplesCount(ReadOnlySpan<byte> packet)
     {
-        if (tempDecodingBuffer == null || tempDecodingBuffer.Length < bytesRequired)
-            tempDecodingBuffer = new byte[bytesRequired];
+        unsafe
+        {
+            fixed (byte* packetPtr = packet)
+            {
+                // Note: https://github.com/xiph/opus/issues/315
+                return API.opus_decoder_get_nb_samples(_decoder, packetPtr, packet.Length);
+            }
+        }
+    }
+
+    public static int GetFrameSize(ReadOnlySpan<byte> packet, int samplingRate)
+    {
+        unsafe
+        {
+            fixed (byte* packetPtr = packet)
+            {
+                // Note: https://github.com/xiph/opus/issues/315
+                return API.opus_packet_get_samples_per_frame(packetPtr, samplingRate);
+            }
+        }
     }
 
     /// <summary>
@@ -93,77 +92,36 @@ public class OpusDecoder : IDisposable
     /// <param name="dataLength">Length of data to decode or skipped data if <paramref name="inputOpusData" /> is <c>null</c>.</param>
     /// <param name="decodedLength">Set to the length of the decoded sample data.</param>
     /// <returns>PCM audio samples.</returns>
-    public unsafe byte[] Decode(byte[] inputOpusData, int dataLength, out int decodedLength, bool reset = false)
+    public int Decode(ReadOnlySpan<byte> inputOpusData, Span<short> decoded, bool reset = false)
     {
-        if (disposed)
+        if (disposedValue)
             throw new ObjectDisposedException("OpusDecoder");
-
-        IntPtr decodedPtr;
-
-        EnsureBuffer(MaxDataBytes);
-        var decoded = tempDecodingBuffer;
-
-        var length = 0;
-        fixed (byte* bdec = decoded)
-        {
-            decodedPtr = new IntPtr(bdec);
-
-            if (reset)
-            {
-                //https://notabug.org/xiph/opus/raw/v0.9.10/include/opus_defines.h
-                var ret = API.opus_decoder_ctl(_decoder,
-                    4028); //reset opus state - packets missing and it'll get confused
-                if (ret < 0) throw new Exception("Error Resetting Opus");
-            }
-
-            if (inputOpusData != null)
-            {
-                var frameCount = FrameCount(MaxDataBytes);
-                length = API.opus_decode(_decoder, inputOpusData, dataLength, decodedPtr, frameCount,
-                    ForwardErrorCorrection ? 1 : 0);
-            }
-            else
-            {
-                length = API.opus_decode(_decoder, null, 0, decodedPtr, FrameCount(dataLength), 0);
-            }
-        }
-
-        decodedLength = length * 2;
-        if (length < 0)
-            throw new Exception("Decoding failed - " + (Errors)length);
-
-        return decoded;
-    }
-
-    /// <summary>
-    ///     Produces i16 samples from Opus encoded data.
-    /// </summary>
-    /// <param name="inputOpusData">Opus encoded data to decode, <c>null</c> for dropped packet.</param>
-    /// <param name="decoded">Output buffer.</param>
-    /// <returns>Number of decoded samples.</returns>
-    public int DecodeShort(byte[] inputOpusData, short[] decoded, int samples, bool reset = false)
-    {
-        if (disposed)
-            throw new ObjectDisposedException("OpusDecoder");
-
-
-        if (reset)
-        {
-            //https://notabug.org/xiph/opus/raw/v0.9.10/include/opus_defines.h
-            var ret = API.opus_decoder_ctl(_decoder,
-                4028); //reset opus state - packets missing and it'll get confused
-            if (ret < 0) throw new Exception("Error Resetting Opus");
-        }
 
         var length = 0;
         unsafe
         {
-            fixed (short* pcmOut = decoded)
+            fixed (short* bdec = decoded)
             {
-                var payloadLength = inputOpusData != null ? inputOpusData.Length : 0;
-                length = API.opus_decode(_decoder, inputOpusData, payloadLength, new IntPtr(pcmOut), samples / OutputChannels,
-                        ForwardErrorCorrection ? 1 : 0);
+                if (reset)
+                {
+                    //https://notabug.org/xiph/opus/raw/v0.9.10/include/opus_defines.h
+                    var ret = API.opus_decoder_ctl(_decoder,
+                        4028); //reset opus state - packets missing and it'll get confused
+                    if (ret < 0) throw new Exception("Error Resetting Opus");
+                }
 
+                if (!inputOpusData.IsEmpty)
+                {
+                    fixed (byte* input = inputOpusData)
+                    {
+                        length = API.opus_decode(_decoder, input, inputOpusData.Length, bdec, decoded.Length / OutputChannels,
+                            ForwardErrorCorrection ? 1 : 0);
+                    }
+                }
+                else
+                {
+                    length = API.opus_decode(_decoder, null, 0, bdec, decoded.Length / OutputChannels, ForwardErrorCorrection ? 1 : 0);
+                }
             }
         }
 
@@ -180,11 +138,10 @@ public class OpusDecoder : IDisposable
     /// <param name="dataLength">Length of data to decode or skipped data if <paramref name="inputOpusData" /> is <c>null</c>.</param>
     /// <param name="decodedLength">Set to the length of the decoded sample data.</param>
     /// <returns>PCM audio samples.</returns>
-    public int DecodeFloat(byte[] inputOpusData, Memory<float> decoded, bool reset = false)
+    public int DecodeFloat(ReadOnlySpan<byte> inputOpusData, Span<float> decoded, bool reset = false)
     {
-        if (disposed)
+        if (disposedValue)
             throw new ObjectDisposedException("OpusDecoder");
-
 
         if (reset)
         {
@@ -195,19 +152,21 @@ public class OpusDecoder : IDisposable
         }
 
         var length = 0;
-        using (var pinned = decoded.Pin())
+        unsafe
         {
-            unsafe
+            fixed (float* output = decoded)
             {
                 fixed (byte* input = inputOpusData)
                 {
-                    var payloadLength = input != null ? inputOpusData.Length : 0;
-                    length = API.opus_decode_float(_decoder, input, payloadLength, (float*)pinned.Pointer, decoded.Length / OutputChannels,
-                            ForwardErrorCorrection ? 1 : 0);
+                    unsafe
+                    {
+                        var payloadLength = inputOpusData.Length;
+                        length = API.opus_decode_float(_decoder, payloadLength > 0 ? input : null, payloadLength, output, decoded.Length / OutputChannels,
+                                ForwardErrorCorrection ? 1 : 0);
+                    }
                 }
             }
         }
-        
 
         if (length < 0)
             throw new Exception("Decoding failed - " + (Errors)length);
@@ -230,9 +189,34 @@ public class OpusDecoder : IDisposable
         return bufferSize / bytesPerSample;
     }
 
+    private void Dispose(bool disposing)
+    {
+        if (!disposedValue)
+        {
+            if (disposing)
+            {
+                // dispose managed state (managed objects)
+            }
 
+            if (_decoder != IntPtr.Zero)
+            {
+                API.opus_decoder_destroy(_decoder);
+                _decoder = IntPtr.Zero;
+            }
+
+            disposedValue = true;
+        }
+    }
     ~OpusDecoder()
     {
-        Dispose();
+        // Do not change this code. Put cleanup code in 'Dispose(bool disposing)' method
+        Dispose(disposing: false);
     }
-}
+
+    public void Dispose()
+    {
+        // Do not change this code. Put cleanup code in 'Dispose(bool disposing)' method
+        Dispose(disposing: true);
+        GC.SuppressFinalize(this);
+    }
+}

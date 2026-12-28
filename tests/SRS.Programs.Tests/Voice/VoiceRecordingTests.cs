@@ -76,8 +76,7 @@ public class VoiceRecordingTests
             log.Append(CultureInfo.InvariantCulture,
                 $"{step} [{string.Join('+', keys)}] voice={voice} selected={_voice.Radios.selected}");
             log.Append(CultureInfo.InvariantCulture, $" sending={_voice.Sending.IsSending}/{_voice.Sending.SendingOn}");
-            if (own != null) log.Append(" own: ").Append(Describe(own));
-            while (_voice.Tones.TryDequeue(out var tone)) log.Append(" tone: ").Append(tone);
+            if (own != null) log.Append(" own: ").Append(Describe(own, own.Receivers.Single()));
             log.Append('\n');
         }
 
@@ -102,17 +101,10 @@ public class VoiceRecordingTests
 
             var packet = RandomPacket(random, (ulong)step + 1);
             log.Append(step).Append(" GOT ").Append(Describe(packet)).Append('\n');
-            Array.Fill(_voice.Receiving, null);
             _voice.Receive(packet);
-            WaitUntilHandled();
-
-            for (var i = 0; i < MarkerRadio; i++)
-                if (_voice.Receiving[i] is { } state)
-                    log.Append(
-                        $"  radio {i}: on {state.ReceivedOn} secondary={state.IsSecondary} simultaneous={state.IsSimultaneous} by '{state.SentBy}'\n");
-            while (_voice.Played.TryDequeue(out var audio))
-                if (audio.ReceivedRadio != MarkerRadio)
-                    log.Append("  PLAYED ").Append(Describe(audio)).Append('\n');
+            foreach (var audio in WaitUntilHandled())
+            foreach (var receiver in audio.Receivers)
+                log.Append("  PLAYED ").Append(Describe(audio, receiver)).Append('\n');
         }
 
         var before = -1;
@@ -238,7 +230,7 @@ public class VoiceRecordingTests
     }
 
     /// <summary>Packets are handled in order: once this one was received, the one before it is done.</summary>
-    private void WaitUntilHandled()
+    private List<ClientAudio> WaitUntilHandled()
     {
         var guid = Encoding.ASCII.GetBytes(Guid("Marker"));
         _voice.Receive(new UDPVoicePacket
@@ -247,8 +239,14 @@ public class VoiceRecordingTests
             Frequencies = [MarkerFrequency], Modulations = [(byte)Modulation.AM], Encryptions = [0], UnitId = 1,
             PacketNumber = 1
         });
-        Assert.IsTrue(SpinWait.SpinUntil(() => _voice.Receiving[MarkerRadio] != null, 5000),
-            "the packet was not handled");
+        var played = new List<ClientAudio>();
+        while (true)
+        {
+            ClientAudio next = null;
+            Assert.IsTrue(SpinWait.SpinUntil(() => _voice.Played.TryDequeue(out next), 5000), "the packet was not handled");
+            if (next.ClientGuid == Guid("Marker")) return played;
+            played.Add(next);
+        }
     }
 
     private static string Guid(string name) => name.PadRight(22, '-');
@@ -263,11 +261,11 @@ public class VoiceRecordingTests
             $"audio={Convert.ToHexString(packet.AudioPart1Bytes)} on {string.Join(", ", on)}";
     }
 
-    private static string Describe(ClientAudio audio)
+    private static string Describe(ClientAudio audio, ClientAudioReceiver on)
     {
         return string.Create(CultureInfo.InvariantCulture,
-            $"#{audio.PacketNumber} from {audio.ClientGuid} original={audio.OriginalClientGuid} radio={audio.ReceivedRadio} {audio.Frequency}/{audio.Modulation} " +
-            $"key={audio.Encryption} decryptable={audio.Decryptable} volume={audio.Volume:0.###} unit={audio.UnitId} loss={audio.RangeLoss:0.####}/{audio.LineOfSightLoss:0.###} " +
-            $"secondary={audio.IsSecondary} plain={audio.NoAudioEffects} ambient={audio.Ambient?.abType} audio={Convert.ToHexString(audio.EncodedAudio)}");
+            $"#{audio.PacketNumber} from {audio.ClientGuid} original={audio.OriginalClientGuid} radio={on.ReceivedRadio} {on.Frequency}/{on.Modulation} " +
+            $"key={on.Encryption} decryptable={on.Decryptable} volume={on.Volume:0.###} unit={audio.UnitId} power={on.ReceivedPowerDbm:0.#} " +
+            $"secondary={on.IsSecondary} plain={on.NoAudioEffects} ambient={audio.Ambient?.abType} audio={Convert.ToHexString(audio.EncodedAudio)}");
     }
 }

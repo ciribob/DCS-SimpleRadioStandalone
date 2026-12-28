@@ -9,7 +9,7 @@ namespace SRS.Audio.Devices;
 public sealed record AudioDevice(string Id, string Name);
 
 /// <summary>Gets a stretch of recorded sound. It is only valid during the call.</summary>
-public delegate void AudioCaptured(ReadOnlySpan<short> samples);
+public delegate void AudioCaptured(ReadOnlySpan<float> samples);
 
 /// <summary>One way to reach the microphones and speakers of a computer.</summary>
 public interface IAudioBackend
@@ -58,4 +58,4 @@ public interface IAudioStream : IDisposable
     ///     <see cref="IDisposable.Dispose" />.
     /// </summary>
     event Action<Exception> Failed;
-}
+}

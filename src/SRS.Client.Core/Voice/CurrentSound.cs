@@ -15,11 +15,11 @@ internal sealed class CurrentSound(ISampleProvider source, Action dropOld) : ISa
 
     public WaveFormat WaveFormat => source.WaveFormat;
 
-    public int Read(float[] buffer, int offset, int count)
+    public int Read(Span<float> buffer)
     {
         var now = MonotonicClock.Ticks;
         if (_lastRead != 0 && now - _lastRead > Break.Ticks) dropOld();
         _lastRead = now;
-        return source.Read(buffer, offset, count);
+        return source.Read(buffer);
     }
 }

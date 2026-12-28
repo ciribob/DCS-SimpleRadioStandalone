@@ -80,7 +80,7 @@ public partial class App : Application
 
     private static void CheckLibraries()
     {
-        foreach (var dll in new[] { "opus.dll", "speexdsp.dll" })
+        foreach (var dll in new[] { "opus.dll", "sndfile.dll" })
         {
             if (File.Exists(Path.Combine(AppContext.BaseDirectory, dll))) continue;
 

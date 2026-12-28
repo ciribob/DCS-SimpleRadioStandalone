@@ -1,13 +1,5 @@
 ﻿using System;
-using System.Collections.Frozen;
-using System.Collections.Generic;
-using System.IO;
-using System.Text.Json;
 using System.Text.Json.Serialization;
-using NAudio.Utils;
-using NAudio.Wave;
-using NAudio.Wave.SampleProviders;
-using NLog;
 using SRS.Audio.Dsp;
 using SRS.Audio.Effects;
 using SRS.Protocol;
@@ -18,11 +10,11 @@ namespace SRS.Audio.RadioModels.Dto;
 
 internal abstract class IFilter
 {
-    public required float Frequency { get; set; }
+    public required int Frequency { get; set; }
     public abstract Dsp.IFilter ToFilter();
-};
+}
 
-internal class FirstOrderLowPassFilter : IFilter
+internal sealed class FirstOrderLowPassFilter : IFilter
 {
     public override Dsp.IFilter ToFilter()
     {
@@ -30,7 +22,7 @@ internal class FirstOrderLowPassFilter : IFilter
     }
 }
 
-internal class FirstOrderHighPassFilter : IFilter
+internal sealed class FirstOrderHighPassFilter : IFilter
 {
     public override Dsp.IFilter ToFilter()
     {
@@ -43,7 +35,7 @@ internal abstract class IBiQuadFilter : IFilter
     public required float Q { get; set; }
 }
 
-internal class BiQuadHighPassFilter : IBiQuadFilter
+internal sealed class BiQuadHighPassFilter : IBiQuadFilter
 {
     public override Dsp.IFilter ToFilter()
     {
@@ -52,11 +44,9 @@ internal class BiQuadHighPassFilter : IBiQuadFilter
             Filter = NAudio.Dsp.BiQuadFilter.HighPassFilter(Constants.OUTPUT_SAMPLE_RATE, Frequency, Q)
         };
     }
-};
+}
 
-
-
-internal class BiQuadLowPassFilter : IBiQuadFilter
+internal sealed class BiQuadLowPassFilter : IBiQuadFilter
 {
     public override Dsp.IFilter ToFilter()
     {
@@ -65,9 +55,9 @@ internal class BiQuadLowPassFilter : IBiQuadFilter
             Filter = NAudio.Dsp.BiQuadFilter.LowPassFilter(Constants.OUTPUT_SAMPLE_RATE, Frequency, Q)
         };
     }
-};
+}
 
-internal class BiQuadPeakingEQFilter : IBiQuadFilter
+internal sealed class BiQuadPeakingEQFilter : IBiQuadFilter
 {
     public required float Gain { get; set; }
 
@@ -78,7 +68,28 @@ internal class BiQuadPeakingEQFilter : IBiQuadFilter
             Filter = NAudio.Dsp.BiQuadFilter.PeakingEQ(Constants.OUTPUT_SAMPLE_RATE, Frequency, Q, Gain)
         };
     }
-};
+}
+
+internal abstract class BiQuadNOrderFilter : IFilter
+{
+    public required int Order { get; set; }
+}
+
+internal sealed class BiQuadNOrderLowPassFilter : BiQuadNOrderFilter
+{
+    public override Dsp.IFilter ToFilter()
+    {
+        return Dsp.BiQuadNOrderFilter.LowPass(Constants.OUTPUT_SAMPLE_RATE, Order, Frequency);
+    }
+}
+
+internal sealed class BiQuadNOrderHighPassFilter : BiQuadNOrderFilter
+{
+    public override Dsp.IFilter ToFilter()
+    {
+        return Dsp.BiQuadNOrderFilter.HighPass(Constants.OUTPUT_SAMPLE_RATE, Order, Frequency);
+    }
+}
 
 [JsonDerivedType(typeof(ChainEffect), typeDiscriminator: "chain")]
 [JsonDerivedType(typeof(FiltersEffect), typeDiscriminator: "filters")]
@@ -91,64 +102,85 @@ internal class BiQuadPeakingEQFilter : IBiQuadFilter
 [JsonDerivedType(typeof(CVSDEffect), typeDiscriminator: "cvsd")]
 internal abstract class IEffect
 {
-    public abstract ISampleProvider ToSampleProvider(ISampleProvider source);
-};
+    public abstract NAudio.Effects.IAudioEffect ToAudioEffect();
+}
 
-internal class CVSDEffect : IEffect
+internal sealed class CVSDEffect : IEffect
 {
-    public override ISampleProvider ToSampleProvider(ISampleProvider source)
+    public override NAudio.Effects.IAudioEffect ToAudioEffect()
     {
-        return new CVSDProvider(source);
+        return new CVSDProvider();
     }
-};
+}
 
-internal class ChainEffect : IEffect
+internal sealed class ChainEffect : IEffect
 {
     public required IEffect[] Effects { get; set; }
-    public override ISampleProvider ToSampleProvider(ISampleProvider source)
+    public override NAudio.Effects.IAudioEffect ToAudioEffect()
     {
-        var last = source;
-        foreach (var effect in Effects)
+        NAudio.Effects.IAudioEffect[] effects = new NAudio.Effects.IAudioEffect[Effects.Length];
+        for (var i = 0; i < Effects.Length; ++i)
         {
-            last = effect.ToSampleProvider(last);
+            effects[i] = Effects[i].ToAudioEffect();
         }
-        return last;
-    }
-};
 
-internal class FiltersEffect : IEffect
+        return new EffectChain()
+        {
+            Effects = effects
+        };
+    }
+}
+
+internal sealed class FiltersEffect : IEffect
 {
     public required IFilter[] Filters { get; set; }
-    public override ISampleProvider ToSampleProvider(ISampleProvider source)
+    public override NAudio.Effects.IAudioEffect ToAudioEffect()
     {
         var filters = new Dsp.IFilter[Filters.Length];
         for (var i = 0; i < Filters.Length; ++i)
         {
             filters[i] = Filters[i].ToFilter();
         }
-        return new FiltersProvider(source)
+        return new FiltersProvider()
         {
             Filters = filters
         };
     }
-};
+}
 
-internal class SaturationEffect : IEffect
+internal sealed class SaturationEffect : IEffect
 {
     public required float Gain { get; set; }
     public required float Threshold { get; set; }
+    public float? OutputGain { get; set; }
 
-    public override ISampleProvider ToSampleProvider(ISampleProvider source)
+    public override NAudio.Effects.IAudioEffect ToAudioEffect()
     {
-        return new SaturationProvider(source)
+        // DCS' saturationGain is the drive into the saturator. Its threshold
+        // has no direct equivalent in NAudio's SaturationEffect, so it is
+        // currently informational only.
+        var driveDb = Gain;
+        return new NAudio.Effects.SaturationEffect()
         {
-            GainDB = Gain,
-            ThresholdDB = Threshold
+            DriveDb = driveDb,
+            OutputGainDb = OutputGain ?? -driveDb
         };
     }
-};
+}
 
-internal class CompressorEffect : IEffect
+internal static class CompressorRatioHelper
+{
+    public static float Normalize(float value)
+    {
+        // DCS exposes a compressor slope (output dB per input dB above threshold).
+        // A slope in (0, 1] is equivalent to a ratio of 1 / slope.
+        if (value <= 0f) return 1f;
+        if (value <= 1f) return 1f / value;
+        return value;
+    }
+}
+
+internal sealed class CompressorEffect : IEffect
 {
     public required float Attack { get; set; }
     public required float MakeUp { get; set; }
@@ -156,21 +188,20 @@ internal class CompressorEffect : IEffect
     public required float Threshold { get; set; }
     public required float Ratio { get; set; }
 
-    public override ISampleProvider ToSampleProvider(ISampleProvider source)
+    public override NAudio.Effects.IAudioEffect ToAudioEffect()
     {
-        return new SimpleCompressorEffect(source)
+        return new NAudio.Effects.CompressorEffect()
         {
-            Attack = Attack * 1000,
-            MakeUpGain = MakeUp,
-            Release = Release * 1000,
-            Threshold = Threshold,
-            Ratio = Ratio,
-            Enabled = true,
+            AttackMs = (float)TimeSpan.FromSeconds(Attack).TotalMilliseconds,
+            MakeUpGainDb = MakeUp,
+            ReleaseMs = (float)TimeSpan.FromSeconds(Release).TotalMilliseconds,
+            ThresholdDb = Threshold,
+            Ratio = CompressorRatioHelper.Normalize(Ratio),
         };
     }
-};
+}
 
-internal class SidechainCompressorEffect : IEffect
+internal sealed class SidechainCompressorEffect : IEffect
 {
     public required float Attack { get; set; }
     public required float MakeUp { get; set; }
@@ -179,37 +210,35 @@ internal class SidechainCompressorEffect : IEffect
     public required float Ratio { get; set; }
     public required IEffect SidechainEffect {  get; set; }
 
-    public override ISampleProvider ToSampleProvider(ISampleProvider source)
+    public override NAudio.Effects.IAudioEffect ToAudioEffect()
     {
-        return new SidechainCompressorProvider
+        return new Effects.SidechainCompressorEffect
         {
-            Compressor = new Dsp.SidechainCompressor(Attack * 1000, Release * 1000, source.WaveFormat.SampleRate)
+            Compressor = new NAudio.Effects.CompressorEffect
             {
-                MakeUpGain = MakeUp,
-                Threshold = Threshold,
-                Ratio = Ratio,
+                AttackMs = (float)TimeSpan.FromSeconds(Attack).TotalMilliseconds,
+                MakeUpGainDb = MakeUp,
+                ReleaseMs = (float)TimeSpan.FromSeconds(Release).TotalMilliseconds,
+                ThresholdDb = Threshold,
+                Ratio = CompressorRatioHelper.Normalize(Ratio),
             },
-            SignalProvider = source,
-            SidechainProvider = SidechainEffect.ToSampleProvider(new NoopSampleProvider()
-            {
-                WaveFormat = source.WaveFormat
-            })
+            Sidechain = SidechainEffect.ToAudioEffect()
         };
     }
 }
 
-internal class GainEffect : IEffect
+internal sealed class GainEffect : IEffect
 {
     public required float Gain {  get; set; }
 
-    public override ISampleProvider ToSampleProvider(ISampleProvider source)
+    public override NAudio.Effects.IAudioEffect ToAudioEffect()
     {
-        return new VolumeSampleProvider(source)
+        return new NAudio.Effects.GainEffect()
         {
-            Volume = (float)Decibels.DecibelsToLinear(Gain),
+            GainDb = Gain,
         };
     }
-};
+}
 
 internal class RadioModel
 {
@@ -219,4 +248,4 @@ internal class RadioModel
     public required IEffect RxEffect { get; set; }
     public IEffect EncryptionEffect { get; set; }
 
-};
+}

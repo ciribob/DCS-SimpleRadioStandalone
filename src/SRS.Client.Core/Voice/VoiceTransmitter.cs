@@ -16,10 +16,11 @@ internal sealed class VoiceTransmitter(
     ClientSession session,
     PushToTalk ptt,
     VoiceConnection connection,
-    VoiceSender sender,
-    IVoiceOutput output)
+    VoiceSender sender)
 {
     private static readonly Logger Logger = LogManager.GetCurrentClassLogger();
+    private static readonly TimeSpan MicrophoneTimeout = TimeSpan.FromMilliseconds(500);
+    private long _lastFrame;
     private long _lastSpeech;
     private volatile bool _stopped;
 
@@ -31,33 +32,38 @@ internal sealed class VoiceTransmitter(
     {
         // the microphone can still be running
         if (_stopped) return null;
+        _lastFrame = MonotonicClock.Ticks;
 
         // without a game or External AWACS mode there are no radios to send on
         var player = session.Player.Radios; // the same for the whole frame
-        if (connection.Ready && player.IsCurrent())
-        {
-            var radios = TransmittingRadios(player, speech, out var sendingOn);
-            if (radios.Count > 0)
-                try
-                {
-                    return Send(opus, player, radios, sendingOn);
-                }
-                catch (Exception e)
-                {
-                    Logger.Error(e, "Exception Sending Audio Message " + e.Message);
-                    return null;
-                }
-        }
+        var sendingOn = -1;
+        List<Radio> radios = player.IsCurrent() ? TransmittingRadios(player, speech, out sendingOn) : [];
+        ptt.ShowSending();
+        if (radios.Count == 0 || !connection.Ready) return null;
 
-        End();
-        return null;
+        try
+        {
+            return Send(opus, player, radios, sendingOn);
+        }
+        catch (Exception e)
+        {
+            Logger.Error(e, "Exception Sending Audio Message " + e.Message);
+            return null;
+        }
     }
 
-    /// <summary>The connection ends: no longer sending, without a tone. For good.</summary>
+    /// <summary>The microphone works, and the server hears us.</summary>
+    internal bool CanSend()
+    {
+        return !_stopped && connection.Ready && _lastFrame != 0 &&
+               MonotonicClock.Ticks - _lastFrame < MicrophoneTimeout.Ticks;
+    }
+
+    /// <summary>The connection ends. For good.</summary>
     internal void Stop()
     {
         _stopped = true;
-        session.Player.Sending.IsSending = false;
+        ptt.ShowSending();
     }
 
     private ClientAudio Send(byte[] opus, PlayerRadios player, List<Radio> radios, int sendingOn)
@@ -88,43 +94,33 @@ internal sealed class VoiceTransmitter(
 
         sender.Send(connection, opus, frequencies.ToArray(), modulations.ToArray(), encryptions.ToArray(), unitId);
 
-        var main = player.radios[sendingOn];
-        var sending = session.Player.Sending;
-        if (main != null && (!sending.IsSending || sending.SendingOn != sendingOn))
-            output.TransmissionStarted(sendingOn, main.enc && main.encKey > 0, main.modulation);
-
-        session.Player.Sending = new RadioSendingState
-        {
-            IsSending = true,
-            LastSentAt = MonotonicClock.Ticks,
-            SendingOn = sendingOn
-        };
-
         return new ClientAudio
         {
-            Frequency = frequencies[0],
-            Modulation = (Modulation)modulations[0],
             EncodedAudio = opus,
-            Encryption = encryptions[0],
-            Volume = 1,
-            Decryptable = true,
-            ReceivedRadio = sendingOn,
+            Receivers =
+            [
+                new ClientAudioReceiver
+                {
+                    Frequency = frequencies[0],
+                    Modulation = (Modulation)modulations[0],
+                    Encryption = encryptions[0],
+                    Volume = 1,
+                    Decryptable = true,
+                    ReceivedPowerDbm = 0,
+                    ReceivedRadio = sendingOn
+                }
+            ],
             PacketNumber = sender.NextNumber,
             OriginalClientGuid = session.Guid,
             Ambient = player.ambient
         };
     }
 
-    /// <summary>The player no longer talks, or can't.</summary>
-    internal void End()
+    /// <summary>Nothing comes from the microphone any more.</summary>
+    internal void MicrophoneLost()
     {
-        var sending = session.Player.Sending;
-        if (!sending.IsSending) return;
-        sending.IsSending = false;
-        if (sending.SendingOn < 0) return;
-
-        var radio = session.Player.Radios.radios[sending.SendingOn];
-        output.TransmissionEnded(sending.SendingOn, radio.modulation);
+        _lastFrame = 0;
+        ptt.ShowSending();
     }
 
     private List<Radio> TransmittingRadios(PlayerRadios player, bool speech, out int sendingOn)
@@ -132,7 +128,7 @@ internal sealed class VoiceTransmitter(
         sendingOn = -1;
         if (session.TransmitInhibited) return [];
 
-        return TransmitDecision.Decide(player, ptt.Radio, ptt.Intercom, () => IsSpeaking(speech), out sendingOn);
+        return TransmitDecision.Decide(player, ptt.Radio, ptt.Intercom, () => ptt.IsSpeaking = IsSpeaking(speech), out sendingOn);
     }
 
     /// <summary>Also for a while after the last word.</summary>

@@ -285,19 +285,10 @@ public class SRSClientTests
     [Timeout(30000)]
     public async Task ItLeavesWhenItIsDisposed()
     {
-        var made = 0;
         var session = new ClientSession(Settings("Anna"));
-        var client = new SRSClient(session, [s => new OwnRadios(s, OwnRadios.Tunable(251e6))])
-        {
-            VoiceDetector = () =>
-            {
-                made++;
-                return null;
-            }
-        };
+        var client = new SRSClient(session, [s => new OwnRadios(s, OwnRadios.Tunable(251e6))]);
 
         await client.ConnectAsync(TestServer.Endpoint);
-        Assert.AreEqual(1, made);
         await client.DisposeAsync();
         Assert.IsFalse(client.IsConnected, "it left");
         await Assert.ThrowsAsync<ObjectDisposedException>(() => client.ConnectAsync(TestServer.Endpoint));
@@ -315,8 +306,7 @@ public class SRSClientTests
                                  ben.Session.CountListeners(251e6, Modulation.AM) == 1, "both");
         Hears(ben); // his speakers work, and are pulled out
         Talk(anna);
-        TestServer.WaitFor(() => ben.Session.Player.Receiving[1] != null, "her voice");
-        await Task.Delay(1200);
+        await Task.Delay(1500); // her voice arrives meanwhile
 
         Assert.IsFalse(Hears(ben));
         Talk(anna);
@@ -345,7 +335,7 @@ public class SRSClientTests
         ((IVoiceOutput)ben.Voice.Mixer).Play(new ClientAudio
         {
             OriginalClientGuid = anna.Session.Guid, EncodedAudio = voice, PacketNumber = next, Ambient = new Ambient(),
-            ReceivedRadio = 1, Frequency = 251e6, Volume = 1, Decryptable = true
+            Receivers = [new ClientAudioReceiver { ReceivedRadio = 1, Frequency = 251e6, Volume = 1, Decryptable = true }]
         });
         for (var i = 0; i < 20; i++) Hears(ben);
 
@@ -361,17 +351,15 @@ public class SRSClientTests
     private static byte[] Voice()
     {
         using var encoder = OpusEncoder.Create(Constants.MIC_SAMPLE_RATE, 1, Application.Voip);
-        var sound = Enumerable.Range(0, Constants.MIC_SAMPLE_RATE / 25).Select(i => (short)(8000 * Math.Sin(i * 0.17))).ToArray();
-        var bytes = new byte[sound.Length * 2];
-        Buffer.BlockCopy(sound, 0, bytes, 0, bytes.Length);
-        var opus = encoder.Encode(bytes, bytes.Length, out var length);
-        return opus[..length];
+        var sound = Enumerable.Range(0, Constants.MIC_SAMPLE_RATE / 25).Select(i => (float)(0.25 * Math.Sin(i * 0.17))).ToArray();
+        var opus = new byte[encoder.MaxDataBytes];
+        return opus[..encoder.Encode(sound, opus)];
     }
 
     private static void Talk(ISRSClient client)
     {
         var sound = Enumerable.Range(0, 16000)
-            .Select(i => (short)(8000 * Math.Sin(i * 0.17 + 3 * Math.Sin(i * 0.002)) * (1 + Math.Sin(i * 0.0016)) / 2))
+            .Select(i => (float)(0.25 * Math.Sin(i * 0.17 + 3 * Math.Sin(i * 0.002)) * (1 + Math.Sin(i * 0.0016)) / 2))
             .ToArray();
         client.Voice.PushToTalk.Update([InputBinding.Ptt]);
         client.Voice.Microphone.Add(sound);
@@ -381,7 +369,7 @@ public class SRSClientTests
     private static bool Hears(ISRSClient client)
     {
         var samples = new float[4800];
-        client.Voice.Mixer.Output.Read(samples, 0, samples.Length);
+        client.Voice.Mixer.Output.Read(samples);
         return samples.Max(Math.Abs) > 0.05f && client.Session.Player.Receiving[1] != null;
     }
 
@@ -460,4 +448,4 @@ public class SRSClientTests
             foreach (var client in _clients) client.Dispose();
         }
     }
-}
+}

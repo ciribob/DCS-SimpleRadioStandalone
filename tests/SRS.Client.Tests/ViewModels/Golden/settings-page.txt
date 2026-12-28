@@ -51,8 +51,6 @@ IncomingAudioAGCMaxDB = 1:  IncomingAudioAGCLevelMax=1 -> 1
 IncomingAudioAGCMaxDB = 7:  IncomingAudioAGCLevelMax=7 -> 7
 IncomingAudioAGCTarget = 1:  IncomingAudioAGCTarget=1 -> 1
 IncomingAudioAGCTarget = 7:  IncomingAudioAGCTarget=7 -> 7
-IncomingAudioDenoise = False:  IncomingAudioDenoise=False -> False
-IncomingAudioDenoise = True:  IncomingAudioDenoise=True -> True
 InstructorModeEnabled = True:  InstructorMode=True -> True
 InstructorModeEnabled = False:  InstructorMode=False -> False
 Intercom = 25:  -> 25
@@ -130,8 +128,6 @@ RadioTxStart = False:  RadioTxStartEffect=False -> False
 RadioTxStart = True:  RadioTxStartEffect=True -> True
 RecordTransmissions = True:  RecordAudio=True -> True
 RecordTransmissions = False:  RecordAudio=False -> False
-RecordingQuality = 1:  RecordingQuality=V1 -> 1
-RecordingQuality = 7:  RecordingQuality=V7 -> 7
 RefocusDCS = True:  RefocusDCS=True -> True
 RefocusDCS = False:  RefocusDCS=False -> False
 SelectedRecordingFormat = opus:  RecordingFormat=opus -> opus
@@ -154,8 +150,6 @@ VOXMinimumRMS = 25:  VOXMinimumDb=25 -> 25
 VOXMinimumRMS = 150:  VOXMinimumDb=150 -> 150
 VOXMinimumTXTime = 1:  VOXMinimumTime=1 -> 1
 VOXMinimumTXTime = 7:  VOXMinimumTime=7 -> 7
-VOXMode = 1:  VOXMode=1 -> 1
-VOXMode = 7:  VOXMode=7 -> 7
 F-16C_50 seat 0: F-16C
 F-16C_50 seat 1: F-16C
 F-16C_50 seat 2: F-16C

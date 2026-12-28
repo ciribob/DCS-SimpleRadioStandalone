@@ -205,7 +205,7 @@ internal sealed class JitterBuffer<T>
     public JitterBuffer(int step_size)
     {
         delay_step = step_size;
-        concealment_size = step_size;
+        concealment_size = 1; // SRS: sound devices ask for less than a packet at a time
         MaxLateRate = 4;
         Reset();
     }
@@ -341,15 +341,28 @@ internal sealed class JitterBuffer<T>
         }
     }
 
-    /// <summary>SRS: goes to where Get would be after stepping over all that is missing before the oldest packet.</summary>
-    public void SkipMissing(int span)
+    /// <summary>SRS: what is missing before the next packet. Null if there is no packet that can still be played.</summary>
+    public long? Gap
     {
-        var oldest = long.MaxValue;
-        foreach (var packet in packets)
-            if (packet != null) oldest = Math.Min(oldest, packet.timestamp);
+        get
+        {
+            long? gap = null;
+            foreach (var packet in packets)
+                if (packet != null && (reset_state || packet.timestamp + packet.span > pointer_timestamp))
+                {
+                    if (reset_state) return 0;
+                    var ahead = Math.Max(0, packet.timestamp - pointer_timestamp);
+                    if (gap == null || ahead < gap) gap = ahead;
+                }
 
-        if (oldest != long.MaxValue && oldest > pointer_timestamp)
-            pointer_timestamp = oldest - (oldest - pointer_timestamp) % span;
+            return gap;
+        }
+    }
+
+    /// <summary>SRS: goes on later, without what is missing.</summary>
+    public void Skip(long span)
+    {
+        pointer_timestamp += span;
     }
 
     /// <summary>
@@ -402,7 +415,7 @@ internal sealed class JitterBuffer<T>
             // Increment the pointer because it got decremented in the delay update
             pointer_timestamp += interp_requested;
             interp_requested = 0;
-            buffered = outPacket.span - desired_span;
+            buffered = Math.Max(0, outPacket.span - desired_span);
             return Status.Insertion;
         }
 
@@ -510,7 +523,7 @@ internal sealed class JitterBuffer<T>
                 timestamp = pointer_timestamp,
                 span = -opt,
             };
-            buffered = outPacket.span - desired_span;
+            buffered = Math.Max(0, outPacket.span - desired_span);
             return Status.Insertion;
         }
 
@@ -523,7 +536,7 @@ internal sealed class JitterBuffer<T>
         };
 
         pointer_timestamp += outPacket.span;
-        buffered = outPacket.span - desired_span;
+        buffered = Math.Max(0, outPacket.span - desired_span);
         return Status.Missing;
     }
 
@@ -551,18 +564,6 @@ internal sealed class JitterBuffer<T>
         return _UpdateDelay();
     }
 
-    /// <summary>How much is there after what was fetched last, up to the newest packet.</summary>
-    public long Waiting
-    {
-        get
-        {
-            var end = pointer_timestamp;
-            foreach (var packet in packets)
-                if (packet != null) end = Math.Max(end, packet.timestamp + packet.span);
-            return end - pointer_timestamp;
-        }
-    }
-
     public void Tick()
     {
         // Automatically adjust the buffering delay if requested
@@ -578,32 +579,7 @@ internal sealed class JitterBuffer<T>
             next_stop = pointer_timestamp;
             Debug.Assert(buffered >= 0, $"Jitter sees negative buffering, your code might be broken. Value is {buffered}");
         }
-    }
-
-    public void RemainingSpan(long rem)
-    {
-        // Automatically adjust the buffering delay if requested
-        if (auto_adjust)
-            _UpdateDelay();
-
-        Debug.Assert(buffered >= 0, $"Jitter sees negative buffering, your code might be broken. Value is {buffered}");
-        next_stop = pointer_timestamp - rem;
-    }
-
-    public bool Available
-    {
-        get
-        {
-            foreach (var packet in packets)
-            {
-                if (packet != null && packet.timestamp >= pointer_timestamp)
-                {
-                    return true;
-                }
-            }
-
-            return false;
-        }
+        buffered = 0;
     }
 
     public int MaxLateRate

@@ -1,4 +1,5 @@
-﻿using NAudio.Wave;
+﻿using System;
+using NAudio.Wave;
 using NAudio.Wave.SampleProviders;
 
 namespace SRS.Audio.Effects;
@@ -10,9 +11,9 @@ internal class VolumeCachedEffectProvider : ISampleProvider
 
     public WaveFormat WaveFormat => _volumeProvider.WaveFormat;
 
-    public int Read(float[] buffer, int offset, int count)
+    public int Read(Span<float> buffer)
     {
-        return _volumeProvider.Read(buffer, offset, count);
+        return _volumeProvider.Read(buffer);
     }
 
     public VolumeCachedEffectProvider(CachedEffectProvider effectProvider)
@@ -37,4 +38,4 @@ internal class VolumeCachedEffectProvider : ISampleProvider
     }
 
     public bool Active => _effectProvider.Active;
-}
+}

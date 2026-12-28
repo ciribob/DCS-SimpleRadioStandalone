@@ -1,4 +1,4 @@
-﻿using SRS.Audio;
+﻿using System;
 using SRS.Protocol;
 
 namespace SRS.Audio.Recording;
@@ -44,13 +44,13 @@ internal class AudioRecordingStreamHydrated : AudioRecordingStream
     // read hydrated samples (ie, with dead air) from the head of the stream.
     public override int Read(float[] samples, int maxSampleCount)
     {
-        return _fullSamples.Read(samples, 0, maxSampleCount);
+        return _fullSamples.Read(samples.AsSpan(0, maxSampleCount));
     }
 
     // write hydrated samples (ie, with dead air) to the tail of the stream.
     public int Write(float[] samples, int sampleCount)
     {
-        return _fullSamples.Write(samples, 0, sampleCount);
+        return _fullSamples.Write(samples.AsSpan(0, sampleCount));
     }
 
     // add raw "dehydrated" (ie, no dead air) samples into a hydrated stream, adding dead air
@@ -87,7 +87,7 @@ internal class AudioRecordingStreamHydrated : AudioRecordingStream
                 // to the current tick time.
 
                 var count = (int)(curTickTime - _curStreamTime) * _samplesPerMsec;
-                _fullSamples.Write(_deadSamples, 0, count);
+                _fullSamples.Write(_deadSamples.AsSpan(0, count));
                 _curStreamTime = curTickTime;
             }
             else if (_prevSampleCount == 0)
@@ -110,8 +110,8 @@ internal class AudioRecordingStreamHydrated : AudioRecordingStream
                 // calls to this method.
 
                 var countDead = (int)(curTickTime - _prevTickTime) * _samplesPerMsec - curSampleCount;
-                if (countDead > 0) _fullSamples.Write(_deadSamples, 0, countDead);
-                _fullSamples.Write(curSamples, 0, curSampleCount);
+                if (countDead > 0) _fullSamples.Write(_deadSamples.AsSpan(0, countDead));
+                _fullSamples.Write(curSamples.AsSpan(0, curSampleCount));
                 _curStreamTime = curTickTime;
                 if (countDead < 0)
                     // we've somehow got more data than time in the tick, we're going to have to
@@ -124,7 +124,7 @@ internal class AudioRecordingStreamHydrated : AudioRecordingStream
                 // previous and current ticks have samples. audio continues. add samples to the
                 // full stream and advance the stream time by the total duration of the samples.
 
-                _fullSamples.Write(curSamples, 0, curSampleCount);
+                _fullSamples.Write(curSamples.AsSpan(0, curSampleCount));
                 _curStreamTime += curSampleCount / _samplesPerMsec;
             }
 
@@ -132,4 +132,4 @@ internal class AudioRecordingStreamHydrated : AudioRecordingStream
             _prevSampleCount = curSampleCount;
         }
     }
-}
+}

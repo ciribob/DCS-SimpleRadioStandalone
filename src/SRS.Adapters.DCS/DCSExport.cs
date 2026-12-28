@@ -1,4 +1,5 @@
 ﻿using System;
+using System.Collections.Generic;
 using System.Net;
 using System.Net.Sockets;
 using System.Text;
@@ -74,10 +75,23 @@ internal sealed class DCSExport : IGameAdapter
                     if (radios.radios[i].modulation != Modulation.DISABLED)
                         listeners[i] = _session.CountListeners(radios.radios[i].freq, radios.radios[i].modulation);
 
+            var sending = player.Sending;
+            var shown = DCSRadios.From(radios);
+            var names = new Dictionary<string, string>();
+            for (var i = 0; i < shown.Radios.Length; i++)
+            {
+                var receiving = player.Receiving[i];
+                shown.Radios[i]?.Show(receiving, sending.IsSending && (sending.SendingOn == i ||
+                                                                       (radios.simultaneousTransmission && radios.radios[i].simul)));
+                if (receiving is { IsReceiving: true, Sender: { } id } && !string.IsNullOrEmpty(receiving.SentBy))
+                    names[id] = receiving.SentBy;
+            }
+
             var bytes = Encoding.UTF8.GetBytes(JsonSerializer.Serialize(new DCSState
             {
-                Radios = DCSRadios.From(radios),
-                Sending = player.Sending,
+                Radios = shown,
+                Sending = sending,
+                TransmitterNames = names,
                 Receiving = Array.ConvertAll(player.Receiving, state => DCSReceivingState.From(state, DateTime.Now)),
                 ClientsConnected = _session.Clients.Total,
                 TunedClients = listeners
@@ -96,4 +110,4 @@ internal sealed class DCSExport : IGameAdapter
             Logger.Error(ex, "Could not report the radios to DCS");
         }
     }
-}
+}

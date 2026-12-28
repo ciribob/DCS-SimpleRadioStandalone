@@ -16,13 +16,20 @@ public sealed class ClientSettingsStore : FileSettingsStore<ClientSettings>, IDi
     {
     }
 
-    private ClientSettingsStore(string? folder, SettingsFile file) : base(file, ClientSettings.Map, new ClientSettings())
+    private ClientSettingsStore(string? folder, SettingsFile file) : base(Prepare(file), ClientSettings.Map,
+        new ClientSettings())
     {
         Profiles = new ProfileStore(folder, this);
         Flush();
     }
 
     public ProfileStore Profiles { get; }
+
+    private static SettingsFile Prepare(SettingsFile file)
+    {
+        file.Change(ClientSettings.TakeOverLoudness);
+        return file;
+    }
 
     /// <summary>Settings and profiles that are never saved, for a program that has its own.</summary>
     public static ClientSettingsStore InMemory()

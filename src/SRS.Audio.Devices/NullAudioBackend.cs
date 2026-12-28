@@ -32,14 +32,14 @@ public sealed class NullAudioBackend : IAudioBackend
 
     public IAudioStream OpenInput(string? deviceId, int sampleRate, AudioCaptured captured)
     {
-        var silence = new short[(int)(sampleRate * Period.TotalSeconds)];
+        var silence = new float[(int)(sampleRate * Period.TotalSeconds)];
         return new Clocked(() => captured(silence));
     }
 
     public IAudioStream OpenOutput(string? deviceId, ISampleProvider source, TimeSpan buffer)
     {
         var samples = new float[(int)(source.WaveFormat.SampleRate * Period.TotalSeconds) * source.WaveFormat.Channels];
-        return new Clocked(() => source.Read(samples, 0, samples.Length));
+        return new Clocked(() => source.Read(samples));
     }
 
     private sealed class Clocked(Action tick) : IAudioStream
@@ -83,4 +83,4 @@ public sealed class NullAudioBackend : IAudioBackend
             }
         }
     }
-}
+}

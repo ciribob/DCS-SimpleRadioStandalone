@@ -11,6 +11,9 @@ public class Constants
     public static readonly int JITTER_BUFFER = 50; //in milliseconds
     public static readonly int MAX_RADIOS = 11;
 
+    /// <summary>The weakest signal a radio receives, that of an AN/ARC-164. A signal this weak drowns in noise.</summary>
+    public const double RX_SENSITIVITY_DBM = -90;
+
     //no updates will be sent if there are no changes for this number of seconds
     public static readonly int CLIENT_UPDATE_INTERVAL_LIMIT = 180;
-}
+}

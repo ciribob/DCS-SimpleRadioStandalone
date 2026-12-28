@@ -48,6 +48,5 @@
         <PackageReference Include="Sentry" />
         <ProjectReference Include="..\SRS.Input.DirectInput\SRS.Input.DirectInput.csproj" />
         <!-- its native library only reaches projects that reference it themselves -->
-        <PackageReference Include="WebRtcVadSharp" />
     </ItemGroup>
 </Project>

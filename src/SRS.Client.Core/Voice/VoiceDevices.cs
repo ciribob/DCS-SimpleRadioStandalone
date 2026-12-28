@@ -17,7 +17,6 @@ public sealed class VoiceDevices(VoiceClient voice, IAudioBackend devices) : IDi
 
     private IAudioStream? _microphone;
     private IAudioStream? _ownVoice;
-    private byte[] _ownVoiceBytes = [];
     private BufferedWaveProvider? _ownVoiceSound;
     private IAudioStream? _speakers;
 
@@ -98,10 +97,6 @@ public sealed class VoiceDevices(VoiceClient voice, IAudioBackend devices) : IDi
 
     private void PlayOwnVoice(float[] samples)
     {
-        if (_ownVoiceSound is not { } sound) return;
-        var bytes = MemoryMarshal.AsBytes(samples.AsSpan());
-        if (_ownVoiceBytes.Length < bytes.Length) _ownVoiceBytes = new byte[bytes.Length];
-        bytes.CopyTo(_ownVoiceBytes);
-        sound.AddSamples(_ownVoiceBytes, 0, bytes.Length);
+        _ownVoiceSound?.AddSamples(MemoryMarshal.AsBytes(samples.AsSpan()));
     }
-}
+}

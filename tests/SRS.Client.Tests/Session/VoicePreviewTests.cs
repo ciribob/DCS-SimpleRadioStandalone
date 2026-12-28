@@ -29,13 +29,13 @@ public class VoicePreviewTests
         preview.StartMicrophone();
         CollectionAssert.AreEqual(new[] { "out headset 48000/1 80", "in default 16000" }, _devices.Opened);
 
-        var samples = new short[Constants.MIC_SEGMENT_FRAMES * 10 + 7]; // not whole frames
-        for (var i = 0; i < samples.Length; i++) samples[i] = (short)(8000 * Math.Sin(i * 2 * Math.PI * 440 / 16000));
+        var samples = new float[Constants.MIC_SEGMENT_FRAMES * 10 + 7]; // not whole frames
+        for (var i = 0; i < samples.Length; i++) samples[i] = (float)(0.25 * Math.Sin(i * 2 * Math.PI * 440 / 16000));
         _devices.Captured(samples);
         Assert.IsGreaterThan(-40, preview.MicrophoneLevel);
 
         var heard = new float[48000 * 2 / 5];
-        _devices.Source.Read(heard, 0, heard.Length);
+        _devices.Source.Read(heard);
         Assert.IsGreaterThan(-40, preview.SpeakerLevel);
 
         preview.Dispose();

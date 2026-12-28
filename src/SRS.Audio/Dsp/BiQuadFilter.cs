@@ -1,4 +1,5 @@
-﻿using System.Text.Json.Serialization;
+﻿using System;
+using System.Text.Json.Serialization;
 
 namespace SRS.Audio.Dsp;
 
@@ -9,4 +10,9 @@ internal class BiQuadFilter : IFilter
     {
         return Filter.Transform(input);
     }
-}
+
+    public void Transform(ReadOnlySpan<float> source, Span<float> destination)
+    {
+        Filter.Transform(source, destination);
+    }
+}

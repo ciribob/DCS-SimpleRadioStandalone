@@ -58,4 +58,23 @@ internal class FirstOrderFilter : IFilter
 
         return _y_n1;
     }
+
+    public void Transform(ReadOnlySpan<float> source, Span<float> destination)
+    {
+        if (destination.Length < source.Length)
+            throw new ArgumentException("Destination must be at least as long as source.", nameof(destination));
+
+        // locals help the compiler to make this fast
+        var (a1, b0, b1) = (_a1, _b0, _b1);
+        var (x, y) = (_x_n1, _y_n1);
+        for (var i = 0; i < source.Length; i++)
+        {
+            var sample = source[i];
+            y = (float)(b0 * sample + b1 * x - a1 * y);
+            x = sample;
+            destination[i] = y;
+        }
+
+        (_x_n1, _y_n1) = (x, y);
+    }
 }

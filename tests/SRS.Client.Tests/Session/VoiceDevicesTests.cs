@@ -75,8 +75,8 @@ public class VoiceDevicesTests
         _devices.StartMicrophone();
         Assert.AreEqual(-100, _voice.Microphone.Level);
 
-        var loud = new short[640];
-        Array.Fill<short>(loud, 8000);
+        var loud = new float[640];
+        Array.Fill(loud, 0.25f);
         _backend.Captured(loud);
         Assert.IsTrue(_voice.Microphone.Level > -100);
     }
@@ -120,8 +120,8 @@ public class VoiceDevicesTests
         _backend.Default = "headset";
         _devices.StartMicrophone(chosen);
         _backend.Default = "webcam"; // what the system uses without the headset
-        var loud = new short[640];
-        Array.Fill<short>(loud, 8000);
+        var loud = new float[640];
+        Array.Fill(loud, 0.25f);
         _backend.Captured(loud);
         _session.Player.Sending = new RadioSendingState { IsSending = true, SendingOn = 1 };
 
@@ -145,4 +145,4 @@ public class VoiceDevicesTests
         _backend.Streams[0].Fail(new IOException("unplugged"));
         TestServer.WaitFor(() => _backend.Streams.Count == 2 && _backend.Streams[1].Started, "the next default");
     }
-}
+}

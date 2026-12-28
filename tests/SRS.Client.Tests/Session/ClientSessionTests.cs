@@ -91,16 +91,17 @@ public class ClientSessionTests
             Assert.IsGreaterThan(-70f, annasVoice.Microphone.Level, "but the level shows");
 
             annasVoice.PushToTalk.Update([InputBinding.Ptt]);
+            Assert.IsTrue(anna.Player.Sending.IsSending, "as soon as the key is down");
             annasVoice.Microphone.Add(Tone(1000));
             annasVoice.PushToTalk.Update([]);
-            Assert.IsTrue(anna.Player.Sending.IsSending);
+            Assert.IsFalse(anna.Player.Sending.IsSending);
             Assert.IsGreaterThan(24000, ownVoice);
 
             var samples = new float[4800];
             var loudest = 0f;
             TestServer.WaitFor(() =>
             {
-                bensVoice.Mixer.Output.Read(samples, 0, samples.Length);
+                bensVoice.Mixer.Output.Read(samples);
                 loudest = Math.Max(loudest, samples.Max(Math.Abs));
                 return loudest > 0.05f && ben.Player.Receiving[1] != null;
             }, "Ben to hear Anna");
@@ -204,10 +205,10 @@ public class ClientSessionTests
     }
 
     /// <summary>16 kHz, changing all the time so the noise suppression leaves it alone.</summary>
-    private static short[] Tone(int milliseconds)
+    private static float[] Tone(int milliseconds)
     {
         return Enumerable.Range(0, milliseconds * 16)
-            .Select(i => (short)(8000 * Math.Sin(i * 0.17 + 3 * Math.Sin(i * 0.002)) * (1 + Math.Sin(i * 0.0016)) / 2))
+            .Select(i => (float)(0.25 * Math.Sin(i * 0.17 + 3 * Math.Sin(i * 0.002)) * (1 + Math.Sin(i * 0.0016)) / 2))
             .ToArray();
     }
 

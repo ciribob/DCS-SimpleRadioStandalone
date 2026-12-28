@@ -1,12 +1,11 @@
 ﻿using System;
-using System.Buffers;
 using System.Collections.Generic;
 using System.Diagnostics;
 using System.Threading;
 using NAudio.Wave;
 using NAudio.Wave.SampleProviders;
 using NLog;
-using SRS.Audio.Receiving;
+using SRS.Audio.Mixing;
 using SRS.Protocol;
 
 namespace SRS.Audio.Recording;
@@ -158,10 +157,10 @@ internal class AudioRecordingManager
             tickTime = timer.ElapsedMilliseconds;
             for (var i = 0; i < MAX_RADIOS; i++)
             {
-                var playerAudioLength = _playerRawQueues[i].Read(playerBuffer, 0, playerBuffer.Length);
+                var playerAudioLength = _playerRawQueues[i].Read(playerBuffer);
                 _playerFullQueues[i].WriteRawSamples(tickTime, playerBuffer, playerAudioLength);
 
-                var clientAudioLength = _clientRawQueues[i].Read(clientBuffer, 0, clientBuffer.Length);
+                var clientAudioLength = _clientRawQueues[i].Read(clientBuffer);
                 _clientFullQueues[i].WriteRawSamples(tickTime, clientBuffer, clientAudioLength);
             }
         }
@@ -177,16 +176,19 @@ internal class AudioRecordingManager
 
     private AudioRecordingWriterBase CreateWriter(IReadOnlyList<AudioRecordingStream> streams, int sampleRate, int maxSamples)
     {
+        // one that this computer's libsndfile can't write
         var desired = _context.Recording.RecordingFormat;
-        switch (desired)
-        {
-            case "mp3":
-                return new AudioRecordingLameWriter(streams, sampleRate, maxSamples, _context.Recording.RecordingQuality);
+        if (desired != "opus")
+            try
+            {
+                return new AudioRecordingSoundFileWriter(streams, sampleRate, maxSamples, desired);
+            }
+            catch (Exception e)
+            {
+                _logger.Warn(e, $"Cannot setup recording for type {desired} - falling back to opus.");
+            }
 
-            case "opus":
-            default:
-                return new AudioRecordingOpusWriter(streams, sampleRate, maxSamples);
-        }
+        return new AudioRecordingOpusWriter(streams, sampleRate, maxSamples);
     }
 
     public void Start(string clientGuid)
@@ -275,61 +277,84 @@ internal class AudioRecordingManager
         _thread?.Join(2000);
     }
 
-    public void AppendPlayerAudio(float[] transmission, int length, int radioId)
+    /// <summary>Whether it is worth preparing sound for the recording.</summary>
+    public bool IsRecording => !_stop && _context.Recording.RecordAudio;
+
+    public void AppendPlayerAudio(ReadOnlySpan<float> audio, int radioId)
     {
-        //only record if we need too
-        if (!_stop && _context.Recording.RecordAudio)
-            _playerRawQueues[radioId]?.Write(transmission, 0, length);
+        if (IsRecording) _playerRawQueues[radioId].Write(audio);
     }
 
-    internal void AppendClientAudio(int radioId, IReadOnlyList<TransmissionSegment> segments)
+    public void AppendClientAudio(ReadOnlySpan<float> audio, int radioId)
     {
-        if (_stop || _context.Recording.RecordAudio == false)
-            return;
-        
-        // Audio is preprocessed, all we need to do is run the filtering and mixdown.
-        var floatPool = ArrayPool<float>.Shared;
+        if (IsRecording) _clientRawQueues[radioId].Write(audio);
+    }
 
-        var mixLength = 0;
-        float[] mixBuffer = null;
-        var disallowedTone = _context.Recording.DisallowedAudioTone;
-        foreach (var segment in segments)
+    /// <summary>
+    ///     What may be recorded. Players who don't want that become silence, or a tone: that is how long they talked.
+    /// </summary>
+    internal RecordableFrames Filter(IReadOnlyList<TransmissionFrame> frames)
+    {
+        var filtered = new RecordableFrames(frames.Count);
+        try
         {
-            if (_context.TryGetClient(segment.Packet.OriginalClientGuid, out var client))
+            foreach (var frame in frames)
             {
-                var segmentSpan = segment.Audio.AsSpan();
-                if (mixLength < segmentSpan.Length)
-                {
-                    var resizedBuffer = floatPool.Rent(segmentSpan.Length);
-                    if (mixBuffer != null)
-                    {
-                        mixBuffer.AsSpan(0, mixLength).CopyTo(resizedBuffer);
-                        floatPool.Return(mixBuffer);
-                    }
+                if (!_context.TryGetClient(frame.OriginalClientGuid, out var client)) continue;
 
-                    // Make sure the newly allocated area is clear.
-                    resizedBuffer.AsSpan(mixLength, segmentSpan.Length - mixLength).Clear();
-                    mixBuffer = resizedBuffer;
-                    mixLength = segmentSpan.Length;
+                // Assume that client intends to record their outgoing transmissions
+                if (client.AllowRecord || frame.OriginalClientGuid == _clientGuid)
+                {
+                    filtered.Add(frame);
+                    continue;
                 }
 
-                if (client.AllowRecord
-                    || segment.Packet.OriginalClientGuid == _clientGuid) // Assume that client intends to record their outgoing transmissions
+                var replacement = new PooledArray<float>(frame.Audio.Length);
+                if (_context.Recording.DisallowedAudioTone)
+                    SampleMath.SineWaveOut(frame.Audio.Length, SampleRate, 0.25).CopyTo(replacement.Span);
+                else
+                    replacement.Span.Clear();
+                filtered.AddOwned(new TransmissionFrame
                 {
-                    SampleMath.MixArraysClipped(mixBuffer.AsSpan(0, segmentSpan.Length), segmentSpan);
-                }
-                else if (disallowedTone)
-                {
-                    var audioTone = SampleMath.SineWaveOut(segmentSpan.Length, SampleRate, 0.25);
-                    SampleMath.MixArraysClipped(mixBuffer.AsSpan(0, segmentSpan.Length), audioTone.AsSpan(0, audioTone.Length));
-                }
+                    Guid = frame.Guid,
+                    OriginalClientGuid = frame.OriginalClientGuid,
+                    Receiver = frame.Receiver,
+                    Audio = replacement
+                });
             }
-        }
 
-        if (mixLength > 0)
-        {
-            _clientRawQueues[radioId].Write(mixBuffer, 0, mixLength);
-            floatPool.Return(mixBuffer);
+            return filtered;
         }
+        catch
+        {
+            filtered.Dispose();
+            throw;
+        }
+    }
+}
+
+internal sealed class RecordableFrames(int capacity) : IDisposable
+{
+    private readonly List<TransmissionFrame> _frames = new(capacity);
+    private readonly List<TransmissionFrame> _owned = [];
+
+    public IReadOnlyList<TransmissionFrame> Frames => _frames;
+
+    public void Dispose()
+    {
+        foreach (var frame in _owned) frame.Dispose();
+        _owned.Clear();
+    }
+
+    public void Add(TransmissionFrame frame)
+    {
+        _frames.Add(frame);
+    }
+
+    /// <summary>One that nobody else disposes.</summary>
+    public void AddOwned(TransmissionFrame frame)
+    {
+        _owned.Add(frame);
+        _frames.Add(frame);
     }
 }

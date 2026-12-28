@@ -4,9 +4,12 @@
     "net10.0": {
       "NAudio.Core": {
         "type": "Direct",
-        "requested": "[2.4.0, )",
-        "resolved": "2.4.0",
-        "contentHash": "VDXi1Wp1CUFgMxYyyajaG8sM9c9v5Mf2AdJkYUnksqwENSqVlrXsPe9l/mG55pNIv9eMYXGHiIxVuhS7+a3BQg=="
+        "requested": "[3.4.0, )",
+        "resolved": "3.4.0",
+        "contentHash": "O3zk7vTHEqe1escA5HSZKf8AxLVnlJd53MHrfYVsq6ejnveksW7Yg4PJzb4T1tfiNBabAY75Xng1Bfa+XOXdMQ==",
+        "dependencies": {
+          "System.Numerics.Tensors": "9.0.0"
+        }
       },
       "NLog": {
         "type": "Direct",
@@ -19,11 +22,17 @@
         "resolved": "2.2.2",
         "contentHash": "2B9YmHPKO+k7YpAAnqmiXwiMJnfjfj1C868RszOll2iZWLnGTAiC1q21L/d7CvTan7T+hyqU8dR0Dcy3cpjVfQ=="
       },
+      "System.Numerics.Tensors": {
+        "type": "Transitive",
+        "resolved": "9.0.0",
+        "contentHash": "hyJB4UlpAi19Xr9AXzu2NuagKC4lPfHObNMEAA0HmqFz2rX7wKgzeYzO/jM/eBHDhnUGFFEjk5cOoJaxqg5J4A=="
+      },
       "srs.audio": {
         "type": "Project",
         "dependencies": {
           "Concentus.Oggfile": "[1.0.7, )",
-          "NAudio.Core": "[2.4.0, )",
+          "NAudio.Core": "[3.4.0, )",
+          "NAudio.SoundFile": "[3.4.0, )",
           "NLog": "[6.2.1, )",
           "SRS.Protocol": "[1.0.0, )"
         }
@@ -31,7 +40,7 @@
       "srs.audio.devices": {
         "type": "Project",
         "dependencies": {
-          "NAudio.Core": "[2.4.0, )",
+          "NAudio.Core": "[3.4.0, )",
           "NLog": "[6.2.1, )"
         }
       },
@@ -75,6 +84,15 @@
         "contentHash": "rKWtI5oiTWqK2ol1aWvIT1BRTPi07Uo1hAet0ysQoZQqFo/mxBRwr+ERw89fIdkL3tbMf3ncoW7b3HDGx8Sk4g==",
         "dependencies": {
           "Concentus": "2.2.2"
+        }
+      },
+      "NAudio.SoundFile": {
+        "type": "CentralTransitive",
+        "requested": "[3.4.0, )",
+        "resolved": "3.4.0",
+        "contentHash": "pR8Yeor1tTadpuk0p1Ck6wgVj6qkrKrm0vXlQ850K9J7fuv1Ts/6k6BADoqJG4OZIv0/hOik/39IpJKv5Xhoiw==",
+        "dependencies": {
+          "NAudio.Core": "3.4.0"
         }
       }
     },

@@ -205,7 +205,7 @@ public class SendOnlyClientTests
     [TestMethod]
     public void SoundIsEncodedTheSameHoweverItComes()
     {
-        var sound = Enumerable.Range(0, 640 * 5 + 100).Select(i => (short)(9000 * Math.Sin(i * 0.07))).ToArray();
+        var sound = Enumerable.Range(0, 640 * 5 + 100).Select(i => (float)(0.27 * Math.Sin(i * 0.07))).ToArray();
         var whole = Encode(sound.Length);
         Assert.HasCount(6, whole);
         foreach (var size in new[] { 1, 160, 641 })
@@ -251,4 +251,4 @@ public class SendOnlyClientTests
             ? client.RadioInfo?.radios[1].freq ?? 0
             : 0;
     }
-}
+}

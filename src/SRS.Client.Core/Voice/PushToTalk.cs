@@ -1,6 +1,9 @@
 ﻿using System;
 using System.Collections.Generic;
+using System.Threading;
 using SRS.Protocol;
+using SRS.Radios;
+using SRS.Radios.State;
 using SRS.Settings.Input;
 
 namespace SRS.Client.Core.Voice;
@@ -20,6 +23,7 @@ namespace SRS.Client.Core.Voice;
 /// </summary>
 public sealed class PushToTalk(ClientSession session)
 {
+    private readonly Lock _showing = new();
     private long _firstPress = -1; // to delay the start
     private volatile bool _intercom;
     private long _lastPress; // to bridge gaps of worn out buttons
@@ -66,6 +70,7 @@ public sealed class PushToTalk(ClientSession session)
         {
             _radioKey = false;
             _lastPress = -1;
+            ShowSending();
             return;
         }
 
@@ -78,6 +83,7 @@ public sealed class PushToTalk(ClientSession session)
 
         _intercom = intercom;
         _radioKey = radio;
+        ShowSending();
 
         void Press()
         {
@@ -86,8 +92,31 @@ public sealed class PushToTalk(ClientSession session)
         }
     }
 
+    /// <summary>For an open microphone on the intercom: somebody speaks.</summary>
+    internal bool IsSpeaking { get; set; }
+
+    /// <summary>What the player says now would get to the server.</summary>
+    internal Func<bool>? CanSend { get; init; }
+
+    /// <summary>Shows the radio as sending, or not, as soon as the player talks. Its tones follow from that.</summary>
+    internal void ShowSending()
+    {
+        lock (_showing)
+        {
+            var radios = session.Player.Radios; // the same all along
+            var on = -1;
+            var sends = CanSend?.Invoke() == true && radios.IsCurrent() && !session.TransmitInhibited &&
+                        TransmitDecision.Decide(radios, Radio, Intercom, () => IsSpeaking, out on).Count > 0;
+
+            var shown = session.Player.Sending;
+            if (!sends) on = shown.SendingOn;
+            if (shown.IsSending != sends || shown.SendingOn != on)
+                session.Player.Sending = new RadioSendingState { IsSending = sends, SendingOn = on };
+        }
+    }
+
     private static double MillisecondsSince(long ticks)
     {
         return new TimeSpan(MonotonicClock.Ticks - ticks).TotalMilliseconds;
     }
-}
+}

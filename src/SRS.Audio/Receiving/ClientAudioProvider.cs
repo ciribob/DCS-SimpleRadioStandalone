@@ -1,187 +1,128 @@
-﻿using System;
-using System.Buffers;
+using System;
 using System.Collections.Generic;
-using System.Numerics;
-using System.Runtime.InteropServices;
-using NAudio.Wave;
+using System.Numerics.Tensors;
+using NLog;
 using SRS.Audio.Dsp;
 using SRS.Audio.Effects;
 using SRS.Audio.Mixing;
-using SRS.Audio.ThirdParty.Speex;
 using SRS.Protocol;
 using SRS.Protocol.Player;
 
 namespace SRS.Audio.Receiving;
 
-internal class ClientAudioProvider : AudioProvider
+/// <summary>
+///     The voice of one sender. Its packets can come at any time and in any order; <see cref="Tick" /> hands out the sound
+///     evenly, to every radio that receives it.
+/// </summary>
+internal sealed class ClientAudioProvider : IDisposable
 {
-    private readonly Random _random = new();
-    public static readonly int MaxSamples = Constants.OUTPUT_SAMPLE_RATE * 120 / 1000; // 120ms is the max opus frame size.
-
-    //progress per radio
-    private readonly Dictionary<string, int>[] _ambientEffectProgress;
-
-    private readonly AudioEffectLibrary _audioEffectProvider;
-    private readonly ClientTransmissionPipelineProvider _pipeline;
-
+    private static readonly Logger Logger = LogManager.GetCurrentClassLogger();
+    private readonly Dictionary<string, int> _ambientProgress = new();
     private readonly IClientAudioContext _context;
-    private readonly SpeexPreprocessorProvider _preprocessProvider = new SpeexPreprocessorProvider();
+    private readonly VoiceJitterBuffer _jitter = new();
 
-    public ClientAudioProvider(IClientAudioContext context)
+    // #FIXME: This should be one per emitter radio, not one per receiving radios.
+    private readonly ClientTransmissionPipelineProvider[] _pipelines =
+        new ClientTransmissionPipelineProvider[Constants.MAX_RADIOS];
+
+    private readonly Random _random = new();
+    private readonly Func<int, ITransmissionFrameSink> _receivers;
+
+    /// <param name="receivers">Finds the radio with a number, or null.</param>
+    public ClientAudioProvider(IClientAudioContext context, Func<int, ITransmissionFrameSink> receivers)
     {
         _context = context;
-        _audioEffectProvider = context.Sounds.Effects;
-        _pipeline = new ClientTransmissionPipelineProvider(context);
-
-        var radios = Constants.MAX_RADIOS;
-        VoiceJitterBuffer =
-                new VoiceJitterBuffer[radios];
-
-        for (var i = 0; i < radios; i++)
-            VoiceJitterBuffer[i] =
-                new VoiceJitterBuffer(new WaveFormat(Constants.OUTPUT_SAMPLE_RATE, 1));
-
-
-        _ambientEffectProgress = new Dictionary<string, int>[radios];
-
-        for (var i = 0; i < radios; i++) _ambientEffectProgress[i] = new Dictionary<string, int>();
+        _receivers = receivers;
     }
-
-    private VoiceJitterBuffer[] VoiceJitterBuffer { get; }
 
     /// <summary>When its last packet came, as <see cref="MonotonicClock" /> ticks.</summary>
     internal long LastHeard { get; set; }
 
-    public override int AddClientAudioSamples(ClientAudio audio)
+    public void Dispose()
     {
-        //sort out volume
-
-        var newTransmission = LikelyNewTransmission();
-
-        using var pcmFloats = new PooledArray<float>(MaxSamples);
-        var decodedLength = 0;
-        // Target buffer contains at least one frame.
-        try
-        {
-            decodedLength = _decoder.DecodeFloat(audio.EncodedAudio, new Memory<float>(pcmFloats.Array, 0, pcmFloats.Length), newTransmission);
-            if (decodedLength <= 0)
-            {
-                Logger.Info("Failed to decode audio from Packet for client");
-                return 0;
-            }
-        }
-        catch (Exception e)
-        {
-            Logger.Warn(e, "Error decoding audio packet.");
-            return 0;
-        }
-
-        LastUpdate = MonotonicClock.Ticks;
-
-        // Give it a 'real' array for returning.
-        // Most of the time, we shouldn't need 120ms of audio, typically more 20-40ms.
-        var decodedAudio = new float[decodedLength];
-        pcmFloats.Array.AsSpan(0, decodedLength).CopyTo(decodedAudio.AsSpan(0, decodedLength));
-        // here the sound comes in whole frames. Devices can read any amount
-        _preprocessProvider.Process(decodedAudio, _context.Voices);
-
-        //return and skip jitter buffer if its passthrough as its local mic
-        var jitter = new JitterBufferAudio
-        {
-            Audio = decodedAudio,
-            PacketNumber = audio.PacketNumber,
-            Packet = audio with { Ambient = audio.Ambient.Copy() }
-        };
-
-        VoiceJitterBuffer[audio.ReceivedRadio].AddSamples(jitter);
-        return decodedLength;
+        _jitter.Dispose();
     }
 
-    // #TODO: Move to dedicated audio provider.
-    private void AddCockpitAmbientAudio(int receiveRadio, Modulation modulation, Ambient ambient, Span<float> pcmAudio)
+    /// <summary>From any thread.</summary>
+    public void AddClientAudioSamples(ClientAudio audio)
     {
-        //Add cockpit effect - but not for Intercom unless you specifically opt in
-        //for MIDS - disable ambient volume for now
-        var settings = _context.Effects;
-        if (!settings.AmbientCockpitNoise || (modulation == Modulation.INTERCOM && !settings.AmbientCockpitIntercomNoise) 
-                                         || modulation == Modulation.MIDS)
-            return;
-
-        var abType = ambient?.abType;
-
-        if (string.IsNullOrEmpty(abType)) return;
-
-        var effect = _audioEffectProvider.GetAmbientEffect(abType);
-        
-        var vol = (float) Decibels.DecibelsToLinear(Decibels.GetTargetdB( effect.RMS,ambient.vol));
-        
-        var ambientEffectProg = _ambientEffectProgress[receiveRadio];
-
-        if (effect is { Loaded: true, AudioEffectFloat.Length: > 0 })
-        {
-            var cockpitVolume = Decibels.ConvertRadioVolumeSlider(settings.AmbientCockpitNoiseVolume, true);
-            ambientEffectProg[abType] = VoiceMath.MixLoop(pcmAudio, effect.AudioEffectFloat, vol * cockpitVolume,
-                ambientEffectProg.GetValueOrDefault(abType, 0));
-        }
+        _jitter.AddSamples(audio with { Ambient = audio.Ambient?.Copy() });
     }
 
-    // #TODO: Move to dedicated audio provider.
-    private void AdjustVolumeForLoss(Modulation modulation, double rangeLoss, float lineOfSightLoss, Span<float> pcmAudio)
-    {
-        if (modulation == Modulation.MIDS || modulation == Modulation.SATCOM || modulation == Modulation.INTERCOM)
-            return;
-
-        VoiceMath.Multiply(pcmAudio, VoiceMath.VolumeAfterLoss(rangeLoss, lineOfSightLoss));
-    }
-
-    private void AddEncryptionFailureEffect(Span<float> pcmAudio)
-    {
-        for (var i = 0; i < pcmAudio.Length; i++) pcmAudio[i] = RandomFloat();
-    }
-
-
-    private float RandomFloat()
-    {
-        //random float at max volume at eights
-        var f = _random.Next(-32768 / 8, 32768 / 8) / (float)32768;
-        f = Math.Clamp(f, -1f, 1f);
-
-        return f;
-    }
-
+    /// <summary>Forgets what hasn't been played.</summary>
     public void Clear()
     {
-        foreach (var buffer in VoiceJitterBuffer) buffer.Clear();
+        _jitter.Clear();
     }
 
-    public TransmissionSegment Read(int radioId, int desired)
+    /// <summary>Passes on the next stretch of sound, if there is any. Always from the same thread.</summary>
+    public void Tick(TimeSpan duration)
     {
-        if (desired == 0)
-            return null;
+        using var frame = _jitter.Read(duration);
+        // most of the time nobody talks
+        if (frame.Voice.Length == 0) return;
 
-        var transmission = VoiceJitterBuffer[radioId].Read(desired);
-        if (transmission.PCMAudioLength == 0)
-            return null;
+        // what the microphone of the sender picked up, the same for all radios
+        using var ambient = new PooledArray<float>(frame.Voice.Length);
+        ambient.Span.Clear();
+        AddCockpitAmbientAudio(frame.Descriptor.Ambient, ambient.Span);
 
-        var packet = transmission.Packet;
-        var segment = new TransmissionSegment(transmission);
-
-        var segmentAudio = segment.Audio.AsSpan();
-        if (packet.Decryptable)
+        foreach (var receiver in frame.Descriptor.Receivers)
         {
-            
-            //adjust for LOS + Distance + Volume
-            AdjustVolumeForLoss(packet.Modulation, packet.RangeLoss, packet.LineOfSightLoss, segmentAudio);
-            AddCockpitAmbientAudio(packet.ReceivedRadio, packet.Modulation, packet.Ambient, segmentAudio);
+            var id = receiver.ReceivedRadio;
+            if (id < 0 || id >= _pipelines.Length || _receivers(id) is not { } radio) continue;
+
+            var transmission = new TransmissionFrame
+            {
+                Guid = frame.Descriptor.Guid,
+                OriginalClientGuid = frame.Descriptor.OriginalClientGuid,
+                Receiver = receiver,
+                Audio = new PooledArray<float>(frame.Voice.Length) // the transmission owns it
+            };
+            try
+            {
+                Fill(transmission.Audio.Span, receiver, frame.Voice.Span, ambient.Span);
+                _pipelines[id] ??= new ClientTransmissionPipelineProvider(_context);
+                _pipelines[id].Process(transmission);
+                radio.AddTransmissionFrame(transmission);
+            }
+            catch (Exception e)
+            {
+                Logger.Warn(e, $"Processing failure on {id}");
+                transmission.Dispose();
+            }
         }
+    }
+
+    private void Fill(Span<float> audio, ClientAudioReceiver receiver, ReadOnlySpan<float> voice,
+        ReadOnlySpan<float> ambient)
+    {
+        if (!receiver.Decryptable)
+        {
+            // noise at an eighth of the maximum volume
+            foreach (ref var sample in audio) sample = _random.Next(-32768 / 8, 32768 / 8) / 32768f;
+            return;
+        }
+
+        // not on the intercom unless the player wants that, and never with MIDS
+        var settings = _context.Effects;
+        if (settings.AmbientCockpitNoise && receiver.Modulation != Modulation.MIDS &&
+            (receiver.Modulation != Modulation.INTERCOM || settings.AmbientCockpitIntercomNoise))
+            TensorPrimitives.Add(voice, ambient, audio);
         else
-        {
-            AddEncryptionFailureEffect(segmentAudio);
-        }
+            voice.CopyTo(audio);
+    }
 
-        _pipeline.Process(packet, segmentAudio);
+    private void AddCockpitAmbientAudio(Ambient ambient, Span<float> audio)
+    {
+        if (string.IsNullOrEmpty(ambient?.abType)) return;
 
-        VoiceJitterBuffer[radioId].Dispose(ref transmission);
-        return segment;
+        var effect = _context.Sounds.Effects.GetAmbientEffect(ambient.abType);
+        if (effect is not { Loaded: true, AudioEffectFloat.Length: > 0 }) return;
+
+        var volume = (float)Decibels.DecibelsToLinear(Decibels.GetTargetdB(effect.RMS, ambient.vol)) *
+                     Decibels.ConvertRadioVolumeSlider(_context.Effects.AmbientCockpitNoiseVolume, true);
+        _ambientProgress[ambient.abType] = VoiceMath.MixLoop(audio, effect.AudioEffectFloat, volume,
+            _ambientProgress.GetValueOrDefault(ambient.abType, 0));
     }
 }

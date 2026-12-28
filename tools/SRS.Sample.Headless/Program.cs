@@ -84,7 +84,7 @@ public static class Program
         Console.WriteLine("Voice works");
 
         var heard = new float[(int)(48000 * 2 * Step.TotalSeconds)]; // 48 kHz stereo
-        var spoken = new short[(int)(16000 * Step.TotalSeconds)]; // 16 kHz mono
+        var spoken = new float[(int)(16000 * Step.TotalSeconds)]; // 16 kHz mono
         var position = 0;
         var receiving = false;
         var frames = sendFor / Step;
@@ -94,12 +94,12 @@ public static class Program
         {
             if (frame < frames)
                 for (var i = 0; i < spoken.Length; i++, position++)
-                    spoken[i] = (short)(8000 * Math.Sin(position * 2 * Math.PI * 440 / 16000));
+                    spoken[i] = (float)(0.25 * Math.Sin(position * 2 * Math.PI * 440 / 16000));
             else Array.Clear(spoken);
             voice.PushToTalk.Update(frame < frames ? [InputBinding.Ptt] : []);
             voice.Microphone.Add(spoken);
 
-            voice.Mixer.Output.Read(heard, 0, heard.Length);
+            voice.Mixer.Output.Read(heard);
             var state = client.Session.Player.Receiving[1];
             var now = state is { IsReceiving: true };
             if (now != receiving)
@@ -107,4 +107,4 @@ public static class Program
             receiving = now;
         }
     }
-}
+}

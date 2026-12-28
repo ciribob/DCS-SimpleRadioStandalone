@@ -42,6 +42,43 @@ internal sealed class SessionAudioContext(ClientSession session) : IClientAudioC
         return known;
     }
 
+    public bool IsSending => session.Player.Sending.IsSending;
+
+    public TunedRadio Radio(int radio)
+    {
+        var tuned = session.Player.Radios.radios[radio];
+        var sending = session.Player.Sending;
+        return new TunedRadio(tuned.freq, tuned.modulation, tuned.enc, tuned.model,
+            sending.IsSending && sending.SendingOn == radio);
+    }
+
+    public void Receiving(int radio, string sender, bool onGuard)
+    {
+        var showName = session.Server.Current.ShowTransmitterName && session.Settings.Current.ShowTransmitterName;
+        session.Player.Receiving[radio] = new RadioReceivingState
+        {
+            ReceivedOn = radio,
+            IsSecondary = onGuard,
+            LastReceivedAt = MonotonicClock.Ticks,
+            Sender = sender,
+            SentBy = showName && TryGetClient(sender, out var client) ? client.Name : ""
+        };
+    }
+
+    public void ReceivingEnded(int radio)
+    {
+        if (session.Player.Receiving[radio] is not { IsReceiving: true } heard) return;
+        session.Player.Receiving[radio] = new RadioReceivingState
+        {
+            ReceivedOn = radio,
+            IsSecondary = heard.IsSecondary,
+            LastReceivedAt = heard.LastReceivedAt,
+            Sender = heard.Sender,
+            SentBy = heard.SentBy,
+            HasEnded = true
+        };
+    }
+
     private FromSettings OfSettings()
     {
         var settings = session.Settings.Current;
@@ -74,7 +111,6 @@ internal sealed class SessionAudioContext(ClientSession session) : IClientAudioC
             HaveQuickToneVolume = profile.HaveQuickToneVolume,
             RadioBackgroundNoise = profile.RadioBackgroundNoise,
             NoiseGainDb = profile.NoiseGainDb,
-            HfNoiseGainDb = profile.HfNoiseGainDb,
             AmbientCockpitNoise = profile.AmbientCockpitNoise,
             AmbientCockpitNoiseVolume = profile.AmbientCockpitNoiseVolume,
             AmbientCockpitIntercomNoise = profile.AmbientCockpitIntercomNoise,
@@ -89,10 +125,7 @@ internal sealed class SessionAudioContext(ClientSession session) : IClientAudioC
         {
             IncomingAudioAGC = settings.IncomingAudioAGC,
             IncomingAudioAGCTarget = settings.IncomingAudioAGCTarget,
-            IncomingAudioAGCDecrement = settings.IncomingAudioAGCDecrement,
-            IncomingAudioAGCLevelMax = settings.IncomingAudioAGCLevelMax,
-            IncomingAudioDenoise = settings.IncomingAudioDenoise,
-            IncomingAudioDenoiseAttenuation = settings.IncomingAudioDenoiseAttenuation
+            IncomingAudioAGCLevelMax = settings.IncomingAudioAGCLevelMax
         };
     }
 
@@ -102,7 +135,6 @@ internal sealed class SessionAudioContext(ClientSession session) : IClientAudioC
         {
             RecordAudio = settings.RecordAudio,
             SingleFileMixdown = settings.SingleFileMixdown,
-            RecordingQuality = settings.RecordingQuality,
             RecordingFormat = settings.RecordingFormat,
             DisallowedAudioTone = settings.DisallowedAudioTone
         };

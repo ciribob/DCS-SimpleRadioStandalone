@@ -163,6 +163,11 @@ radios from DCS.radios[].secFreq: Double
 radios from DCS.radios[].simul: Boolean
 radios from DCS.radios[].volMode: 0=COCKPIT, 1=OVERLAY
 radios from DCS.radios[].volume: Single
+radios from DCS.radios[].IsReceiving (only written): Boolean
+radios from DCS.radios[].ReceivedFrom (only written): String
+radios from DCS.radios[].IsReceivingSecondary (only written): Boolean
+radios from DCS.radios[].ReceivedSecondaryFrom (only written): String
+radios from DCS.radios[].IsSending (only written): Boolean
 radios from DCS.seat: Int32
 radios from DCS.selected: Int16
 radios from DCS.simultaneousTransmission: Boolean
@@ -220,6 +225,11 @@ state for programs.RadioInfo.radios[].secFreq: Double
 state for programs.RadioInfo.radios[].simul: Boolean
 state for programs.RadioInfo.radios[].volMode: 0=COCKPIT, 1=OVERLAY
 state for programs.RadioInfo.radios[].volume: Single
+state for programs.RadioInfo.radios[].IsReceiving (only written): Boolean
+state for programs.RadioInfo.radios[].ReceivedFrom (only written): String
+state for programs.RadioInfo.radios[].IsReceivingSecondary (only written): Boolean
+state for programs.RadioInfo.radios[].ReceivedSecondaryFrom (only written): String
+state for programs.RadioInfo.radios[].IsSending (only written): Boolean
 state for programs.RadioInfo.seat: Int32
 state for programs.RadioInfo.selected: Int16
 state for programs.RadioInfo.simultaneousTransmission: Boolean
@@ -238,6 +248,7 @@ state for programs.RadioReceivingState[].SentBy: String
 state for programs.RadioReceivingState[].IsReceiving (only written): Boolean
 state for programs.ClientCountConnected: Int32
 state for programs.TunedClients[]: Int32
+state for programs.TransmitterNames: any names
 
 line of sight to DCS.id: String
 line of sight to DCS.lat: Double

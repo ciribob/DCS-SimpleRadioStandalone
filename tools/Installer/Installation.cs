@@ -247,6 +247,7 @@ internal sealed class Installation
             DeleteFileIfExists(programPath + "\\Client\\libmp3lame.dll");
             DeleteFileIfExists(programPath + "\\Client\\opus.dll");
             DeleteFileIfExists(programPath + "\\Client\\sni.dll");
+            DeleteFileIfExists(programPath + "\\Client\\sndfile.dll");
             DeleteFileIfExists(programPath + "\\Client\\speexdsp.dll");
             DeleteFileIfExists(programPath + "\\Client\\SR-ClientRadio.exe");
             DeleteFileIfExists(programPath + "\\Client\\WebRtcVad.dll");

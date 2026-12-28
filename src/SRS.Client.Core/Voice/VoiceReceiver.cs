@@ -85,42 +85,29 @@ internal sealed class VoiceReceiver(
                 server.DistanceLimitEnabled));
         if (receiving.Count == 0) return;
 
+        // a muted player can still be retransmitted: others didn't mute them
         if (transmitter is not { Muted: true })
-            for (var i = 0; i < receiving.Count; i++)
+            output.Play(new ClientAudio
             {
-                var state = receiving[i].ReceivingState;
-                session.Player.Receiving[state.ReceivedOn] = new RadioReceivingState
-                {
-                    IsSecondary = state.IsSecondary,
-                    IsSimultaneous = i > 0,
-                    LastReceivedAt = MonotonicClock.Ticks,
-                    ReceivedOn = state.ReceivedOn,
-                    SentBy = server.ShowTransmitterName && session.Settings.Current.ShowTransmitterName
-                        ? transmitter?.Name ?? ""
-                        : ""
-                };
-
+                ClientGuid = packet.Guid,
+                OriginalClientGuid = packet.OriginalClientGuid,
+                EncodedAudio = packet.AudioPart1Bytes,
+                PacketNumber = packet.PacketNumber,
+                UnitId = packet.UnitId,
+                Ambient = transmitter?.RadioInfo?.ambient ?? new Ambient(),
                 // one radio is enough, unless transmissions on the same frequency should disturb each other
-                if (i > 0 && !server.RealisticRadioRxInterference) continue;
-
-                output.Play(Describe(packet, receiving[i], transmitter) with
-                {
-                    NoAudioEffects = server.RadioEffectOverride && globalFrequencies.Contains(receiving[i].Frequency)
-                });
-            }
+                Receivers = receiving.Take(server.RealisticRadioRxInterference ? receiving.Count : 1)
+                    .Select(on => Describe(on,
+                        server.RadioEffectOverride && globalFrequencies.Contains(on.Frequency))).ToArray()
+            });
 
         Retransmit(packet, radios, receiving, server.RetransmissionNodeLimit, globalFrequencies);
     }
 
-    private static ClientAudio Describe(UDPVoicePacket packet, RadioReceivingPriority on, ClientData? transmitter)
+    private static ClientAudioReceiver Describe(RadioReceivingPriority on, bool noEffects)
     {
-        return new ClientAudio
+        return new ClientAudioReceiver
         {
-            ClientGuid = packet.Guid,
-            OriginalClientGuid = packet.OriginalClientGuid,
-            EncodedAudio = packet.AudioPart1Bytes,
-            PacketNumber = packet.PacketNumber,
-            UnitId = packet.UnitId,
             Frequency = on.Frequency,
             Modulation = (Modulation)on.Modulation,
             Volume = Decibels.ConvertRadioVolumeSlider(on.ReceivingRadio.volume),
@@ -128,9 +115,8 @@ internal sealed class VoiceReceiver(
             Encryption = on.Encryption,
             Decryptable = on.Decryptable,
             IsSecondary = on.ReceivingState.IsSecondary,
-            RangeLoss = on.ReceivingPowerLossPercent,
-            LineOfSightLoss = on.LineOfSightLoss,
-            Ambient = transmitter?.RadioInfo?.ambient ?? new Ambient()
+            NoAudioEffects = noEffects,
+            ReceivedPowerDbm = on.ReceivedPowerDbm
         };
     }
 

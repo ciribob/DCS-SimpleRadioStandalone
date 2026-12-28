@@ -52,7 +52,12 @@
         "secFreq": 0,
         "simul": false,
         "volMode": 0,
-        "volume": 0.8
+        "volume": 0.8,
+        "IsReceiving": false,
+        "ReceivedFrom": "",
+        "IsReceivingSecondary": false,
+        "ReceivedSecondaryFrom": "",
+        "IsSending": false
       },
       {
         "IntercomUnitId": 0,
@@ -75,7 +80,12 @@
         "secFreq": 0,
         "simul": false,
         "volMode": 1,
-        "volume": 1
+        "volume": 1,
+        "IsReceiving": false,
+        "ReceivedFrom": "",
+        "IsReceivingSecondary": false,
+        "ReceivedSecondaryFrom": "",
+        "IsSending": false
       },
       {
         "IntercomUnitId": 0,
@@ -98,7 +108,12 @@
         "secFreq": 0,
         "simul": false,
         "volMode": 1,
-        "volume": 0.7
+        "volume": 0.7,
+        "IsReceiving": false,
+        "ReceivedFrom": "",
+        "IsReceivingSecondary": false,
+        "ReceivedSecondaryFrom": "",
+        "IsSending": false
       },
       {
         "IntercomUnitId": 0,
@@ -121,7 +136,12 @@
         "secFreq": 0,
         "simul": false,
         "volMode": 0,
-        "volume": 1
+        "volume": 1,
+        "IsReceiving": false,
+        "ReceivedFrom": "",
+        "IsReceivingSecondary": false,
+        "ReceivedSecondaryFrom": "",
+        "IsSending": false
       },
       {
         "IntercomUnitId": 0,
@@ -144,7 +164,12 @@
         "secFreq": 243000000,
         "simul": false,
         "volMode": 0,
-        "volume": 0.3
+        "volume": 0.3,
+        "IsReceiving": false,
+        "ReceivedFrom": "",
+        "IsReceivingSecondary": false,
+        "ReceivedSecondaryFrom": "",
+        "IsSending": false
       },
       {
         "IntercomUnitId": 0,
@@ -167,7 +192,12 @@
         "secFreq": 0,
         "simul": true,
         "volMode": 1,
-        "volume": 0.4
+        "volume": 0.4,
+        "IsReceiving": false,
+        "ReceivedFrom": "",
+        "IsReceivingSecondary": false,
+        "ReceivedSecondaryFrom": "",
+        "IsSending": false
       },
       {
         "IntercomUnitId": 0,
@@ -190,7 +220,12 @@
         "secFreq": 0,
         "simul": true,
         "volMode": 0,
-        "volume": 0.5
+        "volume": 0.5,
+        "IsReceiving": false,
+        "ReceivedFrom": "",
+        "IsReceivingSecondary": false,
+        "ReceivedSecondaryFrom": "",
+        "IsSending": false
       },
       {
         "IntercomUnitId": 0,
@@ -213,7 +248,12 @@
         "secFreq": 243000000,
         "simul": false,
         "volMode": 0,
-        "volume": 1
+        "volume": 1,
+        "IsReceiving": false,
+        "ReceivedFrom": "",
+        "IsReceivingSecondary": false,
+        "ReceivedSecondaryFrom": "",
+        "IsSending": false
       },
       {
         "IntercomUnitId": 0,
@@ -236,7 +276,12 @@
         "secFreq": 0,
         "simul": false,
         "volMode": 0,
-        "volume": 1
+        "volume": 1,
+        "IsReceiving": false,
+        "ReceivedFrom": "",
+        "IsReceivingSecondary": false,
+        "ReceivedSecondaryFrom": "",
+        "IsSending": false
       },
       {
         "IntercomUnitId": 0,
@@ -259,7 +304,12 @@
         "secFreq": 0,
         "simul": true,
         "volMode": 1,
-        "volume": 0.3
+        "volume": 0.3,
+        "IsReceiving": false,
+        "ReceivedFrom": "",
+        "IsReceivingSecondary": false,
+        "ReceivedSecondaryFrom": "",
+        "IsSending": false
       },
       {
         "IntercomUnitId": 0,
@@ -282,7 +332,12 @@
         "secFreq": 0,
         "simul": false,
         "volMode": 0,
-        "volume": 0.5
+        "volume": 0.5,
+        "IsReceiving": false,
+        "ReceivedFrom": "",
+        "IsReceivingSecondary": false,
+        "ReceivedSecondaryFrom": "",
+        "IsSending": false
       }
     ],
     "seat": 0,
@@ -323,5 +378,6 @@
     0,
     0,
     0
-  ]
+  ],
+  "TransmitterNames": {}
 }

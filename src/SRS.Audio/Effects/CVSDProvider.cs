@@ -1,28 +1,29 @@
-﻿using NAudio.Wave;
+﻿using System;
+using NAudio.Effects;
+using NAudio.Wave;
 using SRS.Audio.Codecs;
 
 namespace SRS.Audio.Effects;
 
-internal class CVSDProvider : ISampleProvider
+internal sealed class CVSDProvider : AudioEffect
 {
-    private readonly ISampleProvider _source;
-    private readonly CVSD _cvsd = new CVSD();
+    private CVSD _cvsd = new CVSD();
 
-    public WaveFormat WaveFormat => _source.WaveFormat;
-
-    public CVSDProvider(ISampleProvider source)
+    protected override void OnConfigure(WaveFormat format)
     {
-        _source = source;
     }
 
-    public int Read(float[] buffer, int offset, int count)
+    protected override void ProcessBlock(Span<float> buffer)
     {
-        var samplesRead = _source.Read(buffer, offset, count);
-        for (int i = 0; i < samplesRead; ++i)
+        for (var i = 0; i < buffer.Length; ++i)
         {
-            buffer[offset + i] = _cvsd.Transform(buffer[offset + i]);
+            buffer[i] = _cvsd.Transform(buffer[i]);
         }
-
-        return samplesRead;
     }
-}
+
+    public override void Reset()
+    {
+        base.Reset();
+        _cvsd = new();
+    }
+}

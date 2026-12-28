@@ -5,13 +5,12 @@ namespace SRS.Audio;
 /// <summary>Whether and how transmissions are recorded. Never changes in place.</summary>
 public sealed record RecordingOptions
 {
-    public static IReadOnlyList<string> Formats { get; } = ["mp3", "opus"];
+    /// <summary>What this computer can write.</summary>
+    public static IReadOnlyList<string> Formats { get; } =
+        ["opus", .. Recording.AudioRecordingSoundFileWriter.SupportedFormats()];
 
     public bool RecordAudio { get; init; }
     public bool SingleFileMixdown { get; init; }
-
-    /// <summary>For MP3: the name of a LAME preset.</summary>
-    public string RecordingQuality { get; init; } = "V3";
 
     public string RecordingFormat { get; init; } = "mp3";
 

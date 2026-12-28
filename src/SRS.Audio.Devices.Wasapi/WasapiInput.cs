@@ -1,4 +1,5 @@
 ﻿using System;
+using System.Runtime.InteropServices;
 using System.Runtime.Versioning;
 using NAudio.CoreAudioApi;
 using NAudio.Wave;
@@ -6,55 +7,64 @@ using NLog;
 
 namespace SRS.Audio.Devices.Wasapi;
 
+/// <summary>A microphone, in the mode for conversations. Windows converts to the format that is wanted.</summary>
 [SupportedOSPlatform("windows")]
 internal sealed class WasapiInput : IAudioStream
 {
     private static readonly Logger Logger = LogManager.GetCurrentClassLogger();
-    private readonly WasapiCapture _capture;
     private readonly AudioCaptured _captured;
-    private readonly bool _managedResampler;
-    private readonly WaveFormat _wanted;
+    private readonly WasapiRecorder _recorder;
     private volatile bool _disposed;
-    private EventDrivenResampler? _resampler;
+    private float[] _silence = [];
 
-    public WasapiInput(MMDevice device, int sampleRate, AudioCaptured captured, bool managedResampler)
+    public WasapiInput(MMDevice device, int sampleRate, AudioCaptured captured)
     {
         _captured = captured;
-        _managedResampler = managedResampler;
-        _wanted = new WaveFormat(sampleRate, 16, 1);
-
-        _capture = new WasapiCapture(device, true) { ShareMode = AudioClientShareMode.Shared };
-        _capture.DataAvailable += OnDataAvailable;
-        _capture.RecordingStopped += OnStopped;
+        _recorder = new WasapiRecorderBuilder()
+            .WithDevice(device)
+            .WithLowLatency()
+            .WithCommunicationsMode()
+            .WithSharedMode()
+            .WithEventSync()
+            .WithFormat(WaveFormat.CreateIeeeFloatWaveFormat(sampleRate, 1))
+            .Build();
+        _recorder.DataAvailable += OnDataAvailable;
+        _recorder.RecordingStopped += OnStopped;
     }
 
     public event Action<Exception>? Failed;
 
     public void Start()
     {
-        _capture.StartRecording();
+        _recorder.StartRecording();
+        Logger.Info($"Recording {_recorder.DeviceFriendlyName}, {_recorder.LatencyMilliseconds} ms");
     }
 
     public void Dispose()
     {
         _disposed = true;
-        _capture.StopRecording();
-        _capture.Dispose();
-        _resampler?.Dispose();
+        _recorder.StopRecording();
+        _recorder.Dispose();
     }
 
-    private void OnDataAvailable(object? sender, WaveInEventArgs e)
+    private void OnDataAvailable(ReadOnlySpan<byte> buffer, AudioClientBufferFlags flags, long devicePosition,
+        long qpcPosition)
     {
-        //create and use in the same thread or COM issues
-        _resampler ??= new EventDrivenResampler(_managedResampler, _capture.WaveFormat, _wanted);
+        var samples = MemoryMarshal.Cast<byte, float>(buffer);
+        if ((flags & AudioClientBufferFlags.Silent) != 0)
+        {
+            // what is in the buffer means nothing then
+            if (_silence.Length < samples.Length) _silence = new float[samples.Length];
+            samples = _silence.AsSpan(0, samples.Length);
+        }
 
-        if (e.BytesRecorded > 0) _captured(_resampler.Resample(e.Buffer, e.BytesRecorded));
+        if (!samples.IsEmpty) _captured(samples);
     }
 
     private void OnStopped(object? sender, StoppedEventArgs e)
     {
         if (_disposed) return;
         Logger.Error(e.Exception, "Recording Stopped");
-        Failed?.Invoke(e.Exception);
+        Failed?.Invoke(e.Exception ?? new InvalidOperationException("The microphone stopped"));
     }
 }

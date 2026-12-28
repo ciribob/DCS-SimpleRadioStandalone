@@ -55,6 +55,7 @@ public sealed class RadioMixingProvider : ISampleProvider, ITransmissionFrameSin
     private Settings settings;
 
     public INoiseProvider AmbientNoiseProvider { get; init; }
+    public INoiseProvider SelfNoiseProvider { get; init; }
 
     //  private readonly WaveFileWriter waveWriter;
     public RadioMixingProvider(WaveFormat waveFormat, int radioId)
@@ -211,7 +212,15 @@ public sealed class RadioMixingProvider : ISampleProvider, ITransmissionFrameSin
                         ambientNoiseBuffer.Length = AmbientNoiseProvider.Read(ambientNoiseBuffer.Span, Radio.freq);
                     }
 
-                    pipeline.ProcessSegments(targetSpan, segmentsToProcess, ambientNoiseBuffer.Span, Radio?.model);
+                    using var selfNoiseBuffer = new PooledArray<float>(longestSegmentLength);
+                    selfNoiseBuffer.Span.Clear();
+                    if (Radio != null && SelfNoiseProvider != null)
+                    {
+                        selfNoiseBuffer.Length = SelfNoiseProvider.Read(selfNoiseBuffer.Span, Radio.freq);
+                    }
+
+
+                    pipeline.ProcessSegments(targetSpan, segmentsToProcess, ambientNoiseBuffer.Span, selfNoiseBuffer.Span, Radio?.model);
 
                     //now clip all mixing
                     AudioManipulationHelper.ClipArray(targetSpan);
@@ -228,7 +237,7 @@ public sealed class RadioMixingProvider : ISampleProvider, ITransmissionFrameSin
 
                     // Always run so it stays coherent with the main pipeline.
                     // Append client audio will filter based on whether recording is active or not.
-                    recorderTapPipeline.ProcessSegments(recorderBuffer.Span, recordableSegments, ambientNoiseBuffer.Span, Radio?.model);
+                    recorderTapPipeline.ProcessSegments(recorderBuffer.Span, recordableSegments, ambientNoiseBuffer.Span, selfNoiseBuffer.Span, Radio?.model);
                     _audioRecordingManager.AppendClientAudio(recorderBuffer.Span, radioId);
                 }
                 catch (Exception e)

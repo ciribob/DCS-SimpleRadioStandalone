@@ -8,7 +8,11 @@ public class RadioCalculator
 {
     public const double MHz = 1e6;
     public const double SpeedOfLight = 299_792_458.0;
+    public const double k_Boltzmann = 1.380649e-23;
+    public const double T0_K = 290.0;
     public static readonly double HF_FREQUENCY_LOS_IGNORED = 3e+7;
+
+    #region Transceiver defaults
     public static readonly double TransmissonPowerdBm = 10 * Math.Log10(10_000/*mW*/);
     public static readonly int RxAntennaGainDbi = 0;
     public static readonly int TxAntennaGainDbi = 0;
@@ -16,8 +20,15 @@ public class RadioCalculator
     //From https://tsc-60.cellmail.com/tsc-60/TSC-118/rtn_ncs_products_arc164_pdf.pdf
     // AN/ARC-164 UHF Airborne Radio
     public static readonly double RXSensitivityDbm = -90;
+    public const double DefaultReceiverBandwidthHz = 4500;
+    #endregion Transceiver defaults
 
     private const double minimumDistanceMeters = 1;
+
+    // k*T0*B in watts -> dBm.
+    // At T0 = 290 K this is -174 dBm/Hz + 10*log10(B_hz).
+    public static double ThermalNoisePowerDbm(double bandwidthHz)
+        => 10.0 * Math.Log10(k_Boltzmann * T0_K * bandwidthHz * 1_000.0);
 
     // ITU-R P.525-5 Eq. (5)
     public static double FreeSpaceLossDb(double distanceMeters, double frequencyHz)

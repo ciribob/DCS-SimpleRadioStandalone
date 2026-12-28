@@ -96,7 +96,7 @@ namespace Ciribob.DCS.SimpleRadio.Standalone.Common.Audio.Providers
 
         private IDictionary<string, RxRadioModel> RxRadioModels { get; } = new Dictionary<string, RxRadioModel>();
 
-        public int ProcessSegments(Span<float> audioOut, IReadOnlyList<TransmissionFrame> segments, ReadOnlySpan<float> ambientNoise, string modelName = null)
+        public int ProcessSegments(Span<float> audioOut, IReadOnlyList<TransmissionFrame> segments, ReadOnlySpan<float> ambientNoise, ReadOnlySpan<float> selfNoise, string modelName = null)
         {
             using var drySourceBuffer = new PooledArray<float>(audioOut.Length);
             var drySpan = drySourceBuffer.Span;
@@ -150,17 +150,26 @@ namespace Ciribob.DCS.SimpleRadio.Standalone.Common.Audio.Providers
                 RxRadioModels.Add(desiredName, radioModel);
             }
 
+            // Increase noise volume based on SNR.
+            var refPowerDbm = segments
+                .Select(s => s.Receiver.ReceivedPowerDbm)
+                .Where(p => double.IsFinite(p))
+                .DefaultIfEmpty(double.NaN)
+                .Max();
+            var userNoiseGainDb = profileSettings.NoiseGainDb;
+
             // #TODO: Link to the AGC, compute per receiver over a long window.
             const int voiceReferenceRmsDb = -14; // dbFS, typ. speech
             if (ambientNoise.Length > 0)
             {
-                // Increase noise volume based on SNR.
-                var refPowerDbm = segments
-                    .Select(s => s.Receiver.ReceivedPowerDbm)
-                    .Where(p => double.IsFinite(p))
-                    .DefaultIfEmpty(double.NaN)
-                    .Max();
 
+                var kTbDbm = RadioCalculator.ThermalNoisePowerDbm(RadioCalculator.DefaultReceiverBandwidthHz);
+                
+                
+
+                var ambientGainDb = voiceReferenceRmsDb + kTbDbm - (double.IsFinite(refPowerDbm) ? refPowerDbm : radioModel.RXSensitivityDbm) + userNoiseGainDb;
+
+#if false // This is for the self-noise.
                 // Need to apply noise reduction.
                 // For this, we need to correctly route the signals and the noise separately.
                 // Then we can get the highest RMS, and compute the amount of noise reduction from there.
@@ -181,10 +190,11 @@ namespace Ciribob.DCS.SimpleRadio.Standalone.Common.Audio.Providers
                         }
                     }
                 }
+#endif
 
                 using (var adjustedAmbientNoise = new PooledArray<float>(ambientNoise.Length))
                 {
-                    var ambientLinearGain = (float)Decibels.DecibelsToLinear(voiceReferenceRmsDb + profileSettings.NoiseGainDb);
+                    var ambientLinearGain = (float)Decibels.DecibelsToLinear(ambientGainDb);
                     TensorPrimitives.Multiply(ambientNoise, ambientLinearGain, adjustedAmbientNoise.Span);
                     Mix(drySpan, adjustedAmbientNoise.Span);
                 }

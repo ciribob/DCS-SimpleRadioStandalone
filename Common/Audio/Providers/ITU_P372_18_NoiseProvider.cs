@@ -2,6 +2,7 @@
 using NAudio.Utils;
 using NAudio.Wave;
 using System;
+using System.Numerics;
 using System.Numerics.Tensors;
 using System.Threading;
 
@@ -12,9 +13,13 @@ namespace Ciribob.DCS.SimpleRadio.Standalone.Common.Audio.Providers
     public class ITU_P372_18_NoiseProvider : INoiseProvider
     {
         public int SampleRate { get; init; }
+
+        // Returns zero-mean white noise scaled so that its amplitude corresponds to sqrt(Fa_linear) relative to the thermal-noise amplitude kT₀B.
+        // Higher P.372 noise figure means larger amplitude.
         public int Read(Span<float> buffer, double carrierFrequency)
         {
             var consumedSampleCount = Math.Min(buffer.Length, Available);
+
             // Galactic.
             var galacticMedian = MedianGalacticNoiseFiguredB(carrierFrequency);
             var manmadeMedian = MedianManMadeRuralNoiseFiguredB(carrierFrequency);
@@ -29,12 +34,6 @@ namespace Ciribob.DCS.SimpleRadio.Standalone.Common.Audio.Providers
 
             var medianTotalUpper = s_ITU_c * (Math.Log(alphaTotalUpper) - (sigmaTotalUpper * sigmaTotalUpper) / (2 * s_ITU_c_sq));
 
-            // Now we can scale and compute the upper decile.
-            using var upperNoisedB = new PooledArray<float>(consumedSampleCount);
-            upperNoisedB.Span.Clear();
-            TensorPrimitives.Add(upperNoisedB.Span, (float)Decibels.DecibelsToLinear(medianTotalUpper), upperNoisedB.Span);
-            TensorPrimitives.FusedMultiplyAdd(halfNormalUpper.AsSpan(0, consumedSampleCount), (float)Decibels.DecibelsToLinear(sigmaTotalUpper), upperNoisedB.Span, upperNoisedB.Span);
-
             // We can do the same for the lower decile.
             var galacticAlphaLower = Alpha(galacticMedian, galacticSigmaLower);
             var manmadeAlphaLower = Alpha(manmadeMedian, manmadeRuralSigmaLower);
@@ -46,22 +45,49 @@ namespace Ciribob.DCS.SimpleRadio.Standalone.Common.Audio.Providers
 
             var medianTotalLower = s_ITU_c * (Math.Log(alphaTotalLower) - (sigmaTotalLower * sigmaTotalLower) / (2 * s_ITU_c_sq));
 
-            // Now we can scale and compute the upper decile.
-            using var lowerNoisedB = new PooledArray<float>(consumedSampleCount);
-            lowerNoisedB.Span.Clear();
-            TensorPrimitives.Add(lowerNoisedB.Span, (float)Decibels.DecibelsToLinear(medianTotalLower), lowerNoisedB.Span);
-            TensorPrimitives.FusedMultiplyAdd(halfNormalLower.AsSpan(0, consumedSampleCount), (float)Decibels.DecibelsToLinear(sigmaTotalLower), lowerNoisedB.Span, lowerNoisedB.Span);
+            //var zUpper = halfNormalUpper[..consumedSampleCount];
+            //var zLower = halfNormalLower[..consumedSampleCount];
+            var sign = distributionSign[..consumedSampleCount];
 
-            // Merge the two halves!
-            TensorPrimitives.Add(lowerNoisedB.Span, upperNoisedB.Span, upperNoisedB.Span);
+            using var noiseFigureDb = new PooledArray<float>(consumedSampleCount);
+            var figureDb = noiseFigureDb.Span;
 
-            // We want to express this as being *relative* to individual signals RMS.
-            // To do so, we would use output[i] = signal[i] + noise[i], where noise[i] = [ signalRms / 10^(noiseDB[i] / 20) ] * noise[i].
-            // We can bundle the term, so that all signals could/can individually compute against the best RMS - noise[i] /= noiseDB[i].
-            // This makes the noise relative to the signal's own power, which *should* help avoid issues based on the different setups.
 
-            // You just have to remember to multiply by the signal's RMS for whichever it is you want to check against.
-            TensorPrimitives.Divide(noise.AsSpan(0, consumedSampleCount), upperNoisedB.Span, buffer);
+            // P.372: Fa (dB) is split into lower/upper half-normal distributions
+            // around the median. Median splits probability 50/50, so pick one side.
+
+            var vectorSize = Vector<float>.Count;
+            var remainder = consumedSampleCount % vectorSize;
+            var limit = consumedSampleCount - remainder;
+
+            var medianTotalUpper_v = new Vector<float>((float)medianTotalUpper);
+            var medianTotalLower_v = new Vector<float>((float)medianTotalLower);
+            var sigmaTotalUpper_v = new Vector<float>((float)sigmaTotalUpper);
+            var sigmaTotalLower_v = new Vector<float>((float)-sigmaTotalLower);
+            for (var v = 0; v < limit; v += vectorSize)
+            {
+                var offset = (nuint)v;
+                var upper_v = Vector.FusedMultiplyAdd(Vector.LoadUnsafe(ref halfNormalUpper[0], offset), sigmaTotalUpper_v, medianTotalUpper_v);
+                var lower_v = Vector.FusedMultiplyAdd(Vector.LoadUnsafe(ref halfNormalLower[0], offset), sigmaTotalLower_v, medianTotalLower_v);
+
+                var signGreaterOrEqualZero_v = Vector.GreaterThanOrEqual(Vector.LoadUnsafe(ref sign[0], (nuint)v), Vector<float>.Zero);
+
+                var figureDb_v = Vector.ConditionalSelect(signGreaterOrEqualZero_v, upper_v, lower_v);
+                Vector.StoreUnsafe(figureDb_v, ref figureDb[0], offset);
+            }
+
+            for (var i = limit; i < consumedSampleCount; ++i)
+            {
+                figureDb[i] = (float)(sign[i] >= 0 ? (medianTotalUpper + halfNormalUpper[i] * sigmaTotalUpper) : (medianTotalLower - halfNormalLower[i] * sigmaTotalLower));
+            }
+
+            // Fa is a POWER ratio in dB relative to kT0B.
+            // DecibelsToLinear uses 10^(dB / 20), producing an AMPLITUDE factor.
+            TensorPrimitives.Multiply(figureDb, (float)(Math.Log(10) / 20), figureDb);
+            TensorPrimitives.Exp(figureDb, figureDb);
+            // now figureDb contains the amplitude relative to thermal.
+            TensorPrimitives.Multiply(figureDb, noise.AsSpan(0, consumedSampleCount), buffer.Slice(0, consumedSampleCount));
+
 
             return consumedSampleCount;
         }
@@ -76,6 +102,7 @@ namespace Ciribob.DCS.SimpleRadio.Standalone.Common.Audio.Providers
                 Array.Resize(ref halfNormalUpper, desiredLength);
                 Array.Resize(ref halfNormalLower, desiredLength);
                 Array.Resize(ref noise, desiredLength);
+                Array.Resize(ref distributionSign, desiredLength);
             }
 
             _standardNormalDistribution.Read(halfNormalUpper.AsSpan(0, sampleCount));
@@ -84,6 +111,7 @@ namespace Ciribob.DCS.SimpleRadio.Standalone.Common.Audio.Providers
             TensorPrimitives.Abs(halfNormalUpper.AsSpan(0, sampleCount), halfNormalUpper.AsSpan(0, sampleCount));
             TensorPrimitives.Abs(halfNormalLower.AsSpan(0, sampleCount), halfNormalLower.AsSpan(0, sampleCount));
             _standardNormalDistribution.Read(noise.AsSpan(0, sampleCount));
+            _standardNormalDistribution.Read(distributionSign.AsSpan(0, sampleCount));
 
             Available = sampleCount;
 
@@ -132,6 +160,8 @@ namespace Ciribob.DCS.SimpleRadio.Standalone.Common.Audio.Providers
         private float[] halfNormalUpper = new float[Constants.OUTPUT_SEGMENT_FRAMES];
         private float[] halfNormalLower = new float[Constants.OUTPUT_SEGMENT_FRAMES];
         private float[] noise = new float[Constants.OUTPUT_SEGMENT_FRAMES];
+
+        private float[] distributionSign = new float[Constants.OUTPUT_SEGMENT_FRAMES];
 
         private int Length => noise.Length;
 

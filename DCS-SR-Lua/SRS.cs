@@ -32,8 +32,7 @@ namespace Ciribob.DCS.SimpleRadio.Standalone.Lua
 
         static Native.Register[] registry = [
             State.CreateRegister("start_srs", Start_SRS),
-            State.CreateRegister("get_srs_path", Get_SRS_Path),
-            new()
+            State.CreateRegister("get_srs_path", Get_SRS_Path)
         ];
 
         [UnmanagedCallersOnly(EntryPoint = "luaopen_srs")]
@@ -55,8 +54,7 @@ namespace Ciribob.DCS.SimpleRadio.Standalone.Lua
             catch (Exception e)
             {
                 Logger.Error(e, "Error in open");
-                lua.Push(e.Message);
-                return Native.lua_error(lua.Handle);
+                lua.Push(false);
             }
             return 1;
         }
@@ -91,22 +89,19 @@ namespace Ciribob.DCS.SimpleRadio.Standalone.Lua
                 using var proc = Process.Start(new ProcessStartInfo
                 {
                     WorkingDirectory = path,
-                    FileName = Path.Combine([path, "SR-ClientRadio"]),
-                    Arguments = $"-host={host}"
+                    FileName = Path.Combine([path, "SR-ClientRadio.exe"]),
+                    Arguments = $"-host={host}",
+                    UseShellExecute = true // so it can ask for administrator rights
                 });
 
-                if (proc == null)
-                {
-                    throw new Exception("Unable to get proc object.");
-                }
-
-                lua.Push(proc.StartTime.Ticks > 0);
+                lua.Push(true);
             }
             catch (Exception e)
             {
                 Logger.Error(e, "start_srs");
+                lua.Push(false);
                 lua.Push(e.Message);
-                return Native.lua_error(lua.Handle);
+                return 2;
             }
             
             return 1;
@@ -137,8 +132,9 @@ namespace Ciribob.DCS.SimpleRadio.Standalone.Lua
             catch (Exception e)
             {
                 Logger.Error(e, "get_srs_path");
+                lua.Push("");
                 lua.Push(e.Message);
-                return Native.lua_error(lua.Handle);
+                return 2;
             }
 
             return 1;

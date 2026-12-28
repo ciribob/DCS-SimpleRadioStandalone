@@ -1,6 +1,5 @@
 ﻿using System;
 using System.Runtime.InteropServices;
-using System.Runtime.InteropServices.Marshalling;
 
 namespace Ciribob.DCS.SimpleRadio.Standalone.Lua
 {
@@ -14,7 +13,6 @@ namespace Ciribob.DCS.SimpleRadio.Standalone.Lua
     {
         internal delegate int LuaFunction(lua_State luaState);
 
-        [NativeMarshalling(typeof(RegisterMarshaller))]
         internal struct Register
         {
             /// <summary>
@@ -25,35 +23,6 @@ namespace Ciribob.DCS.SimpleRadio.Standalone.Lua
             /// Function delegate
             /// </summary>
             public LuaFunction function;
-        }
-
-        [CustomMarshaller(typeof(Register), MarshalMode.ManagedToUnmanagedIn, typeof(RegisterMarshaller))]
-        [CustomMarshaller(typeof(Register), MarshalMode.ElementIn, typeof(RegisterMarshaller))]
-        internal static unsafe class RegisterMarshaller
-        {
-            // Unmanaged representation of ErrorData.
-            // Should mimic the unmanaged error_data type at a binary level.
-            internal struct RegisterUnmanaged
-            {
-                public byte* Name;    // The C++ bool is defined as a single byte.
-                public IntPtr Function;
-            }
-
-            public static RegisterUnmanaged ConvertToUnmanaged(Register managed)
-            {
-                return new()
-                {
-                    Name = Utf8StringMarshaller.ConvertToUnmanaged(managed.name),
-                    Function = managed.function != null? Marshal.GetFunctionPointerForDelegate(managed.function) : IntPtr.Zero
-                };
-            }
-
-            public static void Free(RegisterUnmanaged unmanaged)
-            {
-                Utf8StringMarshaller.Free(unmanaged.Name);
-            }
-
-            public static Register ConvertToManaged(RegisterUnmanaged unmanaged) => throw new NotImplementedException();
         }
 
         internal const int LUA_GLOBALSINDEX = -10002;
@@ -72,23 +41,11 @@ namespace Ciribob.DCS.SimpleRadio.Standalone.Lua
         }
 
         [LibraryImport("lua", StringMarshalling = StringMarshalling.Utf8)]
-        internal static partial void luaL_register(lua_State L, string libname, [In] Register[] l);
-
-        [LibraryImport("lua", StringMarshalling = StringMarshalling.Utf8)]
         internal static partial void lua_pushlstring(lua_State L, string buffer, UIntPtr len);
 
         // For text that is already bytes, and may not be valid UTF-8.
         [LibraryImport("lua")]
         internal static partial void lua_pushlstring(lua_State L, IntPtr buffer, UIntPtr len);
-
-        [LibraryImport("lua", StringMarshalling = StringMarshalling.Utf8)]
-        internal static partial IntPtr luaL_checklstring(lua_State L, int numArg, out UIntPtr len);
-
-        [LibraryImport("lua")]
-        internal static partial IntPtr luaL_checkinteger(lua_State L, int narg);
-
-        [LibraryImport("lua")]
-        internal static partial double luaL_checknumber(lua_State L, int narg);
 
         [LibraryImport("lua")]
         internal static partial void lua_pushboolean(lua_State L, int b);
@@ -96,15 +53,9 @@ namespace Ciribob.DCS.SimpleRadio.Standalone.Lua
         internal static partial void lua_pushnil(lua_State L);
 
         [LibraryImport("lua")]
-        internal static partial int lua_error(lua_State L);
-
-        [LibraryImport("lua")]
         internal static partial int lua_pushnumber(lua_State L, double d);
         [LibraryImport("lua")]
         internal static partial int lua_pushinteger(lua_State L, IntPtr d);
-
-        [LibraryImport("lua", StringMarshalling = StringMarshalling.Utf8)]
-        internal static partial int luaL_typerror(lua_State L, int narg, string tname);
 
         [LibraryImport("lua", StringMarshalling = StringMarshalling.Utf8)]
         internal static partial void lua_getfield(lua_State L, int index, string k);
@@ -117,6 +68,15 @@ namespace Ciribob.DCS.SimpleRadio.Standalone.Lua
 
         [LibraryImport("lua", StringMarshalling = StringMarshalling.Utf8)]
         internal static partial void lua_setfield(lua_State L, int index, string k);
+
+        [LibraryImport("lua")]
+        internal static partial void lua_pushcclosure(lua_State L, IntPtr function, int upvalues);
+        [LibraryImport("lua")]
+        internal static partial void lua_pushvalue(lua_State L, int idx);
+        [LibraryImport("lua")]
+        internal static partial void lua_rawget(lua_State L, int idx);
+        [LibraryImport("lua")]
+        internal static partial void lua_rawset(lua_State L, int idx);
 
         [LibraryImport("lua")]
         internal static partial Types lua_type(lua_State L, int idx);
@@ -149,6 +109,30 @@ namespace Ciribob.DCS.SimpleRadio.Standalone.Lua
         [LibraryImport("CockpitBase")]
         internal static unsafe partial byte ed_cockpit_parameter_value_to_string(IntPtr parameter, byte* buffer, uint size);
         #endregion CockpitBase
+
+        #region Forbidden
+        // These raise a Lua error, which jumps over managed frames and can crash DCS. They are only here so that nobody adds
+        // them back. The same goes for lua_call and every other luaL_check*, luaL_opt* and luaL_*error.
+        private const string Raises = "Raises a Lua error, which jumps over managed frames. ";
+
+        [Obsolete(Raises + "Return a failure value and the reason.", true)]
+        internal static int lua_error(lua_State L) => throw new NotSupportedException();
+
+        [Obsolete(Raises + "Return a failure value and the reason.", true)]
+        internal static int luaL_typerror(lua_State L, int narg, string tname) => throw new NotSupportedException();
+
+        [Obsolete(Raises + "Use State.CheckString.", true)]
+        internal static IntPtr luaL_checklstring(lua_State L, int narg, out UIntPtr len) => throw new NotSupportedException();
+
+        [Obsolete(Raises + "Check lua_type, then use lua_tonumber.", true)]
+        internal static IntPtr luaL_checkinteger(lua_State L, int narg) => throw new NotSupportedException();
+
+        [Obsolete(Raises + "Check lua_type, then use lua_tonumber.", true)]
+        internal static double luaL_checknumber(lua_State L, int narg) => throw new NotSupportedException();
+
+        [Obsolete(Raises + "It does when a script uses the module's name for something else. Use State.Register.", true)]
+        internal static void luaL_register(lua_State L, string libname, IntPtr l) => throw new NotSupportedException();
+        #endregion Forbidden
 
         #region Macros
         internal static bool lua_istable(lua_State L, int idx)

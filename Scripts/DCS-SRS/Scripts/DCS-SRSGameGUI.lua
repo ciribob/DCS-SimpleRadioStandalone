@@ -337,10 +337,13 @@ SRS.onChatMessage = function(msg, from)
 
 		local enabled = OptionsData.getPlugin("DCS-SRS", "srsAutoLaunchEnabled")
 		if srs and enabled then
-			local path = srs.get_srs_path()
+			local path, reason = srs.get_srs_path()
 			if path ~= "" then
 				SRS.log("Trying to Launch SRS @ " .. path)
-				srs.start_srs(host)
+				reason = select(2, srs.start_srs(host))
+			end
+			if reason then
+				SRS.error("Couldn't launch SRS: " .. reason)
 			end
 		end
 		SRS.sendConnect(host)

@@ -26,10 +26,7 @@ namespace Ciribob.DCS.SimpleRadio.Standalone.Common.Audio.Providers
 
             var available = Math.Min(Buffer.Length, buffer.Length);
             Buffer.Span.Slice(0, available).CopyTo(buffer.Slice(0, available));
-            if (available < buffer.Length)
-            {
-                Buffer = Buffer.Slice(available);
-            }
+            Buffer = Buffer.Slice(available);
 
             return available;
         }

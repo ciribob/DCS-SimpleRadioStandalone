@@ -1205,9 +1205,6 @@ https://github.com/ciribob/DCS-SimpleRadioStandalone/releases/latest</value>
   <data name="ToolTipVOXButton" xml:space="preserve">
     <value>当机内通讯常开时开启感应激活</value>
   </data>
-  <data name="ToolTipVOXSensitivity" xml:space="preserve">
-    <value>灵敏度越高，说话的声音越容易被检测到，但也更容易接收到噪音</value>
-  </data>
   <data name="DisableExpansionRadios" xml:space="preserve">
     <value>禁用扩展无线电</value>
   </data>

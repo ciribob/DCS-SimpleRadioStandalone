@@ -3254,15 +3254,6 @@ namespace Ciribob.DCS.SimpleRadio.Standalone.Client.Properties {
         }
         
         /// <summary>
-        ///   Looks up a localized string similar to The higher the sensitivity the less likely voice will be missed, but the higher the chance of a false positive.
-        /// </summary>
-        public static string ToolTipVOXSensitivity {
-            get {
-                return ResourceManager.GetString("ToolTipVOXSensitivity", resourceCulture);
-            }
-        }
-        
-        /// <summary>
         ///   Looks up a localized string similar to Allow VAICOM TX Inhibit.
         /// </summary>
         public static string VAICOMTXInhibitEnabled {

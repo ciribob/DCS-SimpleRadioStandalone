@@ -2456,24 +2456,6 @@ namespace Ciribob.DCS.SimpleRadio.Standalone.Client.Properties {
         }
         
         /// <summary>
-        ///   Looks up a localized string similar to 0 - 最高.
-        /// </summary>
-        public static string RecordingQuality0 {
-            get {
-                return ResourceManager.GetString("RecordingQuality0", resourceCulture);
-            }
-        }
-        
-        /// <summary>
-        ///   Looks up a localized string similar to 最低 - 9.
-        /// </summary>
-        public static string RecordingQuality9 {
-            get {
-                return ResourceManager.GetString("RecordingQuality9", resourceCulture);
-            }
-        }
-        
-        /// <summary>
         ///   Looks up a localized string similar to 录制无线电传输.
         /// </summary>
         public static string RecordTransmissions {
@@ -3077,15 +3059,6 @@ namespace Ciribob.DCS.SimpleRadio.Standalone.Client.Properties {
         public static string ToolTipVOXButton {
             get {
                 return ResourceManager.GetString("ToolTipVOXButton", resourceCulture);
-            }
-        }
-        
-        /// <summary>
-        ///   Looks up a localized string similar to 灵敏度越高，说话的声音越容易被检测到，但也更容易接收到噪音.
-        /// </summary>
-        public static string ToolTipVOXSensitivity {
-            get {
-                return ResourceManager.GetString("ToolTipVOXSensitivity", resourceCulture);
             }
         }
         

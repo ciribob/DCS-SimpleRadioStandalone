@@ -1198,9 +1198,6 @@ Requires Tx or Rx Effects On</value>
   <data name="ToolTipVOXButton" xml:space="preserve">
     <value>Enables Voice Detection if Hot Mic on intercom is used</value>
   </data>
-  <data name="ToolTipVOXSensitivity" xml:space="preserve">
-    <value>The higher the sensitivity the less likely voice will be missed, but the higher the chance of a false positive</value>
-  </data>
   <data name="DisableExpansionRadios" xml:space="preserve">
     <value>Disable Expansion Radios</value>
   </data>

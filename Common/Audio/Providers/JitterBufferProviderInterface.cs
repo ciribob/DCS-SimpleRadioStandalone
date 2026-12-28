@@ -146,7 +146,7 @@ public sealed class JitterBufferProviderInterface : IDisposable
                             totalDecoded += destination.Length;
 
                             _buffered = requestedSamples - destination.Length;
-                            if (samples.Length < _buffered)
+                            if (_samples.Length < _buffered)
                             {
                                 Array.Resize(ref _samples, _buffered);
                             }

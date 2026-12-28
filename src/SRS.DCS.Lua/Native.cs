@@ -13,7 +13,17 @@ internal partial class Native
 {
     internal delegate int LuaFunction(lua_State luaState);
 
-    internal readonly record struct Register(string Name, LuaFunction Function);
+    internal struct Register
+    {
+        /// <summary>
+        /// Function name
+        /// </summary>
+        public string name;
+        /// <summary>
+        /// Function delegate
+        /// </summary>
+        public LuaFunction function;
+    }
 
     internal const int LUA_GLOBALSINDEX = -10002;
 
@@ -53,14 +63,17 @@ internal partial class Native
     [LibraryImport("lua")]
     internal static partial void lua_createtable(lua_State L, int narr, int nrec);
 
+    [LibraryImport("lua", StringMarshalling = StringMarshalling.Utf8)]
+    internal static partial void lua_setfield(lua_State L, int index, string k);
+
     [LibraryImport("lua")]
     internal static partial void lua_pushcclosure(lua_State L, IntPtr function, int upvalues);
     [LibraryImport("lua")]
-    internal static partial void lua_rawget(lua_State L, int index);
+    internal static partial void lua_pushvalue(lua_State L, int idx);
     [LibraryImport("lua")]
-    internal static partial void lua_rawset(lua_State L, int index);
+    internal static partial void lua_rawget(lua_State L, int idx);
     [LibraryImport("lua")]
-    internal static partial void lua_pushvalue(lua_State L, int index);
+    internal static partial void lua_rawset(lua_State L, int idx);
 
     [LibraryImport("lua")]
     internal static partial Types lua_type(lua_State L, int idx);
@@ -95,8 +108,8 @@ internal partial class Native
     #endregion CockpitBase
 
     #region Forbidden
-    // These raise a Lua error, which jumps over managed frames and crashes DCS, at once or later. They are only here so
-    // that nobody adds them back. The same goes for lua_call and every other luaL_check*, luaL_opt* and luaL_*error.
+    // These raise a Lua error, which jumps over managed frames and can crash DCS. They are only here so that nobody adds
+    // them back. The same goes for lua_call and every other luaL_check*, luaL_opt* and luaL_*error.
     private const string Raises = "Raises a Lua error, which jumps over managed frames. ";
 
     [Obsolete(Raises + "Return a failure value and the reason.", true)]
@@ -105,7 +118,7 @@ internal partial class Native
     [Obsolete(Raises + "Return a failure value and the reason.", true)]
     internal static int luaL_typerror(lua_State L, int narg, string tname) => throw new NotSupportedException();
 
-    [Obsolete(Raises + "Use State.TryGetString.", true)]
+    [Obsolete(Raises + "Use State.CheckString.", true)]
     internal static IntPtr luaL_checklstring(lua_State L, int narg, out UIntPtr len) => throw new NotSupportedException();
 
     [Obsolete(Raises + "Check lua_type, then use lua_tonumber.", true)]
@@ -114,7 +127,7 @@ internal partial class Native
     [Obsolete(Raises + "Check lua_type, then use lua_tonumber.", true)]
     internal static double luaL_checknumber(lua_State L, int narg) => throw new NotSupportedException();
 
-    [Obsolete(Raises + "It does when a script has a global of that name. Use State.Register.", true)]
+    [Obsolete(Raises + "It does when a script uses the module's name for something else. Use State.Register.", true)]
     internal static void luaL_register(lua_State L, string libname, IntPtr l) => throw new NotSupportedException();
     #endregion Forbidden
 }

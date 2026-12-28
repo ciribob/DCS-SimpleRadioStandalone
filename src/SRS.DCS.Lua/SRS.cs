@@ -48,7 +48,8 @@ public sealed class SRS
             SRSVersion.SetHost(typeof(SRS).Assembly);
 
             // push constants.
-            lua.SetField("VERSION", SRSVersion.Current);
+            lua.Push(SRSVersion.Current);
+            lua.SetField(-2, "VERSION");
         }
         catch (Exception e)
         {
@@ -73,9 +74,7 @@ public sealed class SRS
         var lua = new State(state);
         try
         {
-            if (!lua.TryGetString(1, out var host))
-                throw new ArgumentException("the server's address must be a string");
-
+            var host = lua.CheckString(1);
             Logger.Trace("start_srs({host})", host);
             if (IsRunning())
             {

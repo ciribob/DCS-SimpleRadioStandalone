@@ -85,6 +85,7 @@ public class SyncedServerSettings : ObservableSettingsStore<ServerSettingsKeys>
 
     public void Decode(Dictionary<string, string> encoded)
     {
+        var anyChanged = false;
         foreach (var kvp in encoded)
         {
             if (!Enum.TryParse<ServerSettingsKeys>(kvp.Key, out var settingKey))
@@ -92,7 +93,20 @@ public class SyncedServerSettings : ObservableSettingsStore<ServerSettingsKeys>
                 Logger.Warn($"Unknown setting key {kvp.Key}");
                 continue;
             }
-            var updatedValue = _settings.AddOrUpdate(kvp.Key, kvp.Value, (key, oldVal) => kvp.Value);
+
+            var changed = true; // Must assume changed to handle insertions.
+            var updatedValue = _settings.AddOrUpdate(kvp.Key, kvp.Value, (key, oldVal) =>
+            {
+                changed = !string.Equals(oldVal, kvp.Value, StringComparison.Ordinal);
+                return kvp.Value;
+            });
+
+            if (!changed)
+            {
+                continue;
+            }
+
+            anyChanged = true;
 
             //cache will be refilled 
             _settingsBool.Clear();
@@ -171,6 +185,9 @@ public class SyncedServerSettings : ObservableSettingsStore<ServerSettingsKeys>
             }
         }
 
-        EventBus.Instance.PublishOnBackgroundThreadAsync(new ServerSettingsUpdatedMessage(_settings));
+        if (anyChanged)
+        {
+            EventBus.Instance.PublishOnBackgroundThreadAsync(new ServerSettingsUpdatedMessage(_settings));
+        }
     }
 }

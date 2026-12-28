@@ -23,6 +23,7 @@ encryption, clipping, half and no effects, with and without gain control, weak s
 | "Receiving" | When a packet comes | While it is played |
 | Recordings | MP3, Opus | Also FLAC and Ogg |
 | External Audio | Prepares everything, then sends. MP3 and Ogg | Sends while it prepares. Most sound files. `--caching`, `--model` |
+| Muting somebody | Your radio still retransmitted them for others | It doesn't (agreed) |
 | What DCS and panels are told | `RadioSendingState`, `RadioReceivingState` | Five fields for each radio, and `TransmitterNames` |
 
 ## Where the rebuild differs from the pull request
@@ -38,7 +39,6 @@ Each of these would lose something that 2.5.0.0 can do, or was a bug.
 | The new loudness replaces the old one in the settings file. 2.5.0.0 would be almost silent with it | It has its own name, `IncomingAudioAGCTargetDB` |
 | The switch for background noise and the slider for HF noise do nothing | They work |
 | MP3 recordings lose up to half a second at the end | They don't |
-| Muting somebody also stops retransmitting them | It doesn't |
 | The tones of a received call are those of what you last sent on | Those of the call (#44) |
 | Someone without a position is as noisy as at the edge of the range | As if distance didn't matter |
 | 200 ms of delay for speakers without low latency | 40 ms, as before |
@@ -61,6 +61,7 @@ Measured with real speech through both versions:
 | Microphone to mixer, without noise suppression | 59 ms | 59 ms |
 | Noise suppression of the microphone | 10 ms | 32 ms |
 
+- The louder sound is intended: it was one of the reasons for the pull request.
 - About 3 dB of the loudness comes from the balance: a radio in the middle is louder on both sides.
 - About 5% of the random calls in our recordings are no longer heard, because of the horizon.
 - Other programs are not turned down while SRS uses the microphone. This was tested on a virtual cable only.

@@ -37,7 +37,7 @@ When you join a DCS server that uses SRS, the client connects by itself. See [Au
 
 - **Toggle Radio Overlay:** the small window with your radios.
 - **Toggle AWACS Overlay:** the large window with ten radios.
-- **Toggle Client List:** everyone on the server, and their side. You can mute people here, which only affects you. An **R** marks people who allow recording.
+- **Toggle Client List:** everyone on the server, and their side. You can mute people here. You no longer hear them, and your radios don't retransmit them. An **R** marks people who allow recording.
 
 ## Presets folder
 

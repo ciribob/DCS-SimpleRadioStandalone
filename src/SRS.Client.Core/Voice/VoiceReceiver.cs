@@ -77,6 +77,7 @@ internal sealed class VoiceReceiver(
         var server = session.Server.Current;
         var globalFrequencies = session.Server.GlobalFrequencies;
         session.Clients.TryGetValue(packet.Guid, out var transmitter);
+        if (transmitter is { Muted: true }) return; // neither played nor retransmitted
 
         var receiving = ReceiveDecision.Decide(packet, radios, session.Player.Side.LngLngPosition,
             transmitter == null ? null : new Transmitter(transmitter.LatLngPosition, transmitter.LineOfSightLoss),
@@ -85,21 +86,19 @@ internal sealed class VoiceReceiver(
                 server.DistanceLimitEnabled));
         if (receiving.Count == 0) return;
 
-        // a muted player can still be retransmitted: others didn't mute them
-        if (transmitter is not { Muted: true })
-            output.Play(new ClientAudio
-            {
-                ClientGuid = packet.Guid,
-                OriginalClientGuid = packet.OriginalClientGuid,
-                EncodedAudio = packet.AudioPart1Bytes,
-                PacketNumber = packet.PacketNumber,
-                UnitId = packet.UnitId,
-                Ambient = transmitter?.RadioInfo?.ambient ?? new Ambient(),
-                // one radio is enough, unless transmissions on the same frequency should disturb each other
-                Receivers = receiving.Take(server.RealisticRadioRxInterference ? receiving.Count : 1)
-                    .Select(on => Describe(on,
-                        server.RadioEffectOverride && globalFrequencies.Contains(on.Frequency))).ToArray()
-            });
+        output.Play(new ClientAudio
+        {
+            ClientGuid = packet.Guid,
+            OriginalClientGuid = packet.OriginalClientGuid,
+            EncodedAudio = packet.AudioPart1Bytes,
+            PacketNumber = packet.PacketNumber,
+            UnitId = packet.UnitId,
+            Ambient = transmitter?.RadioInfo?.ambient ?? new Ambient(),
+            // one radio is enough, unless transmissions on the same frequency should disturb each other
+            Receivers = receiving.Take(server.RealisticRadioRxInterference ? receiving.Count : 1)
+                .Select(on => Describe(on,
+                    server.RadioEffectOverride && globalFrequencies.Contains(on.Frequency))).ToArray()
+        });
 
         Retransmit(packet, radios, receiving, server.RetransmissionNodeLimit, globalFrequencies);
     }

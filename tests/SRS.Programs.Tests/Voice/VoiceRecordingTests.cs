@@ -119,6 +119,43 @@ public class VoiceRecordingTests
         Golden.AssertText($"receive-{seed}.txt", log.Replace(_voice.Guid, "ME").ToString());
     }
 
+    [TestMethod]
+    public void SomebodyMutedIsNeitherHeardNorRetransmitted()
+    {
+        _voice.Server(new Dictionary<string, string>
+            { ["LOS_ENABLED"] = "false", ["DISTANCE_ENABLED"] = "false", ["RETRANSMISSION_NODE_LIMIT"] = "1" });
+        _voice.Change(radios =>
+        {
+            for (var i = 0; i < MarkerRadio; i++) radios.radios[i] = new Radio { modulation = Modulation.DISABLED };
+            radios.radios[1] = new Radio { freq = 251e6, modulation = Modulation.AM, volume = 1, retransmit = true };
+            radios.radios[2] = new Radio { freq = 124e6, modulation = Modulation.AM, volume = 1, retransmit = true };
+            radios.radios[MarkerRadio] = new Radio { freq = MarkerFrequency, modulation = Modulation.AM };
+            radios.LastUpdate = MonotonicClock.Ticks;
+        });
+        _voice.OtherClient(new RemoteClient { ClientGuid = Guid("Marker"), Name = "Marker", LatLngPosition = new LatLngPosition() });
+        _voice.OtherClient(new RemoteClient { ClientGuid = Guid("Ann"), Name = "Ann", Muted = true });
+        _voice.OtherClient(new RemoteClient { ClientGuid = Guid("Ben"), Name = "Ben" });
+
+        _voice.Receive(Call("Ann", 1));
+        Assert.IsEmpty(WaitUntilHandled());
+        _voice.Receive(Call("Ben", 2));
+        Assert.HasCount(1, WaitUntilHandled());
+
+        Assert.IsTrue(SpinWait.SpinUntil(() => _voice.Sent.Count > 0, 5000));
+        Assert.AreEqual(2ul, _voice.Sent.Single().PacketNumber);
+
+        static UDPVoicePacket Call(string name, ulong number)
+        {
+            var guid = Encoding.ASCII.GetBytes(Guid(name));
+            return new UDPVoicePacket
+            {
+                GuidBytes = guid, OriginalClientGuidBytes = guid, AudioPart1Bytes = [1, 2, 3], AudioPart1Length = 3,
+                Frequencies = [251e6], Modulations = [(byte)Modulation.AM], Encryptions = [0], UnitId = 1,
+                PacketNumber = number
+            };
+        }
+    }
+
     private void RandomSetup(Random random)
     {
         _voice.Change(radios => RandomRadios(radios, random));

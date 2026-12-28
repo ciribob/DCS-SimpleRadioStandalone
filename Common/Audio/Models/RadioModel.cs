@@ -514,10 +514,6 @@ namespace Ciribob.DCS.SimpleRadio.Standalone.Common.Audio.Models
                                 Q = 0.39f
                             }
                         }
-                    },
-                    new GainEffect()
-                    {
-                        Gain = 12,
                     }
 
                 }
@@ -616,11 +612,6 @@ namespace Ciribob.DCS.SimpleRadio.Standalone.Common.Audio.Models
                                 Q = 0.3f
                             }
                         },
-                    },
-
-                    new GainEffect
-                    {
-                        Gain = 8,
                     }
                 }
             },

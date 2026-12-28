@@ -441,6 +441,7 @@ namespace Ciribob.DCS.SimpleRadio.Standalone.Common.Audio.Providers
             {
                 if (disposing)
                 {
+                    GlobalSettingsStore.Instance.OnSettingChanged -= OnGlobalSettingChanged;
                     GlobalSettingsStore.Instance.ProfileSettingsStore.OnSettingChanged -= OnProfileSettingChanged;
                     SyncedServerSettings.Instance.OnSettingChanged -= OnServerSettingChanged;
                 }

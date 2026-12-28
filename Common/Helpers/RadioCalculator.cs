@@ -6,6 +6,8 @@ namespace Ciribob.DCS.SimpleRadio.Standalone.Common.Helpers;
 
 public class RadioCalculator
 {
+    // Fictitious received power used when the distance model is disabled.
+    public const double DefaultReceivedPowerDbm = -60;
     public const double MHz = 1e6;
     public const double SpeedOfLight = 299_792_458.0;
     public const double k_Boltzmann = 1.380649e-23;

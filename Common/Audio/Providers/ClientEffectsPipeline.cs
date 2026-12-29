@@ -60,7 +60,7 @@ namespace Ciribob.DCS.SimpleRadio.Standalone.Common.Audio.Providers
 
         private readonly DcBlockerEffect amDcBlocker = new()
         {
-            CutoffFrequency = 10f, // Low to preserve 25-75Hz beats.
+            CutoffFrequency = 10f, // Low enough to preserve slow beat tones.
         };
 
         private readonly GainEffect gainEffect = new();
@@ -259,9 +259,53 @@ namespace Ciribob.DCS.SimpleRadio.Standalone.Common.Audio.Providers
 
         private int oscillator = 0;
 
+        private const double EmitterFrequencyErrorSigmaPpm = 1.0;
+        private const double EmitterFrequencyTolerancePpm = 5.0;
+        
+
         private static double EmitterFrequencyWithOffset(TransmissionFrame frame)
         {
-            return frame.Receiver.Frequency + (25 * (BitConverter.ToUInt32(frame.Guid.ToByteArray(), 0) % 4));
+            var nominalFrequency = frame.Receiver.Frequency;
+
+            // Magic constant to ensure it uses a specific seed.
+            const ulong emitterFrequencyErrorHashDomain = 0x517CC1B727220A95UL;
+
+            // The carrier belongs to the radio that emitted this hop, not the original
+            // creator of the audio, so a retransmission gets the retransmitter's error.
+            var hash = HashGuid(frame.Guid, emitterFrequencyErrorHashDomain);
+
+            // Box-Muller transform gives a center-weighted error population, bounded to
+            // a realistic oscillator tolerance. Most transmitters are close to nominal,
+            // with occasional units near the limits.
+            var u1 = (((hash >> 32) & 0xFFFFFFFFUL) + 1) * (1.0 / (1UL << 32)); // (0, 1]
+            var u2 = (hash & 0xFFFFFFFFUL) * (1.0 / (1UL << 32));                // [0, 1)
+            var normal = Math.Sqrt(-2.0 * Math.Log(u1)) * Math.Cos(Math.Tau * u2);
+            var errorPpm = Math.Clamp(normal * EmitterFrequencyErrorSigmaPpm,
+                -EmitterFrequencyTolerancePpm, EmitterFrequencyTolerancePpm);
+
+            // Whole-Hz offsets keep the shared phase oscillator continuous across its
+            // once-per-second wrap.
+            var errorHz = Math.Round(nominalFrequency * errorPpm * 1e-6, MidpointRounding.AwayFromZero);
+            return nominalFrequency + errorHz;
+        }
+
+        private static ulong HashGuid(Guid guid, ulong domain)
+        {
+            Span<byte> bytes = stackalloc byte[16];
+            guid.TryWriteBytes(bytes);
+
+            var hash = 14695981039346656037UL ^ domain;
+            foreach (var value in bytes)
+            {
+                hash ^= value;
+                hash *= 1099511628211UL;
+            }
+
+            // SplitMix64 finalizer for good avalanche across all output bits.
+            hash += 0x9E3779B97F4A7C15UL;
+            hash = (hash ^ (hash >> 30)) * 0xBF58476D1CE4E5B9UL;
+            hash = (hash ^ (hash >> 27)) * 0x94D049BB133111EBUL;
+            return hash ^ (hash >> 31);
         }
 
         private static float EmitterModulationIndex(TransmissionFrame frame)

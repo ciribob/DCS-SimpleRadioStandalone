@@ -28,6 +28,7 @@ internal sealed class VoiceJitterBuffer : IDisposable
     private TransmissionDescriptor _descriptor = new() { Receivers = [] };
     private bool _disposed;
     private long _lastArrived; // what is missing after this isn't lost, but still to come
+    private double _silence; // played while nothing was waiting: that much of a gap needn't be filled any more
 
     public void Dispose()
     {
@@ -76,10 +77,10 @@ internal sealed class VoiceJitterBuffer : IDisposable
             }
             catch (Exception ex)
             {
-                // somebody sends broken packets: no reason for everyone else to become silent
+                // somebody sends broken packets: no reason for everyone else to become silent, or for the next packet
                 Logger.Warn(ex, "Unable to decode a voice");
                 voice.Length = 0;
-                Clear();
+                _decodedCount = 0;
             }
         }
 
@@ -103,23 +104,46 @@ internal sealed class VoiceJitterBuffer : IDisposable
         while (read < samples.Length)
         {
             var wanted = AudioTime.OfSamples(samples.Length - read, _decoder.OutputSamplingRate).TotalMilliseconds;
-            JitterBuffer<ClientAudio>.Status status;
-            JitterBuffer<ClientAudio>.Packet packet;
-            bool toCome;
-            lock (_lock)
-            {
-                status = _jitter.Get((int)wanted, out packet);
-                _jitter.Tick();
-                toCome = packet.span == 0 || packet.timestamp > _lastArrived;
-            }
+            if (Take(wanted) is not var (status, packet)) break;
 
             if (status == JitterBuffer<ClientAudio>.Status.OK) Decode(packet);
-            else if (status == JitterBuffer<ClientAudio>.Status.Missing && toCome) break;
             else MakeUp((int)packet.span, status == JitterBuffer<ClientAudio>.Status.Missing);
             read += TakeDecoded(samples[read..]);
         }
 
         return read;
+    }
+
+    /// <summary>
+    ///     The next packet, or null if none is waiting. The jitter buffer isn't asked then: that would move its position
+    ///     on, and what arrives next would be too late and dropped. That costs the start of a call that follows soon after
+    ///     another, or the voice after a lost packet.
+    /// </summary>
+    private (JitterBuffer<ClientAudio>.Status, JitterBuffer<ClientAudio>.Packet)? Take(double wanted)
+    {
+        lock (_lock)
+        {
+            if (!_jitter.Available)
+            {
+                _silence += wanted;
+                return null;
+            }
+
+            var status = _jitter.Get((int)Math.Ceiling(wanted), out var packet);
+            _jitter.Tick();
+            if (status != JitterBuffer<ClientAudio>.Status.Missing)
+            {
+                _silence = 0;
+                return (status, packet);
+            }
+
+            // A packet was lost and a later one is here. The silence while we waited for it was heard already: with that
+            // filled in as well, each lost packet would delay the voice a little more.
+            var heard = Math.Min(packet.span, (long)_silence);
+            packet.span -= heard;
+            _silence -= heard;
+            return packet.timestamp > _lastArrived ? null : (status, packet);
+        }
     }
 
     private void Decode(JitterBuffer<ClientAudio>.Packet packet)

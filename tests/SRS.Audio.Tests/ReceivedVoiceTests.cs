@@ -57,6 +57,7 @@ public class ReceivedVoiceTests
     private static double SecondsHeard(RadioEffectOptions profile, Modulation modulation)
     {
         using var client = new Listener(profile);
+        client.Context.Tuned = client.Context.Tuned with { Modulation = modulation };
         client.Receive(1, modulation);
         return client.Listen(40).Count(sample => Math.Abs(sample) > 0.0005) / 48000.0;
     }

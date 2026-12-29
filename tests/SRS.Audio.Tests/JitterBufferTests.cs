@@ -10,7 +10,7 @@ using SRS.Protocol;
 
 namespace SRS.Audio.Tests;
 
-/// <summary>Packets that are lost or broken, and players who leave. The same tests exist for pull request 1063.</summary>
+/// <summary>Packets that are lost or broken, and players who leave. Master has the same tests.</summary>
 [TestClass]
 public class JitterBufferTests
 {
@@ -36,6 +36,46 @@ public class JitterBufferTests
         Assert.IsLessThanOrEqualTo(40, silent);
     }
 
+    /// <summary>Other programs may send packets of 20 ms. What is made up for one must not reach into the next.</summary>
+    [TestMethod]
+    public void NoMoreIsMadeUpThanWhatIsMissing()
+    {
+        var encoded = Encode(Constants.MIC_SEGMENT_FRAMES / 2);
+        var third = Guid.NewGuid();
+        using var buffer = new VoiceJitterBuffer();
+        buffer.AddSamples(Packet(1, encoded));
+        buffer.AddSamples(new ClientAudio { EncodedAudio = encoded, PacketNumber = 3, ClientGuid = third, Receivers = [] });
+        for (var time = 0; time < 40; time += 10) buffer.Read(TimeSpan.FromMilliseconds(10)).Dispose();
+
+        using var frame = buffer.Read(TimeSpan.FromMilliseconds(10));
+        Assert.AreEqual(third, frame.Descriptor.Guid);
+        Assert.AreEqual(480, frame.Voice.Length);
+    }
+
+    /// <summary>Somebody who lets go of the key and presses it again. Nothing is lost on the way.</summary>
+    [TestMethod]
+    [DataRow(10, 120)]
+    [DataRow(40, 120)]
+    [DataRow(10, 520)]
+    [DataRow(40, 520)]
+    public void ACallSoonAfterTheLastOneIsComplete(int readMs, int pauseMs)
+    {
+        var encoded = Encode();
+        using var buffer = new VoiceJitterBuffer();
+        var played = 0;
+        ulong packet = 0;
+        for (var time = 0; time < 4000; time += readMs)
+        {
+            if (time % 40 == 0 && (time < 1000 || (time >= 1000 + pauseMs && time < 2000)))
+                buffer.AddSamples(Packet(++packet, encoded));
+
+            using var frame = buffer.Read(TimeSpan.FromMilliseconds(readMs));
+            played += frame.Voice.Length;
+        }
+
+        Assert.AreEqual((int)packet * FrameSamples, played);
+    }
+
     /// <summary>Without a lock this ends the whole test run with an access violation.</summary>
     [TestMethod]
     public void SomebodyCanLeaveWhileTheyAreDecoded()
@@ -58,7 +98,7 @@ public class JitterBufferTests
     [TestMethod]
     [DataRow(1ul, 1_000_000ul)]
     [DataRow(1_000_000ul, 1ul)]
-    [DataRow(1ul, 300_000_000_000_000_000ul)] // so far that the time doesn't fit in a long
+    [DataRow(1ul, 200_000_000_000_000_000ul)] // close to the last time that fits in a long
     public void AJumpInThePacketNumbersIsNotFilledIn(ulong before, ulong after)
     {
         using var buffer = new VoiceJitterBuffer();
@@ -71,6 +111,19 @@ public class JitterBufferTests
 
         using var nothing = buffer.Read(TimeSpan.FromMilliseconds(40));
         Assert.AreEqual(0, nothing.Voice.Length);
+    }
+
+    /// <summary>The time of such a packet wraps to before the beginning. It isn't heard, but the next ones are.</summary>
+    [TestMethod]
+    public void ANumberTooLargeForATimeOnlyCostsItself()
+    {
+        using var buffer = new VoiceJitterBuffer();
+        buffer.AddSamples(Packet(300_000_000_000_000_000, Encode()));
+        buffer.Read(TimeSpan.FromMilliseconds(40)).Dispose();
+
+        buffer.AddSamples(Packet(5, Encode()));
+        using var frame = buffer.Read(TimeSpan.FromMilliseconds(40));
+        Assert.AreEqual(FrameSamples, frame.Voice.Length);
     }
 
     [TestMethod]
@@ -112,10 +165,10 @@ public class JitterBufferTests
             Assert.AreEqual(samples, AudioTime.OfSamples(samples, sampleRate).TotalSamples(sampleRate));
     }
 
-    private static byte[] Encode()
+    private static byte[] Encode(int samples = 640)
     {
         using var encoder = OpusEncoder.Create(Constants.MIC_SAMPLE_RATE, 1, Application.Voip);
-        var pcm = Enumerable.Range(0, Constants.MIC_SEGMENT_FRAMES)
+        var pcm = Enumerable.Range(0, samples)
             .Select(i => 0.1f * MathF.Sin(2 * MathF.PI * 440 * i / Constants.MIC_SAMPLE_RATE)).ToArray();
         var encoded = new byte[4000];
         return encoded[..encoder.Encode(pcm, encoded)];

@@ -60,10 +60,10 @@ public class HostilePlayersTests
     [TestMethod]
     public void ABrokenPacketIsSkipped()
     {
-        using var buffer = new VoiceJitterBuffer();
         // nothing, and something that says it is two frames of 20 ms, but isn't
         foreach (var broken in new byte[][] { [], [0x4B, 0xFF, 0xFF, 0xFF] })
         {
+            using var buffer = new VoiceJitterBuffer();
             buffer.AddSamples(Packet(1, broken));
             for (var i = 0; i < 50; i++) buffer.Read(TimeSpan.FromMilliseconds(10)).Dispose();
 

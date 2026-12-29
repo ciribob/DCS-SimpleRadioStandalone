@@ -46,7 +46,7 @@ Unlike the real system, SRS doesn't need a time of day (TOD) or word of the day 
 HAVEQUICK is **not encryption**. Anyone who turns it on and tunes to your frequency can hear you. If you need secrecy, use [encryption](encryption.md) as well.
 
 - **Guard:** the guard receiver still listens on AM, so you hear AM calls on 243.0. To reply, switch back to AM.
-- **Realistic radio behaviour:** if the server has turned on **IRL Radio Tx Behaviour**, an AM radio can't receive while you transmit. A HAVEQUICK radio can.
+- **Realistic radio behaviour:** if the server has turned on **IRL Radio Tx Behaviour**, a HAVEQUICK radio can't receive while you transmit on it, like an AM radio.
 - **Background tone:** you can turn it off with **Enable HAVEQUICK Effect** in the [settings](../client/settings.md#radio-effects).
 
 {: .new }

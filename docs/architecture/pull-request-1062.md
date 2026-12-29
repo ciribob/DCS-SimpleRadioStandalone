@@ -1,13 +1,13 @@
 # The audio pipeline of pull request 1062
 
 gcask's [#1062](https://github.com/ciribob/DCS-SimpleRadioStandalone/pull/1062) reworks the sound of SRS, and
-[#1063](https://github.com/ciribob/DCS-SimpleRadioStandalone/pull/1063) has our fixes for it. The maintainer decided on 28 December 2026
-that gcask's logic comes before that of the rebuild, and a day later that both count as merged. This is what came over, up to `4b26493f`
-of the branch `fixes/2.5-audio`, and where the rebuild differs on purpose. Both are still open: later changes have to be compared again.
-Everything was taken over by hand, nothing was merged. The rebuild already had what
+[#1063](https://github.com/ciribob/DCS-SimpleRadioStandalone/pull/1063) has our fixes for it. Both were merged into master on
+29 December 2026. The maintainer decided that gcask's logic comes before that of the rebuild. This is what came over, up to `d664f1ac` on
+master, and where the rebuild differs on purpose. Master is merged into this branch as well, but only to record that: its files have other
+names and another structure here, so the changes were taken over by hand. The rebuild already had what
 [#1064](https://github.com/ciribob/DCS-SimpleRadioStandalone/pull/1064) fixes.
 
-The rebuild gives **exactly the same samples** as the library of that branch: in 14 cases for the sender, 10 for the receiver (weak signals,
+The rebuild gives **exactly the same samples** as the library of master: in 14 cases for the sender, 10 for the receiver (weak signals,
 interference between callers, HF, lobby frequencies), and in the jitter buffer for 210 random connections with lost, late and broken
 packets, pauses, jumps in the numbers and seven buffer sizes. What clients send over the network is unchanged.
 
@@ -35,10 +35,10 @@ packets, pauses, jumps in the numbers and seven buffer sizes. What clients send 
 - **Voice during a start tone** is mixed on top of each other, so the first 300 ms of a call with the KY-58 tone are garbled. Known, and for
   later (#272). Until 29 December the rebuild played the tone first; that is in commit `310be17c`.
 - **Going back to 2.5.0.0** leaves everyone almost silent: the new loudness has the name of the old one, and is next to nothing there.
-- **The jitter buffer** is gcask's, with four additions: missing voice is made up in steps of 1 ms, a packet that can't be decoded only
-  resets the buffer of its sender, a lock keeps somebody who leaves from freeing a decoder in use, and a packet
-  number more than 400 ms away from the last one, either way, starts a new transmission instead of being filled in (#229). After a hiccup a few packets
-  can be lost: 5 of 100 in a simulation of 200 ms.
+- **The jitter buffer** is that of master. It isn't asked while nothing waits, as in 2.5.0.0: asking made it drop what came next, such as the
+  start of a call soon after another. A gap is filled in whole packets, up to the next one that waits, without the part that was silent
+  already. A packet that can't be decoded only costs itself, a lock keeps somebody who leaves from freeing a decoder in use, and a packet
+  number more than 400 ms away from the last one, either way, starts a new transmission instead of being filled in (#229).
 - **An open microphone** doesn't fall behind: under 0.1 s of delay in 6 simulated hours with a sender whose sound card runs 0.03% fast, and
   a stall of 400 ms is made up again (#188).
 - **Calls without the right key** light up the radio, with the name of the caller, as in 2.5.0.0.
@@ -46,16 +46,18 @@ packets, pauses, jumps in the numbers and seven buffer sizes. What clients send 
 - **Without a position**, a caller is as loud and noisy as with the distance limit off.
 - **Player ids** are Guids. Valid is any 22 characters that stand for 16 bytes, so SkyEye and DCS Olympus work. A client with another id is
   ignored, in the player list and for voice; the others and the server settings still arrive (gcask's review, 29 December).
+- **Realistic TX:** every half-duplex radio (AM, FM, HAVEQUICK, SINCGARS) is silent while you talk on it, selected or in a simultaneous
+  transmission. In the rebuild, HAVEQUICK could be heard until then (#29). MIDS is still heard (#169).
+- **MIDS tones** go by the modulation of the radio, no longer by what you last sent. That is what the rebuild did for #44.
+- **Lobby frequencies** are plain numbers: `1e3` or `(248)` in the list is ignored.
 - **HF noise** has no volume of its own any more.
 - **External Audio** sends with a timer of .NET, and waits 200 ms before it leaves.
 
 ## Where the rebuild still differs
 
-| In the pull requests | In the rebuild |
+| On master | In the rebuild |
 |---|---|
-| A received MIDS call on a radio has the tones of what you last sent on it | Those of the call (#44) |
 | A radio shows as sending although the microphone is gone | Only while the microphone works and the server answers |
-| A HAVEQUICK radio is silent while you talk on it (realistic TX) | It isn't (#29) |
 | MP3, FLAC and Ogg recordings lose up to half a second at the end (read, not run) | They don't |
 | Observable settings stores | Not needed: settings are snapshots here |
 

@@ -69,7 +69,7 @@ internal sealed class RadioMixingProvider : ISampleProvider, ITransmissionFrameS
         if (!buffer.IsEmpty)
         {
             // #FIXME: what comes while a start tone plays is mixed on top of each other (#272)
-            if (_waiting.Count > 0) StartTone();
+            if (_waiting.Count > 0) StartTone(radio);
             else _tones.ReceivingEnded();
             buffer = buffer[_tones.ReadReceived(buffer)..];
 
@@ -111,10 +111,10 @@ internal sealed class RadioMixingProvider : ISampleProvider, ITransmissionFrameS
         }
     }
 
-    private void StartTone()
+    private void StartTone(TunedRadio radio)
     {
         var encrypted = _waiting.Exists(frame => frame.Receiver is { Decryptable: true, HasEncryption: true });
-        _tones.ReceivingStarted(encrypted, _waiting[0].Receiver.Modulation);
+        _tones.ReceivingStarted(encrypted, radio.Modulation);
     }
 
     private void Receive(TunedRadio radio)

@@ -59,7 +59,7 @@ public record ServerRules
     {
         var frequencies = new List<double>();
         foreach (var part in text.Split(','))
-            if (double.TryParse(part.Trim(), NumberStyles.Any, CultureInfo.InvariantCulture, out var megahertz))
+            if (double.TryParse(part.Trim(), NumberStyles.Number, CultureInfo.InvariantCulture, out var megahertz))
                 frequencies.Add(megahertz * 1e+6);
 
         return frequencies;

@@ -40,16 +40,16 @@ public class LatePacketsTests
         // packets wait here after a hiccup, so there is time to notice
         var heard = Play(10, packet => Hiccup(packet - 5, 100), packet => packet == 50);
         CollectionAssert.AreEqual(new[] { 100 }, heard.Silences, "only the hiccup");
-        Assert.AreEqual(4040, heard.Milliseconds, "and 40 ms made up after it");
+        Assert.AreEqual(4000, heard.Milliseconds, "and the lost 40 ms made up");
     }
 
     [TestMethod]
-    [DataRow(150, 190)] // a short pause gets a little longer
-    [DataRow(2000, 2000)]
-    public void NothingIsLostBetweenTransmissions(int pause, int heardPause)
+    [DataRow(150)]
+    [DataRow(2000)]
+    public void NothingIsLostBetweenTransmissions(int pause)
     {
         var heard = Play(10, packet => packet < 50 ? 0 : pause);
-        CollectionAssert.AreEqual(new[] { heardPause }, heard.Silences);
+        CollectionAssert.AreEqual(new[] { pause }, heard.Silences);
         Assert.AreEqual(4000, heard.Milliseconds);
     }
 

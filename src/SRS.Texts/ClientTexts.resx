@@ -1220,7 +1220,7 @@ Requires Tx or Rx Effects On</value>
   </data>
   <data name="IncomingAudioAGCTargetLevelToolTip" xml:space="preserve">
     <value>How much amplitude the incoming audio will occupy.
-Recommended: -8</value>
+Recommended: -18 - -9</value>
   </data>
   <data name="InstructorTab" xml:space="preserve">
     <value>Instr.</value>

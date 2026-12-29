@@ -51,7 +51,7 @@ In 2.5.0.0 and earlier, SRS connected even if **Auto Connect** was off, and igno
 |---|---|---|
 | Incoming Audio Automatic Gain Control | On | Evens out the volume of quiet and loud voices |
 | Max Gain (dB) | 40 | The most it can amplify a quiet voice |
-| Target Level | -8 dBFS | The volume it aims for. 0 is the loudest |
+| Target Level | -8 dBFS | The volume it aims for. 0 is the loudest, and -18 to -9 is recommended |
 
 ## Intercom hot mic voice detection
 

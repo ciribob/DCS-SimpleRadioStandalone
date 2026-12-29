@@ -1,5 +1,6 @@
 ﻿using System;
 using System.Diagnostics;
+using System.Linq;
 
 namespace SRS.Audio.ThirdParty.Speex;
 
@@ -205,7 +206,7 @@ internal sealed class JitterBuffer<T>
     public JitterBuffer(int step_size)
     {
         delay_step = step_size;
-        concealment_size = 1; // SRS: sound devices ask for less than a packet at a time
+        concealment_size = step_size;
         MaxLateRate = 4;
         Reset();
     }
@@ -504,7 +505,14 @@ internal sealed class JitterBuffer<T>
         }
 
         // Normal packet loss
-        desired_span = RoundDown(desired_span, concealment_size);
+        // SRS: Fill the gap in whole packets, even if less was asked for, but stop at the next packet that is waiting.
+        // If nothing is waiting, only move on by the time that was asked for.
+        if (Available)
+        {
+            var missing = packets.Where(p => p?.timestamp >= pointer_timestamp).Min(p => p.timestamp) - pointer_timestamp;
+            desired_span = (int)Math.Min(Math.Max(RoundDown(desired_span, concealment_size), concealment_size), missing);
+        }
+
         outPacket = new()
         {
             timestamp = pointer_timestamp,
@@ -557,6 +565,9 @@ internal sealed class JitterBuffer<T>
         }
         buffered = 0;
     }
+
+    /// <summary>SRS: whether a packet is waiting. Without one, don't call Get: that moves the position on.</summary>
+    public bool Available => packets.Any(packet => packet != null && packet.timestamp >= pointer_timestamp);
 
     public int MaxLateRate
     {

@@ -1100,7 +1100,7 @@ namespace SRS.Texts {
         
         /// <summary>
         ///   Looks up a localized string similar to How much amplitude the incoming audio will occupy.
-        ///Recommended: -8.
+        ///Recommended: -18 - -9.
         /// </summary>
         public static string IncomingAudioAGCTargetLevelToolTip {
             get {

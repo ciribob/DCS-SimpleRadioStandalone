@@ -78,14 +78,32 @@ public class HttpServer
 
     private void Receive()
     {
-        _listener.BeginGetContext(ListenerCallback, _listener);
+        try
+        {
+            _listener.BeginGetContext(ListenerCallback, _listener);
+        }
+        catch (Exception ex) when (ex is HttpListenerException or ObjectDisposedException or InvalidOperationException)
+        {
+            // Stopped in the meantime.
+            if (_listener.IsListening) Logger.Error(ex, "HTTP Server can't wait for requests");
+        }
     }
 
     private void ListenerCallback(IAsyncResult result)
     {
         if (_listener.IsListening)
         {
-            var context = _listener.EndGetContext(result);
+            HttpListenerContext context;
+            try
+            {
+                context = _listener.EndGetContext(result);
+            }
+            catch (Exception ex) when (ex is HttpListenerException or ObjectDisposedException)
+            {
+                // Stopping ends the wait for the next request this way. On this thread it would end the server.
+                if (_listener.IsListening) Receive();
+                return;
+            }
 
             try
             {

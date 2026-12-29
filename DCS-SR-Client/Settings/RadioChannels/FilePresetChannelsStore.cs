@@ -154,6 +154,9 @@ public partial class FilePresetChannelsStore : IPresetChannelsStore
 
     private string FindRadioFile(string radioName)
     {
+        // Renamed, deleted, or on a drive that is gone. An exception would stop every radio update from DCS.
+        if (!Directory.Exists(PresetsFolder)) return null;
+
         var files = Directory.EnumerateFiles(PresetsFolder);
 
         foreach (var fileAndPath in files)

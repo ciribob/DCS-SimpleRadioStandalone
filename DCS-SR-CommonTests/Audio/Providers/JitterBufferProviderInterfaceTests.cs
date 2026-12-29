@@ -104,6 +104,70 @@ public class JitterBufferProviderInterfaceTests
         }
     }
 
+    // Most sound devices ask for 10 ms at a time, a quarter of a packet.
+    [TestMethod]
+    [DataRow(10)]
+    [DataRow(40)]
+    public void Read_ALostPacketOnlyCostsItself(int readMs)
+    {
+        var encoded = EncodeFrame();
+        using var provider = new JitterBufferProviderInterface(Constants.OutputWaveFormat);
+        var packet = 0;
+        var silent = 0;
+        for (var time = 0; time < 2000; time += readMs)
+        {
+            // One packet every 40 ms, as on a live call: nothing is waiting when number 20 is missing.
+            if (time % 40 == 0 && ++packet != 20) provider.AddSamples(CreateAudio((ulong)packet, Guid.NewGuid(), encoded));
+
+            using var frame = provider.Read(TimeSpan.FromMilliseconds(readMs));
+            if (frame.Voice.Length == 0 || frame.Voice.Span.ToArray().Max(Math.Abs) < 0.005f) silent += readMs;
+        }
+
+        Assert.IsLessThanOrEqualTo(40, silent);
+    }
+
+    // One call, whose last packet has a number that is 250 too high: nothing is filled in up to there.
+    [TestMethod]
+    [DataRow(10)]
+    [DataRow(40)]
+    public void Read_OneWrongPacketNumberDoesNotKeepTheRadioBusy(int readMs)
+    {
+        using var provider = new JitterBufferProviderInterface(Constants.OutputWaveFormat);
+        ulong packet = 0;
+        var played = 0;
+        for (var time = 0; time < 20_000; time += readMs)
+        {
+            if (time % 40 == 0 && packet < 25)
+            {
+                packet++;
+                provider.AddSamples(CreateAudio(packet == 25 ? 25 + 250 : packet, Guid.NewGuid(), EncodeFrame()));
+            }
+
+            using var frame = provider.Read(TimeSpan.FromMilliseconds(readMs));
+            played += frame.Voice.Length;
+        }
+
+        // 25 packets of 40 ms
+        Assert.AreEqual(1000, played / 48, "ms of sound");
+    }
+
+    // Other programs may send packets of 20 ms. What is made up for one must not reach into the next.
+    [TestMethod]
+    public void Read_ConcealsNoMoreThanWhatIsMissing()
+    {
+        var third = Guid.NewGuid();
+        var encoded = EncodeFrame(16_000, 320);
+        using var provider = new JitterBufferProviderInterface(Constants.OutputWaveFormat);
+        provider.AddSamples(CreateAudio(1, Guid.NewGuid(), encoded));
+        provider.AddSamples(CreateAudio(3, third, encoded));
+
+        for (var time = 0; time < 40; time += 10) provider.Read(TimeSpan.FromMilliseconds(10)).Dispose();
+
+        using var frame = provider.Read(TimeSpan.FromMilliseconds(10));
+        Assert.AreEqual(third, frame.Descriptor.Guid);
+        Assert.AreEqual(480, frame.Voice.Length);
+    }
+
     [TestMethod]
     public void Read_DecodesMultiFrameOpusPacket()
     {

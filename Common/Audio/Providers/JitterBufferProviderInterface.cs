@@ -35,6 +35,8 @@ public sealed class JitterBufferProviderInterface : IDisposable
     /// Used to infer when the stream has most likely terminated.
     /// </summary>
     private double _lastAvailableTimestamp;
+    // Milliseconds of silence played while nothing was waiting. Used to avoid filling the same gap twice.
+    private double _silence;
     private int disposedValue;
     // A client can leave while the sound thread decodes them. Freeing the decoder under it crashes the program.
     private readonly Lock _decoderLock = new();
@@ -49,13 +51,41 @@ public sealed class JitterBufferProviderInterface : IDisposable
 
     private static readonly ArrayPool<float> PCMPool = ArrayPool<float>.Shared;
 
-    ClientAudioJitter.Status Get(TimeSpan desired, out ClientAudioJitter.Packet packet)
+    /// <summary>
+    /// Gets the next packet, but only if one is waiting.
+    /// Calling Get on an empty jitter buffer still moves its read position forward. The next packet to arrive
+    /// is then behind that position, counts as too late and is dropped. Players would lose the start of a call
+    /// that follows soon after another, or the voice after a lost packet. 2.5.0.0 had the same check.
+    /// </summary>
+    /// <returns>False if nothing is waiting.</returns>
+    bool TryGet(TimeSpan desired, out ClientAudioJitter.Status status, out ClientAudioJitter.Packet packet)
     {
         lock (_lock)
         {
-            var status = _jitter.Get((int)desired.TotalMilliseconds, out packet);
+            if (!_jitter.Available)
+            {
+                _silence += desired.TotalMilliseconds;
+                status = default;
+                packet = null;
+                return false;
+            }
+
+            status = _jitter.Get((int)Math.Ceiling(desired.TotalMilliseconds), out packet);
             _jitter.Tick();
-            return status;
+            if (status == ClientAudioJitter.Status.Missing)
+            {
+                // A packet was lost and a later one is here. While we waited for it, players already heard silence.
+                // Only fill in the rest of the gap, or each lost packet would delay the voice a little more.
+                var heard = Math.Min(packet.span, (long)_silence);
+                packet.span -= heard;
+                _silence -= heard;
+            }
+            else
+            {
+                _silence = 0;
+            }
+
+            return true;
         }
     }
 
@@ -90,13 +120,10 @@ public sealed class JitterBufferProviderInterface : IDisposable
             // If we're entering here, then we've drained any pending audio.
             // Hydrate from the jitter queue best we can.
             var destination = samples.Slice(totalDecoded);
-            // The jitter buffer conceals losses in whole packets. Never ask it for less than
-            // one packet: small device reads would round down to nothing. The remainder is
-            // decoded into _samples and handed out on the following reads.
-            var requestedDuration = Constants.SamplesToTimeSpan(destination.Length, _decoder.OutputSamplingRate);
-            var packetDuration = Constants.OutputAudioDuration;
-            var desiredDuration = requestedDuration > packetDuration ? requestedDuration : packetDuration;
-            switch (Get(desiredDuration, out var packet))
+            var desiredDuration = Constants.SamplesToTimeSpan(destination.Length, _decoder.OutputSamplingRate);
+            if (!TryGet(desiredDuration, out var status, out var packet)) break;
+
+            switch (status)
             {
                 case ClientAudioJitter.Status.OK:
                     {
@@ -177,7 +204,7 @@ public sealed class JitterBufferProviderInterface : IDisposable
                         // Starving if we are processing missed packets in the future.
                         // TODO: We should account for network stability and predictability here as well.
                         // For instance, if packets constantly arrive out of order we may want to give a better chance.
-                        wantStop = availableSamples == 0 || packet.timestamp > _lastAvailableTimestamp; // Actual starvation, nothing we can send.
+                        wantStop = packet.timestamp > _lastAvailableTimestamp; // Actual starvation, nothing we can send.
                         if (!wantStop)
                         {
                             // Proper missing packet - need to tell the decoder.

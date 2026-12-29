@@ -81,6 +81,10 @@ namespace Ciribob.DCS.SimpleRadio.Standalone.Common.Audio.Providers
             serverSettings = ServerSettings.Load(serverStore);
 
             amDcBlocker.Configure(Constants.OutputWaveFormat);
+            // The carrier is a constant 1: from 0 that is a click at full volume, so settle on it first.
+            var carrier = new float[Constants.OUTPUT_SAMPLE_RATE / 4];
+            Array.Fill(carrier, 1f);
+            amDcBlocker.Process(carrier);
             gainEffect.Configure(Constants.OutputWaveFormat);
             
         }
@@ -330,7 +334,6 @@ namespace Ciribob.DCS.SimpleRadio.Standalone.Common.Audio.Providers
         {
             if (amSignals.Count == 0)
             {
-                amDcBlocker.Reset();
                 return;
             }
 

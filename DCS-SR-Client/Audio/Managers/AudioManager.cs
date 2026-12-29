@@ -640,7 +640,7 @@ public class AudioManager : IHandle<SRClientUpdateMessage>, ITransmissionFrameSi
     private void RemoveClientBuffer(SRClientBase srClient)
     {
         //TODO test this
-        if (_clientsBufferedAudio.TryRemove(ShortGuid.Decode(srClient.ClientGuid), out var client))
+        if (ShortGuid.TryDecode(srClient.ClientGuid, out var guid) && _clientsBufferedAudio.TryRemove(guid, out var client))
         {
             using (client)
             {

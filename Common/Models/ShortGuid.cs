@@ -1,6 +1,4 @@
 ﻿using System;
-using System.Security.Cryptography;
-using System.Text;
 
 //FROM http://www.singular.co.nz/downloads/ShortGuid.cs
 //http://madskristensen.net/post/A-shorter-and-URL-friendly-GUID
@@ -185,26 +183,33 @@ public struct ShortGuid
     #region Decode
 
     /// <summary>
-    ///     Decodes the given base64 string. Never fails: ids come from other programs too, and not all of
-    ///     them send a ShortGuid. Any other text gets a Guid of its own, always the same one.
+    ///     Decodes the given base64 string
     /// </summary>
     /// <param name="value">The base64 encoded string of a Guid</param>
     /// <returns>A new Guid</returns>
+    /// <exception cref="FormatException">It isn't the text of a ShortGuid</exception>
     public static Guid Decode(string value)
     {
-        if (string.IsNullOrEmpty(value)) return Guid.Empty;
+        return TryDecode(value, out var guid) ? guid : throw new FormatException($"Not a ShortGuid: '{value}'");
+    }
 
+    /// <summary>
+    ///     For ids from other programs: 22 characters that stand for 16 bytes. SkyEye and DCS Olympus make up
+    ///     such characters themselves, so it needn't be what Encode returns.
+    /// </summary>
+    public static bool TryDecode(string value, out Guid guid)
+    {
         Span<byte> bytes = stackalloc byte[16];
-        if (value.Length == 22
+        if (value?.Length == 22
             && Convert.TryFromBase64String(value.Replace("_", "/").Replace("-", "+") + "==", bytes, out var count)
             && count == bytes.Length)
         {
-            var guid = new Guid(bytes);
-            // Several texts can stand for the same bytes. Only one of them is a ShortGuid.
-            if (Encode(guid) == value) return guid;
+            guid = new Guid(bytes);
+            return true;
         }
 
-        return new Guid(SHA256.HashData(Encoding.UTF8.GetBytes(value)).AsSpan(0, 16));
+        guid = Guid.Empty;
+        return false;
     }
 
     #endregion

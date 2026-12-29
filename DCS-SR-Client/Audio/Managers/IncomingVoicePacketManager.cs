@@ -100,6 +100,13 @@ namespace Ciribob.DCS.SimpleRadio.Standalone.Client.Audio.Managers
         {
             if (udpVoicePacket != null)
             {
+                if (!ShortGuid.TryDecode(udpVoicePacket.Guid, out var clientGuid)
+                    || !ShortGuid.TryDecode(udpVoicePacket.OriginalClientGuid, out var originalClientGuid))
+                {
+                    // Not a valid client, see TCPClientHandler.
+                    return;
+                }
+
                 Ambient ambient = null;
                 if (Clients.TryGetValue(udpVoicePacket.Guid, out var transmittingClient))
                 {
@@ -236,11 +243,11 @@ namespace Ciribob.DCS.SimpleRadio.Standalone.Client.Audio.Managers
                     var audio = new ClientAudio
                     {
                         // Packet related.
-                        ClientGuid = ShortGuid.Decode(udpVoicePacket.Guid),
+                        ClientGuid = clientGuid,
                         EncodedAudio = udpVoicePacket.AudioPart1Bytes,
                         UnitId = udpVoicePacket.UnitId,
                         PacketNumber = udpVoicePacket.PacketNumber,
-                        OriginalClientGuid = ShortGuid.Decode(udpVoicePacket.OriginalClientGuid),
+                        OriginalClientGuid = originalClientGuid,
                         ReceiveTime = DateTime.Now.Ticks,
                         Ambient = ambient,
                         Receivers = receivers

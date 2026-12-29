@@ -1066,7 +1066,7 @@ namespace Ciribob.DCS.SimpleRadio.Standalone.Client.Properties {
         
         /// <summary>
         ///   Looks up a localized string similar to How much amplitude the incoming audio will occupy.
-        ///Recommended: -18 - -9.
+        ///Recommended: -8.
         /// </summary>
         public static string IncomingAudioAGCTargetLevelToolTip {
             get {

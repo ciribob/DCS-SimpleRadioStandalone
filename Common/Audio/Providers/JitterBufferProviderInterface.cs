@@ -35,7 +35,7 @@ public sealed class JitterBufferProviderInterface : IDisposable
     /// Used to infer when the stream has most likely terminated.
     /// </summary>
     private double _lastAvailableTimestamp;
-    // How long nothing was waiting: that much of a hole has been heard already.
+    // How long nothing was waiting, in ms. Listeners have heard that much silence already, see TryGet.
     private double _silence;
     private int disposedValue;
     // A client can leave while the sound thread decodes them. Freeing the decoder under it crashes the program.
@@ -51,7 +51,12 @@ public sealed class JitterBufferProviderInterface : IDisposable
 
     private static readonly ArrayPool<float> PCMPool = ArrayPool<float>.Shared;
 
-    /// <returns>False if nothing is waiting. As in 2.5.0.0 the jitter buffer isn't asked then: its position would move on.</returns>
+    /// <summary>
+    /// Asks the jitter buffer, but only while something is waiting, as 2.5.0.0 did. If it is asked without that,
+    /// its position moves on, and what arrives next is too late and dropped: the start of a call soon after the
+    /// last one, or what follows a lost or late packet.
+    /// </summary>
+    /// <returns>False if nothing is waiting.</returns>
     bool TryGet(TimeSpan desired, out ClientAudioJitter.Status status, out ClientAudioJitter.Packet packet)
     {
         lock (_lock)
@@ -68,6 +73,8 @@ public sealed class JitterBufferProviderInterface : IDisposable
             _jitter.Tick();
             if (status == ClientAudioJitter.Status.Missing)
             {
+                // A packet is missing and a later one is here. Only make up what wasn't silent already: filling in
+                // all of it would add to the delay with every lost packet.
                 var heard = Math.Min(packet.span, (long)_silence);
                 packet.span -= heard;
                 _silence -= heard;

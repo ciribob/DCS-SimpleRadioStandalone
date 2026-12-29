@@ -68,7 +68,7 @@ internal class AudioPreview
             var player = new WasapiPlayerBuilder()
                 .WithDevice(device)
                 .WithCategory(AudioStreamCategory.GameChat)
-                .WithLatency(40) // for devices without low latency: the default is 200
+                .WithLatency((int)Constants.OUTPUT_LATENCY.TotalMilliseconds) // for devices without low latency: the default is 200
                 .WithLowLatency()
                 .WithEventSync()
                 .WithSharedMode()
@@ -84,7 +84,7 @@ internal class AudioPreview
             var player = new WasapiPlayerBuilder()
                 .WithDevice(device)
                 .WithCategory(AudioStreamCategory.GameChat)
-                .WithLatency(40)
+                .WithLatency((int)Constants.OUTPUT_LATENCY.TotalMilliseconds)
                 .WithLowLatency()
                 .WithEventSync()
                 .WithSharedMode()

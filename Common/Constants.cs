@@ -11,6 +11,7 @@ public static class Constants
     public const int OUTPUT_SAMPLE_RATE = 48_000;
     public const int OUTPUT_AUDIO_LENGTH_MS = 40;
     public const int OUTPUT_SEGMENT_FRAMES = OUTPUT_SAMPLE_RATE / 1_000 * OUTPUT_AUDIO_LENGTH_MS;
+    public static readonly TimeSpan OUTPUT_LATENCY = TimeSpan.FromMilliseconds(40);
     public const int JITTER_BUFFER = 50; //in milliseconds
     public const int MAX_RADIOS = 11;
 

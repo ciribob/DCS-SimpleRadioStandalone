@@ -1,5 +1,6 @@
 ﻿using System;
 using System.Diagnostics;
+using System.Linq;
 
 namespace Ciribob.DCS.SimpleRadio.Standalone.Common.Audio.Utility.Speex
 {
@@ -514,11 +515,12 @@ namespace Ciribob.DCS.SimpleRadio.Standalone.Common.Audio.Utility.Speex
             }
 
             // Normal packet loss
-            // With a later packet waiting, conceal in whole units, also if less is asked for.
+            // With a later packet waiting, conceal in whole units, also if less is asked for, but not into that packet.
             // With nothing waiting, only the time that was asked for passes: more would make what comes next too late.
             if (Available)
             {
-                desired_span = Math.Max(RoundDown(desired_span, concealment_size), concealment_size);
+                var missing = packets.Where(p => p?.timestamp >= pointer_timestamp).Min(p => p.timestamp) - pointer_timestamp;
+                desired_span = (int)Math.Min(Math.Max(RoundDown(desired_span, concealment_size), concealment_size), missing);
             }
 
             outPacket = new()

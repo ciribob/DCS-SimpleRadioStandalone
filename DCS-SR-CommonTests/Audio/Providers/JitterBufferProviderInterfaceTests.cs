@@ -151,6 +151,23 @@ public class JitterBufferProviderInterfaceTests
         Assert.AreEqual(1000, played / 48, "ms of sound");
     }
 
+    // Other programs may send packets of 20 ms. What is made up for one must not reach into the next.
+    [TestMethod]
+    public void Read_ConcealsNoMoreThanWhatIsMissing()
+    {
+        var third = Guid.NewGuid();
+        var encoded = EncodeFrame(16_000, 320);
+        using var provider = new JitterBufferProviderInterface(Constants.OutputWaveFormat);
+        provider.AddSamples(CreateAudio(1, Guid.NewGuid(), encoded));
+        provider.AddSamples(CreateAudio(3, third, encoded));
+
+        for (var time = 0; time < 40; time += 10) provider.Read(TimeSpan.FromMilliseconds(10)).Dispose();
+
+        using var frame = provider.Read(TimeSpan.FromMilliseconds(10));
+        Assert.AreEqual(third, frame.Descriptor.Guid);
+        Assert.AreEqual(480, frame.Voice.Length);
+    }
+
     [TestMethod]
     public void Read_DecodesMultiFrameOpusPacket()
     {

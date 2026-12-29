@@ -35,6 +35,8 @@ public sealed class JitterBufferProviderInterface : IDisposable
     /// Used to infer when the stream has most likely terminated.
     /// </summary>
     private double _lastAvailableTimestamp;
+    // How long nothing was waiting: that much of a hole has been heard already.
+    private double _silence;
     private int disposedValue;
     // A client can leave while the sound thread decodes them. Freeing the decoder under it crashes the program.
     private readonly Lock _decoderLock = new();
@@ -49,13 +51,33 @@ public sealed class JitterBufferProviderInterface : IDisposable
 
     private static readonly ArrayPool<float> PCMPool = ArrayPool<float>.Shared;
 
-    ClientAudioJitter.Status Get(TimeSpan desired, out ClientAudioJitter.Packet packet)
+    /// <returns>False if nothing is waiting. As in 2.5.0.0 the jitter buffer isn't asked then: its position would move on.</returns>
+    bool TryGet(TimeSpan desired, out ClientAudioJitter.Status status, out ClientAudioJitter.Packet packet)
     {
         lock (_lock)
         {
-            var status = _jitter.Get((int)desired.TotalMilliseconds, out packet);
+            if (!_jitter.Available)
+            {
+                _silence += desired.TotalMilliseconds;
+                status = default;
+                packet = null;
+                return false;
+            }
+
+            status = _jitter.Get((int)Math.Ceiling(desired.TotalMilliseconds), out packet);
             _jitter.Tick();
-            return status;
+            if (status == ClientAudioJitter.Status.Missing)
+            {
+                var heard = Math.Min(packet.span, (long)_silence);
+                packet.span -= heard;
+                _silence -= heard;
+            }
+            else
+            {
+                _silence = 0;
+            }
+
+            return true;
         }
     }
 
@@ -91,7 +113,9 @@ public sealed class JitterBufferProviderInterface : IDisposable
             // Hydrate from the jitter queue best we can.
             var destination = samples.Slice(totalDecoded);
             var desiredDuration = Constants.SamplesToTimeSpan(destination.Length, _decoder.OutputSamplingRate);
-            switch (Get(desiredDuration, out var packet))
+            if (!TryGet(desiredDuration, out var status, out var packet)) break;
+
+            switch (status)
             {
                 case ClientAudioJitter.Status.OK:
                     {
@@ -172,7 +196,7 @@ public sealed class JitterBufferProviderInterface : IDisposable
                         // Starving if we are processing missed packets in the future.
                         // TODO: We should account for network stability and predictability here as well.
                         // For instance, if packets constantly arrive out of order we may want to give a better chance.
-                        wantStop = availableSamples == 0 || packet.timestamp > _lastAvailableTimestamp; // Actual starvation, nothing we can send.
+                        wantStop = packet.timestamp > _lastAvailableTimestamp; // Actual starvation, nothing we can send.
                         if (!wantStop)
                         {
                             // Proper missing packet - need to tell the decoder.

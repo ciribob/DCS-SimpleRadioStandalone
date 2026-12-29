@@ -1,4 +1,5 @@
 ﻿using System;
+using System.Collections.Concurrent;
 using System.Collections.Generic;
 using System.IO;
 using System.Linq;
@@ -11,20 +12,18 @@ public class CachedAudioEffectProvider
 {
     public delegate Stream CachedEffectsLoaderDelegate(string fileName);
 
-    private static CachedAudioEffectProvider _instance;
-
-    private readonly string sourceFolder;
+    private readonly string _sourceFolder;
 
     private CachedAudioEffectProvider()
     {
-        sourceFolder = AppDomain.CurrentDomain.BaseDirectory + "\\AudioEffects\\";
+        _sourceFolder = Path.Combine(AppDomain.CurrentDomain.BaseDirectory, "AudioEffects");
         LoadEffects();
     }
 
     //Used on Android or other platforms to change the loader system
     public static CachedEffectsLoaderDelegate CachedEffectsLoader { get; set; }
 
-    private Dictionary<string, CachedAudioEffect> _ambientAudioEffects { get; } = new();
+    private ConcurrentDictionary<string, CachedAudioEffect> _ambientAudioEffects { get; } = new();
 
     public List<CachedAudioEffect> RadioTransmissionStart { get; set; }
     public List<CachedAudioEffect> RadioTransmissionEnd { get; set; }
@@ -32,15 +31,7 @@ public class CachedAudioEffectProvider
     public List<CachedAudioEffect> IntercomTransmissionStart { get; set; }
     public List<CachedAudioEffect> IntercomTransmissionEnd { get; set; }
 
-    public static CachedAudioEffectProvider Instance
-    {
-        get
-        {
-            if (_instance == null) _instance = new CachedAudioEffectProvider();
-            //stops cyclic init
-            return _instance;
-        }
-    }
+    public static CachedAudioEffectProvider Instance { get; } = new();
 
     public CachedAudioEffect SelectedRadioTransmissionStartEffect
     {
@@ -136,9 +127,9 @@ public class CachedAudioEffectProvider
 
     private void LoadRadioStartAndEndEffects()
     {
-        if (Directory.Exists(sourceFolder))
+        if (Directory.Exists(_sourceFolder))
         {
-            var audioEffectsList = Directory.EnumerateFiles(sourceFolder);
+            var audioEffectsList = Directory.EnumerateFiles(_sourceFolder);
 
             //might need to split the path - we'll see
             foreach (var effectPath in audioEffectsList)
@@ -187,9 +178,9 @@ public class CachedAudioEffectProvider
 
     private void LoadIntercomStartAndEndEffects()
     {
-        if (Directory.Exists(sourceFolder))
+        if (Directory.Exists(_sourceFolder))
         {
-            var audioEffectsList = Directory.EnumerateFiles(sourceFolder);
+            var audioEffectsList = Directory.EnumerateFiles(_sourceFolder);
 
             //might need to split the path - we'll see
             foreach (var effectPath in audioEffectsList)
@@ -241,17 +232,13 @@ public class CachedAudioEffectProvider
     //TODO unload ever?
     public CachedAudioEffect GetAmbientEffect(string name)
     {
-        name = name.ToLowerInvariant();
-        if (_ambientAudioEffects.TryGetValue(name, out var effect)) return effect;
-
-        effect = new CachedAudioEffect(CachedAudioEffect.AudioEffectTypes.AMBIENT_COCKPIT,
-            name + ".wav",
-            AppDomain.CurrentDomain.BaseDirectory +
-            $"{Path.DirectorySeparatorChar}AudioEffects{Path.DirectorySeparatorChar}Ambient{Path.DirectorySeparatorChar}" +
-            name + ".wav", CachedEffectsLoader);
-
-        _ambientAudioEffects[name] = effect;
-
-        return effect;
+        // It comes from another player's program: only a name, never a path.
+        name = new string(name.Where(c => char.IsAsciiLetterOrDigit(c) || c is '-' or '_').ToArray()).ToLowerInvariant();
+        return _ambientAudioEffects.GetOrAdd(name, (name) =>
+        {
+            return new CachedAudioEffect(CachedAudioEffect.AudioEffectTypes.AMBIENT_COCKPIT,
+            $"{name}.wav",
+            Path.Combine(_sourceFolder, "Ambient", $"{name}.wav"), CachedEffectsLoader);
+        });
     }
 }

@@ -334,17 +334,6 @@ public class ClientSettingsViewModel : PropertyChangedBaseClass, IHandle<NewUnit
         }
     }
 
-
-    public int VOXMode
-    {
-        get => _globalSettings.GetClientSettingInt(GlobalSettingsKeys.VOXMode);
-        set
-        {
-            _globalSettings.SetClientSetting(GlobalSettingsKeys.VOXMode, value);
-            NotifyPropertyChanged();
-        }
-    }
-
     public double VOXMinimumRMS
     {
         get => _globalSettings.GetClientSettingDouble(GlobalSettingsKeys.VOXMinimumDB);
@@ -375,16 +364,6 @@ public class ClientSettingsViewModel : PropertyChangedBaseClass, IHandle<NewUnit
         }
     }
 
-    public int RecordingQuality
-    {
-        get => int.Parse(_globalSettings.GetClientSetting(GlobalSettingsKeys.RecordingQuality).StringValue.TrimStart('V'));
-        set
-        {
-            _globalSettings.SetClientSetting(GlobalSettingsKeys.RecordingQuality, $"V{value}");
-            NotifyPropertyChanged();
-        }
-    }
-
     public bool SingleFileMixdown
     {
         get => _globalSettings.GetClientSettingBool(GlobalSettingsKeys.SingleFileMixdown);
@@ -395,7 +374,7 @@ public class ClientSettingsViewModel : PropertyChangedBaseClass, IHandle<NewUnit
         }
     }
 
-    public IReadOnlyList<string> RecordingFormats => AudioRecordingManager.Instance.AvailableFormats;
+    public IReadOnlyList<string> RecordingFormats { get; } = AudioRecordingManager.GetAvailableFormats();
 
     public string SelectedRecordingFormat
     {
@@ -533,16 +512,6 @@ public class ClientSettingsViewModel : PropertyChangedBaseClass, IHandle<NewUnit
             NotifyPropertyChanged();
         }
     }
-
-    public bool IncomingAudioDenoise
-    {
-        get => _globalSettings.GetClientSettingBool(GlobalSettingsKeys.IncomingAudioDenoise);
-        set
-        {
-            _globalSettings.SetClientSetting(GlobalSettingsKeys.IncomingAudioDenoise, value);
-            NotifyPropertyChanged();
-        }
-    }
 #endregion Automatic Gain Control (Incoming Audio)
 
     public bool PlayConnectionSounds
@@ -636,10 +605,10 @@ public class ClientSettingsViewModel : PropertyChangedBaseClass, IHandle<NewUnit
 
     public bool RadioTxEnd
     {
-        get => _globalSettings.ProfileSettingsStore.GetClientSettingBool(ProfileSettingsKeys.RadioRxEffects_End);
+        get => _globalSettings.ProfileSettingsStore.GetClientSettingBool(ProfileSettingsKeys.RadioTxEffects_End);
         set
         {
-            _globalSettings.ProfileSettingsStore.SetClientSettingBool(ProfileSettingsKeys.RadioRxEffects_End,
+            _globalSettings.ProfileSettingsStore.SetClientSettingBool(ProfileSettingsKeys.RadioTxEffects_End,
                 value);
             NotifyPropertyChanged();
         }
@@ -950,17 +919,6 @@ public class ClientSettingsViewModel : PropertyChangedBaseClass, IHandle<NewUnit
         }
     }
 
-    public float HFNoiseGainDB
-    {
-        get => _globalSettings.ProfileSettingsStore.GetClientSettingFloat(ProfileSettingsKeys.HFNoiseGainDB);
-        set
-        {
-            _globalSettings.ProfileSettingsStore.SetClientSettingFloat(ProfileSettingsKeys.HFNoiseGainDB, value);
-            NotifyPropertyChanged();
-        }
-    }
-
-
     /**
          * Radio Audio Balance
          */
@@ -1164,13 +1122,11 @@ public class ClientSettingsViewModel : PropertyChangedBaseClass, IHandle<NewUnit
 
         NotifyPropertyChanged(nameof(VOXEnabled));
         NotifyPropertyChanged(nameof(VOXMinimimumTXTime));
-        NotifyPropertyChanged(nameof(VOXMode));
         NotifyPropertyChanged(nameof(VOXMinimumRMS));
 
         NotifyPropertyChanged(nameof(AllowTransmissionsRecording));
         NotifyPropertyChanged(nameof(RecordTransmissions));
         NotifyPropertyChanged(nameof(SingleFileMixdown));
-        NotifyPropertyChanged(nameof(RecordingQuality));
 
         NotifyPropertyChanged(nameof(AutoSelectInputProfile));
         NotifyPropertyChanged(nameof(CheckForBetaUpdates));
@@ -1210,7 +1166,6 @@ public class ClientSettingsViewModel : PropertyChangedBaseClass, IHandle<NewUnit
         NotifyPropertyChanged(nameof(HQEffectVolume));
         NotifyPropertyChanged(nameof(BackgroundRadioNoiseToggle));
         NotifyPropertyChanged(nameof(NoiseGainDB));
-        NotifyPropertyChanged(nameof(HFNoiseGainDB));
 
         NotifyPropertyChanged(nameof(AmbientEffectToggle));
         NotifyPropertyChanged(nameof(AmbientEffectIntercomToggle));

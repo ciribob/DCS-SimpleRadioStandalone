@@ -190,6 +190,16 @@ namespace Ciribob.DCS.SimpleRadio.Standalone.ExternalAudioClient.Client
                     "Sets the Unit ID of the transmitter - if you set this to the same as an aircraft you can then communicate over intercom with that aircraft",
                 Required = false, Default = 1000u)]
             public uint UnitId { get; set; }
+
+            [Option("caching",
+                HelpText = "Caching duration (in seconds) - how much data to preload. Reduce will lower memory consumption. Increase if you have stuttering.",
+                Required = false, Default = 1)]
+            public float Caching { get; set; }
+
+            [Option("model",
+                HelpText = "Radio archetype (arc210, arc164...)",
+                Required = false, Default = "")]
+            public string Model { get; set; }
         }
         public static async Task Main(string[] args)
         {

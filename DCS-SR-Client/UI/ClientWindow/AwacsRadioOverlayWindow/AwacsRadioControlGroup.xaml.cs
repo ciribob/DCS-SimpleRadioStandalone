@@ -9,6 +9,7 @@ using Ciribob.DCS.SimpleRadio.Standalone.Client.UI.ClientWindow.AwacsRadioOverla
 using Ciribob.DCS.SimpleRadio.Standalone.Client.UI.ClientWindow.RadioOverlayWindow.PresetChannels;
 using Ciribob.DCS.SimpleRadio.Standalone.Client.Utils;
 using Ciribob.DCS.SimpleRadio.Standalone.Common.Helpers;
+using Ciribob.DCS.SimpleRadio.Standalone.Common.Models;
 using Ciribob.DCS.SimpleRadio.Standalone.Common.Models.Player;
 using Ciribob.DCS.SimpleRadio.Standalone.Common.Network.Singletons;
 using Ciribob.DCS.SimpleRadio.Standalone.Common.Settings;
@@ -278,19 +279,19 @@ public partial class RadioControlGroup : UserControl
                     else
                     {
                         ToggleSimultaneousTransmissionButton.IsEnabled = false;
-                        ToggleSimultaneousTransmissionButton.Foreground = new SolidColorBrush(Colors.White);
+                        ToggleSimultaneousTransmissionButton.Foreground = Brushes.White;
                     }
                 }
                 else
                 {
                     ToggleSimultaneousTransmissionButton.IsEnabled = false;
-                    ToggleSimultaneousTransmissionButton.Foreground = new SolidColorBrush(Colors.White);
+                    ToggleSimultaneousTransmissionButton.Foreground = Brushes.White;
                 }
             }
             else
             {
                 ToggleSimultaneousTransmissionButton.IsEnabled = false;
-                ToggleSimultaneousTransmissionButton.Foreground = new SolidColorBrush(Colors.White);
+                ToggleSimultaneousTransmissionButton.Foreground = Brushes.White;
             }
         }
         else
@@ -308,7 +309,7 @@ public partial class RadioControlGroup : UserControl
             Down0001.Visibility = Visibility.Hidden;
 
             ToggleSimultaneousTransmissionButton.IsEnabled = false;
-            ToggleSimultaneousTransmissionButton.Foreground = new SolidColorBrush(Colors.White);
+            ToggleSimultaneousTransmissionButton.Foreground = Brushes.White;
 
             ChannelTab.Visibility = Visibility.Collapsed;
         }
@@ -326,7 +327,7 @@ public partial class RadioControlGroup : UserControl
         if (!_clientStateSingleton.IsConnected || dcsPlayerRadioInfo == null || !dcsPlayerRadioInfo.IsCurrent() ||
             RadioId > dcsPlayerRadioInfo.radios.Length - 1)
         {
-            RadioActive.Fill = new SolidColorBrush(Colors.Red);
+            RadioActive.Fill = Brushes.Disabled;
             RadioLabel.Text = Properties.Resources.OverlayNoRadio;
             RadioFrequency.Text = Properties.Resources.ValueUnknown;
 
@@ -337,7 +338,7 @@ public partial class RadioControlGroup : UserControl
             ToggleButtons(false);
 
             ToggleSimultaneousTransmissionButton.IsEnabled = false;
-            ToggleSimultaneousTransmissionButton.Foreground = new SolidColorBrush(Colors.White);
+            ToggleSimultaneousTransmissionButton.Foreground = Brushes.White;
 
             //reset dragging just incase
             _dragging = false;
@@ -345,28 +346,27 @@ public partial class RadioControlGroup : UserControl
         else
         {
             var currentRadio = dcsPlayerRadioInfo.radios[RadioId];
-            var transmitting = _clientStateSingleton.RadioSendingState;
 
-            if (transmitting.IsSending)
+            if (currentRadio.IsSending)
             {
-                if (transmitting.SendingOn == RadioId)
-                    RadioActive.Fill = new SolidColorBrush((Color)ColorConverter.ConvertFromString("#96FF6D"));
+                if (dcsPlayerRadioInfo.selected == RadioId)
+                    RadioActive.Fill = Brushes.Transmitting;
                 else if (currentRadio != null && currentRadio.simul)
-                    RadioActive.Fill = new SolidColorBrush((Color)ColorConverter.ConvertFromString("#4F86FF"));
+                    RadioActive.Fill = Brushes.AlsoTransmitting;
             }
             else
             {
                 if (RadioId == dcsPlayerRadioInfo.selected)
-                    RadioActive.Fill = new SolidColorBrush(Colors.Green);
+                    RadioActive.Fill = Brushes.Selected;
                 else if (currentRadio != null && currentRadio.simul)
-                    RadioActive.Fill = new SolidColorBrush(Colors.DarkBlue);
+                    RadioActive.Fill = Brushes.SelectedSimultaneous;
                 else
-                    RadioActive.Fill = new SolidColorBrush(Colors.Orange);
+                    RadioActive.Fill = Brushes.Idle;
             }
 
             if (currentRadio == null || currentRadio.modulation == Modulation.DISABLED) // disabled
             {
-                RadioActive.Fill = new SolidColorBrush(Colors.Red);
+                RadioActive.Fill = Brushes.Disabled;
                 RadioLabel.Text = Properties.Resources.OverlayNoRadio;
                 RadioFrequency.Text = Properties.Resources.ValueUnknown;
                 RadioMetaData.Text = "";
@@ -377,7 +377,7 @@ public partial class RadioControlGroup : UserControl
                 ToggleButtons(false);
 
                 ToggleSimultaneousTransmissionButton.IsEnabled = false;
-                ToggleSimultaneousTransmissionButton.Foreground = new SolidColorBrush(Colors.White);
+                ToggleSimultaneousTransmissionButton.Foreground = Brushes.White;
 
                 return;
             }
@@ -521,9 +521,9 @@ public partial class RadioControlGroup : UserControl
             }
 
             if (currentRadio.retransmit)
-                Retransmit.Foreground = new SolidColorBrush(Colors.Red);
+                Retransmit.Foreground = Brushes.Disabled;
             else
-                Retransmit.Foreground = new SolidColorBrush(Colors.White);
+                Retransmit.Foreground = Brushes.White;
         }
         else
         {
@@ -542,9 +542,9 @@ public partial class RadioControlGroup : UserControl
             if (currentRadio != null)
             {
                 if (currentRadio.simul)
-                    ToggleSimultaneousTransmissionButton.Foreground = new SolidColorBrush(Colors.Orange);
+                    ToggleSimultaneousTransmissionButton.Foreground = Brushes.Idle;
                 else
-                    ToggleSimultaneousTransmissionButton.Foreground = new SolidColorBrush(Colors.White);
+                    ToggleSimultaneousTransmissionButton.Foreground = Brushes.White;
             }
         }
     }
@@ -620,50 +620,43 @@ public partial class RadioControlGroup : UserControl
         var dcsPlayerRadioInfo = _clientStateSingleton.DcsPlayerRadioInfo;
         if (dcsPlayerRadioInfo == null)
         {
-            RadioFrequency.Foreground = new SolidColorBrush((Color)ColorConverter.ConvertFromString("#00FF00"));
-            RadioMetaData.Foreground = new SolidColorBrush((Color)ColorConverter.ConvertFromString("#00FF00"));
+            RadioFrequency.Foreground = Brushes.ElectricGreen;
+            RadioMetaData.Foreground = Brushes.ElectricGreen;
         }
         else
         {
-            var receiveState = _clientStateSingleton.RadioReceivingState[RadioId];
+            var radio = dcsPlayerRadioInfo.radios[RadioId];
             //check if current
 
-            if (receiveState == null || !receiveState.IsReceiving)
+            if (!radio.IsReceivingAny)
             {
-                RadioFrequency.Foreground =
-                    new SolidColorBrush((Color)ColorConverter.ConvertFromString("#00FF00"));
-                RadioMetaData.Foreground = new SolidColorBrush((Color)ColorConverter.ConvertFromString("#00FF00"));
-            }
-            else if (receiveState != null && receiveState.IsReceiving)
-            {
-                if (receiveState.SentBy.Length > 0)
-                {
-                    TransmitterName.Text = receiveState.SentBy;
-
-                    TransmitterName.Visibility = Visibility.Visible;
-                    RadioFrequency.Visibility = Visibility.Collapsed;
-                    RadioMetaData.Visibility = Visibility.Collapsed;
-                }
-
-                if (receiveState.IsSecondary)
-                {
-                    TransmitterName.Foreground = new SolidColorBrush(Colors.Red);
-                    RadioFrequency.Foreground = new SolidColorBrush(Colors.Red);
-                    RadioMetaData.Foreground = new SolidColorBrush(Colors.Red);
-                }
-                else
-                {
-                    TransmitterName.Foreground = new SolidColorBrush(Colors.White);
-                    RadioFrequency.Foreground = new SolidColorBrush(Colors.White);
-                    RadioMetaData.Foreground = new SolidColorBrush(Colors.White);
-                }
+                RadioFrequency.Foreground = Brushes.ElectricGreen;
+                RadioMetaData.Foreground = Brushes.ElectricGreen;
             }
             else
             {
-                RadioFrequency.Foreground =
-                    new SolidColorBrush((Color)ColorConverter.ConvertFromString("#00FF00"));
-                RadioMetaData.Foreground =
-                    new SolidColorBrush((Color)ColorConverter.ConvertFromString("#00FF00"));
+                var canShowTransmitterName = SyncedServerSettings.Instance.GetSettingAsBool(ServerSettingsKeys.SHOW_TRANSMITTER_NAME)
+                                              && GlobalSettingsStore.Instance.GetClientSettingBool(GlobalSettingsKeys.ShowTransmitterName);
+                if (canShowTransmitterName)
+                {
+                    // Gives priority to the secondary (emergency) frequency.
+                    var emitterGuid = radio.IsReceivingSecondary ? radio.ReceivedSecondaryFrom : radio.ReceivedFrom;
+                    if (ConnectedClientsSingleton.Instance.TryGetValue(emitterGuid, out var emitter))
+                    {
+                        TransmitterName.Text = emitter.Name;
+
+                        TransmitterName.Visibility = Visibility.Visible;
+                        RadioFrequency.Visibility = Visibility.Collapsed;
+                        RadioMetaData.Visibility = Visibility.Collapsed;
+                    }
+                }
+
+                // Secondary (ie emergency) receiver takes precedence in the display.
+                var receiverBrush = radio.IsReceivingSecondary ? Brushes.SecondaryReceiver : Brushes.PrimaryReceiver;
+
+                TransmitterName.Foreground = receiverBrush;
+                RadioFrequency.Foreground = receiverBrush;
+                RadioMetaData.Foreground = receiverBrush;
             }
         }
     }

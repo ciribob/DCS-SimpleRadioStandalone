@@ -33,6 +33,9 @@
     <DebugSymbols>False</DebugSymbols>
     <DebugType>None</DebugType>
   </PropertyGroup>
+  <PropertyGroup Condition="'$(Configuration)|$(Platform)'=='Release|AnyCPU'">
+    <DebugType>full</DebugType>
+  </PropertyGroup>
   <ItemGroup>
     <ProjectReference Include="..\Common\Common.csproj" />
     <ProjectReference Include="..\SharedAudio\SharedAudio.csproj" />
@@ -57,10 +60,9 @@
     <PackageReference Include="Grpc.Core" Version="2.46.6" />
     <PackageReference Include="Grpc.Core.Api" Version="2.84.0" />
     <PackageReference Include="Microsoft.CognitiveServices.Speech" Version="1.52.0" />
-    <PackageReference Include="NAudio" Version="2.4.0" />
-    <PackageReference Include="NAudio.Core" Version="2.4.0" />
-    <PackageReference Include="NAudio.Vorbis" Version="1.5.0" />
-    <PackageReference Include="NVorbis" Version="0.10.5" />
+    <PackageReference Include="NAudio" Version="3.4.0" />
+    <PackageReference Include="NAudio.Core" Version="3.4.0" />
+    <PackageReference Include="NAudio.SoundFile" Version="3.4.0" />
     <PackageReference Include="System.ComponentModel.Composition" Version="10.0.12" />
     <PackageReference Include="System.ServiceModel.Primitives" Version="10.0.652802" />
     <PackageReference Include="System.ServiceModel.Http" Version="10.0.652802" />

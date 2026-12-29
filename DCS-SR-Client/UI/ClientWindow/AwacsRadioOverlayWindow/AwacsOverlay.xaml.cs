@@ -81,7 +81,7 @@ public partial class AwaRadioOverlayWindow : Window
         RadioRefresh(null, null);
 
         //init radio refresh
-        _updateTimer = new DispatcherTimer { Interval = TimeSpan.FromMilliseconds(80) };
+        _updateTimer = new DispatcherTimer(DispatcherPriority.DataBind) { Interval = TimeSpan.FromMilliseconds(80) };
         _updateTimer.Tick += RadioRefresh;
         _updateTimer.Start();
     }
@@ -123,7 +123,7 @@ public partial class AwaRadioOverlayWindow : Window
             else
             {
                 ToggleGlobalSimultaneousTransmissionButton.IsEnabled = false;
-                ToggleGlobalSimultaneousTransmissionButton.Foreground = new SolidColorBrush(Colors.White);
+                ToggleGlobalSimultaneousTransmissionButton.Foreground = Brushes.White;
                 ToggleGlobalSimultaneousTransmissionButton.Content = Properties.Resources.OverlaySimulTransOFF;
             }
         }
@@ -220,13 +220,13 @@ public partial class AwaRadioOverlayWindow : Window
                     : Properties.Resources.OverlaySimulTransOFF;
             ToggleGlobalSimultaneousTransmissionButton.Foreground =
                 dcsPlayerRadioInfo.simultaneousTransmission
-                    ? new SolidColorBrush(Colors.Orange)
-                    : new SolidColorBrush(Colors.White);
+                    ? Brushes.Idle
+                    : Brushes.White;
 
             foreach (var radio in radioControlGroup)
             {
                 if (!dcsPlayerRadioInfo.simultaneousTransmission)
-                    radio.ToggleSimultaneousTransmissionButton.Foreground = new SolidColorBrush(Colors.White);
+                    radio.ToggleSimultaneousTransmissionButton.Foreground = Brushes.White;
 
                 radio.RepaintRadioStatus();
             }

@@ -1,22 +1,42 @@
-﻿using System.Buffers;
+﻿using System;
+using System.Buffers;
 
 namespace Ciribob.DCS.SimpleRadio.Standalone.Common.Helpers
 {
     // https://www.c-sharpcorner.com/article/mastering-arraypoolt-in-c-sharp-net-to-cut-down-allocations/
-    internal readonly ref struct PooledArray<T>
+    public sealed class PooledArray<T> : IDisposable
     {
-        public T[] Array { get; }
-        public int Length { get; }
+        private readonly IMemoryOwner<T> _ownedMemory;
+        public int Length
+        { 
+            get;
+            set
+            {
+                if (value > MaxLength)
+                {
+                    throw new ArgumentException($"{value} cannot be greater than the rented memory length {MaxLength}");
+                }
+                    
+                field = value;
+            }
+        }
+
+        public int MaxLength => _ownedMemory.Memory.Length;
+
+        public Memory<T> Memory => _ownedMemory.Memory.Slice(0, Length);
+
+        public Span<T> Span => Memory.Span;
+        
 
         public PooledArray(int minLength)
         {
-            Array = ArrayPool<T>.Shared.Rent(minLength);
+            _ownedMemory = MemoryPool<T>.Shared.Rent(minLength);
             Length = minLength;
         }
 
         public void Dispose()
         {
-            ArrayPool<T>.Shared.Return(Array);
+            _ownedMemory.Dispose();
         }
     }
 }

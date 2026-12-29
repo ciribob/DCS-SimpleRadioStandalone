@@ -65,7 +65,7 @@ public class InputDeviceManager : IDisposable
     private readonly GlobalSettingsStore _globalSettings = GlobalSettingsStore.Instance;
     private readonly Dictionary<Guid, dynamic> _inputDevices = new();
 
-    private volatile bool _detectPtt;
+    private bool _detectPtt;
 
     //used to trigger the update to a frequency
     private InputBinding
@@ -481,9 +481,10 @@ public class InputDeviceManager : IDisposable
     {
         _detectPtt = true;
         //detect the state of all current buttons
-        var pttInputThread = new Thread(() =>
+        Task.Run(async () =>
         {
-            while (_detectPtt)
+            var timer = new PeriodicTimer(TimeSpan.FromMilliseconds(40));
+            while (_detectPtt && await timer.WaitForNextTickAsync().ConfigureAwait(false))
             {
                 var bindStates = GenerateBindStateList();
 
@@ -550,18 +551,18 @@ public class InputDeviceManager : IDisposable
                 callback?.Invoke(bindStates);
 
                 //handle overlay
-
+                // TODO: Move somewhere else - into ClientStateSingleton or even some other place?
                 foreach (var bindState in bindStates)
                 {
                     if (bindState.IsActive && bindState.MainDevice.InputBind == InputBinding.OverlayToggle)
                     {
-                        EventBus.Instance.PublishOnUIThreadAsync(new ToggleSingleStackRadioOverlayMessage());
+                        await EventBus.Instance.PublishOnUIThreadAsync(new ToggleSingleStackRadioOverlayMessage());
                         break;
                     }
 
                     if (bindState.IsActive && bindState.MainDevice.InputBind == InputBinding.AwacsOverlayToggle)
                     {
-                        EventBus.Instance.PublishOnUIThreadAsync(new ToogleAwacsRadioOverlayMessage());
+                        await EventBus.Instance.PublishOnUIThreadAsync(new ToogleAwacsRadioOverlayMessage());
                         break;
                     }
 
@@ -660,11 +661,8 @@ public class InputDeviceManager : IDisposable
                         }
                     }
                 }
-
-                Thread.Sleep(40);
             }
         });
-        pttInputThread.Start();
     }
 
 
@@ -803,24 +801,7 @@ public class InputDeviceManager : IDisposable
     }
 
     #region Singleton Definition
-
-    private static volatile InputDeviceManager _instance;
-    private static readonly object _lock = new();
-
-    public static InputDeviceManager Instance
-    {
-        get
-        {
-            if (_instance == null)
-                lock (_lock)
-                {
-                    if (_instance == null)
-                        _instance = new InputDeviceManager();
-                }
-
-            return _instance;
-        }
-    }
+    public static InputDeviceManager Instance { get; } = new();
 
     #endregion
 }

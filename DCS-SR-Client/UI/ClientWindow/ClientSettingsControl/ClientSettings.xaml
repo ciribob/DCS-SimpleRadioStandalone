@@ -207,7 +207,6 @@
                                 <RowDefinition />
                                 <RowDefinition />
                                 <RowDefinition />
-
                             </Grid.RowDefinitions>
 
                             <Label Grid.Row="1"
@@ -254,20 +253,9 @@
                                     HorizontalContentAlignment="Center"
                                     VerticalContentAlignment="Center"
                                     ToolTip="{Binding IncomingAudioAGCTarget }"
-                                    Minimum="1000" Maximum="30000"
-                                    SmallChange="100" LargeChange="1000"
+                                    Minimum="-60" Maximum="0"
+                                    SmallChange="1" LargeChange="6"
                                     Value="{Binding IncomingAudioAGCTarget, Mode=TwoWay}" />
-
-                            <Label Grid.Row="4"
-                                    Grid.Column="0"
-                                    HorizontalContentAlignment="Center"
-                                    VerticalContentAlignment="Center"
-                                    Content="{x:Static p:Resources.IncomingAudioDenoise}" />
-
-                            <clientSettingsControl:SettingsToggleControl
-                                    Grid.Row="4"
-                                    Grid.Column="1"
-                                    ToggleValue="{Binding IncomingAudioDenoise, Mode=TwoWay}" />
                         </Grid>
                     </GroupBox>
                     <GroupBox Header="{x:Static p:Resources.VOXHeader}">
@@ -278,7 +266,6 @@
 
                             </Grid.ColumnDefinitions>
                             <Grid.RowDefinitions>
-                                <RowDefinition />
                                 <RowDefinition />
                                 <RowDefinition />
                                 <RowDefinition />
@@ -339,46 +326,9 @@
                                    Grid.Column="0"
                                    HorizontalContentAlignment="Center"
                                    VerticalContentAlignment="Center"
-                                   Content="{x:Static p:Resources.VOXMode}" />
-
-                            <StackPanel Grid.Row="2"
-                                        Grid.Column="1" Margin="10">
-
-                                <Slider x:Name="VOXMode"
-                                        TickPlacement="BottomRight"
-                                        SmallChange="1"
-                                        LargeChange="1"
-                                        IsSnapToTickEnabled="True"
-                                        TickFrequency="1"
-                                        VerticalAlignment="Center"
-                                        VerticalContentAlignment="Center"
-                                        Maximum="3"
-                                        Value="{Binding VOXMode, Mode=TwoWay}"
-                                        Minimum="0"
-                                        ToolTip="{x:Static p:Resources.ToolTipVOXSensitivity}"
-                                        IsEnabled="True" />
-                                <Grid>
-                                    <Grid.ColumnDefinitions>
-                                        <ColumnDefinition Width="*" />
-                                        <ColumnDefinition Width="*" />
-                                        <ColumnDefinition Width="*" />
-                                        <ColumnDefinition Width="*" />
-                                    </Grid.ColumnDefinitions>
-                                    <Label Grid.Column="0" FontSize="10" Content="{x:Static p:Resources.VOXModeHigher}"
-                                           HorizontalAlignment="Left" />
-                                    <Label Grid.Column="3" FontSize="10" Content="{x:Static p:Resources.VOXModeLower}"
-                                           HorizontalAlignment="Right" />
-                                </Grid>
-
-                            </StackPanel>
-
-                            <Label Grid.Row="3"
-                                   Grid.Column="0"
-                                   HorizontalContentAlignment="Center"
-                                   VerticalContentAlignment="Center"
                                    Content="{x:Static p:Resources.VOXMinimumRMS}" />
 
-                            <StackPanel Grid.Row="3"
+                            <StackPanel Grid.Row="2"
                                         Grid.Column="1" Margin="10">
 
                                 <Slider x:Name="VOXMinimumRMS"
@@ -418,9 +368,6 @@
                                 <ColumnDefinition Width="2*" />
                             </Grid.ColumnDefinitions>
                             <Grid.RowDefinitions>
-                                <RowDefinition />
-                                <RowDefinition />
-                                <RowDefinition />
                                 <RowDefinition />
                                 <RowDefinition />
                                 <RowDefinition />
@@ -472,43 +419,8 @@
                                    VerticalAlignment="Top"
                                    ItemsSource="{Binding RecordingFormats}"
                                    SelectedItem="{Binding SelectedRecordingFormat, Mode=TwoWay}" />     
+
                             <Label Grid.Row="4"
-                                   Grid.Column="0"
-                                   HorizontalContentAlignment="Center"
-                                   VerticalContentAlignment="Center"
-                                   Content="{x:Static p:Resources.RecordingQuality}" />
-                            <StackPanel Grid.Row="4"
-                                        Grid.Column="1" Margin="10">
-
-                                <Slider x:Name="RecordingQuality"
-                                        TickPlacement="BottomRight"
-                                        SmallChange="1"
-                                        LargeChange="3"
-                                        IsSnapToTickEnabled="True"
-                                        TickFrequency="1"
-                                        VerticalAlignment="Center"
-                                        VerticalContentAlignment="Center"
-                                        Maximum="9"
-                                        Value="{Binding RecordingQuality, Mode=TwoWay}"
-                                        Minimum="0"
-                                        IsEnabled="True"
-                                        ToolTip="{x:Static p:Resources.ToolTipRecordQuality}"
-                                        ToolTipService.ShowOnDisabled="True" />
-                                <Grid>
-                                    <Grid.ColumnDefinitions>
-                                        <ColumnDefinition Width="*" />
-                                        <ColumnDefinition Width="*" />
-                                    </Grid.ColumnDefinitions>
-                                    <Label Grid.Column="0" FontSize="10"
-                                           Content="{x:Static p:Resources.RecordingQuality0}"
-                                           HorizontalAlignment="Left" />
-                                    <Label Grid.Column="1" FontSize="10"
-                                           Content="{x:Static p:Resources.RecordingQuality9}"
-                                           HorizontalAlignment="Right" />
-                                </Grid>
-                            </StackPanel>
-
-                            <Label Grid.Row="5"
                                    Grid.Column="0"
                                    HorizontalContentAlignment="Center"
                                    VerticalContentAlignment="Center"
@@ -999,7 +911,6 @@
                                 <RowDefinition />
                                 <RowDefinition />
                                 <RowDefinition />
-                                <RowDefinition />
                             </Grid.RowDefinitions>
 
 
@@ -1229,48 +1140,36 @@
                                 GainDBValue="{Binding NoiseGainDB,Mode=TwoWay}" />
 
                             <Label Grid.Row="16"
-                               Grid.Column="0"
-                               HorizontalContentAlignment="Center"
-                               VerticalContentAlignment="Center"
-                               Content="{x:Static p:Resources.HFNoiseGainDB}" />
-
-                        <clientSettingsControl:GainDBControl
-                            Grid.Row="16"
-                            Grid.Column="1"
-                            IsEnabled="{Binding BackgroundRadioNoiseToggle}"
-                            GainDBValue="{Binding HFNoiseGainDB,Mode=TwoWay}" />
-
-                            <Label Grid.Row="17"
                                    Grid.Column="0"
                                    HorizontalContentAlignment="Center"
                                    VerticalContentAlignment="Center"
                                    Content="{x:Static p:Resources.AmbientEffectToggle}" />
 
                             <clientSettingsControl:SettingsToggleControl
-                                Grid.Row="17"
+                                Grid.Row="16"
                                 Grid.Column="1"
                                 ToggleValue="{Binding AmbientEffectToggle, Mode=TwoWay}" />
 
-                            <Label Grid.Row="18"
+                            <Label Grid.Row="17"
                                    Grid.Column="0"
                                    HorizontalContentAlignment="Center"
                                    VerticalContentAlignment="Center"
                                    Content="{x:Static p:Resources.AmbientEffectIntercomToggle}" />
 
                             <clientSettingsControl:SettingsToggleControl
-                                Grid.Row="18"
+                                Grid.Row="17"
                                 Grid.Column="1"
                                 ToggleValue="{Binding AmbientEffectIntercomToggle, Mode=TwoWay}" />
 
 
-                            <Label Grid.Row="19"
+                            <Label Grid.Row="18"
                                    Grid.Column="0"
                                    HorizontalContentAlignment="Center"
                                    VerticalContentAlignment="Center"
                                    Content="{x:Static p:Resources.AmbientEffectVolume}" />
 
                             <clientSettingsControl:BackgroundEffectVolumeControl
-                                Grid.Row="19"
+                                Grid.Row="18"
                                 Grid.Column="1"
                                 VolumeValue="{Binding AmbientEffectVolume,Mode=TwoWay}" />
 

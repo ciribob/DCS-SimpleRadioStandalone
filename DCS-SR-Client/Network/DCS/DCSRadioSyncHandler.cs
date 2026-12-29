@@ -5,7 +5,6 @@ using System.Net;
 using System.Net.Sockets;
 using System.Text;
 using System.Text.Json;
-using System.Text.Json.Serialization.Metadata;
 using System.Threading;
 using System.Threading.Tasks;
 using Caliburn.Micro;
@@ -200,8 +199,13 @@ public class DCSRadioSyncHandler : IHandle<EAMConnectedMessage>, IHandle<EAMDisc
 
         try
         {
-            var tunedClients = new int[11];
+            var tunedClients = new int[_clientStateSingleton.DcsPlayerRadioInfo.radios.Length];
 
+            Dictionary<Guid, string> transmitterNames = new();
+            var canShowTransmitterName = SyncedServerSettings.Instance.GetSettingAsBool(ServerSettingsKeys.SHOW_TRANSMITTER_NAME);
+            var wantsTransmitterName = GlobalSettingsStore.Instance.GetClientSettingBool(GlobalSettingsKeys.ShowTransmitterName);
+
+            var fillTransmitterName = canShowTransmitterName && wantsTransmitterName;
             if (_clientStateSingleton.IsConnected
                 && _clientStateSingleton.DcsPlayerRadioInfo != null
                 && _clientStateSingleton.DcsPlayerRadioInfo.IsCurrent())
@@ -210,30 +214,43 @@ public class DCSRadioSyncHandler : IHandle<EAMConnectedMessage>, IHandle<EAMDisc
                     var clientRadio = _clientStateSingleton.DcsPlayerRadioInfo.radios[i];
 
                     if (clientRadio.modulation != Modulation.DISABLED)
+                    {
                         tunedClients[i] =
                             _clientStateSingleton.ClientsOnFreq(clientRadio.freq, clientRadio.modulation);
+
+                        if (fillTransmitterName)
+                        {
+                            if (clientRadio.IsReceiving)
+                            {
+                                if (_clients.TryGetValue(clientRadio.ReceivedFrom, out var client))
+                                {
+                                    transmitterNames.TryAdd(clientRadio.ReceivedFrom, client.Name);
+                                }
+                            }
+
+                            if (clientRadio.IsReceivingSecondary)
+                            {
+                                if (_clients.TryGetValue(clientRadio.ReceivedSecondaryFrom, out var client))
+                                {
+                                    transmitterNames.TryAdd(clientRadio.ReceivedSecondaryFrom, client.Name);
+                                }
+                            }
+                        }
+                        
+                    }
                 }
+
 
             //get currently transmitting or receiving
             var combinedState = new CombinedRadioState
             {
                 RadioInfo = _clientStateSingleton.DcsPlayerRadioInfo,
-                RadioSendingState = _clientStateSingleton.RadioSendingState,
-                RadioReceivingState = _clientStateSingleton.RadioReceivingState,
                 ClientCountConnected = _clients.Total,
-                TunedClients = tunedClients
+                TunedClients = tunedClients,
+                TransmitterNames = transmitterNames,
             };
 
-            var message = JsonSerializer.Serialize(combinedState, new JsonSerializerOptions()
-            {
-
-                //   NullValueHandling = NullValueHandling.Ignore,
-                TypeInfoResolver = new DefaultJsonTypeInfoResolver()
-                {
-                    Modifiers = { JsonDCSPropertiesResolver.StripDCSIgnored },
-                },
-                IncludeFields = true,
-            }) + "\n";
+            var message = combinedState.Encode();
 
             var byteData =
                 Encoding.UTF8.GetBytes(message);
@@ -554,6 +571,8 @@ public class DCSRadioSyncHandler : IHandle<EAMConnectedMessage>, IHandle<EAMDisc
         else
             playerRadioInfo.ptt = message.ptt;
 
+        _clientStateSingleton.UpdatePTTState();
+
         //HANDLE IFF/TRANSPONDER UPDATE
         //TODO tidy up the IFF/Transponder handling and this giant function in general as its silly big :(
 
@@ -570,8 +589,9 @@ public class DCSRadioSyncHandler : IHandle<EAMConnectedMessage>, IHandle<EAMDisc
 
 
         //HANDLE MIC IDENT
-        if (!playerRadioInfo.ptt && playerRadioInfo.iff.mic > 0 && _clientStateSingleton.RadioSendingState.IsSending)
-            if (_clientStateSingleton.RadioSendingState.SendingOn == playerRadioInfo.iff.mic)
+        var selectedRadio = _clientStateSingleton.SelectedRadio;
+        if (!playerRadioInfo.ptt && playerRadioInfo.iff.mic > 0 && selectedRadio is { IsSending: true })
+            if (_clientStateSingleton.SelectedRadioIndex == playerRadioInfo.iff.mic)
                 playerRadioInfo.iff.status = Transponder.IFFStatus.IDENT;
 
         //Handle IDENT only lasting for 40 seconds at most - need to toggle it

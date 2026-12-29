@@ -1,101 +1,154 @@
-﻿using Ciribob.DCS.SimpleRadio.Standalone.Common.Audio.Models;
-using Ciribob.DCS.SimpleRadio.Standalone.Common.Audio.Models.Dto;
+﻿using Ciribob.DCS.SimpleRadio.Standalone.Common.Audio.Effects;
+using Ciribob.DCS.SimpleRadio.Standalone.Common.Audio.Models;
+using Ciribob.DCS.SimpleRadio.Standalone.Common.Helpers;
+using Ciribob.DCS.SimpleRadio.Standalone.Common.Models;
 using Ciribob.DCS.SimpleRadio.Standalone.Common.Models.Player;
-using Ciribob.DCS.SimpleRadio.Standalone.Common.NetCoreServer;
 using Ciribob.DCS.SimpleRadio.Standalone.Common.Network.Singletons;
 using Ciribob.DCS.SimpleRadio.Standalone.Common.Settings;
-using NAudio.Codecs;
+using NAudio.Effects;
 using NAudio.Utils;
 using NAudio.Wave;
 using NAudio.Wave.SampleProviders;
 using NLog;
 using System;
-using System.Buffers;
 using System.Collections.Frozen;
 using System.Collections.Generic;
-using System.IO;
-using System.Linq;
-using System.Text;
-using System.Text.Json;
-using System.Threading.Tasks;
 
 namespace Ciribob.DCS.SimpleRadio.Standalone.Common.Audio.Providers
 {
     // #TODO: ISampleProvider?
-    internal class ClientTransmissionPipelineProvider
+    public sealed class ClientTransmissionPipelineProvider : IDisposable
     {
+        private readonly GlobalSettingsStore _globalSettings = GlobalSettingsStore.Instance;
+        private readonly AutomaticGainControlEffect radioChainAgc = new();
+        private readonly LimiterEffect outputLimiter = new();
+
         public ClientTransmissionPipelineProvider()
         {
             LoadTones();
-            RefreshSettings();
-        }
 
-        public void Process(DeJitteredTransmission transmission, Span<float> audioOut)
-        {
-            RefreshSettings();
-            if (transmission.NoAudioEffects)
-                return;
+            outputLimiter.CeilingDb = -0.5f;
+            outputLimiter.LookaheadMs = 1f;
+            outputLimiter.Configure(Constants.OutputWaveFormat);
+            radioChainAgc.Configure(Constants.OutputWaveFormat);
 
-            // Copy to regular array for compatibility with ISampleProvider.
-            var floatPool = ArrayPool<float>.Shared;
-            var drySourceBuffer = floatPool.Rent(audioOut.Length);
-            audioOut.CopyTo(drySourceBuffer);
+            _globalSettings.OnSettingChanged += OnGlobalSettingChanged;
+            OnGlobalSettingChanged(_globalSettings, new(GlobalSettingsKeys.IncomingAudioAGC, _globalSettings.GetClientSettingBool(GlobalSettingsKeys.IncomingAudioAGC)));
+            OnGlobalSettingChanged(_globalSettings, new(GlobalSettingsKeys.IncomingAudioAGCTarget, _globalSettings.GetClientSettingInt(GlobalSettingsKeys.IncomingAudioAGCTarget)));
+            OnGlobalSettingChanged(_globalSettings, new(GlobalSettingsKeys.IncomingAudioAGCLevelMax, _globalSettings.GetClientSettingInt(GlobalSettingsKeys.IncomingAudioAGCLevelMax)));
 
-            // Dry/original provider
-            var dryProvider = new TransmissionProvider(drySourceBuffer, 0, audioOut.Length);
+            var profileStore = _globalSettings.ProfileSettingsStore;
+            profileStore.OnSettingChanged += OnProfileSettingChanged;
 
-            // Wet/effected provider: must use a separate buffer to avoid double-reading
-            var wetSourceBuffer = floatPool.Rent(audioOut.Length);
-            audioOut.CopyTo(wetSourceBuffer);
-            ISampleProvider wetProvider = new TransmissionProvider(wetSourceBuffer, 0, audioOut.Length);
-
-            if (RadioEffectsRatio > 0f)
-            {
-                if (IsIntercomLike(transmission.Modulation))
-                {
-                    if (!TxRadioModels.TryGetValue("intercom", out var intercomModel))
-                    {
-                        intercomModel = RadioModelFactory.Instance.LoadTxOrDefaultIntercom("intercom");
-                        TxRadioModels.Add("intercom", intercomModel);
-                    }
-                    wetProvider = BuildRadioPipeline(wetProvider, intercomModel, transmission);
-                }
-                else
-                {
-                    var preset = GetRadioModel(transmission);
-                    wetProvider = BuildRadioEffectsChain(wetProvider, preset, transmission);
-                }
-            }
-
-            // Set up volume providers for wet/dry mix
-            var dryVolume = new VolumeSampleProvider(dryProvider) { Volume = Math.Max(1.0f - RadioEffectsRatio, 0.0f) };
-            var wetVolume = new VolumeSampleProvider(wetProvider) { Volume = RadioEffectsRatio };
-
-            // Mix dry and wet, and apply volume on the end result.
-            var mixer = new VolumeSampleProvider(new MixingSampleProvider(new[] { dryVolume, wetVolume }))
-            {
-                Volume = transmission.Volume
+            // Apply initial settings.
+            var toggleSettings = new[] {
+                ProfileSettingsKeys.PerRadioModelEffects
+                , ProfileSettingsKeys.RadioEncryptionEffects
+                , ProfileSettingsKeys.RadioEffectsClipping
+                , ProfileSettingsKeys.RadioBackgroundNoiseEffect
+                , ProfileSettingsKeys.NATOTone
+                , ProfileSettingsKeys.HAVEQUICKTone
             };
 
-            var mixerBuffer = floatPool.Rent(audioOut.Length);
+            foreach (var toggleKey in toggleSettings)
+            {
+                OnProfileSettingChanged(profileStore, new(toggleKey, profileStore.GetClientSettingBool(toggleKey)));
+            }
+
+            var floatSettings = new[]
+            {
+                ProfileSettingsKeys.RadioEffectsRatio, ProfileSettingsKeys.NATOToneVolume, ProfileSettingsKeys.HQToneVolume
+            };
+
+            foreach (var floatKey in floatSettings)
+            {
+                OnProfileSettingChanged(profileStore, new(floatKey, profileStore.GetClientSettingFloat(floatKey)));
+            }
+        }
+
+        private void ApplyGainControl(Span<float> buffer)
+        {
+            radioChainAgc.Process(buffer);
+            outputLimiter.Process(buffer);
+        }
+
+        public void Process(TransmissionFrame frame)
+        {
+            var audioOut = frame.Audio.Span;
+
+            if (frame.Receiver.NoAudioEffects)
+            {
+                // Still apply normalization.
+                try
+                {
+                    ApplyGainControl(audioOut);
+                }
+                catch (Exception e)
+                {
+                    Logger.Error(e, "Failed to apply audio normalization");
+                }
+                return;
+            }
+            
+            // Dry/original provider
+            using var dryBuffer = new PooledArray<float>(audioOut.Length);
+            audioOut.CopyTo(dryBuffer.Span);
+            ISampleProvider provider = new TransmissionProvider(dryBuffer.Memory);
+
+
+            TxRadioModel radioModel = null;
+            RadioEffect txEffectProvider = null;
+
+            // Always run so we keep the effects chain warm.
+            if (IsIntercomLike(frame.Receiver.Modulation))
+            {
+                if (!TxRadioModels.TryGetValue("intercom", out radioModel))
+                {
+                    radioModel = RadioModelFactory.Instance.LoadTxOrDefaultIntercom("intercom");
+                    TxRadioModels.Add("intercom", radioModel);
+                }
+            }
+            else
+            {
+                radioModel = GetRadioModel(frame);
+                provider = BuildRadioEffectsChain(provider, radioModel, frame.Receiver);
+                
+            }
+            
+            if (radioModel != null)
+            {
+                txEffectProvider = BuildRadioPipeline(radioModel, frame.Receiver);
+                txEffectProvider.Bypass = RadioEffectsRatio == 0;
+                txEffectProvider.Mix = RadioEffectsRatio;
+            }
+
+            // Apply the transmission model.
+            using var wetBuffer = new PooledArray<float>(dryBuffer.Length);
+            var samplesRead = provider.Read(wetBuffer.Span);
+            txEffectProvider?.Process(wetBuffer.Span.Slice(0, samplesRead));
+
+            // Normalize the post-radio-model level and limit peaks before passing
+            // the audio to the receiver/recording paths.
+            var outputSpan = wetBuffer.Span.Slice(0, samplesRead);
             try
             {
-                int samplesRead = mixer.Read(mixerBuffer, 0, audioOut.Length);
-                mixerBuffer.AsSpan(0, samplesRead).CopyTo(audioOut);
+                if (samplesRead > 0)
+                {
+                    ApplyGainControl(outputSpan);
+                    outputSpan.CopyTo(audioOut);
+                }
+
+                if (samplesRead < audioOut.Length)
+                {
+                    audioOut.Slice(samplesRead).Clear();
+                }
             }
-            catch(Exception e)
+            catch (Exception e)
             {
                 Logger.Error(e, "Failed to process client audio: ");
                 // Something borked - reset for the next packet(s).
                 TxRadioModels.Clear();
             }
-            finally
-            {
-                floatPool.Return(mixerBuffer);
-            }
-
-            floatPool.Return(drySourceBuffer);
-            floatPool.Return(wetSourceBuffer);
         }
 
         private static bool IsIntercomLike(Modulation modulation)
@@ -107,7 +160,7 @@ namespace Ciribob.DCS.SimpleRadio.Standalone.Common.Audio.Providers
 
         private static readonly Logger Logger = LogManager.GetCurrentClassLogger();
 
-        private ISampleProvider BuildRadioEffectsChain(ISampleProvider voiceProvider, TxRadioModel radioModel, DeJitteredTransmission transmission)
+        private ISampleProvider BuildRadioEffectsChain(ISampleProvider voiceProvider, TxRadioModel radioModel, ClientAudioReceiver descriptor)
         {
             if (ClippingEnabled)
             {
@@ -116,96 +169,18 @@ namespace Ciribob.DCS.SimpleRadio.Standalone.Common.Audio.Providers
 
             if (BackgroundNoiseEffect)
             {
-                voiceProvider = BuildBackgroundNoiseEffect(voiceProvider, radioModel, transmission);
+                voiceProvider = BuildBackgroundNoiseEffect(voiceProvider, radioModel, descriptor);
             }
-
-            // Only apply radio pipeline if effect amount > 0
-            if (RadioEffectsRatio > 0f)
-            {
-                voiceProvider = BuildRadioPipeline(voiceProvider, radioModel, transmission);
-            }
-
-            voiceProvider = new ClippingProvider(voiceProvider, -1, 1);
-
             return voiceProvider;
         }
 
-        private ISampleProvider BuildBackgroundNoiseEffect(ISampleProvider voiceProvider, TxRadioModel radioModel, DeJitteredTransmission transmission)
+        private ISampleProvider BuildBackgroundNoiseEffect(ISampleProvider voiceProvider, TxRadioModel radioModel, ClientAudioReceiver descriptor)
         {
-            // Frequency at which we switch between HF noise (very grainy/rain sounding) vs white noise.
-            var hfNoiseFrequencyCutoff = 25e6;
-            var isHFNoise = transmission.Frequency <= hfNoiseFrequencyCutoff;
             var backgroundEffectsProvider = new MixingSampleProvider(voiceProvider.WaveFormat);
-            // Noise, initial power depends on frequency band.
-            // HF very susceptible (higher base), V/UHF not as much.
-            // We can do a rough estimation applying a log-based rule.
-            // Rough figures for attenuation:
-            // 1-30 (HF): 0-17 dB
-            // 30-100: 17-23 dB
-            // 100-200 (VHF): 23-26 dB
-            // 200-400 (UHF): 26-29 dB
-            var noiseGainDB = -Math.Log(transmission.Frequency / 1e6) * 10 / 2;
 
-            // Apply user defined noise attenuation/gain
-            noiseGainDB += isHFNoise ? HFNoiseGainOffsetDB : NoiseGainOffsetDB;
-            // Apply radio model noise attenuation/gain.
-            noiseGainDB += radioModel.NoiseGain;
-
-            var noiseGeneratorGainDB = !isHFNoise ? noiseGainDB : 0f;
-
-            // #TODO: noise type should be part of the radio preset really.
-            // Tube/HF noise (red/pink) vs transistor (white/AGWN)
-            ISampleProvider noiseProvider = null;
-            if (transmission.Frequency > hfNoiseFrequencyCutoff)
-            {
-                noiseProvider = new VolumeSampleProvider(new GaussianWhiteNoise())
-                {
-                    Volume = (float)Decibels.DecibelsToLinear(noiseGeneratorGainDB),
-                };
-            }
-            else
-            {
-                noiseProvider = new SignalGenerator(voiceProvider.WaveFormat.SampleRate, voiceProvider.WaveFormat.Channels)
-                {
-                    Type = SignalGeneratorType.Pink,
-                    Gain = (float)Decibels.DecibelsToLinear(noiseGeneratorGainDB),
-                };
-            }
-
-            noiseProvider = new FiltersProvider(noiseProvider)
-            {
-                Filters = new Dsp.IFilter[] { Dsp.FirstOrderFilter.LowPass(voiceProvider.WaveFormat.SampleRate, 800) },
-            };
-
-            if (transmission.Frequency <= hfNoiseFrequencyCutoff)
-            {
-                TxRadioModel hfNoise = null;
-                if(!TxRadioModels.TryGetValue("hfnoise", out hfNoise))
-                {
-                    hfNoise = RadioModelFactory.Instance.LoadTxRadio("hfnoise");
-                    TxRadioModels.Add("hfnoise", hfNoise);
-                }
-
-                if (hfNoise != null)
-                {
-                    var noiseTransmission = 
-                    noiseProvider = BuildRadioPipeline(noiseProvider, hfNoise, new DeJitteredTransmission
-                    {
-                        Frequency = transmission.Frequency,
-                        Modulation = transmission.Modulation,
-                        Encryption = transmission.Encryption,
-                    });
-                }
-
-                noiseProvider = new VolumeSampleProvider(noiseProvider)
-                {
-                    Volume = (float)Decibels.DecibelsToLinear(noiseGainDB)
-                };
-            }
-
-            backgroundEffectsProvider.AddMixerInput(noiseProvider);
-
-            var tone = GetToneProvider(transmission.Modulation);
+            // #FIXME: Currently we treat the tone as part of the emitter chain.
+            // It is certainly true for the NATO tone, not sure for HQ.
+            var tone = GetToneProvider(descriptor.Modulation);
             if (tone != null && tone.Active)
             {
                 backgroundEffectsProvider.AddMixerInput(tone);
@@ -225,20 +200,10 @@ namespace Ciribob.DCS.SimpleRadio.Standalone.Common.Audio.Providers
             return backgroundEffectsProvider;
         }
 
-        private ISampleProvider BuildRadioPipeline(ISampleProvider voiceProvider, TxRadioModel radioModel, DeJitteredTransmission details)
+        private RadioEffect BuildRadioPipeline(TxRadioModel radioModel, ClientAudioReceiver details)
         {
-            radioModel.TxSource.Source = voiceProvider;
-            var encryptionEffects = RadioEncryptionEffect && (details.Modulation == Modulation.MIDS || details.Encryption > 0);
-            if (encryptionEffects && radioModel.EncryptionProvider != null)
-            {
-                voiceProvider = radioModel.EncryptionProvider;
-            }
-            else
-            {
-                voiceProvider = radioModel.TxEffectProvider;
-            }
-
-            return voiceProvider;
+            radioModel.TxEffectProvider.Encryption = RadioEncryptionEffect && (details.Modulation == Modulation.MIDS || details.Encryption > 0);
+            return radioModel.TxEffectProvider;
         }
 
         private VolumeCachedEffectProvider GetToneProvider(Modulation modulation)
@@ -256,25 +221,25 @@ namespace Ciribob.DCS.SimpleRadio.Standalone.Common.Audio.Providers
             return null;
         }
 
-        private TxRadioModel GetRadioModel(DeJitteredTransmission transmission)
+        private TxRadioModel GetRadioModel(TransmissionFrame frame)
         {
 
             SRClientBase sender = null;
-            var guid = transmission.Guid;
-            if (guid == null)
+            var guid = frame.Guid;
+            if (guid == Guid.Empty)
             {
-                guid = transmission.OriginalClientGuid;
+                guid = frame.OriginalClientGuid;
             }
 
             var candidateModel = string.Empty;
-            if (PerRadioModelEffect && guid != null && ConnectedClientsSingleton.Instance.Clients.TryGetValue(guid, out sender))
+            if (PerRadioModelEffect && guid != Guid.Empty && ConnectedClientsSingleton.Instance.Clients.TryGetValue(guid, out sender))
             {
                 if (sender != null && sender.RadioInfo != null && sender.RadioInfo.radios != null)
                 {
                     // Try to find which radio the transmission is coming from.
                     // "best match".
                     // #FIXME this doesn't discriminate if multiple radios are set to the same frequency
-                    var candidate = Array.Find(sender.RadioInfo.radios, radio => radio.modulation == transmission.Modulation && RadioBase.FreqCloseEnough(transmission.Frequency, radio.freq));
+                    var candidate = Array.Find(sender.RadioInfo.radios, radio => radio.modulation == frame.Receiver.Modulation && RadioBase.FreqCloseEnough(frame.Receiver.Frequency, radio.freq));
 
                     if (candidate != null)
                     {
@@ -292,38 +257,57 @@ namespace Ciribob.DCS.SimpleRadio.Standalone.Common.Audio.Providers
             return radioModel;
         }
 
-        private void RefreshSettings()
+        private void OnGlobalSettingChanged(object store, GlobalSettingsStore.SettingChangedEventArgs e)
         {
-            long now = DateTime.Now.Ticks;
-
-            if (TimeSpan.FromTicks(now - LastRefresh).TotalSeconds <= 3)
-                return;
-
-            //3 seconds since last refresh
-            LastRefresh = now;
-
-            var profileSettings = GlobalSettingsStore.Instance.ProfileSettingsStore;
-            PerRadioModelEffect = profileSettings.GetClientSettingBool(ProfileSettingsKeys.PerRadioModelEffects);
-
-            // Use RadioEffectsAmount as float (0..1), clamp for safety
-            RadioEffectsRatio = Math.Clamp(profileSettings.GetClientSettingFloat(ProfileSettingsKeys.RadioEffectsRatio), 0f, 1f);
-
-            RadioEncryptionEffect = profileSettings.GetClientSettingBool(ProfileSettingsKeys.RadioEncryptionEffects);
-            clippingEnabled = profileSettings.GetClientSettingBool(ProfileSettingsKeys.RadioEffectsClipping);
-            BackgroundNoiseEffect = profileSettings.GetClientSettingBool(ProfileSettingsKeys.RadioBackgroundNoiseEffect);
-
-            NoiseGainOffsetDB = profileSettings.GetClientSettingFloat(ProfileSettingsKeys.NoiseGainDB);
-            HFNoiseGainOffsetDB = profileSettings.GetClientSettingFloat(ProfileSettingsKeys.HFNoiseGainDB);
-
-            ToneProviders[CachedAudioEffect.AudioEffectTypes.NATO_TONE].Enabled = profileSettings.GetClientSettingBool(ProfileSettingsKeys.NATOTone);
-            ToneProviders[CachedAudioEffect.AudioEffectTypes.NATO_TONE].Volume = profileSettings.GetClientSettingFloat(ProfileSettingsKeys.NATOToneVolume);
-
-            ToneProviders[CachedAudioEffect.AudioEffectTypes.HAVEQUICK_TONE].Enabled = profileSettings.GetClientSettingBool(ProfileSettingsKeys.HAVEQUICKTone);
-            ToneProviders[CachedAudioEffect.AudioEffectTypes.HAVEQUICK_TONE].Volume = profileSettings.GetClientSettingFloat(ProfileSettingsKeys.HQToneVolume);
-
+            switch (e.Key)
+            {
+                case GlobalSettingsKeys.IncomingAudioAGC:
+                    radioChainAgc.Bypass = !(bool)e.Value;
+                    break;
+                case GlobalSettingsKeys.IncomingAudioAGCTarget:
+                    radioChainAgc.TargetDb = (int)e.Value;
+                    break;
+                case GlobalSettingsKeys.IncomingAudioAGCLevelMax:
+                    radioChainAgc.MaxGainDb = (int)e.Value;
+                    break;
+            }
         }
 
-        private long LastRefresh { get; set; }
+        private void OnProfileSettingChanged(object store, ProfileSettingsStore.SettingChangedEventArgs e)
+        {
+            switch (e.Key)
+            {
+                case ProfileSettingsKeys.PerRadioModelEffects:
+                    PerRadioModelEffect = (bool)e.Value;
+                    break;
+
+                case ProfileSettingsKeys.RadioEffectsRatio:
+                    RadioEffectsRatio = Math.Clamp((float)e.Value, 0f, 1f);
+                    break;
+
+                case ProfileSettingsKeys.RadioEncryptionEffects:
+                    RadioEncryptionEffect = (bool)e.Value;
+                    break;
+                case ProfileSettingsKeys.RadioEffectsClipping:
+                    clippingEnabled = (bool)e.Value;
+                    break;
+                case ProfileSettingsKeys.RadioBackgroundNoiseEffect:
+                    BackgroundNoiseEffect = (bool)e.Value;
+                    break;
+                case ProfileSettingsKeys.NATOTone:
+                    ToneProviders[CachedAudioEffect.AudioEffectTypes.NATO_TONE].Enabled = (bool)e.Value;
+                    break;
+                case ProfileSettingsKeys.NATOToneVolume:
+                    ToneProviders[CachedAudioEffect.AudioEffectTypes.NATO_TONE].Volume = (float)e.Value;
+                    break;
+                case ProfileSettingsKeys.HAVEQUICKTone:
+                    ToneProviders[CachedAudioEffect.AudioEffectTypes.HAVEQUICK_TONE].Enabled = (bool)e.Value;
+                    break;
+                case ProfileSettingsKeys.HQToneVolume:
+                    ToneProviders[CachedAudioEffect.AudioEffectTypes.HAVEQUICK_TONE].Volume = (float)e.Value;
+                    break;
+            }
+        }
 
         private bool PerRadioModelEffect { get; set; }
         private float RadioEffectsRatio { get; set; } = 1.0f;
@@ -331,9 +315,9 @@ namespace Ciribob.DCS.SimpleRadio.Standalone.Common.Audio.Providers
         private bool BackgroundNoiseEffect { get; set; }
 
         private bool clippingEnabled = false;
+        private bool disposedValue;
+
         private bool ClippingEnabled => RadioEffectsRatio > 0f && clippingEnabled;
-        private float NoiseGainOffsetDB { get; set; } = 0f;
-        private float HFNoiseGainOffsetDB { get; set; } = 0f;
 
         private IDictionary<string, TxRadioModel> TxRadioModels { get; } = new Dictionary<string, TxRadioModel>();
         private IReadOnlyDictionary<CachedAudioEffect.AudioEffectTypes, VolumeCachedEffectProvider> ToneProviders { get; set; }
@@ -345,10 +329,37 @@ namespace Ciribob.DCS.SimpleRadio.Standalone.Common.Audio.Providers
             var loadedTones = new Dictionary<CachedAudioEffect.AudioEffectTypes, VolumeCachedEffectProvider>();
             
             var effectProvider = CachedAudioEffectProvider.Instance;
-            loadedTones.Add(CachedAudioEffect.AudioEffectTypes.NATO_TONE, new VolumeCachedEffectProvider(new CachedEffectProvider(effectProvider.NATOTone)));
-            loadedTones.Add(CachedAudioEffect.AudioEffectTypes.HAVEQUICK_TONE, new VolumeCachedEffectProvider(new CachedEffectProvider(effectProvider.HAVEQUICKTone)));
+            loadedTones.Add(CachedAudioEffect.AudioEffectTypes.NATO_TONE, new VolumeCachedEffectProvider(new CachedEffectProvider()
+            {
+                Effect = effectProvider.NATOTone
+            }));
+            loadedTones.Add(CachedAudioEffect.AudioEffectTypes.HAVEQUICK_TONE, new VolumeCachedEffectProvider(new CachedEffectProvider()
+            {
+                Effect = effectProvider.HAVEQUICKTone
+            }));
 
             ToneProviders = loadedTones.ToFrozenDictionary();
+        }
+
+        private void Dispose(bool disposing)
+        {
+            if (!disposedValue)
+            {
+                if (disposing)
+                {
+                    _globalSettings.OnSettingChanged -= OnGlobalSettingChanged;
+                    _globalSettings.ProfileSettingsStore.OnSettingChanged -= OnProfileSettingChanged;
+                }
+
+                disposedValue = true;
+            }
+        }
+
+        public void Dispose()
+        {
+            // Do not change this code. Put cleanup code in 'Dispose(bool disposing)' method
+            Dispose(disposing: true);
+            GC.SuppressFinalize(this);
         }
     }
 }

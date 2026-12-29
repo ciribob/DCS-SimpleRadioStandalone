@@ -576,17 +576,11 @@ https://github.com/ciribob/DCS-SimpleRadioStandalone/releases/latest</value>
   <data name="LotATCConnectionStatusLabel" xml:space="preserve">
     <value>LotATC</value>
   </data>
-  <data name="MicAGC" xml:space="preserve">
-    <value>麦克风自动音量增益控制</value>
-  </data>
   <data name="IncomingAudioAGC" xml:space="preserve">
     <value>接收音频自动增益控制</value>
   </data>
   <data name="MicDenoise" xml:space="preserve">
     <value>麦克风噪音消除</value>
-  </data>
-  <data name="IncomingAudioDenoise" xml:space="preserve">
-    <value>噪声消除</value>
   </data>
   <data name="MicLabel" xml:space="preserve">
     <value>麦克风</value>
@@ -940,15 +934,6 @@ https://github.com/ciribob/DCS-SimpleRadioStandalone/releases/latest</value>
   <data name="RecordingHeader" xml:space="preserve">
     <value>录音</value>
   </data>
-  <data name="RecordingQuality" xml:space="preserve">
-    <value>录音质量</value>
-  </data>
-  <data name="RecordingQuality0" xml:space="preserve">
-    <value>0 - 最高</value>
-  </data>
-  <data name="RecordingQuality9" xml:space="preserve">
-    <value>最低 - 9</value>
-  </data>
   <data name="RecordTransmissions" xml:space="preserve">
     <value>录制无线电传输</value>
   </data>
@@ -1175,15 +1160,6 @@ https://github.com/ciribob/DCS-SimpleRadioStandalone/releases/latest</value>
   <data name="VOXMinimumRMSLower" xml:space="preserve">
     <value>更低</value>
   </data>
-  <data name="VOXMode" xml:space="preserve">
-    <value>感应激活灵敏度</value>
-  </data>
-  <data name="VOXModeHigher" xml:space="preserve">
-    <value>更高</value>
-  </data>
-  <data name="VOXModeLower" xml:space="preserve">
-    <value>更低</value>
-  </data>
   <data name="OverlayPresetCreate" xml:space="preserve">
     <value>创建预设</value>
   </data>
@@ -1229,9 +1205,6 @@ https://github.com/ciribob/DCS-SimpleRadioStandalone/releases/latest</value>
   <data name="ToolTipVOXButton" xml:space="preserve">
     <value>当机内通讯常开时开启感应激活</value>
   </data>
-  <data name="ToolTipVOXSensitivity" xml:space="preserve">
-    <value>灵敏度越高，说话的声音越容易被检测到，但也更容易接收到噪音</value>
-  </data>
   <data name="DisableExpansionRadios" xml:space="preserve">
     <value>禁用扩展无线电</value>
   </data>
@@ -1243,9 +1216,6 @@ https://github.com/ciribob/DCS-SimpleRadioStandalone/releases/latest</value>
   </data>
   <data name="ServerPresetsConfiguration" xml:space="preserve">
     <value>频道预设配置</value>
-  </data>
-  <data name="HFNoiseGainDB" xml:space="preserve">
-    <value>HF 噪音增益</value>
   </data>
   <data name="PerRadioModelEffects" xml:space="preserve">
     <value>启用无线电型号特效</value>
@@ -1268,29 +1238,17 @@ https://github.com/ciribob/DCS-SimpleRadioStandalone/releases/latest</value>
   <data name="OverlayHQ" xml:space="preserve">
     <value>HQ</value>
   </data>
-  <data name="MicAGCMaxDB" xml:space="preserve">
-    <value>最大增益（dB）</value>
-  </data>
   <data name="IncomingAudioAGCMaxDB" xml:space="preserve">
     <value>最大增益（dB）</value>
-  </data>
-  <data name="MicAGCTargetLevel" xml:space="preserve">
-    <value>目标音量（响度）</value>
   </data>
   <data name="IncomingAudioAGCTargetLevel" xml:space="preserve">
     <value>目标音量（响度）</value>
   </data>
-  <data name="MicAGCMaxDBToolTip" xml:space="preserve">
-    <value>对你的声音的音量放大，推荐40dB</value>
-  </data>
   <data name="IncomingAudioAGCMaxDBToolTip" xml:space="preserve">
     <value>对接收音频的音量放大，推荐40dB</value>
   </data>
-  <data name="MicAGCTargetLevelToolTip" xml:space="preserve">
-    <value>你的声音可占据的振幅，推荐15000</value>
-  </data>
   <data name="IncomingAudioAGCTargetLevelToolTip" xml:space="preserve">
-    <value>接收音频可占据的振幅，推荐20000</value>
+    <value>接收音频可占据的振幅，推荐 -18 至 -9 dBFS</value>
   </data>
   <data name="InstructorTab" xml:space="preserve">
     <value>教练</value>
@@ -1303,9 +1261,6 @@ https://github.com/ciribob/DCS-SimpleRadioStandalone/releases/latest</value>
   </data>
   <data name="InstructorMode" xml:space="preserve">
     <value>教练模式</value>
-  </data>
-  <data name="ClientWindowTitile" xml:space="preserve">
-    <value>已连接的客户端</value>
   </data>
   <data name="DarkMode" xml:space="preserve">
     <value>深色模式</value>

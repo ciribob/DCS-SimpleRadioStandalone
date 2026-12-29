@@ -83,14 +83,8 @@ public class AudioOutputSingleton
         }
     }
 
-
-    // Version of Windows without bundled multimedia stuff as part of European anti-trust settlement
-    // https://support.microsoft.com/en-us/help/11529/what-is-a-windows-7-n-edition
-    public bool WindowsN { get; set; }
-
     private AudioOutputSingleton()
     {
-        WindowsN = DetectWindowsN();
         OutputAudioDevices = BuildNormalAudioOutputs();
         MicOutputAudioDevices = BuildMicAudioOutputs();
     }
@@ -145,9 +139,8 @@ public class AudioOutputSingleton
         foreach (var device in outputDeviceList)
             try
             {
-                Logger.Info("Audio Output - " + device.DeviceFriendlyName + " " + device.ID + " CHN:" +
-                            device.AudioClient.MixFormat.Channels + " Rate:" +
-                            device.AudioClient.MixFormat.SampleRate);
+                using var client = device.CreateAudioClient();
+                Logger.Info($"Audio Output - {device.DeviceFriendlyName} {device.ID} CHN: {client.MixFormat.Channels}  Rate: {client.MixFormat.SampleRate}");
 
                 outputs.Add(new AudioDeviceListItem
                 {
@@ -172,27 +165,5 @@ public class AudioOutputSingleton
 
         return outputs;
     }
-
-    private bool DetectWindowsN()
-    {
-        if (WineDetector.IsRunningUnderWine())
-        {
-            Logger.Warn("WINE / Linux Detected - using inbuilt resampler");
-            return true;
-        }
-
-        try
-        {
-            var dmoResampler = new DmoResampler();
-            dmoResampler.Dispose();
-            return false;
-        }
-        catch (Exception)
-        {
-            Logger.Warn("Windows N Detected - using inbuilt resampler");
-            return true;
-        }
-    }
-
     #endregion
 }

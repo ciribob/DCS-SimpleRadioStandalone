@@ -1,4 +1,6 @@
 ﻿using System;
+using System.ComponentModel.DataAnnotations;
+using System.Runtime.InteropServices;
 
 namespace Ciribob.DCS.SimpleRadio.Standalone.Common.Audio.Opus.Core;
 
@@ -10,8 +12,6 @@ public class OpusEncoder : IDisposable
     private IntPtr _encoder;
 
     private bool disposed;
-
-    private byte[] encodingTemporaryBuffer;
 
     private OpusEncoder(IntPtr encoder, int inputSamplingRate, int inputChannels, Application application)
     {
@@ -140,12 +140,6 @@ public class OpusEncoder : IDisposable
         return new OpusEncoder(encoder, inputSamplingRate, inputChannels, application);
     }
 
-    private void EnsureBuffer(int bytesRequired)
-    {
-        if (encodingTemporaryBuffer == null || encodingTemporaryBuffer.Length < bytesRequired)
-            encodingTemporaryBuffer = new byte[bytesRequired];
-    }
-
     /// <summary>
     ///     Produces Opus encoded audio from PCM samples.
     /// </summary>
@@ -153,59 +147,60 @@ public class OpusEncoder : IDisposable
     /// <param name="sampleLength">How many bytes to encode.</param>
     /// <param name="encodedLength">Set to length of encoded audio.</param>
     /// <returns>Opus encoded audio buffer.</returns>
-    public unsafe byte[] Encode(byte[] inputPcmSamples, int sampleLength, out int encodedLength)
+    public int Encode(ReadOnlySpan<short> inputPcmSamples, Span<byte> encoded)
     {
         if (disposed)
             throw new ObjectDisposedException("OpusEncoder");
 
-        var frames = FrameCount(inputPcmSamples);
-        IntPtr encodedPtr;
-
-        EnsureBuffer(MaxDataBytes);
-
-        var encoded = encodingTemporaryBuffer;
+        var frames = inputPcmSamples.Length;
 
         var length = 0;
-        fixed (byte* benc = encoded)
+        unsafe
         {
-            encodedPtr = new IntPtr(benc);
-            length = API.opus_encode(_encoder, inputPcmSamples, frames, encodedPtr, sampleLength);
+            fixed (short* input = inputPcmSamples)
+            {
+                fixed (byte* benc = encoded)
+                {
+                    length = API.opus_encode(_encoder, input, frames, benc, encoded.Length);
+                }
+            }
+            
         }
 
-        encodedLength = length;
         if (length < 0)
-            throw new Exception("Encoding failed - " + (Errors)length);
+            throw new Exception($"Encoding failed - {(Errors)length}");
 
-        return encoded;
+        return length;
     }
 
-    /// <summary>
-    ///     Produces Opus encoded audio from Float PCM samples.
-    /// </summary>
-    /// <param name="inputPcmSamples">Float PCM samples to encode.</param>
-    /// <param name="sampleLength">How many bytes to encode.</param>
-    /// <param name="encodedLength">Set to length of encoded audio.</param>
-    /// <returns>Opus encoded audio buffer.</returns>
-    public unsafe byte[] EncodeFloat(byte[] inputPcmSamples, int sampleLength, out int encodedLength)
+    public int Encode(ReadOnlySpan<float> samples, Span<byte> encoded)
     {
         if (disposed)
-            throw new ObjectDisposedException("OpusEncoder");
-
-        var frames = FrameCount(inputPcmSamples, 32);
-        IntPtr encodedPtr;
-        var encoded = new byte[MaxDataBytes];
-        var length = 0;
-        fixed (byte* benc = encoded)
         {
-            encodedPtr = new IntPtr(benc);
-            length = API.opus_encode(_encoder, inputPcmSamples, frames, encodedPtr, sampleLength);
+            throw new ObjectDisposedException("OpusEncoder");
+        }
+            
+
+        var frames = samples.Length;
+        var length = 0;
+
+        unsafe
+        {
+            fixed(float* input = samples)
+            {
+                fixed(byte* benc = encoded)
+                {
+                    length = API.opus_encode_float(_encoder, input, frames, benc, encoded.Length); 
+                }
+            }
         }
 
-        encodedLength = length;
         if (length < 0)
-            throw new Exception("Encoding failed - " + (Errors)length);
+        {
+            throw new Exception($"Encoding failed - {(Errors)length}");
+        }
 
-        return encoded;
+        return length;
     }
 
     /// <summary>
@@ -213,7 +208,7 @@ public class OpusEncoder : IDisposable
     /// </summary>
     /// <param name="pcmSamples"></param>
     /// <returns></returns>
-    public int FrameCount(byte[] pcmSamples, int bitrate = 16)
+    public int FrameCount(ReadOnlySpan<byte> pcmSamples, int bitrate = 16)
     {
         //  seems like bitrate should be required
         var bytesPerSample = bitrate / 8 * InputChannels;

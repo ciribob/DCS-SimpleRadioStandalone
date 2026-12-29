@@ -8,14 +8,14 @@ namespace Ciribob.DCS.SimpleRadio.Standalone.Common.Audio.Providers
     {
         public WaveFormat WaveFormat { get; } = WaveFormat.CreateIeeeFloatWaveFormat(Constants.OUTPUT_SAMPLE_RATE, 1);
 
-        public int Read(float[] buffer, int offset, int count)
+        public int Read(Span<float> buffer)
         {
             var processed = 0;
             do
             {
                 var availableSamples = Effect.AudioEffectFloat.Length - Position;
-                var samplesToCopy = Math.Min(availableSamples, count - processed);
-                Array.Copy(Effect.AudioEffectFloat, Position, buffer, offset + processed, samplesToCopy);
+                var samplesToCopy = Math.Min(availableSamples, buffer.Length - processed);
+                Effect.AudioEffectFloat.AsSpan(Position, samplesToCopy).CopyTo(buffer.Slice(processed));
                 Position += samplesToCopy;
 
                 if (Position == Effect.AudioEffectFloat.Length)
@@ -24,7 +24,7 @@ namespace Ciribob.DCS.SimpleRadio.Standalone.Common.Audio.Providers
                 }
 
                 processed += samplesToCopy;
-            } while (processed < count);
+            } while (processed < buffer.Length);
 
             return processed;
         }
@@ -36,12 +36,7 @@ namespace Ciribob.DCS.SimpleRadio.Standalone.Common.Audio.Providers
         private int Position { get; set; } = 0;
 
 
-        private CachedAudioEffect Effect;
-
-        public CachedEffectProvider(CachedAudioEffect Effect)
-        {
-            this.Effect = Effect;
-        }
+        public CachedAudioEffect Effect { get; init; }
 
         protected virtual int PositionRollover(int position, int toneLength)
         {

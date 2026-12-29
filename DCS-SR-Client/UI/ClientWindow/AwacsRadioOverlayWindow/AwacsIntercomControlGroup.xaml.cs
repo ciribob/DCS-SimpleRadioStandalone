@@ -1,7 +1,6 @@
 ﻿using System;
 using System.Windows;
 using System.Windows.Controls;
-using System.Windows.Media;
 using Ciribob.DCS.SimpleRadio.Standalone.Client.Network.DCS.Models.DCSState;
 using Ciribob.DCS.SimpleRadio.Standalone.Client.Singletons;
 using Ciribob.DCS.SimpleRadio.Standalone.Client.Utils;
@@ -15,6 +14,7 @@ namespace Ciribob.DCS.SimpleRadio.Standalone.Client.UI.ClientWindow.AwacsRadioOv
 public partial class IntercomControlGroup : UserControl
 {
     private readonly ClientStateSingleton _clientStateSingleton = ClientStateSingleton.Instance;
+    
     private bool _dragging;
 
     private bool _init = true;
@@ -63,7 +63,7 @@ public partial class IntercomControlGroup : UserControl
 
         if (!_clientStateSingleton.IsConnected || dcsPlayerRadioInfo == null || !dcsPlayerRadioInfo.IsCurrent())
         {
-            RadioActive.Fill = new SolidColorBrush(Colors.Red);
+            RadioActive.Fill = Brushes.Disabled;
 
             RadioVolume.IsEnabled = false;
 
@@ -74,21 +74,18 @@ public partial class IntercomControlGroup : UserControl
         }
         else
         {
-            var transmitting = _clientStateSingleton.RadioSendingState;
-            var receiveState = _clientStateSingleton.RadioReceivingState[RadioId];
-
             var currentRadio = dcsPlayerRadioInfo.radios[RadioId];
-            if (receiveState != null && receiveState.IsReceiving)
+            if (currentRadio.IsReceiving)
             {
-                RadioActive.Fill = new SolidColorBrush((Color)ColorConverter.ConvertFromString("#96FF6D"));
+                RadioActive.Fill = Brushes.Receiving;
             }
-            else if (RadioId == dcsPlayerRadioInfo.selected ||
-                     (transmitting.IsSending && transmitting.SendingOn == RadioId))
+            // The intercom can also be sending without being selected: with its own key, or an open microphone.
+            else if (RadioId == dcsPlayerRadioInfo.selected || currentRadio.IsSending)
             {
-                if (transmitting.IsSending && transmitting.SendingOn == RadioId)
-                    RadioActive.Fill = new SolidColorBrush((Color)ColorConverter.ConvertFromString("#96FF6D"));
+                if (currentRadio.IsSending)
+                    RadioActive.Fill = Brushes.Transmitting;
                 else
-                    RadioActive.Fill = new SolidColorBrush(Colors.Green);
+                    RadioActive.Fill = Brushes.Selected;
             }
             else
             {
@@ -99,10 +96,10 @@ public partial class IntercomControlGroup : UserControl
                     // }
                     // else
                     // {
-                    RadioActive.Fill = new SolidColorBrush(Colors.DarkBlue);
+                    RadioActive.Fill = Brushes.SelectedSimultaneous;
                 // }
                 else
-                    RadioActive.Fill = new SolidColorBrush(Colors.Orange);
+                    RadioActive.Fill = Brushes.Idle;
             }
 
 
@@ -127,7 +124,7 @@ public partial class IntercomControlGroup : UserControl
             else
             {
                 RadioLabel.Text = Properties.Resources.OverlayNoIntercom;
-                RadioActive.Fill = new SolidColorBrush(Colors.Red);
+                RadioActive.Fill = Brushes.Disabled;
                 RadioVolume.IsEnabled = false;
                 IntercomNumberSpinner.Value = 1;
                 IntercomNumberSpinner.IsEnabled = false;

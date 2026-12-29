@@ -21,9 +21,9 @@ namespace Ciribob.DCS.SimpleRadio.Standalone.Common.Audio.Providers
             Max = max;
         }
 
-        public int Read(float[] buffer, int offset, int count)
+        public int Read(Span<float> buffer)
         {
-            int samplesRead = Source.Read(buffer, offset, count);
+            int samplesRead = Source.Read(buffer);
 
             var vectorSize = Vector<float>.Count;
             var remainder = samplesRead % vectorSize;
@@ -32,16 +32,16 @@ namespace Ciribob.DCS.SimpleRadio.Standalone.Common.Audio.Providers
 
             for (var i = 0; i < samplesRead - remainder; i += vectorSize)
             {
-                var samples_v = Vector.LoadUnsafe(ref buffer[0], (nuint)(offset + i));
+                var samples_v = Vector.LoadUnsafe(ref buffer[0], (nuint)(i));
 
                 samples_v = Vector.Max(v_min, Vector.Min(samples_v, v_max));
-                samples_v.CopyTo(buffer, offset + i);
+                samples_v.CopyTo(buffer.Slice(i));
             }
 
             // at most vectorSize - 1.
             for (var i = samplesRead - remainder; i < samplesRead; ++i)
             {
-                buffer[offset + i] = Math.Max(Math.Min(buffer[offset + i], Max), Min);
+                buffer[i] = Math.Max(Math.Min(buffer[i], Max), Min);
             }
             
             return samplesRead;

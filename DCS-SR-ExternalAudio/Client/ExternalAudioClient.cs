@@ -13,7 +13,6 @@ using Ciribob.DCS.SimpleRadio.Standalone.Common.Network.Singletons;
 using Ciribob.DCS.SimpleRadio.Standalone.ExternalAudioClient.Audio;
 using NLog;
 using LogManager = NLog.LogManager;
-using Timer = Cabhishek.Timers.Timer;
 
 namespace Ciribob.DCS.SimpleRadio.Standalone.ExternalAudioClient.Client;
 
@@ -25,11 +24,10 @@ public class ExternalAudioClient : IHandle<TCPClientStatusMessage>
     private Modulation[] modulation;
     private byte[] modulationBytes;
 
-    private readonly string Guid = ShortGuid.NewGuid();
+    private readonly ShortGuid Guid = ShortGuid.NewGuid();
 
     private TaskCompletionSource completedTCS = new();
     private CancellationTokenSource finished;
-    private UDPVoiceHandler udpVoiceHandler;
     private Program.Options opts;
     private IPEndPoint endPoint;
     private readonly byte[] encryptionBytes;
@@ -68,6 +66,7 @@ public class ExternalAudioClient : IHandle<TCPClientStatusMessage>
         var radioInfoBase = new PlayerRadioInfoBase();
         radioInfoBase.radios[1].modulation = modulation[0];
         radioInfoBase.radios[1].freq = freq[0]; // get into Hz
+        radioInfoBase.radios[1].Model = opts.Model;
         radioInfoBase.unitId = unitId;
 
         Logger.Info($"Starting with params:");
@@ -106,20 +105,15 @@ public class ExternalAudioClient : IHandle<TCPClientStatusMessage>
         }
        
         Logger.Info("Finished - Closing");
-
-        udpVoiceHandler?.RequestStop();
         srsClientSyncHandler?.RequestDisconnectAsync();
     }
 
     private async Task ReadyToSendAsync()
     {
-        if (udpVoiceHandler == null)
-        {
-            Logger.Info($"Connecting UDP VoIP {endPoint}");
-            udpVoiceHandler = new UDPVoiceHandler(Guid, endPoint);
-            udpVoiceHandler.Connect();
-            _ = Task.Run(SendAudioAsync);
-        }
+        Logger.Info($"Connecting UDP VoIP {endPoint}");
+        var udpVoiceHandler = new UDPVoiceHandler(Guid, endPoint);
+        await SendAudioAsync(udpVoiceHandler);
+        udpVoiceHandler.RequestStop();
     }
 
     private void Disconnected()
@@ -127,68 +121,64 @@ public class ExternalAudioClient : IHandle<TCPClientStatusMessage>
         completedTCS.SetResult();
     }
 
-    private async Task SendAudioAsync()
+    private async Task SendAudioAsync(UDPVoiceHandler udpVoiceHandler)
     {
         Logger.Info("Sending Audio... Please Wait");
         var audioGenerator = new AudioGenerator(opts);
-        var opusBytes = audioGenerator.GetOpusBytes();
         var count = 0;
+        var finishedToken = finished.Token;
        
         //Wait until voip is ready and we're not cancelled
-        while(!udpVoiceHandler.Ready && !finished.IsCancellationRequested)
+        while(!udpVoiceHandler.Ready && !finishedToken.IsCancellationRequested)
         {
-            finished.Token.ThrowIfCancellationRequested();
-            await Task.Delay(TimeSpan.FromMilliseconds(100), finished.Token);
+            finishedToken.ThrowIfCancellationRequested();
+            await Task.Delay(TimeSpan.FromMilliseconds(100), finishedToken);
         }
 
-        var audioSentTCS = new TaskCompletionSource();
-        uint _packetNumber = 1;
-        //get all the audio as Opus frames of 40 ms
-        //send on 40 ms timer 
+        var incomingPackets = await audioGenerator.StartEncodingAsync().ConfigureAwait(false);
 
-        //when empty - disconnect
-        //user timer for accurate sending
-        var _timer = new Timer(() =>
+        uint packetNumber = 1;
+        var requiredInterval = TimeSpan.FromMilliseconds(AudioGenerator.INPUT_AUDIO_LENGTH_MS);
+
+        // Task.Delay() would be oh so very nice, but it doesn't have anywhere near the accuracy required.
+        // See https://learn.microsoft.com/en-us/dotnet/api/system.threading.tasks.task.delay?view=net-10.0#remarks
+        // Resolution is 15ms(!).
+        using var timer = new PeriodicTimer(requiredInterval);
+
+        var disposeTimer = Task.WhenAny([incomingPackets.Completion, completedTCS.Task]).ContinueWith((_) => timer.Dispose());
+        while (await timer.WaitForNextTickAsync(finishedToken).ConfigureAwait(false))
         {
-            if (!finished.IsCancellationRequested)
+            finishedToken.ThrowIfCancellationRequested();
+            // We need to poll because our main driver is the timer, not the list.
+
+            if (incomingPackets.TryRead(out var opusPacket))
             {
-                if (count < opusBytes.Count)
+                var udpVoicePacket = new UDPVoicePacket
                 {
-                    var udpVoicePacket = new UDPVoicePacket
-                    {
-                        AudioPart1Bytes = opusBytes[count],
-                        AudioPart1Length = (ushort)opusBytes[count].Length,
-                        Frequencies = freq,
-                        UnitId = unitId,
-                        Encryptions = encryptionBytes,
-                        Modulations = modulationBytes,
-                        RetransmissionCount = 0,
-                        PacketNumber = _packetNumber++
-                    };
+                    AudioPart1Bytes = opusPacket,
+                    AudioPart1Length = (ushort)opusPacket.Length,
+                    Frequencies = freq,
+                    UnitId = unitId,
+                    Encryptions = encryptionBytes,
+                    Modulations = modulationBytes,
+                    RetransmissionCount = 0,
+                    PacketNumber = packetNumber++
+                };
 
-                    udpVoiceHandler.Send(udpVoicePacket);
-                    count++;
-
-                    if (count % 50 == 0)
-                        Logger.Info(
-                            $"Playing audio - sent {count * 40}ms - {count / (float)opusBytes.Count * 100.0:F0}% ");
-                }
-                else
+                await udpVoiceHandler.SendAsync(udpVoicePacket).ConfigureAwait(false);
+                count++;
+                if (count % 50 == 0)
                 {
-                    audioSentTCS.SetResult();
+                    Logger.Info($"Playing audio - sent {count * 40}ms");
                 }
             }
-            else
-            {
-                Logger.Error("Client Disconnected");
-                audioSentTCS.SetCanceled();
-            }
-        }, TimeSpan.FromMilliseconds(40));
-        _timer.Start();
+        }
 
-        await audioSentTCS.Task;
+        await disposeTimer.ConfigureAwait(false);
 
-        _timer.Stop();
+        // When we disconnect, the other clients throw away any of our audio they haven't played yet.
+        // Wait a moment first, or they miss the end of the message.
+        await Task.Delay(TimeSpan.FromMilliseconds(200), finishedToken).ConfigureAwait(false);
 
         Logger.Info("Finished Sending Audio");
         Disconnected();

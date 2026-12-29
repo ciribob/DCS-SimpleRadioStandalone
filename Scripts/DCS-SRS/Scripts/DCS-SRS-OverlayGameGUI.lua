@@ -159,7 +159,7 @@ srsOverlay.module_specific["FA-18C_hornet"] = function(radios)
             _hotasDevice:SetCommand(_details.id, 0)
             
             local _isReceiving = srsOverlay.isReceiving(_i)
-            local _isTransmitting = srsOverlay.isTransmitting(_i, _radio)
+            local _isTransmitting = srsOverlay.isTransmitting(_radio)
             local isActive = _isReceiving > 0 or _isTransmitting
             if isActive then
                 activeRadios[_i] = _details
@@ -230,7 +230,7 @@ srsOverlay.module_specific["F-16C_50"] = function(radios)
         if _radio then
             _hotasDevice:SetCommand(_details.id, 0)
             
-            local _isTransmitting = srsOverlay.isTransmitting(_i, _radio)
+            local _isTransmitting = srsOverlay.isTransmitting(_radio)
             local isActive = _isTransmitting
             if isActive then
                 activeRadios[_i] = _details
@@ -509,10 +509,7 @@ function srsOverlay.updateRadio()
                 fullMessage = fullMessage.." *"
             end
 
-            local transmitting = _radioState.RadioSendingState and
-                                    _radioState.RadioSendingState.IsSending and
-                                    (_radioState.RadioSendingState.SendingOn == _i-1 or _radio.simul)
-            
+            local transmitting = _radio.IsSending
 
             if transmitting then
                 fullMessage = fullMessage.." +TR"
@@ -556,31 +553,23 @@ end
 
 function srsOverlay.isReceiving(_radioPos )
 
-    if _radioState.RadioReceivingState then
-
-        for  _i, _rxState in pairs(_radioState.RadioReceivingState) do
-
-            -- off by one in lua
-            if _rxState ~= nil and _rxState.ReceivedOn+1 == _radioPos and _rxState.IsReceiving then
-
-                if _rxState.IsSecondary then
-                    return 2,_rxState.SentBy
-                end
-
-                return 1,_rxState.SentBy
-            end
+    local radio = _radioState.RadioInfo.radios[_radioPos]
+    if radio then
+        if radio.IsReceivingSecondary then
+            return 2, _radioState.TransmitterNames[radio.ReceivedSecondaryFrom] or ""
         end
 
+        if radio.IsReceiving then
+            return 1, _radioState.TransmitterNames[radio.ReceivedFrom] or ""
+        end
     end
 
     return 0,""
 
 end
 
-function srsOverlay.isTransmitting(_radioPos, _radio)
-    return _radioState.RadioSendingState and
-                                    _radioState.RadioSendingState.IsSending and
-                                    (_radioState.RadioSendingState.SendingOn+1 == _radioPos or _radio.simul)
+function srsOverlay.isTransmitting(_radio)
+    return _radio.IsSending
 end
 
 

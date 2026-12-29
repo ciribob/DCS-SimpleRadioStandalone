@@ -1,4 +1,5 @@
 ﻿using Ciribob.DCS.SimpleRadio.Standalone.Common.Audio.Dsp;
+using NAudio.Effects;
 using NAudio.Wave;
 using System;
 using System.Buffers;
@@ -9,35 +10,37 @@ using System.Threading.Tasks;
 
 namespace Ciribob.DCS.SimpleRadio.Standalone.Common.Audio.Providers
 {
-    internal class SidechainCompressorProvider : ISampleProvider
+    internal class SidechainCompressorProvider : AudioEffect
     {
         public SidechainCompressor Compressor { get; set; }
-        public ISampleProvider SidechainProvider { get; set; }
-        public ISampleProvider SignalProvider { get; set; }
-        public WaveFormat WaveFormat => SignalProvider.WaveFormat;
+        public IAudioEffect SidechainProvider { get; set; }
 
-        public int Read(float[] buffer, int offset, int count)
+        protected override void OnConfigure(WaveFormat format)
+        {
+            Compressor.SampleRate = format.SampleRate;
+            SidechainProvider.Configure(format);
+        }
+
+        protected override void ProcessBlock(Span<float> buffer)
         {
             var floatPool = ArrayPool<float>.Shared;
-            var signalCount = SignalProvider.Read(buffer, offset, count);
 
-            if (signalCount == 0)
-                return 0;
+            var sidechainBuffer = floatPool.Rent(buffer.Length);
+            buffer.Slice(0, buffer.Length).CopyTo(sidechainBuffer.AsSpan(0, buffer.Length));
+            SidechainProvider.Process(sidechainBuffer.AsSpan(0, buffer.Length));
 
-            var sidechainBuffer = floatPool.Rent(signalCount);
-            buffer.AsSpan(offset, signalCount).CopyTo(sidechainBuffer.AsSpan(0, signalCount));
-            var sidechainCount = SidechainProvider.Read(sidechainBuffer, 0, signalCount);
-
-            var processedCount = Math.Min(signalCount, sidechainCount);
-
-            for (var i = 0; i < processedCount; ++i)
+            for (var i = 0; i < buffer.Length; ++i)
             {
-                buffer[offset + i] = (float)Compressor.Process(sidechainBuffer[i], buffer[offset + i]);
+                buffer[i] = (float)Compressor.Process(sidechainBuffer[i], buffer[i]);
             }
 
             floatPool.Return(sidechainBuffer);
+        }
 
-            return processedCount;
+        public override void Reset()
+        {
+            SidechainProvider.Reset();
+            base.Reset();
         }
     }
 }

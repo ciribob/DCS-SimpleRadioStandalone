@@ -1,16 +1,17 @@
-﻿using System.Collections.Generic;
+﻿using System;
+using System.Collections.Generic;
 using Ciribob.DCS.SimpleRadio.Standalone.Common.Audio.Models;
 
 namespace Ciribob.DCS.SimpleRadio.Standalone.Common.Audio.Recording;
 
 internal class TransmissionAssembler
 {
-    private readonly Dictionary<string, ClientTransmissionBuffer> _clientAudioBuffers;
+    private readonly Dictionary<Guid, ClientTransmissionBuffer> _clientAudioBuffers;
     private short[] _sampleRemainders;
 
     public TransmissionAssembler()
     {
-        _clientAudioBuffers = new Dictionary<string, ClientTransmissionBuffer>();
+        _clientAudioBuffers = new();
         _sampleRemainders = new short[48000 * 2];
     }
 

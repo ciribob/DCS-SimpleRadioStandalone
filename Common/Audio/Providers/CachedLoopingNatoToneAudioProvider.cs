@@ -1,6 +1,7 @@
 ﻿using Ciribob.DCS.SimpleRadio.Standalone.Common.Audio.Utility;
 using Ciribob.DCS.SimpleRadio.Standalone.Common.Settings;
 using NAudio.Wave;
+using System;
 
 namespace Ciribob.DCS.SimpleRadio.Standalone.Common.Audio.Providers;
 
@@ -24,9 +25,9 @@ public class CachedLoopingNatoToneAudioProvider : IWaveProvider
 
     public WaveFormat WaveFormat { get; }
 
-    public int Read(byte[] buffer, int offset, int count)
+    public int Read(Span<byte> buffer)
     {
-        var read = source.Read(buffer, offset, count);
+        var read = source.Read(buffer);
 
         if (!GlobalSettingsStore.Instance.ProfileSettingsStore.GetClientSettingBool(ProfileSettingsKeys.NATOTone) ||
             _audioEffectShort == null) return read;
@@ -36,7 +37,7 @@ public class CachedLoopingNatoToneAudioProvider : IWaveProvider
         //mix together
         for (var i = 0; i < read / 2; i++)
         {
-            var audio = ConversionHelpers.ToShort(buffer[(offset + i) * 2], buffer[(i + offset) * 2 + 1]);
+            var audio = ConversionHelpers.ToShort(buffer[i * 2], buffer[i * 2 + 1]);
 
             audio = (short)(audio + effectBytes[i]);
 
@@ -46,8 +47,8 @@ public class CachedLoopingNatoToneAudioProvider : IWaveProvider
             byte byte2;
             ConversionHelpers.FromShort(audio, out byte1, out byte2);
 
-            buffer[(offset + i) * 2] = byte1;
-            buffer[(i + offset) * 2 + 1] = byte2;
+            buffer[i * 2] = byte1;
+            buffer[i * 2 + 1] = byte2;
         }
 
         return read;

@@ -2,6 +2,8 @@
 using Ciribob.DCS.SimpleRadio.Standalone.Common.Helpers;
 using Ciribob.DCS.SimpleRadio.Standalone.Common.Models.Player;
 using System;
+using System.Text.Json.Serialization;
+using System.Threading;
 
 namespace Ciribob.DCS.SimpleRadio.Standalone.Client.Network.DCS.Models.DCSState;
 
@@ -38,6 +40,18 @@ public class DCSRadio
         COCKPIT = 0,
         OVERLAY = 1
     }
+
+    [Flags]
+    public enum TransmissionStatus : int
+    {
+        Idle = 0,
+        Receiving = 0b0001,
+        Transmitting = 0b0010,
+        ReceivingSecondary = 0b0100
+    }
+
+    // We are using atomic (interlocked) operations on this, has to be a primitive.
+    private int _status = (int)TransmissionStatus.Idle;
 
     [JsonNetworkIgnoreSerialization] public int channel = -1;
 
@@ -78,6 +92,94 @@ public class DCSRadio
     [JsonDCSIgnoreSerialization]
     //override for intercom - to allow tuning to another units intercom for instructor mode
     public uint IntercomUnitId { get; set; } = 0;
+
+    [JsonNetworkIgnoreSerialization]
+    public bool IsReceiving
+    {
+        get
+        {
+            return ((TransmissionStatus)_status).HasFlag(TransmissionStatus.Receiving);
+        }
+        internal set
+        {
+            if (value)
+            {
+                Interlocked.Or(ref _status, (int)TransmissionStatus.Receiving);
+            }
+            else
+            {
+                Interlocked.And(ref _status, ~((int)TransmissionStatus.Receiving));
+            }
+        }
+    }
+
+    [JsonNetworkIgnoreSerialization]
+    [JsonDCSIgnoreSerialization]
+    public bool IsReceivingAny
+    {
+        get
+        {
+            // Single read operation.
+            var currentStatus = (TransmissionStatus)_status;
+            return (currentStatus & (TransmissionStatus.Receiving | TransmissionStatus.ReceivingSecondary)) != TransmissionStatus.Idle;
+        }
+    }
+
+    [JsonNetworkIgnoreSerialization]
+    public Guid ReceivedFrom { get; internal set; }
+
+    [JsonNetworkIgnoreSerialization]
+    public bool IsSending
+    {
+        get
+        {
+            return ((TransmissionStatus)_status).HasFlag(TransmissionStatus.Transmitting);
+        }
+        internal set
+        {
+            if (value)
+            {
+                Interlocked.Or(ref _status, (int)TransmissionStatus.Transmitting);
+            }
+            else
+            {
+                Interlocked.And(ref _status, ~((int)TransmissionStatus.Transmitting));
+            }
+        }
+    }
+
+    [JsonIgnore]
+    public bool CanTransmit
+    {
+        get
+        {
+            return modulation != Modulation.DISABLED
+                    && (freq > 100 || modulation == Modulation.INTERCOM)
+                    && !rxOnly;
+        }
+    }
+
+    [JsonNetworkIgnoreSerialization]
+    public bool IsReceivingSecondary
+    {
+        get
+        {
+            return ((TransmissionStatus)_status).HasFlag(TransmissionStatus.ReceivingSecondary);
+        }
+        internal set
+        {
+            if (value)
+            {
+                Interlocked.Or(ref _status, (int)TransmissionStatus.ReceivingSecondary);
+            }
+            else
+            {
+                Interlocked.And(ref _status, ~((int)TransmissionStatus.ReceivingSecondary));
+            }
+        }
+    }
+    [JsonNetworkIgnoreSerialization]
+    public Guid ReceivedSecondaryFrom { get; internal set; }
 
     [JsonNetworkIgnoreSerialization] [JsonDCSIgnoreSerialization]
     public RetransmitMode rtMode = RetransmitMode.DISABLED;

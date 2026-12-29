@@ -76,7 +76,7 @@ public class CachedAudioEffect
                             //now to float
                             AudioEffectFloat = ConversionHelpers.ShortPCM16ArrayToFloat32Array(tmpShort);
 
-                            RMS = VolumeConversionHelper.CalculateRMS(AudioEffectFloat, 0, AudioEffectFloat.Length);
+                            RMS = VolumeConversionHelper.CalculateRMS(AudioEffectFloat);
 
                             Loaded = true;
                         }
@@ -109,7 +109,7 @@ public class CachedAudioEffect
                             //now to float
                             AudioEffectFloat = ConversionHelpers.ShortPCM16ArrayToFloat32Array(tmpShort);
                             
-                            RMS = VolumeConversionHelper.CalculateRMS(AudioEffectFloat, 0, AudioEffectFloat.Length);
+                            RMS = VolumeConversionHelper.CalculateRMS(AudioEffectFloat);
 
                             Loaded = true;
                         }

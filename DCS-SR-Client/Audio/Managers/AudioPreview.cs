@@ -1,17 +1,20 @@
-﻿using System;
-using System.Collections.Generic;
-using System.Diagnostics;
-using Ciribob.DCS.SimpleRadio.Standalone.Common.Audio.Utility;
-using Ciribob.DCS.SimpleRadio.Standalone.Client.Singletons;
+﻿using Ciribob.DCS.SimpleRadio.Standalone.Client.Singletons;
 using Ciribob.DCS.SimpleRadio.Standalone.Common;
 using Ciribob.DCS.SimpleRadio.Standalone.Common.Audio.Opus.Core;
 using Ciribob.DCS.SimpleRadio.Standalone.Common.Audio.Providers;
+using Ciribob.DCS.SimpleRadio.Standalone.Common.Audio.Utility;
+using Ciribob.DCS.SimpleRadio.Standalone.Common.Helpers;
+using Ciribob.DCS.SimpleRadio.Standalone.Common.Settings;
 using NAudio.CoreAudioApi;
+using NAudio.CoreAudioApi.Interfaces;
 using NAudio.Wave;
 using NLog;
-using Application = Ciribob.DCS.SimpleRadio.Standalone.Common.Audio.Opus.Application;
-using Ciribob.DCS.SimpleRadio.Standalone.Client.Audio.Utility;
+using System;
+using System.Diagnostics;
+using System.Runtime.InteropServices;
+using System.Threading.Tasks;
 using System.Windows.Forms;
+using Application = Ciribob.DCS.SimpleRadio.Standalone.Common.Audio.Opus.Application;
 
 namespace Ciribob.DCS.SimpleRadio.Standalone.Client.Audio.Managers;
 
@@ -22,32 +25,28 @@ internal class AudioPreview
     private readonly AudioInputSingleton _audioInputSingleton = AudioInputSingleton.Instance;
     private readonly AudioOutputSingleton _audioOutputSingleton = AudioOutputSingleton.Instance;
 
-    private readonly Queue<short> _micInputQueue = new(Constants.MIC_SEGMENT_FRAMES * 3);
+    private readonly WaveFormat TargetWaveFormat = WaveFormat.CreateIeeeFloatWaveFormat(Constants.MIC_SAMPLE_RATE, 1);
 
+    
     private readonly object lockob = new();
+
     private BufferedWaveProvider _buffBufferedWaveProvider;
     private OpusDecoder _decoder;
     private OpusEncoder _encoder;
-    private BufferedWaveProvider _playBuffer;
-    private EventDrivenResampler _resampler;
 
     private float _speakerBoost = 1.0f;
 
-    private SpeexProcessor _speex;
     //private readonly CircularBuffer _circularBuffer = new CircularBuffer();
 
     private VolumeSampleProviderWithPeak _volumeSampleProvider;
-
-    private WasapiCapture _wasapiCapture;
-
     private WaveFileWriter _waveFile;
-    private SRSWasapiOut _waveOut;
 
-    private bool windowsN;
+    private CaptureProvider _captureProvider;
+    private WasapiPlayer _wasapiPlayer;
 
     public float MicBoost { get; set; } = 1.0f;
 
-    public bool IsPreviewing => _waveOut != null;
+    public bool IsPreviewing => _wasapiPlayer != null;
 
     public float SpeakerBoost
     {
@@ -62,49 +61,63 @@ internal class AudioPreview
     public float MicMax { get; set; } = -100;
     public float SpeakerMax { get; set; } = -100;
 
-    public void StartPreview(bool windowsN)
+    private static WasapiPlayer BuildPlayer(MMDevice device, IWaveProvider provider)
     {
-        this.windowsN = windowsN;
         try
         {
-            MMDevice speakers = null;
-            if (_audioOutputSingleton.SelectedAudioOutput.Value == null)
-                speakers = SRSWasapiOut.GetDefaultAudioEndpoint();
-            else
-                speakers = (MMDevice)_audioOutputSingleton.SelectedAudioOutput.Value;
+            var player = new WasapiPlayerBuilder()
+                .WithDevice(device)
+                .WithCategory(AudioStreamCategory.GameChat)
+                .WithLatency((int)Constants.OUTPUT_LATENCY.TotalMilliseconds) // for devices without low latency: the default is 200
+                .WithLowLatency()
+                .WithEventSync()
+                .WithSharedMode()
+                .WithRawMode()
+                .Build();
+            player.Init(provider);
+            return player;
+        }
+        catch (CoreAudioException e) when (e.ErrorCode == AudioClientErrorCode.RawModeUnsupported)
+        {
+            Logger.Warn(e, "Raw mode is not supported with selected device - trying without.");
+            // Well, retry without raw mode.
+            var player = new WasapiPlayerBuilder()
+                .WithDevice(device)
+                .WithCategory(AudioStreamCategory.GameChat)
+                .WithLatency((int)Constants.OUTPUT_LATENCY.TotalMilliseconds)
+                .WithLowLatency()
+                .WithEventSync()
+                .WithSharedMode()
+                .Build();
+            player.Init(provider);
+            return player;
+        }
+    }
 
-            _waveOut = new SRSWasapiOut(speakers, AudioClientShareMode.Shared, true, 80, windowsN);
-
+    public void StartPreview()
+    {
+        try
+        {
+            MMDevice speakers = (MMDevice)_audioOutputSingleton.SelectedAudioOutput.Value;
             _buffBufferedWaveProvider =
-                new BufferedWaveProvider(new WaveFormat(Constants.OUTPUT_SAMPLE_RATE, 16, 1));
-            _buffBufferedWaveProvider.ReadFully = true;
-            _buffBufferedWaveProvider.DiscardOnBufferOverflow = true;
+                new BufferedWaveProvider(WaveFormat.CreateIeeeFloatWaveFormat(Constants.OUTPUT_SAMPLE_RATE, 1))
+                {
+                    ReadFully = true,
+                    DiscardOnBufferOverflow = true
+                };
+
 
             var filter = new RadioFilter(_buffBufferedWaveProvider.ToSampleProvider());
 
             //add final volume boost to all mixed audio
             _volumeSampleProvider = new VolumeSampleProviderWithPeak(filter,
-                peak => { SpeakerMax = (float)VolumeConversionHelper.ConvertFloatToDB(peak); });
-            _volumeSampleProvider.Volume = SpeakerBoost;
-
-            if (speakers.AudioClient.MixFormat.Channels == 1)
+                peak => { SpeakerMax = (float)VolumeConversionHelper.ConvertFloatToDB(peak); })
             {
-                if (_volumeSampleProvider.WaveFormat.Channels == 2)
-                    _waveOut.Init(_volumeSampleProvider.ToMono());
-                else
-                    //already mono
-                    _waveOut.Init(_volumeSampleProvider);
-            }
-            else
-            {
-                if (_volumeSampleProvider.WaveFormat.Channels == 1)
-                    _waveOut.Init(_volumeSampleProvider.ToStereo());
-                else
-                    //already stereo
-                    _waveOut.Init(_volumeSampleProvider);
-            }
+                Volume = SpeakerBoost
+            };
 
-            _waveOut.Play();
+            _wasapiPlayer = BuildPlayer(speakers, _volumeSampleProvider.ToWaveProvider());
+            _wasapiPlayer.Play();
         }
         catch (Exception ex)
         {
@@ -117,40 +130,32 @@ internal class AudioPreview
 
         try
         {
-            _speex = new SpeexProcessor(Constants.MIC_SEGMENT_FRAMES, Constants.MIC_SAMPLE_RATE);
             //opus
             _encoder = OpusEncoder.Create(Constants.MIC_SAMPLE_RATE, 1, Application.Voip);
-            _encoder.ForwardErrorCorrection = false;
             _decoder = OpusDecoder.Create(Constants.OUTPUT_SAMPLE_RATE, 1);
-            _decoder.ForwardErrorCorrection = false;
-            _decoder.MaxDataBytes = Constants.OUTPUT_SAMPLE_RATE * 4;
 
             var device = (MMDevice)_audioInputSingleton.SelectedAudioInput.Value;
-
-            if (device == null) device = WasapiCapture.GetDefaultCaptureDevice();
 
             if (!WineDetector.IsRunningUnderWine())
             {
                 try
                 {
-                    device.AudioEndpointVolume.Mute = false;
+                    if (device != null)
+                    {
+                        device.AudioEndpointVolume.Mute = false;
+                    }
+                    
                 }
                 catch (Exception ex)
                 {
                     Logger.Warn(ex, "Failed to forcibly unmute: " + ex.Message);
                 }
             }
-            
 
-            _wasapiCapture = new WasapiCapture(device, true);
-            _wasapiCapture.ShareMode = AudioClientShareMode.Shared;
-            _wasapiCapture.DataAvailable += WasapiCaptureOnDataAvailable;
-            _wasapiCapture.RecordingStopped += WasapiCaptureOnRecordingStopped;
+            _captureProvider = new(device, TargetWaveFormat);
+            Task.Run(OnAudioPacketAvailableAsync);
 
             //debug wave file
-            //      _waveFile = new WaveFileWriter(@"C:\Temp\Test-Preview.wav", new WaveFormat(AudioManager.INPUT_SAMPLE_RATE, 16, 1));
-
-            _wasapiCapture.StartRecording();
         }
         catch (Exception ex)
         {
@@ -158,6 +163,19 @@ internal class AudioPreview
             ShowInputError();
 
             Environment.Exit(1);
+        }
+    }
+
+    private async Task OnAudioPacketAvailableAsync()
+    {
+        var reader = _captureProvider.SamplePackets;
+        await foreach (var samples in reader.ReadAllAsync().ConfigureAwait(false))
+        {
+            using (samples)
+            {
+                var recordAudio = GlobalSettingsStore.Instance.GetClientSettingBool(GlobalSettingsKeys.RecordAudio);
+                await ProcessFrameAsync(samples.Memory).ConfigureAwait(false);
+            }
         }
     }
 
@@ -239,133 +257,62 @@ internal class AudioPreview
             }
         }
     }
-
-    private void WasapiCaptureOnRecordingStopped(object sender, StoppedEventArgs e)
+    private async Task ProcessFrameAsync(Memory<float> frame)
     {
-        Logger.Error("Recording Stopped");
-    }
-
-    //Stopwatch _stopwatch = new Stopwatch();
-
-    private void WasapiCaptureOnDataAvailable(object sender, WaveInEventArgs e)
-    {
-        if (_resampler == null)
-            _resampler = new EventDrivenResampler(windowsN, _wasapiCapture.WaveFormat,
-                new WaveFormat(Constants.MIC_SAMPLE_RATE, 16, 1));
-
-        if (e.BytesRecorded > 0)
+        try
         {
-            //Logger.Info($"Time: {_stopwatch.ElapsedMilliseconds} - Bytes: {e.BytesRecorded}");
-            var resampledPCM16Bit = _resampler.Resample(e.Buffer, e.BytesRecorded);
-
-            // Logger.Info($"Time: {_stopwatch.ElapsedMilliseconds} - Bytes: {resampledPCM16Bit.Length}");
-
-
-            //fill sound buffer
-
-            short[] pcmShort = null;
-
-            for (var i = 0; i < resampledPCM16Bit.Length; i++) _micInputQueue.Enqueue(resampledPCM16Bit[i]);
-
-            //read out the queue
-            while (pcmShort != null || _micInputQueue.Count >= Constants.MIC_SEGMENT_FRAMES)
+            var rms = VolumeConversionHelper.CalculateRMS(frame.Span);
+            //convert to dB
+            MicMax = (float)rms;
+            //                 _buffBufferedWaveProvider.AddSamples(pcmBytes, 0, pcmBytes.Length);
+            //encode as opus bytes
+            //need to get framing right for opus -
+            using var encoded = new PooledArray<byte>(_encoder.MaxDataBytes);
+            var len = _encoder.Encode(frame.Span, encoded.Span);
+            //need to get framing right for opus -
+            if (len > 0)
             {
-                //null sound buffer so read from the queue
-                if (pcmShort == null)
-                {
-                    pcmShort = new short[Constants.MIC_SEGMENT_FRAMES];
+                //now decode. 120ms is absolute largest opus packet.
+                using var decoded = new PooledArray<float>(_decoder.OutputSamplingRate * _decoder.OutputChannels * 120 / 1000);
+                var decodedLength = _decoder.DecodeFloat(encoded.Span.Slice(0, len), decoded.Span);
+                //now decode. 120ms is absolute largest opus packet.
+                var decodedBytes = MemoryMarshal.AsBytes(decoded.Span.Slice(0, decodedLength));
+                _buffBufferedWaveProvider.AddSamples(decodedBytes);
 
-                    for (var i = 0; i < Constants.MIC_SEGMENT_FRAMES; i++)
-                        pcmShort[i] = _micInputQueue.Dequeue();
-                }
-
-                try
-                {
-                    //process with Speex
-                    _speex.Process(new ArraySegment<short>(pcmShort));
-
-                    var rms = VolumeConversionHelper.CalculateRMS(pcmShort);
-
-                    //convert to dB
-                    MicMax = (float)rms;
-
-                    var pcmBytes = new byte[pcmShort.Length * 2];
-                    Buffer.BlockCopy(pcmShort, 0, pcmBytes, 0, pcmBytes.Length);
-
-                    //                 _buffBufferedWaveProvider.AddSamples(pcmBytes, 0, pcmBytes.Length);
-                    //encode as opus bytes
-                    int len;
-                    //need to get framing right for opus -
-                    var buff = _encoder.Encode(pcmBytes, pcmBytes.Length, out len);
-
-                    if (buff != null && len > 0)
-                    {
-                        //create copy with small buffer
-                        var encoded = new byte[len];
-
-                        Buffer.BlockCopy(buff, 0, encoded, 0, len);
-
-                        var decodedLength = 0;
-                        //now decode
-                        var decodedBytes = _decoder.Decode(encoded, len, out decodedLength);
-
-                        _buffBufferedWaveProvider.AddSamples(decodedBytes, 0, decodedLength);
-
-                        //            Logger.Info($"Time: {_stopwatch.ElapsedMilliseconds} - Added samples");
-                    }
-                    else
-                    {
-                        Logger.Error(
-                            $"Invalid Bytes for Encoding - {e.BytesRecorded} should be {Constants.MIC_SEGMENT_FRAMES} ");
-                    }
-                }
-                catch (Exception ex)
-                {
-                    Logger.Error(ex, "Error encoding Opus! " + ex.Message);
-                }
-
-                pcmShort = null;
+                //            Logger.Info($"Time: {_stopwatch.ElapsedMilliseconds} - Added samples");
+            }
+            else
+            {
+                Logger.Error(
+                    $"Invalid Bytes for Encoding - {frame.Length} should be {Constants.MIC_SEGMENT_FRAMES} ");
             }
         }
-
-        //   _stopwatch.Restart();
+        catch (Exception ex)
+        {
+            Logger.Error(ex, "Error encoding Opus! " + ex.Message);
+        }
     }
 
     public void StopEncoding()
     {
-        lock (lockob)
-        {
-            _wasapiCapture?.StopRecording();
-            _wasapiCapture?.Dispose();
-            _wasapiCapture = null;
+        _captureProvider?.Dispose();
+        _captureProvider = null;
 
-            _resampler?.Dispose(true);
-            _resampler = null;
+        _wasapiPlayer?.Stop();
+        _wasapiPlayer?.Dispose();
+        _wasapiPlayer = null;
 
-            _waveOut?.Dispose();
-            _waveOut = null;
+        _encoder?.Dispose();
+        _encoder = null;
 
-            _playBuffer?.ClearBuffer();
-            _playBuffer = null;
+        _decoder?.Dispose();
+        _decoder = null;
 
-            _encoder?.Dispose();
-            _encoder = null;
+        _waveFile?.Flush();
+        _waveFile?.Dispose();
+        _waveFile = null;
 
-            _decoder?.Dispose();
-            _decoder = null;
-
-            _playBuffer?.ClearBuffer();
-            _playBuffer = null;
-
-            _speex?.Dispose();
-            _speex = null;
-
-            _waveFile?.Flush();
-            _waveFile?.Dispose();
-            _waveFile = null;
-
-            SpeakerMax = -100;
-            MicMax = -100;
-        }
+        SpeakerMax = -100;
+        MicMax = -100;
     }
 }

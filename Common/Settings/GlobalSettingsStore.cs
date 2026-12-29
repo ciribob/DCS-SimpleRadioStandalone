@@ -1,3 +1,4 @@
+using Ciribob.DCS.SimpleRadio.Standalone.Common.Audio.Utility;
 using NLog;
 using SharpConfig;
 using System;
@@ -10,239 +11,13 @@ using System.Threading;
 
 namespace Ciribob.DCS.SimpleRadio.Standalone.Common.Settings;
 
-public enum GlobalSettingsKeys
-{
-    Version,
-    MinimiseToTray,
-    StartMinimised,
-
-    RefocusDCS,
-    ExpandControls,
-    AutoConnectPrompt, //message about auto connect
-    RadioOverlayTaskbarHide,
-
-    AudioInputDeviceId,
-    AudioOutputDeviceId,
-    LastServer,
-    MicBoost,
-    SpeakerBoost,
-    RadioX,
-    RadioY,
-    RadioSize,
-    RadioOpacity,
-    RadioWidth,
-    RadioHeight,
-    ClientX,
-    ClientY,
-    AwacsX,
-    AwacsY,
-    MicAudioOutputDeviceId,
-
-    CliendIdShort, // not used anymore
-    ClientIdLong,
-    DCSLOSOutgoingUDP, //9086
-    DCSIncomingUDP, //9084
-    CommandListenerUDP, //=9040,
-    CommandListenerWebSocket, //9041
-    CommandListenerWebSocketOrigins,
-    OutgoingDCSUDPInfo, //7080
-    OutgoingDCSUDPOther, //7082
-    DCSIncomingGameGUIUDP, // 5068
-    DCSLOSIncomingUDP, //9085
-
-    // AGC,
-    // AGCTarget,
-    // AGCDecrement,
-    // AGCLevelMax,
-
-    Denoise,
-    DenoiseAttenuation,
-    IncomingAudioAGC,
-    IncomingAudioAGCTarget,
-    IncomingAudioAGCDecrement,
-    IncomingAudioAGCLevelMax,
-    
-    IncomingAudioDenoise,
-    IncomingAudioDenoiseAttenuation,
-
-    LastSeenName,
-
-    CheckForBetaUpdates,
-
-    AllowMultipleInstances, // Allow for more than one SRS instance to be ran simultaneously. Config-file only!
-
-    AutoConnectMismatchPrompt, //message about auto connect mismatch
-
-    DisableWindowVisibilityCheck,
-    PlayConnectionSounds,
-
-    RequireAdmin,
-
-    //LotATC
-    LotATCIncomingUDP, //10710
-    LotATCOutgoingUDP, //10711
-
-    SettingsProfiles,
-    AutoSelectSettingsProfile,
-
-    VAICOMIncomingUDP, //33501 
-    VAICOMTXInhibitEnabled,
-
-    LotATCHeightOffset,
-
-    DCSAutoConnectUDP, // 5069
-    ShowTransmitterName,
-
-    IdleTimeOut,
-    AutoConnect,
-
-    AllowRecording,
-    RecordAudio,
-    SingleFileMixdown,
-    RecordingQuality,
-    RecordingFormat,
-    DisallowedAudioTone,
-    VOX,
-    VOXMode,
-    VOXMinimumTime,
-    VOXMinimumDB,
-
-    AllowXInputController,
-
-    LastPresetsFolder,
-    DISEntityID,
-    DarkMode
-}
-
-public enum InputBinding
-{
-    Intercom = 100,
-    ModifierIntercom = 200,
-
-    Switch1 = 101,
-    ModifierSwitch1 = 201,
-
-    Switch2 = 102,
-    ModifierSwitch2 = 202,
-
-    Switch3 = 103,
-    ModifierSwitch3 = 203,
-
-    Switch4 = 104,
-    ModifierSwitch4 = 204,
-
-    Switch5 = 105,
-    ModifierSwitch5 = 205,
-
-    Switch6 = 106,
-    ModifierSwitch6 = 206,
-
-    Switch7 = 107,
-    ModifierSwitch7 = 207,
-
-    Switch8 = 108,
-    ModifierSwitch8 = 208,
-
-    Switch9 = 109,
-    ModifierSwitch9 = 209,
-
-    Switch10 = 110,
-    ModifierSwitch10 = 210,
-
-    Ptt = 111,
-    ModifierPtt = 211,
-
-    OverlayToggle = 112,
-    ModifierOverlayToggle = 212,
-
-    Up100 = 113,
-    ModifierUp100 = 213,
-
-    Up10 = 114,
-    ModifierUp10 = 214,
-
-    Up1 = 115,
-    ModifierUp1 = 215,
-
-    Up01 = 116,
-    ModifierUp01 = 216,
-
-    Up001 = 117,
-    ModifierUp001 = 217,
-
-    Up0001 = 118,
-    ModifierUp0001 = 218,
-
-    Down100 = 119,
-    ModifierDown100 = 219,
-
-    Down10 = 120,
-    ModifierDown10 = 220,
-
-    Down1 = 121,
-    ModifierDown1 = 221,
-
-    Down01 = 122,
-    ModifierDown01 = 222,
-
-    Down001 = 123,
-    ModifierDown001 = 223,
-
-    Down0001 = 124,
-    ModifierDown0001 = 224,
-
-    NextRadio = 125,
-    ModifierNextRadio = 225,
-
-    PreviousRadio = 126,
-    ModifierPreviousRadio = 226,
-
-    ToggleGuard = 127,
-    ModifierToggleGuard = 227,
-
-    ToggleEncryption = 128,
-    ModifierToggleEncryption = 228,
-
-    EncryptionKeyIncrease = 129,
-    ModifierEncryptionKeyIncrease = 229,
-
-    EncryptionKeyDecrease = 130,
-    ModifierEncryptionEncryptionKeyDecrease = 230,
-
-    RadioChannelUp = 131,
-    ModifierRadioChannelUp = 231,
-
-    RadioChannelDown = 132,
-    ModifierRadioChannelDown = 232,
-
-    TransponderIDENT = 133,
-    ModifierTransponderIDENT = 233,
-
-    RadioVolumeUp = 134,
-    ModifierRadioVolumeUp = 234,
-
-    RadioVolumeDown = 135,
-    ModifierRadioVolumeDown = 235,
-
-    IntercomPTT = 136,
-    ModifierIntercomPTT = 236,
-
-    AwacsOverlayToggle = 137,
-    ModifierAwacsOverlayToggle = 237,
-
-    TransponderPowerToggle = 138,
-    ModifierTransponderPowerToggle = 238
-}
-
-public class GlobalSettingsStore
+public class GlobalSettingsStore : ObservableSettingsStore<GlobalSettingsKeys>
 {
     private static readonly string CFG_FILE_NAME = "global.cfg";
 
     //private static readonly string PREVIOUS_CFG_FILE_NAME = "client.cfg";
 
-    private static readonly object _lock = new();
-
-    private static GlobalSettingsStore _instance;
+    private readonly Lock _lock = new();
     private readonly Configuration _configuration;
 
     //cache all the settings in their correct types for speed
@@ -254,7 +29,7 @@ public class GlobalSettingsStore
         { GlobalSettingsKeys.SettingsProfiles.ToString(), new[] { "default.cfg" } }
     };
 
-    private static readonly int CurrentVersion = 1;
+    private static readonly int CurrentVersion = 2;
 
     private readonly Dictionary<string, string> defaultGlobalSettings = new()
     {
@@ -311,12 +86,9 @@ public class GlobalSettingsStore
         { GlobalSettingsKeys.DenoiseAttenuation.ToString(), "-30" },
 
         { GlobalSettingsKeys.IncomingAudioAGC.ToString(), "true" },
-        { GlobalSettingsKeys.IncomingAudioAGCTarget.ToString(), "14000" },
+        { GlobalSettingsKeys.IncomingAudioAGCTarget.ToString(), "-8" },
         { GlobalSettingsKeys.IncomingAudioAGCDecrement.ToString(), "-60" },
         { GlobalSettingsKeys.IncomingAudioAGCLevelMax.ToString(), "40" },
-                             
-        { GlobalSettingsKeys.IncomingAudioDenoise.ToString(), "true" },
-        { GlobalSettingsKeys.IncomingAudioDenoiseAttenuation.ToString(), "-30" },
 
         { GlobalSettingsKeys.LastSeenName.ToString(), "" },
 
@@ -345,12 +117,10 @@ public class GlobalSettingsStore
         { GlobalSettingsKeys.AllowRecording.ToString(), "false" },
         { GlobalSettingsKeys.RecordAudio.ToString(), "false" },
         { GlobalSettingsKeys.SingleFileMixdown.ToString(), "false" },
-        { GlobalSettingsKeys.RecordingQuality.ToString(), "V3" },
         { GlobalSettingsKeys.RecordingFormat.ToString(), "mp3" },
         { GlobalSettingsKeys.DisallowedAudioTone.ToString(), "false" },
 
         { GlobalSettingsKeys.VOX.ToString(), "false" },
-        { GlobalSettingsKeys.VOXMode.ToString(), "3" },
         { GlobalSettingsKeys.VOXMinimumTime.ToString(), "300" },
         { GlobalSettingsKeys.VOXMinimumDB.ToString(), "-59.0" },
 
@@ -443,17 +213,7 @@ public class GlobalSettingsStore
 
     public static string Path { get; set; } = "";
 
-    public static GlobalSettingsStore Instance
-    {
-        get
-        {
-            if (_instance == null)
-                _instance = new GlobalSettingsStore();
-
-            //stops cyclic init
-            return _instance;
-        }
-    }
+    public static GlobalSettingsStore Instance { get; } = new();
 
     public static bool IsFileLocked(FileInfo file)
     {
@@ -482,6 +242,7 @@ public class GlobalSettingsStore
     public void SetClientSetting(GlobalSettingsKeys key, string[] strArray)
     {
         SetSetting("Client Settings", key.ToString(), strArray);
+        Notify(key, strArray);
     }
 
     public SharpConfig.Setting GetPositionSetting(GlobalSettingsKeys key)
@@ -493,6 +254,7 @@ public class GlobalSettingsStore
     {
         _settingsCache.TryRemove(key.ToString(), out _);
         SetSetting("Position Settings", key.ToString(), value.ToString(CultureInfo.InvariantCulture));
+        Notify(key, value);
     }
 
     public int GetClientSettingInt(GlobalSettingsKeys key)
@@ -534,24 +296,28 @@ public class GlobalSettingsStore
     {
         _settingsCache.TryRemove(key.ToString(), out _);
         SetSetting("Client Settings", key.ToString(), value, raw);
+        Notify(key, value);
     }
 
     public void SetClientSetting(GlobalSettingsKeys key, bool value)
     {
         _settingsCache.TryRemove(key.ToString(), out _);
         SetSetting("Client Settings", key.ToString(), value);
+        Notify(key, value);
     }
 
     public void SetClientSetting(GlobalSettingsKeys key, int value)
     {
         _settingsCache.TryRemove(key.ToString(), out _);
         SetSetting("Client Settings", key.ToString(), value);
+        Notify(key, value);
     }
 
     public void SetClientSetting(GlobalSettingsKeys key, double value)
     {
         _settingsCache.TryRemove(key.ToString(), out _);
         SetSetting("Client Settings", key.ToString(), value);
+        Notify(key, value);
     }
 
 
@@ -571,6 +337,7 @@ public class GlobalSettingsStore
     public void SetNetworkSetting(GlobalSettingsKeys key, int value)
     {
         SetSetting("Network Settings", key.ToString(), value.ToString(CultureInfo.InvariantCulture));
+        Notify(key, value);
     }
 
     private SharpConfig.Setting GetSetting(string section, string setting)
@@ -658,6 +425,7 @@ public class GlobalSettingsStore
     private void UpgradeSettings()
     {
         var loadedVersion = GetClientSettingInt(GlobalSettingsKeys.Version);
+
         if (loadedVersion == 0)
         {
             // Update to V1:
@@ -672,6 +440,23 @@ public class GlobalSettingsStore
 
             Save();
             loadedVersion = 1;
+        }
+
+        if (loadedVersion == 1)
+        {
+            // Change AGC system from Speex (and the weird 'target') to NAudio, which is expressed in dbFS.
+            // Speex's target _could_ be understood as simply a sample ratio between the desired target and max pcm16.
+            var agcTarget = GetClientSettingInt(GlobalSettingsKeys.IncomingAudioAGCTarget);
+            // Versions before 2.3.2.0 didn't save it: then this is the new default already, which is below 0.
+            if (agcTarget > 0)
+            {
+                var pcmRatio = (double)agcTarget / short.MaxValue;
+                var targetDbFS = (int)Math.Floor(VolumeConversionHelper.LinearToDecibels(pcmRatio));
+                SetClientSetting(GlobalSettingsKeys.IncomingAudioAGCTarget, targetDbFS);
+            }
+
+            SetClientSetting(GlobalSettingsKeys.Version, 2);
+            loadedVersion = 2;
         }
     }
 }

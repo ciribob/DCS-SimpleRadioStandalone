@@ -1,6 +1,7 @@
-﻿using System;
-using System.Text;
+﻿using Ciribob.DCS.SimpleRadio.Standalone.Common.Models.Player;
 using NLog;
+using System;
+using System.Text;
 
 namespace Ciribob.DCS.SimpleRadio.Standalone.Common.Models;
 
@@ -229,18 +230,40 @@ public class UDPVoicePacket
                 Buffer.BlockCopy(encodedOpusAudio, 6, part1, 0, ecnAudio1);
             }
 
+            var frequencyOffset = PacketHeaderLength + ecnAudio1;
+
             var frequencies = new double[freqCount];
             var modulations = new byte[freqCount];
             var encryptions = new byte[freqCount];
+            var validCount = 0;
 
-            var frequencyOffset = PacketHeaderLength + ecnAudio1;
+
             for (var i = 0; i < freqCount; i++)
             {
-                frequencies[i] = BitConverter.ToDouble(encodedOpusAudio, frequencyOffset);
-                modulations[i] = encodedOpusAudio[frequencyOffset + 8];
-                encryptions[i] = encodedOpusAudio[frequencyOffset + 9];
+                var modulation = encodedOpusAudio[frequencyOffset + 8];
+
+                if (((Modulation)modulation).IsTransmittable())
+                {
+                    var frequency = BitConverter.ToDouble(encodedOpusAudio, frequencyOffset);
+                    var encryption = encodedOpusAudio[frequencyOffset + 9];
+                    frequencies[validCount] = frequency;
+                    modulations[validCount] = modulation;
+                    encryptions[validCount] = encryption;
+                    validCount++;
+                }
 
                 frequencyOffset += FrequencySegmentLength;
+            }
+
+            if (validCount == 0)
+                return null;
+
+            // Normal case (all segments valid): no extra allocation/copy.
+            if (validCount != freqCount)
+            {
+                Array.Resize(ref frequencies, validCount);
+                Array.Resize(ref modulations, validCount);
+                Array.Resize(ref encryptions, validCount);
             }
 
             var unitId = BitConverter.ToUInt32(encodedOpusAudio, PacketHeaderLength + ecnAudio1 + freqLength);

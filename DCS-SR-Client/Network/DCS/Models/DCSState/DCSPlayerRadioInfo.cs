@@ -49,6 +49,8 @@ public class DCSPlayerRadioInfo
 
     [JsonDCSIgnoreSerialization] public volatile bool ptt;
 
+    [JsonIgnore] public bool IntercomVOX { get; set; }
+
     public DCSRadio[] radios = new DCSRadio[Constants.MAX_RADIOS]; //10 + intercom
 
     [JsonDCSIgnoreSerialization] public int seat;
@@ -84,6 +86,7 @@ public class DCSPlayerRadioInfo
             abType = ""
         };
         ptt = false;
+        IntercomVOX = false;
         selected = 0;
         unit = "";
         simultaneousTransmission = false;
@@ -325,5 +328,45 @@ public class DCSPlayerRadioInfo
         decryptable = bestMatchingDecryptable;
         receivingState = bestMatchingRadioState;
         return bestMatchingRadio;
+    }
+
+    public void UpdatePTT(bool ptt, bool intercomPtt)
+    {
+        // Ensure consistent run.
+        var currentRadios = radios;
+        var currentSimultaneous = simultaneousTransmission;
+        var currentSelection = selected;
+
+
+        var intercomActive = (intercomHotMic && currentSelection != 0 && !ptt && IntercomVOX) || intercomPtt;
+
+        // Ignore simultaneous transmission if INTERCOM and EAM mode.
+        if (currentSelection == 0 && currentRadios[0].modulation == Modulation.INTERCOM && !inAircraft)
+        {
+            currentSimultaneous = false;
+        }
+
+        // Need to match the old PTTPressed() logic.
+        for (var i = 0; i < currentRadios.Length; ++i)
+        {
+            var radio = currentRadios[i];
+            if (radio != null)
+            {
+                var sending = false;
+                if (radio.CanTransmit)
+                {
+                    if (i == currentSelection || (currentSimultaneous && radio.simul))
+                    {
+                        sending = ptt;
+                    }
+                    else if (radio.modulation == Modulation.INTERCOM)
+                    {
+                        sending = intercomActive;
+                    }
+                }
+
+                radio.IsSending = sending;
+            }
+        }
     }
 }

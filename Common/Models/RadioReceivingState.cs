@@ -9,10 +9,7 @@ public class RadioReceivingState
     public bool IsSecondary { get; set; }
     public bool IsSimultaneous { get; set; }
     public int ReceivedOn { get; set; }
-
-    public bool PlayedEndOfTransmission { get; set; }
-
     public string SentBy { get; set; }
 
-    public bool IsReceiving => TimeSpan.FromTicks(DateTime.Now.Ticks - LastReceivedAt).TotalMilliseconds < 350;
+    public bool IsReceiving => TimeSpan.FromTicks(DateTime.Now.Ticks - LastReceivedAt) < TimeSpan.FromMilliseconds(350);
 }

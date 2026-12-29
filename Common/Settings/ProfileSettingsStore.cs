@@ -1,6 +1,7 @@
 ﻿using System;
 using System.Collections.Concurrent;
 using System.Collections.Generic;
+using System.Globalization;
 using System.IO;
 using System.Linq;
 using System.Text;
@@ -12,79 +13,9 @@ using SharpConfig;
 
 namespace Ciribob.DCS.SimpleRadio.Standalone.Common.Settings;
 
-public enum ProfileSettingsKeys
+public class ProfileSettingsStore : ObservableSettingsStore<ProfileSettingsKeys>
 {
-    Radio1Channel,
-    Radio2Channel,
-    Radio3Channel,
-    Radio4Channel,
-    Radio5Channel,
-    Radio6Channel,
-    Radio7Channel,
-    Radio8Channel,
-    Radio9Channel,
-    Radio10Channel,
-    IntercomChannel,
-
-    RadioEffectsRatio,
-    RadioEncryptionEffects, //Radio Encryption effects
-    RadioEffectsClipping,
-    NATOTone,
-
-    RadioRxEffects_Start, // Recieving Radio Effects
-    RadioRxEffects_End,
-    RadioTxEffects_Start, // Recieving Radio Effects
-    RadioTxEffects_End,
-
-    AutoSelectPresetChannel, //auto select preset channel
-
-    AlwaysAllowHotasControls,
-    AllowDCSPTT,
-    RadioSwitchIsPTT,
-
-
-    AlwaysAllowTransponderOverlay,
-    RadioSwitchIsPTTOnlyWhenValid,
-
-    MIDSRadioEffect, //if on and Radio TX effects are on the MIDS tone is used
-
-    PTTReleaseDelay,
-
-    RadioTransmissionStartSelection,
-    RadioTransmissionEndSelection,
-    HAVEQUICKTone,
-    RadioBackgroundNoiseEffect,
-    NATOToneVolume,
-    HQToneVolume,
-    NoiseGainDB,
-    HFNoiseGainDB,
-    PerRadioModelEffects,
-
-    PTTStartDelay,
-
-    RotaryStyleIncrement,
-    IntercomTransmissionStartSelection,
-    IntercomTransmissionEndSelection,
-    AMCollisionVolume,
-    AmbientCockpitNoiseEffect,
-    AmbientCockpitNoiseEffectVolume,
-    AmbientCockpitIntercomNoiseEffect,
-    DisableExpansionRadios,
-    ServerPresetSelection,
-    AllowServerEAMRadioPreset, //sets if the awacs custom radio config can be used
-    InstructorMode // allows tuning to Intercoms, only for receiving - cant send
-}
-
-public enum ServerPresetConfiguration
-{
-    USE_SERVER_ONLY_IF_SET,
-    USE_CLIENT_ONLY,
-    USE_CLIENT_AND_SERVER_IF_SET
-}
-
-public class ProfileSettingsStore
-{
-    private static readonly object _lock = new();
+    private readonly Lock _lock = new();
 
     public static readonly Dictionary<string, string> DefaultSettingsProfileSettings = new()
     {
@@ -129,7 +60,6 @@ public class ProfileSettingsStore
         { ProfileSettingsKeys.HQToneVolume.ToString(), "0.3" },
 
         { ProfileSettingsKeys.NoiseGainDB.ToString(), "0" },
-        { ProfileSettingsKeys.HFNoiseGainDB.ToString(), "0" },
         { ProfileSettingsKeys.PerRadioModelEffects.ToString(), "true" },
 
         { ProfileSettingsKeys.AMCollisionVolume.ToString(), "1.0" },
@@ -176,7 +106,6 @@ public class ProfileSettingsStore
     private readonly Dictionary<string, Configuration> InputConfigs = new();
     private readonly Logger Logger = LogManager.GetCurrentClassLogger();
     private string _currentProfileName = "default";
-
     static ProfileSettingsStore()
     {
         ServerPresetSettings = new List<string>();
@@ -255,11 +184,30 @@ public class ProfileSettingsStore
         get => _currentProfileName;
         set
         {
+            var changed = _currentProfileName != value;
             _settingsCache.Clear();
             _currentProfileName = value;
+            if (changed) NotifyAll();
 
             //TODO check if this is needed
             //EventBus.Instance.PublishOnUIThreadAsync(new ProfileChangedMessage());
+        }
+    }
+
+    /// <summary>
+    ///     Another profile has other values for everything, and those who use them keep a copy.
+    /// </summary>
+    private void NotifyAll()
+    {
+        foreach (var (name, defaultValue) in DefaultSettingsProfileSettings)
+        {
+            var key = Enum.Parse<ProfileSettingsKeys>(name);
+            if (bool.TryParse(defaultValue, out _))
+                Notify(key, GetClientSettingBool(key));
+            else if (float.TryParse(defaultValue, NumberStyles.Float, CultureInfo.InvariantCulture, out _))
+                Notify(key, GetClientSettingFloat(key));
+            else
+                Notify(key, GetClientSettingString(key));
         }
     }
 
@@ -448,6 +396,7 @@ public class ProfileSettingsStore
         SetSetting("Client Settings", key.ToString(), value);
 
         _settingsCache.TryRemove(key.ToString(), out var res);
+        Notify(key, value);
     }
 
     public void SetClientSettingFloat(ProfileSettingsKeys key, float value)
@@ -455,12 +404,15 @@ public class ProfileSettingsStore
         SetSetting("Client Settings", key.ToString(), value);
 
         _settingsCache.TryRemove(key.ToString(), out var res);
+        Notify(key, value);
     }
 
     public void SetClientSettingString(ProfileSettingsKeys key, string value)
     {
         SetSetting("Client Settings", key.ToString(), value);
         _settingsCache.TryRemove(key.ToString(), out var res);
+        Notify(key, value);
+
     }
 
     private void SetSetting(string section, string key, object setting)

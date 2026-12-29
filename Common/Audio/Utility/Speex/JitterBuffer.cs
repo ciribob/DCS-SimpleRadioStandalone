@@ -1,5 +1,6 @@
 ﻿using System;
 using System.Diagnostics;
+using System.Linq;
 
 namespace Ciribob.DCS.SimpleRadio.Standalone.Common.Audio.Utility.Speex
 {
@@ -401,7 +402,7 @@ namespace Ciribob.DCS.SimpleRadio.Standalone.Common.Audio.Utility.Speex
                 // Increment the pointer because it got decremented in the delay update
                 pointer_timestamp += interp_requested;
                 interp_requested = 0;
-                buffered = outPacket.span - desired_span;
+                buffered = Math.Max(0, outPacket.span - desired_span);
                 return Status.Insertion;
             }
 
@@ -509,12 +510,19 @@ namespace Ciribob.DCS.SimpleRadio.Standalone.Common.Audio.Utility.Speex
                     timestamp = pointer_timestamp,
                     span = -opt,
                 };
-                buffered = outPacket.span - desired_span;
+                buffered = Math.Max(0, outPacket.span - desired_span);
                 return Status.Insertion;
             }
 
             // Normal packet loss
-            desired_span = RoundDown(desired_span, concealment_size);
+            // Fill the gap in whole packets, even if less was asked for, but stop at the next packet that is waiting.
+            // If nothing is waiting, only move on by the time that was asked for.
+            if (Available)
+            {
+                var missing = packets.Where(p => p?.timestamp >= pointer_timestamp).Min(p => p.timestamp) - pointer_timestamp;
+                desired_span = (int)Math.Min(Math.Max(RoundDown(desired_span, concealment_size), concealment_size), missing);
+            }
+
             outPacket = new()
             {
                 timestamp = pointer_timestamp,
@@ -522,7 +530,7 @@ namespace Ciribob.DCS.SimpleRadio.Standalone.Common.Audio.Utility.Speex
             };
 
             pointer_timestamp += outPacket.span;
-            buffered = outPacket.span - desired_span;
+            buffered = Math.Max(0, outPacket.span - desired_span);
             return Status.Missing;
         }
 
@@ -570,6 +578,7 @@ namespace Ciribob.DCS.SimpleRadio.Standalone.Common.Audio.Utility.Speex
                 next_stop = pointer_timestamp;
                 Debug.Assert(buffered >= 0, $"Jitter sees negative buffering, your code might be broken. Value is {buffered}");
             }
+            buffered = 0;
         }
 
         public void RemainingSpan(long rem)

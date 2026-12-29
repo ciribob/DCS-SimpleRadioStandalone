@@ -139,8 +139,21 @@ Write-Host "Cleaning up/moving artifacts..." -ForegroundColor Green
 # Main Client
 Remove-Item "$outputPath\Client\*.so" -Recurse -ErrorAction SilentlyContinue
 Remove-Item "$outputPath\Client\*.config"  -Recurse -ErrorAction SilentlyContinue
-Move-Item "$outputPath\Client\runtimes\win-x64\native\*.dll" -Destination "./$outputPath/Client"
-Remove-Item "$outputPath\Client\runtimes" -Recurse -ErrorAction SilentlyContinue
+$clientOutputPath = Join-Path $outputPath "Client"
+$nativeRuntimePath = Join-Path $clientOutputPath "runtimes\win-x64\native"
+if (Test-Path -LiteralPath $nativeRuntimePath -PathType Container) {
+    Get-ChildItem -LiteralPath $nativeRuntimePath -Filter "*.dll" -File |
+        Move-Item -Destination $clientOutputPath
+}
+
+foreach ($nativeLibrary in @("opus.dll", "sndfile.dll")) {
+    $nativeLibraryPath = Join-Path $clientOutputPath $nativeLibrary
+    if (-not (Test-Path -LiteralPath $nativeLibraryPath -PathType Leaf)) {
+        throw "Required native library '$nativeLibrary' was not found in '$clientOutputPath'."
+    }
+}
+
+Remove-Item (Join-Path $clientOutputPath "runtimes") -Recurse -ErrorAction SilentlyContinue
 
 # Server
 Remove-Item "$outputPath\Server\*.so"  -Recurse -ErrorAction SilentlyContinue

@@ -836,7 +836,7 @@ and `RadioBase.Name` are lower-cased, stripped of non-alphanumeric characters, a
 | `Constants.MIC_SAMPLE_RATE` | `16000` |
 | `Constants.MIC_INPUT_AUDIO_LENGTH_MS` | `40` ms |
 | `Constants.OUTPUT_SAMPLE_RATE` | `48000` |
-| `Constants.OUTPUT_AUDIO_LENGTH_MS` | `40` ms |
+| `Constants.OutputAudioDuration` | `40` ms |
 | `Constants.JITTER_BUFFER` | `50` ms |
 | `RadioBase.FreqCloseEnough` | absolute difference `< 500` Hz |
 | Default `SERVER_PORT` | `5002` |

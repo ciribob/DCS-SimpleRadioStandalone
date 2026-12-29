@@ -5,7 +5,6 @@ namespace Ciribob.DCS.SimpleRadio.Standalone.Common.Models.Player;
 
 public partial class RadioBase
 {
-    private string _name = "";
     public bool enc; // encryption enabled
     public byte encKey;
     public double freq = 1;
@@ -18,29 +17,10 @@ public partial class RadioBase
     //override for intercom - to allow tuning to another units intercom for instructor mode
     public uint IntercomUnitId { get; set; } = 0;
 
-    private string _model = "";
-
     // Radio model, lowercase alphanumeric only (arc123, r456, etc).
     public string Model
     {
-        get => _model;
-        set { 
-            value ??= "";
-
-            value = value.ToLowerInvariant().Trim();
-
-            value = NormaliseRadioRegex().Replace(value, "");
-            if (value.Length > 32)
-            {
-                value = value.Substring(0, 32);
-            }
-            _model = value;
-        }
-    }
-
-    public string Name
-    {
-        get => _name;
+        get;
         set
         {
             value ??= "";
@@ -48,14 +28,32 @@ public partial class RadioBase
             value = value.ToLowerInvariant().Trim();
 
             value = NormaliseRadioRegex().Replace(value, "");
-            
             if (value.Length > 32)
             {
                 value = value.Substring(0, 32);
             }
-            _name = value;
+            field = value;
         }
-    }
+    } = "";
+
+    public string Name
+    {
+        get;
+        set
+        {
+            value ??= "";
+
+            value = value.ToLowerInvariant().Trim();
+
+            value = NormaliseRadioRegex().Replace(value, "");
+
+            if (value.Length > 32)
+            {
+                value = value.Substring(0, 32);
+            }
+            field = value;
+        }
+    } = "";
 
 
     /**

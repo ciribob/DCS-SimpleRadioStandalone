@@ -29,21 +29,20 @@
         <DebugType>None</DebugType>
     </PropertyGroup>
     <ItemGroup>
-        <Folder Include="Audio\NAudioLame\" />
-    </ItemGroup>
-    <ItemGroup>
         <PackageReference Include="Caliburn.Micro.Core" Version="5.0.258" />
         <PackageReference Include="Concentus.Oggfile" Version="1.0.7" />
         <PackageReference Include="Microsoft.SourceLink.GitHub" Version="10.0.401">
           <PrivateAssets>all</PrivateAssets>
           <IncludeAssets>runtime; build; native; contentfiles; analyzers; buildtransitive</IncludeAssets>
         </PackageReference>
-        <PackageReference Include="NAudio.Core" Version="2.4.0" />
+        <PackageReference Include="NAudio.Core" Version="3.4.0" />
+        <PackageReference Include="NAudio.SoundFile" Version="3.4.0" />
+        <PackageReference Include="NAudio.Wasapi" Version="3.4.0" />
         <PackageReference Include="NLog" Version="6.2.1" />
         <PackageReference Include="Octokit" Version="14.0.0" />
-        <PackageReference Include="OggVorbisEncoder" Version="1.2.2" />
         <PackageReference Include="sharpconfig" Version="4.1.0" />
         <PackageReference Include="SharpOpenNat" Version="4.0.19" />
+        <PackageReference Include="ThomasLevesque.WeakEvent" Version="4.1.0" />
     </ItemGroup>
     <ItemGroup>
         <Compile Update="Properties\Resources.Designer.cs">
@@ -58,7 +57,6 @@
             <LastGenOutput>Resources.Designer.cs</LastGenOutput>
         </EmbeddedResource>
         <EmbeddedResource Update="Properties\Resources.zh.resx">
-            <Generator>PublicResXFileCodeGenerator</Generator>
             <DependentUpon>Resources.resx</DependentUpon>
         </EmbeddedResource>
     </ItemGroup>

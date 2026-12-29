@@ -15,8 +15,8 @@ namespace Ciribob.DCS.SimpleRadio.Standalone.Common.Audio.Providers
         // Generate normal distribution via Box-Mueller.
         private (double, double) NextRandoms()
         {
-            var u1 = Math.Max(random.NextDouble(), 1e-9);
-            var u2 = Math.Max(random.NextDouble(), 1e-9);
+            var u1 = random.NextDouble();
+            var u2 = random.NextDouble();
 
             var radius = Math.Sqrt(-2 * Math.Log(u1));
             var theta = 2 * Math.PI * u2;
@@ -25,16 +25,16 @@ namespace Ciribob.DCS.SimpleRadio.Standalone.Common.Audio.Providers
             return (z0 * radius, z1 * radius);
         }
 
-        public int Read(float[] buffer, int offset, int count)
+        public int Read(Span<float> buffer)
         {
             // Generate values in pairs.
-            var odd = (count % 2);
-            var pairableCount = count - odd; // Will be count if even, count - 1 if odd.
+            var odd = (buffer.Length % 2);
+            var pairableCount = buffer.Length - odd; // Will be count if even, count - 1 if odd.
             for (var i = 0; i < pairableCount; i += 2)
             {
                 var (z0, z1) = NextRandoms();
-                buffer[offset + i] = (float)z0;
-                buffer[offset + i + 1] = (float)z1;
+                buffer[i] = (float)z0;
+                buffer[i + 1] = (float)z1;
             }
 
             // Cases:
@@ -48,10 +48,10 @@ namespace Ciribob.DCS.SimpleRadio.Standalone.Common.Audio.Providers
             if (odd != 0)
             {
                 // Process odd entry.
-                buffer[offset + count - 1] = (float)NextRandoms().Item1;
+                buffer[buffer.Length - 1] = (float)NextRandoms().Item1;
             }
 
-            return count;
+            return buffer.Length;
         }
     }
 }

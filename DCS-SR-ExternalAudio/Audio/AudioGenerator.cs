@@ -1,5 +1,4 @@
 ﻿using System;
-using System.Collections.Generic;
 using System.Globalization;
 using System.IO;
 using System.Speech.AudioFormat;
@@ -7,20 +6,19 @@ using System.Speech.Synthesis;
 using System.Threading.Tasks;
 using Ciribob.DCS.SimpleRadio.Standalone.Common.Audio.Opus.Core;
 using Ciribob.DCS.SimpleRadio.Standalone.ExternalAudioClient.Client;
-using Google.Apis.Auth.OAuth2;
-using Google.Apis.Services;
-using NAudio.Vorbis;
 using NAudio.Wave;
-using NAudio.Wave.SampleProviders;
 using NLog;
-using NVorbis;
 
 using Google.Cloud.TextToSpeech.V1;
-using Grpc.Core;
 
 using Microsoft.CognitiveServices.Speech;
-using Microsoft.CognitiveServices.Speech.Audio;
-using Ciribob.DCS.SimpleRadio.Standalone.Common.Network;
+using Ciribob.DCS.SimpleRadio.Standalone.Common;
+using System.Runtime.InteropServices;
+using NAudio.SoundFile;
+using System.Threading.Channels;
+using NAudio.Wave.SampleProviders;
+using Ciribob.DCS.SimpleRadio.Standalone.Common.Audio.Providers;
+using Google.Apis.Auth.OAuth2;
 
 
 namespace Ciribob.DCS.SimpleRadio.Standalone.ExternalAudioClient.Audio
@@ -29,11 +27,10 @@ namespace Ciribob.DCS.SimpleRadio.Standalone.ExternalAudioClient.Audio
     {
         private static readonly Logger Logger = LogManager.GetCurrentClassLogger();
 
-        public static readonly int INPUT_SAMPLE_RATE = 16000;
-        public static readonly int INPUT_AUDIO_LENGTH_MS = 40;
+        public const int INPUT_SAMPLE_RATE = Constants.MIC_SAMPLE_RATE;
+        public const int INPUT_AUDIO_LENGTH_MS = Constants.MIC_INPUT_AUDIO_LENGTH_MS;
 
-        public static readonly int SEGMENT_FRAMES = (INPUT_SAMPLE_RATE / 1000) * INPUT_AUDIO_LENGTH_MS
-            ; //640 is 40ms as INPUT_SAMPLE_RATE / 1000 *40 = 640
+        public const int SEGMENT_FRAMES = Constants.MIC_SEGMENT_FRAMES; //640 is 40ms as INPUT_SAMPLE_RATE / 1000 *40 = 640
 
         private Program.Options opts;
 
@@ -58,7 +55,7 @@ namespace Ciribob.DCS.SimpleRadio.Standalone.ExternalAudioClient.Audio
 
         public VoiceGender SpeakerGender { get; set; }
 
-        private byte[] GoogleTTS(string msg)
+        private async Task<IWaveProvider> GoogleTTSAsync(string msg)
         {
             try
             {
@@ -67,7 +64,7 @@ namespace Ciribob.DCS.SimpleRadio.Standalone.ExternalAudioClient.Audio
                     GoogleCredential = CredentialFactory.FromFile<ServiceAccountCredential>(opts.GoogleCredentials).ToGoogleCredential()
                 };
 
-                TextToSpeechClient client = builder.Build();
+                TextToSpeechClient client = await builder.BuildAsync().ConfigureAwait(false);
 
                 SynthesisInput input;
 
@@ -122,45 +119,36 @@ namespace Ciribob.DCS.SimpleRadio.Standalone.ExternalAudioClient.Audio
 
                 Google.Cloud.TextToSpeech.V1.AudioConfig config = new Google.Cloud.TextToSpeech.V1.AudioConfig
                 {
-                    AudioEncoding = AudioEncoding.Linear16,
-                    SampleRateHertz = INPUT_SAMPLE_RATE
+                    AudioEncoding = AudioEncoding.Pcm,
+                    SampleRateHertz = INPUT_SAMPLE_RATE,
+                    SpeakingRate = opts.speed
+
+                    // TODO: Use VolumeGainDb.
                 };
 
-                var response = client.SynthesizeSpeech(new SynthesizeSpeechRequest
+                var response = await client.SynthesizeSpeechAsync(new SynthesizeSpeechRequest
                 {
                     Input = input,
                     Voice = voice,
                     AudioConfig = config
-                });
+                }).ConfigureAwait(false);
 
-                var tempFile = Path.GetTempFileName();
+                Logger.Info($"Success with Google TTS - read {response.AudioContent.Length} bytes");
 
-                using (var stream = File.Create(tempFile))
-                {
-                    response.AudioContent.WriteTo(stream);
-                }
+                var content = new byte[response.AudioContent.Length];
+                response.AudioContent.CopyTo(content, 0);
 
-                byte[] bytes = null;
-                using (var reader = new WaveFileReader(tempFile))
-                {
-                    bytes = new byte[reader.Length];
-                    var read = reader.Read(bytes, 0, bytes.Length);
-                    Logger.Info($"Success with Google TTS - read {read} bytes");
-                }
-
-                //cleanup
-                File.Delete(tempFile);
-
-                return bytes;
+                var provider = new RawSourceWaveStream(content, 0, content.Length, new WaveFormat(INPUT_SAMPLE_RATE, 1));
+                return provider;
             }
             catch (Exception ex)
             {
                 Logger.Error(ex, $"Error with Google Text to Speech: {ex.Message}");
             }
-            return new byte[0];
+            return null;
         }
 
-        private async Task<byte[]> AzureTTS(string msg)
+        private async Task<IWaveProvider> AzureTTSAsync(string msg)
         {
             try
             {
@@ -175,297 +163,248 @@ namespace Ciribob.DCS.SimpleRadio.Standalone.ExternalAudioClient.Audio
                 //speechConfig.SpeechSynthesisVoiceName = "en-US-AvaMultilingualNeural";
                 speechConfig.SpeechSynthesisVoiceName = opts.Voice;
 
-                var speechSynthesizer = new Microsoft.CognitiveServices.Speech.SpeechSynthesizer(speechConfig, null);
+                using var speechSynthesizer = new Microsoft.CognitiveServices.Speech.SpeechSynthesizer(speechConfig, null);
 
-                var result = await speechSynthesizer.SpeakTextAsync(msg);
-                var stream = AudioDataStream.FromResult(result);
+                // See: https://learn.microsoft.com/en-us/dotnet/api/microsoft.cognitiveservices.speech.speechsynthesisoutputformat?view=azure-dotnet
+                speechSynthesizer.Properties.SetProperty(PropertyId.SpeechServiceConnection_SynthOutputFormat, "raw-16khz-16bit-mono-pcm");
 
-                var tempFile = Path.GetTempFileName();
-                await stream.SaveToWaveFileAsync(tempFile);
+                using var result = await speechSynthesizer.SpeakTextAsync(msg).ConfigureAwait(false);
 
-                byte[] bytes = null;
-                using (var reader = new WaveFileReader(tempFile))
-                {
-                    bytes = new byte[reader.Length];
-                    var read = reader.Read(bytes, 0, bytes.Length);
-                    Logger.Info($"Success with Azure TTS - read {read} bytes");
-                }
+                var provider = new RawSourceWaveStream(result.AudioData, 0, result.AudioData.Length, new WaveFormat(16000, 1));
+                Logger.Info($"Success with Azure TTS - read {provider.Length} bytes");
 
-                //cleanup
-                File.Delete(tempFile);
-
-                return bytes;
+                return provider;
             }
             catch (Exception ex)
             {
                 Logger.Error(ex, $"Error with Azure Text to Speech: {ex.Message}");
             }
-            return new byte[0];
+            return null;
         }
 
 
-        private byte[] LocalTTS(string msg)
+        private async Task<IWaveProvider> LocalTTSAsync(string msg)
         {
             try
             {
-                using (var synth = new System.Speech.Synthesis.SpeechSynthesizer())
-                using (var stream = new MemoryStream())
+                using var speechSynthesizer = new System.Speech.Synthesis.SpeechSynthesizer()
                 {
-                    if (opts.Voice == null || opts.Voice.Length == 0)
+                    Rate = opts.speed,
+                    Volume = Math.Min((int)(opts.Volume * 100.0), 100)
+                };
+
+                using var stream = new MemoryStream();
+                if (opts.Voice == null || opts.Voice.Length == 0)
+                {
+                    if (opts.Culture == null)
                     {
-                        if (opts.Culture == null)
-                        {
-                            synth.SelectVoiceByHints(this.SpeakerGender, VoiceAge.Adult);
-                        }
-                        else
-                        {
-                            synth.SelectVoiceByHints(this.SpeakerGender, VoiceAge.Adult, 0, new CultureInfo(opts.Culture, false));
-                        }
+                        speechSynthesizer.SelectVoiceByHints(this.SpeakerGender, VoiceAge.Adult);
                     }
                     else
                     {
-                        synth.SelectVoice(opts.Voice);
+                        speechSynthesizer.SelectVoiceByHints(this.SpeakerGender, VoiceAge.Adult, 0, new CultureInfo(opts.Culture, false));
                     }
-                    
-                    synth.Rate = opts.speed;
-            
-                    var intVol = (int)(opts.Volume * 100.0);
-            
-                    if (intVol > 100)
-                    {
-                        intVol = 100;
-                    }
-            
-                    synth.Volume = intVol;
-                    
-                    synth.SetOutputToAudioStream(stream,
-                        new SpeechAudioFormatInfo(INPUT_SAMPLE_RATE, AudioBitsPerSample.Sixteen, AudioChannel.Mono));
-
-                    synth.Speak(msg);
-            
-                    return stream.ToArray();
-                   
                 }
+                else
+                {
+                    speechSynthesizer.SelectVoice(opts.Voice);
+                }
+                    
+                speechSynthesizer.SetOutputToAudioStream(stream,
+                    new SpeechAudioFormatInfo(INPUT_SAMPLE_RATE, AudioBitsPerSample.Sixteen, AudioChannel.Mono));
+
+                var completionSource = new TaskCompletionSource();
+                speechSynthesizer.SpeakCompleted += (_, _) => completionSource.SetResult();
+                var prompt = speechSynthesizer.SpeakAsync(msg);
+
+                await completionSource.Task.ConfigureAwait(false);
+
+                if (!prompt.IsCompleted)
+                {
+                    return null;
+                }
+
+                var audioSamples = stream.ToArray();
+                var waveSource = new RawSourceWaveStream(audioSamples, 0, audioSamples.Length, new WaveFormat(INPUT_SAMPLE_RATE, 1));
+
+                return waveSource;
             }
             catch (Exception ex)
             {
                 Logger.Error(ex, $"Error with Microsoft Text to Speech: {ex.Message}");
             }
 
-            return new byte[0];
+            return null;
         }
 
-        private IWaveProvider GetMP3WaveProvider()
+        public async Task<ChannelReader<byte[]>> StartEncodingAsync()
         {
-            Logger.Info($"Reading MP3 @ {opts.File}");
-
-            var mp3Reader = new Mp3FileReader(opts.File);
-            int bytes = (int)mp3Reader.Length;
-            byte[] buffer = new byte[bytes];
-
-            Logger.Info($"Read MP3 @ {mp3Reader.WaveFormat.SampleRate}");
-
-            if (mp3Reader.WaveFormat.SampleRate < INPUT_SAMPLE_RATE)
+            IWaveProvider provider = null;
+            var wantsVolume = false;
+            if (opts.File != null)
             {
-                Logger.Error($"MP3 Sample rate must be at least 16000 but is {mp3Reader.WaveFormat.SampleRate} - Quitting. Use Audacity or another tool to resample as 16000 or Higher");
-                Environment.Exit(1);
-            }
-
-            int read = mp3Reader.Read(buffer, 0, (int)bytes);
-            var readDuration = TimeSpan.FromSeconds(read / (double)mp3Reader.WaveFormat.AverageBytesPerSecond);
-            BufferedWaveProvider bufferedWaveProvider = new BufferedWaveProvider(mp3Reader.WaveFormat, 2 * readDuration)
-            {
-                ReadFully = false, DiscardOnBufferOverflow = true
-            };
-
-            bufferedWaveProvider.AddSamples(buffer, 0, read);
-            VolumeSampleProvider volumeSample =
-                new VolumeSampleProvider(bufferedWaveProvider.ToSampleProvider()) {Volume = opts.Volume};
-
-            mp3Reader.Close();
-            mp3Reader.Dispose();
-
-            Logger.Info($"Convert to Mono 16bit PCM");
-
-            //after this we've got 16 bit PCM Mono  - just need to sort sample rate
-            return volumeSample.ToMono().ToWaveProvider16(); 
-        }
-
-        private byte[] GetMP3Bytes()
-        {
-            List<byte> resampledBytesList = new List<byte>();
-            var waveProvider = GetMP3WaveProvider();
-
-            Logger.Info($"Convert to Mono 16bit PCM 16000KHz from {waveProvider.WaveFormat}");
-            //loop thorough in up to 1 second chunks
-            var resample = new EventDrivenResampler(waveProvider.WaveFormat, new WaveFormat(INPUT_SAMPLE_RATE, 1));
-
-            byte[] buffer = new byte[waveProvider.WaveFormat.AverageBytesPerSecond * 2];
-
-            int read = 0;
-            while ((read = waveProvider.Read(buffer, 0, waveProvider.WaveFormat.AverageBytesPerSecond)) > 0)
-            {
-                //resample as we go
-                resampledBytesList.AddRange(resample.ResampleBytes(buffer, read));
-            }
-
-            Logger.Info($"Converted to Mono 16bit PCM 16000KHz from {waveProvider.WaveFormat}");
-
-            return resampledBytesList.ToArray();
-        }
-
-        public List<byte[]> GetOpusBytes()
-        {
-            List<byte[]> opusBytes = new List<byte[]>();
-
-            byte[] resampledBytes;
-
-            if (opts.File != null && opts.File.ToLowerInvariant().EndsWith(".mp3"))
-            {
-                Logger.Info($"Reading MP3 it looks like a file");
-                resampledBytes = GetMP3Bytes();
-            }
-            else if (opts.File != null && opts.File.ToLowerInvariant().EndsWith(".ogg"))
-            {
-                Logger.Info($"Reading OGG it looks like a file");
-                resampledBytes = GetOggBytes();
+                Logger.Info($"Trying to read {opts.File}");
+                provider = GetFileProvider();
+                wantsVolume = true;
             }
             else
             {
                 Logger.Info($"Doing Text To Speech as its not an MP3/Ogg path");
-
                 var msg = opts.Text;
                 if (opts.TextFile != null)
                 {
                     Logger.Info($"Reading text in file from path: {opts.TextFile}");
-                    msg = File.ReadAllText(opts.TextFile);
+                    msg = await File.ReadAllTextAsync(opts.TextFile).ConfigureAwait(false);
                 }
 
                 if (!string.IsNullOrEmpty(opts.GoogleCredentials))
                 {
-                    resampledBytes = GoogleTTS(msg);
+                    provider = await GoogleTTSAsync(msg).ConfigureAwait(false);
                 }
                 else if (!string.IsNullOrEmpty(opts.AzureCredentials))
                 {
-                    resampledBytes = AzureTTS(msg).GetAwaiter().GetResult();
+                    provider = await AzureTTSAsync(msg).ConfigureAwait(false);
                 }
                 else
                 {
-                    resampledBytes = LocalTTS(msg);
+                    provider = await LocalTTSAsync(msg).ConfigureAwait(false);
                 }
             }
 
-            Logger.Info($"Encode as Opus");
-            var encoder = OpusEncoder.Create(INPUT_SAMPLE_RATE, 1,  Ciribob.DCS.SimpleRadio.Standalone.Common.Audio.Opus.Application.Voip);
-
-            int pos = 0;
-            while (pos +(SEGMENT_FRAMES*2) < resampledBytes.Length)
+            if (provider == null)
             {
+                Logger.Error("Failed to get source to generate audio.");
+                throw new NotSupportedException();
+            }
+
+            ISampleProvider sampleProvider = provider.ToSampleProvider().ToMono();
+
+            if (provider.WaveFormat.SampleRate != INPUT_SAMPLE_RATE)
+            {
+                Logger.Warn($"Source has sample rate {provider.WaveFormat.SampleRate} Hz - expected {INPUT_SAMPLE_RATE} Hz. Resampling.");
+                try
+                {
+                    if (!RuntimeInformation.IsOSPlatform(OSPlatform.Windows))
+                    {
+                        throw new NotSupportedException();
+                    }
+
+                    sampleProvider = new MediaFoundationResampler(provider, INPUT_SAMPLE_RATE).ToSampleProvider().ToMono();
+                }
+                catch (Exception)
+                {
+                    Logger.Warn("MediaFoundationResampler not available. Using WDL.");
+                    sampleProvider = new WdlResamplingSampleProvider(sampleProvider, INPUT_SAMPLE_RATE);
+                }
+            }
+
+            if (wantsVolume)
+            {
+                sampleProvider = new VolumeSampleProvider(sampleProvider)
+                {
+                    Volume = opts.Volume
+                };
+            }
+
+
+            // Ensure continuous read.
+            var desiredCache = TimeSpan.FromSeconds(opts.Caching);
+            Logger.Info($"Encode as Opus. Caching {desiredCache}");
+
+            
+            var channel = Channel.CreateBounded<byte[]>(new BoundedChannelOptions((int)(desiredCache.TotalMilliseconds / INPUT_AUDIO_LENGTH_MS))
+            {
+                SingleReader = true,
+                SingleWriter = true,
+            });
+
+            // Encoding task.
+            _ = Task.Run(async () =>
+            {
+                using var encoder = OpusEncoder.Create(INPUT_SAMPLE_RATE, 1, Common.Audio.Opus.Application.Voip);
+                var opusFrame = new byte[encoder.MaxDataBytes];
+                var samples = new float[SEGMENT_FRAMES];
+                var writer = channel.Writer;
+                try
+                {
+                    for (var read = sampleProvider.Read(samples); read > 0; read = sampleProvider.Read(samples))
+                    {
+                        // We always want to have one full segment frame.
+                        // The last run may under read - make sure we zero out any samples in there.
+                        samples.AsSpan(read).Clear();
+                        var encodedLength = encoder.Encode(samples, opusFrame);
+                        if (encodedLength > 0)
+                        {
+                            await writer.WriteAsync(opusFrame.AsSpan(0, encodedLength).ToArray());
+                        }
+                    }
+                }
+                catch (Exception e)
+                {
+                    Logger.Error(e, "Processing samples");
+                }
+                finally
+                {
+                    Logger.Info($"Finished encoding as Opus");
+                    writer.Complete();
+                }
                 
-                byte[] buf = new byte[SEGMENT_FRAMES * 2];
-                Buffer.BlockCopy(resampledBytes, pos,buf,0,SEGMENT_FRAMES*2);
+            });
 
-                var outLength = 0;
-                var frame = encoder.Encode(buf, buf.Length, out outLength);
-
-                if (outLength > 0)
-                {
-                    //create copy with small buffer
-                    var encoded = new byte[outLength];
-
-                    Buffer.BlockCopy(frame, 0, encoded, 0, outLength);
-
-                    opusBytes.Add(encoded);
-                }
-
-                pos += (SEGMENT_FRAMES * 2);
-            }
-            
-            if (pos+1 < resampledBytes.Length)
-            {
-                //last bit - less than 40 ms
-                byte[] buf = new byte[SEGMENT_FRAMES * 2];
-                Buffer.BlockCopy(resampledBytes, pos, buf, 0, resampledBytes.Length - pos);
-
-                var outLength = 0;
-                var frame = encoder.Encode(buf, buf.Length, out outLength);
-
-                if (outLength > 0)
-                {
-                    //create copy with small buffer
-                    var encoded = new byte[outLength];
-
-                    Buffer.BlockCopy(frame, 0, encoded, 0, outLength);
-
-                    opusBytes.Add(encoded);
-                }
-
-            }
-            
-            encoder.Dispose();
-            Logger.Info($"Finished encoding as Opus");
-
-            return opusBytes;
+            return channel.Reader;
         }
 
-        private byte[] GetOggBytes()
+        private IWaveProvider GetFileProvider()
         {
-            List<byte> resampledBytesList = new List<byte>();
-            var waveProvider = GetOggWaveProvider();
+            Logger.Info($"Reading @ {opts.File}");
 
-            Logger.Info($"Convert to Mono 16bit PCM 16000KHz from {waveProvider.WaveFormat}");
-            //loop thorough in up to 1 second chunks
-            var resample = new EventDrivenResampler(waveProvider.WaveFormat, new WaveFormat(INPUT_SAMPLE_RATE, 1));
-
-            byte[] buffer = new byte[waveProvider.WaveFormat.AverageBytesPerSecond * 2];
-
-            int read = 0;
-            while ((read = waveProvider.Read(buffer, 0, waveProvider.WaveFormat.AverageBytesPerSecond)) > 0)
+            IWaveProvider reader;
+            try
             {
-                //resample as we go
-                resampledBytesList.AddRange(resample.ResampleBytes(buffer, read));
+                if (!RuntimeInformation.IsOSPlatform(OSPlatform.Windows))
+                {
+                    throw new NotSupportedException();
+                }
+
+                reader = new MediaFoundationReader(opts.File);
+                Logger.Info("Decoding with MediaFoundation.");
+            }
+            catch
+            {
+                // backwards compatibility - .ogg were assumed to be vorbis.
+                // Filter out .opus to go through our decoder.
+                // libsndfile has an issue currently with some Opus files, so try and use our own codec first.
+                if (opts.File.EndsWith(".opus"))
+                {
+                    try
+                    {
+                        reader = new OpusWaveProvider(opts.File);
+                        Logger.Info("Decoding with Opus");
+
+                    }
+                    catch
+                    {
+                        reader = new SoundFileReader(opts.File);
+                        Logger.Info("Decoding with sndfile");
+                    }
+                }
+                else
+                {
+                    reader = new SoundFileReader(opts.File);
+                    Logger.Info("Decoding with sndfile");
+                }
             }
 
-            Logger.Info($"Converted to Mono 16bit PCM 16000KHz from {waveProvider.WaveFormat}");
+            Logger.Info($"Read file - {reader.WaveFormat}");
 
-            return resampledBytesList.ToArray();
-        }
 
-        private IWaveProvider GetOggWaveProvider()
-        {
-            Logger.Info($"Reading Ogg @ {opts.File}");
-
-            var oggReader = new VorbisWaveReader(opts.File);
-            int bytes = (int)oggReader.Length;
-            byte[] buffer = new byte[bytes];
-
-            Logger.Info($"Read Ogg - Sample Rate {oggReader.WaveFormat.SampleRate}");
-
-            if (oggReader.WaveFormat.SampleRate < INPUT_SAMPLE_RATE)
+            if (reader.WaveFormat.SampleRate < INPUT_SAMPLE_RATE)
             {
-                Logger.Error($"Ogg Sample rate must be at least 16000 but is {oggReader.WaveFormat.SampleRate} - Quitting. Use Audacity or another tool to resample as 16000 or Higher");
-                Environment.Exit(1);
+                Logger.Error($"File sample rate must be at least 16000 but is {reader.WaveFormat.SampleRate} - Quitting. Use Audacity or another tool to resample as 16000 or Higher");
+                throw new NotSupportedException("Sample rate too low.");
             }
 
-            int read = oggReader.Read(buffer, 0, (int)bytes);
-            var readDuration = TimeSpan.FromSeconds(read / (double)oggReader.WaveFormat.AverageBytesPerSecond);
-            BufferedWaveProvider bufferedWaveProvider = new BufferedWaveProvider(oggReader.WaveFormat, 2 * readDuration)
-            {
-                ReadFully = false,
-                DiscardOnBufferOverflow = true
-            };
-
-            bufferedWaveProvider.AddSamples(buffer, 0, read);
-            VolumeSampleProvider volumeSample =
-                new VolumeSampleProvider(bufferedWaveProvider.ToSampleProvider()) { Volume = opts.Volume };
-
-            oggReader.Close();
-            oggReader.Dispose();
-
-            Logger.Info($"Convert to Mono 16bit PCM");
-
-            //after this we've got 16 bit PCM Mono  - just need to sort sample rate
-            return volumeSample.ToMono().ToWaveProvider16();
+            return reader;
         }
     }
 }

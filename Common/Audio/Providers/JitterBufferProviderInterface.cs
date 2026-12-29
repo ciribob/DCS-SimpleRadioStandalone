@@ -35,7 +35,7 @@ public sealed class JitterBufferProviderInterface : IDisposable
     /// Used to infer when the stream has most likely terminated.
     /// </summary>
     private double _lastAvailableTimestamp;
-    private bool disposedValue;
+    private int disposedValue;
     // A client can leave while the sound thread decodes them. Freeing the decoder under it crashes the program.
     private readonly Lock _decoderLock = new();
     private readonly Lock _lock = new();
@@ -243,7 +243,7 @@ public sealed class JitterBufferProviderInterface : IDisposable
         {
             try
             {
-                pcmBuffer.Length = disposedValue ? 0 : Read(pcmBuffer.Span);
+                pcmBuffer.Length = disposedValue != 0 ? 0 : Read(pcmBuffer.Span);
             }
             catch (Exception e)
             {
@@ -251,10 +251,6 @@ public sealed class JitterBufferProviderInterface : IDisposable
                 Logger.Warn(e, "Unable to decode a voice");
                 pcmBuffer.Length = 0;
                 _buffered = 0;
-                lock (_lock)
-                {
-                    _jitter.Reset();
-                }
             }
         }
 
@@ -296,18 +292,15 @@ public sealed class JitterBufferProviderInterface : IDisposable
 
     private void Dispose(bool disposing)
     {
-        if (!disposedValue)
+        if (Interlocked.Exchange(ref disposedValue, 1) == 0)
         {
             if (disposing)
             {
                 lock (_decoderLock)
                 {
-                    disposedValue = true;
                     _decoder.Dispose();
                 }
             }
-
-            disposedValue = true;
         }
     }
 

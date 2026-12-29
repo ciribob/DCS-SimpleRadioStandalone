@@ -176,7 +176,8 @@ public class ExternalAudioClient : IHandle<TCPClientStatusMessage>
 
         await disposeTimer.ConfigureAwait(false);
 
-        // Those who listen drop what they haven't played yet when we leave: let them finish.
+        // When we disconnect, the other clients throw away any of our audio they haven't played yet.
+        // Wait a moment first, or they miss the end of the message.
         await Task.Delay(TimeSpan.FromMilliseconds(200), finishedToken).ConfigureAwait(false);
 
         Logger.Info("Finished Sending Audio");

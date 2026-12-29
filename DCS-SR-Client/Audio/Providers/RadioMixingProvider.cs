@@ -170,21 +170,21 @@ public sealed class RadioMixingProvider : ISampleProvider, ITransmissionFrameSin
             {
                 longestSegmentLength = Math.Max(longestSegmentLength, segment.Audio.Length);
 
-                var receivedFrom = segment.Receiver.Decryptable ? segment.Guid : Guid.Empty;
                 if (segment.Receiver.Decryptable)
                 {
                     ky58Tone = segment.Receiver.HasEncryption;
+                }
 
-                    if (!segment.Receiver.IsSecondary)
-                    {
-                        ClientStateSingleton.Instance.DcsPlayerRadioInfo.radios[radioId].IsReceiving = true;
-                        ClientStateSingleton.Instance.DcsPlayerRadioInfo.radios[radioId].ReceivedFrom = segment.Guid;
-                    }
-                    else
-                    {
-                        ClientStateSingleton.Instance.DcsPlayerRadioInfo.radios[radioId].IsReceivingSecondary = true;
-                        ClientStateSingleton.Instance.DcsPlayerRadioInfo.radios[radioId].ReceivedSecondaryFrom = segment.Guid;
-                    }
+                // Also without the key: somebody is talking, even if we can't understand it.
+                if (!segment.Receiver.IsSecondary)
+                {
+                    ClientStateSingleton.Instance.DcsPlayerRadioInfo.radios[radioId].IsReceiving = true;
+                    ClientStateSingleton.Instance.DcsPlayerRadioInfo.radios[radioId].ReceivedFrom = segment.Guid;
+                }
+                else
+                {
+                    ClientStateSingleton.Instance.DcsPlayerRadioInfo.radios[radioId].IsReceivingSecondary = true;
+                    ClientStateSingleton.Instance.DcsPlayerRadioInfo.radios[radioId].ReceivedSecondaryFrom = segment.Guid;
                 }
 
                 segmentsToProcess.Add(segment);

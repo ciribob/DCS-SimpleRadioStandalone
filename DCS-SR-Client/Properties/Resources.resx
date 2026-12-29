@@ -1210,9 +1210,6 @@ Requires Tx or Rx Effects On</value>
   <data name="ServerPresetsConfiguration" xml:space="preserve">
     <value>Channel Presets Configuration</value>
   </data>
-  <data name="HFNoiseGainDB" xml:space="preserve">
-    <value>HF Noise Gain (dB)</value>
-  </data>
   <data name="PerRadioModelEffects" xml:space="preserve">
     <value>Enable Per Radio Model Effects</value>
   </data>

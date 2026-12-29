@@ -1217,9 +1217,6 @@ https://github.com/ciribob/DCS-SimpleRadioStandalone/releases/latest</value>
   <data name="ServerPresetsConfiguration" xml:space="preserve">
     <value>频道预设配置</value>
   </data>
-  <data name="HFNoiseGainDB" xml:space="preserve">
-    <value>HF 噪音增益</value>
-  </data>
   <data name="PerRadioModelEffects" xml:space="preserve">
     <value>启用无线电型号特效</value>
   </data>

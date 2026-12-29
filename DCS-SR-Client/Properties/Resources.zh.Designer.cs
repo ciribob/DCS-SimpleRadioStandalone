@@ -1015,15 +1015,6 @@ namespace Ciribob.DCS.SimpleRadio.Standalone.Client.Properties {
         }
         
         /// <summary>
-        ///   Looks up a localized string similar to .
-        /// </summary>
-        public static string HFNoiseGainDB {
-            get {
-                return ResourceManager.GetString("HFNoiseGainDB", resourceCulture);
-            }
-        }
-        
-        /// <summary>
         ///   Looks up a localized string similar to 启用HAVEQUICK效果.
         /// </summary>
         public static string HQEffect {

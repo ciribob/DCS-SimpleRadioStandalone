@@ -49,7 +49,6 @@ namespace Ciribob.DCS.SimpleRadio.Standalone.Common.Settings
         NATOToneVolume,
         HQToneVolume,
         NoiseGainDB,
-        HFNoiseGainDB,
         PerRadioModelEffects,
 
         PTTStartDelay,

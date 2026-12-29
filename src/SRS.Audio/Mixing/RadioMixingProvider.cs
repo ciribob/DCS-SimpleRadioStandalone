@@ -181,11 +181,12 @@ internal sealed class RadioMixingProvider : ISampleProvider, ITransmissionFrameS
             device.Length = 0;
         }
 
-        _pipeline.ProcessSegments(target, frames, atmosphere.Span, device.Span, radio.Model);
+        var transmitting = radio.Sending || radio.AlsoSending;
+        _pipeline.ProcessSegments(target, frames, atmosphere.Span, device.Span, radio.Model, transmitting);
         SampleMath.ClipArray(target);
         _availableInBuffer += length;
 
-        _recorder.Record(frames, length, atmosphere.Span, device.Span, radio.Model);
+        _recorder.Record(frames, length, atmosphere.Span, device.Span, radio.Model, transmitting);
     }
 
     private static bool IsAnalog(Modulation modulation)

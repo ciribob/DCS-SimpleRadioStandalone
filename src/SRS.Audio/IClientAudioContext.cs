@@ -33,9 +33,11 @@ internal interface IClientAudioContext
 
 /// <param name="Frequency">In Hz.</param>
 /// <param name="Sending">The player talks, and this is the radio they talk on.</param>
+/// <param name="AlsoSending">The same, but it is one of the others in a simultaneous transmission.</param>
 internal readonly record struct TunedRadio(
     double Frequency,
     Modulation Modulation,
     bool Encrypted,
     string Model,
-    bool Sending);
+    bool Sending,
+    bool AlsoSending = false);

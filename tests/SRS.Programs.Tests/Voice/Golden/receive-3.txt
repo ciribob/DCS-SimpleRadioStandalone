@@ -514,6 +514,7 @@
 349 GOT #350 Carl------------------ original=Carl------------------ unit=2 hops=2 audio=5E0109 on 251000000/AM/0, 30000000/FM/0
 350 GOT #351 Carl------------------ original=Carl------------------ unit=1 hops=0 audio=5F0109 on 30000000/HAVEQUICK/1
 351 GOT #352 Anna------------------ original=Anna------------------ unit=3 hops=2 audio=600109 on 124800000/HAVEQUICK/0
+  PLAYED #352 from Anna------------------ original=Anna------------------ radio=6 124800000/HAVEQUICK key=0 decryptable=True volume=0.5 unit=3 power=-60 secondary=False plain=False ambient= audio=600109
 352 GOT #353 Ben------------------- original=Ben------------------- unit=1 hops=1 audio=610109 on 100/INTERCOM/1
 353 GOT #354 Dora------------------ original=Dora------------------ unit=1 hops=0 audio=620109 on 252000000/HAVEQUICK/2, 252000000/AM/0
   PLAYED #354 from Dora------------------ original=Dora------------------ radio=5 252000000/AM key=0 decryptable=True volume=0 unit=1 power=-60 secondary=False plain=False ambient=Dora audio=620109
@@ -798,6 +799,7 @@
 546 GOT #547 Dora------------------ original=Dora------------------ unit=1 hops=2 audio=230209 on 124800000/AM/2, 30000000/HAVEQUICK/1, 251000400/AM/0
   PLAYED #547 from Dora------------------ original=Dora------------------ radio=2 251000400/AM key=0 decryptable=True volume=1 unit=1 power=-60 secondary=False plain=False ambient= audio=230209
 547 GOT #548 Carl------------------ original=Carl------------------ unit=1 hops=2 audio=240209 on 243000000/HAVEQUICK/0
+  PLAYED #548 from Carl------------------ original=Carl------------------ radio=8 243000000/HAVEQUICK key=0 decryptable=True volume=1 unit=1 power=-60 secondary=False plain=False ambient=Carl audio=240209
 548 GOT #549 Ben------------------- original=Ben------------------- unit=3 hops=2 audio=250209 on 100/INTERCOM/0, 5000000/MIDS/0, 124800000/AM/0
   PLAYED #549 from Ben------------------- original=Ben------------------- radio=5 5000000/MIDS key=0 decryptable=True volume=1 unit=3 power=Infinity secondary=False plain=False ambient=Ben audio=250209
 549 GOT #550 ME original=ME unit=3 hops=2 audio=260209 on 5000000/AM/0, 251000000/HAVEQUICK/0

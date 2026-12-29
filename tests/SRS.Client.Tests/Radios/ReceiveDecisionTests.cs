@@ -303,7 +303,7 @@ public class ReceiveDecisionTests
     }
 
     [TestMethod]
-    public void EveryHalfDuplexRadioBlocksWhileTransmitting() // was bug #29
+    public void EveryRadioButHaveQuickBlocksWhileTransmitting() // was bug #29
     {
         var radios = Radios((251e6, Modulation.AM), (30e6, Modulation.FM), (300e6, Modulation.HAVEQUICK),
             (1030e6, Modulation.MIDS));
@@ -311,13 +311,22 @@ public class ReceiveDecisionTests
         foreach (var r in radios.radios) r.simul = true;
 
         // the same rule whether the radio is selected or transmitting simultaneously
-        CollectionAssert.AreEqual(new[] { 1, 2, 3, 4 }, ReceiveDecision.BlockedRadios(radios, true, true));
+        CollectionAssert.AreEqual(new[] { 1, 2, 4 }, ReceiveDecision.BlockedRadios(radios, true, true));
 
         radios.simultaneousTransmission = false;
         radios.selected = 3;
-        CollectionAssert.AreEqual(new[] { 3 }, ReceiveDecision.BlockedRadios(radios, true, true));
+        CollectionAssert.AreEqual(new int[0], ReceiveDecision.BlockedRadios(radios, true, true), "its conference mode");
         radios.selected = 4;
         CollectionAssert.AreEqual(new[] { 4 }, ReceiveDecision.BlockedRadios(radios, true, true));
+    }
+
+    [TestMethod]
+    public void HaveQuickIsHeardWhileTransmittingOnIt()
+    {
+        var radios = Radios((300e6, Modulation.HAVEQUICK));
+        var blocked = ReceiveDecision.BlockedRadios(radios, true, true);
+        Assert.AreEqual(1, ReceiveDecision.Decide(Packet(300e6, Modulation.HAVEQUICK), radios, Batumi, new Transmitter(Batumi, 0), blocked,
+            Realistic).Count);
     }
 
     [TestMethod]

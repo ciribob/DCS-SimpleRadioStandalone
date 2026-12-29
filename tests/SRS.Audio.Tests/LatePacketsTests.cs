@@ -75,7 +75,7 @@ public class LatePacketsTests
     {
         var heard = Play(10, packet => packet < 50 ? 0 : 1000, number: packet => packet < 50 ? packet + 5000 : packet - 49);
         CollectionAssert.AreEqual(new[] { 1000 }, heard.Silences);
-        Assert.AreEqual(4960, heard.Milliseconds, "about a second is made up at the end");
+        Assert.AreEqual(4000, heard.Milliseconds);
     }
 
     /// <summary>One packet is late, and the ones behind it wait for it.</summary>

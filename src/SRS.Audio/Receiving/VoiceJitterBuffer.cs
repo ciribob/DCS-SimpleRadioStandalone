@@ -13,6 +13,8 @@ namespace SRS.Audio.Receiving;
 /// </summary>
 internal sealed class VoiceJitterBuffer : IDisposable
 {
+    private const int EndOfTransmission = 400;
+
     private static readonly Logger Logger = LogManager.GetCurrentClassLogger();
     private readonly OpusDecoder _decoder = OpusDecoder.Create(Constants.OUTPUT_SAMPLE_RATE, 1);
     private readonly JitterBuffer<ClientAudio> _jitter = new(Constants.OUTPUT_AUDIO_LENGTH_MS);
@@ -47,6 +49,15 @@ internal sealed class VoiceJitterBuffer : IDisposable
         var timestamp = unchecked((long)audio.PacketNumber * span);
         lock (_lock)
         {
+            // The packet numbers come from other programs. A wrong one, far ahead, would have us make up all the voice in
+            // between, for hours, and one that starts again at 1 could stay silent. So more than 400 ms away from the last
+            // one, either way, is a new transmission. Normal losses and delays stay below that.
+            if (Math.Abs((double)timestamp - _lastArrived) > EndOfTransmission)
+            {
+                _jitter.Reset();
+                _lastArrived = timestamp;
+            }
+
             _lastArrived = Math.Max(_lastArrived, timestamp);
             _jitter.Put(new JitterBuffer<ClientAudio>.Packet
                 { Data = audio, timestamp = timestamp, span = span });

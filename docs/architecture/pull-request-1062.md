@@ -2,13 +2,13 @@
 
 gcask's [#1062](https://github.com/ciribob/DCS-SimpleRadioStandalone/pull/1062) reworks the sound of SRS, and
 [#1063](https://github.com/ciribob/DCS-SimpleRadioStandalone/pull/1063) has our fixes for it. The maintainer decided on 28 December 2026
-that gcask's logic comes before that of the rebuild, and a day later that both count as merged. This is what came over, up to `60a83c25`
+that gcask's logic comes before that of the rebuild, and a day later that both count as merged. This is what came over, up to `3b6b162c`
 of the branch `fixes/2.5-audio`, and where the rebuild differs on purpose. Both are still open: later changes have to be compared again.
 Everything was taken over by hand, nothing was merged. The rebuild already had what
 [#1064](https://github.com/ciribob/DCS-SimpleRadioStandalone/pull/1064) fixes.
 
 The rebuild gives **exactly the same samples** as the library of that branch: in 14 cases for the sender, 10 for the receiver (weak signals,
-interference between callers, HF, lobby frequencies), and in the jitter buffer for 140 random connections with lost, late and broken
+interference between callers, HF, lobby frequencies), and in the jitter buffer for 210 random connections with lost, late and broken
 packets, pauses, jumps in the numbers and seven buffer sizes. What clients send over the network is unchanged.
 
 ## What came over
@@ -35,9 +35,9 @@ packets, pauses, jumps in the numbers and seven buffer sizes. What clients send 
 - **Voice during a start tone** is mixed on top of each other, so the first 300 ms of a call with the KY-58 tone are garbled. Known, and for
   later (#272). Until 29 December the rebuild played the tone first; that is in commit `310be17c`.
 - **Going back to 2.5.0.0** leaves everyone almost silent: the new loudness has the name of the old one, and is next to nothing there.
-- **The jitter buffer** is gcask's, with three additions: missing voice is made up in steps of 1 ms, a packet that can't be decoded only
-  resets the buffer of its sender, and a lock keeps somebody who leaves from freeing a decoder in use. What missing voice there is, is made
-  up in full, so after a jump in the packet numbers that sender isn't heard for as long as the jump is (#229). After a hiccup a few packets
+- **The jitter buffer** is gcask's, with four additions: missing voice is made up in steps of 1 ms, a packet that can't be decoded only
+  resets the buffer of its sender, a lock keeps somebody who leaves from freeing a decoder in use, and a packet
+  number more than 400 ms away from the last one, either way, starts a new transmission instead of being filled in (#229). After a hiccup a few packets
   can be lost: 5 of 100 in a simulation of 200 ms.
 - **An open microphone** doesn't fall behind: under 0.1 s of delay in 6 simulated hours with a sender whose sound card runs 0.03% fast, and
   a stall of 400 ms is made up again (#188).

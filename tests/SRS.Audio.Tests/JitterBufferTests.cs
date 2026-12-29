@@ -56,6 +56,39 @@ public class JitterBufferTests
     }
 
     [TestMethod]
+    [DataRow(1ul, 1_000_000ul)]
+    [DataRow(1_000_000ul, 1ul)]
+    [DataRow(1ul, 300_000_000_000_000_000ul)] // so far that the time doesn't fit in a long
+    public void AJumpInThePacketNumbersIsNotFilledIn(ulong before, ulong after)
+    {
+        using var buffer = new VoiceJitterBuffer();
+        foreach (var number in new[] { before, after })
+        {
+            buffer.AddSamples(Packet(number, Encode()));
+            using var frame = buffer.Read(TimeSpan.FromMilliseconds(40));
+            Assert.AreEqual(FrameSamples, frame.Voice.Length);
+        }
+
+        using var nothing = buffer.Read(TimeSpan.FromMilliseconds(40));
+        Assert.AreEqual(0, nothing.Voice.Length);
+    }
+
+    [TestMethod]
+    public void OneWrongNumberCostsNothingElse()
+    {
+        using var buffer = new VoiceJitterBuffer();
+        var played = 0;
+        for (ulong packet = 1; packet <= 20; packet++)
+        {
+            buffer.AddSamples(Packet(packet == 10 ? 1_000_000 : packet, Encode()));
+            using var frame = buffer.Read(TimeSpan.FromMilliseconds(40));
+            played += frame.Voice.Length;
+        }
+
+        Assert.AreEqual(20 * FrameSamples, played);
+    }
+
+    [TestMethod]
     public void AfterABrokenPacketTheNextOnePlays()
     {
         using var buffer = new VoiceJitterBuffer();

@@ -43,18 +43,18 @@ public class HostilePlayersTests
     }
 
     [TestMethod]
-    public void AJumpInThePacketNumbersDoesNotStopTheSound() // known bug #229: only the one who sent it isn't heard
+    public void AJumpInThePacketNumbersDoesNotStopTheSound() // was known bug #229
     {
         using var buffer = new VoiceJitterBuffer();
         buffer.AddSamples(Packet(1, Voices.Tone(1)[0]));
         buffer.Read(Frame).Dispose();
         buffer.AddSamples(Packet(1_000_000_000_000, Voices.Tone(1)[0]));
 
-        for (var i = 0; i < 100; i++)
-        {
-            using var filledIn = buffer.Read(Frame);
-            Assert.AreEqual(1920, filledIn.Voice.Length, "no more than what was asked for at a time");
-        }
+        using var next = buffer.Read(Frame);
+        Assert.AreEqual(1920, next.Voice.Length, "it plays at once, however far away it is");
+        Assert.IsTrue(next.Voice.Span.ToArray().Any(sample => Math.Abs(sample) > 0.01f));
+        using var end = buffer.Read(Frame);
+        Assert.AreEqual(0, end.Voice.Length);
     }
 
     [TestMethod]

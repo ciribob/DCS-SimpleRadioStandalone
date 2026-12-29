@@ -57,6 +57,13 @@ public class AudioRecordingManager
 
     public IReadOnlyList<string> AvailableFormats { get; } = new List<string>() { "mp3", "opus" };
 
+    public bool IsRecording => !_stop && GlobalSettingsStore.Instance.GetClientSettingBool(GlobalSettingsKeys.RecordAudio);
+
+    public static bool IsLocalRecordingPermitted(bool recordAudio, bool allowRecording)
+    {
+        return recordAudio && allowRecording;
+    }
+
     public static AudioRecordingManager Instance
     {
         get
@@ -284,7 +291,9 @@ public class AudioRecordingManager
     public void AppendPlayerAudio(float[] transmission, int length, int radioId)
     {
         //only record if we need too
-        if (!_stop && GlobalSettingsStore.Instance.GetClientSettingBool(GlobalSettingsKeys.RecordAudio))
+        if (!_stop && IsLocalRecordingPermitted(
+                GlobalSettingsStore.Instance.GetClientSettingBool(GlobalSettingsKeys.RecordAudio),
+                GlobalSettingsStore.Instance.GetClientSettingBool(GlobalSettingsKeys.AllowRecording)))
             _playerRawQueues[radioId]?.Write(transmission, 0, length);
     }
 
@@ -292,6 +301,8 @@ public class AudioRecordingManager
     {
         if (_stop || GlobalSettingsStore.Instance.GetClientSettingBool(GlobalSettingsKeys.RecordAudio) == false)
             return;
+
+        var localAllowRecord = GlobalSettingsStore.Instance.GetClientSettingBool(GlobalSettingsKeys.AllowRecording);
         
         // Audio is preprocessed, all we need to do is run the filtering and mixdown.
         var floatPool = ArrayPool<float>.Shared;
@@ -319,8 +330,7 @@ public class AudioRecordingManager
                     mixLength = segmentSpan.Length;
                 }
 
-                if (client.AllowRecord
-                    || segment.OriginalClientGuid == _clientGuid) // Assume that client intends to record their outgoing transmissions
+                if (segment.OriginalClientGuid == _clientGuid ? localAllowRecord : client.AllowRecord)
                 {
                     AudioManipulationHelper.MixArraysClipped(mixBuffer.AsSpan(0, segmentSpan.Length), segmentSpan);
                 }

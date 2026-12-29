@@ -71,6 +71,8 @@ public class InputDeviceManager : IDisposable
     private InputBinding
         _lastActiveBinding = InputBinding.ModifierIntercom; //intercom used to represent null as we cant
 
+    private bool _allowRecordingToggleActive;
+
     private InputDeviceManager()
     {
         _directInput = new DirectInput();
@@ -565,6 +567,19 @@ public class InputDeviceManager : IDisposable
                         break;
                     }
 
+                    if (bindState.MainDevice.InputBind == InputBinding.AllowRecordingToggle)
+                    {
+                        if (bindState.IsActive && !_allowRecordingToggleActive)
+                        {
+                            _allowRecordingToggleActive = true;
+                            RecordingConsentHelper.ToggleAllowRecording();
+                            break;
+                        }
+
+                        if (!bindState.IsActive)
+                            _allowRecordingToggleActive = false;
+                    }
+
                     if ((int)bindState.MainDevice.InputBind >= (int)InputBinding.Up100 &&
                         (int)bindState.MainDevice.InputBind <= (int)InputBinding.AwacsOverlayToggle)
                     {
@@ -777,7 +792,7 @@ public class InputDeviceManager : IDisposable
 
         //REMEMBER TO UPDATE THIS WHEN NEW BINDINGS ARE ADDED
         //MIN + MAX bind numbers
-        for (var i = (int)InputBinding.Intercom; i <= (int)InputBinding.AwacsOverlayToggle; i++)
+        for (var i = (int)InputBinding.Intercom; i <= (int)InputBinding.AllowRecordingToggle; i++)
         {
             if (!currentInputProfile.ContainsKey((InputBinding)i)) continue;
 

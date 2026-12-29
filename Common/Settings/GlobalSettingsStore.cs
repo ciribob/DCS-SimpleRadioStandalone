@@ -231,7 +231,10 @@ public enum InputBinding
     ModifierAwacsOverlayToggle = 237,
 
     TransponderPowerToggle = 138,
-    ModifierTransponderPowerToggle = 238
+    ModifierTransponderPowerToggle = 238,
+
+    AllowRecordingToggle = 139,
+    ModifierAllowRecordingToggle = 239
 }
 
 public class GlobalSettingsStore

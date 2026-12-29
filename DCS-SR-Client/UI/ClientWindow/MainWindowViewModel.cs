@@ -39,7 +39,8 @@ namespace Ciribob.DCS.SimpleRadio.Standalone.Client.UI.ClientWindow;
 public class MainWindowViewModel : PropertyChangedBaseClass, IHandle<TCPClientStatusMessage>,
     IHandle<VOIPStatusMessage>, IHandle<ProfileChangedMessage>, IHandle<EAMConnectedMessage>,
     IHandle<EAMDisconnectMessage>, IHandle<ServerSettingsUpdatedMessage>, IHandle<AutoConnectMessage>,
-    IHandle<ToogleAwacsRadioOverlayMessage>, IHandle<ToggleSingleStackRadioOverlayMessage>
+    IHandle<ToogleAwacsRadioOverlayMessage>, IHandle<ToggleSingleStackRadioOverlayMessage>,
+    IHandle<AllowRecordingChangedMessage>
 {
     private static readonly long OVERLAY_DEBOUNCE = 500;
     private readonly AudioManager _audioManager;
@@ -111,6 +112,8 @@ public class MainWindowViewModel : PropertyChangedBaseClass, IHandle<TCPClientSt
 
         ClientListCommand = new DelegateCommand(ToggleClientList);
 
+        AllowRecordingToggleCommand = new DelegateCommand(() => RecordingConsentHelper.ToggleAllowRecording());
+
         EAMConnectCommand = new DelegateCommand(() =>
         {
             if (ClientStateSingleton.Instance.ExternalAWACSModeConnected)
@@ -145,6 +148,14 @@ public class MainWindowViewModel : PropertyChangedBaseClass, IHandle<TCPClientSt
     public ICommand ClientListCommand { get; set; }
 
     public ICommand ServerSettingsCommand { get; set; }
+
+    public ICommand AllowRecordingToggleCommand { get; set; }
+
+    public bool AllowRecordingEnabled =>
+        _globalSettings.GetClientSettingBool(GlobalSettingsKeys.AllowRecording);
+
+    public string AllowRecordingButtonText =>
+        AllowRecordingEnabled ? Resources.AllowRecordingOn : Resources.AllowRecordingOff;
 
     public DelegateCommand AwacsRadioOverlayCommand { get; set; }
 
@@ -407,6 +418,13 @@ public class MainWindowViewModel : PropertyChangedBaseClass, IHandle<TCPClientSt
     {
         ClientStateSingleton.Instance.ExternalAWACSModelSelected = false;
         NotifyPropertyChanged(nameof(EAMConnectButtonText));
+    }
+
+    public Task HandleAsync(AllowRecordingChangedMessage message, CancellationToken cancellationToken)
+    {
+        NotifyPropertyChanged(nameof(AllowRecordingEnabled));
+        NotifyPropertyChanged(nameof(AllowRecordingButtonText));
+        return Task.CompletedTask;
     }
 
     public async Task HandleAsync(ProfileChangedMessage message, CancellationToken cancellationToken)

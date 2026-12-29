@@ -14,6 +14,7 @@ using Ciribob.DCS.SimpleRadio.Standalone.Client.Network.DCS.Models.DCSState;
 using Ciribob.DCS.SimpleRadio.Standalone.Client.Singletons;
 using Ciribob.DCS.SimpleRadio.Standalone.Client.Utils;
 using Ciribob.DCS.SimpleRadio.Standalone.Common;
+using Ciribob.DCS.SimpleRadio.Standalone.Common.Audio.Recording;
 using Ciribob.DCS.SimpleRadio.Standalone.Common.Models.EventMessages;
 using Ciribob.DCS.SimpleRadio.Standalone.Common.Models.Player;
 using Ciribob.DCS.SimpleRadio.Standalone.Common.Network.Client;
@@ -26,7 +27,7 @@ using LogManager = NLog.LogManager;
 namespace Ciribob.DCS.SimpleRadio.Standalone.Client.Network.DCS;
 
 public class DCSRadioSyncHandler : IHandle<EAMConnectedMessage>, IHandle<EAMDisconnectMessage>,
-    IHandle<TCPClientStatusMessage>, IHandle<InstructorModeMessage>
+    IHandle<TCPClientStatusMessage>, IHandle<InstructorModeMessage>, IHandle<AllowRecordingChangedMessage>
 {
     public static readonly string AWACS_RADIOS_FILE = "awacs-radios.json";
     public static readonly string AWACS_RADIOS_CUSTOM_FILE = "awacs-radios-custom.json";
@@ -68,6 +69,11 @@ public class DCSRadioSyncHandler : IHandle<EAMConnectedMessage>, IHandle<EAMDisc
     {
         StopExternalAWACSModeLoop();
         return Task.CompletedTask;
+    }
+
+    public async Task HandleAsync(AllowRecordingChangedMessage message, CancellationToken cancellationToken)
+    {
+        await SendRadioUpdateToDCSAsync();
     }
 
     public Task HandleAsync(TCPClientStatusMessage message, CancellationToken cancellationToken)
@@ -221,7 +227,9 @@ public class DCSRadioSyncHandler : IHandle<EAMConnectedMessage>, IHandle<EAMDisc
                 RadioSendingState = _clientStateSingleton.RadioSendingState,
                 RadioReceivingState = _clientStateSingleton.RadioReceivingState,
                 ClientCountConnected = _clients.Total,
-                TunedClients = tunedClients
+                TunedClients = tunedClients,
+                AllowRecord = _globalSettings.GetClientSettingBool(GlobalSettingsKeys.AllowRecording),
+                IsRecording = AudioRecordingManager.Instance.IsRecording
             };
 
             var message = JsonSerializer.Serialize(combinedState, new JsonSerializerOptions()

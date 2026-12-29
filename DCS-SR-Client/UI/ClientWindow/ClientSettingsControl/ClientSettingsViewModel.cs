@@ -11,6 +11,7 @@ using System.Windows.Input;
 using Caliburn.Micro;
 using Ciribob.DCS.SimpleRadio.Standalone.Client.Network.DCS;
 using Ciribob.DCS.SimpleRadio.Standalone.Client.Properties;
+using Ciribob.DCS.SimpleRadio.Standalone.Client.Singletons;
 using Ciribob.DCS.SimpleRadio.Standalone.Client.UI.ClientWindow.ClientSettingsControl.Model;
 using Ciribob.DCS.SimpleRadio.Standalone.Client.UI.ClientWindow.RadioOverlayWindow.PresetChannels;
 using Ciribob.DCS.SimpleRadio.Standalone.Client.Utils;
@@ -26,7 +27,8 @@ using LogManager = NLog.LogManager;
 
 namespace Ciribob.DCS.SimpleRadio.Standalone.Client.UI.ClientWindow.ClientSettingsControl;
 
-public class ClientSettingsViewModel : PropertyChangedBaseClass, IHandle<NewUnitEnteredMessage>
+public class ClientSettingsViewModel : PropertyChangedBaseClass, IHandle<NewUnitEnteredMessage>,
+    IHandle<AllowRecordingChangedMessage>
 {
     private readonly GlobalSettingsStore _globalSettings = GlobalSettingsStore.Instance;
     private readonly Logger Logger = LogManager.GetCurrentClassLogger();
@@ -360,7 +362,7 @@ public class ClientSettingsViewModel : PropertyChangedBaseClass, IHandle<NewUnit
         get => _globalSettings.GetClientSettingBool(GlobalSettingsKeys.AllowRecording);
         set
         {
-            _globalSettings.SetClientSetting(GlobalSettingsKeys.AllowRecording, value);
+            RecordingConsentHelper.SetAllowRecording(value);
             NotifyPropertyChanged();
         }
     }
@@ -1099,6 +1101,12 @@ public class ClientSettingsViewModel : PropertyChangedBaseClass, IHandle<NewUnit
         get => _globalSettings.ProfileSettingsStore.ProfileNames;
     }
 
+
+    public Task HandleAsync(AllowRecordingChangedMessage message, CancellationToken cancellationToken)
+    {
+        NotifyPropertyChanged(nameof(AllowTransmissionsRecording));
+        return Task.CompletedTask;
+    }
 
     public Task HandleAsync(NewUnitEnteredMessage message, CancellationToken cancellationToken)
     {

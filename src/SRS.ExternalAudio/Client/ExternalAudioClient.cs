@@ -20,7 +20,7 @@ public class ExternalAudioClient
     private static readonly TimeSpan FrameLength = TimeSpan.FromMilliseconds(40);
 
     // whoever listens throws away what they have not played yet when a client leaves
-    private static readonly TimeSpan PlayedByOthers = TimeSpan.FromMilliseconds(500);
+    private static readonly TimeSpan PlayedByOthers = TimeSpan.FromMilliseconds(200);
     private static readonly TimeSpan VoiceTimeout = TimeSpan.FromSeconds(30);
 
     private readonly double[] _frequencies;
@@ -138,31 +138,27 @@ public class ExternalAudioClient
         // a full cache makes up for a slow disk or a pause of the encoder
         await frames.WaitToReadAsync(stop);
 
-        var done = new TaskCompletionSource<bool>(TaskCreationOptions.RunContinuationsAsynchronously);
         var encryptions = new byte[_frequencies.Length];
         var count = 0;
 
-        // the timers of .NET are too uneven for this
-        using var timer = new MultimediaTimer(() =>
+        // Task.Delay is too uneven for this
+        using var timer = new PeriodicTimer(FrameLength);
+        while (await timer.WaitForNextTickAsync(stop))
         {
-            if (!client.IsConnected)
-            {
-                done.TrySetResult(false);
-                return;
-            }
+            if (!client.IsConnected) return false;
 
             if (!frames.TryRead(out var frame))
             {
-                if (frames.Completion.IsFaulted) done.TrySetException(frames.Completion.Exception!.InnerExceptions);
-                else if (frames.Completion.IsCompleted) done.TrySetResult(true);
-                return;
+                if (!frames.Completion.IsCompleted) continue;
+                await frames.Completion; // or what went wrong
+                return true;
             }
 
             client.Send(sender, frame, _frequencies, _modulations, encryptions, _options.UnitId);
             count++;
             if (count % 50 == 0) Logger.Info($"Playing audio - sent {count * 40}ms");
-        }, FrameLength);
-        timer.Start();
-        return await done.Task;
+        }
+
+        return false;
     }
 }

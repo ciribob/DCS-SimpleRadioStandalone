@@ -308,15 +308,11 @@ public sealed class ClientStateSingleton : PropertyChangedBaseClass, IHandle<TCP
 
         //Currently transmitting - PTT must be true - figure out if we can hear on those radios
 
-        var currentRadio =
-            DcsPlayerRadioInfo.radios[DcsPlayerRadioInfo.selected];
+        // Some aircraft (A-10C, C-101...) report -1 when no radio is selected.
+        var currentRadio = SelectedRadio;
 
-        if (currentRadio.modulation == Modulation.FM
-            || currentRadio.modulation == Modulation.SINCGARS
-            || currentRadio.modulation == Modulation.AM
-            || currentRadio.modulation == Modulation.MIDS
-            || currentRadio.modulation == Modulation.HAVEQUICK)
-            //only AM and FM block - SATCOM etc dont
+        if (currentRadio != null && currentRadio.modulation.IsHalfDuplex())
+            //only half duplex radios block - SATCOM etc dont
             transmitting.Add(DcsPlayerRadioInfo.selected);
 
 
@@ -325,8 +321,7 @@ public sealed class ClientStateSingleton : PropertyChangedBaseClass, IHandle<TCP
             for (var i = 1; i < 11; i++)
             {
                 var radio = DcsPlayerRadioInfo.radios[i];
-                if ((radio.modulation == Modulation.FM || radio.modulation == Modulation.SINCGARS ||
-                     radio.modulation == Modulation.AM) && radio.simul &&
+                if (radio.modulation.IsHalfDuplex() && radio.simul &&
                     i != DcsPlayerRadioInfo.selected)
                     transmitting.Add(i);
             }

@@ -187,13 +187,29 @@ public struct ShortGuid
     /// </summary>
     /// <param name="value">The base64 encoded string of a Guid</param>
     /// <returns>A new Guid</returns>
+    /// <exception cref="FormatException">It isn't the text of a ShortGuid</exception>
     public static Guid Decode(string value)
     {
-        value = value
-            .Replace("_", "/")
-            .Replace("-", "+");
-        var buffer = Convert.FromBase64String(value + "==");
-        return new Guid(buffer);
+        return TryDecode(value, out var guid) ? guid : throw new FormatException($"Not a ShortGuid: '{value}'");
+    }
+
+    /// <summary>
+    ///     For ids from other programs: 22 characters that stand for 16 bytes. SkyEye and DCS Olympus make up
+    ///     such characters themselves, so it needn't be what Encode returns.
+    /// </summary>
+    public static bool TryDecode(string value, out Guid guid)
+    {
+        Span<byte> bytes = stackalloc byte[16];
+        if (value?.Length == 22
+            && Convert.TryFromBase64String(value.Replace("_", "/").Replace("-", "+") + "==", bytes, out var count)
+            && count == bytes.Length)
+        {
+            guid = new Guid(bytes);
+            return true;
+        }
+
+        guid = Guid.Empty;
+        return false;
     }
 
     #endregion

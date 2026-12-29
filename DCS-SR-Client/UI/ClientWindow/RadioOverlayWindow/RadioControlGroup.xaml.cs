@@ -5,6 +5,7 @@ using Ciribob.DCS.SimpleRadio.Standalone.Client.Utils;
 using Ciribob.DCS.SimpleRadio.Standalone.Common.Helpers;
 using Ciribob.DCS.SimpleRadio.Standalone.Common.Models.Player;
 using Ciribob.DCS.SimpleRadio.Standalone.Common.Network.Singletons;
+using Ciribob.DCS.SimpleRadio.Standalone.Common.Settings;
 using Ciribob.DCS.SimpleRadio.Standalone.Common.Settings.Setting;
 using System.Globalization;
 using System.Windows;
@@ -488,7 +489,8 @@ public partial class RadioControlGroup : UserControl
             }
             else if (radio.IsReceivingAny)
             {
-                var canShowTransmitterName = SyncedServerSettings.Instance.GetSettingAsBool(ServerSettingsKeys.SHOW_TRANSMITTER_NAME);
+                var canShowTransmitterName = SyncedServerSettings.Instance.GetSettingAsBool(ServerSettingsKeys.SHOW_TRANSMITTER_NAME)
+                                              && GlobalSettingsStore.Instance.GetClientSettingBool(GlobalSettingsKeys.ShowTransmitterName);
                 if (canShowTransmitterName)
                 {
                     // Gives priority to the secondary (emergency) frequency.

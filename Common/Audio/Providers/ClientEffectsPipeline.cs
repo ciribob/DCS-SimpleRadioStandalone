@@ -30,6 +30,7 @@ namespace Ciribob.DCS.SimpleRadio.Standalone.Common.Audio.Providers
             bool PerRadioModelEffect,
             bool ClippingEnabled,
             bool RadioEncryptionEffects,
+            bool BackgroundNoise,
             float NoiseGainDb)
         {
             public static ProfileSettings Load(ProfileSettingsStore store) => new(
@@ -37,6 +38,7 @@ namespace Ciribob.DCS.SimpleRadio.Standalone.Common.Audio.Providers
                 store.GetClientSettingBool(ProfileSettingsKeys.PerRadioModelEffects),
                 store.GetClientSettingBool(ProfileSettingsKeys.RadioEffectsClipping),
                 store.GetClientSettingBool(ProfileSettingsKeys.RadioEncryptionEffects),
+                store.GetClientSettingBool(ProfileSettingsKeys.RadioBackgroundNoiseEffect),
                 store.GetClientSettingFloat(ProfileSettingsKeys.NoiseGainDB));
         }
 
@@ -79,6 +81,10 @@ namespace Ciribob.DCS.SimpleRadio.Standalone.Common.Audio.Providers
             serverSettings = ServerSettings.Load(serverStore);
 
             amDcBlocker.Configure(Constants.OutputWaveFormat);
+            // The carrier is a constant 1: from 0 that is a click at full volume, so settle on it first.
+            var carrier = new float[Constants.OUTPUT_SAMPLE_RATE / 4];
+            Array.Fill(carrier, 1f);
+            amDcBlocker.Process(carrier);
             gainEffect.Configure(Constants.OutputWaveFormat);
             
         }
@@ -99,6 +105,7 @@ namespace Ciribob.DCS.SimpleRadio.Standalone.Common.Audio.Providers
                 ProfileSettingsKeys.PerRadioModelEffects => profileSettings with { PerRadioModelEffect = (bool)e.Value },
                 ProfileSettingsKeys.RadioEffectsClipping => profileSettings with { ClippingEnabled = (bool)e.Value },
                 ProfileSettingsKeys.RadioEffectsRatio => profileSettings with { RadioEffectRatio = Math.Clamp((float)e.Value, 0f, 1f) },
+                ProfileSettingsKeys.RadioBackgroundNoiseEffect => profileSettings with { BackgroundNoise = (bool)e.Value },
                 ProfileSettingsKeys.NoiseGainDB => profileSettings with {  NoiseGainDb = (float)e.Value },
                 _ => profileSettings
             };
@@ -176,8 +183,11 @@ namespace Ciribob.DCS.SimpleRadio.Standalone.Common.Audio.Providers
                 .DefaultIfEmpty(double.NaN)
                 .Max();
 
+            // The server can ask for no effects on its lobby frequencies: that is the voice as it is.
+            var withoutEffects = segments.Count > 0 && segments.All(s => s.Receiver.NoAudioEffects);
+
             var longestNoiseLength = Math.Max(ambientNoise.Length, selfNoise.Length);
-            if (longestNoiseLength > 0)
+            if (longestNoiseLength > 0 && profileSettings.BackgroundNoise && !withoutEffects)
             {
                 // #TODO: Link to the AGC, compute per receiver over a long window.
                 var voiceReferenceRmsDb = globalSettings.voiceRmsTargetDbFS; // dbFS, typ. speech
@@ -218,7 +228,7 @@ namespace Ciribob.DCS.SimpleRadio.Standalone.Common.Audio.Providers
                 }
             }
 
-            radioModel.RxEffectProvider.Bypass = profileSettings.RadioEffectRatio == 0;
+            radioModel.RxEffectProvider.Bypass = profileSettings.RadioEffectRatio == 0 || withoutEffects;
             radioModel.RxEffectProvider.Mix = profileSettings.RadioEffectRatio;
 
             if (segments.Count > 0)
@@ -324,7 +334,6 @@ namespace Ciribob.DCS.SimpleRadio.Standalone.Common.Audio.Providers
         {
             if (amSignals.Count == 0)
             {
-                amDcBlocker.Reset();
                 return;
             }
 

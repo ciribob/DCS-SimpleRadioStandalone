@@ -66,12 +66,14 @@ public sealed class ConnectedClientsSingleton : PropertyChangedBaseClass
     #region Legacy string-based
     public bool TryGetValue(string key, out SRClientBase value)
     {
-        return TryGetValue(ShortGuid.Decode(key), out value);
+        value = null;
+        return ShortGuid.TryDecode(key, out var guid) && TryGetValue(guid, out value);
     }
 
     public bool TryRemove(string key, out SRClientBase value)
     {
-        return TryRemove(ShortGuid.Decode(key), out value);
+        value = null;
+        return ShortGuid.TryDecode(key, out var guid) && TryRemove(guid, out value);
     }
     #endregion Legacy string-based
 }

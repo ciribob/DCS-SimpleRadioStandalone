@@ -345,6 +345,12 @@ public class TCPClientHandler : IHandle<DisconnectRequestMessage>, IHandle<UnitU
                                 }
                                 else
                                 {
+                                    if (!ShortGuid.TryDecode(serverMessage.Client.ClientGuid, out var clientGuid))
+                                    {
+                                        Logger.Warn($"Ignoring a client with an invalid id: {serverMessage.Client.ClientGuid}");
+                                        break;
+                                    }
+
                                     var connectedClient = serverMessage.Client;
 
                                     //init with LOS true so you can hear them incase of bad DCS install where
@@ -352,7 +358,7 @@ public class TCPClientHandler : IHandle<DisconnectRequestMessage>, IHandle<UnitU
                                     connectedClient.LineOfSightLoss = 0.0f;
                                     //0.0 is NO LOSS therefore full Line of sight
 
-                                    _clients[ShortGuid.Decode(serverMessage.Client.ClientGuid)] = connectedClient;
+                                    _clients[clientGuid] = connectedClient;
 
                                     srClient = connectedClient;
 
@@ -396,11 +402,18 @@ public class TCPClientHandler : IHandle<DisconnectRequestMessage>, IHandle<UnitU
                                 if (serverMessage.Clients != null)
                                     foreach (var client in serverMessage.Clients)
                                     {
+                                        // Only this one: the others and the server settings still count.
+                                        if (!ShortGuid.TryDecode(client.ClientGuid, out var guid))
+                                        {
+                                            Logger.Warn($"Ignoring a client with an invalid id: {client.ClientGuid}");
+                                            continue;
+                                        }
+
                                         //init with LOS true so you can hear them incase of bad DCS install where
                                         //LOS isnt working
                                         client.LineOfSightLoss = 0.0f;
                                         //0.0 is NO LOSS therefore full Line of sight
-                                        _clients[ShortGuid.Decode(client.ClientGuid)] = client;
+                                        _clients[guid] = client;
 
                                         await EventBus.Instance.PublishOnBackgroundThreadAsync(
                                             new SRClientUpdateMessage(client));

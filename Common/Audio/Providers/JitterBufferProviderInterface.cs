@@ -18,7 +18,7 @@ public sealed class JitterBufferProviderInterface : IDisposable
     public static readonly TimeSpan JITTER_MS = TimeSpan.FromMilliseconds(400);
 
     private static readonly Logger Logger = LogManager.GetCurrentClassLogger();
-    private readonly ClientAudioJitter _jitter = new(Constants.OUTPUT_AUDIO_LENGTH_MS);
+    private readonly ClientAudioJitter _jitter = new((int)Constants.OutputAudioDuration.TotalMilliseconds);
     private readonly OpusDecoder _decoder = OpusDecoder.Create(Constants.OUTPUT_SAMPLE_RATE, 1);
 
     // For decoder stability, we cache the decoded samples.
@@ -35,7 +35,9 @@ public sealed class JitterBufferProviderInterface : IDisposable
     /// Used to infer when the stream has most likely terminated.
     /// </summary>
     private double _lastAvailableTimestamp;
-    private bool disposedValue;
+    private int disposedValue;
+    // A client can leave while the sound thread decodes them. Freeing the decoder under it crashes the program.
+    private readonly Lock _decoderLock = new();
     private readonly Lock _lock = new();
 
     public JitterBufferProviderInterface(WaveFormat waveFormat)
@@ -59,9 +61,18 @@ public sealed class JitterBufferProviderInterface : IDisposable
 
     void Put(ClientAudioJitter.Packet packet)
     {
-        _lastAvailableTimestamp = Math.Max(_lastAvailableTimestamp, packet.timestamp);
         lock (_lock)
         {
+            // The packet numbers come from other programs. A wrong one, far ahead, would have us make up all the
+            // voice in between, for hours, and one that starts again at 1 could stay silent. So more than JITTER_MS
+            // away from the last one, either way, is a new transmission. Normal losses and delays stay below that.
+            if (Math.Abs(packet.timestamp - _lastAvailableTimestamp) > JITTER_MS.TotalMilliseconds)
+            {
+                _jitter.Reset();
+                _lastAvailableTimestamp = packet.timestamp;
+            }
+
+            _lastAvailableTimestamp = Math.Max(_lastAvailableTimestamp, packet.timestamp);
             _jitter.Put(packet);
         }
     }
@@ -79,7 +90,12 @@ public sealed class JitterBufferProviderInterface : IDisposable
             // If we're entering here, then we've drained any pending audio.
             // Hydrate from the jitter queue best we can.
             var destination = samples.Slice(totalDecoded);
-            var desiredDuration = Constants.SamplesToTimeSpan(destination.Length, _decoder.OutputSamplingRate);
+            // The jitter buffer conceals losses in whole packets. Never ask it for less than
+            // one packet: small device reads would round down to nothing. The remainder is
+            // decoded into _samples and handed out on the following reads.
+            var requestedDuration = Constants.SamplesToTimeSpan(destination.Length, _decoder.OutputSamplingRate);
+            var packetDuration = Constants.OutputAudioDuration;
+            var desiredDuration = requestedDuration > packetDuration ? requestedDuration : packetDuration;
             switch (Get(desiredDuration, out var packet))
             {
                 case ClientAudioJitter.Status.OK:
@@ -228,8 +244,22 @@ public sealed class JitterBufferProviderInterface : IDisposable
     public JitterFrame Read(TimeSpan duration)
     {
         var pcmBuffer = new Helpers.PooledArray<float>(duration.TotalSamples(_decoder.OutputSamplingRate));
-        var decoded = Read(pcmBuffer.Span);
-        pcmBuffer.Length = decoded;
+        lock (_decoderLock)
+        {
+            try
+            {
+                // The background thread can dispose this client while the audio thread is still ticking it:
+                // if disposal won the lock, return silence rather than reading the disposed decoder.
+                pcmBuffer.Length = disposedValue != 0 ? 0 : Read(pcmBuffer.Span);
+            }
+            catch (Exception e)
+            {
+                // Somebody sends broken packets. An exception here would end playback for everyone else too.
+                Logger.Warn(e, "Unable to decode a voice");
+                pcmBuffer.Length = 0;
+                _buffered = 0;
+            }
+        }
 
         return new()
         {
@@ -245,7 +275,6 @@ public sealed class JitterBufferProviderInterface : IDisposable
         //Debug.Assert(jitterBufferAudio.Audio.Length == Constants.OUTPUT_SEGMENT_FRAMES);
 
         // We cannot decode here since we may have out of order packets...
-        // TODO: try/catch.
         var duration = Constants.SamplesToTimeSpan(OpusPacket.GetSamplesCount(audio.EncodedAudio, _decoder.OutputSamplingRate), _decoder.OutputSamplingRate);
         var timestamp = (long)audio.PacketNumber * (long)duration.TotalMilliseconds;
         Put(new()
@@ -270,14 +299,15 @@ public sealed class JitterBufferProviderInterface : IDisposable
 
     private void Dispose(bool disposing)
     {
-        if (!disposedValue)
+        if (Interlocked.Exchange(ref disposedValue, 1) == 0)
         {
             if (disposing)
             {
-                _decoder.Dispose();
+                lock (_decoderLock)
+                {
+                    _decoder.Dispose();
+                }
             }
-
-            disposedValue = true;
         }
     }
 

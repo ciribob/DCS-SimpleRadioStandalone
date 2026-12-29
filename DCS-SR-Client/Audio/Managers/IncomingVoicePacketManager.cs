@@ -51,7 +51,15 @@ namespace Ciribob.DCS.SimpleRadio.Standalone.Client.Audio.Managers
                 await foreach (var packet in VoicePackets.Incoming.ReadAllAsync(token).ConfigureAwait(false))
                 {
                     token.ThrowIfCancellationRequested();
-                    await HandleIncomingPacketAsync(packet).ConfigureAwait(false);
+                    try
+                    {
+                        await HandleIncomingPacketAsync(packet).ConfigureAwait(false);
+                    }
+                    catch (Exception e) when (e is not OperationCanceledException)
+                    {
+                        // One bad packet must not end reception: nothing would start this loop again before reconnecting.
+                        Logger.Error(e, "Failed to handle a voice packet");
+                    }
                 }
             }
             finally
@@ -92,6 +100,13 @@ namespace Ciribob.DCS.SimpleRadio.Standalone.Client.Audio.Managers
         {
             if (udpVoicePacket != null)
             {
+                if (!ShortGuid.TryDecode(udpVoicePacket.Guid, out var clientGuid)
+                    || !ShortGuid.TryDecode(udpVoicePacket.OriginalClientGuid, out var originalClientGuid))
+                {
+                    // Not a valid client, see TCPClientHandler.
+                    return;
+                }
+
                 Ambient ambient = null;
                 if (Clients.TryGetValue(udpVoicePacket.Guid, out var transmittingClient))
                 {
@@ -228,11 +243,11 @@ namespace Ciribob.DCS.SimpleRadio.Standalone.Client.Audio.Managers
                     var audio = new ClientAudio
                     {
                         // Packet related.
-                        ClientGuid = ShortGuid.Decode(udpVoicePacket.Guid),
+                        ClientGuid = clientGuid,
                         EncodedAudio = udpVoicePacket.AudioPart1Bytes,
                         UnitId = udpVoicePacket.UnitId,
                         PacketNumber = udpVoicePacket.PacketNumber,
-                        OriginalClientGuid = ShortGuid.Decode(udpVoicePacket.OriginalClientGuid),
+                        OriginalClientGuid = originalClientGuid,
                         ReceiveTime = DateTime.Now.Ticks,
                         Ambient = ambient,
                         Receivers = receivers
@@ -404,7 +419,11 @@ namespace Ciribob.DCS.SimpleRadio.Standalone.Client.Audio.Managers
             if (distanceEnabled)
             {
                 //No DCS Position - do we have LotATC Position?
-                if (!hasValidPosition) return true;
+                if (!hasValidPosition)
+                {
+                    receivePowerDbm = RadioCalculator.DefaultReceivedPowerDbm;
+                    return true;
+                }
 
                 //Calculate with Haversine (distance over ground) + Pythagoras (crow flies distance)
                 var dist = RadioCalculator.CalculateDistanceHaversine(myLatLng, clientLatLng);

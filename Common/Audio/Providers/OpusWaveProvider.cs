@@ -38,6 +38,7 @@ namespace Ciribob.DCS.SimpleRadio.Standalone.Common.Audio.Providers
                 Debug.Assert(_available == 0);
                 var packet = _reader.ReadNextRawPacket();
                 var sampleCount = Opus.Core.OpusPacket.GetSamplesCount(packet, _decoder.SampleRate);
+                if (sampleCount == 0) continue; // The last one of a file can be empty.
 
                 // Direct to target as much as we can.
                 if (sampleCount <= floatBuffer.Length)

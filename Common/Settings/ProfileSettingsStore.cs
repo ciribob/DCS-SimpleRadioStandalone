@@ -1,6 +1,7 @@
 ﻿using System;
 using System.Collections.Concurrent;
 using System.Collections.Generic;
+using System.Globalization;
 using System.IO;
 using System.Linq;
 using System.Text;
@@ -183,11 +184,30 @@ public class ProfileSettingsStore : ObservableSettingsStore<ProfileSettingsKeys>
         get => _currentProfileName;
         set
         {
+            var changed = _currentProfileName != value;
             _settingsCache.Clear();
             _currentProfileName = value;
+            if (changed) NotifyAll();
 
             //TODO check if this is needed
             //EventBus.Instance.PublishOnUIThreadAsync(new ProfileChangedMessage());
+        }
+    }
+
+    /// <summary>
+    ///     Another profile has other values for everything, and those who use them keep a copy.
+    /// </summary>
+    private void NotifyAll()
+    {
+        foreach (var (name, defaultValue) in DefaultSettingsProfileSettings)
+        {
+            var key = Enum.Parse<ProfileSettingsKeys>(name);
+            if (bool.TryParse(defaultValue, out _))
+                Notify(key, GetClientSettingBool(key));
+            else if (float.TryParse(defaultValue, NumberStyles.Float, CultureInfo.InvariantCulture, out _))
+                Notify(key, GetClientSettingFloat(key));
+            else
+                Notify(key, GetClientSettingString(key));
         }
     }
 

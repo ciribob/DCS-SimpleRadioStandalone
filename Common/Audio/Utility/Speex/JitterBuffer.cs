@@ -514,7 +514,13 @@ namespace Ciribob.DCS.SimpleRadio.Standalone.Common.Audio.Utility.Speex
             }
 
             // Normal packet loss
-            desired_span = RoundDown(desired_span, concealment_size);
+            // Concealment works in whole units. A smaller positive request should still advance by
+            // one unit rather than rounding down to a zero-length missing packet.
+            if (desired_span > 0)
+            {
+                desired_span = Math.Max(RoundDown(desired_span, concealment_size), concealment_size);
+            }
+
             outPacket = new()
             {
                 timestamp = pointer_timestamp,

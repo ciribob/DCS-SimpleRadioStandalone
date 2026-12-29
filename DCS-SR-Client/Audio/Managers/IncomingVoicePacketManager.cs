@@ -412,7 +412,11 @@ namespace Ciribob.DCS.SimpleRadio.Standalone.Client.Audio.Managers
             if (distanceEnabled)
             {
                 //No DCS Position - do we have LotATC Position?
-                if (!hasValidPosition) return true;
+                if (!hasValidPosition)
+                {
+                    receivePowerDbm = RadioCalculator.DefaultReceivedPowerDbm;
+                    return true;
+                }
 
                 //Calculate with Haversine (distance over ground) + Pythagoras (crow flies distance)
                 var dist = RadioCalculator.CalculateDistanceHaversine(myLatLng, clientLatLng);

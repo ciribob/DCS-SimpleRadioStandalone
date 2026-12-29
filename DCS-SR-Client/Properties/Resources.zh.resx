@@ -1265,7 +1265,4 @@ https://github.com/ciribob/DCS-SimpleRadioStandalone/releases/latest</value>
   <data name="DarkMode" xml:space="preserve">
     <value>深色模式</value>
   </data>
-  <data name="ClientWindowTitile" xml:space="preserve">
-    <value>已连接的客户端</value>
-  </data>
 </root>

@@ -1,6 +1,7 @@
 ﻿using System;
 using System.Collections.Concurrent;
 using System.Collections.Generic;
+using System.Globalization;
 using System.Text.Json;
 using Ciribob.DCS.SimpleRadio.Standalone.Common.Models.EventMessages;
 using Ciribob.DCS.SimpleRadio.Standalone.Common.Models.Player;
@@ -118,7 +119,7 @@ public class SyncedServerSettings : ObservableSettingsStore<ServerSettingsKeys>
 
                         var newList = new List<double>();
                         foreach (var freq in freqStringList)
-                            if (double.TryParse(freq.Trim(), out var freqDouble))
+                            if (double.TryParse(freq.Trim(), NumberStyles.Any, CultureInfo.InvariantCulture, out var freqDouble))
                             {
                                 freqDouble *= 1e+6; //convert to Hz from MHz
                                 newList.Add(freqDouble);

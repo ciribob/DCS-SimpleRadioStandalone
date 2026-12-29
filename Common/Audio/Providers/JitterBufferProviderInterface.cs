@@ -243,6 +243,8 @@ public sealed class JitterBufferProviderInterface : IDisposable
         {
             try
             {
+                // The background thread can dispose this client while the audio thread is still ticking it:
+                // if disposal won the lock, return silence rather than reading the disposed decoder.
                 pcmBuffer.Length = disposedValue != 0 ? 0 : Read(pcmBuffer.Span);
             }
             catch (Exception e)

@@ -35,7 +35,7 @@ public sealed class JitterBufferProviderInterface : IDisposable
     /// Used to infer when the stream has most likely terminated.
     /// </summary>
     private double _lastAvailableTimestamp;
-    // How long nothing was waiting, in ms. Listeners have heard that much silence already, see TryGet.
+    // Milliseconds of silence played while nothing was waiting. Used to avoid filling the same gap twice.
     private double _silence;
     private int disposedValue;
     // A client can leave while the sound thread decodes them. Freeing the decoder under it crashes the program.
@@ -52,9 +52,10 @@ public sealed class JitterBufferProviderInterface : IDisposable
     private static readonly ArrayPool<float> PCMPool = ArrayPool<float>.Shared;
 
     /// <summary>
-    /// Asks the jitter buffer, but only while something is waiting, as 2.5.0.0 did. If it is asked without that,
-    /// its position moves on, and what arrives next is too late and dropped: the start of a call soon after the
-    /// last one, or what follows a lost or late packet.
+    /// Gets the next packet, but only if one is waiting.
+    /// Calling Get on an empty jitter buffer still moves its read position forward. The next packet to arrive
+    /// is then behind that position, counts as too late and is dropped. Players would lose the start of a call
+    /// that follows soon after another, or the voice after a lost packet. 2.5.0.0 had the same check.
     /// </summary>
     /// <returns>False if nothing is waiting.</returns>
     bool TryGet(TimeSpan desired, out ClientAudioJitter.Status status, out ClientAudioJitter.Packet packet)
@@ -73,8 +74,8 @@ public sealed class JitterBufferProviderInterface : IDisposable
             _jitter.Tick();
             if (status == ClientAudioJitter.Status.Missing)
             {
-                // A packet is missing and a later one is here. Only make up what wasn't silent already: filling in
-                // all of it would add to the delay with every lost packet.
+                // A packet was lost and a later one is here. While we waited for it, players already heard silence.
+                // Only fill in the rest of the gap, or each lost packet would delay the voice a little more.
                 var heard = Math.Min(packet.span, (long)_silence);
                 packet.span -= heard;
                 _silence -= heard;

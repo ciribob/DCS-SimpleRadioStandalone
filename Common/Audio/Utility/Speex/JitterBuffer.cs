@@ -515,8 +515,8 @@ namespace Ciribob.DCS.SimpleRadio.Standalone.Common.Audio.Utility.Speex
             }
 
             // Normal packet loss
-            // With a later packet waiting, conceal in whole units, also if less is asked for, but not into that packet.
-            // With nothing waiting, only the time that was asked for passes: more would make what comes next too late.
+            // Fill the gap in whole packets, even if less was asked for, but stop at the next packet that is waiting.
+            // If nothing is waiting, only move on by the time that was asked for.
             if (Available)
             {
                 var missing = packets.Where(p => p?.timestamp >= pointer_timestamp).Min(p => p.timestamp) - pointer_timestamp;

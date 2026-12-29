@@ -79,7 +79,8 @@ public partial class IntercomControlGroup : UserControl
             {
                 RadioActive.Fill = Brushes.Receiving;
             }
-            else if (RadioId == dcsPlayerRadioInfo.selected) 
+            // The intercom can also be sending without being selected: with its own key, or an open microphone.
+            else if (RadioId == dcsPlayerRadioInfo.selected || currentRadio.IsSending)
             {
                 if (currentRadio.IsSending)
                     RadioActive.Fill = Brushes.Transmitting;

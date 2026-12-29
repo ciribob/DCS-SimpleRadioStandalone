@@ -635,7 +635,8 @@ public partial class RadioControlGroup : UserControl
             }
             else
             {
-                var canShowTransmitterName = SyncedServerSettings.Instance.GetSettingAsBool(ServerSettingsKeys.SHOW_TRANSMITTER_NAME);
+                var canShowTransmitterName = SyncedServerSettings.Instance.GetSettingAsBool(ServerSettingsKeys.SHOW_TRANSMITTER_NAME)
+                                              && GlobalSettingsStore.Instance.GetClientSettingBool(GlobalSettingsKeys.ShowTransmitterName);
                 if (canShowTransmitterName)
                 {
                     // Gives priority to the secondary (emergency) frequency.

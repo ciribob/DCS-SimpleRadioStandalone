@@ -1248,7 +1248,7 @@ https://github.com/ciribob/DCS-SimpleRadioStandalone/releases/latest</value>
     <value>对接收音频的音量放大，推荐40dB</value>
   </data>
   <data name="IncomingAudioAGCTargetLevelToolTip" xml:space="preserve">
-    <value>接收音频可占据的振幅，推荐20000</value>
+    <value>接收音频可占据的振幅，推荐 -18 至 -9 dBFS</value>
   </data>
   <data name="InstructorTab" xml:space="preserve">
     <value>教练</value>

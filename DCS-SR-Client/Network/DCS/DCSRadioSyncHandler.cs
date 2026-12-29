@@ -590,7 +590,7 @@ public class DCSRadioSyncHandler : IHandle<EAMConnectedMessage>, IHandle<EAMDisc
 
         //HANDLE MIC IDENT
         var selectedRadio = _clientStateSingleton.SelectedRadio;
-        if (!playerRadioInfo.ptt && playerRadioInfo.iff.mic > 0 && selectedRadio.IsSending)
+        if (!playerRadioInfo.ptt && playerRadioInfo.iff.mic > 0 && selectedRadio is { IsSending: true })
             if (_clientStateSingleton.SelectedRadioIndex == playerRadioInfo.iff.mic)
                 playerRadioInfo.iff.status = Transponder.IFFStatus.IDENT;
 

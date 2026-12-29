@@ -446,10 +446,15 @@ public class GlobalSettingsStore : ObservableSettingsStore<GlobalSettingsKeys>
         {
             // Change AGC system from Speex (and the weird 'target') to NAudio, which is expressed in dbFS.
             // Speex's target _could_ be understood as simply a sample ratio between the desired target and max pcm16.
-            var agcTarget = GetClientSettingDouble(GlobalSettingsKeys.IncomingAudioAGCTarget);
-            var pcmRatio = agcTarget / short.MaxValue;
-            var targetDbFS = (int)Math.Floor(VolumeConversionHelper.LinearToDecibels(pcmRatio));
-            SetClientSetting(GlobalSettingsKeys.IncomingAudioAGCTarget, targetDbFS);
+            var agcTarget = GetClientSettingInt(GlobalSettingsKeys.IncomingAudioAGCTarget);
+            // Versions before 2.3.2.0 didn't save it: then this is the new default already, which is below 0.
+            if (agcTarget > 0)
+            {
+                var pcmRatio = (double)agcTarget / short.MaxValue;
+                var targetDbFS = (int)Math.Floor(VolumeConversionHelper.LinearToDecibels(pcmRatio));
+                SetClientSetting(GlobalSettingsKeys.IncomingAudioAGCTarget, targetDbFS);
+            }
+
             SetClientSetting(GlobalSettingsKeys.Version, 2);
             loadedVersion = 2;
         }

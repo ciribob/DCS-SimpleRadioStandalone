@@ -186,6 +186,7 @@ public class AudioManager : IHandle<SRClientUpdateMessage>, ITransmissionFrameSi
             var player = new WasapiPlayerBuilder()
                 .WithDevice(device)
                 .WithCategory(AudioStreamCategory.GameChat)
+                .WithLatency((int)Constants.OUTPUT_LATENCY.TotalMilliseconds) // for devices without low latency: the default is 200
                 .WithLowLatency()
                 .WithEventSync()
                 .WithSharedMode()
@@ -201,6 +202,7 @@ public class AudioManager : IHandle<SRClientUpdateMessage>, ITransmissionFrameSi
             var player = new WasapiPlayerBuilder()
                 .WithDevice(device)
                 .WithCategory(AudioStreamCategory.GameChat)
+                .WithLatency((int)Constants.OUTPUT_LATENCY.TotalMilliseconds)
                 .WithLowLatency()
                 .WithEventSync()
                 .WithSharedMode()
@@ -618,15 +620,6 @@ public class AudioManager : IHandle<SRClientUpdateMessage>, ITransmissionFrameSi
         {
             client.Value.Tick(duration);
         }
-
-        var radioMixers = _radioMixers;
-        if (radioMixers != null)
-        {
-            foreach (var radio in radioMixers)
-            {
-                radio.Advance(duration);
-            }
-        }
     }
 
     public void AddClientAudio(ClientAudio audio)
@@ -647,7 +640,7 @@ public class AudioManager : IHandle<SRClientUpdateMessage>, ITransmissionFrameSi
     private void RemoveClientBuffer(SRClientBase srClient)
     {
         //TODO test this
-        if (_clientsBufferedAudio.TryRemove(ShortGuid.Decode(srClient.ClientGuid), out var client))
+        if (ShortGuid.TryDecode(srClient.ClientGuid, out var guid) && _clientsBufferedAudio.TryRemove(guid, out var client))
         {
             using (client)
             {

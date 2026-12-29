@@ -13,7 +13,7 @@ namespace Ciribob.DCS.SimpleRadio.Standalone.Common.Tests.Audio.Providers;
 [TestClass]
 public class JitterBufferProviderInterfaceTests
 {
-    private static readonly TimeSpan FrameDuration = TimeSpan.FromMilliseconds(Constants.OUTPUT_AUDIO_LENGTH_MS);
+    private static readonly TimeSpan FrameDuration = Constants.OutputAudioDuration;
     private const int FrameSamples = Constants.OUTPUT_SEGMENT_FRAMES;
 
     [TestMethod]
@@ -70,6 +70,38 @@ public class JitterBufferProviderInterfaceTests
 
         using var starved = provider.Read(chunkDuration);
         Assert.AreEqual(0, starved.Voice.Length);
+    }
+
+    [TestMethod]
+    public void Read_ConcealsMissingPacketAcrossSmallerReadsAndResumes()
+    {
+        var firstGuid = Guid.NewGuid();
+        var thirdGuid = Guid.NewGuid();
+        var encoded = EncodeFrame();
+        var chunkDuration = TimeSpan.FromMilliseconds(10);
+        var chunkSamples = 480;
+
+        using var provider = new JitterBufferProviderInterface(Constants.OutputWaveFormat);
+        provider.AddSamples(CreateAudio(1, firstGuid, encoded));
+        provider.AddSamples(CreateAudio(3, thirdGuid, encoded));
+
+        using var first = provider.Read(FrameDuration);
+        Assert.AreEqual(FrameSamples, first.Voice.Length);
+        Assert.AreEqual(firstGuid, first.Descriptor.Guid);
+
+        for (var i = 0; i < 4; i++)
+        {
+            using var missing = provider.Read(chunkDuration);
+            Assert.AreEqual(chunkSamples, missing.Voice.Length);
+            Assert.AreEqual(firstGuid, missing.Descriptor.Guid);
+        }
+
+        for (var i = 0; i < 4; i++)
+        {
+            using var third = provider.Read(chunkDuration);
+            Assert.AreEqual(chunkSamples, third.Voice.Length);
+            Assert.AreEqual(thirdGuid, third.Descriptor.Guid);
+        }
     }
 
     [TestMethod]
@@ -131,7 +163,7 @@ public class JitterBufferProviderInterfaceTests
 
         // Missing 80 ms: decode the largest valid Opus concealment frame (60 ms),
         // then zero-fill the remaining 20 ms.
-        using var missing = provider.Read(TimeSpan.FromMilliseconds(2 * Constants.OUTPUT_AUDIO_LENGTH_MS));
+        using var missing = provider.Read(Constants.OutputAudioDuration * 2);
         var missingSamples = 2 * FrameSamples;
         var plcSamples = (int)TimeSpan.FromMilliseconds(60).TotalSamples(Constants.OUTPUT_SAMPLE_RATE);
 

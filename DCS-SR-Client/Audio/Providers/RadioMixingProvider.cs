@@ -154,15 +154,15 @@ public sealed class RadioMixingProvider : ISampleProvider, ITransmissionFrameSin
         // Read any available audio that we have queued up.
         buffer = buffer.Slice(ReadMixBuffer(buffer));
 
-        // Are we starved? Rehydrate.
-        if (!buffer.IsEmpty)
+        // Process incoming segments every tick, even if there is no output room.
+        // Segments queued together are simultaneous; leaving them queued batches
+        // later ticks together, superimposing sequential audio (and AM carriers).
+        var ky58Tone = false;
+        var hasIncomingAudio = false;
+        if (segments.Count > 0)
         {
-            // Process *at least* the desired amount, but don't overshoot too much.
-            // Update sources by queueing incoming audio.
-            var ky58Tone = false;
             var longestSegmentLength = 0;
 
-            var desiredSampleCount = buffer.Length;
             List<TransmissionFrame> segmentsToProcess = new(segments.Count);
             while (segments.TryDequeue(out var segment))
             {
@@ -188,11 +188,7 @@ public sealed class RadioMixingProvider : ISampleProvider, ITransmissionFrameSin
                 segmentsToProcess.Add(segment);
             }
 
-            var hasIncomingAudio = segmentsToProcess.Count > 0;
-
-            // #FIXME: Should copy into mixBuffer, and use that throughout as our primary mixdown here.
-            _toneProvider.Update(hasIncomingAudio || availableInBuffer > 0, ky58Tone, Radio?.modulation ?? Modulation.DISABLED);
-            buffer = buffer.Slice(_toneProvider.Read(MemoryMarshal.AsBytes(buffer)) / sizeof(float));
+            hasIncomingAudio = segmentsToProcess.Count > 0;
 
             // Queue new audio (if any).
             if (hasIncomingAudio)
@@ -247,9 +243,6 @@ public sealed class RadioMixingProvider : ISampleProvider, ITransmissionFrameSin
                     AudioManipulationHelper.ClipArray(targetSpan);
                     availableInBuffer += targetSpan.Length;
 
-                    // Drain newly queued audio.
-                    buffer = buffer.Slice(ReadMixBuffer(buffer));
-
                     recorderTap.Record(radioId, Radio?.model, segmentsToProcess, ambientNoiseBuffer.Span, selfNoiseBuffer.Span);
                 }
                 catch (Exception e)
@@ -270,6 +263,17 @@ public sealed class RadioMixingProvider : ISampleProvider, ITransmissionFrameSin
                     
                 }
             }
+        }
+
+        // Are we starved? Rehydrate.
+        if (!buffer.IsEmpty)
+        {
+            // #FIXME: Should copy into mixBuffer, and use that throughout as our primary mixdown here.
+            _toneProvider.Update(hasIncomingAudio || availableInBuffer > 0, ky58Tone, Radio?.modulation ?? Modulation.DISABLED);
+            buffer = buffer.Slice(_toneProvider.Read(MemoryMarshal.AsBytes(buffer)) / sizeof(float));
+
+            // Drain newly queued audio.
+            buffer = buffer.Slice(ReadMixBuffer(buffer));
         }
 
         // Did we consume everything? Make sure we don't keep a buffer too big.

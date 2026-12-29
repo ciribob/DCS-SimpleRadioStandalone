@@ -1,3 +1,12 @@
+-- UH-60L 3.0 renamed the radio frequency params. Try the new name first, then the 2.1.5 name.
+local function getFreqParam(SR, newName, oldName)
+    local freq = tonumber(SR.getParam(newName))
+    if freq and freq > 0 then
+        return freq
+    end
+    return tonumber(SR.getParam(oldName)) or 0
+end
+
 local function exportRadioUH60L(_data, SR)
     _data.capabilities = { dcsPtt = true, dcsIFF = false, dcsRadioSwitch = true, intercomHotMic = true, desc = "" }
 
@@ -28,7 +37,7 @@ local function exportRadioUH60L(_data, SR)
         -- radio volume * ics master volume * ics switch
         fm1Volume = Export.GetDevice(0):get_argument_value(604) * Export.GetDevice(0):get_argument_value(401) * Export.GetDevice(0):get_argument_value(403)
         fm1Freq = fm1Device:get_frequency()
-        ARC201FM1Freq = SR.getParam("ARC201FM1param")
+        ARC201FM1Freq = getFreqParam(SR, "ARC201_FM1_PARAM", "ARC201FM1param")
         fm1Modulation = SR.getParam("ARC201_FM1_MODULATION")
     end
     
@@ -83,7 +92,7 @@ local function exportRadioUH60L(_data, SR)
     if arc186Power and isDCPower then
         -- radio volume * ics master volume * ics switch
         arc186Volume = Export.GetDevice(0):get_argument_value(410) * Export.GetDevice(0):get_argument_value(401) * Export.GetDevice(0):get_argument_value(405)
-        arc186Freq = SR.getParam("ARC186param") --arc186Device:get_frequency()
+        arc186Freq = getFreqParam(SR, "ARC186_PARAM", "ARC186param") --arc186Device:get_frequency()
         arc186SecFreq = 121.5e6
     end
     
@@ -115,7 +124,7 @@ local function exportRadioUH60L(_data, SR)
         -- radio volume * ics master volume * ics switch
         fm2Volume = Export.GetDevice(0):get_argument_value(704) * Export.GetDevice(0):get_argument_value(401) * Export.GetDevice(0):get_argument_value(406)
         fm2Freq = fm2Device:get_frequency()
-        ARC201FM2Freq = SR.getParam("ARC201FM2param")
+        ARC201FM2Freq = getFreqParam(SR, "ARC201_FM2_PARAM", "ARC201FM2param")
         fm2Modulation = SR.getParam("ARC201_FM2_MODULATION")
     end
     

@@ -36,6 +36,8 @@ public sealed class JitterBufferProviderInterface : IDisposable
     /// </summary>
     private double _lastAvailableTimestamp;
     private bool disposedValue;
+    // A client can leave while the sound thread decodes them. Freeing the decoder under it crashes the program.
+    private readonly Lock _decoderLock = new();
     private readonly Lock _lock = new();
 
     public JitterBufferProviderInterface(WaveFormat waveFormat)
@@ -228,8 +230,24 @@ public sealed class JitterBufferProviderInterface : IDisposable
     public JitterFrame Read(TimeSpan duration)
     {
         var pcmBuffer = new Helpers.PooledArray<float>(duration.TotalSamples(_decoder.OutputSamplingRate));
-        var decoded = Read(pcmBuffer.Span);
-        pcmBuffer.Length = decoded;
+        lock (_decoderLock)
+        {
+            try
+            {
+                pcmBuffer.Length = disposedValue ? 0 : Read(pcmBuffer.Span);
+            }
+            catch (Exception e)
+            {
+                // Somebody sends broken packets. An exception here would end playback for everyone else too.
+                Logger.Warn(e, "Unable to decode a voice");
+                pcmBuffer.Length = 0;
+                _buffered = 0;
+                lock (_lock)
+                {
+                    _jitter.Reset();
+                }
+            }
+        }
 
         return new()
         {
@@ -245,7 +263,6 @@ public sealed class JitterBufferProviderInterface : IDisposable
         //Debug.Assert(jitterBufferAudio.Audio.Length == Constants.OUTPUT_SEGMENT_FRAMES);
 
         // We cannot decode here since we may have out of order packets...
-        // TODO: try/catch.
         var duration = Constants.SamplesToTimeSpan(OpusPacket.GetSamplesCount(audio.EncodedAudio, _decoder.OutputSamplingRate), _decoder.OutputSamplingRate);
         var timestamp = (long)audio.PacketNumber * (long)duration.TotalMilliseconds;
         Put(new()
@@ -274,7 +291,11 @@ public sealed class JitterBufferProviderInterface : IDisposable
         {
             if (disposing)
             {
-                _decoder.Dispose();
+                lock (_decoderLock)
+                {
+                    disposedValue = true;
+                    _decoder.Dispose();
+                }
             }
 
             disposedValue = true;

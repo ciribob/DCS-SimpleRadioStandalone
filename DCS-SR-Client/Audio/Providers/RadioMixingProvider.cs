@@ -34,8 +34,6 @@ public sealed class RadioMixingProvider : ISampleProvider, ITransmissionFrameSin
 
     private readonly int radioId;
 
-    private Modulation lastModulation = Modulation.DISABLED;
-
     private float[] mixBuffer;
     private int availableInBuffer = 0;
 
@@ -193,7 +191,7 @@ public sealed class RadioMixingProvider : ISampleProvider, ITransmissionFrameSin
             var hasIncomingAudio = segmentsToProcess.Count > 0;
 
             // #FIXME: Should copy into mixBuffer, and use that throughout as our primary mixdown here.
-            _toneProvider.Update(hasIncomingAudio || availableInBuffer > 0, ky58Tone, radioId == 0 ? Modulation.INTERCOM : lastModulation);
+            _toneProvider.Update(hasIncomingAudio || availableInBuffer > 0, ky58Tone, Radio?.modulation ?? Modulation.DISABLED);
             buffer = buffer.Slice(_toneProvider.Read(MemoryMarshal.AsBytes(buffer)) / sizeof(float));
 
             // Queue new audio (if any).
@@ -320,8 +318,6 @@ public sealed class RadioMixingProvider : ISampleProvider, ITransmissionFrameSin
 
     private void PlaySoundEffectStartTransmit(bool encrypted, float volume, Modulation modulation)
     {
-        lastModulation = modulation;
-
         if (!settings.RadioTxEffectsStart) return;
 
         var midsTone = settings.MidsRadioEffect;
@@ -352,8 +348,6 @@ public sealed class RadioMixingProvider : ISampleProvider, ITransmissionFrameSin
 
     private void PlaySoundEffectEndTransmit(float volume, Modulation modulation)
     {
-        lastModulation = modulation;
-
         if (!settings.RadioTxEffectsEnd) return;
 
         var midsTone = settings.MidsRadioEffect;

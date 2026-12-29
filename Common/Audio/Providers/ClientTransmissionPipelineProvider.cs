@@ -20,7 +20,12 @@ namespace Ciribob.DCS.SimpleRadio.Standalone.Common.Audio.Providers
     public sealed class ClientTransmissionPipelineProvider : IDisposable
     {
         private readonly GlobalSettingsStore _globalSettings = GlobalSettingsStore.Instance;
-        private readonly AutomaticGainControlEffect radioChainAgc = new();
+        private readonly AutomaticGainControlEffect radioChainAgc = new()
+        {
+            // This AGC harmonises loudness across radio effect chains, not just voice.
+            // VAD gating freezes gain on quiet or non-voice material, delaying the boost.
+            UseVoiceDetection = false
+        };
         private readonly LimiterEffect outputLimiter = new();
 
         public ClientTransmissionPipelineProvider()

@@ -61,9 +61,18 @@ public sealed class JitterBufferProviderInterface : IDisposable
 
     void Put(ClientAudioJitter.Packet packet)
     {
-        _lastAvailableTimestamp = Math.Max(_lastAvailableTimestamp, packet.timestamp);
         lock (_lock)
         {
+            // The packet numbers come from other programs. A wrong one, far ahead, would have us make up all the
+            // voice in between, for hours, and one that starts again at 1 could stay silent. So more than JITTER_MS
+            // away from the last one, either way, is a new transmission. Normal losses and delays stay below that.
+            if (Math.Abs(packet.timestamp - _lastAvailableTimestamp) > JITTER_MS.TotalMilliseconds)
+            {
+                _jitter.Reset();
+                _lastAvailableTimestamp = packet.timestamp;
+            }
+
+            _lastAvailableTimestamp = Math.Max(_lastAvailableTimestamp, packet.timestamp);
             _jitter.Put(packet);
         }
     }

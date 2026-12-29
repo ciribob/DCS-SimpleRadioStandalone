@@ -24,7 +24,8 @@ namespace Ciribob.DCS.SimpleRadio.Standalone.Common.Audio.Providers
         {
             // This AGC harmonises loudness across radio effect chains, not just voice.
             // VAD gating freezes gain on quiet or non-voice material, delaying the boost.
-            UseVoiceDetection = false
+            UseVoiceDetection = false,
+            AttackMs = 20f, // 20ms, pull down fast, like a gate closing.
         };
         private readonly LimiterEffect outputLimiter = new();
 

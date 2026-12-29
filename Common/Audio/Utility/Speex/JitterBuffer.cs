@@ -514,9 +514,9 @@ namespace Ciribob.DCS.SimpleRadio.Standalone.Common.Audio.Utility.Speex
             }
 
             // Normal packet loss
-            // Concealment works in whole units. A smaller positive request should still advance by
-            // one unit rather than rounding down to a zero-length missing packet.
-            if (desired_span > 0)
+            // With a later packet waiting, conceal in whole units, also if less is asked for.
+            // With nothing waiting, only the time that was asked for passes: more would make what comes next too late.
+            if (Available)
             {
                 desired_span = Math.Max(RoundDown(desired_span, concealment_size), concealment_size);
             }

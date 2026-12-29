@@ -90,12 +90,7 @@ public sealed class JitterBufferProviderInterface : IDisposable
             // If we're entering here, then we've drained any pending audio.
             // Hydrate from the jitter queue best we can.
             var destination = samples.Slice(totalDecoded);
-            // The jitter buffer conceals losses in whole packets. Never ask it for less than
-            // one packet: small device reads would round down to nothing. The remainder is
-            // decoded into _samples and handed out on the following reads.
-            var requestedDuration = Constants.SamplesToTimeSpan(destination.Length, _decoder.OutputSamplingRate);
-            var packetDuration = Constants.OutputAudioDuration;
-            var desiredDuration = requestedDuration > packetDuration ? requestedDuration : packetDuration;
+            var desiredDuration = Constants.SamplesToTimeSpan(destination.Length, _decoder.OutputSamplingRate);
             switch (Get(desiredDuration, out var packet))
             {
                 case ClientAudioJitter.Status.OK:

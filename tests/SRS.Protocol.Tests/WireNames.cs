@@ -29,9 +29,9 @@ public static class WireNames
         bool requirePinned)
     {
         type = Nullable.GetUnderlyingType(type) ?? type;
-        if (typeof(IDictionary).IsAssignableFrom(type) || type == typeof(string) || type.IsPrimitive)
+        if (typeof(IDictionary).IsAssignableFrom(type) || type == typeof(string) || type == typeof(Guid) || type.IsPrimitive)
         {
-            lines.Append(path).Append(": ").Append(type == typeof(string) || type.IsPrimitive ? type.Name : "any names")
+            lines.Append(path).Append(": ").Append(typeof(IDictionary).IsAssignableFrom(type) ? "any names" : type.Name)
                 .Append('\n');
             return;
         }

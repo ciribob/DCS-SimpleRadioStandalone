@@ -74,7 +74,6 @@ public sealed record ProfileSettings
     public float HaveQuickToneVolume { get; init; } = 0.3f;
     public bool RadioBackgroundNoise { get; init; } = true;
     public float NoiseGainDb { get; init; }
-    public float HfNoiseGainDb { get; init; }
     public float AmCollisionVolume { get; init; } = 1;
     public bool AmbientCockpitNoise { get; init; } = true;
 
@@ -148,7 +147,6 @@ public sealed record ProfileSettings
         m.Bool(Section, "RadioBackgroundNoiseEffect", s => s.RadioBackgroundNoise,
             (s, v) => s with { RadioBackgroundNoise = v });
         m.Float(Section, "NoiseGainDB", s => s.NoiseGainDb, (s, v) => s with { NoiseGainDb = v });
-        m.Float(Section, "HFNoiseGainDB", s => s.HfNoiseGainDb, (s, v) => s with { HfNoiseGainDb = v });
         m.Float(Section, "AMCollisionVolume", s => s.AmCollisionVolume, (s, v) => s with { AmCollisionVolume = v });
         m.Bool(Section, "AmbientCockpitNoiseEffect", s => s.AmbientCockpitNoise,
             (s, v) => s with { AmbientCockpitNoise = v });

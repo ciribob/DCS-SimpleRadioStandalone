@@ -1,3 +1,4 @@
+using System;
 using System.Collections.Generic;
 using System.Text.Json.Serialization;
 
@@ -13,5 +14,5 @@ internal sealed class DCSState
     [JsonPropertyName("TunedClients")] public int[]? TunedClients { get; init; }
 
     /// <summary>The names of those who are heard, by their id. Empty if the user or the server doesn't want them shown.</summary>
-    [JsonPropertyName("TransmitterNames")] public Dictionary<string, string> TransmitterNames { get; init; } = [];
+    [JsonPropertyName("TransmitterNames")] public Dictionary<Guid, string> TransmitterNames { get; init; } = [];
 }

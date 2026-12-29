@@ -65,7 +65,7 @@ public sealed class VoicePreview(ClientSettingsStore settings, IAudioBackend dev
         _volume = new VolumeSampleProviderWithPeak(new RadioFilter(_sound.ToSampleProvider()),
             peak => SpeakerLevel = (float)Decibels.ConvertFloatToDB(peak)) { Volume = SpeakerBoost };
 
-        _speakers = devices.OpenOutput(deviceId, _volume, TimeSpan.FromMilliseconds(80));
+        _speakers = devices.OpenOutput(deviceId, _volume, VoiceDevices.OutputBuffer);
         _speakers.Start();
     }
 

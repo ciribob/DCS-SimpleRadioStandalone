@@ -113,7 +113,7 @@ See [Recording](recording.md).
 | Enable Clipping Effect | Off | Distorts loud voices |
 | Enable FM Radio Tone | On | Plays a background tone on FM. Requires background effects |
 | Enable HAVEQUICK Effect | On | Plays a background tone on HAVEQUICK. Requires background effects |
-| Enable Background Radio Effects | On | Adds background noise. **Noise Gain** and **HF Noise Gain** adjust it |
+| Enable Background Radio Effects | On | Adds background noise. **Noise Gain** adjusts it |
 | Enable Ambient Cockpit Effects | On | Plays the cockpit sound of the person who's talking |
 | Enable Ambient Intercom Effects | Off | Also plays cockpit sounds on the intercom |
 | Ambient Cockpit Effect Volume | 100% | How loud cockpit sounds are |

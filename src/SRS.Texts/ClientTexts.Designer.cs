@@ -1054,15 +1054,6 @@ namespace SRS.Texts {
         }
         
         /// <summary>
-        ///   Looks up a localized string similar to HF Noise Gain (dB).
-        /// </summary>
-        public static string HFNoiseGainDB {
-            get {
-                return ResourceManager.GetString("HFNoiseGainDB", resourceCulture);
-            }
-        }
-        
-        /// <summary>
         ///   Looks up a localized string similar to Enable HAVEQUICK Effect.
         /// </summary>
         public static string HQEffect {
@@ -1109,7 +1100,7 @@ namespace SRS.Texts {
         
         /// <summary>
         ///   Looks up a localized string similar to How much amplitude the incoming audio will occupy.
-        ///Recommended: -18 to -8.
+        ///Recommended: -8.
         /// </summary>
         public static string IncomingAudioAGCTargetLevelToolTip {
             get {

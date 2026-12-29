@@ -206,13 +206,13 @@ internal sealed class ClientTransmissionPipelineProvider
 
         ClientData sender = null;
         var guid = frame.Guid;
-        if (guid == null)
+        if (guid == Guid.Empty)
         {
             guid = frame.OriginalClientGuid;
         }
 
         var candidateModel = string.Empty;
-        if (Settings.PerRadioModelEffects && guid != null && _context.TryGetClient(guid, out sender))
+        if (Settings.PerRadioModelEffects && guid != Guid.Empty && _context.TryGetClient(guid, out sender))
         {
             if (sender != null && sender.RadioInfo != null && sender.RadioInfo.radios != null)
             {

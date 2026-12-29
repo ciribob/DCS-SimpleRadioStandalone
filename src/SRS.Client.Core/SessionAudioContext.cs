@@ -1,4 +1,5 @@
-﻿using System.Diagnostics.CodeAnalysis;
+﻿using System;
+using System.Diagnostics.CodeAnalysis;
 using System.Linq;
 using SRS.Audio;
 using SRS.Protocol;
@@ -35,7 +36,7 @@ internal sealed class SessionAudioContext(ClientSession session) : IClientAudioC
     public ReceivedVoiceOptions Voices => OfSettings().Voices;
     public RecordingOptions Recording => OfSettings().Recording;
 
-    public bool TryGetClient(string guid, [MaybeNullWhen(false)] out ClientData client)
+    public bool TryGetClient(Guid guid, [MaybeNullWhen(false)] out ClientData client)
     {
         var known = session.Clients.TryGetValue(guid, out var remote);
         client = remote;
@@ -52,7 +53,7 @@ internal sealed class SessionAudioContext(ClientSession session) : IClientAudioC
             sending.IsSending && sending.SendingOn == radio);
     }
 
-    public void Receiving(int radio, string sender, bool onGuard)
+    public void Receiving(int radio, Guid sender, bool onGuard)
     {
         var showName = session.Server.Current.ShowTransmitterName && session.Settings.Current.ShowTransmitterName;
         session.Player.Receiving[radio] = new RadioReceivingState
@@ -111,7 +112,6 @@ internal sealed class SessionAudioContext(ClientSession session) : IClientAudioC
             HaveQuickToneVolume = profile.HaveQuickToneVolume,
             RadioBackgroundNoise = profile.RadioBackgroundNoise,
             NoiseGainDb = profile.NoiseGainDb,
-            HfNoiseGainDb = profile.HfNoiseGainDb,
             AmbientCockpitNoise = profile.AmbientCockpitNoise,
             AmbientCockpitNoiseVolume = profile.AmbientCockpitNoiseVolume,
             AmbientCockpitIntercomNoise = profile.AmbientCockpitIntercomNoise,

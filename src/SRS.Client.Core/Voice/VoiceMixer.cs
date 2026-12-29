@@ -21,7 +21,7 @@ public sealed class VoiceMixer : IVoiceOutput
     private readonly MixingSampleProvider _mix;
     private readonly RadioMixingProvider[] _radios = new RadioMixingProvider[Constants.MAX_RADIOS];
     private readonly PanningSampleProvider[] _panned = new PanningSampleProvider[Constants.MAX_RADIOS];
-    private readonly ConcurrentDictionary<string, ClientAudioProvider> _senders = new();
+    private readonly ConcurrentDictionary<Guid, ClientAudioProvider> _senders = new();
     private readonly VolumeSampleProviderWithPeak _volume;
 
     internal VoiceMixer(IClientAudioContext context, AudioRecordingManager recording)
@@ -74,7 +74,7 @@ public sealed class VoiceMixer : IVoiceOutput
     }
 
     /// <summary>Someone has left the server.</summary>
-    public void RemoveSender(string guid)
+    public void RemoveSender(Guid guid)
     {
         // its decoder may be in use right now, so it is left to the garbage collector
         _senders.TryRemove(guid, out _);
@@ -96,11 +96,7 @@ public sealed class VoiceMixer : IVoiceOutput
     {
         foreach (var sender in _senders.Values) sender.Tick(duration);
         var effects = _context.Effects;
-        for (var i = 0; i < _radios.Length; i++)
-        {
-            _radios[i].EndTick();
-            _panned[i].Pan = Math.Clamp(effects.Balance(i), -1f, 1f);
-        }
+        for (var i = 0; i < _radios.Length; i++) _panned[i].Pan = Math.Clamp(effects.Balance(i), -1f, 1f);
     }
 
     private void DropOldSound()

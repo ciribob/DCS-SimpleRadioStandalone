@@ -40,6 +40,7 @@ public sealed class OpusWaveProvider : IWaveProvider, IDisposable
             Debug.Assert(_available == 0);
             var packet = _reader.ReadNextRawPacket();
             var sampleCount = OpusPacket.GetSamplesCount(packet, _decoder.SampleRate);
+            if (sampleCount == 0) continue; // the last one of a file can be empty
 
             // Direct to target as much as we can.
             if (sampleCount <= floatBuffer.Length)

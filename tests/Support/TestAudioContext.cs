@@ -1,4 +1,5 @@
-﻿using System.Collections.Generic;
+﻿using System;
+using System.Collections.Generic;
 using SRS.Audio;
 using SRS.Protocol.Player;
 
@@ -13,13 +14,13 @@ internal sealed class TestAudioContext : IClientAudioContext
         Effects = effects ?? new RadioEffectOptions();
     }
 
-    public Dictionary<string, ClientData> Clients { get; } = new();
+    public Dictionary<Guid, ClientData> Clients { get; } = new();
     public RadioEffectOptions Effects { get; set; }
     public ReceivedVoiceOptions Voices { get; set; } = new();
     public RecordingOptions Recording { get; set; } = new();
     public RadioSounds Sounds => Shared;
 
-    public bool TryGetClient(string guid, out ClientData client)
+    public bool TryGetClient(Guid guid, out ClientData client)
     {
         return Clients.TryGetValue(guid, out client);
     }
@@ -28,14 +29,14 @@ internal sealed class TestAudioContext : IClientAudioContext
     public bool IsSending => Tuned.Sending;
 
     /// <summary>Who is heard now, and on guard.</summary>
-    public (string Sender, bool OnGuard)? Heard { get; private set; }
+    public (Guid Sender, bool OnGuard)? Heard { get; private set; }
 
     public TunedRadio Radio(int radio)
     {
         return Tuned;
     }
 
-    public void Receiving(int radio, string sender, bool onGuard)
+    public void Receiving(int radio, Guid sender, bool onGuard)
     {
         Heard = (sender, onGuard);
     }

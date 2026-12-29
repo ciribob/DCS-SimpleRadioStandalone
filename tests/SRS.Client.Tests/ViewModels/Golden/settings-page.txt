@@ -35,9 +35,6 @@ DisableExpansionRadios = True:  DisableExpansionRadios=True -> True
 DisableExpansionRadios = False:  DisableExpansionRadios=False -> False
 DisallowedAudioTone = True:  DisallowedAudioTone=True -> True
 DisallowedAudioTone = False:  DisallowedAudioTone=False -> False
-HFNoiseGainDB = 25:  HfNoiseGainDb=25 -> 25
-HFNoiseGainDB = 150:  HfNoiseGainDb=150 -> 150
-HFNoiseGainDB = -5:  HfNoiseGainDb=-5 -> -5
 HQEffectToggle = False:  HaveQuickTone=False -> False
 HQEffectToggle = True:  HaveQuickTone=True -> True
 HQEffectVolume = 25:  HaveQuickToneVolume=0.075 -> 25

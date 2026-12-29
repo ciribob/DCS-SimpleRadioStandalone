@@ -9,7 +9,6 @@ AmbientCockpitNoiseEffectVolume=1
 AutoSelectPresetChannel=true
 DisableExpansionRadios=false
 HAVEQUICKTone=true
-HFNoiseGainDB=0
 HQToneVolume=0.3
 InstructorMode=false
 IntercomChannel=0

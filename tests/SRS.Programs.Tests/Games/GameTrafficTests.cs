@@ -80,13 +80,14 @@ public class GameTrafficTests
     [DataRow(true)]
     public void DCSIsToldWhoIsHeard(bool onGuard)
     {
+        var anna = Guid.NewGuid();
         var radio = DCSRadio.From(new Radio());
         radio.Show(null, true);
         Assert.IsTrue(radio is { IsSending: true, IsReceiving: false, IsReceivingSecondary: false });
 
-        radio.Show(new RadioReceivingState { LastReceivedAt = MonotonicClock.Ticks, IsSecondary = onGuard, Sender = "Anna" }, false);
+        radio.Show(new RadioReceivingState { LastReceivedAt = MonotonicClock.Ticks, IsSecondary = onGuard, Sender = anna }, false);
         Assert.AreEqual((!onGuard, onGuard, false), (radio.IsReceiving, radio.IsReceivingSecondary, radio.IsSending));
-        Assert.AreEqual("Anna", radio.ReceivedFrom + radio.ReceivedSecondaryFrom);
+        Assert.AreEqual((onGuard ? Guid.Empty : anna, onGuard ? anna : Guid.Empty), (radio.ReceivedFrom, radio.ReceivedSecondaryFrom));
 
         var ended = DCSRadio.From(new Radio());
         ended.Show(new RadioReceivingState { LastReceivedAt = MonotonicClock.Ticks, HasEnded = true }, false);

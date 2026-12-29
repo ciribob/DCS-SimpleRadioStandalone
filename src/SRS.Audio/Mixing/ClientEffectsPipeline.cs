@@ -21,13 +21,11 @@ internal sealed class ClientEffectsPipeline
 {
     private static readonly Logger Logger = LogManager.GetCurrentClassLogger();
 
-    private const double HighestHfFrequency = 25e6;
-
     private readonly IClientAudioContext _context;
 
     private readonly DcBlockerEffect _amDcBlocker = new()
     {
-        CutoffFrequency = 10f, // Low to preserve 25-75Hz beats.
+        CutoffFrequency = 10f, // Low enough to preserve slow beat tones.
     };
 
     private readonly GainEffect _gainEffect = new();
@@ -36,6 +34,10 @@ internal sealed class ClientEffectsPipeline
     {
         _context = context;
         _amDcBlocker.Configure(AudioTime.OutputFormat);
+        // the carrier is a constant 1: from 0 that is a click at full volume, so settle on it first
+        var carrier = new float[AudioTime.OutputFormat.SampleRate / 4];
+        Array.Fill(carrier, 1f);
+        _amDcBlocker.Process(carrier);
         _gainEffect.Configure(AudioTime.OutputFormat);
     }
 
@@ -105,13 +107,15 @@ internal sealed class ClientEffectsPipeline
             .DefaultIfEmpty(double.NaN)
             .Max();
 
+        // the server can ask for no effects on its lobby frequencies: that is the voice as it is
+        var withoutEffects = segments.Count > 0 && segments.All(s => s.Receiver.NoAudioEffects);
+
         var longestNoiseLength = Math.Max(ambientNoise.Length, selfNoise.Length);
-        if (longestNoiseLength > 0)
+        if (longestNoiseLength > 0 && !withoutEffects)
         {
             // #TODO: Link to the AGC, compute per receiver over a long window.
             var voiceReferenceRmsDb = Math.Clamp(_context.Voices.IncomingAudioAGCTarget, -60, 0); // dbFS, typ. speech
-            var isHf = segments.Count > 0 && segments[0].Receiver.Frequency <= HighestHfFrequency;
-            var noiseBaseGainDb = (isHf ? settings.HfNoiseGainDb : settings.NoiseGainDb) + voiceReferenceRmsDb;
+            var noiseBaseGainDb = settings.NoiseGainDb + voiceReferenceRmsDb;
 
             using var noiseBuffer = new PooledArray<float>(longestNoiseLength);
 
@@ -148,7 +152,7 @@ internal sealed class ClientEffectsPipeline
             }
         }
 
-        radioModel.Effect.Bypass = ratio == 0;
+        radioModel.Effect.Bypass = ratio == 0 || withoutEffects;
         radioModel.Effect.Mix = ratio;
 
         if (segments.Count > 0)
@@ -188,23 +192,57 @@ internal sealed class ClientEffectsPipeline
 
     private int _oscillator = 0;
 
+    private const double EmitterFrequencyErrorSigmaPpm = 1.0;
+    private const double EmitterFrequencyTolerancePpm = 5.0;
+
     private static double EmitterFrequencyWithOffset(TransmissionFrame frame)
     {
-        return frame.Receiver.Frequency + (25 * (SenderNumber(frame) % 4));
+        var nominalFrequency = frame.Receiver.Frequency;
+
+        // Magic constant to ensure it uses a specific seed.
+        const ulong emitterFrequencyErrorHashDomain = 0x517CC1B727220A95UL;
+
+        // The carrier belongs to the radio that emitted this hop, not the original
+        // creator of the audio, so a retransmission gets the retransmitter's error.
+        var hash = HashGuid(frame.Guid, emitterFrequencyErrorHashDomain);
+
+        // Box-Muller transform gives a center-weighted error population, bounded to
+        // a realistic oscillator tolerance. Most transmitters are close to nominal,
+        // with occasional units near the limits.
+        var u1 = (((hash >> 32) & 0xFFFFFFFFUL) + 1) * (1.0 / (1UL << 32)); // (0, 1]
+        var u2 = (hash & 0xFFFFFFFFUL) * (1.0 / (1UL << 32));                // [0, 1)
+        var normal = Math.Sqrt(-2.0 * Math.Log(u1)) * Math.Cos(Math.Tau * u2);
+        var errorPpm = Math.Clamp(normal * EmitterFrequencyErrorSigmaPpm,
+            -EmitterFrequencyTolerancePpm, EmitterFrequencyTolerancePpm);
+
+        // Whole-Hz offsets keep the shared phase oscillator continuous across its
+        // once-per-second wrap.
+        var errorHz = Math.Round(nominalFrequency * errorPpm * 1e-6, MidpointRounding.AwayFromZero);
+        return nominalFrequency + errorHz;
+    }
+
+    private static ulong HashGuid(Guid guid, ulong domain)
+    {
+        Span<byte> bytes = stackalloc byte[16];
+        guid.TryWriteBytes(bytes);
+
+        var hash = 14695981039346656037UL ^ domain;
+        foreach (var value in bytes)
+        {
+            hash ^= value;
+            hash *= 1099511628211UL;
+        }
+
+        // SplitMix64 finalizer for good avalanche across all output bits.
+        hash += 0x9E3779B97F4A7C15UL;
+        hash = (hash ^ (hash >> 30)) * 0xBF58476D1CE4E5B9UL;
+        hash = (hash ^ (hash >> 27)) * 0x94D049BB133111EBUL;
+        return hash ^ (hash >> 31);
     }
 
     private static float EmitterModulationIndex(TransmissionFrame frame)
     {
-        return 0.85f + 0.1f * ((SenderNumber(frame) % 100) / 100f);
-    }
-
-    /// <summary>Differs between senders, and is the same for everyone who hears them.</summary>
-    private static uint SenderNumber(TransmissionFrame frame)
-    {
-        // the start of the GUID, if it is one: another player's program can send anything
-        Span<byte> guid = stackalloc byte[32];
-        var text = (frame.Guid ?? "").Replace('_', '/').Replace('-', '+') + "==";
-        return Convert.TryFromBase64String(text, guid, out var length) && length >= 4 ? BitConverter.ToUInt32(guid) : 0;
+        return 0.85f + 0.1f * ((BitConverter.ToUInt32(frame.Guid.ToByteArray(), 0) % 100) / 100f);
     }
 
     private static double RelativeAmplitude(double powerDbm, double referenceDbm)
@@ -216,11 +254,7 @@ internal sealed class ClientEffectsPipeline
 
     private void ProcessAMSignals(Span<float> target, List<TransmissionFrame> amSignals)
     {
-        if (amSignals.Count == 0)
-        {
-            _amDcBlocker.Reset();
-            return;
-        }
+        if (amSignals.Count == 0) return;
 
         // Highest power is reference.
         var reference = amSignals.MaxBy(frame => frame.Receiver.ReceivedPowerDbm);

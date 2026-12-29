@@ -140,7 +140,7 @@ public class VoiceAudioTests
         foreach (var packet in packets.Skip(5).Take(20))
             _voice.Play(new ClientAudio
             {
-                ClientGuid = sender, OriginalClientGuid = sender, EncodedAudio = packet.AudioPart1Bytes,
+                ClientGuid = ShortGuid.Decode(sender), OriginalClientGuid = ShortGuid.Decode(sender), EncodedAudio = packet.AudioPart1Bytes,
                 PacketNumber = packet.PacketNumber, Ambient = new Ambient(),
                 Receivers =
                 [

@@ -38,7 +38,7 @@ the rest hold for both. What 2.5.0.0 itself brought (radio export from GameGUI, 
 ## The sound: pull request 1062
 
 Since 28 December 2026 the sound is that of gcask's rework. **[pull-request-1062.md](pull-request-1062.md) lists what is different, and comes before
-the rows about sound below.** Settings that are gone: noise suppression for received voices, sensitivity of voice detection, MP3 quality.
+the rows about sound below.** Settings that are gone: noise suppression for received voices, sensitivity of voice detection, MP3 quality, HF Noise Gain.
 Voice for radios that are switched off is no longer passed on by the server.
 
 ## What players hear

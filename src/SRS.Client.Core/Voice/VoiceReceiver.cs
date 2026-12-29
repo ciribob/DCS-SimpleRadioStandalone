@@ -88,8 +88,8 @@ internal sealed class VoiceReceiver(
 
         output.Play(new ClientAudio
         {
-            ClientGuid = packet.Guid,
-            OriginalClientGuid = packet.OriginalClientGuid,
+            ClientGuid = ShortGuid.Decode(packet.Guid),
+            OriginalClientGuid = ShortGuid.Decode(packet.OriginalClientGuid),
             EncodedAudio = packet.AudioPart1Bytes,
             PacketNumber = packet.PacketNumber,
             UnitId = packet.UnitId,

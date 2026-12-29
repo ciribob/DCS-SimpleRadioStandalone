@@ -909,7 +909,6 @@
                                 <RowDefinition />
                                 <RowDefinition />
                                 <RowDefinition />
-                                <RowDefinition />
                             </Grid.RowDefinitions>
 
 
@@ -1138,49 +1137,38 @@
                                 IsEnabled="{Binding BackgroundRadioNoiseToggle}"
                                 GainDBValue="{Binding NoiseGainDB,Mode=TwoWay}" />
 
+
                             <Label Grid.Row="16"
-                               Grid.Column="0"
-                               HorizontalContentAlignment="Center"
-                               VerticalContentAlignment="Center"
-                               Content="{x:Static p:ClientTexts.HFNoiseGainDB}" />
-
-                        <clientSettingsControl:GainDBControl
-                            Grid.Row="16"
-                            Grid.Column="1"
-                            IsEnabled="{Binding BackgroundRadioNoiseToggle}"
-                            GainDBValue="{Binding HFNoiseGainDB,Mode=TwoWay}" />
-
-                            <Label Grid.Row="17"
                                    Grid.Column="0"
                                    HorizontalContentAlignment="Center"
                                    VerticalContentAlignment="Center"
                                    Content="{x:Static p:ClientTexts.AmbientEffectToggle}" />
 
                             <clientSettingsControl:SettingsToggleControl
-                                Grid.Row="17"
+                                Grid.Row="16"
                                 Grid.Column="1"
                                 ToggleValue="{Binding AmbientEffectToggle, Mode=TwoWay}" />
 
-                            <Label Grid.Row="18"
+                            <Label Grid.Row="17"
                                    Grid.Column="0"
                                    HorizontalContentAlignment="Center"
                                    VerticalContentAlignment="Center"
                                    Content="{x:Static p:ClientTexts.AmbientEffectIntercomToggle}" />
 
                             <clientSettingsControl:SettingsToggleControl
-                                Grid.Row="18"
+                                Grid.Row="17"
                                 Grid.Column="1"
                                 ToggleValue="{Binding AmbientEffectIntercomToggle, Mode=TwoWay}" />
 
 
-                            <Label Grid.Row="19"
+                            <Label Grid.Row="18"
                                    Grid.Column="0"
                                    HorizontalContentAlignment="Center"
                                    VerticalContentAlignment="Center"
                                    Content="{x:Static p:ClientTexts.AmbientEffectVolume}" />
 
                             <clientSettingsControl:BackgroundEffectVolumeControl
-                                Grid.Row="19"
+                                Grid.Row="18"
                                 Grid.Column="1"
                                 VolumeValue="{Binding AmbientEffectVolume,Mode=TwoWay}" />
 

@@ -13,11 +13,8 @@ namespace SRS.Audio.Receiving;
 /// </summary>
 internal sealed class VoiceJitterBuffer : IDisposable
 {
-    // silent for this long, the next packet starts afresh, whatever its number is
+    // with this much missing a transmission is over: what comes next is played at once, whatever its number is
     private const int EndOfTransmission = 400;
-
-    // nobody loses this much and goes on in the same transmission. The numbers come from another player's program
-    private const int LongestGap = 1000;
 
     private static readonly Logger Logger = LogManager.GetCurrentClassLogger();
     private readonly OpusDecoder _decoder = OpusDecoder.Create(Constants.OUTPUT_SAMPLE_RATE, 1);
@@ -116,7 +113,7 @@ internal sealed class VoiceJitterBuffer : IDisposable
             }
 
             // the time that is missing has passed already, or is made up
-            if (gap > LongestGap) _jitter.Skip(gap);
+            if (gap > EndOfTransmission) _jitter.Skip(gap);
             else if (gap > 0 && _silence > 0) _jitter.Skip(Math.Min(gap, (long)_silence));
 
             status = _jitter.Get(Math.Max(1, (int)Math.Ceiling(wanted)), out packet);
@@ -139,7 +136,7 @@ internal sealed class VoiceJitterBuffer : IDisposable
     }
 
     /// <summary>For a packet that didn't come, or to have more waiting from now on.</summary>
-    /// <param name="conceal">Opus continues the voice, and fades it out. Otherwise it is silence.</param>
+    /// <param name="conceal">Opus continues the voice for up to 120 ms, and fades it out. Otherwise it is silence.</param>
     private void MakeUp(int milliseconds, bool conceal)
     {
         var count = TimeSpan.FromMilliseconds(milliseconds).TotalSamples(_decoder.OutputSamplingRate);
@@ -149,7 +146,9 @@ internal sealed class VoiceJitterBuffer : IDisposable
         foreach (var length in OpusDecoder.FrameSizes)
         {
             var frame = length.TotalSamples(_decoder.OutputSamplingRate);
-            while (conceal && room.Length >= frame) room = room[_decoder.DecodeFloat([], room[..frame])..];
+            if (!conceal || room.Length < frame) continue;
+            _decoder.DecodeFloat([], room[..frame]);
+            break; // what is left stays silent
         }
 
         _decodedCount = count;

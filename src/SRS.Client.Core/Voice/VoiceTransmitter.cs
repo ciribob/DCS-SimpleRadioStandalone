@@ -111,7 +111,8 @@ internal sealed class VoiceTransmitter(
                 }
             ],
             PacketNumber = sender.NextNumber,
-            OriginalClientGuid = session.Guid,
+            ClientGuid = session.Id,
+            OriginalClientGuid = session.Id,
             Ambient = player.ambient
         };
     }

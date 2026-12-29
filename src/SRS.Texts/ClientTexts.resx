@@ -1187,9 +1187,6 @@ Requires Tx or Rx Effects On</value>
   <data name="ServerPresetsConfiguration" xml:space="preserve">
     <value>Channel Presets Configuration</value>
   </data>
-  <data name="HFNoiseGainDB" xml:space="preserve">
-    <value>HF Noise Gain (dB)</value>
-  </data>
   <data name="PerRadioModelEffects" xml:space="preserve">
     <value>Enable Per Radio Model Effects</value>
   </data>
@@ -1223,7 +1220,7 @@ Requires Tx or Rx Effects On</value>
   </data>
   <data name="IncomingAudioAGCTargetLevelToolTip" xml:space="preserve">
     <value>How much amplitude the incoming audio will occupy.
-Recommended: -18 to -8</value>
+Recommended: -8</value>
   </data>
   <data name="InstructorTab" xml:space="preserve">
     <value>Instr.</value>

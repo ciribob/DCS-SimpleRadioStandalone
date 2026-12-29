@@ -77,14 +77,14 @@ internal sealed class DCSExport : IGameAdapter
 
             var sending = player.Sending;
             var shown = DCSRadios.From(radios);
-            var names = new Dictionary<string, string>();
+            var names = new Dictionary<Guid, string>();
             for (var i = 0; i < shown.Radios.Length; i++)
             {
                 var receiving = player.Receiving[i];
                 shown.Radios[i]?.Show(receiving, sending.IsSending && (sending.SendingOn == i ||
                                                                        (radios.simultaneousTransmission && radios.radios[i].simul)));
-                if (receiving is { IsReceiving: true, Sender: { } id } && !string.IsNullOrEmpty(receiving.SentBy))
-                    names[id] = receiving.SentBy;
+                if (receiving is { IsReceiving: true } && !string.IsNullOrEmpty(receiving.SentBy))
+                    names[receiving.Sender] = receiving.SentBy;
             }
 
             var bytes = Encoding.UTF8.GetBytes(JsonSerializer.Serialize(new DCSState

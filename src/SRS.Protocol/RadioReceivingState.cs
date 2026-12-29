@@ -16,7 +16,7 @@ public class RadioReceivingState
     [JsonPropertyName("SentBy")] public string? SentBy { get; set; }
 
     /// <summary>The id of the client that sent it.</summary>
-    [JsonIgnore] public string? Sender { get; init; }
+    [JsonIgnore] public Guid Sender { get; init; }
 
     /// <summary>Everything that was received is played.</summary>
     [JsonIgnore] public bool HasEnded { get; init; }

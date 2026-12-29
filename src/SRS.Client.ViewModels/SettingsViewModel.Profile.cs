@@ -248,12 +248,6 @@ public sealed partial class SettingsViewModel
         set => SetProfile(s => s with { NoiseGainDb = value });
     }
 
-    public float HFNoiseGainDB
-    {
-        get => Profile.HfNoiseGainDb;
-        set => SetProfile(s => s with { HfNoiseGainDb = value });
-    }
-
     public float RadioChannel1
     {
         get => Profile.Balance(1);

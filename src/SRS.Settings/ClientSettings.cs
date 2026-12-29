@@ -11,7 +11,7 @@ public sealed record ClientSettings
 {
     private const string Client = "Client Settings";
     private const string Network = "Network Settings";
-    private const string LoudnessKey = "IncomingAudioAGCTargetDB";
+    private const string LoudnessKey = "IncomingAudioAGCTarget";
 
     /// <summary>The names in global.cfg.</summary>
     public static readonly SettingsMap<ClientSettings> Map = CreateMap();
@@ -135,17 +135,16 @@ public sealed record ClientSettings
     }
 
     /// <summary>
-    ///     Up to 2.5.0.0 the loudness was a level of 16 bit samples, under another name. That one stays as it is, for those who
-    ///     go back: to 2.5.0.0, -8 would be next to nothing.
+    ///     Up to 2.5.0.0 the loudness was a level of 16 bit samples, always above 0. For somebody who goes back to 2.5.0.0, the
+    ///     new value is next to nothing: everyone is almost silent there until they change it.
     /// </summary>
     internal static void TakeOverLoudness(ConfigFile file)
     {
-        if (file.Get(Client, LoudnessKey) != null) return;
-        if (!int.TryParse(file.Get(Client, "IncomingAudioAGCTarget"), NumberStyles.Integer, CultureInfo.InvariantCulture,
-                out var old)) return;
+        if (!int.TryParse(file.Get(Client, LoudnessKey), NumberStyles.Integer, CultureInfo.InvariantCulture, out var old) ||
+            old <= 0) return;
 
         // 14000, which was the default, becomes -8
-        var decibels = old > 0 ? (int)Math.Floor(20 * Math.Log10(Math.Min(old, short.MaxValue) / (double)short.MaxValue)) : old;
+        var decibels = (int)Math.Floor(20 * Math.Log10(Math.Min(old, short.MaxValue) / (double)short.MaxValue));
         file.Set(Client, LoudnessKey, decibels.ToString(CultureInfo.InvariantCulture));
     }
 }

@@ -27,7 +27,7 @@ public class VoicePreviewTests
         Assert.AreEqual(-100, preview.MicrophoneLevel);
         preview.StartSpeakers("headset");
         preview.StartMicrophone();
-        CollectionAssert.AreEqual(new[] { "out headset 48000/1 80", "in default 16000" }, _devices.Opened);
+        CollectionAssert.AreEqual(new[] { "out headset 48000/1 40", "in default 16000" }, _devices.Opened);
 
         var samples = new float[Constants.MIC_SEGMENT_FRAMES * 10 + 7]; // not whole frames
         for (var i = 0; i < samples.Length; i++) samples[i] = (float)(0.25 * Math.Sin(i * 2 * Math.PI * 440 / 16000));

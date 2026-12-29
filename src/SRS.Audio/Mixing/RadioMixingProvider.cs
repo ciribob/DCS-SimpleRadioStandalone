@@ -1,5 +1,6 @@
 using System;
 using System.Collections.Generic;
+using System.Linq;
 using NAudio.Wave;
 using NLog;
 using SRS.Audio.Noise;
@@ -32,9 +33,7 @@ internal sealed class RadioMixingProvider : ISampleProvider, ITransmissionFrameS
     private readonly INoiseProvider _deviceNoise =
         new RadioDeviceNoiseProvider { SampleRate = Constants.OUTPUT_SAMPLE_RATE };
 
-    // what came at the same time belongs together. Tones play first, so there can be several of these
-    private readonly Queue<List<TransmissionFrame>> _waiting = new();
-    private List<TransmissionFrame> _arriving = [];
+    private readonly List<TransmissionFrame> _waiting = [];
 
     private int _availableInBuffer;
     private float[] _mixBuffer = new float[Constants.OUTPUT_SEGMENT_FRAMES];
@@ -53,18 +52,10 @@ internal sealed class RadioMixingProvider : ISampleProvider, ITransmissionFrameS
 
     public WaveFormat WaveFormat => AudioTime.OutputFormat;
 
-    /// <summary>A stretch of one voice, to be played together with what else comes before <see cref="EndTick" />.</summary>
+    /// <summary>A stretch of one voice, to be played together with what else waits.</summary>
     public void AddTransmissionFrame(TransmissionFrame frame)
     {
-        _arriving.Add(frame);
-    }
-
-    /// <summary>Every voice has passed on what it has for now.</summary>
-    public void EndTick()
-    {
-        if (_arriving.Count == 0) return;
-        _waiting.Enqueue(_arriving);
-        _arriving = [];
+        _waiting.Add(frame);
     }
 
     public int Read(Span<float> buffer)
@@ -73,15 +64,17 @@ internal sealed class RadioMixingProvider : ISampleProvider, ITransmissionFrameS
         var radio = _context.Radio(_radioId);
         UpdateOwnTones(radio);
 
-        while (true)
+        buffer = buffer[_tones.ReadSent(buffer)..];
+        buffer = buffer[ReadMixBuffer(buffer)..];
+        if (!buffer.IsEmpty)
         {
-            buffer = buffer[_tones.ReadSent(buffer)..];
+            // #FIXME: what comes while a start tone plays is mixed on top of each other (#272)
+            if (_waiting.Count > 0) StartTone();
+            else _tones.ReceivingEnded();
             buffer = buffer[_tones.ReadReceived(buffer)..];
-            buffer = buffer[ReadMixBuffer(buffer)..];
-            if (buffer.IsEmpty) break;
 
-            if (_waiting.TryDequeue(out var frames)) Receive(frames, radio);
-            else if (!_tones.ReceivingEnded()) break;
+            if (_waiting.Count > 0) Receive(radio);
+            buffer = buffer[ReadMixBuffer(buffer)..];
         }
 
         buffer.Clear();
@@ -100,10 +93,7 @@ internal sealed class RadioMixingProvider : ISampleProvider, ITransmissionFrameS
     {
         _tones.Clear();
         _availableInBuffer = 0;
-        EndTick();
-        while (_waiting.TryDequeue(out var frames))
-            foreach (var frame in frames)
-                frame.Dispose();
+        DropWaiting();
     }
 
     private void UpdateOwnTones(TunedRadio radio)
@@ -121,21 +111,18 @@ internal sealed class RadioMixingProvider : ISampleProvider, ITransmissionFrameS
         }
     }
 
-    private void Receive(List<TransmissionFrame> frames, TunedRadio radio)
+    private void StartTone()
+    {
+        var encrypted = _waiting.Exists(frame => frame.Receiver is { Decryptable: true, HasEncryption: true });
+        _tones.ReceivingStarted(encrypted, _waiting[0].Receiver.Modulation);
+    }
+
+    private void Receive(TunedRadio radio)
     {
         try
         {
-            var encrypted = false;
-            var longest = 0;
-            foreach (var frame in frames)
-            {
-                longest = Math.Max(longest, frame.Audio.Length);
-                encrypted |= frame.Receiver is { Decryptable: true, HasEncryption: true };
-            }
-
-            _tones.ReceivingStarted(encrypted, frames[0].Receiver.Modulation);
-            Report(frames);
-            Mix(frames, longest, radio);
+            Report(_waiting);
+            Mix(_waiting, _waiting.Max(frame => frame.Audio.Length), radio);
         }
         catch (Exception e)
         {
@@ -143,16 +130,20 @@ internal sealed class RadioMixingProvider : ISampleProvider, ITransmissionFrameS
         }
         finally
         {
-            foreach (var frame in frames) frame.Dispose();
+            DropWaiting();
         }
+    }
+
+    private void DropWaiting()
+    {
+        foreach (var frame in _waiting) frame.Dispose();
+        _waiting.Clear();
     }
 
     private void Report(List<TransmissionFrame> frames)
     {
-        // somebody on guard is more important. What can't be decrypted is only noise
-        var heard = frames.Find(frame => frame.Receiver is { Decryptable: true, IsSecondary: true }) ??
-                    frames.Find(frame => frame.Receiver.Decryptable);
-        if (heard == null) return;
+        // somebody on guard is more important. Also without the key: somebody talks, even if it is only noise to us
+        var heard = frames.FindLast(frame => frame.Receiver.IsSecondary) ?? frames[^1];
 
         _receiving = true;
         _context.Receiving(_radioId, heard.Guid, heard.Receiver.IsSecondary);

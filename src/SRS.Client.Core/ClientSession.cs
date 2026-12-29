@@ -45,8 +45,11 @@ public sealed class ClientSession
         ExternalAWACS = new ExternalAWACSMode(this);
     }
 
-    /// <summary>What identifies this client on a server.</summary>
+    /// <summary>What identifies this client on a server, as it is sent.</summary>
     public string Guid { get; } = ShortGuid.NewGuid();
+
+    /// <summary>The same as a <see cref="System.Guid" />.</summary>
+    public Guid Id => ShortGuid.Decode(Guid);
 
     /// <summary>
     ///     Numbers the player's voice over all connections. Starting at 1 again, those who still wait for the next packet of
@@ -125,7 +128,7 @@ public sealed class ClientSession
     public int CountListeners(double frequency, Modulation modulation)
     {
         return Player.CountListeners(frequency, modulation,
-            Clients.Clients.Where(client => client.Key != Guid).Select(client => client.Value),
+            Clients.Clients.Where(client => client.Key != Id).Select(client => client.Value),
             Server.GlobalFrequencies);
     }
 

@@ -1,4 +1,6 @@
 ﻿using System;
+using System.Security.Cryptography;
+using System.Text;
 
 //FROM http://www.singular.co.nz/downloads/ShortGuid.cs
 //http://madskristensen.net/post/A-shorter-and-URL-friendly-GUID
@@ -183,17 +185,26 @@ public struct ShortGuid
     #region Decode
 
     /// <summary>
-    ///     Decodes the given base64 string
+    ///     Decodes the given base64 string. Never fails: ids come from other programs too, and not all of
+    ///     them send a ShortGuid. Any other text gets a Guid of its own, always the same one.
     /// </summary>
     /// <param name="value">The base64 encoded string of a Guid</param>
     /// <returns>A new Guid</returns>
-    public static Guid Decode(string value)
+    public static Guid Decode(string? value)
     {
-        value = value
-            .Replace("_", "/")
-            .Replace("-", "+");
-        var buffer = Convert.FromBase64String(value + "==");
-        return new Guid(buffer);
+        if (string.IsNullOrEmpty(value)) return Guid.Empty;
+
+        Span<byte> bytes = stackalloc byte[16];
+        if (value.Length == 22
+            && Convert.TryFromBase64String(value.Replace("_", "/").Replace("-", "+") + "==", bytes, out var count)
+            && count == bytes.Length)
+        {
+            var guid = new Guid(bytes);
+            // Several texts can stand for the same bytes. Only one of them is a ShortGuid.
+            if (Encode(guid) == value) return guid;
+        }
+
+        return new Guid(SHA256.HashData(Encoding.UTF8.GetBytes(value)).AsSpan(0, 16));
     }
 
     #endregion

@@ -1,3 +1,4 @@
+using System;
 using SRS.Protocol.Player;
 
 namespace SRS.Audio.Receiving;
@@ -9,10 +10,10 @@ internal sealed record ClientAudio
     public ulong PacketNumber { get; init; }
 
     /// <summary>Who sent the packet. Somebody else than the speaker if it is retransmitted.</summary>
-    public string ClientGuid { get; init; }
+    public Guid ClientGuid { get; init; }
 
     /// <summary>Who speaks.</summary>
-    public string OriginalClientGuid { get; init; }
+    public Guid OriginalClientGuid { get; init; }
 
     public uint UnitId { get; init; }
     public Ambient Ambient { get; init; }

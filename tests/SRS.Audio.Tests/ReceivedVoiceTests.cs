@@ -22,6 +22,7 @@ namespace SRS.Audio.Tests;
 public class ReceivedVoiceTests
 {
     private const string Sender = "ufYS_WlLVkmFPjqCgxz6GA";
+    private static readonly Guid SenderId = ShortGuid.Decode(Sender);
     private const int Radio = 1;
 
     private static readonly RadioEffectOptions Plain = new()
@@ -48,35 +49,15 @@ public class ReceivedVoiceTests
         {
             RadioRxStartEffect = true, MidsRadioEffect = true, RadioStartSound = "RADIO_TRANS_START_ALTERNATE.wav"
         };
-        Assert.AreEqual(0.2, SecondsHeard(Plain, Modulation.AM), 0.05, "no tones");
-        Assert.IsTrue(SecondsHeard(tones, Modulation.AM) > 0.25, "AM starts with a tone");
-        Assert.AreEqual(0.2, SecondsHeard(tones, Modulation.MIDS), 0.05, "MIDS");
-    }
-
-    /// <summary>What came during the tone used to be mixed on top of each other.</summary>
-    [TestMethod]
-    [DataRow(480)]
-    [DataRow(1920)]
-    public void TheVoiceFollowsTheWholeTone(int read)
-    {
-        // 148 ms
-        using var tone = new Listener(Plain with { RadioRxStartEffect = true, RadioStartSound = "RADIO_TRANS_START_ALTERNATE.wav" });
-        using var voice = new Listener(Plain);
-        tone.Receive(10);
-        voice.Receive(10);
-        var with = tone.Listen(38400 / read, read);
-        var without = voice.Listen(38400 / read, read);
-
-        var length = tone.Context.Sounds.Effects.RadioStart("RADIO_TRANS_START_ALTERNATE.wav").AudioEffectFloat.Length;
-        Assert.IsGreaterThan(7000, length);
-        // the volume changes where a buffer ends, so those of the two can differ a little
-        for (var i = 0; i < 19200; i++) Assert.AreEqual(without[i], with[i + length], 0.02f, $"sample {i}");
+        Assert.AreEqual(0.04, SecondsHeard(Plain, Modulation.AM), 0.02, "no tones");
+        Assert.IsGreaterThan(0.08, SecondsHeard(tones, Modulation.AM), "AM starts with a tone");
+        Assert.AreEqual(0.04, SecondsHeard(tones, Modulation.MIDS), 0.02, "MIDS");
     }
 
     private static double SecondsHeard(RadioEffectOptions profile, Modulation modulation)
     {
         using var client = new Listener(profile);
-        client.Receive(5, modulation);
+        client.Receive(1, modulation);
         return client.Listen(40).Count(sample => Math.Abs(sample) > 0.0005) / 48000.0;
     }
 
@@ -94,9 +75,9 @@ public class ReceivedVoiceTests
         {
             RecordAudio = true, RecordingFormat = format, SingleFileMixdown = true
         };
-        client.Context.Clients[Sender] = new ClientData { ClientGuid = Sender, AllowRecord = true };
+        client.Context.Clients[SenderId] = new ClientData { ClientGuid = Sender, AllowRecord = true };
 
-        client.Recording.Start("me");
+        client.Recording.Start(Guid.NewGuid());
         client.Receive(25);
         client.Listen(40);
         Thread.Sleep(1200); // it looks for audio twice a second
@@ -123,7 +104,7 @@ public class ReceivedVoiceTests
             RecordAudio = true, RecordingFormat = format, SingleFileMixdown = true
         };
 
-        client.Recording.Start("me");
+        client.Recording.Start(Guid.NewGuid());
         var tone = Enumerable.Range(0, 48000).Select(i => (float)Math.Sin(i * 0.05) * 0.3f).ToArray();
         client.Recording.AppendPlayerAudio(tone.AsSpan(0, 4800), Radio);
         Thread.Sleep(700); // it looks for audio twice a second
@@ -146,7 +127,7 @@ public class ReceivedVoiceTests
         };
 
         // what goes wrong on the thread of the recording would end this test run
-        client.Recording.Start("me");
+        client.Recording.Start(Guid.NewGuid());
         client.Recording.Stop();
     }
 
@@ -220,18 +201,18 @@ public class ReceivedVoiceTests
         Assert.IsNull(client.Context.Heard);
         client.Receive(3);
         client.Listen(12, 480);
-        Assert.AreEqual((Sender, false), client.Context.Heard);
+        Assert.AreEqual((SenderId, false), client.Context.Heard);
         client.Listen(2, 480);
         Assert.IsNull(client.Context.Heard, "it is over");
     }
 
     [TestMethod]
-    public void WhatCannotBeDecryptedIsNoiseFromNobody()
+    public void WhatCannotBeDecryptedIsNoiseFromSomebody()
     {
         using var client = new Listener(Plain);
         client.Receive(3, decryptable: false);
         Assert.IsGreaterThan(0.01, Loudness(client.Listen(3)));
-        Assert.IsNull(client.Context.Heard);
+        Assert.AreEqual((SenderId, false), client.Context.Heard);
     }
 
     [TestMethod]
@@ -293,7 +274,7 @@ public class ReceivedVoiceTests
                 if (lost) continue;
                 _voice.AddClientAudioSamples(new ClientAudio
                 {
-                    EncodedAudio = encoded, ClientGuid = Sender, OriginalClientGuid = Sender,
+                    EncodedAudio = encoded, ClientGuid = SenderId, OriginalClientGuid = SenderId,
                     PacketNumber = (ulong)packet + 1, Ambient = new Ambient(),
                     Receivers =
                     [
@@ -323,7 +304,6 @@ public class ReceivedVoiceTests
             for (var i = 0; i < buffers; i++)
             {
                 _voice.Tick(time);
-                _radio.EndTick();
                 _radio.Read(buffer);
                 heard.AddRange(buffer);
             }

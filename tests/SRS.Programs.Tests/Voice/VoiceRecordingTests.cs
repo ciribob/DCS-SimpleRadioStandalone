@@ -281,12 +281,17 @@ public class VoiceRecordingTests
         {
             ClientAudio next = null;
             Assert.IsTrue(SpinWait.SpinUntil(() => _voice.Played.TryDequeue(out next), 5000), "the packet was not handled");
-            if (next.ClientGuid == Guid("Marker")) return played;
+            if (next.ClientGuid == ShortGuid.Decode(Guid("Marker"))) return played;
             played.Add(next);
         }
     }
 
     private static string Guid(string name) => name.PadRight(22, '-');
+
+    private static string Text(Guid id)
+    {
+        return Others.Append("Stranger").Select(Guid).FirstOrDefault(known => ShortGuid.Decode(known) == id, "ME");
+    }
 
     private static string Describe(UDPVoicePacket packet)
     {
@@ -301,7 +306,7 @@ public class VoiceRecordingTests
     private static string Describe(ClientAudio audio, ClientAudioReceiver on)
     {
         return string.Create(CultureInfo.InvariantCulture,
-            $"#{audio.PacketNumber} from {audio.ClientGuid} original={audio.OriginalClientGuid} radio={on.ReceivedRadio} {on.Frequency}/{on.Modulation} " +
+            $"#{audio.PacketNumber} from {Text(audio.ClientGuid)} original={Text(audio.OriginalClientGuid)} radio={on.ReceivedRadio} {on.Frequency}/{on.Modulation} " +
             $"key={on.Encryption} decryptable={on.Decryptable} volume={on.Volume:0.###} unit={audio.UnitId} power={on.ReceivedPowerDbm:0.#} " +
             $"secondary={on.IsSecondary} plain={on.NoAudioEffects} ambient={audio.Ambient?.abType} audio={Convert.ToHexString(audio.EncodedAudio)}");
     }

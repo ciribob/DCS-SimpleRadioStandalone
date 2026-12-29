@@ -267,7 +267,7 @@ public class SRSClientTests
 
         ClientData SeenByBen()
         {
-            return ben.Session.Clients.Clients.GetValueOrDefault(anna.Session.Guid);
+            return ben.Session.Clients.Clients.GetValueOrDefault(anna.Session.Id);
         }
     }
 
@@ -336,7 +336,7 @@ public class SRSClientTests
         // her last packet comes after the news that she left
         ((IVoiceOutput)ben.Voice.Mixer).Play(new ClientAudio
         {
-            OriginalClientGuid = anna.Session.Guid, EncodedAudio = voice, PacketNumber = next, Ambient = new Ambient(),
+            OriginalClientGuid = anna.Session.Id, EncodedAudio = voice, PacketNumber = next, Ambient = new Ambient(),
             Receivers = [new ClientAudioReceiver { ReceivedRadio = 1, Frequency = 251e6, Volume = 1, Decryptable = true }]
         });
         for (var i = 0; i < 20; i++) Hears(ben);

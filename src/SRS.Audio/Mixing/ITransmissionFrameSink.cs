@@ -7,8 +7,8 @@ internal sealed record class TransmissionFrame : IDisposable
 {
     private bool _disposedValue;
 
-    public string Guid { get; init; }
-    public string OriginalClientGuid { get; init; }
+    public Guid Guid { get; init; }
+    public Guid OriginalClientGuid { get; init; }
     public ClientAudioReceiver Receiver { get; init; }
     public PooledArray<float> Audio { get; init; }
 

@@ -130,9 +130,9 @@ public class RadioEffectsTests
     [TestMethod]
     public void AWeakSignalIsNoisier()
     {
-        double Noise(double power, double frequency = 251e6, float gain = 0)
+        double Noise(double power, double frequency = 251e6)
         {
-            var context = new TestAudioContext(Quiet with { EffectsRatio = 0, HfNoiseGainDb = gain });
+            var context = new TestAudioContext(Quiet with { EffectsRatio = 0 });
             var atmosphere = new ITU_P372_18_NoiseProvider { SampleRate = 48000 };
             var pipeline = new ClientEffectsPipeline(context);
             var noise = new float[BufferLength];
@@ -154,7 +154,32 @@ public class RadioEffectsTests
         // 20 dB less signal is 20 dB more noise
         Assert.AreEqual(10, Noise(-80) / Noise(-60), 1);
         Assert.IsGreaterThan(5 * Noise(-80), Noise(-80, 10e6), "HF is noisy");
-        Assert.AreEqual(10, Noise(-80, 10e6) / Noise(-80, 10e6, -20), 1, "it has its own volume");
+    }
+
+    [TestMethod]
+    [DataRow(false, true)]
+    [DataRow(true, false, DisplayName = "no effects on a lobby frequency")]
+    public void NoiseIsOnlyThereWhenItShouldBe(bool noAudioEffects, bool expected)
+    {
+        var noise = Enumerable.Repeat(1f, BufferLength).ToArray();
+        using var call = Transmission(new float[BufferLength], power: -60, noAudioEffects: noAudioEffects);
+        var output = new float[BufferLength];
+        new ClientEffectsPipeline(new TestAudioContext(Quiet)).ProcessSegments(output, [call], noise, noise);
+        Assert.AreEqual(expected, output.Any(sample => sample != 0));
+    }
+
+    [TestMethod]
+    public void AnAMCallDoesNotStartWithAClick()
+    {
+        var pipeline = new ClientEffectsPipeline(new TestAudioContext(Quiet with { RealisticRadioRxInterference = true }));
+        for (var i = 0; i < 10; i++)
+        {
+            // an FM call in between must not bring it back
+            using var call = Transmission(new float[BufferLength], i == 5 ? Modulation.FM : Modulation.AM, power: -60);
+            var output = new float[BufferLength];
+            pipeline.ProcessSegments(output, [call], [], []);
+            Assert.IsLessThan(0.01f, output.Max(Math.Abs), $"buffer {i}");
+        }
     }
 
     [TestMethod]
@@ -196,17 +221,18 @@ public class RadioEffectsTests
     }
 
     private static TransmissionFrame Transmission(float[] voice, Modulation modulation = Modulation.AM,
-        short encryption = 0, double power = double.PositiveInfinity, string sender = "somebody", double frequency = 251e6)
+        short encryption = 0, double power = double.PositiveInfinity, string sender = "somebody", double frequency = 251e6,
+        bool noAudioEffects = false)
     {
         var audio = new PooledArray<float>(voice.Length);
         voice.CopyTo(audio.Span);
         return new TransmissionFrame
         {
-            Guid = sender, OriginalClientGuid = sender, Audio = audio,
+            Guid = ShortGuid.Decode(sender), OriginalClientGuid = ShortGuid.Decode(sender), Audio = audio,
             Receiver = new ClientAudioReceiver
             {
                 Modulation = modulation, Encryption = encryption, Frequency = frequency, Volume = 1, Decryptable = true,
-                ReceivedPowerDbm = power
+                ReceivedPowerDbm = power, NoAudioEffects = noAudioEffects
             }
         };
     }

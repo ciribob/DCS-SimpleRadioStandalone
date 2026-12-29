@@ -351,7 +351,7 @@ public class ClientSettingsStoreTests
     [DataRow("-18", -18)]
     public void TheLoudnessOfOlderVersionsIsConverted(string saved, int expected)
     {
-        // whatever the version of the file is: betas of the rebuild had both
+        // whatever the version of the file is
         foreach (var version in new[] { 1, 2 })
         {
             Write("global.cfg", $"[Client Settings]\nVersion={version}\nIncomingAudioAGCTarget={saved}\n");
@@ -359,7 +359,7 @@ public class ClientSettingsStoreTests
             Assert.AreEqual(expected, store.Current.IncomingAudioAGCTarget);
             store.Update(s => s with { IncomingAudioAGCTarget = -20 });
             Assert.AreEqual(-20, NewStore().Current.IncomingAudioAGCTarget);
-            StringAssert.Contains(Read("global.cfg"), $"IncomingAudioAGCTarget={saved}", "2.5.0.0 would be silent with -20");
+            StringAssert.Contains(Read("global.cfg"), "IncomingAudioAGCTarget=-20");
         }
     }
 }

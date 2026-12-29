@@ -1,3 +1,4 @@
+using System;
 using SRS.Protocol.Player;
 
 namespace SRS.Audio;
@@ -14,7 +15,7 @@ internal interface IClientAudioContext
     RadioSounds Sounds { get; }
 
     /// <summary>Finds another client on the server.</summary>
-    bool TryGetClient(string guid, out ClientData client);
+    bool TryGetClient(Guid guid, out ClientData client);
 
     /// <summary>One of the player's own radios, as it is now.</summary>
     TunedRadio Radio(int radio);
@@ -24,7 +25,7 @@ internal interface IClientAudioContext
 
     /// <summary>Somebody can be understood on a radio.</summary>
     /// <param name="sender">Who sent it.</param>
-    void Receiving(int radio, string sender, bool onGuard);
+    void Receiving(int radio, Guid sender, bool onGuard);
 
     /// <summary>Everything a radio received is played.</summary>
     void ReceivingEnded(int radio);

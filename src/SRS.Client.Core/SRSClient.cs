@@ -7,6 +7,7 @@ using System.Threading.Tasks;
 using NLog;
 using SRS.Client.Core.Voice;
 using SRS.Client.Net;
+using SRS.Protocol;
 using SRS.Protocol.Player;
 
 namespace SRS.Client.Core;
@@ -287,7 +288,7 @@ public sealed class SRSClient : ISRSClient
 
         private Task OnClientChangedAsync(ClientData client, bool there)
         {
-            if (!there) _voice?.Mixer.RemoveSender(client.ClientGuid);
+            if (!there) _voice?.Mixer.RemoveSender(ShortGuid.Decode(client.ClientGuid));
             return RaiseAsync(_client.ClientChanged, handler => handler(client, there));
         }
 

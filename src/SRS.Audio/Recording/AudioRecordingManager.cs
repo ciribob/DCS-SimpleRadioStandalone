@@ -34,7 +34,7 @@ internal class AudioRecordingManager
     private int MaxSamples => SampleRate * MAX_BUFFER_SECONDS;
 
     private AudioRecordingWriterBase _audioRecordingWriter;
-    private string _clientGuid; //player guid
+    private Guid _clientGuid; //player guid
     private volatile bool _stop;
     private Thread _thread;
 
@@ -191,7 +191,7 @@ internal class AudioRecordingManager
         return new AudioRecordingOpusWriter(streams, sampleRate, maxSamples);
     }
 
-    public void Start(string clientGuid)
+    public void Start(Guid clientGuid)
     {
         _clientGuid = clientGuid;
         if (!_context.Recording.RecordAudio)

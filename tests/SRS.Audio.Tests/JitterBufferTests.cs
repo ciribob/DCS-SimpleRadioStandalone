@@ -1,0 +1,95 @@
+using System;
+using System.Linq;
+using Microsoft.VisualStudio.TestTools.UnitTesting;
+using SRS.Audio.Receiving;
+using SRS.Audio.ThirdParty.Opus;
+using SRS.Audio.ThirdParty.Opus.Core;
+using SRS.Protocol;
+
+namespace SRS.Audio.Tests;
+
+/// <summary>Packets that are lost, broken or far off. The same tests exist for pull request 1063.</summary>
+[TestClass]
+public class JitterBufferTests
+{
+    private static readonly int FrameSamples = Constants.OUTPUT_SEGMENT_FRAMES;
+
+    [TestMethod]
+    [DataRow(10)] // most sound devices ask for this much, a quarter of a packet
+    [DataRow(40)]
+    public void ALostPacketOnlyCostsItself(int readMs)
+    {
+        var encoded = Encode();
+        using var buffer = new VoiceJitterBuffer();
+        var packet = 0;
+        var silent = 0;
+        for (var time = 0; time < 2000; time += readMs)
+        {
+            if (time % 40 == 0 && ++packet != 20) buffer.AddSamples(Packet((ulong)packet, encoded));
+
+            using var frame = buffer.Read(TimeSpan.FromMilliseconds(readMs));
+            if (frame.Voice.Length == 0 || frame.Voice.Span.ToArray().Max(Math.Abs) < 0.005f) silent += readMs;
+        }
+
+        Assert.IsLessThanOrEqualTo(40, silent);
+    }
+
+    [TestMethod]
+    [DataRow(10, 10)]
+    [DataRow(11, 0)]
+    [DataRow(25, 0)]
+    [DataRow(1_000_000, 0)] // a wrong number
+    public void OnlyUpTo400MsAreFilledIn(int lost, int filledIn)
+    {
+        var encoded = Encode();
+        using var buffer = new VoiceJitterBuffer();
+        buffer.AddSamples(Packet(1, encoded));
+        buffer.AddSamples(Packet((ulong)(2 + lost), encoded));
+        var played = 0;
+        for (var i = 0; i < 200; i++)
+        {
+            using var frame = buffer.Read(TimeSpan.FromMilliseconds(10));
+            played += frame.Voice.Length;
+        }
+
+        Assert.AreEqual((2 + filledIn) * FrameSamples, played);
+    }
+
+    [TestMethod]
+    public void AfterABrokenPacketTheNextOnePlays()
+    {
+        using var buffer = new VoiceJitterBuffer();
+        buffer.AddSamples(Packet(1, [0x4B, 0xFF, 0xFF, 0xFF]));
+        buffer.AddSamples(Packet(2, []));
+        for (var i = 0; i < 20; i++) buffer.Read(TimeSpan.FromMilliseconds(10)).Dispose();
+
+        buffer.AddSamples(Packet(3, Encode()));
+        using var frame = buffer.Read(TimeSpan.FromMilliseconds(40));
+        Assert.AreEqual(FrameSamples, frame.Voice.Length);
+    }
+
+    /// <summary>One sample less in every buffer of a sound device is a gap that repeats hundreds of times a second.</summary>
+    [TestMethod]
+    [DataRow(16_000)]
+    [DataRow(44_100)]
+    [DataRow(48_000)]
+    public void SamplesSurviveBeingTurnedIntoTime(int sampleRate)
+    {
+        for (var samples = 0; samples < 10_000; samples++)
+            Assert.AreEqual(samples, AudioTime.OfSamples(samples, sampleRate).TotalSamples(sampleRate));
+    }
+
+    private static byte[] Encode()
+    {
+        using var encoder = OpusEncoder.Create(Constants.MIC_SAMPLE_RATE, 1, Application.Voip);
+        var pcm = Enumerable.Range(0, Constants.MIC_SEGMENT_FRAMES)
+            .Select(i => 0.1f * MathF.Sin(2 * MathF.PI * 440 * i / Constants.MIC_SAMPLE_RATE)).ToArray();
+        var encoded = new byte[4000];
+        return encoded[..encoder.Encode(pcm, encoded)];
+    }
+
+    private static ClientAudio Packet(ulong number, byte[] encoded)
+    {
+        return new ClientAudio { EncodedAudio = encoded, PacketNumber = number, Receivers = [] };
+    }
+}

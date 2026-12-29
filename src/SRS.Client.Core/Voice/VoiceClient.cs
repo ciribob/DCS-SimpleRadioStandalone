@@ -67,7 +67,7 @@ public sealed class VoiceClient : IDisposable
     {
         _connection.Connect();
         _receiver.Start();
-        _recording.Start(_session.Guid);
+        _recording.Start(_session.Id);
     }
 
     /// <summary>No more sound comes from it, so nothing else would end a transmission.</summary>

@@ -618,15 +618,6 @@ public class AudioManager : IHandle<SRClientUpdateMessage>, ITransmissionFrameSi
         {
             client.Value.Tick(duration);
         }
-
-        var radioMixers = _radioMixers;
-        if (radioMixers != null)
-        {
-            foreach (var radio in radioMixers)
-            {
-                radio.Advance(duration);
-            }
-        }
     }
 
     public void AddClientAudio(ClientAudio audio)

@@ -193,7 +193,7 @@ public sealed class RadioMixingProvider : ISampleProvider, ITransmissionFrameSin
             var hasIncomingAudio = segmentsToProcess.Count > 0;
 
             // #FIXME: Should copy into mixBuffer, and use that throughout as our primary mixdown here.
-            _toneProvider.Update(hasIncomingAudio || availableInBuffer > 0, ky58Tone, lastModulation);
+            _toneProvider.Update(hasIncomingAudio || availableInBuffer > 0, ky58Tone, radioId == 0 ? Modulation.INTERCOM : lastModulation);
             buffer = buffer.Slice(_toneProvider.Read(MemoryMarshal.AsBytes(buffer)) / sizeof(float));
 
             // Queue new audio (if any).
@@ -210,6 +210,7 @@ public sealed class RadioMixingProvider : ISampleProvider, ITransmissionFrameSin
 
                     var targetSpan = mixBuffer.AsSpan(availableInBuffer, longestSegmentLength);
                     targetSpan.Clear();
+                    var duration = Constants.SamplesToTimeSpan(longestSegmentLength, WaveFormat.SampleRate);
 
                     using var ambientNoiseBuffer = new PooledArray<float>(longestSegmentLength);
                     using var selfNoiseBuffer = new PooledArray<float>(longestSegmentLength);
@@ -218,6 +219,7 @@ public sealed class RadioMixingProvider : ISampleProvider, ITransmissionFrameSin
                     {
                         if (AmbientNoiseProvider != null && Radio.modulation.IsAnalog() && double.IsFinite(Radio.freq) && Radio.freq >= 100_000 /*100kHz*/)
                         {
+                            AmbientNoiseProvider.Advance(duration);
                             ambientNoiseBuffer.Length = AmbientNoiseProvider.Read(ambientNoiseBuffer.Span, Radio.freq);
                         }
                         else
@@ -227,6 +229,7 @@ public sealed class RadioMixingProvider : ISampleProvider, ITransmissionFrameSin
 
                         if (SelfNoiseProvider != null && !Radio.modulation.IsDigital())
                         {
+                            SelfNoiseProvider.Advance(duration);
                             selfNoiseBuffer.Length = SelfNoiseProvider.Read(selfNoiseBuffer.Span, Radio.freq);
                         }
                         else
@@ -409,11 +412,5 @@ public sealed class RadioMixingProvider : ISampleProvider, ITransmissionFrameSin
         // Do not change this code. Put cleanup code in 'Dispose(bool disposing)' method
         Dispose(disposing: true);
         GC.SuppressFinalize(this);
-    }
-
-    internal void Advance(TimeSpan duration)
-    {
-        SelfNoiseProvider?.Advance(duration);
-        AmbientNoiseProvider?.Advance(duration);
     }
 }

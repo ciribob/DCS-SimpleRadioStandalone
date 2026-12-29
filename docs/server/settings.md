@@ -34,7 +34,7 @@ Settings that turn something on or off are `true` or `false`.
 
 ## Test and lobby frequencies
 
-Both settings are lists of frequencies in MHz, separated by commas, such as `247.2,120.3`.
+Both settings are lists of frequencies in MHz, separated by commas, such as `247.2,120.313`.
 
 | Setting | Default | What it does |
 |---|---|---|

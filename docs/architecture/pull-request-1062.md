@@ -47,7 +47,8 @@ packets, pauses, jumps in the numbers and seven buffer sizes. What clients send 
 - **Player ids** are Guids. Valid is any 22 characters that stand for 16 bytes, so SkyEye and DCS Olympus work. A client with another id is
   ignored, in the player list and for voice; the others and the server settings still arrive (gcask's review, 29 December).
 - **MIDS tones** go by the modulation of the radio, no longer by what you last sent. That is what the rebuild did for #44.
-- **Lobby frequencies** are plain numbers in MHz, such as `250.213`: `1e3` or `(248)` in the list is ignored.
+- **Lobby frequencies** are plain numbers in MHz, such as `250.213`: `1e3` or `(248)` in the list is ignored. The rebuild
+  rounds them to whole hertz (#273). The tolerance is the same: exact on the client, less than 500 Hz on the server.
 - **HF noise** has no volume of its own any more.
 - **External Audio** sends with a timer of .NET, and waits 200 ms before it leaves.
 

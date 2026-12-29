@@ -12,6 +12,7 @@ public class SRClientListClient : SRClientBase
     public SRClientListClient(SRClientBase client)
     {
         this.AllowRecord = client.AllowRecord;
+        this.AllowIntercomRecord = client.AllowIntercomRecord;
         this.Coalition = client.Coalition;
         this.Name = client.Name;
         this.ClientGuid = client.ClientGuid;

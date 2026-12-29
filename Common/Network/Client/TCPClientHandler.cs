@@ -22,7 +22,8 @@ using Timer = System.Timers.Timer;
 namespace Ciribob.DCS.SimpleRadio.Standalone.Common.Network.Client;
 
 public class TCPClientHandler : IHandle<DisconnectRequestMessage>, IHandle<UnitUpdateMessage>,
-    IHandle<EAMConnectRequestMessage>, IHandle<GatewayUnitUpdateMessage>, IHandle<GatewayUnitDisconnectedMessage>
+    IHandle<EAMConnectRequestMessage>, IHandle<GatewayUnitUpdateMessage>, IHandle<GatewayUnitDisconnectedMessage>,
+    IHandle<RecordingConsentUpdateMessage>
 {
     private static readonly Logger Logger = LogManager.GetCurrentClassLogger();
 
@@ -130,6 +131,17 @@ public class TCPClientHandler : IHandle<DisconnectRequestMessage>, IHandle<UnitU
             await ClientRadioUpdatedAsync(message.UnitUpdate);
         else
             await ClientCoalitionUpdateAsync(message.UnitUpdate);
+    }
+
+    public async Task HandleAsync(RecordingConsentUpdateMessage message, CancellationToken cancellationToken)
+    {
+        var updated = _playerUnitState.DeepClone();
+        if (message.AllowRecord.HasValue)
+            updated.AllowRecord = message.AllowRecord.Value;
+        if (message.AllowIntercomRecord.HasValue)
+            updated.AllowIntercomRecord = message.AllowIntercomRecord.Value;
+
+        await ClientCoalitionUpdateAsync(updated);
     }
 
     private async Task CheckIfIdleTimeOutAsync()
@@ -268,6 +280,7 @@ public class TCPClientHandler : IHandle<DisconnectRequestMessage>, IHandle<UnitU
             || TimeSpan.FromTicks(DateTime.Now.Ticks - _lastSent).TotalSeconds > Constants.CLIENT_UPDATE_INTERVAL_LIMIT)
         {
             _playerUnitState.AllowRecord = updatedMetadata.AllowRecord;
+            _playerUnitState.AllowIntercomRecord = updatedMetadata.AllowIntercomRecord;
             _playerUnitState.Coalition = updatedMetadata.Coalition;
             _playerUnitState.Name = updatedMetadata.Name;
             _playerUnitState.Seat = updatedMetadata.Seat;
@@ -494,6 +507,7 @@ public class TCPClientHandler : IHandle<DisconnectRequestMessage>, IHandle<UnitU
         var updatedSrClient = networkMessage.Client;
 
         client.AllowRecord = updatedSrClient.AllowRecord;
+        client.AllowIntercomRecord = updatedSrClient.AllowIntercomRecord;
         client.ClientGuid = updatedSrClient.ClientGuid;
         client.Coalition = updatedSrClient.Coalition;
         client.LatLngPosition = updatedSrClient.LatLngPosition;

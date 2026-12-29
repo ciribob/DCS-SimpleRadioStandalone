@@ -47,6 +47,8 @@ public class SRClientBase : PropertyChangedBaseClass
 
     public bool AllowRecord { get; set; }
 
+    public bool AllowIntercomRecord { get; set; }
+
     public int Seat { get; set; }
 
     public PlayerRadioInfoBase RadioInfo { get; set; }
@@ -54,6 +56,8 @@ public class SRClientBase : PropertyChangedBaseClass
     public LatLngPosition LatLngPosition { get; set; }
 
     [JsonIgnore] public string AllowRecordingStatus => AllowRecord ? "R" : "-";
+
+    [JsonIgnore] public string AllowIntercomRecordingStatus => AllowRecord && AllowIntercomRecord ? "ICS" : "-";
 
     [JsonIgnore] public bool Muted { get; set; }
 
@@ -116,7 +120,7 @@ public class SRClientBase : PropertyChangedBaseClass
         if (ReferenceEquals(this, other)) return true;
         if (other.GetType() != GetType()) return false;
 
-        if (usePosition && !LatLngPosition.Equals(other.LatLngPosition)) return false;
+        if (usePosition && !Equals(LatLngPosition, other.LatLngPosition)) return false;
 
         return Coalition == other.Coalition
                && Seat == other.Seat
@@ -124,6 +128,7 @@ public class SRClientBase : PropertyChangedBaseClass
                && DISEntityId == other.DISEntityId
                //RadioInfo is ignored!
                && AllowRecord == other.AllowRecord
+               && AllowIntercomRecord == other.AllowIntercomRecord
                && ClientGuid == other.ClientGuid;
     }
 
@@ -135,6 +140,7 @@ public class SRClientBase : PropertyChangedBaseClass
             LatLngPosition = LatLngPosition?.DeepClone(),
             Name = Name,
             AllowRecord = AllowRecord,
+            AllowIntercomRecord = AllowIntercomRecord,
             Seat = Seat,
             ClientGuid = ClientGuid,
             Coalition = Coalition,

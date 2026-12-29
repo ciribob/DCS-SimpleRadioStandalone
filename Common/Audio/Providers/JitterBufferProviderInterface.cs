@@ -18,7 +18,7 @@ public sealed class JitterBufferProviderInterface : IDisposable
     public static readonly TimeSpan JITTER_MS = TimeSpan.FromMilliseconds(400);
 
     private static readonly Logger Logger = LogManager.GetCurrentClassLogger();
-    private readonly ClientAudioJitter _jitter = new(Constants.OUTPUT_AUDIO_LENGTH_MS);
+    private readonly ClientAudioJitter _jitter = new((int)Constants.OutputAudioDuration.TotalMilliseconds);
     private readonly OpusDecoder _decoder = OpusDecoder.Create(Constants.OUTPUT_SAMPLE_RATE, 1);
 
     // For decoder stability, we cache the decoded samples.
@@ -90,7 +90,12 @@ public sealed class JitterBufferProviderInterface : IDisposable
             // If we're entering here, then we've drained any pending audio.
             // Hydrate from the jitter queue best we can.
             var destination = samples.Slice(totalDecoded);
-            var desiredDuration = Constants.SamplesToTimeSpan(destination.Length, _decoder.OutputSamplingRate);
+            // The jitter buffer conceals losses in whole packets. Never ask it for less than
+            // one packet: small device reads would round down to nothing. The remainder is
+            // decoded into _samples and handed out on the following reads.
+            var requestedDuration = Constants.SamplesToTimeSpan(destination.Length, _decoder.OutputSamplingRate);
+            var packetDuration = Constants.OutputAudioDuration;
+            var desiredDuration = requestedDuration > packetDuration ? requestedDuration : packetDuration;
             switch (Get(desiredDuration, out var packet))
             {
                 case ClientAudioJitter.Status.OK:

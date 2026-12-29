@@ -9,7 +9,8 @@ public static class Constants
     public const int MIC_INPUT_AUDIO_LENGTH_MS = 40;
     public const int MIC_SEGMENT_FRAMES = MIC_SAMPLE_RATE / 1_000 * MIC_INPUT_AUDIO_LENGTH_MS;
     public const int OUTPUT_SAMPLE_RATE = 48_000;
-    public const int OUTPUT_AUDIO_LENGTH_MS = 40;
+    private const int OUTPUT_AUDIO_LENGTH_MS = 40;
+    public static readonly TimeSpan OutputAudioDuration = TimeSpan.FromMilliseconds(OUTPUT_AUDIO_LENGTH_MS);
     public const int OUTPUT_SEGMENT_FRAMES = OUTPUT_SAMPLE_RATE / 1_000 * OUTPUT_AUDIO_LENGTH_MS;
     public static readonly TimeSpan OUTPUT_LATENCY = TimeSpan.FromMilliseconds(40);
     public const int JITTER_BUFFER = 50; //in milliseconds

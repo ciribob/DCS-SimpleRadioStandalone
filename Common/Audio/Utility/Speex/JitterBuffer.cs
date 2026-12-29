@@ -215,8 +215,7 @@ namespace Ciribob.DCS.SimpleRadio.Standalone.Common.Audio.Utility.Speex
         public JitterBuffer(int step_size)
         {
             delay_step = step_size;
-            // Sound devices ask for less than a packet at a time: with whole packets, 10 ms would round down to nothing.
-            concealment_size = 1;
+            concealment_size = step_size;
             MaxLateRate = 4;
             Reset();
         }

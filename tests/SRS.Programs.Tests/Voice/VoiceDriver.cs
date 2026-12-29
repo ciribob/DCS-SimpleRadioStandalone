@@ -131,7 +131,7 @@ internal sealed class VoiceDriver : IDisposable
     }
 
     public void Play(ClientAudio audio) => ((IVoiceOutput)_mixer).Play(audio);
-    public void RemoveSender(string guid) => _mixer.RemoveSender(ShortGuid.Decode(guid));
+    public void RemoveSender(string guid) => _mixer.RemoveSender(ShortGuid.Decode(guid.PadRight(22, '-')));
 
     /// <summary>What goes to the speakers next: 48 kHz, stereo.</summary>
     public float[] Hear(int milliseconds)

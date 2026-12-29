@@ -2,7 +2,7 @@
 
 gcask's [#1062](https://github.com/ciribob/DCS-SimpleRadioStandalone/pull/1062) reworks the sound of SRS, and
 [#1063](https://github.com/ciribob/DCS-SimpleRadioStandalone/pull/1063) has our fixes for it. The maintainer decided on 28 December 2026
-that gcask's logic comes before that of the rebuild, and a day later that both count as merged. This is what came over, up to `3b6b162c`
+that gcask's logic comes before that of the rebuild, and a day later that both count as merged. This is what came over, up to `4b26493f`
 of the branch `fixes/2.5-audio`, and where the rebuild differs on purpose. Both are still open: later changes have to be compared again.
 Everything was taken over by hand, nothing was merged. The rebuild already had what
 [#1064](https://github.com/ciribob/DCS-SimpleRadioStandalone/pull/1064) fixes.
@@ -44,7 +44,8 @@ packets, pauses, jumps in the numbers and seven buffer sizes. What clients send 
 - **Calls without the right key** light up the radio, with the name of the caller, as in 2.5.0.0.
 - **Lobby frequencies** have no noise and no filter if the server asks for no effects there.
 - **Without a position**, a caller is as loud and noisy as with the distance limit off.
-- **Player ids** are Guids. Text that isn't a ShortGuid gets a Guid from its hash.
+- **Player ids** are Guids. Valid is any 22 characters that stand for 16 bytes, so SkyEye and DCS Olympus work. A client with another id is
+  ignored, in the player list and for voice; the others and the server settings still arrive (gcask's review, 29 December).
 - **HF noise** has no volume of its own any more.
 - **External Audio** sends with a timer of .NET, and waits 200 ms before it leaves.
 

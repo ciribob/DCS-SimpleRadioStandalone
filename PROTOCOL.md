@@ -203,7 +203,7 @@ The client object describes one client's identity, metadata, and radio state. It
 
 | Member | Type | Presence | Meaning |
 | --- | --- | --- | --- |
-| `ClientGuid` | string | required | Opaque client identity: exactly 22 ASCII characters. |
+| `ClientGuid` | string | required | Client identity: exactly 22 characters of `A-Z a-z 0-9 - _`. The reference client ignores clients with any other id. |
 | `Name` | string | required | Display name. |
 | `Coalition` | number | required | `0` spectator, `1` red, `2` blue. |
 | `AllowRecord` | boolean | required | Whether the client permits voice recording. |
@@ -561,8 +561,9 @@ MUST be discarded.
   datagram whose count exceeds `RETRANSMISSION_NODE_LIMIT` (Section 4.7).
 
 GUIDs
-: Both GUIDs are 22 ASCII characters with no terminator. They are opaque identifiers; peers MUST
-  NOT require them to decode to a particular binary representation.
+: Both GUIDs are 22 characters of `A-Z a-z 0-9 - _` with no terminator, which is base64 (with `-` and `_`)
+  of 16 bytes without its padding. A receiver MAY ignore voice with any other GUID, as the reference client
+  does. It MUST NOT require the characters to be what it would write for those bytes itself.
 
   The final 22 bytes identify the sender of this datagram. The server uses this GUID to look up
   the client, and it changes when a packet is relayed.
@@ -858,7 +859,8 @@ and `RadioData.Name` are lower-cased, stripped of non-alphanumeric characters, a
   The decoder reads `PacketLength` into a property that no consumer reads and never validates it.
   The client's receive path requires at least 73 bytes before decoding.
 - GUIDs are generated with `ShortGuid`: base64 of the 16 GUID bytes, `/` replaced by `_`, `+`
-  replaced by `-`, truncated to 22 characters. Peers treat the result as opaque.
+  replaced by `-`, truncated to 22 characters. The client keeps the 16 bytes of the ids of others, and ignores
+  clients whose id doesn't stand for 16 bytes. The server treats ids as opaque text.
 - A relay constructs a new datagram using the relay radio's `freq`, `modulation`, its `encKey`
   when `enc` is true (otherwise `0`), its own `UnitId`, and `RetransmissionCount + 1`.
 

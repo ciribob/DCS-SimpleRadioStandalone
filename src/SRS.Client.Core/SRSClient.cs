@@ -288,7 +288,7 @@ public sealed class SRSClient : ISRSClient
 
         private Task OnClientChangedAsync(ClientData client, bool there)
         {
-            if (!there) _voice?.Mixer.RemoveSender(ShortGuid.Decode(client.ClientGuid));
+            if (!there && ShortGuid.TryDecode(client.ClientGuid, out var sender)) _voice?.Mixer.RemoveSender(sender);
             return RaiseAsync(_client.ClientChanged, handler => handler(client, there));
         }
 

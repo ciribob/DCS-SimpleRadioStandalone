@@ -71,7 +71,9 @@ internal sealed class VoiceReceiver(
         if (!radios.IsCurrent()) return;
 
         var packet = UDPVoicePacket.DecodeVoicePacket(bytes);
-        if (packet?.Guid == null) return;
+        if (packet == null || !ShortGuid.TryDecode(packet.Guid, out var sender)
+                           || !ShortGuid.TryDecode(packet.OriginalClientGuid, out var originalSender))
+            return; // not a valid client, see ServerConnection
 
         // the same settings for the whole packet
         var server = session.Server.Current;
@@ -88,8 +90,8 @@ internal sealed class VoiceReceiver(
 
         output.Play(new ClientAudio
         {
-            ClientGuid = ShortGuid.Decode(packet.Guid),
-            OriginalClientGuid = ShortGuid.Decode(packet.OriginalClientGuid),
+            ClientGuid = sender,
+            OriginalClientGuid = originalSender,
             EncodedAudio = packet.AudioPart1Bytes,
             PacketNumber = packet.PacketNumber,
             UnitId = packet.UnitId,

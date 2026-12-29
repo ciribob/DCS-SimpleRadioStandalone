@@ -301,7 +301,7 @@ public class ServerConnection
             case NetworkMessage.MessageType.RADIO_UPDATE:
             case NetworkMessage.MessageType.UPDATE:
                 if (message.ServerSettings != null) _serverSettings.Decode(message.ServerSettings);
-                await RaiseClientAsync(Update(message), true);
+                if (HasValidId(message.Client!)) await RaiseClientAsync(Update(message), true);
                 break;
             case NetworkMessage.MessageType.SYNC:
                 await SynchroniseAsync(message);
@@ -336,6 +336,15 @@ public class ServerConnection
         }
     }
 
+    /// <summary>A client without one is ignored.</summary>
+    private static bool HasValidId(ClientData client)
+    {
+        if (ShortGuid.TryDecode(client.ClientGuid, out _)) return true;
+
+        Logger.Warn($"Ignoring a client with an invalid id: {client.ClientGuid}");
+        return false;
+    }
+
     /// <summary>What the server says about one client, who may be new.</summary>
     private RemoteClient Update(NetworkMessage message)
     {
@@ -364,6 +373,9 @@ public class ServerConnection
         {
             foreach (var client in message.Clients ?? [])
             {
+                // only this one: the others and the server settings still count
+                if (!HasValidId(client)) continue;
+
                 var known = _clients[client.ClientGuid] = new RemoteClient(client);
                 await RaiseClientAsync(known, true);
             }

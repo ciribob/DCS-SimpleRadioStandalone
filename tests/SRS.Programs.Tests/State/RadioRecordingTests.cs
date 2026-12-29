@@ -349,7 +349,7 @@ public class RadioRecordingTests
         radios[3] = new RadioData { freq = 1030100000, modulation = Modulation.MIDS };
         return new RemoteClient
         {
-            ClientGuid = "client" + random.Next(6), Coalition = random.Next(3),
+            ClientGuid = $"client{random.Next(6)}".PadRight(22, '-'), Coalition = random.Next(3),
             RadioInfo = new PlayerRadioData { radios = radios, unitId = 77 }
         };
     }

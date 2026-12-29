@@ -1,5 +1,4 @@
 using System;
-using System.Linq;
 using Microsoft.VisualStudio.TestTools.UnitTesting;
 using SRS.Client.Net;
 using SRS.Protocol;
@@ -11,17 +10,35 @@ namespace SRS.Client.Tests.Connection;
 public class ClientIdTests
 {
     [TestMethod]
-    [DataRow("X6IN9-DKHECHnOB-YScQ4w")]
-    [DataRow("not a guid")] // programs other than SRS may do this
-    [DataRow("!!!!!!!!!!!!!!!!!!!!!!")]
-    [DataRow("1becae55-7c5d-4397-a623-dae3cb6dfefd")]
-    public void AnyTextIsAnId(string id)
+    [DataRow("X6IN9-DKHECHnOB-YScQ4w", DisplayName = "SRS")]
+    [DataRow("8Y4ACdQxDBZgKPnnGZNvuz", DisplayName = "SkyEye: base57")]
+    [DataRow("q7Lk2MxZ0aPvB9sTnR4yHd", DisplayName = "DCS Olympus: any letters and digits")]
+    public void AValidIdIsFound(string id)
     {
         var clients = new ConnectedClients { [id] = new RemoteClient(new ClientData { ClientGuid = id, Name = "Ann" }) };
         Assert.AreEqual("Ann", clients[ShortGuid.Decode(id)].Name);
+        Assert.IsTrue(clients.ContainsKey(id));
         Assert.IsTrue(clients.TryRemove(id, out _));
         Assert.IsFalse(clients.TryGetValue(id, out _));
-        Assert.IsFalse(clients.TryGetValue(null, out _));
+    }
+
+    [TestMethod]
+    [DataRow(null)]
+    [DataRow("")]
+    [DataRow("not a guid")]
+    [DataRow("not a guid, but 22 lng")]
+    [DataRow("!!!!!!!!!!!!!!!!!!!!!!")]
+    [DataRow("X6IN9-DKHECHnOB-YScQ4", DisplayName = "too short")]
+    [DataRow("X6IN9-DKHECHnOB-YScQ4w==", DisplayName = "with padding")]
+    [DataRow("1becae55-7c5d-4397-a623-dae3cb6dfefd")]
+    public void AnInvalidIdIsRefused(string id)
+    {
+        var clients = new ConnectedClients();
+        Assert.IsFalse(ShortGuid.TryDecode(id, out _));
+        Assert.ThrowsExactly<FormatException>(() => ShortGuid.Decode(id));
+        Assert.IsFalse(clients.TryGetValue(id, out _));
+        Assert.IsFalse(clients.TryRemove(id, out _));
+        Assert.IsFalse(clients.ContainsKey(id));
     }
 
     [TestMethod]
@@ -32,14 +49,5 @@ public class ClientIdTests
             var guid = Guid.NewGuid();
             Assert.AreEqual(guid, ShortGuid.Decode(ShortGuid.Encode(guid)));
         }
-    }
-
-    /// <summary>The first two stand for the same 16 bytes.</summary>
-    [TestMethod]
-    public void OtherIdsAreKeptApart()
-    {
-        string[] ids = ["0123456789012345678901", "0123456789012345678902", "not a guid", "Not a guid"];
-        Assert.AreEqual(ids.Length, ids.Select(ShortGuid.Decode).Distinct().Count());
-        foreach (var id in ids) Assert.AreEqual(ShortGuid.Decode(id), ShortGuid.Decode(id));
     }
 }

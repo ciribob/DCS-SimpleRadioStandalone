@@ -289,7 +289,7 @@ public class OverlayRecordingTests
     private static RemoteClient Other(string guid, double frequency, Modulation modulation)
     {
         var client = new RemoteClient
-            { ClientGuid = guid, Name = guid, Coalition = 2, RadioInfo = new PlayerRadioData() };
+            { ClientGuid = guid.PadRight(22, '-'), Name = guid, Coalition = 2, RadioInfo = new PlayerRadioData() };
         client.RadioInfo.radios[1].freq = frequency;
         client.RadioInfo.radios[1].modulation = modulation;
         return client;

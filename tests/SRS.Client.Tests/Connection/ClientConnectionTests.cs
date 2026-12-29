@@ -54,6 +54,25 @@ public class ClientConnectionTests
     }
 
     [TestMethod]
+    [DataRow("not a guid")]
+    [DataRow(null)]
+    public void OnlyTheClientWithAnInvalidIdIsIgnored(string id)
+    {
+        var odd = Player("odd", "Odd");
+        odd.ClientGuid = id;
+        Join(new Dictionary<string, string> { ["LOS_ENABLED"] = "true" }, Player("a", "Anna"), odd, Player("b", "Ben"));
+        Assert.IsTrue(_client.Settings.LineOfSightEnabled);
+
+        // more often than messages may be unreadable
+        for (var i = 0; i < 10; i++) _client.Send(new NetworkMessage { MsgType = MessageType.UPDATE, Client = odd });
+        _client.Send(new NetworkMessage { MsgType = MessageType.CLIENT_DISCONNECT, Client = odd });
+        Send(MessageType.UPDATE, Player("a", "Anna 2"), "client Anna 2");
+
+        CollectionAssert.AreEquivalent(new[] { "Anna 2", "Ben" }, _client.Clients.Select(c => c.Name).ToArray());
+        Assert.AreEqual("connected,client Anna,client Ben,settings,client Anna 2", string.Join(",", _client.Events));
+    }
+
+    [TestMethod]
     public void UpdatesChangeTheListedClient()
     {
         Join([], Player("a", "Anna", 251e6));
@@ -269,7 +288,7 @@ public class ClientConnectionTests
         {
             var message = _client.Receive();
             Assert.AreEqual(type, message.MsgType);
-            Assert.AreEqual("dummy", message.Client.ClientGuid);
+            Assert.AreEqual(Id("dummy"), message.Client.ClientGuid);
             Assert.IsTrue(message.Client.GatewayClient);
             Assert.AreEqual(radios, message.Client.RadioInfo != null);
         }
@@ -296,7 +315,7 @@ public class ClientConnectionTests
         _client.Connect();
         var sync = _client.Receive();
         Assert.AreEqual(MessageType.SYNC, sync.MsgType);
-        Assert.AreEqual("me", sync.Client.ClientGuid);
+        Assert.AreEqual(Id("me"), sync.Client.ClientGuid);
         Assert.AreEqual(SRSVersion.Current, sync.Version);
         _client.WaitForEvent("connected");
     }
@@ -315,11 +334,13 @@ public class ClientConnectionTests
         _client.WaitForEvent(expectedEvent);
     }
 
+    private static string Id(string name) => name.PadRight(22, '-');
+
     private static ClientData Player(string guid, string name, double frequency = 1)
     {
         var client = new ClientData
         {
-            ClientGuid = guid, Name = name, Coalition = 1, RadioInfo = new PlayerRadioData(),
+            ClientGuid = Id(guid), Name = name, Coalition = 1, RadioInfo = new PlayerRadioData(),
             LatLngPosition = new LatLngPosition { lat = 41.5, lng = 42, alt = 1000 }
         };
         client.RadioInfo.radios[1] = new RadioData { freq = frequency, modulation = Modulation.AM };

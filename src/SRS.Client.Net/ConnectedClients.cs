@@ -7,7 +7,7 @@ using SRS.Protocol;
 
 namespace SRS.Client.Net;
 
-/// <summary>The clients on the server this client is connected to, by their GUID. With an id as text, any text will do.</summary>
+/// <summary>The clients on the server this client is connected to, by their GUID. Nobody has an id that isn't a ShortGuid.</summary>
 public sealed class ConnectedClients : INotifyPropertyChanged
 {
     public ConcurrentDictionary<Guid, RemoteClient> Clients { get; } = new();
@@ -40,9 +40,11 @@ public sealed class ConnectedClients : INotifyPropertyChanged
 
     public bool TryRemove(string key, [MaybeNullWhen(false)] out RemoteClient value)
     {
-        var result = Clients.TryRemove(ShortGuid.Decode(key), out value);
-        if (result) NotifyAll();
-        return result;
+        value = null;
+        if (!ShortGuid.TryDecode(key, out var guid) || !Clients.TryRemove(guid, out value)) return false;
+
+        NotifyAll();
+        return true;
     }
 
     public void Clear()
@@ -53,7 +55,8 @@ public sealed class ConnectedClients : INotifyPropertyChanged
 
     public bool TryGetValue(string? key, [MaybeNullWhen(false)] out RemoteClient value)
     {
-        return Clients.TryGetValue(ShortGuid.Decode(key), out value);
+        value = null;
+        return ShortGuid.TryDecode(key, out var guid) && Clients.TryGetValue(guid, out value);
     }
 
     public bool TryGetValue(Guid key, [MaybeNullWhen(false)] out RemoteClient value)
@@ -63,6 +66,6 @@ public sealed class ConnectedClients : INotifyPropertyChanged
 
     public bool ContainsKey(string key)
     {
-        return Clients.ContainsKey(ShortGuid.Decode(key));
+        return ShortGuid.TryDecode(key, out var guid) && Clients.ContainsKey(guid);
     }
 }

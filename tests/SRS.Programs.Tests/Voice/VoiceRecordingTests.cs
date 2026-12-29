@@ -156,6 +156,37 @@ public class VoiceRecordingTests
         }
     }
 
+    [TestMethod]
+    [DataRow("not a guid, but 22 lng", "Ben")]
+    [DataRow("Ben", "not a guid, but 22 lng")]
+    public void VoiceWithAnInvalidIdIsIgnored(string sender, string original)
+    {
+        _voice.Server(new Dictionary<string, string> { ["LOS_ENABLED"] = "false", ["DISTANCE_ENABLED"] = "false" });
+        _voice.Change(radios =>
+        {
+            for (var i = 0; i < MarkerRadio; i++) radios.radios[i] = new Radio { modulation = Modulation.DISABLED };
+            radios.radios[1] = new Radio { freq = 251e6, modulation = Modulation.AM, volume = 1 };
+            radios.radios[MarkerRadio] = new Radio { freq = MarkerFrequency, modulation = Modulation.AM };
+            radios.LastUpdate = MonotonicClock.Ticks;
+        });
+
+        _voice.Receive(Call(sender, original));
+        Assert.IsEmpty(WaitUntilHandled());
+        _voice.Receive(Call("Ben", "Ben"));
+        Assert.HasCount(1, WaitUntilHandled());
+
+        static UDPVoicePacket Call(string sender, string original)
+        {
+            return new UDPVoicePacket
+            {
+                GuidBytes = Encoding.ASCII.GetBytes(Guid(sender)),
+                OriginalClientGuidBytes = Encoding.ASCII.GetBytes(Guid(original)),
+                AudioPart1Bytes = [1, 2, 3], AudioPart1Length = 3, Frequencies = [251e6],
+                Modulations = [(byte)Modulation.AM], Encryptions = [0], UnitId = 1, PacketNumber = 1
+            };
+        }
+    }
+
     private void RandomSetup(Random random)
     {
         _voice.Change(radios => RandomRadios(radios, random));

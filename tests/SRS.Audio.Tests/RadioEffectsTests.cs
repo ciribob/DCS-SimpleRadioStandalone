@@ -226,9 +226,10 @@ public class RadioEffectsTests
     {
         var audio = new PooledArray<float>(voice.Length);
         voice.CopyTo(audio.Span);
+        var id = ShortGuid.Decode(sender.PadRight(22, '-'));
         return new TransmissionFrame
         {
-            Guid = ShortGuid.Decode(sender), OriginalClientGuid = ShortGuid.Decode(sender), Audio = audio,
+            Guid = id, OriginalClientGuid = id, Audio = audio,
             Receiver = new ClientAudioReceiver
             {
                 Modulation = modulation, Encryption = encryption, Frequency = frequency, Volume = 1, Decryptable = true,

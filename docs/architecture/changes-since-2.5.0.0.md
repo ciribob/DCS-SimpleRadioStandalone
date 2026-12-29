@@ -260,6 +260,7 @@ Voice for radios that are switched off is no longer passed on by the server.
 | The order of the settings in a new `global.cfg` | Game and window settings come after the others. Names and values are the same | | Internal | Automated: `ClientSettingsStoreTests` | |
 | The name of another player's cockpit sound can be any path | Only letters, digits, `-` and `_`. Own sounds with other characters in their names aren't played any more | 228 | Agreed | Tests | |
 | One faulty or hostile program can stop all voice, or keep others from joining | Its message is corrected or ignored | 151 | Fix | Automated | |
+| Another program can use any text as the id of its client | It needs 22 characters that stand for 16 bytes, as SRS, SkyEye and DCS Olympus use. Anybody else is missing from the list and not heard | | Agreed (pull request 1063) | Automated: `ClientIdTests` | |
 | A gateway's client with fewer than 11 radios is refused | It is accepted | 141 | Fix | Only for other gateway programs | |
 | Names of classes in `clientlog.txt` and `serverlog.txt` start with `Ciribob.DCS.SimpleRadio.Standalone` | Those of the libraries start with `SRS.`. An own `NLog.config` with rules by name needs changing | | Internal | Read a log | |
 | The message about a sound output error has a "Close" button | "OK" | | Internal | Choose an output that is in use | |

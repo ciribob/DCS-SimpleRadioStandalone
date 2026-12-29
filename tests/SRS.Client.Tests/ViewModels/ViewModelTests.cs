@@ -233,15 +233,15 @@ public class ViewModelTests
 
         var ben = list.Clients[1];
         ben.ToggleMuteCommand.Execute(null);
-        Assert.IsTrue(ben.IsMuted && _session.Clients["2"].Muted);
+        Assert.IsTrue(ben.IsMuted && _session.Clients[Id("2")].Muted);
         list.Clients[2].ToggleMuteCommand.Execute(null);
         Assert.IsFalse(list.Clients[2].IsMuted, "Muted themself");
 
-        _session.Clients["2"].AllowRecord = true;
+        _session.Clients[Id("2")].AllowRecord = true;
         list.Refresh();
         Assert.AreSame(ben, list.Clients[1], "The rows were replaced although nobody came or went");
         Assert.AreEqual("R", ben.Recording);
-        _session.Clients.TryRemove("3", out _);
+        _session.Clients.TryRemove(Id("3"), out _);
         list.Refresh();
         Assert.AreEqual("Ben Me zoe ---", string.Join(' ', list.Clients.Select(c => c.Name)));
     }
@@ -288,11 +288,13 @@ public class ViewModelTests
             { ["ALLOW_INSTRUCTOR_MODE"] = allowed.ToString(), ["EXTERNAL_AWACS_MODE"] = "true" });
     }
 
+    private static string Id(string name) => name.PadRight(22, '-');
+
     private void Add(string guid, string name, int side, uint unit, string aircraft)
     {
-        _session.Clients[guid] = new RemoteClient
+        _session.Clients[Id(guid)] = new RemoteClient
         {
-            ClientGuid = guid, Name = name, Coalition = side,
+            ClientGuid = Id(guid), Name = name, Coalition = side,
             RadioInfo = new PlayerRadioData { unitId = unit, unit = aircraft }
         };
     }

@@ -120,8 +120,9 @@ internal sealed class GameDriver : IDisposable
 
     public static RemoteClient OtherClient(string guid, LatLngPosition position)
     {
-        return TestClient.Session.Clients[guid] = new RemoteClient
-            { ClientGuid = guid, Name = guid, LatLngPosition = position };
+        var id = guid.PadRight(22, '-');
+        return TestClient.Session.Clients[id] = new RemoteClient
+            { ClientGuid = id, Name = guid, LatLngPosition = position };
     }
 
     // the programs

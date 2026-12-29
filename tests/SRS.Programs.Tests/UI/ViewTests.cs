@@ -46,6 +46,7 @@ public class ViewTests
     [TestMethod]
     public void EveryBindingFindsItsProperty()
     {
+        const string Other = "view------------------";
         var folder = Directory.CreateTempSubdirectory("srs-views-");
         var errors = new StringWriter();
         var listener = new TextWriterTraceListener(errors);
@@ -55,7 +56,7 @@ public class ViewTests
         try
         {
             File.WriteAllLines(Path.Combine(folder.FullName, "FavouriteServers.csv"), ["One,1.1.1.1,True,"]);
-            Session.Clients["view"] = new RemoteClient { ClientGuid = "view", Name = "Anna", Coalition = 2 };
+            Session.Clients[Other] = new RemoteClient { ClientGuid = Other, Name = "Anna", Coalition = 2 };
             RunOnUIThread(() =>
             {
                 Show(new Window

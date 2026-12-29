@@ -171,7 +171,7 @@ public class GameTrafficTests
     public void DCSIsAskedAboutTerrainInGroupsOfTen()
     {
         using var game = new GameDriver();
-        for (var i = 0; i < 12; i++) GameDriver.OtherClient($"client {i:00}", Tbilisi);
+        for (var i = 0; i < 12; i++) GameDriver.OtherClient($"client-{i:00}-------------", Tbilisi);
         GameDriver.OtherClient("nowhere", new LatLngPosition());
         GameDriver.OtherClient(game.Guid, Tbilisi);
         game.Player.Side.LngLngPosition = new LatLngPosition { lat = 42, lng = 42, alt = 100 };
@@ -185,7 +185,7 @@ public class GameTrafficTests
         CollectionAssert.AreEquivalent(new[] { 10, 2 }, requests.Select(r => r.Count).ToList());
         Assert.AreEqual("""{"id":"ID","lat":41.7,"lng":44.8,"alt":500}""",
             requests[0][0].GetRawText().Replace(requests[0][0].GetProperty("id").GetString()!, "ID"));
-        CollectionAssert.AreEquivalent(Enumerable.Range(0, 12).Select(i => $"client {i:00}").ToList(),
+        CollectionAssert.AreEquivalent(Enumerable.Range(0, 12).Select(i => $"client-{i:00}-------------").ToList(),
             requests.SelectMany(r => r).Select(r => r.GetProperty("id").GetString()).ToList());
     }
 
@@ -194,7 +194,7 @@ public class GameTrafficTests
     {
         using var game = new GameDriver();
         var client = GameDriver.OtherClient("Anna", Tbilisi);
-        game.LineOfSight("""[{"id":"gone","los":1},{"id":"Anna","los":0.25}]""", () => client.LineOfSightLoss > 0);
+        game.LineOfSight("""[{"id":"gone","los":1},{"id":"Anna------------------","los":0.25}]""", () => client.LineOfSightLoss > 0);
         Assert.AreEqual(0.25f, client.LineOfSightLoss);
     }
 
@@ -243,11 +243,11 @@ public class GameTrafficTests
         game.LotATC(Controller(45, 39, 34, null), () => game.Player.PositionSource.IsConnected);
 
         Assert.AreEqual(
-            """{"long1":39,"lat1":45,"alt1":84,"lat2":41.7,"long2":44.8,"alt2":500,"clientId":"Anna"}""" + "\n",
+            """{"long1":39,"lat1":45,"alt1":84,"lat2":41.7,"long2":44.8,"alt2":500,"clientId":"Anna------------------"}""" + "\n",
             GameDriver.Receive(game.LotATCLineOfSight));
 
-        game.LotATC("""{"los":{"clientId":"Anna","see":false}}""", () => client.LineOfSightLoss == 1);
-        game.LotATC("""{"los":{"clientId":"Anna","see":true}}""", () => client.LineOfSightLoss == 0);
+        game.LotATC("""{"los":{"clientId":"Anna------------------","see":false}}""", () => client.LineOfSightLoss == 1);
+        game.LotATC("""{"los":{"clientId":"Anna------------------","see":true}}""", () => client.LineOfSightLoss == 0);
     }
 
     [TestMethod]

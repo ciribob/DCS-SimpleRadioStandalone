@@ -21,7 +21,8 @@ public static class Constants
 
     extension(TimeSpan span)
     {
-        public int TotalSamples(int sampleRate) => (int)(span.TotalMilliseconds * sampleRate / 1_000);
+        // Rounded, as a TimeSpan can't hold every number of samples: 448 at 48 kHz would come back as 447.
+        public int TotalSamples(int sampleRate) => (int)Math.Round(span.TotalMilliseconds * sampleRate / 1_000);
     }
 
     public static TimeSpan SamplesToTimeSpan(int samples, int sampleRate)

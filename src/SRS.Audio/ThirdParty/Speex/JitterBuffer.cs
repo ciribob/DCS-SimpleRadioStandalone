@@ -341,30 +341,6 @@ internal sealed class JitterBuffer<T>
         }
     }
 
-    /// <summary>SRS: what is missing before the next packet. Null if there is no packet that can still be played.</summary>
-    public long? Gap
-    {
-        get
-        {
-            long? gap = null;
-            foreach (var packet in packets)
-                if (packet != null && (reset_state || packet.timestamp + packet.span > pointer_timestamp))
-                {
-                    if (reset_state) return 0;
-                    var ahead = Math.Max(0, packet.timestamp - pointer_timestamp);
-                    if (gap == null || ahead < gap) gap = ahead;
-                }
-
-            return gap;
-        }
-    }
-
-    /// <summary>SRS: goes on later, without what is missing.</summary>
-    public void Skip(long span)
-    {
-        pointer_timestamp += span;
-    }
-
     /// <summary>
     /// Get one packet from the jitter buffer
     /// </summary>

@@ -2,7 +2,7 @@
 
 gcask's [#1062](https://github.com/ciribob/DCS-SimpleRadioStandalone/pull/1062) reworks the sound of SRS, and
 [#1063](https://github.com/ciribob/DCS-SimpleRadioStandalone/pull/1063) has our fixes for it. The maintainer decided on 28 December 2026
-that gcask's logic comes before that of the rebuild, and a day later that both count as merged. This is what came over, up to `9ef7717d`
+that gcask's logic comes before that of the rebuild, and a day later that both count as merged. This is what came over, up to `60a83c25`
 of the branch `fixes/2.5-audio`, and where the rebuild differs on purpose. Both are still open: later changes have to be compared again.
 Everything was taken over by hand, nothing was merged. The rebuild already had what
 [#1064](https://github.com/ciribob/DCS-SimpleRadioStandalone/pull/1064) fixes.
@@ -35,7 +35,12 @@ packets, pauses, jumps in the numbers and seven buffer sizes. What clients send 
 - **Voice during a start tone** is mixed on top of each other, so the first 300 ms of a call with the KY-58 tone are garbled. Known, and for
   later (#272). Until 29 December the rebuild played the tone first; that is in commit `310be17c`.
 - **Going back to 2.5.0.0** leaves everyone almost silent: the new loudness has the name of the old one, and is next to nothing there.
-- **Lost packets:** up to 400 ms are filled in. With more missing, the next packet plays at once.
+- **The jitter buffer** is gcask's, with three additions: missing voice is made up in steps of 1 ms, a packet that can't be decoded only
+  resets the buffer of its sender, and a lock keeps somebody who leaves from freeing a decoder in use. What missing voice there is, is made
+  up in full, so after a jump in the packet numbers that sender isn't heard for as long as the jump is (#229). After a hiccup a few packets
+  can be lost: 5 of 100 in a simulation of 200 ms.
+- **An open microphone** doesn't fall behind: under 0.1 s of delay in 6 simulated hours with a sender whose sound card runs 0.03% fast, and
+  a stall of 400 ms is made up again (#188).
 - **Calls without the right key** light up the radio, with the name of the caller, as in 2.5.0.0.
 - **Lobby frequencies** have no noise and no filter if the server asks for no effects there.
 - **Without a position**, a caller is as loud and noisy as with the distance limit off.

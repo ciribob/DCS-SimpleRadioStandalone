@@ -1,5 +1,7 @@
 using System;
 using System.Linq;
+using System.Threading;
+using System.Threading.Tasks;
 using Microsoft.VisualStudio.TestTools.UnitTesting;
 using SRS.Audio.Receiving;
 using SRS.Audio.ThirdParty.Opus;
@@ -8,7 +10,7 @@ using SRS.Protocol;
 
 namespace SRS.Audio.Tests;
 
-/// <summary>Packets that are lost, broken or far off. The same tests exist for pull request 1063.</summary>
+/// <summary>Packets that are lost or broken, and players who leave. The same tests exist for pull request 1063.</summary>
 [TestClass]
 public class JitterBufferTests
 {
@@ -34,25 +36,23 @@ public class JitterBufferTests
         Assert.IsLessThanOrEqualTo(40, silent);
     }
 
+    /// <summary>Without a lock this ends the whole test run with an access violation.</summary>
     [TestMethod]
-    [DataRow(10, 10)]
-    [DataRow(11, 0)]
-    [DataRow(25, 0)]
-    [DataRow(1_000_000, 0)] // a wrong number
-    public void OnlyUpTo400MsAreFilledIn(int lost, int filledIn)
+    public void SomebodyCanLeaveWhileTheyAreDecoded()
     {
         var encoded = Encode();
-        using var buffer = new VoiceJitterBuffer();
-        buffer.AddSamples(Packet(1, encoded));
-        buffer.AddSamples(Packet((ulong)(2 + lost), encoded));
-        var played = 0;
-        for (var i = 0; i < 200; i++)
+        for (var i = 0; i < 1000; i++)
         {
-            using var frame = buffer.Read(TimeSpan.FromMilliseconds(10));
-            played += frame.Voice.Length;
+            var buffer = new VoiceJitterBuffer();
+            for (ulong packet = 1; packet < 10; packet++) buffer.AddSamples(Packet(packet, encoded));
+            var reading = Task.Run(() =>
+            {
+                for (var read = 0; read < 40; read++) buffer.Read(TimeSpan.FromMilliseconds(10)).Dispose();
+            });
+            Thread.SpinWait(20 + i * 37 % 4000);
+            buffer.Dispose();
+            reading.Wait();
         }
-
-        Assert.AreEqual((2 + filledIn) * FrameSamples, played);
     }
 
     [TestMethod]

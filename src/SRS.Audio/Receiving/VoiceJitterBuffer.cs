@@ -13,12 +13,10 @@ namespace SRS.Audio.Receiving;
 /// </summary>
 internal sealed class VoiceJitterBuffer : IDisposable
 {
-    // with this much missing a transmission is over: what comes next is played at once, whatever its number is
-    private const int EndOfTransmission = 400;
-
     private static readonly Logger Logger = LogManager.GetCurrentClassLogger();
     private readonly OpusDecoder _decoder = OpusDecoder.Create(Constants.OUTPUT_SAMPLE_RATE, 1);
     private readonly JitterBuffer<ClientAudio> _jitter = new(Constants.OUTPUT_AUDIO_LENGTH_MS);
+    private readonly Lock _decoding = new();
     private readonly Lock _lock = new();
 
     // what is decoded, but not read yet
@@ -26,11 +24,17 @@ internal sealed class VoiceJitterBuffer : IDisposable
     private int _decodedCount;
 
     private TransmissionDescriptor _descriptor = new() { Receivers = [] };
-    private double _silence;
+    private bool _disposed;
+    private long _lastArrived; // what is missing after this isn't lost, but still to come
 
     public void Dispose()
     {
-        _decoder.Dispose();
+        // somebody can leave while the sound thread decodes them
+        lock (_decoding)
+        {
+            _disposed = true;
+            _decoder.Dispose();
+        }
     }
 
     /// <summary>From any thread. The sound isn't decoded here, as the packets can be out of order.</summary>
@@ -40,12 +44,12 @@ internal sealed class VoiceJitterBuffer : IDisposable
         // be able to honor them just fine.
         var samples = OpusPacket.GetSamplesCount(audio.EncodedAudio, _decoder.OutputSamplingRate);
         var span = (long)AudioTime.OfSamples(samples, _decoder.OutputSamplingRate).TotalMilliseconds;
-        if (span <= 0) return; // not Opus
-
+        var timestamp = unchecked((long)audio.PacketNumber * span);
         lock (_lock)
         {
+            _lastArrived = Math.Max(_lastArrived, timestamp);
             _jitter.Put(new JitterBuffer<ClientAudio>.Packet
-                { Data = audio, timestamp = unchecked((long)audio.PacketNumber * span), span = span });
+                { Data = audio, timestamp = timestamp, span = span });
         }
     }
 
@@ -53,16 +57,19 @@ internal sealed class VoiceJitterBuffer : IDisposable
     public JitterFrame Read(TimeSpan duration)
     {
         var voice = new PooledArray<float>(duration.TotalSamples(_decoder.OutputSamplingRate));
-        try
+        lock (_decoding)
         {
-            voice.Length = Read(voice.Span);
-        }
-        catch (Exception ex)
-        {
-            // somebody sends broken packets: no reason for everyone else to become silent
-            Logger.Warn(ex, "Unable to decode a voice");
-            voice.Length = 0;
-            Clear();
+            try
+            {
+                voice.Length = _disposed ? 0 : Read(voice.Span);
+            }
+            catch (Exception ex)
+            {
+                // somebody sends broken packets: no reason for everyone else to become silent
+                Logger.Warn(ex, "Unable to decode a voice");
+                voice.Length = 0;
+                Clear();
+            }
         }
 
         return new JitterFrame { Descriptor = _descriptor, Voice = voice };
@@ -85,41 +92,23 @@ internal sealed class VoiceJitterBuffer : IDisposable
         while (read < samples.Length)
         {
             var wanted = AudioTime.OfSamples(samples.Length - read, _decoder.OutputSamplingRate).TotalMilliseconds;
-            if (!Next(wanted, out var status, out var packet)) break;
+            JitterBuffer<ClientAudio>.Status status;
+            JitterBuffer<ClientAudio>.Packet packet;
+            bool toCome;
+            lock (_lock)
+            {
+                status = _jitter.Get((int)wanted, out packet);
+                _jitter.Tick();
+                toCome = packet.span == 0 || packet.timestamp > _lastArrived;
+            }
 
-            _silence = 0;
             if (status == JitterBuffer<ClientAudio>.Status.OK) Decode(packet);
+            else if (status == JitterBuffer<ClientAudio>.Status.Missing && toCome) break;
             else MakeUp((int)packet.span, status == JitterBuffer<ClientAudio>.Status.Missing);
             read += TakeDecoded(samples[read..]);
         }
 
         return read;
-    }
-
-    /// <returns>False if there is nothing more to play now.</returns>
-    private bool Next(double wanted, out JitterBuffer<ClientAudio>.Status status,
-        out JitterBuffer<ClientAudio>.Packet packet)
-    {
-        lock (_lock)
-        {
-            if (_jitter.Gap is not { } gap)
-            {
-                status = default;
-                packet = null;
-                // what comes next follows on from here, unless this was the end
-                if (_silence < EndOfTransmission && _silence + wanted >= EndOfTransmission) _jitter.Reset();
-                _silence += wanted;
-                return false;
-            }
-
-            // the time that is missing has passed already, or is made up
-            if (gap > EndOfTransmission) _jitter.Skip(gap);
-            else if (gap > 0 && _silence > 0) _jitter.Skip(Math.Min(gap, (long)_silence));
-
-            status = _jitter.Get(Math.Max(1, (int)Math.Ceiling(wanted)), out packet);
-            _jitter.Tick();
-            return true;
-        }
     }
 
     private void Decode(JitterBuffer<ClientAudio>.Packet packet)

@@ -51,7 +51,15 @@ namespace Ciribob.DCS.SimpleRadio.Standalone.Client.Audio.Managers
                 await foreach (var packet in VoicePackets.Incoming.ReadAllAsync(token).ConfigureAwait(false))
                 {
                     token.ThrowIfCancellationRequested();
-                    await HandleIncomingPacketAsync(packet).ConfigureAwait(false);
+                    try
+                    {
+                        await HandleIncomingPacketAsync(packet).ConfigureAwait(false);
+                    }
+                    catch (Exception e) when (e is not OperationCanceledException)
+                    {
+                        // One bad packet must not end reception: nothing would start this loop again before reconnecting.
+                        Logger.Error(e, "Failed to handle a voice packet");
+                    }
                 }
             }
             finally

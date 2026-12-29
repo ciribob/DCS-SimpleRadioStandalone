@@ -1,5 +1,6 @@
 ﻿using System;
 using System.Collections.Generic;
+using System.Globalization;
 using System.IO;
 using System.Linq;
 using System.Text.RegularExpressions;
@@ -39,6 +40,21 @@ public class ServerSettingsStoreTests
     {
         var all = ServerSettings.Map.ToDictionary(new ServerSettings());
         Golden.AssertText("server_defaults.txt", MaskApiKey(Lines(all)));
+    }
+
+    [TestMethod]
+    public void FrequenciesCanHaveDecimals() // was known bug #273
+    {
+        CollectionAssert.AreEqual(new[] { 250_213_000d, 121_500_000d, 249_000_000d },
+            ServerRules.ParseFrequencies("250.213, 121.5,249"));
+        CollectionAssert.AreEqual(new[] { 251_000_000d }, ServerRules.ParseFrequencies("1e3,(248),abc,,251"));
+
+        // clients compare them exactly with those of their radios
+        for (var kilohertz = 1_000; kilohertz <= 400_000; kilohertz++)
+        {
+            var text = (kilohertz / 1000m).ToString(CultureInfo.InvariantCulture);
+            Assert.AreEqual(kilohertz * 1000d, ServerRules.ParseFrequencies(text).Single(), text);
+        }
     }
 
     [TestMethod]

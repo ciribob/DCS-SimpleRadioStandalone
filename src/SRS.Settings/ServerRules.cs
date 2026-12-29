@@ -1,3 +1,4 @@
+using System;
 using System.Collections.Generic;
 using System.Globalization;
 using SRS.Settings.Files;
@@ -54,13 +55,13 @@ public record ServerRules
     /// <summary>Log files to keep; there's one a day.</summary>
     public int TransmissionLogRetention { get; init; } = 2;
 
-    /// <summary>"248.22, 121.5" (MHz, always with a decimal point) as Hz.</summary>
+    /// <summary>"248.22, 121.5" (MHz, always with a decimal point) as whole Hz: 256.001 * 1e6 is a little less than that.</summary>
     public static List<double> ParseFrequencies(string text)
     {
         var frequencies = new List<double>();
         foreach (var part in text.Split(','))
             if (double.TryParse(part.Trim(), NumberStyles.Number, CultureInfo.InvariantCulture, out var megahertz))
-                frequencies.Add(megahertz * 1e+6);
+                frequencies.Add(Math.Round(megahertz * 1e+6));
 
         return frequencies;
     }

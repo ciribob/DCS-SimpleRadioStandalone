@@ -232,7 +232,8 @@ public class CachedAudioEffectProvider
     //TODO unload ever?
     public CachedAudioEffect GetAmbientEffect(string name)
     {
-        name = name.ToLowerInvariant();
+        // It comes from another player's program: only a name, never a path.
+        name = new string(name.Where(c => char.IsAsciiLetterOrDigit(c) || c is '-' or '_').ToArray()).ToLowerInvariant();
         return _ambientAudioEffects.GetOrAdd(name, (name) =>
         {
             return new CachedAudioEffect(CachedAudioEffect.AudioEffectTypes.AMBIENT_COCKPIT,

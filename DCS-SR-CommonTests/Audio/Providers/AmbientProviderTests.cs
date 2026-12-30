@@ -71,11 +71,12 @@ public class AmbientProviderTests
         var folder = Path.Combine(ThisFolder(), "../../../DCS-SR-Client/AudioEffects/Ambient");
         foreach (var file in Directory.EnumerateFiles(folder, "*.json"))
         {
-            var generator = new CockpitSoundGenerator(CockpitSoundModel.Load(file), Constants.OUTPUT_SAMPLE_RATE, 1);
+            var model = CockpitSoundModel.Load(file);
+            var generator = new CockpitSoundGenerator(model, Constants.OUTPUT_SAMPLE_RATE, 1);
             Assert.IsTrue(File.Exists(Path.ChangeExtension(file, ".wav")), $"{file} has no recording to fall back to");
 
             var cruise = new float[Constants.OUTPUT_SAMPLE_RATE * 5];
-            generator.Read(cruise, new CockpitState(100, 300, 0));
+            generator.Read(cruise, new CockpitState(model.Engine[^1].Rpm, model.Air?.Speed ?? 0f, 0));
             Assert.AreEqual(1f, MathF.Sqrt(cruise.Average(sample => sample * sample)), 0.5f, file);
         }
     }

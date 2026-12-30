@@ -1,0 +1,29 @@
+// Made from the cockpit in DCS with the engine at 50, 93%
+{
+  "version": 1,
+  "engine": [
+    {
+      "rpm": 50, "pitch": 0.828, "tones": -8.1,
+      "noise": [-38.0, -35.0, -28.8, -18.9, -24.7, -21.0, -19.4, -18.0, -19.9, -23.0, -20.7, -24.9, -26.0, -30.1, -29.6, -28.9, -31.7, -27.3, -27.4, -32.6, -31.1, -33.2, -32.8, -30.2, -33.9, -39.5, -43.7, -46.7, -53.4]
+    },
+    {
+      "rpm": 93,
+      "noise": [-25.5, -24.7, -19.4, -13.2, -8.8, -13.7, -6.7, -12.7, -11.8, -10.5, -12.1, -15.4, -17.1, -20.0, -21.9, -17.9, -20.8, -20.3, -16.0, -18.5, -21.3, -21.1, -24.0, -22.8, -21.4, -25.5, -30.2, -32.8, -36.5]
+    }
+  ],
+  "open": [-4.0, -4.4, -4.8, -4.4, -2.7, -1.7, -2.9, -3.6, -3.5, -3.6, -3.6, -3.7, -2.7, -1.5, -1.1, -0.4, 0.6, 1.0, 2.1, 2.9, 4.4, 5.6, 5.9, 4.8, 5.2, 5.7, 7.3, 9.3, 11.3],
+  "tones": [
+    { "frequency": 1744.7, "level": -18.0, "width": 0.5, "followsEngine": true },
+    { "frequency": 3412.6, "level": -23.5, "width": 1.1, "followsEngine": true },
+    { "frequency": 3488.7, "level": -26.6, "width": 1.2, "followsEngine": true },
+    { "frequency": 5154.2, "level": -48.6 },
+    { "frequency": 5232.8, "level": -34.6, "width": 1.8, "followsEngine": true },
+    { "frequency": 6824.7, "level": -35.5, "width": 2.8, "followsEngine": true },
+    { "frequency": 6904.2, "level": -32.1, "width": 4.7, "followsEngine": true },
+    { "frequency": 6978.4, "level": -29.6, "width": 4.6, "followsEngine": true },
+    { "frequency": 9788.2, "level": -41.6, "width": 2.2, "followsEngine": true },
+    { "frequency": 10313.7, "level": -44.2, "width": 5.3, "followsEngine": true },
+    { "frequency": 14370.6, "level": -66.1, "width": 1.3 },
+    { "frequency": 14474.6, "level": -52.2, "width": 2.0, "followsEngine": true }
+  ]
+}

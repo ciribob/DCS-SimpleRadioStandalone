@@ -94,9 +94,14 @@ namespace Ciribob.DCS.SimpleRadio.Standalone.ExternalAudioClient.Client
             public string AmbientCockpit { get; set; }
             
             [Option("ambientVolume",
-                HelpText = "Ambient Cockpit Volume",
+                HelpText = "Legacy Ambient Cockpit Volume (linear)",
                 Required = false)]
             public float AmbientCockpitVolume { get; set; }
+
+            [Option("ambientGainOffsetdB",
+                HelpText = "Ambient Cockpit gain offset in dB relative to the station reference",
+                Required = false)]
+            public float? AmbientCockpitGainOffsetDb { get; set; }
             
             [Option('c', "coalition",
                 HelpText = "Coalition - 0 is Spectator, 1 is Red, 2 is Blue",

@@ -17,6 +17,7 @@ public class StationModelTests
         var model = factory.Get("F16");
 
         Assert.AreEqual("f16", model.AmbientTrack);
+        Assert.AreEqual(StationModel.DefaultAmbientReferenceDb, model.AmbientReferenceDb);
 
         var inputRms = 0.1f / MathF.Sqrt(2f);
         var low = ProcessSine(model.CreateVoicePreMicEffect(), 100f);
@@ -44,6 +45,7 @@ public class StationModelTests
             {
               "version": 1,
               "ambient": "base_ambient",
+              "ambientReferenceDb": -6,
               "voicePreMic": {
                 "$type": "chain",
                 "effects": []
@@ -58,7 +60,8 @@ public class StationModelTests
               },
               "seats": {
                 "5": {
-                  "ambient": "seat_ambient"
+                  "ambient": "seat_ambient",
+                  "ambientReferenceDb": -4
                 }
               }
             }
@@ -69,7 +72,9 @@ public class StationModelTests
             var seatModel = factory.Get("testjet", 5);
 
             Assert.AreEqual("base_ambient", baseModel.AmbientTrack);
+            Assert.AreEqual(-6f, baseModel.AmbientReferenceDb);
             Assert.AreEqual("seat_ambient", seatModel.AmbientTrack);
+            Assert.AreEqual(-4f, seatModel.AmbientReferenceDb);
 
             var inputRms = 0.1f / MathF.Sqrt(2f);
             var low = ProcessSine(baseModel.CreateAmbientPreMicEffect(), 100f);

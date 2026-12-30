@@ -68,14 +68,14 @@ function exportRadioMosquitoFBMkVI (_data, SR)
         local _doorRight = SR.getButtonPosition(252)
 
         if _doorLeft > 0.7 or _doorRight > 0.7 then 
-            _data.ambient = {vol = 0.35,  abType = 'mosquito' }
+            _data.ambient = {gainOffsetdB = 7.4,  abType = 'mosquito' }
         else
-            _data.ambient = {vol = 0.15,  abType = 'mosquito' }
+            _data.ambient = {gainOffsetdB = 0,  abType = 'mosquito' }
         end 
     
     else
         -- engine off
-        _data.ambient = {vol = 0, abType = 'mosquito' }
+        _data.ambient = {abType = 'mosquito' }
     end
 
     return _data;

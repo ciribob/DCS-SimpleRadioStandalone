@@ -193,19 +193,19 @@ local function exportRadioOH58D(_data, SR)
 
     if SR.getAmbientVolumeEngine()  > 10 then
         -- engine on
-       _data.ambient = {vol = 0.2,  abType = 'oh58d' }
+       _data.ambient = {gainOffsetdB = 2.5,  abType = 'oh58d' }
 --       
 --       local _door = SR.getButtonPosition(800)
 --
 --        if _door > 0.2 then 
---            _data.ambient = {vol = 0.35,  abType = 'oh58d' }
+--            _data.ambient = {gainOffsetdB = 7.4,  abType = 'oh58d' }
 --        else
---            _data.ambient = {vol = 0.2,  abType = 'oh58d' }
+--            _data.ambient = {gainOffsetdB = 2.5,  abType = 'oh58d' }
 --        end 
     
     else
         -- engine off
-        _data.ambient = {vol = 0, abType = 'oh58d' }
+        _data.ambient = {abType = 'oh58d' }
     end
 
     _data.control = 1

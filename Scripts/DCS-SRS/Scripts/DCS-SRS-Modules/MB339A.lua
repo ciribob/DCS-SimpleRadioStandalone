@@ -79,11 +79,11 @@ local function exportRadioMB339A(_data, SR)
 
     if SR.getAmbientVolumeEngine()  > 10 then
         -- engine on
-        _data.ambient = {vol = 0.15,  abType = 'MB339' }
+        _data.ambient = {gainOffsetdB = 0,  abType = 'MB339' }
     
     else
         -- engine off
-        _data.ambient = {vol = 0, abType = 'MB339' }
+        _data.ambient = {abType = 'MB339' }
     end
 
     return _data;

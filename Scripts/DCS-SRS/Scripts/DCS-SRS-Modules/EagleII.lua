@@ -62,10 +62,10 @@ local function exportRadioEagleII(_data, SR)
 
     if SR.getAmbientVolumeEngine()  > 10 then
         -- engine on
-        _data.ambient = {vol = 0.15,  abType = 'ChristenEagle' }
+        _data.ambient = {gainOffsetdB = 0,  abType = 'ChristenEagle' }
     else
         -- engine off
-        _data.ambient = {vol = 0, abType = 'ChristenEagle' }
+        _data.ambient = {abType = 'ChristenEagle' }
     end
 
     return _data

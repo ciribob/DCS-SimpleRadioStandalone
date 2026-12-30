@@ -77,14 +77,14 @@ local function exportRadioF15ESE(_data, SR)
         local _door = SR.getButtonPosition(38)
 
         if _door > 0.2 then 
-            _data.ambient = {vol = 0.3,  abType = 'f15' }
+            _data.ambient = {gainOffsetdB = 6,  abType = 'f15' }
         else
-            _data.ambient = {vol = 0.15,  abType = 'f15' }
+            _data.ambient = {gainOffsetdB = 0,  abType = 'f15' }
         end 
     
     else
         -- engine off
-        _data.ambient = {vol = 0, abType = 'f15' }
+        _data.ambient = {abType = 'f15' }
     end
 
       -- HANDLE TRANSPONDER

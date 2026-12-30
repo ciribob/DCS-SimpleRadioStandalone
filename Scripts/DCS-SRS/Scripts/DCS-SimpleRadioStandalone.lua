@@ -326,7 +326,7 @@ function SR.exporter()
             },
             control = 0, -- HOTAS
         }
-        _update.ambient = {vol = 0.0, abType = '' }
+        _update.ambient = {abType = '' }
         _update.name = _data.UnitName
         _update.unit = _data.Name
         _update.unitId = Export.LoGetPlayerPlaneId()
@@ -413,7 +413,7 @@ function SR.exporter()
             _update.selected = 1
             _update.iff = {status=0,mode1=0,mode2=-1,mode3=0,mode4=false,control=0,expansion=false,mic=-1}
 
-            _update.ambient = {vol = 0.2, abType = 'jet' }
+            _update.ambient = {gainOffsetdB = 2.5, abType = 'jet' }
         end
 
         SR.LastKnownUnitId = _update.unitId
@@ -424,7 +424,7 @@ function SR.exporter()
         --Ground Commander or spectator
         _update = {
             name = "Unknown",
-            ambient = {vol = 0.0, abType = ''},
+            ambient = {abType = ''},
             unit = _slot,
             selected = 1,
             ptt = false,

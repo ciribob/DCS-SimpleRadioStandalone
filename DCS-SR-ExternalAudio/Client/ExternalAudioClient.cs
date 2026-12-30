@@ -82,8 +82,11 @@ public class ExternalAudioClient : IHandle<TCPClientStatusMessage>
             lng = opts.Longitude
         };
 
-        radioInfoBase.ambient = new Ambient()
-            { abType = opts.AmbientCockpit.ToLowerInvariant().Trim(), vol = opts.AmbientCockpitVolume };
+        radioInfoBase.ambient = new Ambient
+        {
+            abType = opts.AmbientCockpit.ToLowerInvariant().Trim(),
+            GainOffsetDB = opts.AmbientCockpitGainOffsetDb ?? Ambient.FromLegacyVolume(opts.AmbientCockpitVolume)
+        };
 
         var srClient = new SRClientBase
         {

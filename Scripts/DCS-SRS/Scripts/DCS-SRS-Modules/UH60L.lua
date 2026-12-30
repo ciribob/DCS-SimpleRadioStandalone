@@ -171,10 +171,10 @@ local function exportRadioUH60L(_data, SR)
 
     if SR.getAmbientVolumeEngine()  > 10 then
         -- engine on
-        _data.ambient = {vol = 0.15,  abType = 'uh60' }
+        _data.ambient = {gainOffsetdB = 0,  abType = 'uh60' }
     else
         -- engine off
-        _data.ambient = {vol = 0, abType = 'uh60' }
+        _data.ambient = {abType = 'uh60' }
     end
     
     return _data

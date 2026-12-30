@@ -1,8 +1,10 @@
 using Ciribob.DCS.SimpleRadio.Standalone.Common.Audio.Models;
 using Ciribob.DCS.SimpleRadio.Standalone.Common.Audio.Utility;
+using Ciribob.DCS.SimpleRadio.Standalone.Common.Helpers;
 using Ciribob.DCS.SimpleRadio.Standalone.Common.Models.Player;
 using Ciribob.DCS.SimpleRadio.Standalone.Common.Settings;
 using NAudio.Effects;
+using NAudio.Utils;
 using NAudio.Wave;
 using System;
 
@@ -16,7 +18,7 @@ namespace Ciribob.DCS.SimpleRadio.Standalone.Common.Audio.Providers
         // Typical decoded voice RMS (-22 dBFS). Used so ambient is audible from
         // the first frames before enough speech has been measured to track.
         private static readonly float DefaultVoiceReferenceRms =
-            (float)VolumeConversionHelper.DecibelsToLinear(-22d);
+            (float)Decibels.DecibelsToLinear(-22d);
         private const float ReferenceAttackSeconds = 0.25f;
         private const float ReferenceReleaseSeconds = 1.0f;
 
@@ -29,6 +31,7 @@ namespace Ciribob.DCS.SimpleRadio.Standalone.Common.Audio.Providers
         private string _currentType;
         private double _effectGainLinear = 1.0;
         private float _voiceReferenceRms = DefaultVoiceReferenceRms;
+        private float _processedAmbientRmsLinear;
         private bool _gainPrimed;
         private bool _disposed;
 
@@ -58,19 +61,27 @@ namespace Ciribob.DCS.SimpleRadio.Standalone.Common.Audio.Providers
 
             destination.Clear();
 
-            if (!ReferenceEquals(_station, station))
+            var stationChanged = !ReferenceEquals(_station, station);
+            if (stationChanged)
             {
                 _station = station;
                 _ambientPreMic = station?.CreateAmbientPreMicEffect();
             }
 
             var desiredType = station?.AmbientTrack;
-            if (desiredType != _currentType)
+            var trackChanged = desiredType != _currentType;
+            if (trackChanged)
                 LoadAmbient(desiredType);
 
             var currentProvider = _cachedEffectProvider;
             if (currentProvider == null || !currentProvider.Active)
+            {
+                _processedAmbientRmsLinear = 0f;
                 return;
+            }
+
+            if (stationChanged || trackChanged)
+                UpdateProcessedAmbientRms(currentProvider);
 
             if (voiceReferenceRms > 0f && float.IsFinite(voiceReferenceRms))
             {
@@ -82,15 +93,23 @@ namespace Ciribob.DCS.SimpleRadio.Standalone.Common.Audio.Providers
                 _voiceReferenceRms += (float)((voiceReferenceRms - _voiceReferenceRms) * coefficient);
             }
 
-            var volume = ambient?.vol ?? 0f;
             var linearGain = 0f;
-            if (_voiceReferenceRms > 0f && volume > 0f && _effectGainLinear > 0d && float.IsFinite(volume))
+            var userGainDb = _effectGainLinear > 0d
+                ? (float)Decibels.LinearToDecibels(_effectGainLinear)
+                : float.NaN;
+            if (_voiceReferenceRms > 0f &&
+                _processedAmbientRmsLinear > 1e-9f &&
+                ambient != null &&
+                ambient.TryGetTargetGainDb(
+                    _station?.AmbientReferenceDb ?? StationModel.DefaultAmbientReferenceDb,
+                    userGainDb,
+                    out var targetGainDb))
             {
-                // ambient.vol is the ambient RMS as a fraction of the voice RMS.
-                var targetAmbientRms = _voiceReferenceRms * volume * _effectGainLinear;
-                var effectRmsLinear = VolumeConversionHelper.DecibelsToLinear(currentProvider.Effect.RMS);
-                if (effectRmsLinear > 1e-9)
-                    linearGain = (float)(targetAmbientRms / effectRmsLinear);
+                // Normalize after ambientPreMic so station filtering does not change the
+                // calibrated speech-to-ambient ratio.
+                var targetAmbientRms = _voiceReferenceRms *
+                    Decibels.DecibelsToLinear(targetGainDb);
+                linearGain = (float)(targetAmbientRms / _processedAmbientRmsLinear);
             }
 
             _gain.LinearGain = linearGain;
@@ -111,8 +130,37 @@ namespace Ciribob.DCS.SimpleRadio.Standalone.Common.Audio.Providers
             }
 
             var read = currentProvider.Read(destination);
-            _gain.Process(destination.Slice(0, read));
             _ambientPreMic?.Process(destination.Slice(0, read));
+            _gain.Process(destination.Slice(0, read));
+        }
+
+        private void UpdateProcessedAmbientRms(CachedEffectProvider currentProvider)
+        {
+            _processedAmbientRmsLinear = 0f;
+            var source = currentProvider.Effect.AudioEffectFloat;
+            if (source == null || source.Length == 0)
+                return;
+
+            if (_ambientPreMic == null)
+            {
+                _processedAmbientRmsLinear =
+                    (float)Decibels.DecibelsToLinear(currentProvider.Effect.RMS);
+                return;
+            }
+
+            // Measure one steady-state loop pass through a separate pre-mic instance so
+            // live playback state is untouched.
+            using var scratch = new PooledArray<float>(source.Length);
+            var measureEffect = _station.CreateAmbientPreMicEffect();
+            source.AsSpan().CopyTo(scratch.Span);
+            measureEffect.Process(scratch.Span);
+            source.AsSpan().CopyTo(scratch.Span);
+            measureEffect.Process(scratch.Span);
+
+            var rmsDb = VolumeConversionHelper.CalculateRMS(scratch.Span);
+            _processedAmbientRmsLinear = rmsDb <= -96.5
+                ? 0f
+                : (float)Decibels.DecibelsToLinear(rmsDb);
         }
 
         private void LoadAmbient(string desiredType)

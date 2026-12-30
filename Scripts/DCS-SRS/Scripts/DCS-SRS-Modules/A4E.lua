@@ -76,14 +76,14 @@ local function exportRadioA4E(_data, SR)
         local _door = SR.getButtonPosition(26)
 
         if _door > 0.2 then 
-            _data.ambient = {vol = 0.3,  abType = 'A4' }
+            _data.ambient = {gainOffsetdB = 6,  abType = 'A4' }
         else
-            _data.ambient = {vol = 0.15,  abType = 'A4' }
+            _data.ambient = {gainOffsetdB = 0,  abType = 'A4' }
         end 
     
     else
         -- engine off
-        _data.ambient = {vol = 0, abType = 'A4' }
+        _data.ambient = {abType = 'A4' }
     end
 
     return _data

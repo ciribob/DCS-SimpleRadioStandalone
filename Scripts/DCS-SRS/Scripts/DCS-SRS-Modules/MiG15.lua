@@ -53,14 +53,14 @@ local function exportRadioMIG15(_data, SR)
         local _door = SR.getButtonPosition(225)
 
         if _door > 0.3 then 
-            _data.ambient = {vol = 0.3,  abType = 'mig15' }
+            _data.ambient = {gainOffsetdB = 6,  abType = 'mig15' }
         else
-            _data.ambient = {vol = 0.15,  abType = 'mig15' }
+            _data.ambient = {gainOffsetdB = 0,  abType = 'mig15' }
         end 
     
     else
         -- engine off
-        _data.ambient = {vol = 0, abType = 'mig15' }
+        _data.ambient = {abType = 'mig15' }
     end
 
     return _data;

@@ -14,6 +14,7 @@ namespace Ciribob.DCS.SimpleRadio.Standalone.Common.Audio.Models
         internal sealed class StationProfileDto
         {
             public string Ambient { get; set; } = "";
+            public float? AmbientReferenceDb { get; set; }
             public IEffect VoicePreMic { get; set; }
             public IEffect AmbientPreMic { get; set; }
         }
@@ -22,6 +23,7 @@ namespace Ciribob.DCS.SimpleRadio.Standalone.Common.Audio.Models
         {
             public int Version { get; set; } = 1;
             public string Ambient { get; set; } = "";
+            public float? AmbientReferenceDb { get; set; }
             public IEffect VoicePreMic { get; set; }
             public IEffect AmbientPreMic { get; set; }
             public Dictionary<string, StationProfileDto> Seats { get; set; } = new();
@@ -30,17 +32,24 @@ namespace Ciribob.DCS.SimpleRadio.Standalone.Common.Audio.Models
 
     public sealed class StationModel    
     {
+        public const float DefaultAmbientReferenceDb = -8f;
+
         private readonly Dto.IEffect _voicePreMic;
         private readonly Dto.IEffect _ambientPreMic;
 
-        internal StationModel(string ambientTrack, Dto.IEffect voicePreMic, Dto.IEffect ambientPreMic)
+        internal StationModel(string ambientTrack, Dto.IEffect voicePreMic, Dto.IEffect ambientPreMic,
+            float ambientReferenceDb)
         {
             AmbientTrack = ambientTrack;
             _voicePreMic = voicePreMic;
             _ambientPreMic = ambientPreMic;
+            AmbientReferenceDb = float.IsFinite(ambientReferenceDb)
+                ? ambientReferenceDb
+                : DefaultAmbientReferenceDb;
         }
 
         public string AmbientTrack { get; }
+        public float AmbientReferenceDb { get; }
 
         public IAudioEffect CreateVoicePreMicEffect()
         {
@@ -114,10 +123,12 @@ namespace Ciribob.DCS.SimpleRadio.Standalone.Common.Audio.Models
             if (template == null)
             {
                 var fallback = DefaultStationModels.BuildModernJet(normalizedType);
-                return new StationModel(fallback.Ambient, fallback.VoicePreMic, fallback.AmbientPreMic);
+                return new StationModel(fallback.Ambient, fallback.VoicePreMic, fallback.AmbientPreMic,
+                    fallback.AmbientReferenceDb ?? StationModel.DefaultAmbientReferenceDb);
             }
 
             var ambient = template.Ambient;
+            var ambientReferenceDb = template.AmbientReferenceDb ?? StationModel.DefaultAmbientReferenceDb;
             var voicePreMic = template.VoicePreMic;
             var ambientPreMic = template.AmbientPreMic;
 
@@ -127,6 +138,8 @@ namespace Ciribob.DCS.SimpleRadio.Standalone.Common.Audio.Models
             {
                 if (!string.IsNullOrEmpty(seatProfile.Ambient))
                     ambient = seatProfile.Ambient;
+                if (seatProfile.AmbientReferenceDb.HasValue)
+                    ambientReferenceDb = seatProfile.AmbientReferenceDb.Value;
                 if (seatProfile.VoicePreMic != null)
                     voicePreMic = seatProfile.VoicePreMic;
                 if (seatProfile.AmbientPreMic != null)
@@ -136,7 +149,7 @@ namespace Ciribob.DCS.SimpleRadio.Standalone.Common.Audio.Models
             if (string.IsNullOrEmpty(ambient))
                 ambient = normalizedType;
 
-            return new StationModel(ambient, voicePreMic, ambientPreMic);
+            return new StationModel(ambient, voicePreMic, ambientPreMic, ambientReferenceDb);
         }
 
         private void LoadTemplates()
@@ -185,6 +198,7 @@ namespace Ciribob.DCS.SimpleRadio.Standalone.Common.Audio.Models
         {
             Version = 1,
             Ambient = ambientTrack ?? "",
+            AmbientReferenceDb = StationModel.DefaultAmbientReferenceDb,
             VoicePreMic = new Dto.ChainEffect
             {
                 Effects = new Dto.IEffect[]

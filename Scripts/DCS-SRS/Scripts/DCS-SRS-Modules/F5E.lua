@@ -129,14 +129,14 @@ local function exportRadioF5E(_data, SR)
         local _door = SR.getButtonPosition(181)
 
         if _door > 0.1 then 
-            _data.ambient = {vol = 0.3,  abType = 'f5' }
+            _data.ambient = {gainOffsetdB = 6,  abType = 'f5' }
         else
-            _data.ambient = {vol = 0.15,  abType = 'f5' }
+            _data.ambient = {gainOffsetdB = 0,  abType = 'f5' }
         end 
     
     else
         -- engine off
-        _data.ambient = {vol = 0, abType = 'f5' }
+        _data.ambient = {abType = 'f5' }
     end
 
     return _data;

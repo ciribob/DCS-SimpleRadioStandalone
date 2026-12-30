@@ -59,10 +59,10 @@ local function exportRadioYak52(_data, SR)
 
     if SR.getAmbientVolumeEngine()  > 10 then
         -- engine on
-        _data.ambient = {vol = 0.15,  abType = 'yak52' }
+        _data.ambient = {gainOffsetdB = 0,  abType = 'yak52' }
     else
         -- engine off
-        _data.ambient = {vol = 0, abType = 'yak52' }
+        _data.ambient = {abType = 'yak52' }
     end
 
     return _data

@@ -3,13 +3,10 @@ using System.Collections.Generic;
 using Ciribob.DCS.SimpleRadio.Standalone.Common.Audio.Models;
 using Ciribob.DCS.SimpleRadio.Standalone.Common.Models.Player;
 using Ciribob.DCS.SimpleRadio.Standalone.Common.Settings;
-using System.Numerics;
-using System.Runtime.InteropServices;
-using Ciribob.DCS.SimpleRadio.Standalone.Common.Audio.Utility;
+using Ciribob.DCS.SimpleRadio.Standalone.Common.Audio.Dsp;
 using Ciribob.DCS.SimpleRadio.Standalone.Common.Helpers;
 using Ciribob.DCS.SimpleRadio.Standalone.Common.Audio.Providers;
 using Ciribob.DCS.SimpleRadio.Standalone.Common;
-using System.Collections.Immutable;
 using System.Numerics.Tensors;
 using Ciribob.DCS.SimpleRadio.Standalone.Common.Models;
 
@@ -23,14 +20,13 @@ public sealed class ClientAudioProvider : AudioProvider, IDisposable
     private readonly ClientTransmissionPipelineProvider[] RadioProcessors = new ClientTransmissionPipelineProvider[Constants.MAX_RADIOS];
 
     private readonly JitterBufferProviderInterface jitter;
-    private readonly Dictionary<string, int> ambientEffectsProgress = new();
+    private readonly AmbientProvider ambientProvider;
+    private readonly SpeechRmsTracker speechRmsTracker;
 
     private readonly Func<int, ITransmissionFrameSink> receiverLocator;
 
-    private readonly CachedAudioEffectProvider audioEffectProvider = CachedAudioEffectProvider.Instance;
     private bool ambientCockpitEffectEnabled = true;
 
-    private float ambientCockpitEffectVolume = 1.0f;
     private bool ambientCockpitIntercomEffectEnabled = true;
     private bool disposedValue;
 
@@ -39,6 +35,8 @@ public sealed class ClientAudioProvider : AudioProvider, IDisposable
     {
         var waveFormat = Constants.OutputWaveFormat;
         jitter = new(waveFormat);
+        ambientProvider = new AmbientProvider(waveFormat);
+        speechRmsTracker = new SpeechRmsTracker(waveFormat.SampleRate);
         this.receiverLocator = receiverLocator;
 
         var profileStore = GlobalSettingsStore.Instance.ProfileSettingsStore;
@@ -46,7 +44,6 @@ public sealed class ClientAudioProvider : AudioProvider, IDisposable
 
         // Initial settings.
         OnProfileSettingChanged(profileStore, new(ProfileSettingsKeys.AmbientCockpitNoiseEffect, profileStore.GetClientSettingBool(ProfileSettingsKeys.AmbientCockpitNoiseEffect)));
-        OnProfileSettingChanged(profileStore, new(ProfileSettingsKeys.AmbientCockpitNoiseEffectVolume, profileStore.GetClientSettingFloat(ProfileSettingsKeys.AmbientCockpitNoiseEffectVolume)));
         OnProfileSettingChanged(profileStore, new(ProfileSettingsKeys.AmbientCockpitIntercomNoiseEffect, profileStore.GetClientSettingBool(ProfileSettingsKeys.AmbientCockpitIntercomNoiseEffect)));
     }
 
@@ -56,9 +53,6 @@ public sealed class ClientAudioProvider : AudioProvider, IDisposable
         {
             case ProfileSettingsKeys.AmbientCockpitNoiseEffect:
                 ambientCockpitEffectEnabled = (bool)e.Value;
-                break;
-            case ProfileSettingsKeys.AmbientCockpitNoiseEffectVolume:
-                ambientCockpitEffectVolume = VolumeConversionHelper.ConvertRadioVolumeSlider((float)e.Value, true);
                 break;
             case ProfileSettingsKeys.AmbientCockpitIntercomNoiseEffect:
                 ambientCockpitIntercomEffectEnabled = (bool)e.Value;
@@ -71,82 +65,6 @@ public sealed class ClientAudioProvider : AudioProvider, IDisposable
         jitter.AddSamples(audio);
 
         LastUpdate = DateTime.Now.Ticks;
-    }
-
-    // #TODO: Move to dedicated audio provider.
-    private void GetAmbientAudio(Ambient ambient, Span<float> pcmAudio)
-    {
-        var abType = ambient?.abType;
-
-        if (string.IsNullOrEmpty(abType)) return;
-
-        var effect = audioEffectProvider.GetAmbientEffect(abType);
-
-        var vol = (float)VolumeConversionHelper.DecibelsToLinear(VolumeConversionHelper.GetTargetdB(effect.RMS, ambient.vol));
-
-        var ambientEffectProg = ambientEffectsProgress;
-
-        if (effect.Loaded)
-        {
-            var effectLength = effect.AudioEffectFloat.Length;
-            var progress = ambientEffectProg.GetValueOrDefault(abType, 0);
-
-            var vectorSize = Vector<float>.Count;
-            var remainder = pcmAudio.Length % vectorSize;
-            var limit = pcmAudio.Length - remainder;
-
-            var effectVolume = vol * ambientCockpitEffectVolume;
-            var v_effectVolume = new Vector<float>(effectVolume);
-            var v_min = new Vector<float>(-1.0f);
-            var v_max = new Vector<float>(1.0f);
-
-            ref float pcmAudioPtr = ref MemoryMarshal.GetReference(pcmAudio);
-            ref float effectPtr = ref effect.AudioEffectFloat[0];
-
-            if (progress + vectorSize >= effectLength)
-                progress = 0;
-
-            for (var i = 0; i < limit; i += vectorSize)
-            {
-                var v_samples = Vector.LoadUnsafe(ref pcmAudioPtr, (nuint)i);
-                var v_effect = Vector.LoadUnsafe(ref effectPtr, (nuint)progress);
-
-                var v_mixed = v_samples + v_effect * v_effectVolume;
-
-                var v_tooLow = Vector.LessThan(v_mixed, v_min);
-                var v_tooHigh = Vector.GreaterThan(v_mixed, v_max);
-                var v_outOfAudioBounds = Vector.BitwiseOr(v_tooLow, v_tooHigh);
-
-                // If out of bounds, pick original audio , else pick v_mixed (with effect)
-                var v_final = Vector.ConditionalSelect(v_outOfAudioBounds, v_samples, v_mixed);
-
-                v_final.StoreUnsafe(ref pcmAudioPtr, (nuint)i);
-
-                progress += vectorSize;
-                if (progress >= effectLength)
-                    progress = 0;
-            }
-
-            //should be impossible
-            if (limit != pcmAudio.Length && (pcmAudio.Length - limit) + progress >= effectLength)
-                progress = 0;
-
-            for (var i = limit; i < pcmAudio.Length; i++)
-            {
-                var mixed = pcmAudio[i] + effect.AudioEffectFloat[progress] * effectVolume;
-
-                if (mixed is > -1f and < 1f)
-                {
-                    pcmAudio[i] = mixed;
-                }
-
-                progress++;
-
-                if (progress >= effectLength) progress = 0;
-            }
-
-            ambientEffectProg[abType] = progress;
-        }
     }
 
     private void AddEncryptionFailureEffect(Span<float> pcmAudio)
@@ -176,10 +94,11 @@ public sealed class ClientAudioProvider : AudioProvider, IDisposable
         // Preprocess phase - coherent across all receivers, this is what happened on the *sender* side
         // (ie what the mic picked up).
 
+        speechRmsTracker.Process(frame.Voice.Span);
+
         // Always compute and advance ambient, so that it's coherent.
         using var ambientBuffer = new PooledArray<float>(frame.Voice.Length);
-        ambientBuffer.Span.Clear();
-        GetAmbientAudio(frame.Descriptor.Ambient, ambientBuffer.Span);
+        ambientProvider.Render(frame.Descriptor.Ambient, speechRmsTracker.RmsLinear, ambientBuffer.Span);
 
         // Now fan-out to the sinks.
         var resolver = this.receiverLocator;
@@ -251,6 +170,7 @@ public sealed class ClientAudioProvider : AudioProvider, IDisposable
                     radioDsp?.Dispose();
                 }
 
+                ambientProvider.Dispose();
                 jitter.Dispose();
             }
 

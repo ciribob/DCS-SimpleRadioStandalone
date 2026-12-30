@@ -1,54 +1,89 @@
-﻿using Ciribob.DCS.SimpleRadio.Standalone.Common.Audio.Utility;
+using Ciribob.DCS.SimpleRadio.Standalone.Common.Audio.Utility;
 using Ciribob.DCS.SimpleRadio.Standalone.Common.Models.Player;
 using Ciribob.DCS.SimpleRadio.Standalone.Common.Settings;
 using NAudio.Effects;
-using NAudio.Utils;
 using NAudio.Wave;
 using System;
 
 namespace Ciribob.DCS.SimpleRadio.Standalone.Common.Audio.Providers
 {
-    public class AmbientProvider : ISampleProvider
+    /// <summary>
+    /// Renders an ambient cockpit loop relative to a supplied voice reference level.
+    /// </summary>
+    public sealed class AmbientProvider : IDisposable
     {
+        private readonly WaveFormat _waveFormat;
         private readonly GainEffect _gain = new();
+        private readonly ProfileSettingsStore _profileStore;
         private CachedEffectProvider _cachedEffectProvider;
-
-        private readonly SRClientBase _client;
         private string _currentType;
-        private double _effectGainDb;
+        private double _effectGainLinear = 1.0;
+        private bool _gainPrimed;
+        private bool _disposed;
 
-        public AmbientProvider(SRClientBase client)
+        public AmbientProvider(WaveFormat waveFormat)
         {
-            _client = client;
-            var profileStore = GlobalSettingsStore.Instance.ProfileSettingsStore;
-            OnProfileSettingChanged(profileStore, new(ProfileSettingsKeys.AmbientCockpitNoiseEffectVolume, profileStore.GetClientSettingFloat(ProfileSettingsKeys.AmbientCockpitNoiseEffectVolume)));
-            profileStore.OnSettingChanged += OnProfileSettingChanged;
+            _waveFormat = waveFormat;
+            _gain.Configure(waveFormat);
+
+            _profileStore = GlobalSettingsStore.Instance.ProfileSettingsStore;
+            _profileStore.OnSettingChanged += OnProfileSettingChanged;
+            OnProfileSettingChanged(_profileStore, new(
+                ProfileSettingsKeys.AmbientCockpitNoiseEffectVolume,
+                _profileStore.GetClientSettingFloat(ProfileSettingsKeys.AmbientCockpitNoiseEffectVolume)));
         }
 
-        public WaveFormat WaveFormat => _cachedEffectProvider?.WaveFormat;
+        public WaveFormat WaveFormat => _waveFormat;
 
-        public int Read(Span<float> buffer)
+        /// <summary>
+        /// Fills <paramref name="destination"/> with the ambient loop scaled relative to
+        /// <paramref name="voiceReferenceRms"/>. The loop is advanced even when muted.
+        /// </summary>
+        public void Render(Ambient ambient, float voiceReferenceRms, Span<float> destination)
         {
-            var ambient = _client.RadioInfo?.ambient;
-            
+            if (destination.IsEmpty)
+                return;
+
+            destination.Clear();
+
             var desiredType = ambient?.abType;
             if (desiredType != _currentType)
-            {
                 LoadAmbient(desiredType);
-            }
 
             var currentProvider = _cachedEffectProvider;
             if (currentProvider == null || !currentProvider.Active)
+                return;
+
+            var volume = ambient?.vol ?? 0f;
+            var linearGain = 0f;
+            if (voiceReferenceRms > 0f && volume > 0f && _effectGainLinear > 0d && float.IsFinite(volume))
             {
-                return 0;
+                // ambient.vol is the ambient RMS as a fraction of the voice RMS.
+                var targetAmbientRms = voiceReferenceRms * volume * _effectGainLinear;
+                var effectRmsLinear = VolumeConversionHelper.DecibelsToLinear(currentProvider.Effect.RMS);
+                if (effectRmsLinear > 1e-9)
+                    linearGain = (float)(targetAmbientRms / effectRmsLinear);
             }
 
-            _gain.GainDb = (float)(VolumeConversionHelper.GetTargetdB(currentProvider.Effect.RMS, ambient.vol) + _effectGainDb);
+            _gain.LinearGain = linearGain;
 
-            var read = currentProvider.Read(buffer);
-            _gain.Process(buffer.Slice(0, read));
+            if (!_gainPrimed)
+            {
+                // GainEffect starts from unity and smooths parameter changes. Let it settle
+                // on the first target over silence before the first audible frame.
+                var warmupSamples = Math.Max(1, _waveFormat.SampleRate / 10);
+                while (warmupSamples > 0)
+                {
+                    var count = Math.Min(warmupSamples, destination.Length);
+                    _gain.Process(destination.Slice(0, count));
+                    warmupSamples -= count;
+                }
 
-            return read;
+                _gainPrimed = true;
+            }
+
+            var read = currentProvider.Read(destination);
+            _gain.Process(destination.Slice(0, read));
         }
 
         private void LoadAmbient(string desiredType)
@@ -59,7 +94,6 @@ namespace Ciribob.DCS.SimpleRadio.Standalone.Common.Audio.Providers
                 {
                     Effect = CachedAudioEffectProvider.Instance.GetAmbientEffect(desiredType)
                 };
-                _gain.Configure(WaveFormat);
             }
             else
             {
@@ -74,9 +108,18 @@ namespace Ciribob.DCS.SimpleRadio.Standalone.Common.Audio.Providers
             switch (e.Key)
             {
                 case ProfileSettingsKeys.AmbientCockpitNoiseEffectVolume:
-                    _effectGainDb = Decibels.LinearToDecibels(VolumeConversionHelper.ConvertRadioVolumeSlider((float)e.Value, true));
+                    _effectGainLinear = VolumeConversionHelper.ConvertRadioVolumeSlider((float)e.Value, true);
                     break;
             }
+        }
+
+        public void Dispose()
+        {
+            if (_disposed)
+                return;
+
+            _profileStore.OnSettingChanged -= OnProfileSettingChanged;
+            _disposed = true;
         }
     }
 }

@@ -135,7 +135,7 @@ local function exportRadioMI24P(_data, SR)
         local _doorRight = SR.getButtonPosition(849)
 
         if _doorLeft > 0.2 or _doorRight > 0.2 then 
-            _data.ambient = {vol = 0.35,  abType = 'mi24' }
+            _data.ambient = {vol = 0.35,  abType = 'mi24', open = true }
         else
             _data.ambient = {vol = 0.15,  abType = 'mi24' }
         end 

@@ -232,7 +232,7 @@ two entries; a real message always contains 11:
     "AllowRecord": true,
     "Seat": 1,
     "RadioInfo": {
-      "ambient": { "abType": "FA18", "vol": 0.5 },
+      "ambient": { "abType": "fa18", "vol": 0.15, "rpm": 90, "speed": 300, "open": false },
       "iff": { "control": 2, "mic": -1, "mode1": -1, "mode2": -1, "mode3": -1, "mode4": false, "status": 0 },
       "radios": [
         { "IntercomUnitId": 0, "Model": "", "Name": "", "enc": false, "encKey": 0, "freq": 1, "modulation": 2, "retransmit": false, "secFreq": 1 },
@@ -257,7 +257,7 @@ two entries; a real message always contains 11:
 
 | Member | Type | Meaning |
 | --- | --- | --- |
-| `ambient` | object | Ambient audio: `{ "abType": string, "vol": number }`. |
+| `ambient` | object | Ambient audio (Section 4.6.3). |
 | `iff` | object | Transponder state (see below). |
 | `radios` | array | Exactly 11 radio objects. |
 | `unit` | string | DCS unit type, for example `FA-18C_hornet`. |
@@ -321,6 +321,22 @@ Receivers MUST treat an unknown modulation value as unusable.
 
 Senders SHOULD round position values to at most five decimal places. A latitude or longitude of
 `0` means the position is unknown.
+
+#### 4.6.3 Ambient Audio
+
+`ambient` tells receivers what to play behind the voice of this client. It has the following fields:
+
+| Member | Type | Presence | Meaning |
+| --- | --- | --- | --- |
+| `abType` | string | required | Name of the sound: letters, digits, `-` and `_`. Empty for none. |
+| `vol` | number | required | Loudness compared with the voice, at cruise power. |
+| `rpm` | number | optional | Engine speed in percent. |
+| `speed` | number | optional | Indicated airspeed in knots. |
+| `open` | boolean | optional | Whether the canopy or a door is open. |
+
+`rpm`, `speed` and `open` are new after 2.5.0.0. With `rpm`, a receiver MAY generate the sound; without it, a receiver
+plays a recording. Reference servers up to 2.5.0.0 do not forward them. As each change causes a `RADIO_UPDATE`,
+senders SHOULD round `rpm` to multiples of 10 and `speed` to multiples of 50.
 
 ### 4.7 Server Settings
 

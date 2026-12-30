@@ -194,7 +194,7 @@ local function exportRadioA10C(_data, SR)
         local _door = SR.getButtonPosition(7)
 
         if _door > 0.1 then 
-            _data.ambient = {vol = 0.3,  abType = 'a10' }
+            _data.ambient = {vol = 0.3,  abType = 'a10', open = true }
         else
             _data.ambient = {vol = 0.15,  abType = 'a10' }
         end 

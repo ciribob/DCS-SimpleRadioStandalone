@@ -269,7 +269,7 @@ local function exportRadioAH64D(_data, SR)
         local _doorRight = SR.getButtonPosition(798)
 
         if _doorLeft > 0.3 or _doorRight > 0.3 then 
-            _data.ambient = {vol = 0.35,  abType = 'ah64' }
+            _data.ambient = {vol = 0.35,  abType = 'ah64', open = true }
         else
             _data.ambient = {vol = 0.15,  abType = 'ah64' }
         end 

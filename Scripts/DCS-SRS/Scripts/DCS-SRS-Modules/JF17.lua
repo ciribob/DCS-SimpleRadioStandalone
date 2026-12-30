@@ -173,7 +173,7 @@ local function exportRadioJF17(_data, SR)
         local _door = SR.getButtonPosition(181)
 
         if _door > 0.2 then 
-            _data.ambient = {vol = 0.3,  abType = 'jf17' }
+            _data.ambient = {vol = 0.3,  abType = 'jf17', open = true }
         else
             _data.ambient = {vol = 0.15,  abType = 'jf17' }
         end 

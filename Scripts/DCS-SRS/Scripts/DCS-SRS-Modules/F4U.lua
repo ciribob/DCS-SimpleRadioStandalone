@@ -76,7 +76,7 @@ function exportRadioF4U (_data, SR)
         local _door = SR.getParam("BASE_SENSOR_CANOPY_STATE")
 
         if _door > 0.5 then
-            _data.ambient = {vol = 0.35,  abType = 'f4u' }
+            _data.ambient = {vol = 0.35,  abType = 'f4u', open = true }
         else
             _data.ambient = {vol = 0.15,  abType = 'f4u' }
         end

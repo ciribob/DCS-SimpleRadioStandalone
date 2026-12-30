@@ -63,7 +63,7 @@ local function exportRadioL39(_data, SR)
         local _doorRight = SR.getButtonPosition(140)
 
         if _doorLeft > 0.2 or _doorRight > 0.2 then 
-            _data.ambient = {vol = 0.3,  abType = 'l39' }
+            _data.ambient = {vol = 0.3,  abType = 'l39', open = true }
         else
             _data.ambient = {vol = 0.15,  abType = 'l39' }
         end 

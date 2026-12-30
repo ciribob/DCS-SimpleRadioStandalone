@@ -3,14 +3,18 @@ using System.Collections.Concurrent;
 using System.Collections.Generic;
 using System.IO;
 using System.Linq;
+using Ciribob.DCS.SimpleRadio.Standalone.Common.Audio.Cockpit;
 using Ciribob.DCS.SimpleRadio.Standalone.Common.Audio.Models;
 using Ciribob.DCS.SimpleRadio.Standalone.Common.Settings;
+using NLog;
 
 namespace Ciribob.DCS.SimpleRadio.Standalone.Common.Audio.Providers;
 
 public class CachedAudioEffectProvider
 {
     public delegate Stream CachedEffectsLoaderDelegate(string fileName);
+
+    private static readonly Logger Logger = LogManager.GetCurrentClassLogger();
 
     private readonly string _sourceFolder;
 
@@ -24,6 +28,7 @@ public class CachedAudioEffectProvider
     public static CachedEffectsLoaderDelegate CachedEffectsLoader { get; set; }
 
     private ConcurrentDictionary<string, CachedAudioEffect> _ambientAudioEffects { get; } = new();
+    private ConcurrentDictionary<string, CockpitSoundModel> _cockpitSoundModels { get; } = new();
 
     public List<CachedAudioEffect> RadioTransmissionStart { get; set; }
     public List<CachedAudioEffect> RadioTransmissionEnd { get; set; }
@@ -232,13 +237,35 @@ public class CachedAudioEffectProvider
     //TODO unload ever?
     public CachedAudioEffect GetAmbientEffect(string name)
     {
-        // It comes from another player's program: only a name, never a path.
-        name = new string(name.Where(c => char.IsAsciiLetterOrDigit(c) || c is '-' or '_').ToArray()).ToLowerInvariant();
-        return _ambientAudioEffects.GetOrAdd(name, (name) =>
+        return _ambientAudioEffects.GetOrAdd(ToAmbientFileName(name), (name) =>
         {
             return new CachedAudioEffect(CachedAudioEffect.AudioEffectTypes.AMBIENT_COCKPIT,
             $"{name}.wav",
             Path.Combine(_sourceFolder, "Ambient", $"{name}.wav"), CachedEffectsLoader);
         });
+    }
+
+    /// <summary>What is needed to generate that cockpit sound, or null if there is only a recording.</summary>
+    public CockpitSoundModel GetCockpitSoundModel(string name)
+    {
+        return _cockpitSoundModels.GetOrAdd(ToAmbientFileName(name), (name) =>
+        {
+            var path = Path.Combine(_sourceFolder, "Ambient", $"{name}.json");
+            try
+            {
+                return File.Exists(path) ? CockpitSoundModel.Load(path) : null;
+            }
+            catch (Exception ex)
+            {
+                Logger.Error(ex, $"Unable to read the cockpit sound {path}. The recording is used instead");
+                return null;
+            }
+        });
+    }
+
+    // It comes from another player's program: only a name, never a path.
+    private static string ToAmbientFileName(string name)
+    {
+        return new string(name.Where(c => char.IsAsciiLetterOrDigit(c) || c is '-' or '_').ToArray()).ToLowerInvariant();
     }
 }

@@ -1,3 +1,4 @@
+using Ciribob.DCS.SimpleRadio.Standalone.Common.Audio.Cockpit;
 using Ciribob.DCS.SimpleRadio.Standalone.Common.Audio.Utility;
 using Ciribob.DCS.SimpleRadio.Standalone.Common.Models.Player;
 using Ciribob.DCS.SimpleRadio.Standalone.Common.Settings;
@@ -8,7 +9,8 @@ using System;
 namespace Ciribob.DCS.SimpleRadio.Standalone.Common.Audio.Providers
 {
     /// <summary>
-    /// Renders an ambient cockpit loop relative to a supplied voice reference level.
+    /// Renders the sound of a cockpit relative to a supplied voice reference level. It is generated if the sender
+    /// says what the engine does and there is a model of that cockpit. Otherwise it is a recording that repeats.
     /// </summary>
     public sealed class AmbientProvider : IDisposable
     {
@@ -22,7 +24,8 @@ namespace Ciribob.DCS.SimpleRadio.Standalone.Common.Audio.Providers
         private readonly WaveFormat _waveFormat;
         private readonly GainEffect _gain = new();
         private readonly ProfileSettingsStore _profileStore;
-        private CachedEffectProvider _cachedEffectProvider;
+        private CachedEffectProvider _recording;
+        private CockpitSoundGenerator _generator;
         private string _currentType;
         private double _effectGainLinear = 1.0;
         private float _voiceReferenceRms = DefaultVoiceReferenceRms;
@@ -44,8 +47,8 @@ namespace Ciribob.DCS.SimpleRadio.Standalone.Common.Audio.Providers
         public WaveFormat WaveFormat => _waveFormat;
 
         /// <summary>
-        /// Fills <paramref name="destination"/> with the ambient loop scaled relative to
-        /// <paramref name="voiceReferenceRms"/>. The loop is advanced even when muted.
+        /// Fills <paramref name="destination"/> with the cockpit sound scaled relative to
+        /// <paramref name="voiceReferenceRms"/>. It is advanced even when muted.
         /// </summary>
         public void Render(Ambient ambient, float voiceReferenceRms, Span<float> destination)
         {
@@ -58,8 +61,9 @@ namespace Ciribob.DCS.SimpleRadio.Standalone.Common.Audio.Providers
             if (desiredType != _currentType)
                 LoadAmbient(desiredType);
 
-            var currentProvider = _cachedEffectProvider;
-            if (currentProvider == null || !currentProvider.Active)
+            // Older versions and unknown aircraft don't send an engine speed.
+            var isGenerated = _generator != null && ambient?.rpm != null;
+            if (!isGenerated && _recording is not { Active: true })
                 return;
 
             if (voiceReferenceRms > 0f && float.IsFinite(voiceReferenceRms))
@@ -78,7 +82,7 @@ namespace Ciribob.DCS.SimpleRadio.Standalone.Common.Audio.Providers
             {
                 // ambient.vol is the ambient RMS as a fraction of the voice RMS.
                 var targetAmbientRms = _voiceReferenceRms * volume * _effectGainLinear;
-                var effectRmsLinear = VolumeConversionHelper.DecibelsToLinear(currentProvider.Effect.RMS);
+                var effectRmsLinear = isGenerated ? 1d : VolumeConversionHelper.DecibelsToLinear(_recording.Effect.RMS);
                 if (effectRmsLinear > 1e-9)
                     linearGain = (float)(targetAmbientRms / effectRmsLinear);
             }
@@ -100,22 +104,30 @@ namespace Ciribob.DCS.SimpleRadio.Standalone.Common.Audio.Providers
                 _gainPrimed = true;
             }
 
-            var read = currentProvider.Read(destination);
-            _gain.Process(destination.Slice(0, read));
+            if (isGenerated)
+                _generator.Read(destination, CockpitState.Of(ambient));
+            else
+                _recording.Read(destination);
+
+            _gain.Process(destination);
         }
 
         private void LoadAmbient(string desiredType)
         {
             if (!string.IsNullOrEmpty(desiredType))
             {
-                _cachedEffectProvider = new()
+                _recording = new()
                 {
                     Effect = CachedAudioEffectProvider.Instance.GetAmbientEffect(desiredType)
                 };
+
+                var model = CachedAudioEffectProvider.Instance.GetCockpitSoundModel(desiredType);
+                _generator = model != null ? new CockpitSoundGenerator(model, _waveFormat.SampleRate) : null;
             }
             else
             {
-                _cachedEffectProvider = null;
+                _recording = null;
+                _generator = null;
             }
 
             _currentType = desiredType;

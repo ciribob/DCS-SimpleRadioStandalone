@@ -171,7 +171,7 @@ local function exportRadioUH1H(_data, SR)
             _data.ambient = {vol = 0.15,  abType = 'uh1' }
         else
             -- engine on and door open
-            _data.ambient = {vol = 0.35, abType = 'uh1' }
+            _data.ambient = {vol = 0.35, abType = 'uh1', open = true }
         end
     else
         -- engine off

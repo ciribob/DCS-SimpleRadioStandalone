@@ -53,7 +53,7 @@ local function exportRadioP47(_data, SR)
         local _door = SR.getButtonPosition(38)
 
         if _door > 0.1 then 
-            _data.ambient = {vol = 0.35,  abType = 'p47' }
+            _data.ambient = {vol = 0.35,  abType = 'p47', open = true }
         else
             _data.ambient = {vol = 0.15,  abType = 'p47' }
         end 

@@ -1,4 +1,5 @@
-﻿using System.Collections.Generic;
+﻿using System;
+using System.Collections.Generic;
 using System.Text.Json;
 using Ciribob.DCS.SimpleRadio.Standalone.Common.Models;
 using Ciribob.DCS.SimpleRadio.Standalone.Common.Models.Player;
@@ -21,6 +22,9 @@ public class NetworkMessageDecodeTests
         var radio = new PlayerRadioInfoBase { unit = "UH-1H", unitId = unitId };
         radio.ambient.abType = "uh1";
         radio.ambient.vol = 0.3f;
+        radio.ambient.rpm = 90;
+        radio.ambient.speed = 100;
+        radio.ambient.open = true;
         radio.iff.control = Transponder.IFFControlMode.COCKPIT;
         radio.iff.mode1 = 12;
         radio.iff.mode3 = 4321;
@@ -54,6 +58,34 @@ public class NetworkMessageDecodeTests
         var after = NetworkMessage.Decode(wire);
         Assert.IsNotNull(after);
         Assert.AreEqual(JsonSerializer.Serialize(before, Reflection), JsonSerializer.Serialize(after, Reflection));
+    }
+
+    [TestMethod]
+    public void AnAmbientFromAnOlderVersionHasNoEngineSpeed()
+    {
+        var message = NetworkMessage.Decode(
+            """{"Client":{"RadioInfo":{"ambient":{"abType":"uh1","vol":0.15}}},"MsgType":3}""");
+        var ambient = message.Client.RadioInfo.ambient;
+
+        Assert.AreEqual("uh1", ambient.abType);
+        Assert.AreEqual(0.15f, ambient.vol);
+        Assert.IsNull(ambient.rpm);
+        Assert.IsNull(ambient.speed);
+        Assert.IsNull(ambient.open);
+        Assert.DoesNotContain("rpm", message.Encode(), "and it is passed on like that");
+    }
+
+    [TestMethod]
+    public void AChangeOfTheCockpitIsSent()
+    {
+        var before = new Ambient { abType = "uh1", vol = 0.15f, rpm = 90, speed = 100, open = false };
+        Assert.AreEqual(before, before.Copy());
+        foreach (var change in new Action<Ambient>[] { a => a.rpm = 80, a => a.speed = 50, a => a.open = true })
+        {
+            var after = before.Copy();
+            change(after);
+            Assert.AreNotEqual(before, after);
+        }
     }
 
     [TestMethod]

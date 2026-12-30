@@ -67,6 +67,9 @@
         <None Update="awacs-radios.json">
             <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
         </None>
+        <Content Include="AudioEffects\Ambient\*.json">
+          <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
+        </Content>
         <Content Include="AudioEffects\Ambient\A10.wav">
           <CopyToOutputDirectory>Always</CopyToOutputDirectory>
         </Content>
@@ -335,6 +338,9 @@
         </None>
         <None Update="Presets\hfnoise.json">
           <CopyToOutputDirectory>Always</CopyToOutputDirectory>
+        </None>
+        <None Update="AudioEffects\Ambient\HOWTO.md">
+          <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
         </None>
         <None Update="Presets\HOWTO.md">
           <CopyToOutputDirectory>Always</CopyToOutputDirectory>

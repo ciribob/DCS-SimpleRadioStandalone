@@ -51,7 +51,7 @@ local function exportRadioBF109(_data, SR)
         local _door = SR.getButtonPosition(95)
 
         if _door > 0.1 then 
-            _data.ambient = {vol = 0.35,  abType = 'bf109' }
+            _data.ambient = {vol = 0.35,  abType = 'bf109', open = true }
         else
             _data.ambient = {vol = 0.15,  abType = 'bf109' }
         end 

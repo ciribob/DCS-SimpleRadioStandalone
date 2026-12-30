@@ -392,7 +392,7 @@ local function exportRadioFA18C(_data, SR)
         local _door = SR.getButtonPosition(181)
 
         if _door > 0.5 then 
-            _data.ambient = {vol = 0.3,  abType = 'fa18' }
+            _data.ambient = {vol = 0.3,  abType = 'fa18', open = true }
         else
             _data.ambient = {vol = 0.15,  abType = 'fa18' }
         end 

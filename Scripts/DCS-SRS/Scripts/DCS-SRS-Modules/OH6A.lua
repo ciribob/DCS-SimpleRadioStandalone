@@ -105,7 +105,7 @@ local function exportRadioOH6A(_data, SR)
         local _door = SR.getButtonPosition(38)
 
         if _door > 0.2 then 
-            _data.ambient = {vol = 0.35,  abType = 'oh6a' }
+            _data.ambient = {vol = 0.35,  abType = 'oh6a', open = true }
         else
             _data.ambient = {vol = 0.15,  abType = 'oh6a' }
         end 

@@ -118,7 +118,7 @@ local function exportRadioF1BE(_data, SR)
         local _doorRight = SR.getButtonPosition(6)
 
         if _doorLeft > 0.2 or _doorRight > 0.2 then 
-            _data.ambient = {vol = 0.3,  abType = 'f1' }
+            _data.ambient = {vol = 0.3,  abType = 'f1', open = true }
         else
             _data.ambient = {vol = 0.15,  abType = 'f1' }
         end 

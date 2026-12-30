@@ -156,7 +156,7 @@ local function exportRadioM2000C(_data, SR)
         local _door = SR.getButtonPosition(38)
 
         if _door > 0.3 then 
-            _data.ambient = {vol = 0.3,  abType = 'm2000' }
+            _data.ambient = {vol = 0.3,  abType = 'm2000', open = true }
         else
             _data.ambient = {vol = 0.15,  abType = 'm2000' }
         end 

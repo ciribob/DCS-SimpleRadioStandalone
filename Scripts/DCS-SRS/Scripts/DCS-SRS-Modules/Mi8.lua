@@ -80,7 +80,7 @@ local function exportRadioMI8(_data, SR)
         local _doorRight = SR.getButtonPosition(215)
 
         if _doorLeft > 0.2 or _doorRight > 0.2 then 
-            _data.ambient = {vol = 0.35,  abType = 'mi8' }
+            _data.ambient = {vol = 0.35,  abType = 'mi8', open = true }
         else
             _data.ambient = {vol = 0.15,  abType = 'mi8' }
         end 

@@ -196,7 +196,7 @@ end
         local _door = SR.getButtonPosition(38)
 
         if _door > 0.2 then 
-            _data.ambient = {vol = 0.35,  abType = 'av8bna' }
+            _data.ambient = {vol = 0.35,  abType = 'av8bna', open = true }
         else
             _data.ambient = {vol = 0.15,  abType = 'av8bna' }
         end 

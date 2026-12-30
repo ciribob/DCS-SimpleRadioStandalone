@@ -66,7 +66,7 @@ local function exportRadioF86Sabre(_data, SR)
         local _door = SR.getButtonPosition(181)
 
         if _door > 0.1 then 
-            _data.ambient = {vol = 0.3,  abType = 'f86' }
+            _data.ambient = {vol = 0.3,  abType = 'f86', open = true }
         else
             _data.ambient = {vol = 0.15,  abType = 'f86' }
         end 

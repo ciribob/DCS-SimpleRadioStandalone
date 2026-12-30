@@ -159,7 +159,7 @@ local function exportRadioF16C(_data, SR)
         local _door = SR.getButtonPosition(7)
 
         if _door > 0.1 then 
-            _data.ambient = {vol = 0.3,  abType = 'f16' }
+            _data.ambient = {vol = 0.3,  abType = 'f16', open = true }
         else
             _data.ambient = {vol = 0.15,  abType = 'f16' }
         end 

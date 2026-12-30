@@ -3,10 +3,12 @@ using System.IO;
 using System.Linq;
 using System.Text.Json;
 using System.Text.Json.Serialization;
+using Ciribob.DCS.SimpleRadio.Standalone.Common.Audio.Providers;
+using Ciribob.DCS.SimpleRadio.Standalone.Common.Audio.Utility;
 using NAudio.Wave;
 using NAudio.Wave.SampleProviders;
 
-namespace Ciribob.DCS.SimpleRadio.Standalone.Common.Audio.Cockpit;
+namespace Ciribob.DCS.SimpleRadio.Standalone.Common.Audio.Models;
 
 /// <summary>
 /// The recipe for the sound of a cockpit: noise and whistles, and for helicopters the beat of the rotor.
@@ -16,14 +18,6 @@ public sealed class CockpitSoundModel
 {
     private const float MaximumLevel = 20f; // dB. More can only be a mistake
 
-    /// <summary>The noise in each of the <see cref="ThirdOctaves"/>.</summary>
-    public required float[] Noise { get; init; }
-
-    public Tone[] Tones { get; init; } = [];
-
-    /// <summary>Only for helicopters.</summary>
-    public RotorBeat Rotor { get; init; }
-
     private static readonly JsonSerializerOptions JsonOptions = new()
     {
         PropertyNamingPolicy = JsonNamingPolicy.CamelCase,
@@ -32,10 +26,18 @@ public sealed class CockpitSoundModel
         AllowTrailingCommas = true,
     };
 
+    /// <summary>The noise in each of the <see cref="ThirdOctaves"/>.</summary>
+    public required float[] Noise { get; init; }
+
+    public Tone[] Tones { get; init; } = [];
+
+    /// <summary>Only for helicopters.</summary>
+    public RotorBeat Rotor { get; init; }
+
     public static CockpitSoundModel FromJson(string json)
     {
         var model = JsonSerializer.Deserialize<CockpitSoundModel>(json, JsonOptions);
-        model.Check();
+        model.Validate();
         return model;
     }
 
@@ -57,14 +59,14 @@ public sealed class CockpitSoundModel
         return new MixingSampleProvider(tones.Prepend(noise));
     }
 
-    private void Check()
+    private void Validate()
     {
-        Require(Noise.Length == ThirdOctaves.Count && Noise.All(IsLevel), $"noise needs {ThirdOctaves.Count} levels");
+        Require(Noise?.Length == ThirdOctaves.Count && Noise.All(IsLevel), $"noise needs {ThirdOctaves.Count} levels");
         Require(Tones != null && Tones.All(tone => tone is { Frequency: > 0 and < 20000 } && IsLevel(tone.Level)),
             "each tone needs a frequency and a level");
-        Require(Rotor == null || (Rotor.Rate is > 0 and < 1000 && Rotor.Loudness is { Length: > 1 }
-                                                               && Rotor.Loudness.All(value => value is >= 0 and < 100)),
-            "the rotor needs a rate and the loudness while a blade passes");
+        Require(Rotor == null || Rotor.BladesPerSecond is > 0 and < 1000, "the rotor needs blades per second");
+        Require(Rotor == null || (Rotor.Loudness?.Length > 1 && Rotor.Loudness.All(value => value is >= 0 and < 100)),
+            "the rotor needs the loudness while a blade passes");
     }
 
     private static bool IsLevel(float level) => float.IsFinite(level) && level <= MaximumLevel;
@@ -79,7 +81,6 @@ public sealed class CockpitSoundModel
     /// <param name="Level">In dB.</param>
     public sealed record Tone(float Frequency, float Level);
 
-    /// <param name="Rate">How many blades pass in a second.</param>
     /// <param name="Loudness">How the noise swells while one passes, in equal steps. 1 is the average.</param>
-    public sealed record RotorBeat(float Rate, float[] Loudness);
+    public sealed record RotorBeat(float BladesPerSecond, float[] Loudness);
 }

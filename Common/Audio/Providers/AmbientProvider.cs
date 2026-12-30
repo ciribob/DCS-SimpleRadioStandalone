@@ -18,12 +18,17 @@ namespace Ciribob.DCS.SimpleRadio.Standalone.Common.Audio.Providers
             (float)VolumeConversionHelper.DecibelsToLinear(-22d);
         private const float ReferenceAttackSeconds = 0.25f;
         private const float ReferenceReleaseSeconds = 1.0f;
-        private const float OpenCanopyGain = 0.8f; // makes up for the loudness that its filter adds
+
+        // An open canopy or door is brighter: the average difference in DCS.
+        private const float OpenFilterFrequency = 1200f;
+        private const float OpenFilterSlope = 0.5f;
+        private const float OpenFilterGainDb = 10f;
+        private const float OpenGain = 0.8f; // makes up for the loudness that the filter adds
 
         private readonly WaveFormat _waveFormat;
         private readonly GainEffect _gain = new();
         private readonly ProfileSettingsStore _profileStore;
-        private readonly FiltersProvider _openCanopy;
+        private readonly FiltersProvider _openFilter;
         private ISampleProvider _sound; // null if there is none
         private double _soundRms;
         private string _currentType;
@@ -36,13 +41,11 @@ namespace Ciribob.DCS.SimpleRadio.Standalone.Common.Audio.Providers
         {
             _waveFormat = waveFormat;
             _gain.Configure(waveFormat);
-            _openCanopy = new FiltersProvider
-            {
-                // The average difference between an open and a closed canopy in DCS
-                Filters = [new Dsp.BiQuadFilter { Filter = NAudio.Dsp.BiQuadFilter.HighShelf(waveFormat.SampleRate, 1200f, 0.5f, 10f) }],
-                Mix = 0f,
-            };
-            _openCanopy.Configure(waveFormat);
+
+            var highShelf = NAudio.Dsp.BiQuadFilter.HighShelf(
+                waveFormat.SampleRate, OpenFilterFrequency, OpenFilterSlope, OpenFilterGainDb);
+            _openFilter = new FiltersProvider { Filters = [new Dsp.BiQuadFilter { Filter = highShelf }], Mix = 0f };
+            _openFilter.Configure(waveFormat);
 
             _profileStore = GlobalSettingsStore.Instance.ProfileSettingsStore;
             _profileStore.OnSettingChanged += OnProfileSettingChanged;
@@ -92,14 +95,14 @@ namespace Ciribob.DCS.SimpleRadio.Standalone.Common.Audio.Providers
             }
 
             var isOpen = IsOpen(ambient);
-            if (isOpen) linearGain *= OpenCanopyGain;
+            if (isOpen) linearGain *= OpenGain;
 
             // Nothing to hear, and the fade out was in the last call.
             if (linearGain == 0f && _gain.LinearGain == 0f)
                 return;
 
             _gain.LinearGain = linearGain;
-            _openCanopy.Mix = isOpen ? 1f : 0f;
+            _openFilter.Mix = isOpen ? 1f : 0f;
 
             if (!_gainPrimed)
             {
@@ -117,12 +120,12 @@ namespace Ciribob.DCS.SimpleRadio.Standalone.Common.Audio.Providers
             }
 
             var read = _sound.Read(destination);
-            _openCanopy.Process(destination.Slice(0, read));
+            _openFilter.Process(destination.Slice(0, read));
             _gain.Process(destination.Slice(0, read));
         }
 
-        // Older versions only send the volume: 0 with the engine off, up to 0.2 with the canopy or door closed, and 0.3 or
-        // more with it open.
+        // Older versions only send the volume: 0 with the engine off, up to 0.2 with the canopy or door closed,
+        // and 0.3 or more with it open.
         private static bool IsEngineOn(Ambient ambient) => ambient.engineOn ?? ambient.vol > 0f;
         private static bool IsOpen(Ambient ambient) => ambient.open ?? ambient.vol > 0.25f;
 

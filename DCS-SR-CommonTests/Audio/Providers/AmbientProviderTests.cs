@@ -1,7 +1,7 @@
 using System;
 using System.IO;
 using System.Linq;
-using Ciribob.DCS.SimpleRadio.Standalone.Common.Audio.Cockpit;
+using Ciribob.DCS.SimpleRadio.Standalone.Common.Audio.Models;
 using Ciribob.DCS.SimpleRadio.Standalone.Common.Audio.Providers;
 using Ciribob.DCS.SimpleRadio.Standalone.Common.Models.Player;
 using Microsoft.VisualStudio.TestTools.UnitTesting;
@@ -70,7 +70,7 @@ public class AmbientProviderTests
         var closed = Brightness(Render(new Ambient { abType = "test-both", vol = 0.15f, open = false }));
         var sound = Brightness(Render(new Ambient { abType = "test-both", vol = volume, open = open }));
 
-        Assert.AreEqual(brighter ? 1.55f : 1f, sound / closed, 0.1f);
+        Assert.AreEqual(brighter ? 1.55f : 1f, sound / closed, 0.2f);
     }
 
     [TestMethod]

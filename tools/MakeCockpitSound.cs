@@ -6,7 +6,7 @@
 //   dotnet run tools/MakeCockpitSound.cs -- uh1.wav@11       a helicopter: 11 blades pass in a second
 
 using System.Globalization;
-using Ciribob.DCS.SimpleRadio.Standalone.Common.Audio.Cockpit;
+using Ciribob.DCS.SimpleRadio.Standalone.Common.Audio.Utility;
 using NAudio.Wave;
 
 if (args.Length == 0)
@@ -30,11 +30,12 @@ foreach (var arg in args)
     var samples = new float[reader.SampleCount];
     reader.ToSampleProvider().Read(samples);
     var model = CockpitSoundAnalyser.Analyse(samples, reader.WaveFormat.SampleRate, blades);
-    var path = Path.ChangeExtension(parts[0], ".json").ToLowerInvariant();
-    File.WriteAllText(Path.Combine(Path.GetDirectoryName(Path.GetFullPath(parts[0]))!, Path.GetFileName(path)), model.ToJson());
+    var folder = Path.GetDirectoryName(Path.GetFullPath(parts[0]))!;
+    var name = Path.GetFileNameWithoutExtension(parts[0]).ToLowerInvariant();
+    File.WriteAllText(Path.Combine(folder, $"{name}.json"), model.ToJson());
 
-    var rotor = model.Rotor == null ? "" : $", {model.Rotor.Rate} blades per second";
-    Console.WriteLine($"{Path.GetFileName(path)}: {model.Tones.Length} tones{rotor}");
+    var rotor = model.Rotor == null ? "" : $", {model.Rotor.BladesPerSecond} blades per second";
+    Console.WriteLine($"{name}: {model.Tones.Length} tones{rotor}");
 }
 
 return 0;

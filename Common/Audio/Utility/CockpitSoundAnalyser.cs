@@ -1,11 +1,15 @@
 using System;
 using System.Collections.Generic;
 using System.Linq;
+using Ciribob.DCS.SimpleRadio.Standalone.Common.Audio.Models;
 using NAudio.Dsp;
 
-namespace Ciribob.DCS.SimpleRadio.Standalone.Common.Audio.Cockpit;
+namespace Ciribob.DCS.SimpleRadio.Standalone.Common.Audio.Utility;
 
-/// <summary>Makes a <see cref="CockpitSoundModel"/> from a recording in which nothing changes. Not used by SRS itself.</summary>
+/// <summary>
+/// Makes a <see cref="CockpitSoundModel"/> from a recording in which nothing changes. SRS itself doesn't use it, only
+/// tools/MakeCockpitSound.cs does.
+/// </summary>
 public static class CockpitSoundAnalyser
 {
     private const int FftSize = 16384;
@@ -99,13 +103,13 @@ public static class CockpitSoundAnalyser
         var loudness = LoudnessPerMillisecond(recording, sampleRate);
         var best = Enumerable.Range(-100, 201)
             .Select(step => bladesPerSecond * (1f + step / 1000f))
-            .Select(rate => (Rate: rate, Beat: AverageBeat(loudness, rate)))
+            .Select(rate => (BladesPerSecond: rate, Beat: AverageBeat(loudness, rate)))
             .MaxBy(candidate => candidate.Beat.Sum(value => value * value));
 
         // From power to loudness, with an average power of 1.
         var average = best.Beat.Average();
         var beat = best.Beat.Select(value => (float)Math.Round(Math.Sqrt(value / average), 2)).ToArray();
-        return new CockpitSoundModel.RotorBeat(MathF.Round(best.Rate, 2), beat);
+        return new CockpitSoundModel.RotorBeat(MathF.Round(best.BladesPerSecond, 2), beat);
     }
 
     private static double[] LoudnessPerMillisecond(float[] recording, int sampleRate)
@@ -116,13 +120,13 @@ public static class CockpitSoundAnalyser
             .Select(part => part.Average(sample => (double)sample * sample)).ToArray();
     }
 
-    private static double[] AverageBeat(double[] loudness, float rate)
+    private static double[] AverageBeat(double[] loudness, float bladesPerSecond)
     {
         var sums = new double[RotorSteps];
         var counts = new int[RotorSteps];
         for (var i = 0; i < loudness.Length; i++)
         {
-            var step = (int)(i * rate / 1000.0 % 1.0 * RotorSteps);
+            var step = (int)(i * bladesPerSecond / 1000.0 % 1.0 * RotorSteps);
             sums[step] += loudness[i];
             counts[step]++;
         }

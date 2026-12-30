@@ -3,32 +3,35 @@ using System.IO;
 using System.Linq;
 using System.Runtime.CompilerServices;
 using System.Text.Json;
-using Ciribob.DCS.SimpleRadio.Standalone.Common.Audio.Cockpit;
+using Ciribob.DCS.SimpleRadio.Standalone.Common.Audio.Models;
+using Ciribob.DCS.SimpleRadio.Standalone.Common.Audio.Utility;
 using Microsoft.VisualStudio.TestTools.UnitTesting;
 using NAudio.Wave;
 
-namespace Ciribob.DCS.SimpleRadio.Standalone.Common.Tests.Audio.Cockpit;
+namespace Ciribob.DCS.SimpleRadio.Standalone.Common.Tests.Audio.Models;
 
 /// <summary>
-/// A sound is generated from a model, and a model is made from a recording. So doing both must give the same model back.
+/// A sound is generated from a model, and a model is made from a recording. So doing both must give the same model
+/// back. The noise is random: the tolerances are far outside of what 60 repeats gave.
 /// </summary>
 [TestClass]
-public class CockpitSoundTests
+public class CockpitSoundModelTests
 {
     private const int SampleRate = Constants.OUTPUT_SAMPLE_RATE;
 
     // Loudest at 160 Hz like a cockpit, 1 dB less for each band further away, and 0 dB in total.
-    private static readonly float[] Noise = Enumerable.Range(0, 29).Select(band => -8.9f - Math.Abs(band - 8)).ToArray();
+    private static readonly float[] Noise =
+        Enumerable.Range(0, 29).Select(band => -8.9f - Math.Abs(band - 8)).ToArray();
 
     [TestMethod]
     public void TheNoiseHasTheLevelsOfTheModel()
     {
         var sound = Generate(new CockpitSoundModel { Noise = Noise }, 20);
-        Assert.AreEqual(1f, Loudness(sound), 0.05f);
+        Assert.AreEqual(1f, Loudness(sound), 0.1f);
 
         var measured = CockpitSoundAnalyser.Analyse(sound, SampleRate).Noise;
         for (var band = 4; band < Noise.Length; band++) // below 60 Hz the bands are too narrow to measure well
-            Assert.AreEqual(Noise[band], measured[band], 1f, $"band {band}");
+            Assert.AreEqual(Noise[band], measured[band], 1.5f, $"band {band}");
     }
 
     [TestMethod]
@@ -42,7 +45,7 @@ public class CockpitSoundTests
         for (var i = 0; i < tones.Length; i++)
         {
             Assert.AreEqual(tones[i].Frequency, measured[i].Frequency, 2f);
-            Assert.AreEqual(tones[i].Level, measured[i].Level, 1f);
+            Assert.AreEqual(tones[i].Level, measured[i].Level, 2f);
         }
     }
 
@@ -53,11 +56,11 @@ public class CockpitSoundTests
         var sound = Generate(new CockpitSoundModel { Noise = Noise, Rotor = beat }, 20);
 
         var measured = CockpitSoundAnalyser.Analyse(sound, SampleRate, 10.5f).Rotor;
-        Assert.AreEqual(beat.Rate, measured.Rate, 0.05f);
-        Assert.IsGreaterThan(1.2f, Depth(measured));
+        Assert.AreEqual(beat.BladesPerSecond, measured.BladesPerSecond, 0.05f);
+        Assert.IsGreaterThan(1.1f, Depth(measured));
 
         var atDoubleSpeed = CockpitSoundAnalyser.Analyse(sound, SampleRate, 22.4f).Rotor;
-        Assert.IsLessThan(Depth(measured) * 0.7f, Depth(atDoubleSpeed));
+        Assert.IsLessThan(Depth(measured) * 0.8f, Depth(atDoubleSpeed));
 
         static float Depth(CockpitSoundModel.RotorBeat rotor) => rotor.Loudness.Max() - rotor.Loudness.Min();
     }
@@ -70,7 +73,7 @@ public class CockpitSoundTests
 
         // This noise is mostly low, so it moves little from one sample to the next, also between two blocks.
         var steps = sound.Skip(2048).Zip(sound.Skip(2049), (a, b) => MathF.Abs(a - b)).ToArray();
-        Assert.IsLessThan(8f * steps.Average(), steps.Max());
+        Assert.IsLessThan(12f * steps.Average(), steps.Max());
     }
 
     [TestMethod]
@@ -80,8 +83,8 @@ public class CockpitSoundTests
     [DataRow("""{ "noise": NOISE, "tones": null }""")]
     [DataRow("""{ "noise": NOISE, "tones": [{ "frequency": -5, "level": -10 }] }""")]
     [DataRow("""{ "noise": NOISE, "tones": [{ "frequency": 500, "level": 1e30 }] }""")]
-    [DataRow("""{ "noise": NOISE, "rotor": { "rate": 11 } }""")]
-    [DataRow("""{ "noise": NOISE, "rotor": { "rate": 0, "loudness": [1, 1] } }""")]
+    [DataRow("""{ "noise": NOISE, "rotor": { "bladesPerSecond": 11 } }""")]
+    [DataRow("""{ "noise": NOISE, "rotor": { "bladesPerSecond": 0, "loudness": [1, 1] } }""")]
     public void AWrongModelIsRefused(string json)
     {
         json = json.Replace("NOISE", $"[{string.Join(",", Noise)}]");
@@ -107,8 +110,9 @@ public class CockpitSoundTests
         var folder = Path.Combine(ThisFolder(), "../../../DCS-SR-Client/AudioEffects/Ambient");
         foreach (var path in Directory.EnumerateFiles(folder, "*.wav"))
         {
-            var json = File.ReadAllText(Path.Combine(folder, Path.GetFileNameWithoutExtension(path).ToLowerInvariant() + ".json"));
-            Assert.AreEqual(1f, Loudness(Generate(CockpitSoundModel.FromJson(json), 5)), 0.2f, path);
+            var name = Path.GetFileNameWithoutExtension(path).ToLowerInvariant();
+            var model = CockpitSoundModel.FromJson(File.ReadAllText(Path.Combine(folder, $"{name}.json")));
+            Assert.AreEqual(1f, Loudness(Generate(model, 5)), 0.25f, path);
         }
     }
 

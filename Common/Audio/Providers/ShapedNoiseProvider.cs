@@ -1,9 +1,9 @@
 using System;
-using Ciribob.DCS.SimpleRadio.Standalone.Common.Audio.Providers;
+using Ciribob.DCS.SimpleRadio.Standalone.Common.Audio.Utility;
 using NAudio.Dsp;
 using NAudio.Wave;
 
-namespace Ciribob.DCS.SimpleRadio.Standalone.Common.Audio.Cockpit;
+namespace Ciribob.DCS.SimpleRadio.Standalone.Common.Audio.Providers;
 
 /// <summary>
 /// Endless noise that is louder at some frequencies than at others. Each block starts as random numbers for every
@@ -86,7 +86,9 @@ internal sealed class ShapedNoiseProvider : ISampleProvider
         float LevelPerHz(int index) => levels[index] - 10f * MathF.Log10(ThirdOctaves.Width(index));
     }
 
-    /// <summary>A quarter of a sine. With its mirror image as fade out, the loudness stays the same throughout.</summary>
+    /// <summary>
+    /// A quarter of a sine. With its mirror image as fade out, the loudness stays the same throughout.
+    /// </summary>
     private static float[] BuildFadeIn()
     {
         var fade = new float[BlockSize];

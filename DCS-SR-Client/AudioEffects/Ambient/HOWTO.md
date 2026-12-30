@@ -50,7 +50,7 @@ by `vol`.
 {
   "noise": [-20.6, -15.0, "... 29 numbers"],
   "tones": [{ "frequency": 2315.7, "level": -29.4 }],
-  "rotor": { "rate": 11.24, "loudness": [0.5, 0.5, "... 24 numbers"] }
+  "rotor": { "bladesPerSecond": 11.24, "loudness": [0.5, 0.5, "... 24 numbers"] }
 }
 ```
 
@@ -58,5 +58,4 @@ All levels are in dB, where 0 dB is the loudness of the whole sound.
 
 - **`noise`**: the level in bands of a third of an octave: 25, 31, 39, 50, 63 Hz and so on, up to 16 kHz.
 - **`tones`**: up to 8 whistles, in Hz.
-- **`rotor`**: only for helicopters. `rate` is how many blades pass in a second, and `loudness` how the noise swells while
-  one passes.
+- **`rotor`**: only for helicopters. `loudness` is how the noise swells while one blade passes.

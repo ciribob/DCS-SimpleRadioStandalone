@@ -73,7 +73,7 @@ public class SpeechRmsTrackerTests
     }
 
     [TestMethod]
-    public void Process_ReleasesSlowlyDuringPause()
+    public void Process_HoldsReferenceDuringPause()
     {
         var tracker = new SpeechRmsTracker(DefaultSampleRate);
         var speech = GenerateTone(DefaultSampleRate, 1.0, Amplitude);
@@ -89,8 +89,8 @@ public class SpeechRmsTrackerTests
             $"Level fell too far during a short pause: {tracker.RmsLinear} vs {speechLevel}");
 
         tracker.Process(longSilence);
-        Assert.IsTrue(tracker.RmsLinear < speechLevel * 0.1f,
-            $"Level did not release during long silence: {tracker.RmsLinear} vs {speechLevel}");
+        Assert.IsTrue(tracker.RmsLinear > speechLevel * 0.7f,
+            $"Reference should hold through silence: {tracker.RmsLinear} vs {speechLevel}");
     }
 
     [TestMethod]

@@ -1572,6 +1572,15 @@ namespace Ciribob.DCS.SimpleRadio.Standalone.Client.Properties {
         }
         
         /// <summary>
+        ///   Looks up a localized string similar to Enable Microphone and Mask Effects.
+        /// </summary>
+        public static string MicrophoneEffectsToggle {
+            get {
+                return ResourceManager.GetString("MicrophoneEffectsToggle", resourceCulture);
+            }
+        }
+        
+        /// <summary>
         ///   Looks up a localized string similar to Microphone.
         /// </summary>
         public static string MicrophoneHeader {

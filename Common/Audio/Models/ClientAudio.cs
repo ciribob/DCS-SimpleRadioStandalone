@@ -25,6 +25,7 @@ public class ClientAudio
     public ulong PacketNumber { get; set; }
     public Guid OriginalClientGuid { get; set; }
     public Ambient Ambient { get; set; }
+    public string Unit { get; set; } // type of aircraft, or slot
     public uint UnitId { get; set; }
     public ClientAudioReceiver[] Receivers { get; set; }
 }

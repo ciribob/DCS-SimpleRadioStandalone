@@ -166,7 +166,8 @@ public sealed class UDPClientAudioProcessor
                         ReceiveTime = DateTime.Now.Ticks,
                         OriginalClientGuid = _udpClient.Guid,
                         ClientGuid = _udpClient.Guid,
-                        Ambient = _clientStateSingleton.DcsPlayerRadioInfo.ambient
+                        Ambient = _clientStateSingleton.DcsPlayerRadioInfo.ambient,
+                        Unit = _clientStateSingleton.DcsPlayerRadioInfo.unit
                     };
 
                     return send;

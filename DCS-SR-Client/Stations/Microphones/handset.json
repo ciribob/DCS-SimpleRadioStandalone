@@ -1,0 +1,19 @@
+// A handset, for example H-189/GR
+{
+  "voice": {
+    "$type": "chain",
+    "effects": [
+      { "$type": "filters", "filters": [
+        { "$type": "highpass", "frequency": 300, "q": 0.7 },
+        { "$type": "lowpass", "frequency": 3500, "q": 0.7 }
+      ] }
+    ]
+  },
+  "background": {
+    "$type": "chain",
+    "effects": [
+      { "$type": "filters", "filters": [{ "$type": "lowpass", "frequency": 3500, "q": 0.5 }] },
+      { "$type": "gain", "gain": 0 }
+    ]
+  }
+}

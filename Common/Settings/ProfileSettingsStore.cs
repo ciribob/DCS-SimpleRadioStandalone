@@ -71,6 +71,7 @@ public class ProfileSettingsStore : ObservableSettingsStore<ProfileSettingsKeys>
             ProfileSettingsKeys.AmbientCockpitNoiseEffectVolume.ToString(), "1.0"
         }, //relative volume as the incoming volume is variable
         { ProfileSettingsKeys.AmbientCockpitIntercomNoiseEffect.ToString(), "false" },
+        { ProfileSettingsKeys.MicrophoneEffects.ToString(), "true" },
         { ProfileSettingsKeys.DisableExpansionRadios.ToString(), "false" },
 
         //server-only

@@ -1,0 +1,20 @@
+// An early jet mask with a dynamic microphone inside, for example MBU-5/P
+{
+  "voice": {
+    "$type": "chain",
+    "effects": [
+      { "$type": "filters", "filters": [
+        { "$type": "highpass", "frequency": 200, "q": 0.7 },
+        { "$type": "peak", "frequency": 3000, "q": 1, "gain": 6 },
+        { "$type": "lowpass", "frequency": 6000, "q": 0.7 }
+      ] }
+    ]
+  },
+  "background": {
+    "$type": "chain",
+    "effects": [
+      { "$type": "filters", "filters": [{ "$type": "lowpass", "frequency": 1500, "q": 0.5 }] },
+      { "$type": "gain", "gain": 0 }
+    ]
+  }
+}

@@ -41,6 +41,8 @@ The loudness of the recording doesn't matter: `vol` decides that.
 | `open` | `true` if the canopy or door is open. SRS then makes the sound brighter |
 | `engineOn` | Added to every aircraft by `DCS-SimpleRadioStandalone.lua`, from `vol`. A script can also set it itself |
 
+The microphone that the voice and this sound go through is set in `Stations/HOWTO.md`.
+
 Older versions only know `abType` and `vol`, so `vol` always has to be right. If `open` or `engineOn` is missing, SRS goes
 by `vol`.
 

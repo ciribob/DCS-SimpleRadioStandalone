@@ -978,6 +978,7 @@
                                 <RowDefinition />
                                 <RowDefinition />
                                 <RowDefinition />
+                                <RowDefinition />
                             </Grid.RowDefinitions>
 
 
@@ -1239,6 +1240,17 @@
                                 Grid.Row="18"
                                 Grid.Column="1"
                                 VolumeValue="{Binding AmbientEffectVolume,Mode=TwoWay}" />
+
+                            <Label Grid.Row="19"
+                                   Grid.Column="0"
+                                   HorizontalContentAlignment="Center"
+                                   VerticalContentAlignment="Center"
+                                   Content="{x:Static p:Resources.MicrophoneEffectsToggle}" />
+
+                            <clientSettingsControl:SettingsToggleControl
+                                Grid.Row="19"
+                                Grid.Column="1"
+                                ToggleValue="{Binding MicrophoneEffectsToggle, Mode=TwoWay}" />
 
                         </Grid>
                     </GroupBox>

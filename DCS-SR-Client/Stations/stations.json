@@ -1,0 +1,68 @@
+// Which microphone somebody talks into, by the unit or slot, or else by the name of the cockpit sound.
+// HOWTO.md explains the fields. "Guess" means that nothing was found for this aircraft, so it follows from its time.
+{
+  // A mask that seals well, with the microphone inside
+  "a10": { "microphone": "mask-modern" }, // M-100/AIC listed for it
+  "f16": { "microphone": "mask-modern" }, // MBU-20/P; M-100/AIC listed for it
+  "f15": { "microphone": "mask-modern" }, // guess
+  "su27": { "microphone": "mask-modern" }, // KM-34D series 2, KM-35
+  "su33": { "microphone": "mask-modern" }, // as the Su-27
+  "j11": { "microphone": "mask-modern" }, // as the Su-27
+  "mig29": { "microphone": "mask-modern" }, // KM-34D series 2, KM-35
+  "fa18": { "microphone": "mask-modern" }, // guess
+  "f14": { "microphone": "mask-modern" }, // guess
+  "av8bna": { "microphone": "mask-modern" }, // guess
+  "jf17": { "microphone": "mask-modern" }, // guess
+  "m2000": { "microphone": "mask-modern" }, // guess
+  "su25": { "microphone": "mask-modern" }, // guess
+  "c101": { "microphone": "mask-modern" }, // guess
+  "mb339": { "microphone": "mask-modern" }, // guess
+  "a29": { "microphone": "mask-modern" }, // guess
+  "sk60": { "microphone": "mask-modern" }, // guess
+
+  // An early jet mask with the microphone inside
+  "f4": { "microphone": "mask-early" }, // MBU-5/P with M-100/AIC
+  "f100": { "microphone": "mask-early" }, // guess
+  "f5": { "microphone": "mask-early" }, // guess
+  "a4": { "microphone": "mask-early" }, // guess
+  "f1": { "microphone": "mask-early" }, // guess
+  "ajs37": { "microphone": "mask-early" }, // guess
+
+  // Wartime masks with the microphone inside
+  "p51": { "microphone": "mask-carbon" }, // A-14 with ANB-M-C1
+  "p47": { "microphone": "mask-carbon" }, // A-14 with ANB-M-C1
+  "f4u": { "microphone": "mask-carbon" }, // guess
+  "f86": { "microphone": "mask-carbon" }, // guess: the A-13A mask used the ANB-M-C1 too
+  "spitfire": { "microphone": "mask-magnetic" }, // Type G mask with Type 26 microphone
+  "mosquito": { "microphone": "mask-magnetic" }, // Type G mask with Type 26 microphone
+
+  // Throat microphones
+  "bf109": { "microphone": "throat" }, // Mi 4 in the LKp 101 helmets
+  "fw190": { "microphone": "throat" }, // Mi 4 in the LKp 101 helmets
+  "la7": { "microphone": "throat" }, // LA-3
+  "i16": { "microphone": "throat" }, // guess
+  "mig15": { "microphone": "throat" }, // LA-3 with the ShL-50 helmet
+  "mig19": { "microphone": "throat" }, // LA-5: pilots preferred it, and the KM-30 mask had no microphone
+  "mig21": { "microphone": "throat" }, // LA-5: pilots preferred it to the one in the KM-32 mask
+  "mi8": { "microphone": "throat" }, // has a laryngophone switch in DCS
+  "mi24": { "microphone": "throat" }, // has a laryngophone switch in DCS
+  "l39": { "microphone": "throat" }, // guess
+  "yak52": { "microphone": "throat" }, // guess
+
+  // Microphones on a boom
+  "uh60": { "microphone": "boom" }, // HGU-56/P helmet
+  "uh1": { "microphone": "boom" }, // guess: M-87/AIC
+  "ch47": { "microphone": "boom" }, // guess
+  "oh58d": { "microphone": "boom" }, // guess
+  "oh6a": { "microphone": "boom" }, // guess
+  "ah64": { "microphone": "boom" }, // guess
+  "sa342": { "microphone": "boom" }, // guess
+  "ka50": { "microphone": "boom" }, // guess
+  "hercules": { "microphone": "boom" }, // guess
+  "christeneagle": { "microphone": "boom" }, // guess
+  "helicopter": { "microphone": "boom" },
+
+  // On the ground
+  "JTAC-Operator": { "microphone": "handset" }, // guess
+  "Tactical-Commander": { "microphone": "boom" } // guess: a vehicle crew's headset
+}

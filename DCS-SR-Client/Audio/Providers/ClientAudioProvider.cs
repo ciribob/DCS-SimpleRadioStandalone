@@ -28,6 +28,11 @@ public sealed class ClientAudioProvider : AudioProvider, IDisposable
     private bool ambientCockpitEffectEnabled = true;
 
     private bool ambientCockpitIntercomEffectEnabled = true;
+    private bool microphoneEffectsEnabled = true;
+
+    // Of the last transmission
+    private Station station;
+    private Microphone microphone;
     private bool disposedValue;
 
     //   private readonly WaveFileWriter waveWriter;
@@ -45,6 +50,7 @@ public sealed class ClientAudioProvider : AudioProvider, IDisposable
         // Initial settings.
         OnProfileSettingChanged(profileStore, new(ProfileSettingsKeys.AmbientCockpitNoiseEffect, profileStore.GetClientSettingBool(ProfileSettingsKeys.AmbientCockpitNoiseEffect)));
         OnProfileSettingChanged(profileStore, new(ProfileSettingsKeys.AmbientCockpitIntercomNoiseEffect, profileStore.GetClientSettingBool(ProfileSettingsKeys.AmbientCockpitIntercomNoiseEffect)));
+        OnProfileSettingChanged(profileStore, new(ProfileSettingsKeys.MicrophoneEffects, profileStore.GetClientSettingBool(ProfileSettingsKeys.MicrophoneEffects)));
     }
 
     private void OnProfileSettingChanged(object store, ProfileSettingsStore.SettingChangedEventArgs e)
@@ -56,6 +62,9 @@ public sealed class ClientAudioProvider : AudioProvider, IDisposable
                 break;
             case ProfileSettingsKeys.AmbientCockpitIntercomNoiseEffect:
                 ambientCockpitIntercomEffectEnabled = (bool)e.Value;
+                break;
+            case ProfileSettingsKeys.MicrophoneEffects:
+                microphoneEffectsEnabled = (bool)e.Value;
                 break;
         }
     }
@@ -94,13 +103,23 @@ public sealed class ClientAudioProvider : AudioProvider, IDisposable
         // Preprocess phase - coherent across all receivers, this is what happened on the *sender* side
         // (ie what the mic picked up).
 
-        speechRmsTracker.Process(frame.Voice.Span);
+        UpdateStation(frame.Descriptor);
+        var usedMicrophone = microphoneEffectsEnabled ? microphone : null;
+        using var voice = new PooledArray<float>(frame.Voice.Length);
+        frame.Voice.Span.CopyTo(voice.Span);
+        usedMicrophone?.Voice.Process(voice.Span);
+
+        speechRmsTracker.Process(voice.Span);
 
         // The same for all receivers, so that it's coherent.
         var ambientCockpit = ambientCockpitEffectEnabled;
         using var ambientBuffer = new PooledArray<float>(frame.Voice.Length);
         if (ambientCockpit)
-            ambientProvider.Render(frame.Descriptor.Ambient, speechRmsTracker.RmsLinear, ambientBuffer.Span);
+        {
+            var ambient = station?.Background ?? frame.Descriptor.Ambient;
+            ambientProvider.Render(ambient, speechRmsTracker.RmsLinear, ambientBuffer.Span);
+            usedMicrophone?.Background.Process(ambientBuffer.Span);
+        }
 
         // Now fan-out to the sinks.
         var resolver = this.receiverLocator;
@@ -116,16 +135,17 @@ public sealed class ClientAudioProvider : AudioProvider, IDisposable
             if (endpoint != null)
             {
                 var audio = new PooledArray<float>(frame.Voice.Length);
+                var receivedVoice = receiver.NoAudioEffects ? frame.Voice.Span : voice.Span;
                 if (receiver.Decryptable)
                 {
                     var wantsAmbient = ambientCockpit && receiver.Modulation != Modulation.MIDS && (receiver.Modulation != Modulation.INTERCOM || ambientIntercom);
                     if (wantsAmbient)
                     {
-                        TensorPrimitives.Add(frame.Voice.Span, ambientBuffer.Span, audio.Span);
+                        TensorPrimitives.Add(receivedVoice, ambientBuffer.Span, audio.Span);
                     }
                     else
                     {
-                        frame.Voice.Span.CopyTo(audio.Span);
+                        receivedVoice.CopyTo(audio.Span);
                     }
                 }
                 else
@@ -156,6 +176,16 @@ public sealed class ClientAudioProvider : AudioProvider, IDisposable
                 }
             }
         }
+    }
+
+    private void UpdateStation(TransmissionDescriptor transmission)
+    {
+        var current = StationProvider.Instance.GetStation(transmission.Unit, transmission.Ambient?.abType);
+        if (current == station)
+            return;
+
+        station = current;
+        microphone = StationProvider.Instance.CreateMicrophone(station, Constants.OutputWaveFormat);
     }
 
     private void Dispose(bool disposing)

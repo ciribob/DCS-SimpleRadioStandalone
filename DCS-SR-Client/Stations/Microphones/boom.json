@@ -1,0 +1,19 @@
+// A noise cancelling microphone on a boom in front of the mouth, for example M-87/AIC
+{
+  "voice": {
+    "$type": "chain",
+    "effects": [
+      { "$type": "filters", "filters": [
+        { "$type": "highpass", "frequency": 200, "q": 0.7 },
+        { "$type": "lowpass", "frequency": 6000, "q": 0.7 }
+      ] }
+    ]
+  },
+  "background": {
+    "$type": "chain",
+    "effects": [
+      { "$type": "filters", "filters": [{ "$type": "lowpass", "frequency": 6000, "q": 0.5 }] },
+      { "$type": "gain", "gain": 3 }
+    ]
+  }
+}

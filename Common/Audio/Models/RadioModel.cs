@@ -252,6 +252,12 @@ namespace Ciribob.DCS.SimpleRadio.Standalone.Common.Audio.Models
             }
         };
 
+        internal sealed class Microphone
+        {
+            public required IEffect Voice { get; set; }
+            public required IEffect Background { get; set; }
+        };
+
         internal class RadioModel
         {
             public required int Version { get; set; }

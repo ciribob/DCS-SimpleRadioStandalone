@@ -161,6 +161,7 @@ public sealed class JitterBufferProviderInterface : IDisposable
                         _descriptor = new()
                         {
                             Ambient = packet.Data.Ambient,
+                            Unit = packet.Data.Unit,
                             Guid = packet.Data.ClientGuid,
                             OriginalClientGuid = packet.Data.OriginalClientGuid,
                             Receivers = packet.Data.Receivers,

@@ -1,0 +1,20 @@
+// A British wartime mask with a magnetic microphone, for example Type G or H
+{
+  "voice": {
+    "$type": "chain",
+    "effects": [
+      { "$type": "filters", "filters": [
+        { "$type": "highpass", "frequency": 300, "q": 0.7 },
+        { "$type": "peak", "frequency": 2000, "q": 1, "gain": 3 },
+        { "$type": "lowpass", "frequency": 4000, "q": 0.7 }
+      ] }
+    ]
+  },
+  "background": {
+    "$type": "chain",
+    "effects": [
+      { "$type": "filters", "filters": [{ "$type": "lowpass", "frequency": 3000, "q": 0.5 }] },
+      { "$type": "gain", "gain": 2 }
+    ]
+  }
+}

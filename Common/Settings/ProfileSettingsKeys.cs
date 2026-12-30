@@ -60,6 +60,7 @@ namespace Ciribob.DCS.SimpleRadio.Standalone.Common.Settings
         AmbientCockpitNoiseEffect,
         AmbientCockpitNoiseEffectVolume,
         AmbientCockpitIntercomNoiseEffect,
+        MicrophoneEffects,
         DisableExpansionRadios,
         ServerPresetSelection,
         AllowServerEAMRadioPreset, //sets if the awacs custom radio config can be used

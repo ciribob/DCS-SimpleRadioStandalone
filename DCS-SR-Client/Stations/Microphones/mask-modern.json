@@ -1,0 +1,20 @@
+// A mask that seals well, with a dynamic microphone inside, for example MBU-12/P, MBU-20/P or KM-35
+{
+  "voice": {
+    "$type": "chain",
+    "effects": [
+      { "$type": "filters", "filters": [
+        { "$type": "highpass", "frequency": 200, "q": 0.7 },
+        { "$type": "peak", "frequency": 3000, "q": 1, "gain": 6 },
+        { "$type": "lowpass", "frequency": 6000, "q": 0.7 }
+      ] }
+    ]
+  },
+  "background": {
+    "$type": "chain",
+    "effects": [
+      { "$type": "filters", "filters": [{ "$type": "lowpass", "frequency": 1000, "q": 0.5 }] },
+      { "$type": "gain", "gain": -2 }
+    ]
+  }
+}

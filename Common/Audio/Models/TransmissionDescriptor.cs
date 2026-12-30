@@ -8,4 +8,5 @@ public record class TransmissionDescriptor
     public Guid Guid { get; init; }
     public Guid OriginalClientGuid { get; init; }
     public Ambient Ambient { get; init; }
+    public string Unit { get; init; }
 }

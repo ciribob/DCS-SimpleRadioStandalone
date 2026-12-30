@@ -765,6 +765,16 @@ public class ClientSettingsViewModel : PropertyChangedBaseClass, IHandle<NewUnit
     }
 
 
+    public bool MicrophoneEffectsToggle
+    {
+        get => _globalSettings.ProfileSettingsStore.GetClientSettingBool(ProfileSettingsKeys.MicrophoneEffects);
+        set
+        {
+            _globalSettings.ProfileSettingsStore.SetClientSettingBool(ProfileSettingsKeys.MicrophoneEffects, value);
+            NotifyPropertyChanged();
+        }
+    }
+
     public float AmbientEffectVolume
     {
         get => (float)((_globalSettings.ProfileSettingsStore.GetClientSettingFloat(ProfileSettingsKeys

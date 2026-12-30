@@ -524,6 +524,7 @@ namespace Installer
 
                 DeleteDirectory(programPath + "\\Client\\AudioEffects\\Ambient");
                 DeleteDirectory(programPath + "\\Client\\RadioModels");
+                DeleteDirectory(programPath + "\\Client\\Stations");
                 DeleteDirectory(programPath + "\\Client\\runtimes");
                 DeleteFileIfExists(programPath + "\\Client\\awacs-radios.json");
                 DeleteFileIfExists(programPath + "\\Client\\clientlog.txt");

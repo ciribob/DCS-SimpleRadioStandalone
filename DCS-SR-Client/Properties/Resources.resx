@@ -315,6 +315,9 @@
   <data name="AmbientEffectIntercomToggle" xml:space="preserve">
     <value>Enable Ambient Intercom Effects</value>
   </data>
+  <data name="MicrophoneEffectsToggle" xml:space="preserve">
+    <value>Enable Microphone and Mask Effects</value>
+  </data>
   <data name="AmbientEffectVolume" xml:space="preserve">
     <value>Ambient Cockpit Effect Volume</value>
   </data>

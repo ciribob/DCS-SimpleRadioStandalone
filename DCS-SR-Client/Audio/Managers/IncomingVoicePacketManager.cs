@@ -108,6 +108,7 @@ namespace Ciribob.DCS.SimpleRadio.Standalone.Client.Audio.Managers
                 }
 
                 Ambient ambient = null;
+                string unit = null;
                 if (Clients.TryGetValue(udpVoicePacket.Guid, out var transmittingClient))
                 {
                     if (transmittingClient.Muted)
@@ -117,6 +118,7 @@ namespace Ciribob.DCS.SimpleRadio.Standalone.Client.Audio.Managers
                     }
 
                     ambient = transmittingClient.RadioInfo?.ambient ?? new();
+                    unit = transmittingClient.RadioInfo?.unit;
                 }
 
                 var frequencyCount = udpVoicePacket.Frequencies.Length;
@@ -250,6 +252,7 @@ namespace Ciribob.DCS.SimpleRadio.Standalone.Client.Audio.Managers
                         OriginalClientGuid = originalClientGuid,
                         ReceiveTime = DateTime.Now.Ticks,
                         Ambient = ambient,
+                        Unit = unit,
                         Receivers = receivers
                     };
 

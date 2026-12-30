@@ -391,6 +391,9 @@
           <Generator>SettingsSingleFileGenerator</Generator>
           <LastGenOutput>Settings.Designer.cs</LastGenOutput>
         </None>
+        <Content Include="Stations\**\*">
+          <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
+        </Content>
         <None Update="RadioModels\arc131.json">
           <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
         </None>

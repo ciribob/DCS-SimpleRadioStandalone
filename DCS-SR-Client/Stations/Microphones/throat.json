@@ -1,0 +1,19 @@
+// A throat microphone, for example LA-3, LA-5 or Mi 4. It feels the voice instead of hearing it
+{
+  "voice": {
+    "$type": "chain",
+    "effects": [
+      { "$type": "filters", "filters": [
+        { "$type": "highpass", "frequency": 150, "q": 0.7 },
+        { "$type": "lowpass", "frequency": 2500, "q": 0.7 }
+      ] }
+    ]
+  },
+  "background": {
+    "$type": "chain",
+    "effects": [
+      { "$type": "filters", "filters": [{ "$type": "lowpass", "frequency": 800, "q": 0.5 }] },
+      { "$type": "gain", "gain": -7 }
+    ]
+  }
+}

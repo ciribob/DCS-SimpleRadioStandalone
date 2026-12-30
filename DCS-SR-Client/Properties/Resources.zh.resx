@@ -315,6 +315,9 @@
   <data name="AmbientEffectIntercomToggle" xml:space="preserve">
     <value>机内通讯启用座舱环境音效</value>
   </data>
+  <data name="MicrophoneEffectsToggle" xml:space="preserve">
+    <value>启用麦克风和面罩效果</value>
+  </data>
   <data name="AmbientEffectVolume" xml:space="preserve">
     <value>座舱环境音效音量</value>
   </data>

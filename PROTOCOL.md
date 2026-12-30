@@ -334,8 +334,8 @@ Senders SHOULD round position values to at most five decimal places. A latitude 
 | `speed` | number | optional | Indicated airspeed in knots. |
 | `open` | boolean | optional | Whether the canopy or a door is open. |
 
-`rpm`, `speed` and `open` are new after 2.5.0.0. With `rpm`, a receiver MAY generate the sound; without it, a receiver
-plays a recording. Reference servers up to 2.5.0.0 do not forward them. As each change causes a `RADIO_UPDATE`,
+`rpm`, `speed` and `open` are new after 2.5.0.1. With `rpm`, a receiver MAY generate the sound; without it, a receiver
+plays a recording. Reference servers up to 2.5.0.1 do not forward them. As each change causes a `RADIO_UPDATE`,
 senders SHOULD round `rpm` to multiples of 10 and `speed` to multiples of 50.
 
 ### 4.7 Server Settings

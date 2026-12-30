@@ -12,9 +12,9 @@ voice, and a few decisions are open. Old and new clients and servers work togeth
   The SignPath test signing, which failed from 16:42, is switched off in `build.yml` for now.
 - **Done today.** The default favourite is selected at start, every text has a Chinese translation, the unused OggVorbisEncoder package is gone,
   and [rebuild-summary.md](rebuild-summary.md) explains the rebuild to other developers.
-- **Test build.** `install-build-2` is commit `af02e746`. The one before it, `58a316a7`, was compared with the real 2.5.0.0 client on 27 December: the only
+- **Test build.** `install-build-2` is commit `ecf4bce9`, with the new sound of gcask. Nobody has listened to it yet, and it hasn't been in DCS. An earlier one, `58a316a7`, was compared with the real 2.5.0.0 client on 27 December: the only
   differences are the M2 light (#114) and the new sound of the La-7. It then ran for two hours with 150 simulated players, without lost voice or wrong data.
-  `af02e746` only adds the client's TCP keepalive (#270); its packaged programs were tried. See [side-by-side.md](side-by-side.md).
+  See [side-by-side.md](side-by-side.md).
 - **Before a beta.** A voice test with two people, unplugging a real headset and joystick, a real installer run and a real unattended update.
   A native speaker should read the Chinese texts.
 - **Since then.** #217, #247, #250, #251, #258 and #264 to #270 are fixed. The F-100D and La-7 have cockpit sounds of their own.

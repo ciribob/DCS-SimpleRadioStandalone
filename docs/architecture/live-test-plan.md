@@ -15,22 +15,25 @@ full checklist: tick a row there once it is checked. Numbers such as #44 are bug
 
 ## Setup
 
-The test build is in `install-build-2`. It isn't in git. It was made on 27 December 2026 from commit `af02e746`, with
-`publish.ps1 -NoSign -NoRedist`. It is what a release would have, without the Avalonia client and the DCS gateway. Its voice path is that of
-2.5.0.0 except for [these differences](sound-compared-with-2.5.0.0.md). The packaged WPF client ran beside that of 2.5.0.0, see [side-by-side.md](side-by-side.md). The build before it was in DCS
-on the same day: the bugs [agreed for the beta](decisions-before-beta.md) in the overlay, auto connect and External AWACS mode are gone, and hearing, guard and push-to-talk work. The rest of part C was tried
+The test build is in `install-build-2`. It isn't in git. It was made on 30 December 2026 from commit `ecf4bce9`, with
+`publish.ps1 -NoSign -NoRedist -VersionPrefix 2.5.0.1`. It is what a release would have, without the Avalonia client and the DCS gateway. It has the new sound of
+[pull request 1062](pull-request-1062.md) and gcask's changes up to 30 December. The packaged programs were tried without DCS: a call, reconnecting, the server window and the settings page.
+The one before it (`af02e746`) had the sound of 2.5.0.0, except for [these differences](sound-compared-with-2.5.0.0.md), and ran beside that client, see [side-by-side.md](side-by-side.md). An earlier build was in DCS
+on 27 December: the bugs [agreed for the beta](decisions-before-beta.md) in the overlay, auto connect and External AWACS mode are gone, and hearing, guard and push-to-talk work. The rest of part C was tried
 with the build before it, from `f193df7a`.
 
 `install-build` has an older build, from `4aac2f48`. It lacks the two structure rounds and those fixes, such as recordings (#164)
 and reconnecting in flight (#166), so don't use it for this test. `publish.ps1` **deletes `install-build`** when it runs.
 
 1. Close every other SRS client **and** server: the installed ones and those from `install-build`. They all use the same ports.
-   They also all show 2.5.0.0, so check which one is running by its folder.
+   This build shows 2.5.0.1, like the release of 29 December, so check which one is running by its folder.
 2. Start `install-build-2\Server\SRS-Server.exe`. It makes a new `server.cfg` with the default settings.
 3. Start `install-build-2\Client\SR-ClientRadio.exe` from its own folder. It has a copy of the settings and the default profile of
    the installed client, whose own files are not touched.
-4. The DCS scripts of 2.5.0.0 are the same as those of this build, except `lua-srs.dll`. Nothing needs to be installed in DCS,
-   except to test #185 and #186 (DCS starting SRS): copy `Scripts\DCS-SRS\bin\lua-srs.dll` over the one in `Saved Games\DCS\Mods\Services\DCS-SRS\bin`.
+4. In DCS, the scripts of 2.5.0.1 work with this build, except the overlay **inside DCS**: it doesn't show who talks or that you transmit. For that, keep a
+   copy of `DCS-SRS-OverlayGameGUI.lua` in `Saved Games\DCS\Mods\Services\DCS-SRS\Scripts`, and put the one from `Scripts\DCS-SRS\Scripts` of this build there while DCS
+   is closed. Put the old one back afterwards, or the installed client has the same problem. The radios of the UH-60L 3.0 need `UH60L.lua` as well.
+   To test #185 and #186 (DCS starting SRS): copy `Scripts\DCS-SRS\bin\lua-srs.dll` over the one in `Saved Games\DCS\Mods\Services\DCS-SRS\bin`.
    This build's `Installer.exe` replaces the installed SRS **programs** as well, and the scripts in every DCS profile, so leave it until last: see the [installer test plan](installer-test-plan.md).
 
 To go back: close both and start the installed ones. After using the new installer, install 2.5.0.0 again.

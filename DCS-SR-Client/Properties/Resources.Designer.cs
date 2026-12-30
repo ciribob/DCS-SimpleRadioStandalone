@@ -1038,6 +1038,25 @@ namespace Ciribob.DCS.SimpleRadio.Standalone.Client.Properties {
         }
         
         /// <summary>
+        ///   Looks up a localized string similar to Attack (ms).
+        /// </summary>
+        public static string IncomingAudioAGCAttack {
+            get {
+                return ResourceManager.GetString("IncomingAudioAGCAttack", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   Looks up a localized string similar to How fast the gain is reduced when the incoming audio is above the target level. Lower values respond faster.
+        ///Recommended: 20 ms.
+        /// </summary>
+        public static string IncomingAudioAGCAttackToolTip {
+            get {
+                return ResourceManager.GetString("IncomingAudioAGCAttackToolTip", resourceCulture);
+            }
+        }
+
+        /// <summary>
         ///   Looks up a localized string similar to Max Gain (dB).
         /// </summary>
         public static string IncomingAudioAGCMaxDB {
@@ -1055,6 +1074,25 @@ namespace Ciribob.DCS.SimpleRadio.Standalone.Client.Properties {
             }
         }
         
+        /// <summary>
+        ///   Looks up a localized string similar to Release (ms).
+        /// </summary>
+        public static string IncomingAudioAGCRelease {
+            get {
+                return ResourceManager.GetString("IncomingAudioAGCRelease", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   Looks up a localized string similar to How fast the gain recovers when the incoming audio is below the target level. Lower values bring the audio back up faster.
+        ///Recommended: 80 ms.
+        /// </summary>
+        public static string IncomingAudioAGCReleaseToolTip {
+            get {
+                return ResourceManager.GetString("IncomingAudioAGCReleaseToolTip", resourceCulture);
+            }
+        }
+
         /// <summary>
         ///   Looks up a localized string similar to Target Level (&quot;loudness&quot;) (dBFS).
         /// </summary>

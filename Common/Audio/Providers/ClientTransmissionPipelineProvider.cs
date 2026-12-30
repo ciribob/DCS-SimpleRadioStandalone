@@ -26,6 +26,7 @@ namespace Ciribob.DCS.SimpleRadio.Standalone.Common.Audio.Providers
             // VAD gating freezes gain on quiet or non-voice material, delaying the boost.
             UseVoiceDetection = false,
             AttackMs = 20f, // 20ms, pull down fast, like a gate closing.
+            RmsWindowMs = (float)Constants.OutputAudioDuration.TotalMilliseconds,
         };
         private readonly LimiterEffect outputLimiter = new();
 
@@ -42,6 +43,8 @@ namespace Ciribob.DCS.SimpleRadio.Standalone.Common.Audio.Providers
             OnGlobalSettingChanged(_globalSettings, new(GlobalSettingsKeys.IncomingAudioAGC, _globalSettings.GetClientSettingBool(GlobalSettingsKeys.IncomingAudioAGC)));
             OnGlobalSettingChanged(_globalSettings, new(GlobalSettingsKeys.IncomingAudioAGCTarget, _globalSettings.GetClientSettingInt(GlobalSettingsKeys.IncomingAudioAGCTarget)));
             OnGlobalSettingChanged(_globalSettings, new(GlobalSettingsKeys.IncomingAudioAGCLevelMax, _globalSettings.GetClientSettingInt(GlobalSettingsKeys.IncomingAudioAGCLevelMax)));
+            OnGlobalSettingChanged(_globalSettings, new(GlobalSettingsKeys.IncomingAudioAGCAttack, _globalSettings.GetClientSettingInt(GlobalSettingsKeys.IncomingAudioAGCAttack)));
+            OnGlobalSettingChanged(_globalSettings, new(GlobalSettingsKeys.IncomingAudioAGCRelease, _globalSettings.GetClientSettingInt(GlobalSettingsKeys.IncomingAudioAGCRelease)));
 
             var profileStore = _globalSettings.ProfileSettingsStore;
             profileStore.OnSettingChanged += OnProfileSettingChanged;
@@ -275,6 +278,12 @@ namespace Ciribob.DCS.SimpleRadio.Standalone.Common.Audio.Providers
                     break;
                 case GlobalSettingsKeys.IncomingAudioAGCLevelMax:
                     radioChainAgc.MaxGainDb = (int)e.Value;
+                    break;
+                case GlobalSettingsKeys.IncomingAudioAGCAttack:
+                    radioChainAgc.AttackMs = Math.Clamp((int)e.Value, 1, 200);
+                    break;
+                case GlobalSettingsKeys.IncomingAudioAGCRelease:
+                    radioChainAgc.ReleaseMs = Math.Clamp((int)e.Value, 10, 500);
                     break;
             }
         }

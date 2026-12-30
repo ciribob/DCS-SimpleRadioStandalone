@@ -1245,6 +1245,22 @@ Requires Tx or Rx Effects On</value>
     <value>How much amplitude the incoming audio will occupy.
 Recommended: -18 - -9</value>
   </data>
+  <data name="IncomingAudioAGCAttack" xml:space="preserve">
+    <value>Attack (ms)</value>
+    <comment>Automatic gain control attack time</comment>
+  </data>
+  <data name="IncomingAudioAGCAttackToolTip" xml:space="preserve">
+    <value>How fast the gain is reduced when the incoming audio is above the target level. Lower values respond faster.
+Recommended: 20 ms</value>
+  </data>
+  <data name="IncomingAudioAGCRelease" xml:space="preserve">
+    <value>Release (ms)</value>
+    <comment>Automatic gain control release time</comment>
+  </data>
+  <data name="IncomingAudioAGCReleaseToolTip" xml:space="preserve">
+    <value>How fast the gain recovers when the incoming audio is below the target level. Lower values bring the audio back up faster.
+Recommended: 80 ms</value>
+  </data>
   <data name="InstructorTab" xml:space="preserve">
     <value>Instr.</value>
   </data>

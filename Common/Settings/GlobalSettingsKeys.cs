@@ -55,6 +55,8 @@ namespace Ciribob.DCS.SimpleRadio.Standalone.Common.Settings
         IncomingAudioAGCTarget,
         IncomingAudioAGCDecrement,
         IncomingAudioAGCLevelMax,
+        IncomingAudioAGCAttack,
+        IncomingAudioAGCRelease,
 
         LastSeenName,
 

@@ -204,9 +204,12 @@ namespace Ciribob.DCS.SimpleRadio.Standalone.Common.Audio.Models
                                 Q = 0.5f,
                                 Gain = 5f
                             },
-                            new Dto.FirstOrderLowPassFilter
+                            // DCS preLowpassRes = 0 maps to a non-resonant
+                            // second-order Butterworth low-pass.
+                            new Dto.BiQuadLowPassFilter
                             {
-                                Frequency = 5538
+                                Frequency = 5538,
+                                Q = 0.707f
                             }
                         }
                     }

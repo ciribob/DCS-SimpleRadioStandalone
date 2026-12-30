@@ -30,7 +30,8 @@
         "filters": [
           {
             "$type": "highpass",
-            "frequency": 829
+            "frequency": 829,
+            "q": 0.707
           },
           {
             "$type": "lowpass",

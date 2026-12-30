@@ -17,7 +17,7 @@ Unknown types fall back to a hardcoded modern-jet profile.
                 "filters": [
                     { "$type": "highpass", "frequency": 1700, "q": 0.53 },
                     { "$type": "peak", "frequency": 2801, "q": 0.5, "gain": 5 },
-                    { "$type": "lowpass", "frequency": 5538 }
+                    { "$type": "lowpass", "frequency": 5538, "q": 0.707 }
                 ]
             }
         ]
@@ -51,3 +51,4 @@ Unknown types fall back to a hardcoded modern-jet profile.
 - `ambientPreMic` is applied to the ambient track before mixing with voice.
 - `seats` entries override the station defaults for the matching client `Seat` index.
 - Empty effect lists (`effects: []` or `filters: []`) represent disabled processing.
+- DCS `Res = 0` is represented as a second-order Butterworth filter with `q: 0.707`; omit `q` only for genuinely first-order filters.

@@ -16,3 +16,18 @@ Use headphones, and start quietly. The links open the MP3 in the browser.
 - **Recording** is what SRS plays today. It repeats after 4 to 24 seconds.
 - **Alone** is made louder than in SRS, to hear the details.
 - **On the radio** goes through the radio effects of SRS, at the volume the scripts use with the canopy or door open. The generated one is also brighter then. The voice is text-to-speech.
+
+## Microphones and masks
+
+The same voice on the radio with the canopy or door closed: as today, then with the microphone of that aircraft. Switch between the two to hear the difference.
+
+| Station | Microphone | |
+|---|---|---|
+| F/A-18C | modern mask | [today](https://raw.githubusercontent.com/ciribob/DCS-SimpleRadioStandalone/samples/generated-cockpit-sound/fa18-microphone-1-today.mp3) / [new](https://raw.githubusercontent.com/ciribob/DCS-SimpleRadioStandalone/samples/generated-cockpit-sound/fa18-microphone-2-new.mp3) |
+| F-4E | early jet mask | [today](https://raw.githubusercontent.com/ciribob/DCS-SimpleRadioStandalone/samples/generated-cockpit-sound/f4-microphone-1-today.mp3) / [new](https://raw.githubusercontent.com/ciribob/DCS-SimpleRadioStandalone/samples/generated-cockpit-sound/f4-microphone-2-new.mp3) |
+| P-51D | wartime mask, carbon microphone | [today](https://raw.githubusercontent.com/ciribob/DCS-SimpleRadioStandalone/samples/generated-cockpit-sound/p51-microphone-1-today.mp3) / [new](https://raw.githubusercontent.com/ciribob/DCS-SimpleRadioStandalone/samples/generated-cockpit-sound/p51-microphone-2-new.mp3) |
+| Spitfire | wartime mask, magnetic microphone | [today](https://raw.githubusercontent.com/ciribob/DCS-SimpleRadioStandalone/samples/generated-cockpit-sound/spitfire-microphone-1-today.mp3) / [new](https://raw.githubusercontent.com/ciribob/DCS-SimpleRadioStandalone/samples/generated-cockpit-sound/spitfire-microphone-2-new.mp3) |
+| Bf 109 | throat | [today](https://raw.githubusercontent.com/ciribob/DCS-SimpleRadioStandalone/samples/generated-cockpit-sound/bf109-microphone-1-today.mp3) / [new](https://raw.githubusercontent.com/ciribob/DCS-SimpleRadioStandalone/samples/generated-cockpit-sound/bf109-microphone-2-new.mp3) |
+| MiG-21bis | throat | [today](https://raw.githubusercontent.com/ciribob/DCS-SimpleRadioStandalone/samples/generated-cockpit-sound/mig21-microphone-1-today.mp3) / [new](https://raw.githubusercontent.com/ciribob/DCS-SimpleRadioStandalone/samples/generated-cockpit-sound/mig21-microphone-2-new.mp3) |
+| UH-1H | boom | [today](https://raw.githubusercontent.com/ciribob/DCS-SimpleRadioStandalone/samples/generated-cockpit-sound/uh1-microphone-1-today.mp3) / [new](https://raw.githubusercontent.com/ciribob/DCS-SimpleRadioStandalone/samples/generated-cockpit-sound/uh1-microphone-2-new.mp3) |
+| JTAC | handset | [today](https://raw.githubusercontent.com/ciribob/DCS-SimpleRadioStandalone/samples/generated-cockpit-sound/jtac-microphone-1-today.mp3) / [new](https://raw.githubusercontent.com/ciribob/DCS-SimpleRadioStandalone/samples/generated-cockpit-sound/jtac-microphone-2-new.mp3) |

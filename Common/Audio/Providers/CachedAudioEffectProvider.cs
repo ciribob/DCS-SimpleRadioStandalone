@@ -17,6 +17,7 @@ public class CachedAudioEffectProvider
     private static readonly Logger Logger = LogManager.GetCurrentClassLogger();
 
     private readonly string _sourceFolder;
+    private readonly Dictionary<string, CockpitSoundModel> _cockpitSoundModels = new();
 
     private CachedAudioEffectProvider()
     {
@@ -28,7 +29,6 @@ public class CachedAudioEffectProvider
     public static CachedEffectsLoaderDelegate CachedEffectsLoader { get; set; }
 
     private ConcurrentDictionary<string, CachedAudioEffect> _ambientAudioEffects { get; } = new();
-    private ConcurrentDictionary<string, CockpitSoundModel> _cockpitSoundModels { get; } = new();
 
     public List<CachedAudioEffect> RadioTransmissionStart { get; set; }
     public List<CachedAudioEffect> RadioTransmissionEnd { get; set; }
@@ -117,6 +117,7 @@ public class CachedAudioEffectProvider
 
         LoadRadioStartAndEndEffects();
         LoadIntercomStartAndEndEffects();
+        LoadCockpitSoundModels();
 
         KY58EncryptionTransmitTone =
             new CachedAudioEffect(CachedAudioEffect.AudioEffectTypes.KY_58_TX, CachedEffectsLoader);
@@ -234,38 +235,42 @@ public class CachedAudioEffectProvider
         }
     }
 
+    private void LoadCockpitSoundModels()
+    {
+        _cockpitSoundModels.Clear();
+        var folder = Path.Combine(_sourceFolder, "Ambient");
+        if (!Directory.Exists(folder)) return;
+
+        foreach (var path in Directory.EnumerateFiles(folder, "*.json"))
+        {
+            try
+            {
+                var name = Path.GetFileNameWithoutExtension(path).ToLowerInvariant();
+                _cockpitSoundModels[name] = CockpitSoundModel.FromJson(File.ReadAllText(path));
+            }
+            catch (Exception ex)
+            {
+                Logger.Error(ex, $"Unable to read the cockpit sound {path}. Its recording is played instead");
+            }
+        }
+    }
+
+    /// <summary>Null if that cockpit only has a recording.</summary>
+    public CockpitSoundModel GetCockpitSoundModel(string name)
+    {
+        return _cockpitSoundModels.GetValueOrDefault(name.ToLowerInvariant());
+    }
+
     //TODO unload ever?
     public CachedAudioEffect GetAmbientEffect(string name)
     {
-        return _ambientAudioEffects.GetOrAdd(ToAmbientFileName(name), (name) =>
+        // It comes from another player's program: only a name, never a path.
+        name = new string(name.Where(c => char.IsAsciiLetterOrDigit(c) || c is '-' or '_').ToArray()).ToLowerInvariant();
+        return _ambientAudioEffects.GetOrAdd(name, (name) =>
         {
             return new CachedAudioEffect(CachedAudioEffect.AudioEffectTypes.AMBIENT_COCKPIT,
             $"{name}.wav",
             Path.Combine(_sourceFolder, "Ambient", $"{name}.wav"), CachedEffectsLoader);
         });
-    }
-
-    /// <summary>What is needed to generate that cockpit sound, or null if there is only a recording.</summary>
-    public CockpitSoundModel GetCockpitSoundModel(string name)
-    {
-        return _cockpitSoundModels.GetOrAdd(ToAmbientFileName(name), (name) =>
-        {
-            var path = Path.Combine(_sourceFolder, "Ambient", $"{name}.json");
-            try
-            {
-                return File.Exists(path) ? CockpitSoundModel.Load(path) : null;
-            }
-            catch (Exception ex)
-            {
-                Logger.Error(ex, $"Unable to read the cockpit sound {path}. The recording is used instead");
-                return null;
-            }
-        });
-    }
-
-    // It comes from another player's program: only a name, never a path.
-    private static string ToAmbientFileName(string name)
-    {
-        return new string(name.Where(c => char.IsAsciiLetterOrDigit(c) || c is '-' or '_').ToArray()).ToLowerInvariant();
     }
 }

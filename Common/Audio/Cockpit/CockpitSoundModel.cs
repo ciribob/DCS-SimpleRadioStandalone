@@ -1,124 +1,85 @@
 using System;
 using System.IO;
+using System.Linq;
 using System.Text.Json;
+using System.Text.Json.Serialization;
+using NAudio.Wave;
+using NAudio.Wave.SampleProviders;
 
 namespace Ciribob.DCS.SimpleRadio.Standalone.Common.Audio.Cockpit;
 
 /// <summary>
-/// What a cockpit sounds like at any engine speed, airspeed and door position. Comes from a .json file next to the
-/// recording of that cockpit, see AudioEffects/Ambient/HOWTO.md.
-/// Levels are in dB, where 0 dB is as loud as the recording: the cockpit at cruise, with the canopy closed.
+/// The recipe for the sound of a cockpit: noise and whistles, and for helicopters the beat of the rotor.
+/// See AudioEffects/Ambient/HOWTO.md. Levels are in dB, where 0 dB is the loudness of the whole sound.
 /// </summary>
 public sealed class CockpitSoundModel
 {
-    public const int CurrentVersion = 1;
+    private const float MaximumLevel = 20f; // dB. More can only be a mistake
 
-    /// <summary>The middle of the noise bands: a third of an octave each, from 25 Hz to 16 kHz.</summary>
-    public static readonly float[] BandFrequencies = BuildBandFrequencies();
-
-    public required int Version { get; init; }
-
-    /// <summary>The noise of the engine at different speeds, slowest first.</summary>
-    public required EngineLevel[] Engine { get; init; }
-
-    /// <summary>The noise of the air flowing past, if there is any.</summary>
-    public AirNoise Air { get; init; }
-
-    /// <summary>How much louder each band is with the canopy or door open.</summary>
-    public float[] Open { get; init; }
+    /// <summary>The noise in each of the <see cref="ThirdOctaves"/>.</summary>
+    public required float[] Noise { get; init; }
 
     public Tone[] Tones { get; init; } = [];
 
-    /// <summary>For helicopters.</summary>
+    /// <summary>Only for helicopters.</summary>
     public RotorBeat Rotor { get; init; }
 
-    public static CockpitSoundModel Load(string path)
+    private static readonly JsonSerializerOptions JsonOptions = new()
     {
-        using var stream = File.OpenRead(path);
-        var model = JsonSerializer.Deserialize<CockpitSoundModel>(stream, new JsonSerializerOptions
+        PropertyNamingPolicy = JsonNamingPolicy.CamelCase,
+        DefaultIgnoreCondition = JsonIgnoreCondition.WhenWritingNull,
+        ReadCommentHandling = JsonCommentHandling.Skip,
+        AllowTrailingCommas = true,
+    };
+
+    public static CockpitSoundModel FromJson(string json)
+    {
+        var model = JsonSerializer.Deserialize<CockpitSoundModel>(json, JsonOptions);
+        model.Check();
+        return model;
+    }
+
+    public string ToJson() => JsonSerializer.Serialize(this, JsonOptions);
+
+    /// <summary>The sound itself. It never ends and never repeats, and its loudness is 1 (RMS).</summary>
+    public ISampleProvider ToSampleProvider(int sampleRate)
+    {
+        ISampleProvider noise = new ShapedNoiseProvider(Noise, sampleRate);
+        if (Rotor != null) noise = new RotorBeatProvider(noise, Rotor);
+
+        var tones = Tones.Select(tone => new SignalGenerator(sampleRate, 1)
         {
-            PropertyNamingPolicy = JsonNamingPolicy.CamelCase,
-            AllowTrailingCommas = true,
-            ReadCommentHandling = JsonCommentHandling.Skip,
+            Type = SignalGeneratorType.Sin,
+            Frequency = tone.Frequency,
+            Gain = Math.Sqrt(2) * Math.Pow(10, tone.Level / 20), // the peak of a sine is that much above its RMS
         });
 
-        return model.IsValid() ? model : throw new InvalidDataException($"{path} is not a complete cockpit sound");
+        return new MixingSampleProvider(tones.Prepend(noise));
     }
 
-    private bool IsValid()
+    private void Check()
     {
-        return Version == CurrentVersion
-               && Engine is { Length: > 0 }
-               && Array.TrueForAll(Engine, level => level.Noise?.Length == BandFrequencies.Length)
-               && (Air == null || (Air.Speed > 0 && Air.Noise?.Length == BandFrequencies.Length))
-               && (Open == null || Open.Length == BandFrequencies.Length)
-               && Tones != null
-               && (Rotor == null || Rotor.IsValid());
+        Require(Noise.Length == ThirdOctaves.Count && Noise.All(IsLevel), $"noise needs {ThirdOctaves.Count} levels");
+        Require(Tones != null && Tones.All(tone => tone is { Frequency: > 0 and < 20000 } && IsLevel(tone.Level)),
+            "each tone needs a frequency and a level");
+        Require(Rotor == null || (Rotor.Rate is > 0 and < 1000 && Rotor.Loudness is { Length: > 1 }
+                                                               && Rotor.Loudness.All(value => value is >= 0 and < 100)),
+            "the rotor needs a rate and the loudness while a blade passes");
     }
 
-    private static float[] BuildBandFrequencies()
+    private static bool IsLevel(float level) => float.IsFinite(level) && level <= MaximumLevel;
+
+    private static void Require(bool isRight, string message)
     {
-        var bands = new float[29];
-        for (var i = 0; i < bands.Length; i++) bands[i] = 1000f * MathF.Pow(2f, (i - 16) / 3f);
-
-        return bands;
+        if (!isRight) throw new InvalidDataException(message);
     }
 
-    public sealed class EngineLevel
-    {
-        /// <summary>In percent.</summary>
-        public required float Rpm { get; init; }
+    /// <summary>A whistle.</summary>
+    /// <param name="Frequency">In Hz.</param>
+    /// <param name="Level">In dB.</param>
+    public sealed record Tone(float Frequency, float Level);
 
-        /// <summary>For each of the <see cref="BandFrequencies"/>.</summary>
-        public required float[] Noise { get; init; }
-
-        /// <summary>The pitch of the tones that follow the engine, compared with the frequency they are listed with.</summary>
-        public float Pitch { get; init; } = 1f;
-
-        /// <summary>How much louder those tones are than they are listed with.</summary>
-        public float Tones { get; init; }
-    }
-
-    public sealed class AirNoise
-    {
-        /// <summary>The indicated airspeed these levels were measured at, in knots.</summary>
-        public required float Speed { get; init; }
-
-        public required float[] Noise { get; init; }
-    }
-
-    public sealed class Tone
-    {
-        /// <summary>In Hz.</summary>
-        public required float Frequency { get; init; }
-
-        public required float Level { get; init; }
-
-        /// <summary>The level with the canopy or door open, if that makes a difference.</summary>
-        public float? OpenLevel { get; init; }
-
-        /// <summary>In Hz: 0 is a steady whistle, more makes it waver.</summary>
-        public float Width { get; init; }
-
-        /// <summary>Whether it is the whine of the engine. Otherwise it is equipment, and always the same.</summary>
-        public bool FollowsEngine { get; init; }
-    }
-
-    public sealed class RotorBeat
-    {
-        /// <summary>Between the ranges of <see cref="Loudness"/>, in Hz.</summary>
-        public static readonly float[] Splits = [150f, 600f, 2500f];
-
-        /// <summary>How many blades pass in a second.</summary>
-        public required float Rate { get; init; }
-
-        /// <summary>The loudness of the noise while one blade passes, for low to high noise. Its mean square is 1.</summary>
-        public required float[][] Loudness { get; init; }
-
-        internal bool IsValid()
-        {
-            return Rate > 0 && Loudness?.Length == Splits.Length + 1
-                            && Array.TrueForAll(Loudness, range => range is { Length: > 1 });
-        }
-    }
+    /// <param name="Rate">How many blades pass in a second.</param>
+    /// <param name="Loudness">How the noise swells while one passes, in equal steps. 1 is the average.</param>
+    public sealed record RotorBeat(float Rate, float[] Loudness);
 }

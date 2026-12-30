@@ -1,61 +1,62 @@
 # Cockpit sounds
 
-Everybody who hears a transmission also hears a bit of the cockpit it comes from. The aircraft's Lua script names the
-sound and how loud it is, for example `_data.ambient = {vol = 0.3, abType = 'fa18', open = true}`.
+Behind the voice of a transmission, SRS plays the cockpit it comes from. The aircraft's Lua script names the sound, for
+example `_data.ambient = {vol = 0.3, abType = 'fa18', open = true}`.
 
 | File | What it is |
 |---|---|
-| `fa18.wav` | A recording that repeats. 48 kHz, 16 bit, mono |
-| `fa18.json` | A model, from which SRS generates the sound. Optional |
+| `fa18.wav` | A recording. 48 kHz, 16 bit, mono |
+| `fa18.json` | The model that was made from it. SRS generates the sound from this, so that it never repeats |
 
-The model is used if there is one and the sender says how fast the engine turns. In all other cases the recording is
-played: for senders with an older version, on an older server, and for aircraft without a model. So **every sound needs
-a recording**, and a model is an improvement that can come later.
+Without a model, or if there is a mistake in it (see `clientlog.txt`), SRS repeats the recording.
+
+## Add or change a sound
+
+1. Record 10 to 20 seconds of the cockpit in level flight at cruise power, with the canopy closed and nobody talking.
+   Nothing should change during the recording, and there should be no warning sounds.
+2. Save it here as a WAV file with the format above, in lower case.
+3. Make the model, from the folder of the solution:
+
+   ```pwsh
+   dotnet run tools/MakeCockpitSound.cs -- DCS-SR-Client/AudioEffects/Ambient/fa18.wav
+   ```
+
+   For a helicopter, add roughly how many rotor blades pass in a second: the number of blades × the turns per minute / 60.
+   The Huey has 2 blades and 330 turns per minute, so 11:
+
+   ```pwsh
+   dotnet run tools/MakeCockpitSound.cs -- DCS-SR-Client/AudioEffects/Ambient/uh1.wav@11
+   ```
+
+4. Use the name of the file as `abType` in the Lua script of the aircraft.
+
+The loudness of the recording doesn't matter: `vol` decides that.
 
 ## What the scripts send
 
-| Field | Meaning | Who sets it |
-|---|---|---|
-| `abType` | The name of the files | The script of the aircraft |
-| `vol` | The loudness compared with the voice, at cruise power. 0 with the engine off | The script of the aircraft |
-| `open` | `true` if the canopy or door is open | The script of the aircraft |
-| `rpm` | Engine speed in percent, in steps of 10 | `DCS-SimpleRadioStandalone.lua`, for every aircraft |
-| `speed` | Indicated airspeed in knots, in steps of 50 | `DCS-SimpleRadioStandalone.lua`, for every aircraft |
+| Field | Meaning |
+|---|---|
+| `abType` | The name of the files |
+| `vol` | The loudness compared with the voice: 0 with the engine off, up to 0.2 with the canopy or door closed, 0.3 or more with it open |
+| `open` | `true` if the canopy or door is open. SRS then makes the sound brighter |
+| `engineOn` | Added to every aircraft by `DCS-SimpleRadioStandalone.lua`, from `vol`. A script can also set it itself |
 
-Every change is sent to everybody on the server, so the steps are coarse. Clients glide from one to the next.
+Older versions only know `abType` and `vol`, so `vol` always has to be right. If `open` or `engineOn` is missing, SRS goes
+by `vol`.
 
 ## The model
 
-Levels are in dB. **0 dB is as loud as the recording**: the cockpit at cruise, with the canopy closed. `vol` applies on top.
-
 ```json
 {
-  "version": 1,
-  "engine": [
-    { "rpm": 65, "pitch": 0.745, "tones": 4.2, "noise": [-44.1, -39.9, "... 29 numbers"] },
-    { "rpm": 100, "noise": [-21.5, -13.5, "... 29 numbers"] }
-  ],
-  "air": { "speed": 372, "noise": [-21.6, -19.5, "... 29 numbers"] },
-  "open": [-0.5, 0.3, "... 29 numbers"],
-  "tones": [
-    { "frequency": 2315.2, "level": -27.8 },
-    { "frequency": 4914.9, "level": -28.3, "followsEngine": true }
-  ],
-  "rotor": { "rate": 10.8, "loudness": [["24 numbers"], [], [], []] }
+  "noise": [-20.6, -15.0, "... 29 numbers"],
+  "tones": [{ "frequency": 2315.7, "level": -29.4 }],
+  "rotor": { "rate": 11.24, "loudness": [0.5, 0.5, "... 24 numbers"] }
 }
 ```
 
-- **`engine`**: the noise at different engine speeds, slowest first. In between, SRS blends them. Below the slowest, it
-  fades away. The 29 numbers are the level in bands of a third of an octave: 25, 31, 39, 50, 63 Hz and so on, up to 16 kHz.
-- **`air`** (optional): the noise of the air at one indicated airspeed. Half the speed is 6 dB less.
-- **`open`** (optional): how much each band changes with the canopy or door open. The scripts already raise `vol` then, so
-  this is what comes on top of that.
-- **`tones`** (optional): whistles, in Hz.
-  - With `followsEngine` it is the whine of the engine: `frequency` is the one at the last engine speed in the list,
-    and `pitch` and `tones` of each engine speed say how much lower and louder it is there. Without it, it is a pump, a
-    fan or electronics, and always the same.
-  - `openLevel` is the level with the canopy open. `width` (Hz) makes it waver.
-- **`rotor`** (helicopters): `rate` is how many blades pass in a second at the last engine speed in the list.
-  `loudness` is how the noise swells while one passes, for four ranges: below 150, 600 and 2500 Hz, and above.
+All levels are in dB, where 0 dB is the loudness of the whole sound.
 
-To try a model, change the file and restart SRS. An error in it is written to `clientlog.txt`, and the recording is played.
+- **`noise`**: the level in bands of a third of an octave: 25, 31, 39, 50, 63 Hz and so on, up to 16 kHz.
+- **`tones`**: up to 8 whistles, in Hz.
+- **`rotor`**: only for helicopters. `rate` is how many blades pass in a second, and `loudness` how the noise swells while
+  one passes.

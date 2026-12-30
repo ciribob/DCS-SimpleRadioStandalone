@@ -416,7 +416,10 @@ function SR.exporter()
             _update.ambient = {vol = 0.2, abType = 'jet' }
         end
 
-        SR.addCockpitState(_update.ambient)
+        -- The aircraft scripts use a volume of 0 when the engine is off
+        if _update.ambient and _update.ambient.engineOn == nil then
+            _update.ambient.engineOn = (_update.ambient.vol or 0) > 0
+        end
 
         SR.LastKnownUnitId = _update.unitId
         SR.LastKnownUnitType = _data.Name
@@ -657,40 +660,6 @@ function SR.getNonStandardSpinner(_deviceId, _range, _step, _round)
 
     return _res
 
-end
-
--- What the clients of others need to generate the sound of this cockpit. The aircraft scripts only set "open".
--- Every change is sent to everybody, so the values are in coarse steps
-function SR.addCockpitState(_ambient)
-
-    if _ambient == nil or _ambient.abType == nil or _ambient.abType == "" then
-        return
-    end
-
-    local _metresPerSecond = 0
-    pcall(function()
-        _metresPerSecond = Export.LoGetIndicatedAirSpeed() or 0
-    end)
-
-    _ambient.rpm = SR.toStep("rpm", SR.getAmbientVolumeEngine(), 10)
-    _ambient.speed = SR.toStep("speed", _metresPerSecond * 1.943844, 50) -- knots
-    _ambient.open = _ambient.open == true
-end
-
-SR.lastSteps = {}
-
--- Rounds to a multiple of _size, but only leaves the last one when clearly beyond the middle of two.
--- Otherwise an engine at 75% would switch between 70 and 80 all the time
-function SR.toStep(_name, _value, _size)
-
-    local _last = SR.lastSteps[_name]
-
-    if _last == nil or math.abs(_value - _last) > _size * 0.6 then
-        _last = SR.round(_value, _size)
-        SR.lastSteps[_name] = _last
-    end
-
-    return _last
 end
 
 function SR.getAmbientVolumeEngine()

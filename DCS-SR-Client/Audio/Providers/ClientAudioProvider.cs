@@ -96,13 +96,14 @@ public sealed class ClientAudioProvider : AudioProvider, IDisposable
 
         speechRmsTracker.Process(frame.Voice.Span);
 
-        // Always compute and advance ambient, so that it's coherent.
+        // The same for all receivers, so that it's coherent.
+        var ambientCockpit = ambientCockpitEffectEnabled;
         using var ambientBuffer = new PooledArray<float>(frame.Voice.Length);
-        ambientProvider.Render(frame.Descriptor.Ambient, speechRmsTracker.RmsLinear, ambientBuffer.Span);
+        if (ambientCockpit)
+            ambientProvider.Render(frame.Descriptor.Ambient, speechRmsTracker.RmsLinear, ambientBuffer.Span);
 
         // Now fan-out to the sinks.
         var resolver = this.receiverLocator;
-        var ambientCockpit = ambientCockpitEffectEnabled;
         var ambientIntercom = ambientCockpitIntercomEffectEnabled;
 
         foreach (var receiver in frame.Descriptor.Receivers)

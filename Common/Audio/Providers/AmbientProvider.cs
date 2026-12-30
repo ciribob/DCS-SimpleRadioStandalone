@@ -12,12 +12,20 @@ namespace Ciribob.DCS.SimpleRadio.Standalone.Common.Audio.Providers
     /// </summary>
     public sealed class AmbientProvider : IDisposable
     {
+        // Typical decoded voice RMS (-22 dBFS). Used so ambient is audible from
+        // the first frames before enough speech has been measured to track.
+        private static readonly float DefaultVoiceReferenceRms =
+            (float)VolumeConversionHelper.DecibelsToLinear(-22d);
+        private const float ReferenceAttackSeconds = 0.25f;
+        private const float ReferenceReleaseSeconds = 1.0f;
+
         private readonly WaveFormat _waveFormat;
         private readonly GainEffect _gain = new();
         private readonly ProfileSettingsStore _profileStore;
         private CachedEffectProvider _cachedEffectProvider;
         private string _currentType;
         private double _effectGainLinear = 1.0;
+        private float _voiceReferenceRms = DefaultVoiceReferenceRms;
         private bool _gainPrimed;
         private bool _disposed;
 
@@ -54,12 +62,22 @@ namespace Ciribob.DCS.SimpleRadio.Standalone.Common.Audio.Providers
             if (currentProvider == null || !currentProvider.Active)
                 return;
 
+            if (voiceReferenceRms > 0f && float.IsFinite(voiceReferenceRms))
+            {
+                var frameSeconds = destination.Length / (double)_waveFormat.SampleRate;
+                var timeConstant = voiceReferenceRms > _voiceReferenceRms
+                    ? ReferenceAttackSeconds
+                    : ReferenceReleaseSeconds;
+                var coefficient = 1d - Math.Exp(-frameSeconds / timeConstant);
+                _voiceReferenceRms += (float)((voiceReferenceRms - _voiceReferenceRms) * coefficient);
+            }
+
             var volume = ambient?.vol ?? 0f;
             var linearGain = 0f;
-            if (voiceReferenceRms > 0f && volume > 0f && _effectGainLinear > 0d && float.IsFinite(volume))
+            if (_voiceReferenceRms > 0f && volume > 0f && _effectGainLinear > 0d && float.IsFinite(volume))
             {
                 // ambient.vol is the ambient RMS as a fraction of the voice RMS.
-                var targetAmbientRms = voiceReferenceRms * volume * _effectGainLinear;
+                var targetAmbientRms = _voiceReferenceRms * volume * _effectGainLinear;
                 var effectRmsLinear = VolumeConversionHelper.DecibelsToLinear(currentProvider.Effect.RMS);
                 if (effectRmsLinear > 1e-9)
                     linearGain = (float)(targetAmbientRms / effectRmsLinear);

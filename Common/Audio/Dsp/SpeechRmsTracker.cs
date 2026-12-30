@@ -75,7 +75,8 @@ public sealed class SpeechRmsTracker
             meanSquare += coefficient * (square - meanSquare);
             var rms = MathF.Sqrt((float)Math.Max(0d, meanSquare));
             var active = voiceActivity.Process(sample) && rms >= minLevel;
-            level = envelope.ProcessRectified(active ? rms : 0f);
+            if (active)
+                level = envelope.ProcessRectified(rms);
         }
 
         _meanSquare = meanSquare;

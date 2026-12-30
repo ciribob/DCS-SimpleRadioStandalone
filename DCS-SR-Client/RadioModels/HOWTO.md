@@ -115,6 +115,24 @@ gain and threshold expressed in dB.
 DCS' `SoundFilters.Mic.postGain` setting is represented as a final `gain` effect at the end of the `txEffect` chain.
 It defaults to `0` when not needed.
 
+### Equalizer
+
+Applies a set of parametric equalizer bands.
+
+Available band types are `peaking`, `lowshelf`, `highshelf`, `lowpass`, `highpass`, `notch`, `bandpass`, and `allpass`.
+`q` defaults to 0.707 when omitted.
+
+```json
+{
+    "$type": "equalizer",
+    "bands": [
+        { "type": "highpass", "frequency": 40, "q": 0.707 },
+        { "type": "peaking", "frequency": 1200, "q": 0.7, "gainDb": -9 },
+        { "type": "lowpass", "frequency": 2500, "q": 0.707 }
+    ]
+}
+```
+
 ### Chain
 
 Applies a chain of effects, in the order they appear in the json, from top to bottom.

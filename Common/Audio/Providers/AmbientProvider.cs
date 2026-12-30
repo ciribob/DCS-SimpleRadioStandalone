@@ -1,3 +1,4 @@
+using Ciribob.DCS.SimpleRadio.Standalone.Common.Audio.Models;
 using Ciribob.DCS.SimpleRadio.Standalone.Common.Audio.Utility;
 using Ciribob.DCS.SimpleRadio.Standalone.Common.Models.Player;
 using Ciribob.DCS.SimpleRadio.Standalone.Common.Settings;
@@ -23,6 +24,8 @@ namespace Ciribob.DCS.SimpleRadio.Standalone.Common.Audio.Providers
         private readonly GainEffect _gain = new();
         private readonly ProfileSettingsStore _profileStore;
         private CachedEffectProvider _cachedEffectProvider;
+        private StationModel _station;
+        private IAudioEffect _ambientPreMic;
         private string _currentType;
         private double _effectGainLinear = 1.0;
         private float _voiceReferenceRms = DefaultVoiceReferenceRms;
@@ -44,17 +47,24 @@ namespace Ciribob.DCS.SimpleRadio.Standalone.Common.Audio.Providers
         public WaveFormat WaveFormat => _waveFormat;
 
         /// <summary>
-        /// Fills <paramref name="destination"/> with the ambient loop scaled relative to
-        /// <paramref name="voiceReferenceRms"/>. The loop is advanced even when muted.
+        /// Fills <paramref name="destination"/> with the station's ambient loop scaled
+        /// relative to <paramref name="voiceReferenceRms"/>. The loop is advanced even
+        /// when muted.
         /// </summary>
-        public void Render(Ambient ambient, float voiceReferenceRms, Span<float> destination)
+        public void Render(StationModel station, Ambient ambient, float voiceReferenceRms, Span<float> destination)
         {
             if (destination.IsEmpty)
                 return;
 
             destination.Clear();
 
-            var desiredType = ambient?.abType;
+            if (!ReferenceEquals(_station, station))
+            {
+                _station = station;
+                _ambientPreMic = station?.CreateAmbientPreMicEffect();
+            }
+
+            var desiredType = station?.AmbientTrack;
             if (desiredType != _currentType)
                 LoadAmbient(desiredType);
 
@@ -102,6 +112,7 @@ namespace Ciribob.DCS.SimpleRadio.Standalone.Common.Audio.Providers
 
             var read = currentProvider.Read(destination);
             _gain.Process(destination.Slice(0, read));
+            _ambientPreMic?.Process(destination.Slice(0, read));
         }
 
         private void LoadAmbient(string desiredType)

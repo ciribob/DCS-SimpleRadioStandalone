@@ -1,0 +1,103 @@
+using System;
+using System.IO;
+using Ciribob.DCS.SimpleRadio.Standalone.Common;
+using Ciribob.DCS.SimpleRadio.Standalone.Common.Audio.Models;
+using Microsoft.VisualStudio.TestTools.UnitTesting;
+using NAudio.Effects;
+
+namespace Ciribob.DCS.SimpleRadio.Standalone.Common.Tests.Audio.Models;
+
+[TestClass]
+public class StationModelTests
+{
+    [TestMethod]
+    public void Get_UnknownType_ReturnsModernJetFallback()
+    {
+        var factory = new StationModelFactory(Path.Combine(Path.GetTempPath(), "srs-missing-" + Guid.NewGuid()));
+        var model = factory.Get("F16");
+
+        Assert.AreEqual("f16", model.AmbientTrack);
+
+        var inputRms = 0.1f / MathF.Sqrt(2f);
+        var low = ProcessSine(model.CreateVoicePreMicEffect(), 100f);
+        var presence = ProcessSine(model.CreateVoicePreMicEffect(), 2800f);
+        var high = ProcessSine(model.CreateVoicePreMicEffect(), 12000f);
+        Assert.IsTrue(low < inputRms * 0.5f, $"Voice low end was not attenuated: {low}");
+        Assert.IsTrue(presence > inputRms * 1.05f, $"Voice presence was not boosted: {presence}");
+        Assert.IsTrue(high < inputRms * 0.6f, $"Voice high end was not attenuated: {high}");
+
+        var ambLow = ProcessSine(model.CreateAmbientPreMicEffect(), 100f);
+        var ambMid = ProcessSine(model.CreateAmbientPreMicEffect(), 1200f);
+        var ambHigh = ProcessSine(model.CreateAmbientPreMicEffect(), 6000f);
+        Assert.IsTrue(ambLow < inputRms * 0.7f, $"Ambient overall gain missing: {ambLow}");
+        Assert.IsTrue(ambMid < ambLow * 0.6f, $"Ambient noise-cancelling cut missing: {ambMid}");
+        Assert.IsTrue(ambHigh < ambLow * 0.5f, $"Ambient mask low-pass missing: {ambHigh}");
+    }
+
+    [TestMethod]
+    public void Get_FromJson_ResolvesSeatOverridesAndEqualizer()
+    {
+        var folder = Directory.CreateTempSubdirectory("srs-stations-").FullName;
+        try
+        {
+            File.WriteAllText(Path.Combine(folder, "testjet.json"), """
+            {
+              "version": 1,
+              "ambient": "base_ambient",
+              "voicePreMic": {
+                "$type": "chain",
+                "effects": []
+              },
+              "ambientPreMic": {
+                "$type": "equalizer",
+                "bands": [
+                  { "type": "highpass", "frequency": 40, "q": 0.707 },
+                  { "type": "peaking", "frequency": 1200, "q": 0.7, "gainDb": -9 },
+                  { "type": "lowpass", "frequency": 2500, "q": 0.707 }
+                ]
+              },
+              "seats": {
+                "5": {
+                  "ambient": "seat_ambient"
+                }
+              }
+            }
+            """);
+
+            var factory = new StationModelFactory(folder);
+            var baseModel = factory.Get("TESTJET", 0);
+            var seatModel = factory.Get("testjet", 5);
+
+            Assert.AreEqual("base_ambient", baseModel.AmbientTrack);
+            Assert.AreEqual("seat_ambient", seatModel.AmbientTrack);
+
+            var inputRms = 0.1f / MathF.Sqrt(2f);
+            var low = ProcessSine(baseModel.CreateAmbientPreMicEffect(), 100f);
+            var mid = ProcessSine(baseModel.CreateAmbientPreMicEffect(), 1200f);
+            Assert.IsTrue(low < inputRms, $"Equalizer did not attenuate low end: {low}");
+            Assert.IsTrue(mid < low * 0.6f, $"Equalizer peak cut did not apply: {mid}");
+        }
+        finally
+        {
+            Directory.Delete(folder, true);
+        }
+    }
+
+    private static float ProcessSine(IAudioEffect effect, float frequency)
+    {
+        const int sampleRate = Constants.OUTPUT_SAMPLE_RATE;
+        const float amplitude = 0.1f;
+        var samples = new float[sampleRate];
+        for (var i = 0; i < samples.Length; i++)
+            samples[i] = amplitude * MathF.Sin(MathF.Tau * frequency * i / sampleRate);
+
+        effect.Process(samples);
+
+        var start = samples.Length / 2;
+        var sum = 0d;
+        for (var i = start; i < samples.Length; i++)
+            sum += (double)samples[i] * samples[i];
+
+        return (float)Math.Sqrt(sum / (samples.Length - start));
+    }
+}

@@ -1,4 +1,4 @@
-﻿using System;
+using System;
 using System.Collections.Generic;
 using Ciribob.DCS.SimpleRadio.Standalone.Common.Audio.Models;
 using Ciribob.DCS.SimpleRadio.Standalone.Common.Models.Player;
@@ -9,6 +9,8 @@ using Ciribob.DCS.SimpleRadio.Standalone.Common.Audio.Providers;
 using Ciribob.DCS.SimpleRadio.Standalone.Common;
 using System.Numerics.Tensors;
 using Ciribob.DCS.SimpleRadio.Standalone.Common.Models;
+using Ciribob.DCS.SimpleRadio.Standalone.Common.Network.Singletons;
+using NAudio.Effects;
 
 namespace Ciribob.DCS.SimpleRadio.Standalone.Client.Audio.Providers;
 
@@ -24,6 +26,9 @@ public sealed class ClientAudioProvider : AudioProvider, IDisposable
     private readonly SpeechRmsTracker speechRmsTracker;
 
     private readonly Func<int, ITransmissionFrameSink> receiverLocator;
+
+    private StationModel _station;
+    private IAudioEffect _voicePreMic;
 
     private bool ambientCockpitEffectEnabled = true;
 
@@ -67,6 +72,28 @@ public sealed class ClientAudioProvider : AudioProvider, IDisposable
         LastUpdate = DateTime.Now.Ticks;
     }
 
+    private static StationModel ResolveStation(TransmissionDescriptor descriptor)
+    {
+        var seat = 0;
+        var guid = descriptor.Guid != Guid.Empty ? descriptor.Guid : descriptor.OriginalClientGuid;
+        if (guid != Guid.Empty &&
+            ConnectedClientsSingleton.Instance.Clients.TryGetValue(guid, out var client))
+        {
+            seat = client.Seat;
+        }
+
+        return StationModelFactory.Instance.Get(descriptor.Ambient?.abType ?? "", seat);
+    }
+
+    private void EnsureStation(StationModel station)
+    {
+        if (ReferenceEquals(_station, station))
+            return;
+
+        _station = station;
+        _voicePreMic = station.CreateVoicePreMicEffect();
+    }
+
     private void AddEncryptionFailureEffect(Span<float> pcmAudio)
     {
         for (var i = 0; i < pcmAudio.Length; i++) pcmAudio[i] = RandomFloat();
@@ -93,12 +120,18 @@ public sealed class ClientAudioProvider : AudioProvider, IDisposable
         
         // Preprocess phase - coherent across all receivers, this is what happened on the *sender* side
         // (ie what the mic picked up).
+        var station = ResolveStation(frame.Descriptor);
+        EnsureStation(station);
 
-        speechRmsTracker.Process(frame.Voice.Span);
+        using var processedVoice = new PooledArray<float>(frame.Voice.Length);
+        frame.Voice.Span.CopyTo(processedVoice.Span);
+        _voicePreMic.Process(processedVoice.Span);
+
+        speechRmsTracker.Process(processedVoice.Span);
 
         // Always compute and advance ambient, so that it's coherent.
         using var ambientBuffer = new PooledArray<float>(frame.Voice.Length);
-        ambientProvider.Render(frame.Descriptor.Ambient, speechRmsTracker.RmsLinear, ambientBuffer.Span);
+        ambientProvider.Render(station, frame.Descriptor.Ambient, speechRmsTracker.RmsLinear, ambientBuffer.Span);
 
         // Now fan-out to the sinks.
         var resolver = this.receiverLocator;
@@ -117,14 +150,21 @@ public sealed class ClientAudioProvider : AudioProvider, IDisposable
                 var audio = new PooledArray<float>(frame.Voice.Length);
                 if (receiver.Decryptable)
                 {
-                    var wantsAmbient = ambientCockpit && receiver.Modulation != Modulation.MIDS && (receiver.Modulation != Modulation.INTERCOM || ambientIntercom);
-                    if (wantsAmbient)
+                    if (receiver.NoAudioEffects)
                     {
-                        TensorPrimitives.Add(frame.Voice.Span, ambientBuffer.Span, audio.Span);
+                        frame.Voice.Span.CopyTo(audio.Span);
                     }
                     else
                     {
-                        frame.Voice.Span.CopyTo(audio.Span);
+                        var wantsAmbient = ambientCockpit && receiver.Modulation != Modulation.MIDS && (receiver.Modulation != Modulation.INTERCOM || ambientIntercom);
+                        if (wantsAmbient)
+                        {
+                            TensorPrimitives.Add(processedVoice.Span, ambientBuffer.Span, audio.Span);
+                        }
+                        else
+                        {
+                            processedVoice.Span.CopyTo(audio.Span);
+                        }
                     }
                 }
                 else

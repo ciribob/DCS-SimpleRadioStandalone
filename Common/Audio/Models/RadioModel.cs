@@ -1,4 +1,4 @@
-﻿using Ciribob.DCS.SimpleRadio.Standalone.Common.Audio.Dsp;
+using Ciribob.DCS.SimpleRadio.Standalone.Common.Audio.Dsp;
 using Ciribob.DCS.SimpleRadio.Standalone.Common.Audio.Effects;
 using Ciribob.DCS.SimpleRadio.Standalone.Common.Audio.Models.Dto;
 using Ciribob.DCS.SimpleRadio.Standalone.Common.Audio.Providers;
@@ -110,6 +110,7 @@ namespace Ciribob.DCS.SimpleRadio.Standalone.Common.Audio.Models
         [JsonDerivedType(typeof(CompressorEffect), typeDiscriminator: "compressor")]
         [JsonDerivedType(typeof(SidechainCompressorEffect), typeDiscriminator: "sidechainCompressor")]
         [JsonDerivedType(typeof(GainEffect), typeDiscriminator: "gain")]
+        [JsonDerivedType(typeof(EqualizerEffect), typeDiscriminator: "equalizer")]
 
         [JsonDerivedType(typeof(CVSDEffect), typeDiscriminator: "cvsd")]
         internal abstract class IEffect
@@ -249,6 +250,42 @@ namespace Ciribob.DCS.SimpleRadio.Standalone.Common.Audio.Models
                 {
                     GainDb = Gain,
                 };
+            }
+        };
+
+        internal sealed class EqualizerBandDto
+        {
+            public string Type { get; set; } = "peaking";
+            public float Frequency { get; set; }
+            public float Q { get; set; } = 0.707f;
+            public float GainDb { get; set; }
+            public float ShelfSlope { get; set; } = 1f;
+        }
+
+        internal sealed class EqualizerEffect : IEffect
+        {
+            public required EqualizerBandDto[] Bands { get; set; }
+
+            public override NAudio.Effects.IAudioEffect ToAudioEffect()
+            {
+                var bands = new NAudio.Effects.EqualizerBand[Bands.Length];
+                for (var i = 0; i < Bands.Length; i++)
+                {
+                    var band = Bands[i];
+                    if (!Enum.TryParse<NAudio.Effects.EqualizerBandType>(band.Type, true, out var type))
+                        throw new JsonException($"Unsupported equalizer band type \"{band.Type}\".");
+
+                    bands[i] = new NAudio.Effects.EqualizerBand
+                    {
+                        Type = type,
+                        Frequency = band.Frequency,
+                        Q = band.Q > 0f ? band.Q : 0.707f,
+                        GainDb = band.GainDb,
+                        ShelfSlope = band.ShelfSlope,
+                    };
+                }
+
+                return new NAudio.Effects.Equalizer(bands);
             }
         };
 
@@ -452,28 +489,6 @@ namespace Ciribob.DCS.SimpleRadio.Standalone.Common.Audio.Models
             {
                 Effects = new IEffect[]
                 {
-                    new FiltersEffect()
-                    {
-                        Filters = new Dto.IFilter[]
-                        {
-                            new BiQuadHighPassFilter
-                            {
-                                Frequency = 1700,
-                                Q = 0.53f
-                            },
-                            new BiQuadPeakingEQFilter
-                            {
-                                Frequency = 2801,
-                                Q = 0.5f,
-                                Gain = 5f
-                            },
-                            new FirstOrderLowPassFilter
-                            {
-                                Frequency = 5538
-                            }
-                        }
-                    },
-
                     new SaturationEffect()
                     {
                         Gain = 9,
@@ -552,29 +567,6 @@ namespace Ciribob.DCS.SimpleRadio.Standalone.Common.Audio.Models
             {
                 Effects = new IEffect[]
                 {
-                    new FiltersEffect()
-                    {
-                        Filters = new Dto.IFilter[]
-                        {
-                            new BiQuadHighPassFilter
-                            {
-                                Frequency = 207,
-                                Q = 0.5f
-                            },
-                            new BiQuadPeakingEQFilter
-                            {
-                                Frequency = 3112,
-                                Q = 0.4f,
-                                Gain = 16f
-                            },
-                            new BiQuadLowPassFilter
-                            {
-                                Frequency = 6036,
-                                Q = 0.4f
-                            }
-                        },
-                    },
-
                     new SaturationEffect
                     {
                         Gain = 2,
@@ -627,6 +619,8 @@ namespace Ciribob.DCS.SimpleRadio.Standalone.Common.Audio.Models
             {
                 Filters = [],
             },
+
+            EncryptionEffect = null,
 
             NoiseGain = -60,
         };

@@ -128,38 +128,6 @@ public class RadioEffectsTests
     }
 
     [TestMethod]
-    [DataRow(1, false, true, false)]
-    [DataRow(1, true, true, false, DisplayName = "the player and somebody else")]
-    [DataRow(2, false, true, false)]
-    [DataRow(2, true, true, true, DisplayName = "the player and two others")]
-    [DataRow(3, false, true, true)]
-    [DataRow(3, true, false, false, DisplayName = "without interference on the server")]
-    public void TwoCanTalkAtOnceOnHaveQuick(int callers, bool transmitting, bool interference, bool garbled) // #29
-    {
-        var context = new TestAudioContext(Quiet with { EffectsRatio = 0, RealisticRadioRxInterference = interference });
-        var pipeline = new ClientEffectsPipeline(context);
-        double difference = 0;
-        for (var i = 0; i < 25; i++)
-        {
-            // two frames of one caller are still one caller
-            var calls = Enumerable.Range(0, callers)
-                .Select(caller => Transmission(Voice(i + 100 * caller), Modulation.HAVEQUICK, power: -60, sender: $"caller{caller}"))
-                .Append(Transmission(new float[BufferLength], Modulation.HAVEQUICK, power: -60, sender: "caller0")).ToList();
-            var clear = new float[BufferLength];
-            foreach (var call in calls)
-                for (var sample = 0; sample < BufferLength; sample++) clear[sample] += call.Audio.Span[sample];
-
-            var heard = new float[BufferLength];
-            pipeline.ProcessSegments(heard, calls, [], [], transmitting: transmitting);
-            difference = Math.Max(difference, heard.Zip(clear, (a, b) => Math.Abs(a - b)).Max());
-            calls.ForEach(call => call.Dispose());
-        }
-
-        if (garbled) Assert.IsGreaterThan(0.3, difference);
-        else Assert.IsLessThan(0.0001, difference);
-    }
-
-    [TestMethod]
     public void AWeakSignalIsNoisier()
     {
         double Noise(double power, double frequency = 251e6)

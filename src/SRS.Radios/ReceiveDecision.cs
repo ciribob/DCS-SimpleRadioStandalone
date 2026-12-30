@@ -112,13 +112,11 @@ public static class ReceiveDecision
         return transmitting;
     }
 
-    /// <summary>
-    ///     Radios that can't receive while transmitting. HAVEQUICK can: its conference mode is for two who talk at the same
-    ///     time (#29). (MIDS is heard all the same, see #169.)
-    /// </summary>
+    /// <summary>Radios that can't receive while transmitting. SATCOM and the intercom can. (MIDS is heard all the same, see #169.)</summary>
     private static bool BlocksWhileTransmitting(Modulation modulation)
     {
-        return modulation is Modulation.AM or Modulation.FM or Modulation.SINCGARS or Modulation.MIDS;
+        return modulation is Modulation.AM or Modulation.FM or Modulation.HAVEQUICK or Modulation.MIDS
+            or Modulation.SINCGARS;
     }
 
     public static int Compare(RadioReceivingPriority x, RadioReceivingPriority y, int selectedRadio)

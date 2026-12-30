@@ -15,7 +15,7 @@ internal sealed class RecorderTap(IClientAudioContext context, AudioRecordingMan
     private readonly ClientEffectsPipeline _pipeline = new(context);
 
     public void Record(IReadOnlyList<TransmissionFrame> frames, int length, ReadOnlySpan<float> atmosphere,
-        ReadOnlySpan<float> deviceNoise, string radioModel, bool transmitting)
+        ReadOnlySpan<float> deviceNoise, string radioModel)
     {
         if (!recording.IsRecording) return;
 
@@ -27,7 +27,7 @@ internal sealed class RecorderTap(IClientAudioContext context, AudioRecordingMan
 
             using var audio = new PooledArray<float>(length);
             audio.Span.Clear();
-            _pipeline.ProcessSegments(audio.Span, recordable.Frames, atmosphere, deviceNoise, radioModel, transmitting);
+            _pipeline.ProcessSegments(audio.Span, recordable.Frames, atmosphere, deviceNoise, radioModel);
             recording.AppendClientAudio(audio.Span, radio);
         }
         catch (Exception e)

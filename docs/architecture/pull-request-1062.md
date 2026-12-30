@@ -46,6 +46,8 @@ packets, pauses, jumps in the numbers and seven buffer sizes. What clients send 
 - **Without a position**, a caller is as loud and noisy as with the distance limit off.
 - **Player ids** are Guids. Valid is any 22 characters that stand for 16 bytes, so SkyEye and DCS Olympus work. A client with another id is
   ignored, in the player list and for voice; the others and the server settings still arrive (gcask's review, 29 December).
+- **Realistic TX:** every half-duplex radio (AM, FM, HAVEQUICK, SINCGARS) is silent while you talk on it, selected or in a simultaneous
+  transmission. In the rebuild, HAVEQUICK could be heard until then (#29); its conference mode is for after the release. MIDS is still heard (#169).
 - **MIDS tones** go by the modulation of the radio, no longer by what you last sent. That is what the rebuild did for #44.
 - **Lobby frequencies** are plain numbers in MHz, such as `250.213`: `1e3` or `(248)` in the list is ignored. The rebuild
   rounds them to whole hertz (#273). The tolerance is the same: exact on the client, less than 500 Hz on the server.
@@ -57,7 +59,6 @@ packets, pauses, jumps in the numbers and seven buffer sizes. What clients send 
 | On master | In the rebuild |
 |---|---|
 | A radio shows as sending although the microphone is gone | Only while the microphone works and the server answers |
-| A HAVEQUICK radio is silent while you talk on it (realistic TX), and any number of callers can be understood on it | Two can talk at the same time, you included, as in its conference mode. With realistic RX interference on, more are garbled like AM (#29, decided on 29 December) |
 | MP3, FLAC and Ogg recordings lose up to half a second at the end (read, not run) | They don't |
 | Observable settings stores | Not needed: settings are snapshots here |
 

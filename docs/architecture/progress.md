@@ -18,7 +18,7 @@ voice, and a few decisions are open. Old and new clients and servers work togeth
 - **Before a beta.** A voice test with two people, unplugging a real headset and joystick, a real installer run and a real unattended update.
   A native speaker should read the Chinese texts.
 - **Since then.** #217, #247, #250, #251, #258 and #264 to #270 are fixed. The F-100D and La-7 have cockpit sounds of their own.
-- **Still open.** #249, #259 and #260 can wait until after the release. #261 only needs "beta" in the title of the release. See [known-bugs.md](known-bugs.md).
+- **Still open.** #29 (HAVEQUICK's conference mode), #249, #259 and #260 can wait until after the release. #261 only needs "beta" in the title of the release. See [known-bugs.md](known-bugs.md).
 
 ## What has changed
 

@@ -47,13 +47,10 @@ internal sealed class SessionAudioContext(ClientSession session) : IClientAudioC
 
     public TunedRadio Radio(int radio)
     {
-        var radios = session.Player.Radios;
-        var tuned = radios.radios[radio];
+        var tuned = session.Player.Radios.radios[radio];
         var sending = session.Player.Sending;
-        var selected = sending.SendingOn == radio;
         return new TunedRadio(tuned.freq, tuned.modulation, tuned.enc, tuned.model,
-            sending.IsSending && selected,
-            sending.IsSending && !selected && radios.simultaneousTransmission && tuned.simul);
+            sending.IsSending && sending.SendingOn == radio);
     }
 
     public void Receiving(int radio, Guid sender, bool onGuard)

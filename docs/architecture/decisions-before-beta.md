@@ -51,6 +51,7 @@ All of them are in 2.5.0.0 too, so leaving them is what "identical" means.
 | # | What happens | Why later |
 |---|---|---|
 | 85, 86, 87 | Lost and late packets cut words and play tones in a sentence | Agreed. Needs a listening test |
+| 29 | HAVEQUICK has a conference mode for two who talk at the same time. So the player should hear one other caller while talking on it, also with realistic TX, and more than two at once should be garbled if realistic RX interference is on | **Decided:** no changes of behaviour until there is a release. The code and its tests are in git, at `a21e0d27` |
 | 203 | Hearing someone on a radio they haven't used for long can stop all sound for a moment | Voice path |
 | 204 | The volume knob does nothing on lobby frequencies without radio effects | Voice path |
 | 80, 83 | Wrong order of arrival times; one decoder used twice with interference on | Voice path, hardly audible |

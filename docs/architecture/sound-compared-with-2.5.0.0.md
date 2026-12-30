@@ -26,7 +26,7 @@ catch up (#86).
 | **F. MIDS tones** (#44) | Those of a normal radio, unless the player last sent on MIDS | No start tone and the MIDS end tone, as before August 2025 | Decided: keep |
 | **G. Two FM callers with interference** (#158) | The farther one is heard | The nearer one | Decided |
 | **H. Which radio plays a call that two receive** (#30) | The lowest numbered, even if it is muted | The selected one, then an audible one | Decided |
-| **I. HAVEQUICK with realistic TX** (#29) | Deaf while sending, but not in a simultaneous transmission | Hears one other in both. More are garbled if realistic RX interference is on | Decided |
+| **I. HAVEQUICK with realistic TX** (#29) | Deaf while sending, but not in a simultaneous transmission | Deaf in both, as on master since 29 December 2026 | Decided |
 | **J. Guard** (#10) | Any modulation | That of its radio; HAVEQUICK radios also hear AM | Decided |
 | **K. HF and VHF sent together** (#28) | VHF is heard through terrain | It isn't | Keep |
 | **L. Changed effect settings** (#15) | After 3 to 5 s | At once | Keep |

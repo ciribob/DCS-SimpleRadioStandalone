@@ -43,11 +43,7 @@ internal sealed class ClientEffectsPipeline
 
     private IDictionary<string, RxRadioModel> RxRadioModels { get; } = new Dictionary<string, RxRadioModel>();
 
-    /// <summary>HAVEQUICK has a conference mode for two who talk at the same time. With more, nobody can be understood.</summary>
-    private const int HaveQuickTransmitters = 2;
-
-    /// <param name="transmitting">The player talks on this radio too.</param>
-    public int ProcessSegments(Span<float> audioOut, IReadOnlyList<TransmissionFrame> segments, ReadOnlySpan<float> ambientNoise, ReadOnlySpan<float> selfNoise, string modelName = null, bool transmitting = false)
+    public int ProcessSegments(Span<float> audioOut, IReadOnlyList<TransmissionFrame> segments, ReadOnlySpan<float> ambientNoise, ReadOnlySpan<float> selfNoise, string modelName = null)
     {
         // one snapshot for the whole buffer
         var settings = _context.Effects;
@@ -59,8 +55,6 @@ internal sealed class ClientEffectsPipeline
 
         List<TransmissionFrame> amSignals = new(segments.Count);
         TransmissionFrame capturedFMSegment = null;
-        var haveQuickIsCrowded = settings.RealisticRadioRxInterference &&
-                                 HaveQuickCallers(segments) + (transmitting ? 1 : 0) > HaveQuickTransmitters;
         foreach (var segment in segments)
         {
             var straightMix = true;
@@ -76,7 +70,6 @@ internal sealed class ClientEffectsPipeline
                         straightMix = false;
                         break;
                     case Modulation.AM:
-                    case Modulation.HAVEQUICK when haveQuickIsCrowded:
                         amSignals.Add(segment);
                         straightMix = false;
                         break;
@@ -190,12 +183,6 @@ internal sealed class ClientEffectsPipeline
         }
 
         return samplesRead;
-    }
-
-    private static int HaveQuickCallers(IReadOnlyList<TransmissionFrame> segments)
-    {
-        return segments.Where(segment => segment.Receiver is { Modulation: Modulation.HAVEQUICK, NoAudioEffects: false })
-            .Select(segment => segment.Guid).Distinct().Count();
     }
 
     internal void Mix(Span<float> target, ReadOnlySpan<float> source)

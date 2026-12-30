@@ -156,10 +156,10 @@ internal sealed class SaturationEffect : IEffect
 
     public override NAudio.Effects.IAudioEffect ToAudioEffect()
     {
-        // DCS' saturationGain is the drive into the saturator. Its threshold
-        // has no direct equivalent in NAudio's SaturationEffect, so it is
-        // currently informational only.
-        var driveDb = Gain;
+        // Fold the threshold into the drive: tanh(x * 10^((Gain - Threshold)/20)).
+        // Threshold is negative dBFS, so subtracting it raises drive as the
+        // saturation knee moves down.
+        var driveDb = Gain - Threshold;
         return new NAudio.Effects.SaturationEffect()
         {
             DriveDb = driveDb,

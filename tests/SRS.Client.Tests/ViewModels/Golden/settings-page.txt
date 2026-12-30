@@ -44,8 +44,12 @@ HideRadioOverlayTaskbarItem = True:  RadioOverlayTaskbarHide=True -> True
 HideRadioOverlayTaskbarItem = False:  RadioOverlayTaskbarHide=False -> False
 IncomingAudioAGC = False:  IncomingAudioAGC=False -> False
 IncomingAudioAGC = True:  IncomingAudioAGC=True -> True
+IncomingAudioAGCAttackMs = 1:  IncomingAudioAGCAttack=1 -> 1
+IncomingAudioAGCAttackMs = 7:  IncomingAudioAGCAttack=7 -> 7
 IncomingAudioAGCMaxDB = 1:  IncomingAudioAGCLevelMax=1 -> 1
 IncomingAudioAGCMaxDB = 7:  IncomingAudioAGCLevelMax=7 -> 7
+IncomingAudioAGCReleaseMs = 1:  IncomingAudioAGCRelease=1 -> 1
+IncomingAudioAGCReleaseMs = 7:  IncomingAudioAGCRelease=7 -> 7
 IncomingAudioAGCTarget = 1:  IncomingAudioAGCTarget=1 -> 1
 IncomingAudioAGCTarget = 7:  IncomingAudioAGCTarget=7 -> 7
 InstructorModeEnabled = True:  InstructorMode=True -> True

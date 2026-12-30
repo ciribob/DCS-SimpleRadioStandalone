@@ -2,13 +2,14 @@
 
 gcask's [#1062](https://github.com/ciribob/DCS-SimpleRadioStandalone/pull/1062) reworks the sound of SRS, and
 [#1063](https://github.com/ciribob/DCS-SimpleRadioStandalone/pull/1063) has our fixes for it. Both were merged into master on
-29 December 2026. The maintainer decided that gcask's logic comes before that of the rebuild. This is what came over, up to `d664f1ac` on
-master, and where the rebuild differs on purpose. Master is merged into this branch as well, but only to record that: its files have other
+29 December 2026. The maintainer decided that gcask's logic comes before that of the rebuild. This is what came over, up to `0e65b099` on
+master (with gcask's #1066 to #1068 of 30 December), and where the rebuild differs on purpose. Master is merged into this branch as well, but only to record that: its files have other
 names and another structure here, so the changes were taken over by hand. The rebuild already had what
 [#1064](https://github.com/ciribob/DCS-SimpleRadioStandalone/pull/1064) fixes.
 
-The rebuild gives **exactly the same samples** as the library of master: in 14 cases for the sender, 10 for the receiver (weak signals,
-interference between callers, HF, lobby frequencies), and in the jitter buffer for 210 random connections with lost, late and broken
+The rebuild gives **exactly the same samples** as the library of master: in 13 of 14 cases for the sender (the other is in the table of differences
+below), 10 for the receiver (weak signals, interference between callers, HF, lobby frequencies), 24 radio models, 5 cockpits, and in the
+jitter buffer for 210 random connections with lost, late and broken
 packets, pauses, jumps in the numbers and seven buffer sizes. What clients send over the network is unchanged.
 
 ## What came over
@@ -32,8 +33,14 @@ packets, pauses, jumps in the numbers and seven buffer sizes. What clients send 
 
 ## Decided for both
 
-- **Voice during a start tone** is mixed on top of each other, so the first 300 ms of a call with the KY-58 tone are garbled. Known, and for
-  later (#272). Until 29 December the rebuild played the tone first; that is in commit `310be17c`.
+- **Voice waits for the start tone**, so nothing at the start of a call is garbled (#272, fixed on master on 30 December). The call comes later by
+  the length of the tone.
+- **Loudness follows faster** (30 December): the gain control no longer waits for something it takes for a voice, so noise is evened out as well. How fast
+  it lowers and raises is in the settings now: 20 and 80 ms.
+- **Cockpit sounds** are relative to the voice: 0.35 in a script is 35% of how loud the sender talks. Before, it was a fraction of the recording,
+  whoever talked.
+- **Radio models:** the threshold of a saturation counts now, and each model has the `postGain` of DCS at its end. Models that players made themselves
+  sound different if they use saturation.
 - **Going back to 2.5.0.0** leaves everyone almost silent: the new loudness has the name of the old one, and is next to nothing there.
 - **The jitter buffer** is that of master. It isn't asked while nothing waits, as in 2.5.0.0: asking made it drop what came next, such as the
   start of a call soon after another. A gap is filled in whole packets, up to the next one that waits, without the part that was silent
@@ -60,11 +67,14 @@ packets, pauses, jumps in the numbers and seven buffer sizes. What clients send 
 |---|---|
 | A radio shows as sending although the microphone is gone | Only while the microphone works and the server answers |
 | MP3, FLAC and Ogg recordings lose up to half a second at the end (read, not run) | They don't |
+| With automatic gain control off, it still fades out over the first 0.09 s that somebody talks | It is off from the start |
+| A cockpit sound can have any volume | At most 10 times the voice, as a number that is far too large would silence the radio |
 | Observable settings stores | Not needed: settings are snapshots here |
 
 ## What players notice, compared with 2.5.0.0
 
-Measured with real speech through both versions:
+Measured with real speech through both versions, before the changes of 30 December. With those, simulated speech is louder again: AM by 2.5 dB, FM
+by 4 dB, the intercom by 3 dB and MIDS by 8 dB.
 
 | | 2.5.0.0 | Now |
 |---|---|---|

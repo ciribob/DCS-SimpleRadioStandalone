@@ -1,9 +1,7 @@
 using System;
-using System.Collections.Generic;
 using System.Numerics.Tensors;
 using NLog;
 using SRS.Audio.Dsp;
-using SRS.Audio.Effects;
 using SRS.Audio.Mixing;
 using SRS.Protocol;
 using SRS.Protocol.Player;
@@ -17,7 +15,7 @@ namespace SRS.Audio.Receiving;
 internal sealed class ClientAudioProvider : IDisposable
 {
     private static readonly Logger Logger = LogManager.GetCurrentClassLogger();
-    private readonly Dictionary<string, int> _ambientProgress = new();
+    private readonly AmbientProvider _ambient;
     private readonly IClientAudioContext _context;
     private readonly VoiceJitterBuffer _jitter = new();
 
@@ -27,11 +25,13 @@ internal sealed class ClientAudioProvider : IDisposable
 
     private readonly Random _random = new();
     private readonly Func<int, ITransmissionFrameSink> _receivers;
+    private readonly SpeechRmsTracker _voiceLevel = new(Constants.OUTPUT_SAMPLE_RATE);
 
     /// <param name="receivers">Finds the radio with a number, or null.</param>
     public ClientAudioProvider(IClientAudioContext context, Func<int, ITransmissionFrameSink> receivers)
     {
         _context = context;
+        _ambient = new AmbientProvider(context);
         _receivers = receivers;
     }
 
@@ -64,8 +64,8 @@ internal sealed class ClientAudioProvider : IDisposable
 
         // what the microphone of the sender picked up, the same for all radios
         using var ambient = new PooledArray<float>(frame.Voice.Length);
-        ambient.Span.Clear();
-        AddCockpitAmbientAudio(frame.Descriptor.Ambient, ambient.Span);
+        _voiceLevel.Process(frame.Voice.Span);
+        _ambient.Render(frame.Descriptor.Ambient, _voiceLevel.RmsLinear, ambient.Span);
 
         foreach (var receiver in frame.Descriptor.Receivers)
         {
@@ -111,18 +111,5 @@ internal sealed class ClientAudioProvider : IDisposable
             TensorPrimitives.Add(voice, ambient, audio);
         else
             voice.CopyTo(audio);
-    }
-
-    private void AddCockpitAmbientAudio(Ambient ambient, Span<float> audio)
-    {
-        if (string.IsNullOrEmpty(ambient?.abType)) return;
-
-        var effect = _context.Sounds.Effects.GetAmbientEffect(ambient.abType);
-        if (effect is not { Loaded: true, AudioEffectFloat.Length: > 0 }) return;
-
-        var volume = (float)Decibels.DecibelsToLinear(Decibels.GetTargetdB(effect.RMS, ambient.vol)) *
-                     Decibels.ConvertRadioVolumeSlider(_context.Effects.AmbientCockpitNoiseVolume, true);
-        _ambientProgress[ambient.abType] = VoiceMath.MixLoop(audio, effect.AudioEffectFloat, volume,
-            _ambientProgress.GetValueOrDefault(ambient.abType, 0));
     }
 }

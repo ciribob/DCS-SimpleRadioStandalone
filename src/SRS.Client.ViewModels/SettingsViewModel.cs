@@ -235,6 +235,18 @@ public sealed partial class SettingsViewModel : ObservableObject
         set => Set(s => s with { IncomingAudioAGCTarget = value });
     }
 
+    public int IncomingAudioAGCAttackMs
+    {
+        get => Settings.IncomingAudioAGCAttack;
+        set => Set(s => s with { IncomingAudioAGCAttack = value });
+    }
+
+    public int IncomingAudioAGCReleaseMs
+    {
+        get => Settings.IncomingAudioAGCRelease;
+        set => Set(s => s with { IncomingAudioAGCRelease = value });
+    }
+
     public bool PlayConnectionSounds
     {
         get => Settings.PlayConnectionSounds;

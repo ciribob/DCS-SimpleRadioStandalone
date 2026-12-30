@@ -10,4 +10,10 @@ internal sealed record ReceivedVoiceOptions
 
     /// <summary>The most a quiet voice is raised, in dB.</summary>
     public int IncomingAudioAGCLevelMax { get; init; } = 40;
+
+    /// <summary>In ms, from 1 to 200: how fast a loud voice is lowered.</summary>
+    public int IncomingAudioAGCAttack { get; init; } = 20;
+
+    /// <summary>In ms, from 10 to 500: how fast a quiet one is raised.</summary>
+    public int IncomingAudioAGCRelease { get; init; } = 80;
 }

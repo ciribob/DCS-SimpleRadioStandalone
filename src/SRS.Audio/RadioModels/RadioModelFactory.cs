@@ -226,6 +226,10 @@ internal class DefaultRadioModels
                             Q = 0.39f
                         }
                     }
+                },
+                new GainEffect
+                {
+                    Gain = 12
                 }
 
             }
@@ -324,6 +328,10 @@ internal class DefaultRadioModels
                             Q = 0.3f
                         }
                     },
+                },
+                new GainEffect
+                {
+                    Gain = 8
                 }
             }
         },

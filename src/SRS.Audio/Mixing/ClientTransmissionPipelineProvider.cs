@@ -19,7 +19,13 @@ namespace SRS.Audio.Mixing;
 internal sealed class ClientTransmissionPipelineProvider
 {
     private readonly IClientAudioContext _context;
-    private readonly AutomaticGainControlEffect _radioChainAgc = new();
+    private readonly AutomaticGainControlEffect _radioChainAgc = new()
+    {
+        // for the noise and tones of a radio as well, not just for voices: with it, quiet parts come up late
+        UseVoiceDetection = false,
+        RmsWindowMs = Constants.OUTPUT_AUDIO_LENGTH_MS
+    };
+
     private readonly LimiterEffect _outputLimiter = new();
 
     public ClientTransmissionPipelineProvider(IClientAudioContext context)
@@ -40,6 +46,8 @@ internal sealed class ClientTransmissionPipelineProvider
         _radioChainAgc.Bypass = !voices.IncomingAudioAGC;
         _radioChainAgc.TargetDb = Math.Clamp(voices.IncomingAudioAGCTarget, -60, 0);
         _radioChainAgc.MaxGainDb = voices.IncomingAudioAGCLevelMax;
+        _radioChainAgc.AttackMs = Math.Clamp(voices.IncomingAudioAGCAttack, 1, 200);
+        _radioChainAgc.ReleaseMs = Math.Clamp(voices.IncomingAudioAGCRelease, 10, 500);
     }
 
     private void ApplyGainControl(Span<float> buffer)

@@ -126,7 +126,9 @@ internal sealed class SessionAudioContext(ClientSession session) : IClientAudioC
         {
             IncomingAudioAGC = settings.IncomingAudioAGC,
             IncomingAudioAGCTarget = settings.IncomingAudioAGCTarget,
-            IncomingAudioAGCLevelMax = settings.IncomingAudioAGCLevelMax
+            IncomingAudioAGCLevelMax = settings.IncomingAudioAGCLevelMax,
+            IncomingAudioAGCAttack = settings.IncomingAudioAGCAttack,
+            IncomingAudioAGCRelease = settings.IncomingAudioAGCRelease
         };
     }
 

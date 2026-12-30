@@ -54,11 +54,20 @@ public class ReceivedVoiceTests
         Assert.AreEqual(0.04, SecondsHeard(tones, Modulation.MIDS), 0.02, "MIDS");
     }
 
-    private static double SecondsHeard(RadioEffectOptions profile, Modulation modulation)
+    [TestMethod]
+    public void TheVoiceWaitsForTheStartTone() // was known bug #272: it was mixed on top of itself meanwhile
+    {
+        var tones = Plain with { RadioRxStartEffect = true, RadioStartSound = "RADIO_TRANS_START_ALTERNATE.wav" };
+        var tone = SecondsHeard(tones, Modulation.AM, 1) - SecondsHeard(Plain, Modulation.AM, 1);
+        Assert.IsGreaterThan(0.05, tone);
+        Assert.AreEqual(SecondsHeard(Plain, Modulation.AM, 15) + tone, SecondsHeard(tones, Modulation.AM, 15), 0.02);
+    }
+
+    private static double SecondsHeard(RadioEffectOptions profile, Modulation modulation, int packets = 1)
     {
         using var client = new Listener(profile);
         client.Context.Tuned = client.Context.Tuned with { Modulation = modulation };
-        client.Receive(1, modulation);
+        client.Receive(packets, modulation);
         return client.Listen(40).Count(sample => Math.Abs(sample) > 0.0005) / 48000.0;
     }
 

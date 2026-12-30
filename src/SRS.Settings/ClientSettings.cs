@@ -54,6 +54,11 @@ public sealed record ClientSettings
     public int IncomingAudioAGCTarget { get; init; } = -8;
 
     public int IncomingAudioAGCLevelMax { get; init; } = 40;
+
+    /// <summary>In ms: how fast a loud voice is lowered, and a quiet one raised.</summary>
+    public int IncomingAudioAGCAttack { get; init; } = 20;
+
+    public int IncomingAudioAGCRelease { get; init; } = 80;
     public bool VOX { get; init; }
     public int VOXMinimumTime { get; init; } = 300;
     public double VOXMinimumDb { get; init; } = -59.0;
@@ -112,6 +117,10 @@ public sealed record ClientSettings
             max: 0);
         m.Int(Client, "IncomingAudioAGCLevelMax", s => s.IncomingAudioAGCLevelMax,
             (s, v) => s with { IncomingAudioAGCLevelMax = v });
+        m.Int(Client, "IncomingAudioAGCAttack", s => s.IncomingAudioAGCAttack,
+            (s, v) => s with { IncomingAudioAGCAttack = v });
+        m.Int(Client, "IncomingAudioAGCRelease", s => s.IncomingAudioAGCRelease,
+            (s, v) => s with { IncomingAudioAGCRelease = v });
         m.Bool(Client, "VOX", s => s.VOX, (s, v) => s with { VOX = v });
         m.Int(Client, "VOXMinimumTime", s => s.VOXMinimumTime, (s, v) => s with { VOXMinimumTime = v });
         m.Double(Client, "VOXMinimumDB", s => s.VOXMinimumDb, (s, v) => s with { VOXMinimumDb = v });

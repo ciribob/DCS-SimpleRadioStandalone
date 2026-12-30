@@ -108,8 +108,12 @@ That signal is only used to drive the compressor logic.
 
 gain and threshold expressed in dB.
 `gain` is used as the saturator drive.
-`threshold` is currently informational only, as NAudio's saturation effect does not expose a threshold parameter.
-`outputGain` is an optional output trim in dB; it defaults to `-gain` to keep the stage level roughly neutral.
+`threshold` is negative dBFS and sets the saturation knee; it is folded into the effective drive as `gain - threshold`.
+`outputGain` is an optional output trim in dB; it defaults to `-effectiveDrive` to keep the stage level roughly neutral.
+
+### Post gain
+DCS' `SoundFilters.Mic.postGain` setting is represented as a final `gain` effect at the end of the `txEffect` chain.
+It defaults to `0` when not needed.
 
 ### Chain
 

@@ -227,20 +227,24 @@
                                  IsEnabled="{Binding IncomingAudioAGC}"
                                  ToolTip="{x:Static p:Resources.IncomingAudioAGCMaxDBToolTip}"
                                  Content="{x:Static p:Resources.IncomingAudioAGCMaxDB}" />
-                            <StackPanel Grid.Row="2"
-                                        Grid.Column="1"
-                                        IsEnabled="{Binding IncomingAudioAGC}">
-                                <Slider
+                            <Grid Grid.Row="2"
+                                  Grid.Column="1"
+                                  IsEnabled="{Binding IncomingAudioAGC}">
+                                <Grid.ColumnDefinitions>
+                                    <ColumnDefinition Width="40" />
+                                    <ColumnDefinition Width="*" />
+                                </Grid.ColumnDefinitions>
+                                <Label Grid.Column="0"
+                                       HorizontalContentAlignment="Right"
+                                       VerticalContentAlignment="Center"
+                                       Content="{Binding IncomingAudioAGCMaxDB}" />
+                                <Slider Grid.Column="1"
                                         HorizontalContentAlignment="Center"
                                         VerticalContentAlignment="Center"
                                         SmallChange="1" LargeChange="5"
                                         ToolTip="{Binding IncomingAudioAGCMaxDB }"
                                         Minimum="0" Maximum="70" Value="{Binding IncomingAudioAGCMaxDB, Mode=TwoWay}" />
-                                <Label
-                                        HorizontalContentAlignment="Center"
-                                        VerticalContentAlignment="Center"
-                                        Content="{Binding IncomingAudioAGCMaxDB}" />
-                            </StackPanel>
+                            </Grid>
                             <Label Grid.Row="3"
                                     Grid.Column="0"
                                     HorizontalContentAlignment="Center"
@@ -248,14 +252,77 @@
                                     IsEnabled="{Binding IncomingAudioAGC}"
                                     ToolTip="{x:Static p:Resources.IncomingAudioAGCTargetLevelToolTip}"
                                     Content="{x:Static p:Resources.IncomingAudioAGCTargetLevel}" />
-                            <Slider Grid.Row="3"
-                                    Grid.Column="1"
-                                    HorizontalContentAlignment="Center"
-                                    VerticalContentAlignment="Center"
-                                    ToolTip="{Binding IncomingAudioAGCTarget }"
-                                    Minimum="-60" Maximum="0"
-                                    SmallChange="1" LargeChange="6"
-                                    Value="{Binding IncomingAudioAGCTarget, Mode=TwoWay}" />
+                            <Grid Grid.Row="3"
+                                  Grid.Column="1"
+                                  IsEnabled="{Binding IncomingAudioAGC}">
+                                <Grid.ColumnDefinitions>
+                                    <ColumnDefinition Width="40" />
+                                    <ColumnDefinition Width="*" />
+                                </Grid.ColumnDefinitions>
+                                <Label Grid.Column="0"
+                                       HorizontalContentAlignment="Right"
+                                       VerticalContentAlignment="Center"
+                                       Content="{Binding IncomingAudioAGCTarget}" />
+                                <Slider Grid.Column="1"
+                                        HorizontalContentAlignment="Center"
+                                        VerticalContentAlignment="Center"
+                                        ToolTip="{Binding IncomingAudioAGCTarget }"
+                                        Minimum="-60" Maximum="0"
+                                        SmallChange="1" LargeChange="6"
+                                        Value="{Binding IncomingAudioAGCTarget, Mode=TwoWay}" />
+                            </Grid>
+                            <Label Grid.Row="4"
+                                   Grid.Column="0"
+                                   HorizontalContentAlignment="Center"
+                                   VerticalContentAlignment="Center"
+                                   IsEnabled="{Binding IncomingAudioAGC}"
+                                   ToolTip="{x:Static p:Resources.IncomingAudioAGCAttackToolTip}"
+                                   Content="{x:Static p:Resources.IncomingAudioAGCAttack}" />
+                            <Grid Grid.Row="4"
+                                  Grid.Column="1"
+                                  IsEnabled="{Binding IncomingAudioAGC}">
+                                <Grid.ColumnDefinitions>
+                                    <ColumnDefinition Width="40" />
+                                    <ColumnDefinition Width="*" />
+                                </Grid.ColumnDefinitions>
+                                <Label Grid.Column="0"
+                                       HorizontalContentAlignment="Right"
+                                       VerticalContentAlignment="Center"
+                                       Content="{Binding IncomingAudioAGCAttackMs}" />
+                                <Slider Grid.Column="1"
+                                        HorizontalContentAlignment="Center"
+                                        VerticalContentAlignment="Center"
+                                        SmallChange="1" LargeChange="10"
+                                        ToolTip="{Binding IncomingAudioAGCAttackMs}"
+                                        Minimum="1" Maximum="200"
+                                        Value="{Binding IncomingAudioAGCAttackMs, Mode=TwoWay}" />
+                            </Grid>
+                            <Label Grid.Row="5"
+                                   Grid.Column="0"
+                                   HorizontalContentAlignment="Center"
+                                   VerticalContentAlignment="Center"
+                                   IsEnabled="{Binding IncomingAudioAGC}"
+                                   ToolTip="{x:Static p:Resources.IncomingAudioAGCReleaseToolTip}"
+                                   Content="{x:Static p:Resources.IncomingAudioAGCRelease}" />
+                            <Grid Grid.Row="5"
+                                  Grid.Column="1"
+                                  IsEnabled="{Binding IncomingAudioAGC}">
+                                <Grid.ColumnDefinitions>
+                                    <ColumnDefinition Width="40" />
+                                    <ColumnDefinition Width="*" />
+                                </Grid.ColumnDefinitions>
+                                <Label Grid.Column="0"
+                                       HorizontalContentAlignment="Right"
+                                       VerticalContentAlignment="Center"
+                                       Content="{Binding IncomingAudioAGCReleaseMs}" />
+                                <Slider Grid.Column="1"
+                                        HorizontalContentAlignment="Center"
+                                        VerticalContentAlignment="Center"
+                                        SmallChange="1" LargeChange="10"
+                                        ToolTip="{Binding IncomingAudioAGCReleaseMs}"
+                                        Minimum="10" Maximum="500"
+                                        Value="{Binding IncomingAudioAGCReleaseMs, Mode=TwoWay}" />
+                            </Grid>
                         </Grid>
                     </GroupBox>
                     <GroupBox Header="{x:Static p:Resources.VOXHeader}">

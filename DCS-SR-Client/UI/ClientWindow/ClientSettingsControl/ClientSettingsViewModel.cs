@@ -512,6 +512,26 @@ public class ClientSettingsViewModel : PropertyChangedBaseClass, IHandle<NewUnit
             NotifyPropertyChanged();
         }
     }
+
+    public int IncomingAudioAGCAttackMs
+    {
+        get => _globalSettings.GetClientSettingInt(GlobalSettingsKeys.IncomingAudioAGCAttack);
+        set
+        {
+            _globalSettings.SetClientSetting(GlobalSettingsKeys.IncomingAudioAGCAttack, value);
+            NotifyPropertyChanged();
+        }
+    }
+
+    public int IncomingAudioAGCReleaseMs
+    {
+        get => _globalSettings.GetClientSettingInt(GlobalSettingsKeys.IncomingAudioAGCRelease);
+        set
+        {
+            _globalSettings.SetClientSetting(GlobalSettingsKeys.IncomingAudioAGCRelease, value);
+            NotifyPropertyChanged();
+        }
+    }
 #endregion Automatic Gain Control (Incoming Audio)
 
     public bool PlayConnectionSounds

@@ -50,7 +50,6 @@ public class MainWindowViewModel : PropertyChangedBaseClass, IHandle<TCPClientSt
     private readonly Logger Logger = LogManager.GetCurrentClassLogger();
 
     private AudioPreview _audioPreview;
-    private bool _autoConnectPromptOpen;
     private AwaRadioOverlayWindow _awacsRadioOverlay;
     private TCPClientHandler _client;
 
@@ -391,46 +390,9 @@ public class MainWindowViewModel : PropertyChangedBaseClass, IHandle<TCPClientSt
         }
         else
         {
-            // Ask before connecting if the setting has been enabled, otherwise connect automatically (default)
-            if (_globalSettings.GetClientSettingBool(GlobalSettingsKeys.AutoConnectPrompt)
-                && !await ShowAutoConnectPromptAsync(message.Address))
-            {
-                Logger.Info($"Not connecting to {message.Address} - the auto connect prompt was declined or is still open");
-                return;
-            }
-
             Logger.Info($"Received auto connect message for {message.Address} - Connecting");
             ServerAddress = message.Address;
             await ConnectAsync();
-        }
-    }
-
-    private async Task<bool> ShowAutoConnectPromptAsync(string address)
-    {
-        // The server sends its address again on every slot change, don't stack prompts
-        if (_autoConnectPromptOpen) return false;
-
-        _autoConnectPromptOpen = true;
-        try
-        {
-            WindowHelper.BringProcessToFront(Process.GetCurrentProcess());
-            var result = await await Application.Current.Dispatcher.InvokeAsync(async () =>
-                await TaskDialog.ShowDialogAsync(WindowHelper.GetForegroundWindow(), new TaskDialogPage
-                {
-                    Caption = Resources.MsgBoxAutoConnect,
-                    Text = $"{Resources.MsgBoxAutoConnectText} {address}?",
-                    Icon = TaskDialogIcon.Information,
-                    Buttons = [TaskDialogButton.Yes, TaskDialogButton.No],
-                    SizeToContent = true,
-                })
-            );
-
-            // The user might have connected manually in the meantime, connecting again would disconnect
-            return result == TaskDialogButton.Yes && !IsConnected;
-        }
-        finally
-        {
-            _autoConnectPromptOpen = false;
         }
     }
 

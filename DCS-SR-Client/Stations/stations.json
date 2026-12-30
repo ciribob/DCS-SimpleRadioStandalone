@@ -1,5 +1,5 @@
 // Which microphone somebody talks into, by the unit or slot, or else by the name of the cockpit sound.
-// HOWTO.md explains the fields. "Guess" means that nothing was found for this aircraft, so it follows from its time.
+// HOWTO.md explains the fields, and MICROPHONES.md has the sources. "Guess" means that none was found for this aircraft.
 {
   // A mask that seals well, with the microphone inside
   "a10": { "microphone": "mask-modern" }, // M-100/AIC listed for it

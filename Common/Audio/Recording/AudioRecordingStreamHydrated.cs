@@ -1,4 +1,5 @@
 ﻿using Ciribob.DCS.SimpleRadio.Standalone.Common.Audio.Utility;
+using Ciribob.DCS.SimpleRadio.Standalone.Common.Helpers;
 using System;
 
 namespace Ciribob.DCS.SimpleRadio.Standalone.Common.Audio.Recording;
@@ -8,7 +9,6 @@ namespace Ciribob.DCS.SimpleRadio.Standalone.Common.Audio.Recording;
 // air.
 internal class AudioRecordingStreamHydrated : AudioRecordingStream
 {
-    private readonly float[] _deadSamples;
     private readonly CircularFloatBuffer _fullSamples;
 
     private readonly int _samplesPerMsec = Constants.OUTPUT_SAMPLE_RATE / 1000;
@@ -23,7 +23,6 @@ internal class AudioRecordingStreamHydrated : AudioRecordingStream
     public AudioRecordingStreamHydrated(int bufferSize, string tag)
     {
         _fullSamples = new CircularFloatBuffer(bufferSize);
-        _deadSamples = new float[bufferSize];
         Tag = tag;
     }
 
@@ -86,8 +85,13 @@ internal class AudioRecordingStreamHydrated : AudioRecordingStream
                 // current stream time and the current tick time and advance the stream time
                 // to the current tick time.
 
-                var count = (int)(curTickTime - _curStreamTime) * _samplesPerMsec;
-                _fullSamples.Write(_deadSamples.AsSpan(0, count));
+                var count = Math.Clamp((int)(curTickTime - _curStreamTime) * _samplesPerMsec, 0, _fullSamples.MaxLength);
+                using (var deadSamples = new PooledArray<float>(count))
+                {
+                    deadSamples.Span.Clear();
+                    _fullSamples.Write(deadSamples.Span);
+                }
+
                 _curStreamTime = curTickTime;
             }
             else if (_prevSampleCount == 0)
@@ -109,8 +113,15 @@ internal class AudioRecordingStreamHydrated : AudioRecordingStream
                 // note that the inaccuracies can be mitigated with smaller intervals between
                 // calls to this method.
 
-                var countDead = (int)(curTickTime - _prevTickTime) * _samplesPerMsec - curSampleCount;
-                if (countDead > 0) _fullSamples.Write(_deadSamples.AsSpan(0, countDead));
+                var countDead = Math.Clamp((int)(curTickTime - _prevTickTime) * _samplesPerMsec - curSampleCount, 0, _fullSamples.MaxLength);
+                if (countDead > 0)
+                {
+                    using (var deadSamples = new PooledArray<float>(countDead))
+                    {
+                        deadSamples.Span.Clear();
+                        _fullSamples.Write(deadSamples.Span);
+                    }
+                }
                 _fullSamples.Write(curSamples.AsSpan(0, curSampleCount));
                 _curStreamTime = curTickTime;
                 if (countDead < 0)

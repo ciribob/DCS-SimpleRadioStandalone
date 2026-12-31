@@ -116,7 +116,10 @@ namespace Ciribob.DCS.SimpleRadio.Standalone.Common.Audio.Providers
             if (stationChanged || trackChanged)
             {
                 if (trackChanged)
+                {
                     _currentType = desiredType;
+                    _cachedEffectProvider = null;
+                }
 
                 if (string.IsNullOrEmpty(desiredType))
                 {

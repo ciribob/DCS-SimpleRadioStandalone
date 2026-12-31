@@ -76,6 +76,47 @@ public class AmbientProviderTests
     }
 
     [TestMethod]
+    public async Task Render_SwitchingStationTrack_LoadsNewLoopAndUsesItsRms()
+    {
+        var previousLoader = CachedAudioEffectProvider.CachedEffectsLoader;
+        var nameA = "ambtesta" + Guid.NewGuid().ToString("N");
+        var nameB = "ambtestb" + Guid.NewGuid().ToString("N");
+        CachedAudioEffectProvider.CachedEffectsLoader = fileName =>
+            new MemoryStream(BuildConstantWav(
+                fileName.StartsWith(nameA, StringComparison.Ordinal) ? 0.1f : 0.05f,
+                Constants.OUTPUT_SAMPLE_RATE));
+
+        var provider = new AmbientProvider(Constants.OutputWaveFormat, 0d);
+        try
+        {
+            var stationA = new StationModel(nameA, null, null, -16.5f);
+            var stationB = new StationModel(nameB, null, null, -16.5f);
+            var ambientA = new Ambient { abType = nameA, GainOffsetDB = 0f };
+            var ambientB = new Ambient { abType = nameB, GainOffsetDB = 0f };
+            await provider.PrepareAsync(stationA);
+            await provider.PrepareAsync(stationB);
+
+            var buffer = new float[FrameSamples];
+            var voiceReference = AmbientProvider.DefaultVoiceReferenceRms;
+            provider.Render(stationA, ambientA, voiceReference, buffer);
+            provider.Render(stationA, ambientA, voiceReference, buffer);
+
+            provider.Render(stationB, ambientB, voiceReference, buffer);
+            provider.Render(stationB, ambientB, voiceReference, buffer);
+            var rmsB = CalculateRms(buffer);
+
+            var expectedRms = voiceReference * (float)Decibels.DecibelsToLinear(-16.5d);
+            Assert.AreEqual(expectedRms, rmsB, expectedRms * 0.05f,
+                $"Ambient after switching station did not use the new loop: got={rmsB}, expected={expectedRms}");
+        }
+        finally
+        {
+            provider.Dispose();
+            CachedAudioEffectProvider.CachedEffectsLoader = previousLoader;
+        }
+    }
+
+    [TestMethod]
     public async Task PrepareAsync_ReturnsSharedTaskAndCachesRms()
     {
         using var setup = new AmbientProviderSetup();

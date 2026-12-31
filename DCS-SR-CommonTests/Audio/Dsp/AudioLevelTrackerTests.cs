@@ -5,7 +5,7 @@ using Microsoft.VisualStudio.TestTools.UnitTesting;
 namespace Ciribob.DCS.SimpleRadio.Standalone.Common.Tests.Audio.Dsp;
 
 [TestClass]
-public class SpeechRmsTrackerTests
+public class AudioLevelTrackerTests
 {
     private const float Amplitude = 0.1f;
     private const float Frequency = 440f;
@@ -14,7 +14,7 @@ public class SpeechRmsTrackerTests
     [TestMethod]
     public void Process_ConstantSine_ConvergesToExpectedRms()
     {
-        var tracker = new SpeechRmsTracker(DefaultSampleRate);
+        var tracker = new AudioLevelTracker(DefaultSampleRate, useVoiceActivity: true);
         var samples = GenerateTone(DefaultSampleRate, 2.0, Amplitude);
 
         ProcessInChunks(tracker, samples, DefaultSampleRate / 25);
@@ -27,8 +27,8 @@ public class SpeechRmsTrackerTests
     public void Process_IsIndependentOfBlockSize()
     {
         var samples = GenerateTone(DefaultSampleRate, 2.0, Amplitude);
-        var wholeBlocks = new SpeechRmsTracker(DefaultSampleRate);
-        var oddBlocks = new SpeechRmsTracker(DefaultSampleRate);
+        var wholeBlocks = new AudioLevelTracker(DefaultSampleRate, useVoiceActivity: true);
+        var oddBlocks = new AudioLevelTracker(DefaultSampleRate, useVoiceActivity: true);
 
         ProcessInChunks(wholeBlocks, samples, DefaultSampleRate / 25);
 
@@ -50,8 +50,8 @@ public class SpeechRmsTrackerTests
     public void Process_IsConsistentAcrossSampleRates()
     {
         const int lowSampleRate = 16000;
-        var fullRate = new SpeechRmsTracker(DefaultSampleRate);
-        var lowRate = new SpeechRmsTracker(lowSampleRate);
+        var fullRate = new AudioLevelTracker(DefaultSampleRate, useVoiceActivity: true);
+        var lowRate = new AudioLevelTracker(lowSampleRate, useVoiceActivity: true);
 
         ProcessInChunks(fullRate, GenerateTone(DefaultSampleRate, 2.0, Amplitude), DefaultSampleRate / 25);
         ProcessInChunks(lowRate, GenerateTone(lowSampleRate, 2.0, Amplitude), lowSampleRate / 25);
@@ -62,7 +62,7 @@ public class SpeechRmsTrackerTests
     [TestMethod]
     public void Process_RisesQuicklyWhenSpeechStarts()
     {
-        var tracker = new SpeechRmsTracker(DefaultSampleRate);
+        var tracker = new AudioLevelTracker(DefaultSampleRate, useVoiceActivity: true);
         var samples = GenerateTone(DefaultSampleRate, 0.1, Amplitude);
 
         tracker.Process(samples);
@@ -75,7 +75,7 @@ public class SpeechRmsTrackerTests
     [TestMethod]
     public void Process_HoldsReferenceDuringPause()
     {
-        var tracker = new SpeechRmsTracker(DefaultSampleRate);
+        var tracker = new AudioLevelTracker(DefaultSampleRate, useVoiceActivity: true);
         var speech = GenerateTone(DefaultSampleRate, 1.0, Amplitude);
         var pauseSamples = DefaultSampleRate / 5;
         var longSilence = new float[DefaultSampleRate * 4];
@@ -96,7 +96,7 @@ public class SpeechRmsTrackerTests
     [TestMethod]
     public void Process_IgnoresBelowMinimumLevel()
     {
-        var tracker = new SpeechRmsTracker(DefaultSampleRate, minLevelDb: -40f);
+        var tracker = new AudioLevelTracker(DefaultSampleRate, useVoiceActivity: true, minLevelDb: -40f);
         var quiet = GenerateTone(DefaultSampleRate, 1.0, 0.001f);
 
         tracker.Process(quiet);
@@ -108,7 +108,7 @@ public class SpeechRmsTrackerTests
     [TestMethod]
     public void Reset_ClearsTrackedLevel()
     {
-        var tracker = new SpeechRmsTracker(DefaultSampleRate);
+        var tracker = new AudioLevelTracker(DefaultSampleRate, useVoiceActivity: true);
         tracker.Process(GenerateTone(DefaultSampleRate, 1.0, Amplitude));
         Assert.IsTrue(tracker.RmsLinear > 0f);
 
@@ -116,6 +116,43 @@ public class SpeechRmsTrackerTests
 
         Assert.AreEqual(0f, tracker.RmsLinear);
         Assert.AreEqual(-60f, tracker.RmsDb);
+    }
+
+    [TestMethod]
+    public void Process_WithoutVoiceActivity_TracksSignalAndSetsHasLevel()
+    {
+        var tracker = new AudioLevelTracker(DefaultSampleRate);
+        Assert.IsFalse(tracker.HasLevel);
+
+        var samples = GenerateTone(DefaultSampleRate, 0.5, Amplitude);
+        ProcessInChunks(tracker, samples, DefaultSampleRate / 25);
+
+        var expectedRms = Amplitude / MathF.Sqrt(2f);
+        Assert.IsTrue(tracker.HasLevel);
+        Assert.AreEqual(expectedRms, tracker.RmsLinear, 0.01f);
+    }
+
+    [TestMethod]
+    public void Process_WithoutVoiceActivity_HoldsLevelThroughSilence()
+    {
+        var tracker = new AudioLevelTracker(DefaultSampleRate);
+        ProcessInChunks(tracker, GenerateTone(DefaultSampleRate, 1.0, Amplitude), DefaultSampleRate / 25);
+        var signalLevel = tracker.RmsLinear;
+        Assert.IsTrue(signalLevel > 0f);
+
+        tracker.Process(new float[DefaultSampleRate * 4]);
+
+        Assert.IsTrue(tracker.RmsLinear > signalLevel * 0.7f);
+    }
+
+    [TestMethod]
+    public void Process_WithoutVoiceActivity_BelowMinimumDoesNotSetLevel()
+    {
+        var tracker = new AudioLevelTracker(DefaultSampleRate, minLevelDb: -40f);
+        tracker.Process(GenerateTone(DefaultSampleRate, 1.0, 0.001f));
+
+        Assert.IsFalse(tracker.HasLevel);
+        Assert.AreEqual(0f, tracker.RmsLinear);
     }
 
     private static float[] GenerateTone(int sampleRate, double seconds, float amplitude)
@@ -129,7 +166,7 @@ public class SpeechRmsTrackerTests
         return samples;
     }
 
-    private static void ProcessInChunks(SpeechRmsTracker tracker, float[] samples, int chunkSize)
+    private static void ProcessInChunks(AudioLevelTracker tracker, float[] samples, int chunkSize)
     {
         for (var position = 0; position < samples.Length; position += chunkSize)
         {

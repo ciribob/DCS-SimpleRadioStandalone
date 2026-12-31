@@ -23,7 +23,7 @@ public sealed class ClientAudioProvider : AudioProvider, IDisposable
 
     private readonly JitterBufferProviderInterface jitter;
     private readonly AmbientProvider ambientProvider;
-    private readonly SpeechRmsTracker speechRmsTracker;
+    private readonly AudioLevelTracker voiceLevelTracker;
 
     private readonly Func<int, ITransmissionFrameSink> receiverLocator;
 
@@ -41,7 +41,7 @@ public sealed class ClientAudioProvider : AudioProvider, IDisposable
         var waveFormat = Constants.OutputWaveFormat;
         jitter = new(waveFormat);
         ambientProvider = new AmbientProvider(waveFormat);
-        speechRmsTracker = new SpeechRmsTracker(waveFormat.SampleRate);
+        voiceLevelTracker = new AudioLevelTracker(waveFormat.SampleRate, useVoiceActivity: true);
         this.receiverLocator = receiverLocator;
 
         var profileStore = GlobalSettingsStore.Instance.ProfileSettingsStore;
@@ -127,11 +127,11 @@ public sealed class ClientAudioProvider : AudioProvider, IDisposable
         frame.Voice.Span.CopyTo(processedVoice.Span);
         _voicePreMic.Process(processedVoice.Span);
 
-        speechRmsTracker.Process(processedVoice.Span);
+        voiceLevelTracker.Process(processedVoice.Span);
 
         // Always compute and advance ambient, so that it's coherent.
         using var ambientBuffer = new PooledArray<float>(frame.Voice.Length);
-        ambientProvider.Render(station, frame.Descriptor.Ambient, speechRmsTracker.RmsLinear, ambientBuffer.Span);
+        ambientProvider.Render(station, frame.Descriptor.Ambient, voiceLevelTracker.RmsLinear, ambientBuffer.Span);
 
         // Now fan-out to the sinks.
         var resolver = this.receiverLocator;

@@ -32,6 +32,8 @@
     <ItemGroup>
         <None Include="..\SharedAudio\opus.dll" Link="opus.dll" CopyToOutputDirectory="PreserveNewest" />
         <None Include="..\SharedAudio\opus.so" Link="opus.so" CopyToOutputDirectory="PreserveNewest" />
+        <None Include="..\DCS-SR-Client\RadioModels\arc210.json" Link="RadioModelReferences\arc210.json" CopyToOutputDirectory="PreserveNewest" />
+        <None Include="..\DCS-SR-Client\RadioModels\WIP\intercom.json" Link="RadioModelReferences\intercom.json" CopyToOutputDirectory="PreserveNewest" />
     </ItemGroup>
     <Choose>
         <When Condition="'$(VisualStudioVersion)' == '10.0' And '$(IsCodedUITest)' == 'True'">

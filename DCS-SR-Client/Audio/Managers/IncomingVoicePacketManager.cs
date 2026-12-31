@@ -29,6 +29,8 @@ namespace Ciribob.DCS.SimpleRadio.Standalone.Client.Audio.Managers
 
         private AudioManager AudioOut { get; init; }
 
+        private readonly Dictionary<string, double> rxSensitivityCache = new();
+
         internal IncomingVoicePacketManager(ConnectedClientsSingleton clients, ClientStateSingleton client, SyncedServerSettings serverSettings, GlobalSettingsStore globalSettings, UDPClientAudioProcessor processor, AudioManager audioOut)
         {
             Clients = clients;
@@ -39,6 +41,20 @@ namespace Ciribob.DCS.SimpleRadio.Standalone.Client.Audio.Managers
             AudioOut = audioOut;
 
             Task.Run(ReceiveIncomingPacketAsync, VoicePackets.StopToken);
+        }
+
+        private double ResolveRxSensitivityDbm(DCSRadio radio)
+        {
+            var key = radio != null && radio.modulation.IsIntercomLike()
+                ? "intercom"
+                : (radio?.model ?? string.Empty).Trim().ToLowerInvariant();
+            if (!rxSensitivityCache.TryGetValue(key, out var sensitivityDbm))
+            {
+                sensitivityDbm = RadioModelFactory.Instance.GetRxSpec(key).SensitivityDbm;
+                rxSensitivityCache.Add(key, sensitivityDbm);
+            }
+
+            return sensitivityDbm;
         }
 
         private async Task ReceiveIncomingPacketAsync()
@@ -177,7 +193,7 @@ namespace Ciribob.DCS.SimpleRadio.Standalone.Client.Audio.Managers
                                 || (
                                     HasLineOfSight(udpVoicePacket, ignoreLineOfSight)
                                     && InRange(udpVoicePacket.Guid, udpVoicePacket.Frequencies[i],
-                                        !ignoreLineOfSight, out receivedPowerDbm)
+                                        !ignoreLineOfSight, ResolveRxSensitivityDbm(radio), out receivedPowerDbm)
                                     && !blockedRadios.Contains(state.ReceivedOn)
                                 )
                             )
@@ -392,7 +408,7 @@ namespace Ciribob.DCS.SimpleRadio.Standalone.Client.Audio.Managers
         }
 
         private bool InRange(string transmissingClientGuid, double frequencyHz, bool applyDiffraction,
-            out double receivePowerDbm)
+            double sensitivityDbm, out double receivePowerDbm)
         {
             receivePowerDbm = double.PositiveInfinity;
             var distanceEnabled = ServerSettings.GetSettingAsBool(ServerSettingsKeys.DISTANCE_ENABLED);
@@ -446,7 +462,7 @@ namespace Ciribob.DCS.SimpleRadio.Standalone.Client.Audio.Managers
                 receivePowerDbm -= diffractionLossDb;
             }
 
-            return receivePowerDbm > RadioCalculator.RXSensitivityDbm;
+            return receivePowerDbm > sensitivityDbm;
         }
 
         #endregion Airwave simulation

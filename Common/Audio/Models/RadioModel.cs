@@ -292,10 +292,16 @@ namespace Ciribob.DCS.SimpleRadio.Standalone.Common.Audio.Models
         internal class RadioModel
         {
             public required int Version { get; set; }
-            public required float NoiseGain { get; set; }
+            public float NoiseGain { get; set; }
             public required IEffect TxEffect { get; set; }
             public required IEffect RxEffect { get; set; }
             public IEffect EncryptionEffect { get; set; }
+
+            [JsonPropertyName("rxSensitivityDbm")]
+            public double? RxSensitivityDbm { get; set; }
+
+            [JsonPropertyName("rxNoiseFloorDbm")]
+            public double? RxNoiseFloorDbm { get; set; }
         };
     }
 
@@ -317,12 +323,14 @@ namespace Ciribob.DCS.SimpleRadio.Standalone.Common.Audio.Models
         }
     }
 
+    public sealed record RxRadioSpec(double SensitivityDbm, double NoiseFloorDbm)
+    {
+        public double DetectionMarginDb => SensitivityDbm - NoiseFloorDbm;
+    }
+
     public class RxRadioModel
     {
         public RadioEffect RxEffectProvider { get; }
-
-        public float NoiseGain { get; }
-        public double RXSensitivityDbm => RadioCalculator.RXSensitivityDbm;
 
         internal RxRadioModel(Models.Dto.RadioModel dtoPreset)
         {
@@ -332,15 +340,20 @@ namespace Ciribob.DCS.SimpleRadio.Standalone.Common.Audio.Models
             };
 
             RxEffectProvider.Configure(WaveFormat.CreateIeeeFloatWaveFormat(Constants.OUTPUT_SAMPLE_RATE, 1));
-
-            NoiseGain = dtoPreset.NoiseGain;
         }
     }
 
     public class RadioModelFactory
     {
         private static readonly Logger Logger = LogManager.GetCurrentClassLogger();
+        private static readonly RxRadioSpec DefaultRxSpec = new(
+            DefaultRadioModels.DefaultSensitivityDbm,
+            DefaultRadioModels.DefaultNoiseFloorDbm);
+        private static readonly RxRadioSpec DefaultIntercomRxSpec = new(
+            DefaultRadioModels.DefaultIntercomSensitivityDbm,
+            DefaultRadioModels.DefaultIntercomNoiseFloorDbm);
         private IReadOnlyDictionary<string, RadioModel> RadioModelTemplates { get; set; }
+        private IReadOnlyDictionary<string, RxRadioSpec> RxSpecs { get; set; }
         private string ModelsFolder
         {
             get
@@ -363,6 +376,32 @@ namespace Ciribob.DCS.SimpleRadio.Standalone.Common.Audio.Models
         {
             LoadTemplates();
         }
+
+        private static string NormalizeName(string name)
+        {
+            return (name ?? string.Empty).Trim().ToLowerInvariant();
+        }
+
+        private static RxRadioSpec BuildRxSpec(string modelName, RadioModel dto)
+        {
+            if (dto.RxSensitivityDbm is double sensitivity &&
+                dto.RxNoiseFloorDbm is double noiseFloor &&
+                double.IsFinite(sensitivity) &&
+                double.IsFinite(noiseFloor))
+            {
+                if (noiseFloor < sensitivity)
+                    return new RxRadioSpec(sensitivity, noiseFloor);
+
+                Logger.Warn(
+                    $"Radio model \"{modelName}\" has rxNoiseFloorDbm ({noiseFloor}) >= rxSensitivityDbm ({sensitivity}); using default receiver specification.");
+                return DefaultRxSpec;
+            }
+
+            Logger.Warn(
+                $"Radio model \"{modelName}\" is missing valid rxSensitivityDbm/rxNoiseFloorDbm; using default receiver specification.");
+            return DefaultRxSpec;
+        }
+
         private void LoadTemplates()
         {
             var modelsFolders = new List<string> { ModelsFolder, ModelsCustomFolder };
@@ -383,7 +422,7 @@ namespace Ciribob.DCS.SimpleRadio.Standalone.Common.Audio.Models
                     var models = Directory.EnumerateFiles(modelsFolder, "*.json");
                     foreach (var modelFile in models)
                     {
-                        var modelName = Path.GetFileNameWithoutExtension(modelFile).ToLowerInvariant();
+                        var modelName = NormalizeName(Path.GetFileNameWithoutExtension(modelFile));
                         using (var jsonFile = File.OpenRead(modelFile))
                         {
                             try
@@ -404,11 +443,25 @@ namespace Ciribob.DCS.SimpleRadio.Standalone.Common.Audio.Models
             }
 
             RadioModelTemplates = loadedTemplates.ToFrozenDictionary();
+
+            var loadedSpecs = new Dictionary<string, RxRadioSpec>(loadedTemplates.Count);
+            foreach (var template in loadedTemplates)
+                loadedSpecs[template.Key] = BuildRxSpec(template.Key, template.Value);
+            RxSpecs = loadedSpecs.ToFrozenDictionary();
+        }
+
+        public RxRadioSpec GetRxSpec(string name)
+        {
+            var key = NormalizeName(name);
+            if (RxSpecs.TryGetValue(key, out var spec))
+                return spec;
+
+            return key == "intercom" ? DefaultIntercomRxSpec : DefaultRxSpec;
         }
 
         public TxRadioModel LoadTxRadio(string name)
         {
-            if (RadioModelTemplates.TryGetValue(name, out var template))
+            if (RadioModelTemplates.TryGetValue(NormalizeName(name), out var template))
             {
                 return new(template);
             }
@@ -448,7 +501,7 @@ namespace Ciribob.DCS.SimpleRadio.Standalone.Common.Audio.Models
 
         public RxRadioModel LoadRxRadio(string name)
         {
-            if (RadioModelTemplates.TryGetValue(name, out var template))
+            if (RadioModelTemplates.TryGetValue(NormalizeName(name), out var template))
             {
                 return new(template);
             }
@@ -481,10 +534,20 @@ namespace Ciribob.DCS.SimpleRadio.Standalone.Common.Audio.Models
 
     internal class DefaultRadioModels
     {
+        // DCS ARC_210.lua InnerNoise = 1.1561e-6 into 50 ohms => -105.7 dBm.
+        public const double DefaultNoiseFloorDbm = -105.7;
+        public const double DefaultSensitivityDbm = -95.7;
+        // Legacy intercom defaults preserved for blank/synthetic intercom models.
+        public const double DefaultIntercomNoiseFloorDbm = -101.2;
+        public const double DefaultIntercomSensitivityDbm = -91.2;
+
         // ARC-210 as default radio FX.
         public static Dto.RadioModel BuildArc210() => new()
         {
             Version = 1,
+            NoiseGain = -33,
+            RxSensitivityDbm = DefaultSensitivityDbm,
+            RxNoiseFloorDbm = DefaultNoiseFloorDbm,
             TxEffect = new ChainEffect()
             {
                 Effects = new IEffect[]
@@ -501,7 +564,7 @@ namespace Ciribob.DCS.SimpleRadio.Standalone.Common.Audio.Models
                         MakeUp = 6,
                         Release = 0.2f,
                         Threshold = -33,
-                        Ratio = 1f / 0.85f, // DCS compressorSlope 0.85
+                        Ratio = 1.18f, // DCS compressorSlope 0.85 -> 1 / 0.85
                         SidechainEffect = new FiltersEffect
                         {
                             Filters = new[]
@@ -547,22 +610,23 @@ namespace Ciribob.DCS.SimpleRadio.Standalone.Common.Audio.Models
                         Frequency = 270,
                         Q = 0.707f
                     },
-                    new BiQuadNOrderLowPassFilter
+                    new BiQuadLowPassFilter
                     {
                         Frequency = 4500,
-                        Order = 12
+                        Q = 0.707f
                     }
                 },
             },
 
             EncryptionEffect = new CVSDEffect(),
-
-            NoiseGain = -33,
         };
 
         public static Dto.RadioModel BuildIntercom() => new()
         {
             Version = 1,
+            NoiseGain = -60,
+            RxSensitivityDbm = DefaultIntercomSensitivityDbm,
+            RxNoiseFloorDbm = DefaultIntercomNoiseFloorDbm,
             TxEffect = new ChainEffect()
             {
                 Effects = new IEffect[]
@@ -579,7 +643,7 @@ namespace Ciribob.DCS.SimpleRadio.Standalone.Common.Audio.Models
                         MakeUp = -1,
                         Release = 0.2f,
                         Threshold = -17,
-                        Ratio = 1f / 0.85f, // DCS compressorSlope 0.85
+                        Ratio = 0.85f, // DCS compressorSlope 0.85
                         SidechainEffect = new FiltersEffect
                         {
                             Filters = new Dto.IFilter[]
@@ -621,8 +685,6 @@ namespace Ciribob.DCS.SimpleRadio.Standalone.Common.Audio.Models
             },
 
             EncryptionEffect = null,
-
-            NoiseGain = -60,
         };
     };
 }

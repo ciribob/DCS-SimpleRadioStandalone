@@ -51,16 +51,20 @@
     "filters": [
       {
         "$type": "highpass",
-        "frequency": 270
+        "frequency": 270,
+        "q": 0.707
       },
       {
         "$type": "lowpass",
-        "frequency": 4500
+        "frequency": 4500,
+        "q": 0.707
       }
     ]
   },
   "encryptionEffects": {
     "$type": "cvsd"
   },
+  "rxSensitivityDbm": -88.8,
+  "rxNoiseFloorDbm": -98.8,
   "noiseGain": -24
 }

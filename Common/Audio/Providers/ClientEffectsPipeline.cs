@@ -1,4 +1,5 @@
-﻿using Ciribob.DCS.SimpleRadio.Standalone.Common.Audio.Models;
+﻿using Ciribob.DCS.SimpleRadio.Standalone.Common.Audio.Dsp;
+using Ciribob.DCS.SimpleRadio.Standalone.Common.Audio.Models;
 using Ciribob.DCS.SimpleRadio.Standalone.Common.Helpers;
 using Ciribob.DCS.SimpleRadio.Standalone.Common.Models;
 using Ciribob.DCS.SimpleRadio.Standalone.Common.Models.Player;
@@ -24,6 +25,15 @@ namespace Ciribob.DCS.SimpleRadio.Standalone.Common.Audio.Providers
     {
         private static readonly Logger Logger = LogManager.GetCurrentClassLogger();
 
+        private readonly AudioLevelTracker audioLevelTracker = new(
+            Constants.OUTPUT_SAMPLE_RATE,
+            useVoiceActivity: false,
+            rmsWindowMs: 50f,
+            attackMs: 20f,
+            releaseMs: 5000f,
+            minLevelDb: -60f);
+
+        private double lastFiniteReceivedPowerDbm = double.NaN;
 
         private sealed record ProfileSettings(
             float RadioEffectRatio,
@@ -121,6 +131,45 @@ namespace Ciribob.DCS.SimpleRadio.Standalone.Common.Audio.Providers
         }
 
         private IDictionary<string, RxRadioModel> RxRadioModels { get; } = new Dictionary<string, RxRadioModel>();
+        private IDictionary<string, RxRadioSpec> RxRadioSpecs { get; } = new Dictionary<string, RxRadioSpec>();
+
+        private static string NormalizeModelName(string modelName)
+        {
+            return (modelName ?? string.Empty).Trim().ToLowerInvariant();
+        }
+
+        private RxRadioSpec ResolveRxSpec(string modelName, bool isIntercomLike)
+        {
+            var key = isIntercomLike ? "intercom" : NormalizeModelName(modelName);
+            if (!RxRadioSpecs.TryGetValue(key, out var spec))
+            {
+                spec = RadioModelFactory.Instance.GetRxSpec(key);
+                RxRadioSpecs.Add(key, spec);
+            }
+
+            return spec;
+        }
+
+        private RxRadioModel ResolveEffectModel(string modelName, bool isIntercomLike)
+        {
+            var key = isIntercomLike
+                ? "intercom"
+                : profileSettings.PerRadioModelEffect
+                    ? NormalizeModelName(modelName)
+                    : string.Empty;
+
+            if (!RxRadioModels.TryGetValue(key, out var radioModel))
+            {
+                if (key == "intercom")
+                    radioModel = RadioModelFactory.Instance.LoadRxOrDefaultIntercom(key);
+                else
+                    radioModel = RadioModelFactory.Instance.LoadRxOrDefaultRadio(key);
+
+                RxRadioModels.Add(key, radioModel);
+            }
+
+            return radioModel;
+        }
 
         public int ProcessSegments(Span<float> audioOut, IReadOnlyList<TransmissionFrame> segments, ReadOnlySpan<float> ambientNoise, ReadOnlySpan<float> selfNoise, string modelName = null)
         {
@@ -168,13 +217,11 @@ namespace Ciribob.DCS.SimpleRadio.Standalone.Common.Audio.Providers
                 Mix(drySpan, capturedFMSegment.Audio.Span);
             }
 
-            //Get desire RadioModel
-            var desiredName = profileSettings.PerRadioModelEffect && modelName != null ? modelName : string.Empty;
-            if (!RxRadioModels.TryGetValue(desiredName, out var radioModel))
-            {
-                radioModel = RadioModelFactory.Instance.LoadRxOrDefaultIntercom(desiredName);
-                RxRadioModels.Add(desiredName, radioModel);
-            }
+            // Resolve the receiver specification from the actual radio model,
+            // independent of whether per-radio effects are enabled.
+            var isIntercomLike = segments.Count > 0 && segments[0].Receiver.Modulation.IsIntercomLike();
+            var rxSpec = ResolveRxSpec(modelName, isIntercomLike);
+            var radioModel = ResolveEffectModel(modelName, isIntercomLike);
 
             // Increase noise volume based on SNR.
             var refPowerDbm = segments
@@ -183,14 +230,28 @@ namespace Ciribob.DCS.SimpleRadio.Standalone.Common.Audio.Providers
                 .DefaultIfEmpty(double.NaN)
                 .Max();
 
+            if (double.IsFinite(refPowerDbm))
+                lastFiniteReceivedPowerDbm = refPowerDbm;
+
+            var effectiveReceivedPowerDbm = double.IsFinite(refPowerDbm)
+                ? refPowerDbm
+                : double.IsFinite(lastFiniteReceivedPowerDbm)
+                    ? lastFiniteReceivedPowerDbm
+                    : RadioCalculator.DefaultReceivedPowerDbm;
+
             // The server can ask for no effects on its lobby frequencies: that is the voice as it is.
             var withoutEffects = segments.Count > 0 && segments.All(s => s.Receiver.NoAudioEffects);
+
+            if (segments.Count > 0 && !withoutEffects)
+                audioLevelTracker.Process(drySpan);
+
+            var voiceReferenceRmsDb = audioLevelTracker.HasLevel
+                ? (double)audioLevelTracker.RmsDb
+                : globalSettings.voiceRmsTargetDbFS;
 
             var longestNoiseLength = Math.Max(ambientNoise.Length, selfNoise.Length);
             if (longestNoiseLength > 0 && profileSettings.BackgroundNoise && !withoutEffects)
             {
-                // #TODO: Link to the AGC, compute per receiver over a long window.
-                var voiceReferenceRmsDb = globalSettings.voiceRmsTargetDbFS; // dbFS, typ. speech
                 var noiseBaseGainDb = profileSettings.NoiseGainDb + voiceReferenceRmsDb;
 
                 using var noiseBuffer = new PooledArray<float>(longestNoiseLength);
@@ -199,7 +260,7 @@ namespace Ciribob.DCS.SimpleRadio.Standalone.Common.Audio.Providers
                 {
                     var kTbDbm = RadioCalculator.ThermalNoisePowerDbm(RadioCalculator.DefaultReceiverBandwidthHz);
 
-                    var ambientGainDb = noiseBaseGainDb + kTbDbm - (double.IsFinite(refPowerDbm) ? refPowerDbm : radioModel.RXSensitivityDbm);
+                    var ambientGainDb = noiseBaseGainDb + kTbDbm - effectiveReceivedPowerDbm;
                     var ambientLinearGain = (float)Decibels.DecibelsToLinear(ambientGainDb);
 
                     var adjustedAmbientNoise = noiseBuffer.Span.Slice(0, ambientNoise.Length);
@@ -209,18 +270,7 @@ namespace Ciribob.DCS.SimpleRadio.Standalone.Common.Audio.Providers
 
                 if (selfNoise.Length > 0)
                 {
-                    var selfAttenuationDb = radioModel.NoiseGain;
-                    var attenuationDbm = -(refPowerDbm - radioModel.RXSensitivityDbm);
-                    if (double.IsFinite(attenuationDbm))
-                    {
-                        // Make sure we cannot 'gain' noise accidentally.
-                        attenuationDbm = Math.Min(0, attenuationDbm);
-
-                        // The previously set value acts as a floor - we cannot go below it.
-                        selfAttenuationDb = Math.Max((float)attenuationDbm, selfAttenuationDb);
-                    }
-
-                    var selfNoiseGainDb = noiseBaseGainDb + selfAttenuationDb;
+                    var selfNoiseGainDb = noiseBaseGainDb + rxSpec.NoiseFloorDbm - effectiveReceivedPowerDbm;
                     var adjustedSelfNoise = noiseBuffer.Span.Slice(0, selfNoise.Length);
                     var selfLinearGain = (float)Decibels.DecibelsToLinear(selfNoiseGainDb);
                     TensorPrimitives.Multiply(selfNoise, selfLinearGain, adjustedSelfNoise);
@@ -257,6 +307,7 @@ namespace Ciribob.DCS.SimpleRadio.Standalone.Common.Audio.Providers
                 Logger.Error(e, "Failed to process segments: ");
                 // Something borked - reset for the next packet(s).
                 RxRadioModels.Clear();
+                RxRadioSpecs.Clear();
             }
             
             return samplesRead;

@@ -3,6 +3,29 @@
 
 Each json file in the list maps to a radio model.
 The name of the file is the preset name, mapped through the `model` entry in the lua.
+A blank or missing `model` entry is treated as the default ARC-210 radio; explicit `intercom` (or intercom-like modulation) uses the intercom model.
+
+## Receiver specification
+
+Each radio model defines its receiver sensitivity and input-referred noise floor in dBm:
+
+```json
+{
+    "rxSensitivityDbm": -95.7,
+    "rxNoiseFloorDbm": -105.7
+}
+```
+
+Both values are RF input-referred dBm values. `rxNoiseFloorDbm` drives receiver self-noise; `rxSensitivityDbm` is the minimum signal threshold for reception. The noise floor must be below the sensitivity.
+
+The bundled values are derived from DCS radio presets. DCS `InnerNoise` is the RMS noise voltage into the 50 ohm input (`InputSD`), so:
+
+```text
+noiseFloorDbm = 10 * log10(InnerNoise² / 50 / 0.001)
+sensitivityDbm = noiseFloorDbm + 10
+```
+
+The `noiseGain` field is legacy and ignored by receiver noise calculations.
 
 ## Available effects
 ### Gain

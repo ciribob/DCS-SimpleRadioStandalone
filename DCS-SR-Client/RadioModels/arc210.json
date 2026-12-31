@@ -51,11 +51,13 @@
     "filters": [
       {
         "$type": "highpass",
-        "frequency": 270
+        "frequency": 270,
+        "q": 0.707
       },
       {
         "$type": "lowpass",
-        "frequency": 4500
+        "frequency": 4500,
+        "q": 0.707
       }
     ]
   },
@@ -63,5 +65,7 @@
     "$type": "cvsd"
   },
 
+  "rxSensitivityDbm": -95.7,
+  "rxNoiseFloorDbm": -105.7,
   "noiseGain": -33
 }

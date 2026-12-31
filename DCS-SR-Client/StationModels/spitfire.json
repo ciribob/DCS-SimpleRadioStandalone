@@ -1,0 +1,61 @@
+{
+  "version": 1,
+  "ambient": "spitfire",
+  "ambientReferenceDb": -8,
+  "voicePreMic": {
+    "$type": "chain",
+    "effects": [
+      {
+        "$type": "filters",
+        "filters": [
+          {
+            "$type": "highpass",
+            "frequency": 1637,
+            "q": 0.17
+          },
+          {
+            "$type": "peak",
+            "frequency": 2052,
+            "q": 0.6,
+            "gain": 8
+          },
+          {
+            "$type": "lowpass",
+            "frequency": 3608,
+            "q": 0.15
+          }
+        ]
+      }
+    ]
+  },
+  "ambientPreMic": {
+    "$type": "chain",
+    "effects": [
+      {
+        "$type": "equalizer",
+        "bands": [
+          {
+            "type": "highpass",
+            "frequency": 40,
+            "q": 0.707
+          },
+          {
+            "type": "peaking",
+            "frequency": 1200,
+            "q": 0.7,
+            "gainDb": -2
+          },
+          {
+            "type": "lowpass",
+            "frequency": 4500,
+            "q": 0.707
+          }
+        ]
+      },
+      {
+        "$type": "gain",
+        "gain": -2
+      }
+    ]
+  }
+}

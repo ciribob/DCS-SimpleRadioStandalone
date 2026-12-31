@@ -50,5 +50,7 @@
     "$type": "filters",
     "filters": []
   },
+  "rxSensitivityDbm": -91.2,
+  "rxNoiseFloorDbm": -101.2,
   "noiseGain": -60
 }

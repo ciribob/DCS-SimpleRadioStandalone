@@ -109,7 +109,7 @@ namespace Ciribob.DCS.SimpleRadio.Standalone.Common.Audio.Providers
             RadioEffect txEffectProvider = null;
 
             // Always run so we keep the effects chain warm.
-            if (IsIntercomLike(frame.Receiver.Modulation))
+            if (frame.Receiver.Modulation.IsIntercomLike())
             {
                 if (!TxRadioModels.TryGetValue("intercom", out radioModel))
                 {
@@ -158,13 +158,6 @@ namespace Ciribob.DCS.SimpleRadio.Standalone.Common.Audio.Providers
                 // Something borked - reset for the next packet(s).
                 TxRadioModels.Clear();
             }
-        }
-
-        private static bool IsIntercomLike(Modulation modulation)
-        {
-            return modulation == Modulation.MIDS
-                    || modulation == Modulation.SATCOM
-                    || modulation == Modulation.INTERCOM;
         }
 
         private static readonly Logger Logger = LogManager.GetCurrentClassLogger();

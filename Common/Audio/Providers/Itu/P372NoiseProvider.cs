@@ -6,11 +6,11 @@ using System.Numerics;
 using System.Numerics.Tensors;
 using System.Threading;
 
-namespace Ciribob.DCS.SimpleRadio.Standalone.Common.Audio.Providers
+namespace Ciribob.DCS.SimpleRadio.Standalone.Common.Audio.Providers.Itu
 {
     // ITU-R P.372-18 7.1
     // Noise expressed as two half normal distributions, for the upper and lower deciles.
-    public class ITU_P372_18_NoiseProvider : INoiseProvider
+    public class P372NoiseProvider : INoiseProvider
     {
         public int SampleRate { get; init; }
 

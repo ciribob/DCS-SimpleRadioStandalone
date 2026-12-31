@@ -3,6 +3,7 @@ using Ciribob.DCS.SimpleRadio.Standalone.Client.Singletons;
 using Ciribob.DCS.SimpleRadio.Standalone.Common;
 using Ciribob.DCS.SimpleRadio.Standalone.Common.Audio.Models;
 using Ciribob.DCS.SimpleRadio.Standalone.Common.Audio.Providers;
+using Ciribob.DCS.SimpleRadio.Standalone.Common.Audio.Providers.Itu;
 using Ciribob.DCS.SimpleRadio.Standalone.Common.Audio.Recording;
 using Ciribob.DCS.SimpleRadio.Standalone.Common.Helpers;
 using Ciribob.DCS.SimpleRadio.Standalone.Common.Models;
@@ -77,7 +78,7 @@ public sealed class RadioMixingProvider : ISampleProvider, ITransmissionFrameSin
             SampleRate = WaveFormat.SampleRate
         };
 
-        AmbientNoiseProvider = new ITU_P372_18_NoiseProvider()
+        AmbientNoiseProvider = new P372NoiseProvider()
         {
             SampleRate = WaveFormat.SampleRate
         };

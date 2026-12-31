@@ -154,9 +154,7 @@ public class LotATCSyncHandler
         SRClientBase client;
 
         if (_clients.TryGetValue(response.clientId, out client))
-            //1 is total loss so if see is false
-            //0 is full line of sight so see is true
-            client.LineOfSightLoss = response.see ? 0 : 1;
+            client.LotAtcLineOfSight = response.see;
     }
 
     private void StartLotATCLOSSender()

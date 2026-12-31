@@ -53,9 +53,7 @@ SR.LOS_SEND_TO_PORT = 9085
 SR.RADIO_SEND_TO_PORT = 9084
 
 
-SR.LOS_HEIGHT_OFFSET = 20.0 -- sets the line of sight offset to simulate radio waves bending
-SR.LOS_HEIGHT_OFFSET_MAX = 200.0 -- max amount of "bend"
-SR.LOS_HEIGHT_OFFSET_STEP = 20.0 -- Interval to "bend" in
+SR.LOS_FRAME_BUDGET = 0.001 -- seconds of simulation-frame time to spend on LOS checks
 
 SR.unicast = true --DONT CHANGE THIS
 
@@ -478,85 +476,300 @@ function SR.exporter()
 end
 
 
-function SR.readLOSSocket()
-    -- Receive buffer is 8192 in LUA Socket
-    -- will contain 10 clients for LOS
-    local _received = SR.UDPLosReceiveSocket:receive()
+local _losPending = {}
+local _losOrder = {}
+local _losActive = nil
+local _losLastRidges = {}
 
-    if _received then
-        local _decoded = SR.JSON:decode(_received)
+local LOS_EARTH = 2 * 6378100 * 4 / 3 -- twice the effective Earth radius, 4/3 for atmospheric refraction
+local LOS_ANTENNA = 3
+local LOS_SEA_SAMPLES = 10
 
-        if _decoded then
+-- Values of the mission-scripting land.SurfaceType enum; the hook terrain module exposes only the query.
+local LOS_SEA_WATER = 3
+local LOS_SEA_SHALLOW_WATER = 2
 
-            local _losList = SR.checkLOS(_decoded)
+local LOS_LEGACY_OFFSET = 20.0
+local LOS_LEGACY_OFFSET_MAX = 200.0
+local LOS_LEGACY_OFFSET_STEP = 20.0
 
-            --DEBUG
-            -- SR.log('LOS check ' .. SR.JSON:encode(_losList))
-            if SR.unicast then
-                socket.try(SR.UDPSendSocket:sendto(SR.JSON:encode(_losList) .. " \n", "127.0.0.1", SR.LOS_SEND_TO_PORT))
-            else
-                socket.try(SR.UDPSendSocket:sendto(SR.JSON:encode(_losList) .. " \n", "127.255.255.255", SR.LOS_SEND_TO_PORT))
-            end
-        end
+local RIDGE_LINE_LENGTH = 15000
+local RIDGE_SHORTEST = 250
+local RIDGE_MARGIN = 5
+local RIDGE_GROUND_SAMPLES = 8
 
+local function losPause()
+    if coroutine.running() then
+        coroutine.yield()
     end
 end
 
-function SR.checkLOS(_clientsList)
+local function losTerrainShape()
+    if terrain.getTerrainShpare then
+        return terrain.getTerrainShpare()
+    end
+    return "FLAT"
+end
 
-    local _result = {}
+local function losNewModelSupported()
+    return losTerrainShape() ~= "SPHERE"
+end
 
-    for _, _client in pairs(_clientsList) do
-        -- add 10 meter tolerance
-        --Coordinates convertion :
-        --{x,y,z}                 = LoGeoCoordinatesToLoCoordinates(longitude_degrees,latitude_degrees)
-        local _point = Export.LoGeoCoordinatesToLoCoordinates(_client.lng,_client.lat)
-        -- Encoded Point: {"x":3758906.25,"y":0,"z":-1845112.125}
+-- Legacy antenna-raising check, used on round maps that the flat-map maths doesn't fit.
+local function losLegacyCheck(request)
+    local me = SR.lastKnownPos
+    local point = Export.LoGeoCoordinatesToLoCoordinates(request.lng, request.lat)
+    local myY, otherY = me.y + LOS_LEGACY_OFFSET, request.alt + LOS_LEGACY_OFFSET
 
-        local _los = 1.0 -- 1.0 is NO line of sight as in full signal loss - 0.0 is full signal, NO Loss
+    local function visible(myOffset)
+        return terrain.isVisible(me.x, me.y + myOffset, me.z, point.x, request.alt + LOS_LEGACY_OFFSET, point.z)
+    end
 
-        local _hasLos = terrain.isVisible(SR.lastKnownPos.x, SR.lastKnownPos.y + SR.LOS_HEIGHT_OFFSET, SR.lastKnownPos.z, _point.x, _client.alt + SR.LOS_HEIGHT_OFFSET, _point.z)
+    if visible(LOS_LEGACY_OFFSET) then
+        return { legacy = true, los = 0.0 }
+    end
 
-        if _hasLos then
-            table.insert(_result, { id = _client.id, los = 0.0 })
-        else
-        
-            -- find the lowest offset that would provide line of sight
-            for _losOffset = SR.LOS_HEIGHT_OFFSET + SR.LOS_HEIGHT_OFFSET_STEP, SR.LOS_HEIGHT_OFFSET_MAX - SR.LOS_HEIGHT_OFFSET_STEP, SR.LOS_HEIGHT_OFFSET_STEP do
+    for offset = LOS_LEGACY_OFFSET + LOS_LEGACY_OFFSET_STEP,
+        LOS_LEGACY_OFFSET_MAX - LOS_LEGACY_OFFSET_STEP, LOS_LEGACY_OFFSET_STEP do
+        if visible(offset) then
+            return { legacy = true, los = offset / LOS_LEGACY_OFFSET_MAX }
+        end
+    end
 
-                _hasLos = terrain.isVisible(SR.lastKnownPos.x, SR.lastKnownPos.y + _losOffset, SR.lastKnownPos.z, _point.x, _client.alt + SR.LOS_HEIGHT_OFFSET, _point.z)
+    if visible(LOS_LEGACY_OFFSET_MAX) then
+        return { legacy = true, los = 0.99 }
+    end
 
-                if _hasLos then
-                    -- compute attenuation as a percentage of LOS_HEIGHT_OFFSET_MAX
-                    -- e.g.: 
-                    --    LOS_HEIGHT_OFFSET_MAX = 500   -- max offset
-                    --    _losOffset = 200              -- offset actually used
-                    --    -> attenuation would be 200 / 500 = 0.4
-                    table.insert(_result, { id = _client.id, los = (_losOffset / SR.LOS_HEIGHT_OFFSET_MAX) })
-                    break ;
+    return { legacy = true, los = 1.0 }
+end
+
+-- Point-sampling ridge search, used for flat maps.
+local function losGroundHeight(x, z)
+    local y = terrain.GetHeight(x, z)
+    losPause()
+    return y
+end
+
+local function findRidges(me, other, last)
+    local dx, dz = other.x - me.x, other.z - me.z
+    local distance = math.sqrt(dx * dx + dz * dz)
+    if distance < RIDGE_SHORTEST then return nil end
+
+    local myY, otherY = me.y + LOS_ANTENNA, other.y + LOS_ANTENNA
+    local function bulge(s) return s * (distance - s) / LOS_EARTH end
+    local function groundAt(s)
+        return losGroundHeight(me.x + dx * s / distance, me.z + dz * s / distance)
+    end
+
+    local function clear(s1, y1, s2, y2)
+        local lines = math.ceil((s2 - s1) / RIDGE_LINE_LENGTH)
+        local a, ya = s1, y1
+        for i = 1, lines do
+            local b = s1 + (s2 - s1) * i / lines
+            local yb = y1 + (y2 - y1) * i / lines
+            local visible = terrain.isVisible(
+                    me.x + dx * a / distance, ya - bulge(a), me.z + dz * a / distance,
+                    me.x + dx * b / distance, yb - bulge(b), me.z + dz * b / distance)
+            losPause()
+            if not visible then return false end
+            a, ya = b, yb
+        end
+        return true
+    end
+
+    if clear(0, myY, distance, otherY) then return nil end
+
+    local mySlope, otherSlope = -math.huge, -math.huge
+    local myRidge, theirRidge = 0.5, 0.5
+    local function addGround(s)
+        local y = groundAt(s) + bulge(s)
+        local fromMe, fromOther = (y - myY) / s, (y - otherY) / (distance - s)
+        if fromMe > mySlope then mySlope, myRidge = fromMe, s / distance end
+        if fromOther > otherSlope then otherSlope, theirRidge = fromOther, s / distance end
+    end
+    local function limit(s)
+        return math.min(myY + mySlope * s, otherY + otherSlope * (distance - s)) + RIDGE_MARGIN
+    end
+
+    if last then
+        addGround(last.myRidge * distance)
+        addGround(last.theirRidge * distance)
+    else
+        addGround(distance / 2)
+    end
+
+    local pieces, nextPiece = { { 0, distance } }, 1
+    while pieces[nextPiece] do
+        local from, to = pieces[nextPiece][1], pieces[nextPiece][2]
+        nextPiece = nextPiece + 1
+        if to - from > RIDGE_SHORTEST and not clear(from, limit(from), to, limit(to)) then
+            local middle = (from + to) / 2
+            addGround(middle)
+            pieces[#pieces + 1] = { from, middle }
+            pieces[#pieces + 1] = { middle, to }
+        end
+    end
+
+    local n, sumS, sumY, sumSS, sumSY, first, final = RIDGE_GROUND_SAMPLES, 0, 0, 0, 0, nil, nil
+    for i = 0, n - 1 do
+        local s = i / (n - 1)
+        local y = groundAt(s * distance)
+        first, final = first or y, y
+        sumS, sumY, sumSS, sumSY = sumS + s, sumY + y, sumSS + s * s, sumSY + s * y
+    end
+    local rise = (n * sumSY - sumS * sumY) / (n * sumSS - sumS * sumS)
+    local start = (sumY - rise * sumS) / n
+
+    return {
+        mine = math.max(0, otherY + otherSlope * distance - myY),
+        theirs = math.max(0, myY + mySlope * distance - otherY),
+        myRidge = myRidge,
+        theirRidge = theirRidge,
+        myHeight = myY - math.min(start, first),
+        theirHeight = otherY - math.min(start + rise, final),
+    }
+end
+
+local function losSeaShareFallback(me, other)
+    local sea = 0
+    for i = 1, LOS_SEA_SAMPLES do
+        local s = (i - 0.5) / LOS_SEA_SAMPLES
+        local x, z = me.x + (other.x - me.x) * s, me.z + (other.z - me.z) * s
+        local surface = terrain.GetSurfaceType(x, z)
+        local water = surface == LOS_SEA_WATER or surface == LOS_SEA_SHALLOW_WATER
+        if water and math.abs(terrain.GetHeight(x, z)) < 1 then
+            sea = sea + 1
+        end
+    end
+    return sea / LOS_SEA_SAMPLES
+end
+
+local function losFallbackResult(ridges, me, other)
+    local sea = losSeaShareFallback(me, other)
+    if not ridges then
+        return { clear = true, sea = sea }
+    end
+
+    local dx, dz = other.x - me.x, other.z - me.z
+    local distance = math.max(1, math.sqrt(dx * dx + dz * dz))
+    return {
+        clear = false,
+        edge = math.sqrt(2 * ridges.mine * ridges.theirs / distance),
+        myHeight = ridges.myHeight,
+        otherHeight = ridges.theirHeight,
+        sea = sea,
+    }
+end
+
+local function losSendResult(request, result)
+    local payload = { id = request.id, seq = request.seq, legacy = result.legacy or false, clear = result.clear or false }
+    if result.legacy then
+        payload.los = result.los
+    elseif result.clear then
+        payload.sea = result.sea
+    else
+        payload.edge = result.edge
+        payload.myHeight = result.myHeight
+        payload.otherHeight = result.otherHeight
+        payload.sea = result.sea
+    end
+
+    local byteData = SR.JSON:encode({ payload }) .. " \n"
+    if SR.unicast then
+        socket.try(SR.UDPSendSocket:sendto(byteData, "127.0.0.1", SR.LOS_SEND_TO_PORT))
+    else
+        socket.try(SR.UDPSendSocket:sendto(byteData, "127.255.255.255", SR.LOS_SEND_TO_PORT))
+    end
+end
+
+local function losDrainRequests()
+    for _ = 1, 64 do
+        local received = SR.UDPLosReceiveSocket:receive()
+        if not received then return end
+        local decoded = SR.JSON:decode(received)
+        if decoded then
+            for _, request in ipairs(decoded) do
+                if request.id and request.seq then
+                    if not _losPending[request.id] then
+                        _losOrder[#_losOrder + 1] = request.id
+                    end
+                    _losPending[request.id] = request
                 end
             end
-            
-            -- if there is still no LOS            
-            if not _hasLos then
+        end
+    end
+end
 
-              -- then check max offset gives LOS
-              _hasLos = terrain.isVisible(SR.lastKnownPos.x, SR.lastKnownPos.y + SR.LOS_HEIGHT_OFFSET_MAX, SR.lastKnownPos.z, _point.x, _client.alt + SR.LOS_HEIGHT_OFFSET, _point.z)
+local function losStartActive(request)
+    local point = Export.LoGeoCoordinatesToLoCoordinates(request.lng, request.lat)
+    local me = { x = SR.lastKnownPos.x, y = SR.lastKnownPos.y, z = SR.lastKnownPos.z }
+    local other = { x = point.x, y = request.alt, z = point.z }
 
-              if _hasLos then
-                  -- but make sure that we do not get 1.0 attenuation when using LOS_HEIGHT_OFFSET_MAX
-                  -- (LOS_HEIGHT_OFFSET_MAX / LOS_HEIGHT_OFFSET_MAX would give attenuation of 1.0)
-                  -- I'm using 0.99 as a placeholder, not sure what would work here
-                  table.insert(_result, { id = _client.id, los = (0.99) })
-              else
-                  -- otherwise set attenuation to 1.0
-                  table.insert(_result, { id = _client.id, los = 1.0 }) -- 1.0 Being NO line of sight - FULL signal loss
-              end
-            end
+    if not losNewModelSupported() then
+        return { request = request, me = me, other = other, legacyResult = losLegacyCheck(request) }
+    end
+
+    return {
+        request = request,
+        me = me,
+        other = other,
+        usesRidges = true,
+        coroutine = coroutine.create(function() return findRidges(me, other, _losLastRidges[request.id]) end),
+    }
+end
+
+local function losStartNext()
+    while #_losOrder > 0 do
+        local id = table.remove(_losOrder, 1)
+        local request = _losPending[id]
+        if request then
+            _losPending[id] = nil
+            _losActive = losStartActive(request)
+            return true
+        end
+    end
+    return false
+end
+
+local function losComplete(active, result)
+    _losActive = nil
+    if active.usesRidges and result and not result.clear then
+        _losLastRidges[active.request.id] = {
+            myRidge = result.myRidge,
+            theirRidge = result.theirRidge,
+        }
+    end
+    losSendResult(active.request, result)
+end
+
+function SR.readLOSSocket()
+    local frameStart = socket.gettime()
+    losDrainRequests()
+
+    if not _losActive and not losStartNext() then return end
+    local active = _losActive
+
+    if active.legacyResult then
+        losComplete(active, active.legacyResult)
+        return
+    end
+
+    while active.coroutine and socket.gettime() - frameStart < SR.LOS_FRAME_BUDGET do
+        local ok, ridges = coroutine.resume(active.coroutine)
+        if not ok then
+            SR.error("Error checking LOS: " .. tostring(ridges))
+            _losActive = nil
+            return
         end
 
+        if coroutine.status(active.coroutine) == "dead" then
+            local result = losFallbackResult(ridges, active.me, active.other)
+            result.myRidge = ridges and ridges.myRidge or nil
+            result.theirRidge = ridges and ridges.theirRidge or nil
+            losComplete(active, result)
+            return
+        end
     end
-    return _result
 end
 
 --Coordinates convertion :
@@ -920,6 +1133,10 @@ function SR.onSimulationStart()
     SR.LoadModsPlugins()
 
     _nextSend = 0
+    _losPending = {}
+    _losOrder = {}
+    _losActive = nil
+    _losLastRidges = {}
     _running = true
 end
 

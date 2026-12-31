@@ -3,6 +3,7 @@ using Ciribob.DCS.SimpleRadio.Standalone.Client.Singletons;
 using Ciribob.DCS.SimpleRadio.Standalone.Common.Audio.Models;
 using Ciribob.DCS.SimpleRadio.Standalone.Common.Audio.Utility;
 using Ciribob.DCS.SimpleRadio.Standalone.Common.Helpers;
+using Ciribob.DCS.SimpleRadio.Standalone.Common.Itu;
 using Ciribob.DCS.SimpleRadio.Standalone.Common.Models;
 using Ciribob.DCS.SimpleRadio.Standalone.Common.Models.Player;
 using Ciribob.DCS.SimpleRadio.Standalone.Common.Network.Singletons;
@@ -400,8 +401,11 @@ namespace Ciribob.DCS.SimpleRadio.Standalone.Client.Audio.Managers
                     !myLatLng.IsValid() || !clientLatLng.IsValid())
                     return true;
 
-                // 1.0 or greater is total terrain loss. Smooth-earth diffraction is applied separately.
-                return transmittingClient.LineOfSightLoss < 1.0f;
+                if (transmittingClient.TerrainLegacyResult)
+                    return transmittingClient.LineOfSightLoss < 1.0f;
+
+                // DCS terrain is continuous and decided by received power. LotATC still only answers yes/no.
+                return transmittingClient.LotAtcLineOfSight != false;
             }
 
             return false;
@@ -453,16 +457,54 @@ namespace Ciribob.DCS.SimpleRadio.Standalone.Client.Audio.Managers
             if (applyDiffraction && hasValidPosition)
             {
                 var groundDistance = RadioCalculator.CalculateGroundDistanceHaversine(myLatLng, clientLatLng);
-                var diffractionLossDb = ItuP526Diffraction.DiffractionLossDb(
+                var smoothEarth = P526Diffraction.DiffractionLossDb(
                     groundDistance,
                     frequencyHz,
                     clientLatLng.alt,
                     myLatLng.alt);
+                var freshTerrain = TerrainResultIsFresh(transmittingClient, myLatLng, clientLatLng);
 
-                receivePowerDbm -= diffractionLossDb;
+                if (freshTerrain &&
+                    !transmittingClient.TerrainLegacyResult &&
+                    transmittingClient.TerrainGroundPath is { } groundPath)
+                {
+                    receivePowerDbm -= P526TerrainDiffraction.LossDb(groundDistance, frequencyHz, groundPath);
+                }
+                else
+                {
+                    receivePowerDbm -= smoothEarth;
+                    if (freshTerrain &&
+                        !transmittingClient.TerrainLegacyResult &&
+                        transmittingClient.TerrainIsClear && transmittingClient.TerrainSeaShare > 0)
+                    {
+                        receivePowerDbm -= transmittingClient.TerrainSeaShare *
+                                           P526TerrainDiffraction.SeaGainDb(
+                                               groundDistance,
+                                               frequencyHz,
+                                               clientLatLng.alt,
+                                               myLatLng.alt);
+                    }
+                }
             }
 
             return receivePowerDbm > sensitivityDbm;
+        }
+
+        private static bool TerrainResultIsFresh(SRClientBase client, LatLngPosition myPosition,
+            LatLngPosition theirPosition)
+        {
+            if (client.TerrainResultTicks == 0 ||
+                DateTime.UtcNow.Ticks - client.TerrainResultTicks > TimeSpan.FromSeconds(5).Ticks)
+                return false;
+
+            var capturedMine = client.TerrainMyPosition;
+            var capturedTheirs = client.TerrainTheirPosition;
+            if (capturedMine == null || capturedTheirs == null)
+                return false;
+
+            const double maxMovedMeters = 500;
+            return RadioCalculator.CalculateDistanceHaversine(capturedMine, myPosition) <= maxMovedMeters &&
+                   RadioCalculator.CalculateDistanceHaversine(capturedTheirs, theirPosition) <= maxMovedMeters;
         }
 
         #endregion Airwave simulation

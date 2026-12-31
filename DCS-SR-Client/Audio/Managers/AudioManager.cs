@@ -179,7 +179,7 @@ public class AudioManager : IHandle<SRClientUpdateMessage>, ITransmissionFrameSi
             Inner = _finalMixdown,
             Manager = this,
         },
-            peak => SpeakerMax = (float)VolumeConversionHelper.ConvertFloatToDB(peak))
+            peak => SpeakerMax = (float)VolumeConversionHelper.ConvertFloatToDB(MathF.Abs(peak)))
         {
             Volume = SpeakerBoost
         };

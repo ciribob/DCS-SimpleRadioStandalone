@@ -30,7 +30,7 @@ namespace Ciribob.DCS.SimpleRadio.Standalone.Common.Audio.Models
         }
     }
 
-    public sealed class StationModel    
+    public sealed class StationModel
     {
         public const float DefaultAmbientReferenceDb = -8f;
 

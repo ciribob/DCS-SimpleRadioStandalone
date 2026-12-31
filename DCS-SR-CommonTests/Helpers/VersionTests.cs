@@ -1,3 +1,4 @@
+using System;
 using System.Collections.Generic;
 using Ciribob.DCS.SimpleRadio.Standalone.Common.Helpers;
 using Ciribob.DCS.SimpleRadio.Standalone.Common.Models;
@@ -20,12 +21,17 @@ public class VersionTests
     }
 
     [TestMethod]
-    public void ParseTag_AcceptsFourPartVersionsAndVPrefix()
+    public void ParseTag_AcceptsThreePartSemVerAndLegacyFourPartAndVPrefix()
     {
-        Assert.AreEqual(NuGetVersion.Parse("2.6.0.0"), AppVersion.ParseTag("2.6.0.0"));
+        Assert.AreEqual(NuGetVersion.Parse("2.6.0"), AppVersion.ParseTag("2.6.0"));
+        Assert.AreEqual(NuGetVersion.Parse("2.6.0-rc.1"), AppVersion.ParseTag("2.6.0-rc.1"));
+        Assert.IsTrue(AppVersion.ParseTag("2.6.0-rc.1").IsPrerelease);
+        Assert.AreEqual(NuGetVersion.Parse("2.6.0"), AppVersion.ParseTag("v2.6.0"));
+
+        // legacy four-part tags are still accepted (existing releases and the old version scheme)
+        Assert.AreEqual(NuGetVersion.Parse("2.5.0.1"), AppVersion.ParseTag("2.5.0.1"));
         Assert.AreEqual(NuGetVersion.Parse("1.0.0.0"), AppVersion.ParseTag("v1.0.0.0"));
-        Assert.AreEqual(NuGetVersion.Parse("2.6.0.0-rc1"), AppVersion.ParseTag("2.6.0.0-rc1"));
-        Assert.IsTrue(AppVersion.ParseTag("2.6.0.0-rc1").IsPrerelease);
+        Assert.AreEqual(NuGetVersion.Parse("2.5.0.0-beta1"), AppVersion.ParseTag("2.5.0.0-beta1"));
     }
 
     [TestMethod]
@@ -40,19 +46,43 @@ public class VersionTests
     [TestMethod]
     public void Precedence_MatchesSemVer()
     {
-        Assert.IsTrue(NuGetVersion.Parse("2.6.0.0-rc1").CompareTo(NuGetVersion.Parse("2.6.0.0-rc2")) < 0);
-        Assert.IsTrue(NuGetVersion.Parse("2.6.0.0-rc9").CompareTo(NuGetVersion.Parse("2.6.0.0")) < 0);
-        Assert.IsTrue(NuGetVersion.Parse("2.6.0.0-alpha").CompareTo(NuGetVersion.Parse("2.6.0.0-beta")) < 0);
-        Assert.IsTrue(NuGetVersion.Parse("2.6.0.0-beta").CompareTo(NuGetVersion.Parse("2.6.0.0-rc1")) < 0);
-        Assert.IsTrue(NuGetVersion.Parse("2.6.0.0-rc.1").CompareTo(NuGetVersion.Parse("2.6.0.0-rc.2")) < 0);
-        Assert.IsTrue(NuGetVersion.Parse("2.6.0.0-rc.2").CompareTo(NuGetVersion.Parse("2.6.0.0-rc.10")) < 0);
-        Assert.IsTrue(NuGetVersion.Parse("2.6.0.0-1").CompareTo(NuGetVersion.Parse("2.6.0.0-alpha")) < 0);
+        Assert.IsTrue(NuGetVersion.Parse("2.6.0-rc.1").CompareTo(NuGetVersion.Parse("2.6.0-rc.2")) < 0);
+        Assert.IsTrue(NuGetVersion.Parse("2.6.0-rc.2").CompareTo(NuGetVersion.Parse("2.6.0-rc.10")) < 0);
+        Assert.IsTrue(NuGetVersion.Parse("2.6.0-rc.10").CompareTo(NuGetVersion.Parse("2.6.0")) < 0);
+        Assert.IsTrue(NuGetVersion.Parse("2.6.0-alpha").CompareTo(NuGetVersion.Parse("2.6.0-beta")) < 0);
+        Assert.IsTrue(NuGetVersion.Parse("2.6.0-beta").CompareTo(NuGetVersion.Parse("2.6.0-rc.1")) < 0);
+        Assert.IsTrue(NuGetVersion.Parse("2.6.0-1").CompareTo(NuGetVersion.Parse("2.6.0-alpha")) < 0);
 
         // SemVer compares alphanumeric identifiers lexically, so rc10 sorts before rc2 unless dot-separated.
-        Assert.IsTrue(NuGetVersion.Parse("2.6.0.0-rc10").CompareTo(NuGetVersion.Parse("2.6.0.0-rc2")) < 0);
+        Assert.IsTrue(NuGetVersion.Parse("2.6.0-rc10").CompareTo(NuGetVersion.Parse("2.6.0-rc2")) < 0);
 
         // build metadata does not affect precedence
-        Assert.AreEqual(0, NuGetVersion.Parse("2.6.0.0+build1").CompareTo(NuGetVersion.Parse("2.6.0.0+build2")));
+        Assert.AreEqual(0, NuGetVersion.Parse("2.6.0+build1").CompareTo(NuGetVersion.Parse("2.6.0+build2")));
+    }
+
+    [TestMethod]
+    public void Precedence_NewThreePartVersionsFollowLegacyFourPartReleases()
+    {
+        var legacyStable = NuGetVersion.Parse("2.5.0.1");
+        var legacyHigher = NuGetVersion.Parse("2.5.100.2");
+        var newPrerelease = NuGetVersion.Parse("2.6.0-rc.1");
+        var newStable = NuGetVersion.Parse("2.6.0");
+
+        Assert.IsTrue(legacyStable.CompareTo(newPrerelease) < 0);
+        Assert.IsTrue(legacyHigher.CompareTo(newPrerelease) < 0);
+        Assert.IsTrue(newPrerelease.CompareTo(newStable) < 0);
+    }
+
+    [TestMethod]
+    public void WireProtocolVersion_AlwaysHasFourNumericComponents()
+    {
+        Assert.AreEqual("2.6.0.0", AppVersion.FormatWireProtocolVersion(new Version(2, 6, 0)));
+        Assert.AreEqual("2.6.0.0", AppVersion.FormatWireProtocolVersion(new Version(2, 6, 0, 0)));
+        Assert.AreEqual("2.6.0.1", AppVersion.FormatWireProtocolVersion(new Version(2, 6, 0, 1)));
+        Assert.AreEqual("0.0.0.0", AppVersion.FormatWireProtocolVersion(null));
+
+        StringAssert.Matches(AppVersion.FormatWireProtocolVersion(new Version(2, 6, 0)),
+            new System.Text.RegularExpressions.Regex(@"^\d+\.\d+\.\d+\.\d+$"));
     }
 
     [TestMethod]
@@ -64,11 +94,11 @@ public class VersionTests
     [TestMethod]
     public void TryParseRelease_SuffixedTagIsPrereleaseEvenWithoutGitHubFlag()
     {
-        Assert.IsTrue(ReleaseSelector.TryParseRelease(new TestRelease("2.6.0.0-rc1"), "2.6.0.0-rc1", false, out var candidate));
+        Assert.IsTrue(ReleaseSelector.TryParseRelease(new TestRelease("2.6.0-rc.1"), "2.6.0-rc.1", false, out var candidate));
         Assert.IsTrue(candidate.IsPrerelease);
         Assert.IsFalse(candidate.IsAlpha);
 
-        Assert.IsTrue(ReleaseSelector.TryParseRelease(new TestRelease("2.6.0.0-alpha1"), "2.6.0.0-alpha1", false, out var alpha));
+        Assert.IsTrue(ReleaseSelector.TryParseRelease(new TestRelease("2.6.0-alpha.1"), "2.6.0-alpha.1", false, out var alpha));
         Assert.IsTrue(alpha.IsPrerelease);
         Assert.IsTrue(alpha.IsAlpha);
     }
@@ -93,7 +123,7 @@ public class VersionTests
         var candidates = new List<ReleaseCandidate<TestRelease>>
         {
             Candidate("2.5.0.1"),
-            Candidate("2.6.0.0-rc1", markedPrerelease: false),
+            Candidate("2.6.0-rc.1", markedPrerelease: false),
         };
 
         var selected = ReleaseSelector.SelectLatest(candidates, includePrerelease: false, includeAlpha: false);
@@ -106,15 +136,15 @@ public class VersionTests
         var candidates = new List<ReleaseCandidate<TestRelease>>
         {
             Candidate("2.5.0.1"),
-            Candidate("2.6.0.0-rc1"),
-            Candidate("2.7.0.0-alpha1"),
+            Candidate("2.6.0-rc.1"),
+            Candidate("2.7.0-alpha.1"),
         };
 
         var beta = ReleaseSelector.SelectLatest(candidates, includePrerelease: true, includeAlpha: false);
-        Assert.AreEqual(NuGetVersion.Parse("2.6.0.0-rc1"), beta.Version);
+        Assert.AreEqual(NuGetVersion.Parse("2.6.0-rc.1"), beta.Version);
 
         var alpha = ReleaseSelector.SelectLatest(candidates, includePrerelease: true, includeAlpha: true);
-        Assert.AreEqual(NuGetVersion.Parse("2.7.0.0-alpha1"), alpha.Version);
+        Assert.AreEqual(NuGetVersion.Parse("2.7.0-alpha.1"), alpha.Version);
     }
 
     [TestMethod]
@@ -122,13 +152,13 @@ public class VersionTests
     {
         var candidates = new List<ReleaseCandidate<TestRelease>>
         {
-            Candidate("2.6.0.0-rc.1"),
-            Candidate("2.6.0.0-rc.10"),
-            Candidate("2.6.0.0-rc.2"),
+            Candidate("2.6.0-rc.1"),
+            Candidate("2.6.0-rc.10"),
+            Candidate("2.6.0-rc.2"),
         };
 
         var selected = ReleaseSelector.SelectLatest(candidates, includePrerelease: true, includeAlpha: false);
-        Assert.AreEqual(NuGetVersion.Parse("2.6.0.0-rc.10"), selected.Version);
+        Assert.AreEqual(NuGetVersion.Parse("2.6.0-rc.10"), selected.Version);
     }
 
     [TestMethod]
@@ -136,12 +166,12 @@ public class VersionTests
     {
         var candidates = new List<ReleaseCandidate<TestRelease>>
         {
-            Candidate("2.5.0.0-beta1"),
-            Candidate("2.6.0.0"),
+            Candidate("2.5.0-beta1"),
+            Candidate("2.6.0"),
         };
 
         var selected = ReleaseSelector.SelectLatest(candidates, includePrerelease: true, includeAlpha: true);
-        Assert.AreEqual(NuGetVersion.Parse("2.6.0.0"), selected.Version);
+        Assert.AreEqual(NuGetVersion.Parse("2.6.0"), selected.Version);
     }
 
     [TestMethod]
@@ -149,27 +179,30 @@ public class VersionTests
     {
         var candidates = new List<ReleaseCandidate<TestRelease>>
         {
-            Candidate("2.6.0.0"),
-            Candidate("2.6.0.0-rc1"),
-            Candidate("2.6.0.0-rc2"),
+            Candidate("2.6.0"),
+            Candidate("2.6.0-rc.1"),
+            Candidate("2.6.0-rc.2"),
         };
 
         var selected = ReleaseSelector.SelectLatestPrerelease(candidates);
-        Assert.AreEqual(NuGetVersion.Parse("2.6.0.0-rc2"), selected.Version);
+        Assert.AreEqual(NuGetVersion.Parse("2.6.0-rc.2"), selected.Version);
     }
 
     [TestMethod]
     public void InstalledVersion_UsesProductVersionWithPrereleaseSuffix()
     {
-        var installed = AppVersion.ParseInstalledVersion("2.6.0.0-rc1", "2.6.0.0");
-        Assert.AreEqual(NuGetVersion.Parse("2.6.0.0-rc1"), installed);
+        var installed = AppVersion.ParseInstalledVersion("2.6.0-rc.1", "2.6.0.0");
+        Assert.AreEqual(NuGetVersion.Parse("2.6.0-rc.1"), installed);
 
-        Assert.IsTrue(installed.CompareTo(NuGetVersion.Parse("2.6.0.0-rc2")) < 0);
-        Assert.IsTrue(installed.CompareTo(NuGetVersion.Parse("2.6.0.0")) < 0);
-        Assert.IsTrue(installed.CompareTo(NuGetVersion.Parse("2.6.0.0-rc1")) == 0);
+        Assert.IsTrue(installed.CompareTo(NuGetVersion.Parse("2.6.0-rc.2")) < 0);
+        Assert.IsTrue(installed.CompareTo(NuGetVersion.Parse("2.6.0")) < 0);
+        Assert.IsTrue(installed.CompareTo(NuGetVersion.Parse("2.6.0-rc.1")) == 0);
+
+        // legacy installed release
+        Assert.AreEqual(NuGetVersion.Parse("2.5.0.1"), AppVersion.ParseInstalledVersion("2.5.0.1", "2.5.0.1"));
 
         // product version missing: fall back to the numeric file version
-        Assert.AreEqual(NuGetVersion.Parse("2.6.0.0"), AppVersion.ParseInstalledVersion("", "2.6.0.0"));
+        Assert.AreEqual(NuGetVersion.Parse("2.6.0"), AppVersion.ParseInstalledVersion("", "2.6.0.0"));
     }
 
     [TestMethod]

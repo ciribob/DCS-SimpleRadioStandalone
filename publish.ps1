@@ -3,7 +3,7 @@ param(
     [switch]$Zip,
     [switch]$NoRedist,
     [string]$outputPath=".\install-build",
-    [string]$VersionPrefix="2.4.1.0"
+    [string]$VersionPrefix="2.5.0"
 
 )
 

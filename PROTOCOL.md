@@ -105,8 +105,10 @@ Section 7.
 
 ## 3. Protocol Versioning
 
-Every control message carries a `Version` member. Its value is the sender's build version as a
-dotted decimal string with one to four non-negative integer components, for example `"2.4.1.0"`.
+Every control message carries a `Version` member. Its value is the sender's protocol version as a
+dotted decimal string with one to four non-negative integer components, for example `"2.6.0.0"`.
+SRS senders always emit four components: three-part release versions are padded with a trailing
+`.0` (release `2.6.0-rc.1` sends `"2.6.0.0"`).
 
 The minimum accepted protocol version is **`1.9.0.0`**.
 
@@ -772,7 +774,7 @@ Control messages are serialized with `System.Text.Json` using:
   public fields with their declared lower-case spelling;
 - no string-enum converter, so enums are emitted as numbers.
 
-`NetworkMessage.Encode()` overwrites `Version` with the running build version and appends `"\n"`.
+`NetworkMessage.Encode()` overwrites `Version` with the running four-part protocol version and appends `"\n"`.
 That is why every transmitted message ends with LF.
 
 The following CLR members are local-only and are excluded from the wire format with `[JsonIgnore]`:

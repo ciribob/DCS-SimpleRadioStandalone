@@ -6,7 +6,7 @@ namespace Ciribob.DCS.SimpleRadio.Standalone.Common.Helpers;
 
 /// <summary>
 /// Resolves the two versions an SRS process has: the full display version (including any SemVer
-/// prerelease suffix such as 2.6.0.0-rc1) and the numeric version sent over the network.
+/// prerelease suffix such as 2.6.0-rc.1) and the four-part numeric version sent over the network.
 /// </summary>
 public static class AppVersion
 {
@@ -26,17 +26,28 @@ public static class AppVersion
     }
 
     /// <summary>
-    /// Numeric version sent over the wire. Must stay parseable by <see cref="System.Version"/> because older
-    /// peers call Version.Parse on it, so a prerelease suffix must never be included.
+    /// Four-part numeric version sent over the wire. Must stay parseable by <see cref="System.Version"/>
+    /// because older peers call Version.Parse on it, so a prerelease suffix must never be included.
+    /// Three-part release versions are padded with a fixed fourth component (e.g. 2.6.0 -> 2.6.0.0).
     /// </summary>
     public static string WireProtocolVersion(Assembly assembly)
     {
-        return assembly?.GetName().Version?.ToString() ?? Fallback;
+        return FormatWireProtocolVersion(assembly?.GetName().Version);
+    }
+
+    internal static string FormatWireProtocolVersion(Version version)
+    {
+        if (version == null)
+            return Fallback;
+
+        var build = Math.Max(version.Build, 0);
+        var revision = Math.Max(version.Revision, 0);
+        return $"{version.Major}.{version.Minor}.{build}.{revision}";
     }
 
     /// <summary>
-    /// Parses a release tag such as 2.6.0.0-rc1 or v1.0.0.0 using SemVer 2.0 precedence.
-    /// SRS versions have four numeric parts; NuGetVersion accepts that legacy extension.
+    /// Parses a release tag such as 2.6.0, 2.6.0-rc.1 or v1.0.0.0 using SemVer 2.0 precedence.
+    /// New releases use standard three-part SemVer; legacy four-part tags are still accepted.
     /// </summary>
     public static NuGetVersion ParseTag(string tag)
     {

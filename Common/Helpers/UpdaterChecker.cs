@@ -19,10 +19,10 @@ public class UpdaterChecker
     public static readonly string MINIMUM_PROTOCOL_VERSION = "1.9.0.0";
 
     // DCS loads lua-srs.dll as a native DLL, which has no entry assembly: it calls SetHostVersion instead.
-    // Full display version for UI and logs (e.g. 2.6.0.0-rc1), including any SemVer suffix.
+    // Full display version for UI and logs (e.g. 2.6.0-rc.1), including any SemVer suffix.
     public static string FullVersion { get; private set; } = AppVersion.FullVersion(Assembly.GetEntryAssembly());
 
-    // Numeric assembly version (e.g. 2.6.0.0) sent over the wire. Never include the prerelease suffix here:
+    // Four-part numeric version (e.g. 2.6.0.0) sent over the wire. Never include the prerelease suffix here:
     // older clients and servers parse this with System.Version.
     public static string ProtocolVersion { get; private set; } = AppVersion.WireProtocolVersion(Assembly.GetEntryAssembly());
 

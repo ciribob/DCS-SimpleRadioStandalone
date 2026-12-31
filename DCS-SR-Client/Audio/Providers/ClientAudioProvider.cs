@@ -6,6 +6,7 @@ using Ciribob.DCS.SimpleRadio.Standalone.Common.Settings;
 using Ciribob.DCS.SimpleRadio.Standalone.Common.Audio.Dsp;
 using Ciribob.DCS.SimpleRadio.Standalone.Common.Helpers;
 using Ciribob.DCS.SimpleRadio.Standalone.Common.Audio.Providers;
+using Ciribob.DCS.SimpleRadio.Standalone.Common.Audio.Utility;
 using Ciribob.DCS.SimpleRadio.Standalone.Common;
 using System.Numerics.Tensors;
 using Ciribob.DCS.SimpleRadio.Standalone.Common.Models;
@@ -133,8 +134,17 @@ public sealed class ClientAudioProvider : AudioProvider, IDisposable
 
         using var processedVoice = new PooledArray<float>(frame.Voice.Length);
         frame.Voice.Span.CopyTo(processedVoice.Span);
-        if (radioEffectsRatio > 0f)
+        if (radioEffectsRatio >= 1f)
+        {
             _voicePreMic.Process(processedVoice.Span);
+        }
+        else if (radioEffectsRatio > 0f)
+        {
+            using var filteredVoice = new PooledArray<float>(frame.Voice.Length);
+            frame.Voice.Span.CopyTo(filteredVoice.Span);
+            _voicePreMic.Process(filteredVoice.Span);
+            WetDryBlendHelper.Blend(frame.Voice.Span, filteredVoice.Span, radioEffectsRatio, processedVoice.Span);
+        }
 
         voiceLevelTracker.Process(processedVoice.Span);
 

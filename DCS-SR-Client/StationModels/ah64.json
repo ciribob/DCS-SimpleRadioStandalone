@@ -1,0 +1,57 @@
+{
+  "version": 1,
+  "ambient": "ah64",
+  "ambientReferenceDb": -8.5,
+  "voicePreMic": {
+    "$type": "chain",
+    "effects": [
+      {
+        "$type": "filters",
+        "filters": [
+          {
+            "$type": "highpass",
+            "frequency": 1700,
+            "q": 0.53
+          },
+          {
+            "$type": "peak",
+            "frequency": 2801,
+            "q": 0.5,
+            "gain": 5
+          },
+          {
+            "$type": "lowpass",
+            "frequency": 5538,
+            "q": 0.707
+          }
+        ]
+      }
+    ]
+  },
+  "ambientPreMic": {
+    "$type": "chain",
+    "effects": [
+      {
+        "$type": "filters",
+        "filters": [
+          {
+            "$type": "highpass",
+            "frequency": 1700,
+            "q": 0.53
+          },
+          {
+            "$type": "peak",
+            "frequency": 2801,
+            "q": 0.5,
+            "gain": 5
+          },
+          {
+            "$type": "lowpass",
+            "frequency": 5538,
+            "q": 0.707
+          }
+        ]
+      }
+    ]
+  }
+}

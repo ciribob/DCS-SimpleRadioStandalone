@@ -203,11 +203,11 @@ local function exportRadioCH47F(_data, SR)
     -- engine on
     if SR.getAmbientVolumeEngine()  > 10 then
         -- engine on
-        _data.ambient = {vol = 0.15, abType = 'ch47' }
+        _data.ambient = {gainOffsetdB = 0, abType = 'ch47' }
     
     else
         -- engine off
-        _data.ambient = {vol = 0, abType = 'ch47' }
+        _data.ambient = {abType = 'ch47' }
     end
 
     local _ufc = nil

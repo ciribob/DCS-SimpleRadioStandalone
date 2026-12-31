@@ -20,7 +20,7 @@ namespace Ciribob.DCS.SimpleRadio.Standalone.Common.Audio.Providers
     public sealed class ClientTransmissionPipelineProvider : IDisposable
     {
         private readonly GlobalSettingsStore _globalSettings = GlobalSettingsStore.Instance;
-        private readonly AutomaticGainControlEffect radioChainAgc = new()
+        private readonly AutomaticGainControlEffect transmissionOutputAgc = new()
         {
             // This AGC harmonises loudness across radio effect chains, not just voice.
             // VAD gating freezes gain on quiet or non-voice material, delaying the boost.
@@ -37,7 +37,7 @@ namespace Ciribob.DCS.SimpleRadio.Standalone.Common.Audio.Providers
             outputLimiter.CeilingDb = -0.5f;
             outputLimiter.LookaheadMs = 1f;
             outputLimiter.Configure(Constants.OutputWaveFormat);
-            radioChainAgc.Configure(Constants.OutputWaveFormat);
+            transmissionOutputAgc.Configure(Constants.OutputWaveFormat);
 
             _globalSettings.OnSettingChanged += OnGlobalSettingChanged;
             OnGlobalSettingChanged(_globalSettings, new(GlobalSettingsKeys.IncomingAudioAGC, _globalSettings.GetClientSettingBool(GlobalSettingsKeys.IncomingAudioAGC)));
@@ -77,7 +77,7 @@ namespace Ciribob.DCS.SimpleRadio.Standalone.Common.Audio.Providers
 
         private void ApplyGainControl(Span<float> buffer)
         {
-            radioChainAgc.Process(buffer);
+            transmissionOutputAgc.Process(buffer);
             outputLimiter.Process(buffer);
         }
 
@@ -109,7 +109,7 @@ namespace Ciribob.DCS.SimpleRadio.Standalone.Common.Audio.Providers
             RadioEffect txEffectProvider = null;
 
             // Always run so we keep the effects chain warm.
-            if (IsIntercomLike(frame.Receiver.Modulation))
+            if (frame.Receiver.Modulation.IsIntercomLike())
             {
                 if (!TxRadioModels.TryGetValue("intercom", out radioModel))
                 {
@@ -158,13 +158,6 @@ namespace Ciribob.DCS.SimpleRadio.Standalone.Common.Audio.Providers
                 // Something borked - reset for the next packet(s).
                 TxRadioModels.Clear();
             }
-        }
-
-        private static bool IsIntercomLike(Modulation modulation)
-        {
-            return modulation == Modulation.MIDS
-                    || modulation == Modulation.SATCOM
-                    || modulation == Modulation.INTERCOM;
         }
 
         private static readonly Logger Logger = LogManager.GetCurrentClassLogger();
@@ -271,19 +264,19 @@ namespace Ciribob.DCS.SimpleRadio.Standalone.Common.Audio.Providers
             switch (e.Key)
             {
                 case GlobalSettingsKeys.IncomingAudioAGC:
-                    radioChainAgc.Bypass = !(bool)e.Value;
+                    transmissionOutputAgc.Bypass = !(bool)e.Value;
                     break;
                 case GlobalSettingsKeys.IncomingAudioAGCTarget:
-                    radioChainAgc.TargetDb = (int)e.Value;
+                    transmissionOutputAgc.TargetDb = (int)e.Value;
                     break;
                 case GlobalSettingsKeys.IncomingAudioAGCLevelMax:
-                    radioChainAgc.MaxGainDb = (int)e.Value;
+                    transmissionOutputAgc.MaxGainDb = (int)e.Value;
                     break;
                 case GlobalSettingsKeys.IncomingAudioAGCAttack:
-                    radioChainAgc.AttackMs = Math.Clamp((int)e.Value, 1, 200);
+                    transmissionOutputAgc.AttackMs = Math.Clamp((int)e.Value, 1, 200);
                     break;
                 case GlobalSettingsKeys.IncomingAudioAGCRelease:
-                    radioChainAgc.ReleaseMs = Math.Clamp((int)e.Value, 10, 500);
+                    transmissionOutputAgc.ReleaseMs = Math.Clamp((int)e.Value, 10, 500);
                     break;
             }
         }

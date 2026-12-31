@@ -18,6 +18,7 @@ using Ciribob.DCS.SimpleRadio.Standalone.Common.Audio.Models;
 using Ciribob.DCS.SimpleRadio.Standalone.Common.Audio.Providers;
 using Ciribob.DCS.SimpleRadio.Standalone.Common.Audio.Recording;
 using Ciribob.DCS.SimpleRadio.Standalone.Common.Helpers;
+using Ciribob.DCS.SimpleRadio.Standalone.Common.Models.Player;
 using Ciribob.DCS.SimpleRadio.Standalone.Common.Network.Singletons;
 using Ciribob.DCS.SimpleRadio.Standalone.Common.Settings;
 using Microsoft.Win32;
@@ -482,8 +483,8 @@ public class ClientSettingsViewModel : PropertyChangedBaseClass, IHandle<NewUnit
         }
     }
 
-    #region Automatic Gain Control (Incoming Audio)
-    public bool IncomingAudioAGC
+    #region Automatic Gain Control (Transmission Output)
+    public bool TransmissionOutputAGC
     {
         get => _globalSettings.GetClientSettingBool(GlobalSettingsKeys.IncomingAudioAGC);
         set
@@ -493,7 +494,7 @@ public class ClientSettingsViewModel : PropertyChangedBaseClass, IHandle<NewUnit
         }
     }
 
-    public int IncomingAudioAGCMaxDB
+    public int TransmissionOutputAGCMaxDB
     {
         get => _globalSettings.GetClientSettingInt(GlobalSettingsKeys.IncomingAudioAGCLevelMax);
         set
@@ -503,7 +504,7 @@ public class ClientSettingsViewModel : PropertyChangedBaseClass, IHandle<NewUnit
         }
     }
 
-    public int IncomingAudioAGCTarget
+    public int TransmissionOutputAGCTarget
     {
         get => _globalSettings.GetClientSettingInt(GlobalSettingsKeys.IncomingAudioAGCTarget);
         set
@@ -513,7 +514,7 @@ public class ClientSettingsViewModel : PropertyChangedBaseClass, IHandle<NewUnit
         }
     }
 
-    public int IncomingAudioAGCAttackMs
+    public int TransmissionOutputAGCAttackMs
     {
         get => _globalSettings.GetClientSettingInt(GlobalSettingsKeys.IncomingAudioAGCAttack);
         set
@@ -523,7 +524,7 @@ public class ClientSettingsViewModel : PropertyChangedBaseClass, IHandle<NewUnit
         }
     }
 
-    public int IncomingAudioAGCReleaseMs
+    public int TransmissionOutputAGCReleaseMs
     {
         get => _globalSettings.GetClientSettingInt(GlobalSettingsKeys.IncomingAudioAGCRelease);
         set
@@ -532,7 +533,7 @@ public class ClientSettingsViewModel : PropertyChangedBaseClass, IHandle<NewUnit
             NotifyPropertyChanged();
         }
     }
-#endregion Automatic Gain Control (Incoming Audio)
+#endregion Automatic Gain Control (Transmission Output)
 
     public bool PlayConnectionSounds
     {
@@ -765,24 +766,18 @@ public class ClientSettingsViewModel : PropertyChangedBaseClass, IHandle<NewUnit
     }
 
 
-    public float AmbientEffectVolume
+    public float AmbientEffectGainDb
     {
-        get => (float)((_globalSettings.ProfileSettingsStore.GetClientSettingFloat(ProfileSettingsKeys
-                            .AmbientCockpitNoiseEffectVolume)
-                        / double.Parse(
-                            ProfileSettingsStore.DefaultSettingsProfileSettings[
-                                ProfileSettingsKeys.AmbientCockpitNoiseEffectVolume.ToString()],
-                            CultureInfo.InvariantCulture)) * 100.0f);
+        get => Math.Clamp(
+            _globalSettings.ProfileSettingsStore.GetClientSettingFloat(
+                ProfileSettingsKeys.AmbientCockpitNoiseEffectGainDb),
+            Ambient.MinUserGainDb,
+            Ambient.MaxUserGainDb);
         set
         {
-            var orig = double.Parse(
-                ProfileSettingsStore.DefaultSettingsProfileSettings[
-                    ProfileSettingsKeys.AmbientCockpitNoiseEffectVolume.ToString()], CultureInfo.InvariantCulture);
-
-            var vol = orig * (value / 100.0f);
-
             _globalSettings.ProfileSettingsStore.SetClientSettingFloat(
-                ProfileSettingsKeys.AmbientCockpitNoiseEffectVolume, (float)vol);
+                ProfileSettingsKeys.AmbientCockpitNoiseEffectGainDb,
+                Math.Clamp(value, Ambient.MinUserGainDb, Ambient.MaxUserGainDb));
             NotifyPropertyChanged();
         }
     }
@@ -1189,7 +1184,7 @@ public class ClientSettingsViewModel : PropertyChangedBaseClass, IHandle<NewUnit
 
         NotifyPropertyChanged(nameof(AmbientEffectToggle));
         NotifyPropertyChanged(nameof(AmbientEffectIntercomToggle));
-        NotifyPropertyChanged(nameof(AmbientEffectVolume));
+        NotifyPropertyChanged(nameof(AmbientEffectGainDb));
 
         NotifyPropertyChanged(nameof(RadioChannel1));
         NotifyPropertyChanged(nameof(RadioChannel2));

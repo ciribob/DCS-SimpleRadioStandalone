@@ -161,14 +161,14 @@ local function exportRadioF14(_data, SR)
         local _door = SR.getButtonPosition(403)
 
         if _door > 0.2 then 
-            _data.ambient = {vol = 0.3,  abType = 'f14' }
+            _data.ambient = {gainOffsetdB = 6,  abType = 'f14' }
         else
-            _data.ambient = {vol = 0.15,  abType = 'f14' }
+            _data.ambient = {gainOffsetdB = 0,  abType = 'f14' }
         end 
     
     else
         -- engine off
-        _data.ambient = {vol = 0, abType = 'f14' }
+        _data.ambient = {abType = 'f14' }
     end
 
     return _data

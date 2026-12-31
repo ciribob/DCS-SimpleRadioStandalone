@@ -418,7 +418,7 @@
         <None Update="RadioModels\baklan5.json">
           <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
         </None>
-        <None Update="RadioModels\hfnoise.json">
+        <None Update="StationModels\**\*.json">
           <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
         </None>
         <None Update="RadioModels\HOWTO.md">

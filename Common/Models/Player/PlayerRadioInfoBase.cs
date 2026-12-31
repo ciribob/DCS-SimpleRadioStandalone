@@ -8,7 +8,6 @@ public class PlayerRadioInfoBase
 {
     public Ambient ambient = new()
     {
-        vol = 0.0f,
         abType = ""
     };
 
@@ -33,7 +32,6 @@ public class PlayerRadioInfoBase
     {
         ambient = new Ambient
         {
-            vol = 1.0f,
             abType = ""
         };
         unit = "";

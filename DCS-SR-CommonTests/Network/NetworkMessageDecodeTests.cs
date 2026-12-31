@@ -20,7 +20,7 @@ public class NetworkMessageDecodeTests
     {
         var radio = new PlayerRadioInfoBase { unit = "UH-1H", unitId = unitId };
         radio.ambient.abType = "uh1";
-        radio.ambient.vol = 0.3f;
+        radio.ambient.GainOffsetDB = -6f;
         radio.iff.control = Transponder.IFFControlMode.COCKPIT;
         radio.iff.mode1 = 12;
         radio.iff.mode3 = 4321;
@@ -76,6 +76,7 @@ public class NetworkMessageDecodeTests
         Assert.AreEqual("anarc51bx", decoded.Client.RadioInfo.radios[1].Name); // Name is normalised on set
         Assert.AreEqual(1, decoded.Client.Seat);
         Assert.AreEqual(41.75, decoded.Client.LatLngPosition.lng);
+        Assert.AreEqual(-6f, decoded.Client.RadioInfo.ambient.GainOffsetDB);
     }
 
     [TestMethod]

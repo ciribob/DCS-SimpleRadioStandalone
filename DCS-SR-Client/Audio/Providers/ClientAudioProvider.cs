@@ -1,4 +1,4 @@
-﻿using System;
+using System;
 using System.Collections.Generic;
 using Ciribob.DCS.SimpleRadio.Standalone.Common.Audio.Models;
 using Ciribob.DCS.SimpleRadio.Standalone.Common.Models.Player;
@@ -6,9 +6,12 @@ using Ciribob.DCS.SimpleRadio.Standalone.Common.Settings;
 using Ciribob.DCS.SimpleRadio.Standalone.Common.Audio.Dsp;
 using Ciribob.DCS.SimpleRadio.Standalone.Common.Helpers;
 using Ciribob.DCS.SimpleRadio.Standalone.Common.Audio.Providers;
+using Ciribob.DCS.SimpleRadio.Standalone.Common.Audio.Utility;
 using Ciribob.DCS.SimpleRadio.Standalone.Common;
 using System.Numerics.Tensors;
 using Ciribob.DCS.SimpleRadio.Standalone.Common.Models;
+using Ciribob.DCS.SimpleRadio.Standalone.Common.Network.Singletons;
+using NAudio.Effects;
 
 namespace Ciribob.DCS.SimpleRadio.Standalone.Client.Audio.Providers;
 
@@ -21,22 +24,26 @@ public sealed class ClientAudioProvider : AudioProvider, IDisposable
 
     private readonly JitterBufferProviderInterface jitter;
     private readonly AmbientProvider ambientProvider;
-    private readonly SpeechRmsTracker speechRmsTracker;
+    private readonly AudioLevelTracker voiceLevelTracker;
 
     private readonly Func<int, ITransmissionFrameSink> receiverLocator;
+
+    private StationModel _station;
+    private IAudioEffect _voicePreMic;
 
     private bool ambientCockpitEffectEnabled = true;
 
     private bool ambientCockpitIntercomEffectEnabled = true;
+    private float radioEffectsRatio = 1.0f;
     private bool disposedValue;
 
     //   private readonly WaveFileWriter waveWriter;
-    public ClientAudioProvider(Func<int, ITransmissionFrameSink> receiverLocator)
+    public ClientAudioProvider(double ambientOffset, Func<int, ITransmissionFrameSink> receiverLocator)
     {
         var waveFormat = Constants.OutputWaveFormat;
         jitter = new(waveFormat);
-        ambientProvider = new AmbientProvider(waveFormat);
-        speechRmsTracker = new SpeechRmsTracker(waveFormat.SampleRate);
+        ambientProvider = new AmbientProvider(waveFormat, ambientOffset);
+        voiceLevelTracker = new AudioLevelTracker(waveFormat.SampleRate, useVoiceActivity: true, minLevelDb: -90f);
         this.receiverLocator = receiverLocator;
 
         var profileStore = GlobalSettingsStore.Instance.ProfileSettingsStore;
@@ -45,6 +52,7 @@ public sealed class ClientAudioProvider : AudioProvider, IDisposable
         // Initial settings.
         OnProfileSettingChanged(profileStore, new(ProfileSettingsKeys.AmbientCockpitNoiseEffect, profileStore.GetClientSettingBool(ProfileSettingsKeys.AmbientCockpitNoiseEffect)));
         OnProfileSettingChanged(profileStore, new(ProfileSettingsKeys.AmbientCockpitIntercomNoiseEffect, profileStore.GetClientSettingBool(ProfileSettingsKeys.AmbientCockpitIntercomNoiseEffect)));
+        OnProfileSettingChanged(profileStore, new(ProfileSettingsKeys.RadioEffectsRatio, profileStore.GetClientSettingFloat(ProfileSettingsKeys.RadioEffectsRatio)));
     }
 
     private void OnProfileSettingChanged(object store, ProfileSettingsStore.SettingChangedEventArgs e)
@@ -57,14 +65,42 @@ public sealed class ClientAudioProvider : AudioProvider, IDisposable
             case ProfileSettingsKeys.AmbientCockpitIntercomNoiseEffect:
                 ambientCockpitIntercomEffectEnabled = (bool)e.Value;
                 break;
+            case ProfileSettingsKeys.RadioEffectsRatio:
+                radioEffectsRatio = Math.Clamp((float)e.Value, 0f, 1f);
+                break;
         }
     }
 
     public override void AddClientAudioSamples(ClientAudio audio)
     {
+        var station = ResolveStation(audio.ClientGuid, audio.OriginalClientGuid, audio.Ambient);
+        _ = ambientProvider.PrepareAsync(station);
+
         jitter.AddSamples(audio);
 
         LastUpdate = DateTime.Now.Ticks;
+    }
+
+    private static StationModel ResolveStation(Guid guid, Guid originalClientGuid, Ambient ambient)
+    {
+        var seat = 0;
+        var resolvedGuid = guid != Guid.Empty ? guid : originalClientGuid;
+        if (resolvedGuid != Guid.Empty &&
+            ConnectedClientsSingleton.Instance.Clients.TryGetValue(resolvedGuid, out var client))
+        {
+            seat = client.Seat;
+        }
+
+        return StationModelFactory.Instance.Get(ambient?.abType ?? "", seat);
+    }
+
+    private void EnsureStation(StationModel station)
+    {
+        if (ReferenceEquals(_station, station))
+            return;
+
+        _station = station;
+        _voicePreMic = station.CreateVoicePreMicEffect();
     }
 
     private void AddEncryptionFailureEffect(Span<float> pcmAudio)
@@ -93,12 +129,28 @@ public sealed class ClientAudioProvider : AudioProvider, IDisposable
         
         // Preprocess phase - coherent across all receivers, this is what happened on the *sender* side
         // (ie what the mic picked up).
+        var station = ResolveStation(frame.Descriptor.Guid, frame.Descriptor.OriginalClientGuid, frame.Descriptor.Ambient);
+        EnsureStation(station);
 
-        speechRmsTracker.Process(frame.Voice.Span);
+        using var processedVoice = new PooledArray<float>(frame.Voice.Length);
+        frame.Voice.Span.CopyTo(processedVoice.Span);
+        if (radioEffectsRatio >= 1f)
+        {
+            _voicePreMic.Process(processedVoice.Span);
+        }
+        else if (radioEffectsRatio > 0f)
+        {
+            using var filteredVoice = new PooledArray<float>(frame.Voice.Length);
+            frame.Voice.Span.CopyTo(filteredVoice.Span);
+            _voicePreMic.Process(filteredVoice.Span);
+            WetDryBlendHelper.Blend(frame.Voice.Span, filteredVoice.Span, radioEffectsRatio, processedVoice.Span);
+        }
+
+        voiceLevelTracker.Process(processedVoice.Span);
 
         // Always compute and advance ambient, so that it's coherent.
         using var ambientBuffer = new PooledArray<float>(frame.Voice.Length);
-        ambientProvider.Render(frame.Descriptor.Ambient, speechRmsTracker.RmsLinear, ambientBuffer.Span);
+        ambientProvider.Render(station, frame.Descriptor.Ambient, voiceLevelTracker.RmsLinear, ambientBuffer.Span);
 
         // Now fan-out to the sinks.
         var resolver = this.receiverLocator;
@@ -117,14 +169,21 @@ public sealed class ClientAudioProvider : AudioProvider, IDisposable
                 var audio = new PooledArray<float>(frame.Voice.Length);
                 if (receiver.Decryptable)
                 {
-                    var wantsAmbient = ambientCockpit && receiver.Modulation != Modulation.MIDS && (receiver.Modulation != Modulation.INTERCOM || ambientIntercom);
-                    if (wantsAmbient)
+                    if (receiver.NoAudioEffects)
                     {
-                        TensorPrimitives.Add(frame.Voice.Span, ambientBuffer.Span, audio.Span);
+                        frame.Voice.Span.CopyTo(audio.Span);
                     }
                     else
                     {
-                        frame.Voice.Span.CopyTo(audio.Span);
+                        var wantsAmbient = ambientCockpit && receiver.Modulation != Modulation.MIDS && (receiver.Modulation != Modulation.INTERCOM || ambientIntercom);
+                        if (wantsAmbient)
+                        {
+                            TensorPrimitives.Add(processedVoice.Span, ambientBuffer.Span, audio.Span);
+                        }
+                        else
+                        {
+                            processedVoice.Span.CopyTo(audio.Span);
+                        }
                     }
                 }
                 else

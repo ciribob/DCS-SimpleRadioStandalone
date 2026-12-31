@@ -32,6 +32,11 @@ namespace Ciribob.DCS.SimpleRadio.Standalone.Common.Audio.Providers
         public bool Enabled { get; set; } = true;
         public bool Active => Enabled && Effect.Loaded;
 
+        public void Seek(int sampleOffset)
+        {
+            var length = Effect?.AudioEffectFloat?.Length ?? 0;
+            Position = length > 0 ? ((sampleOffset % length) + length) % length : 0;
+        }
 
         private int Position { get; set; } = 0;
 

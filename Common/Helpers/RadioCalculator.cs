@@ -19,9 +19,6 @@ public class RadioCalculator
     public static readonly int RxAntennaGainDbi = 0;
     public static readonly int TxAntennaGainDbi = 0;
 
-    //From https://tsc-60.cellmail.com/tsc-60/TSC-118/rtn_ncs_products_arc164_pdf.pdf
-    // AN/ARC-164 UHF Airborne Radio
-    public static readonly double RXSensitivityDbm = -90;
     public const double DefaultReceiverBandwidthHz = 4500;
     #endregion Transceiver defaults
 

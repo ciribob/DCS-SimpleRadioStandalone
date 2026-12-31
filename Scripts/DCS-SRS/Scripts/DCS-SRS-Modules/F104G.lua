@@ -53,9 +53,9 @@ local function exportRadioF104G(_data, SR)
     _data.control = 0
 
     if SR.getAmbientVolumeEngine() > 10 then
-        _data.ambient = { vol = 0.2, abType = 'jet' }
+        _data.ambient = { gainOffsetdB = 2.5, abType = 'jet' }
     else
-        _data.ambient = { vol = 0, abType = 'jet' }
+        _data.ambient = { abType = 'jet' }
     end
 
     return _data

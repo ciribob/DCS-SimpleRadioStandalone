@@ -59,10 +59,10 @@ local function exportRadioPUCARA(_data, SR)
 
     if SR.getAmbientVolumeEngine()  > 10 then
         -- engine on
-        _data.ambient = {vol = 0.15,  abType = 'jet' }
+        _data.ambient = {gainOffsetdB = 0,  abType = 'jet' }
     else
         -- engine off
-        _data.ambient = {vol = 0, abType = 'jet' }
+        _data.ambient = {abType = 'jet' }
     end
      
     return _data

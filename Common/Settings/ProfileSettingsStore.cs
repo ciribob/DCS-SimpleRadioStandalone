@@ -7,6 +7,7 @@ using System.Linq;
 using System.Text;
 using System.Threading;
 using Ciribob.DCS.SimpleRadio.Standalone.Common.Audio.Models;
+using Ciribob.DCS.SimpleRadio.Standalone.Common.Models.Player;
 using Ciribob.DCS.SimpleRadio.Standalone.Common.Settings.Input;
 using NLog;
 using SharpConfig;
@@ -15,10 +16,14 @@ namespace Ciribob.DCS.SimpleRadio.Standalone.Common.Settings;
 
 public class ProfileSettingsStore : ObservableSettingsStore<ProfileSettingsKeys>
 {
+    public const int CurrentVersion = 1;
+    private const string LegacyAmbientVolumeKey = "AmbientCockpitNoiseEffectVolume";
+
     private readonly Lock _lock = new();
 
     public static readonly Dictionary<string, string> DefaultSettingsProfileSettings = new()
     {
+        { ProfileSettingsKeys.Version.ToString(), "0" },
         { ProfileSettingsKeys.RadioEffectsRatio.ToString(), "1.0" },
         { ProfileSettingsKeys.RadioEffectsClipping.ToString(), "false" },
 
@@ -67,9 +72,7 @@ public class ProfileSettingsStore : ObservableSettingsStore<ProfileSettingsKeys>
         { ProfileSettingsKeys.RotaryStyleIncrement.ToString(), "false" },
 
         { ProfileSettingsKeys.AmbientCockpitNoiseEffect.ToString(), "true" },
-        {
-            ProfileSettingsKeys.AmbientCockpitNoiseEffectVolume.ToString(), "1.0"
-        }, //relative volume as the incoming volume is variable
+        { ProfileSettingsKeys.AmbientCockpitNoiseEffectGainDb.ToString(), "0" },
         { ProfileSettingsKeys.AmbientCockpitIntercomNoiseEffect.ToString(), "false" },
         { ProfileSettingsKeys.DisableExpansionRadios.ToString(), "false" },
 
@@ -120,19 +123,20 @@ public class ProfileSettingsStore : ObservableSettingsStore<ProfileSettingsKeys>
         var profiles = GetProfiles();
         foreach (var profile in profiles)
         {
+            var profileFile = GetProfileCfgFileName(profile);
             Configuration _configuration = null;
             try
             {
                 var count = 0;
-                while (GlobalSettingsStore.IsFileLocked(new FileInfo(Path + GetProfileCfgFileName(profile))) &&
+                while (GlobalSettingsStore.IsFileLocked(new FileInfo(Path + profileFile)) &&
                        count < 10)
                 {
                     Thread.Sleep(200);
                     count++;
                 }
 
-                _configuration = Configuration.LoadFromFile(Path + GetProfileCfgFileName(profile));
-                InputConfigs[GetProfileCfgFileName(profile)] = _configuration;
+                _configuration = Configuration.LoadFromFile(Path + profileFile);
+                InputConfigs[profileFile] = _configuration;
 
                 var inputProfile = new Dictionary<InputBinding, InputDevice>();
                 InputProfiles[GetProfileName(profile)] = inputProfile;
@@ -144,7 +148,8 @@ public class ProfileSettingsStore : ObservableSettingsStore<ProfileSettingsKeys>
                     if (device != null) inputProfile[bind] = device;
                 }
 
-                _configuration.SaveToFile(Path + GetProfileCfgFileName(profile), new UTF8Encoding(false, true));
+                _configuration.SaveToFile(Path + profileFile, new UTF8Encoding(false, true));
+                UpgradeProfileSettings(profileFile, _configuration);
             }
             catch (FileNotFoundException)
             {
@@ -162,21 +167,113 @@ public class ProfileSettingsStore : ObservableSettingsStore<ProfileSettingsKeys>
                 _configuration = new Configuration();
                 var inputProfile = new Dictionary<InputBinding, InputDevice>();
                 InputProfiles[GetProfileName(profile)] = inputProfile;
-                InputConfigs[GetProfileCfgFileName(profile)] = new Configuration();
-                _configuration.SaveToFile(Path + GetProfileCfgFileName(profile), new UTF8Encoding(false, true));
+                InputConfigs[profileFile] = _configuration;
+                SetProfileVersion(_configuration, CurrentVersion);
+                _configuration.SaveToFile(Path + profileFile, new UTF8Encoding(false, true));
             }
         }
 
         //add default
         if (!InputProfiles.ContainsKey(GetProfileName("default")))
         {
-            InputConfigs[GetProfileCfgFileName("default")] = new Configuration();
+            var defaultProfileFile = GetProfileCfgFileName("default");
+            var configuration = new Configuration();
+            InputConfigs[defaultProfileFile] = configuration;
 
             var inputProfile = new Dictionary<InputBinding, InputDevice>();
             InputProfiles[GetProfileName("default")] = inputProfile;
 
-            InputConfigs[GetProfileCfgFileName("default")].SaveToFile(GetProfileCfgFileName("default"), new UTF8Encoding(false, true));
+            SetProfileVersion(configuration, CurrentVersion);
+            configuration.SaveToFile(Path + defaultProfileFile, new UTF8Encoding(false, true));
         }
+    }
+
+    private void UpgradeProfileSettings(string profileFile, Configuration configuration)
+    {
+        var initialVersion = GetProfileVersion(configuration);
+        var loadedVersion = initialVersion;
+
+        if (loadedVersion == 0)
+        {
+            MigrateAmbientVolumeSetting(configuration);
+            SetProfileVersion(configuration, 1);
+            loadedVersion = 1;
+        }
+
+        if (loadedVersion != initialVersion)
+            configuration.SaveToFile(Path + profileFile, new UTF8Encoding(false, true));
+    }
+
+    private void MigrateAmbientVolumeSetting(Configuration configuration)
+    {
+        if (!configuration.Contains("Client Settings"))
+            return;
+
+        var section = configuration["Client Settings"];
+        if (!section.Contains(LegacyAmbientVolumeKey))
+            return;
+
+        var oldSetting = section[LegacyAmbientVolumeKey];
+        var gainDb = 0f;
+        if (!float.TryParse(oldSetting.RawValue, NumberStyles.Float, CultureInfo.InvariantCulture,
+                out var oldLinear) || !float.IsFinite(oldLinear))
+        {
+            Logger.Warn(
+                $"Profile ambient volume setting \"{oldSetting.RawValue}\" is invalid; migrating to {gainDb} dB");
+        }
+        else
+        {
+            gainDb = LegacyAmbientVolumeToGainDb(oldLinear);
+        }
+
+        var newKey = ProfileSettingsKeys.AmbientCockpitNoiseEffectGainDb.ToString();
+        if (section.Contains(newKey))
+            section[newKey].FloatValue = gainDb;
+        else
+            section.Add(new SharpConfig.Setting(newKey, gainDb));
+
+        section.Remove(oldSetting);
+    }
+
+    internal static float LegacyAmbientVolumeToGainDb(float linearVolume)
+    {
+        if (!float.IsFinite(linearVolume))
+            return 0f;
+        if (linearVolume <= 0f)
+            return Ambient.MinUserGainDb;
+
+        return Math.Clamp((float)(20d * Math.Log10(linearVolume)),
+            Ambient.MinUserGainDb,
+            Ambient.MaxUserGainDb);
+    }
+
+    private static int GetProfileVersion(Configuration configuration)
+    {
+        if (!configuration.Contains("Client Settings"))
+            return 0;
+
+        var section = configuration["Client Settings"];
+        var versionKey = ProfileSettingsKeys.Version.ToString();
+        if (!section.Contains(versionKey))
+            return 0;
+
+        return int.TryParse(section[versionKey].RawValue, NumberStyles.Integer, CultureInfo.InvariantCulture,
+            out var version)
+            ? version
+            : 0;
+    }
+
+    private static void SetProfileVersion(Configuration configuration, int version)
+    {
+        if (!configuration.Contains("Client Settings"))
+            configuration.Add("Client Settings");
+
+        var section = configuration["Client Settings"];
+        var versionKey = ProfileSettingsKeys.Version.ToString();
+        if (section.Contains(versionKey))
+            section[versionKey].IntValue = version;
+        else
+            section.Add(new SharpConfig.Setting(versionKey, version));
     }
 
     public string CurrentProfileName
@@ -202,7 +299,9 @@ public class ProfileSettingsStore : ObservableSettingsStore<ProfileSettingsKeys>
         foreach (var (name, defaultValue) in DefaultSettingsProfileSettings)
         {
             var key = Enum.Parse<ProfileSettingsKeys>(name);
-            if (bool.TryParse(defaultValue, out _))
+            if (key == ProfileSettingsKeys.Version)
+                Notify(key, GetClientSettingInt(key));
+            else if (bool.TryParse(defaultValue, out _))
                 Notify(key, GetClientSettingBool(key));
             else if (float.TryParse(defaultValue, NumberStyles.Float, CultureInfo.InvariantCulture, out _))
                 Notify(key, GetClientSettingFloat(key));
@@ -247,7 +346,9 @@ public class ProfileSettingsStore : ObservableSettingsStore<ProfileSettingsKeys>
 
         _globalSettings.SetClientSetting(GlobalSettingsKeys.SettingsProfiles, profiles.ToArray());
 
-        InputConfigs[GetProfileCfgFileName(profileName)] = new Configuration();
+        var configuration = new Configuration();
+        SetProfileVersion(configuration, CurrentVersion);
+        InputConfigs[GetProfileCfgFileName(profileName)] = configuration;
 
         var inputProfile = new Dictionary<InputBinding, InputDevice>();
         InputProfiles[GetProfileName(profileName)] = inputProfile;
@@ -364,6 +465,24 @@ public class ProfileSettingsStore : ObservableSettingsStore<ProfileSettingsKeys>
         return setting;
     }
 
+    public int GetClientSettingInt(ProfileSettingsKeys key)
+    {
+        if (_settingsCache.TryGetValue(key.ToString(), out var val))
+        {
+            if (val == null) return 0;
+            return (int)val;
+        }
+
+        var setting = GetSetting("Client Settings", key.ToString());
+        if (string.IsNullOrEmpty(setting.RawValue))
+            return 0;
+
+        var intValue = setting.IntValue;
+        _settingsCache[key.ToString()] = intValue;
+
+        return intValue;
+    }
+
     public float GetClientSettingFloat(ProfileSettingsKeys key)
     {
         if (_settingsCache.TryGetValue(key.ToString(), out var val))
@@ -392,6 +511,14 @@ public class ProfileSettingsStore : ObservableSettingsStore<ProfileSettingsKeys>
 
 
     public void SetClientSettingBool(ProfileSettingsKeys key, bool value)
+    {
+        SetSetting("Client Settings", key.ToString(), value);
+
+        _settingsCache.TryRemove(key.ToString(), out var res);
+        Notify(key, value);
+    }
+
+    public void SetClientSettingInt(ProfileSettingsKeys key, int value)
     {
         SetSetting("Client Settings", key.ToString(), value);
 
@@ -510,6 +637,7 @@ public class ProfileSettingsStore : ObservableSettingsStore<ProfileSettingsKeys>
     {
         var config = Configuration.LoadFromFile(Path + GetProfileCfgFileName(profileToCopy));
         InputConfigs[GetProfileCfgFileName(profileName)] = config;
+        UpgradeProfileSettings(GetProfileCfgFileName(profileName), config);
 
         var inputProfile = new Dictionary<InputBinding, InputDevice>();
         InputProfiles[GetProfileName(profileName)] = inputProfile;

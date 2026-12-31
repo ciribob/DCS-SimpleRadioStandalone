@@ -111,7 +111,7 @@ internal class AudioPreview
 
             //add final volume boost to all mixed audio
             _volumeSampleProvider = new VolumeSampleProviderWithPeak(filter,
-                peak => { SpeakerMax = (float)VolumeConversionHelper.ConvertFloatToDB(peak); })
+                peak => { SpeakerMax = (float)VolumeConversionHelper.ConvertFloatToDB(MathF.Abs(peak)); })
             {
                 Volume = SpeakerBoost
             };

@@ -55,14 +55,14 @@ local function exportRadioKA50(_data, SR)
         local _door = SR.getButtonPosition(38)
 
         if _door > 0.2 then 
-            _data.ambient = {vol = 0.3,  abType = 'ka50' }
+            _data.ambient = {gainOffsetdB = 6,  abType = 'ka50' }
         else
-            _data.ambient = {vol = 0.15,  abType = 'ka50' }
+            _data.ambient = {gainOffsetdB = 0,  abType = 'ka50' }
         end 
     
     else
         -- engine off
-        _data.ambient = {vol = 0, abType = 'ka50' }
+        _data.ambient = {abType = 'ka50' }
     end
 
     return _data

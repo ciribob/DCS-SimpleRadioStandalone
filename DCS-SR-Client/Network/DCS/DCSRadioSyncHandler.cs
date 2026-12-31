@@ -297,13 +297,6 @@ public class DCSRadioSyncHandler : IHandle<EAMConnectedMessage>, IHandle<EAMDisc
         playerRadioInfo.capabilities = message.capabilities;
         playerRadioInfo.ambient = message.ambient;
 
-        //round volume to nearest 10% to reduce messages?
-        //TODO move this out to be like position so its a special small update?
-        //TODO check this
-        playerRadioInfo.ambient.vol =
-            message.ambient
-                .vol; // (float)(Math.Round(playerRadioInfo.ambient.vol / 10f, MidpointRounding.AwayFromZero) * 10.0f);
-
         if (_globalSettings.ProfileSettingsStore.GetClientSettingBool(ProfileSettingsKeys.AlwaysAllowHotasControls))
         {
             message.control = DCSPlayerRadioInfo.RadioSwitchControls.HOTAS;

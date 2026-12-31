@@ -29,7 +29,6 @@ public class DCSPlayerRadioInfo
 
     public Ambient ambient = new()
     {
-        vol = 0.0f,
         abType = ""
     };
 
@@ -81,7 +80,6 @@ public class DCSPlayerRadioInfo
         latLng = new LatLngPosition();
         ambient = new Ambient
         {
-            vol = 1.0f,
             //  pitch = 1.0f,
             abType = ""
         };

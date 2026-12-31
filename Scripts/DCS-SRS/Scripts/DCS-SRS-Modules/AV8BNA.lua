@@ -196,14 +196,14 @@ end
         local _door = SR.getButtonPosition(38)
 
         if _door > 0.2 then 
-            _data.ambient = {vol = 0.35,  abType = 'av8bna' }
+            _data.ambient = {gainOffsetdB = 7.4,  abType = 'av8bna' }
         else
-            _data.ambient = {vol = 0.15,  abType = 'av8bna' }
+            _data.ambient = {gainOffsetdB = 0,  abType = 'av8bna' }
         end 
     
     else
         -- engine off
-        _data.ambient = {vol = 0, abType = 'av8bna' }
+        _data.ambient = {abType = 'av8bna' }
     end
 
     return _data

@@ -13,6 +13,18 @@ public partial class GainDBControl : UserControl
             new FrameworkPropertyMetadata((float)0)
         );
 
+    public static readonly DependencyProperty MinimumProperty =
+        DependencyProperty.Register(nameof(Minimum), typeof(float), typeof(GainDBControl),
+            new PropertyMetadata(-100f));
+
+    public static readonly DependencyProperty MaximumProperty =
+        DependencyProperty.Register(nameof(Maximum), typeof(float), typeof(GainDBControl),
+            new PropertyMetadata(60f));
+
+    public static readonly DependencyProperty TickFrequencyProperty =
+        DependencyProperty.Register(nameof(TickFrequency), typeof(double), typeof(GainDBControl),
+            new PropertyMetadata(10d));
+
     public GainDBControl()
     {
         InitializeComponent();
@@ -26,5 +38,23 @@ public partial class GainDBControl : UserControl
             var val = (float)GetValue(GainSliderDependencyProperty);
             return val;
         }
+    }
+
+    public float Minimum
+    {
+        get => (float)GetValue(MinimumProperty);
+        set => SetValue(MinimumProperty, value);
+    }
+
+    public float Maximum
+    {
+        get => (float)GetValue(MaximumProperty);
+        set => SetValue(MaximumProperty, value);
+    }
+
+    public double TickFrequency
+    {
+        get => (double)GetValue(TickFrequencyProperty);
+        set => SetValue(TickFrequencyProperty, value);
     }
 }

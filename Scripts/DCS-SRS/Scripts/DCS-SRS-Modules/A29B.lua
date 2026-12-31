@@ -79,14 +79,14 @@ local function exportRadioA29B(_data, SR)
         local _door = SR.getButtonPosition(26)
 
         if _door > 0.2 then 
-            _data.ambient = {vol = 0.3,  abType = 'a29' }
+            _data.ambient = {gainOffsetdB = 6,  abType = 'a29' }
         else
-            _data.ambient = {vol = 0.15,  abType = 'a29' }
+            _data.ambient = {gainOffsetdB = 0,  abType = 'a29' }
         end 
     
     else
         -- engine off
-        _data.ambient = {vol = 0, abType = 'a29' }
+        _data.ambient = {abType = 'a29' }
     end
 
     return _data

@@ -232,7 +232,7 @@ two entries; a real message always contains 11:
     "AllowRecord": true,
     "Seat": 1,
     "RadioInfo": {
-      "ambient": { "abType": "FA18", "vol": 0.5 },
+      "ambient": { "abType": "FA18", "vol": 0.5, "gainOffsetdB": -2.5 },
       "iff": { "control": 2, "mic": -1, "mode1": -1, "mode2": -1, "mode3": -1, "mode4": false, "status": 0 },
       "radios": [
         { "IntercomUnitId": 0, "Model": "", "Name": "", "enc": false, "encKey": 0, "freq": 1, "modulation": 2, "retransmit": false, "secFreq": 1 },
@@ -257,7 +257,7 @@ two entries; a real message always contains 11:
 
 | Member | Type | Meaning |
 | --- | --- | --- |
-| `ambient` | object | Ambient audio: `{ "abType": string, "vol": number }`. |
+| `ambient` | object | Ambient audio: `{ "abType": string, "vol": number, "gainOffsetdB"?: number }`. `gainOffsetdB` is an offset from the receiver station profile's ambient reference and takes precedence when present. Current DCS Lua senders emit `gainOffsetdB` directly. Legacy senders may provide only `vol`; it falls back to `20 * log10(vol / 0.15)` dB, clamped to `[-60, 40]`. Senders that also need compatibility with older clients should emit both fields. The final ambient level is capped at `0` dB relative to speech. |
 | `iff` | object | Transponder state (see below). |
 | `radios` | array | Exactly 11 radio objects. |
 | `unit` | string | DCS unit type, for example `FA-18C_hornet`. |

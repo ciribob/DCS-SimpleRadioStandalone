@@ -53,14 +53,14 @@ local function exportRadioFW190(_data, SR)
         local _door = SR.getButtonPosition(194)
 
         if _door > 0.1 then 
-            _data.ambient = {vol = 0.35,  abType = 'fw190' }
+            _data.ambient = {gainOffsetdB = 7.4,  abType = 'fw190' }
         else
-            _data.ambient = {vol = 0.15,  abType = 'fw190' }
+            _data.ambient = {gainOffsetdB = 0,  abType = 'fw190' }
         end 
     
     else
         -- engine off
-        _data.ambient = {vol = 0, abType = 'fw190' }
+        _data.ambient = {abType = 'fw190' }
     end
 
     return _data;

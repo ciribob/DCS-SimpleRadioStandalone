@@ -336,6 +336,12 @@ public class MainWindowViewModel : PropertyChangedBaseClass, IHandle<TCPClientSt
 
     public async Task HandleAsync(AutoConnectMessage message, CancellationToken cancellationToken)
     {
+        if (!_globalSettings.GetClientSettingBool(GlobalSettingsKeys.AutoConnect))
+        {
+            Logger.Info($"Ignoring auto connect message for {message.Address} as auto connect is not enabled");
+            return;
+        }
+
         if (IsConnected)
         {
             if (ServerAddress == message.Address)

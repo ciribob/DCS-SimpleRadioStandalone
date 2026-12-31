@@ -31,6 +31,9 @@ namespace Ciribob.DCS.SimpleRadio.Standalone.Common.Audio.Providers
         // follows a slower reference so it tracks phrase loudness without pumping.
         private static readonly TimeSpan ReferenceAttack = TimeSpan.FromSeconds(0.25);
         private static readonly TimeSpan ReferenceRelease = TimeSpan.FromSeconds(1.0);
+        // Wait for the voice tracker's first envelope to settle before accepting
+        // its measured level as the ambient reference.
+        private static readonly TimeSpan InitialReferenceSettle = TimeSpan.FromMilliseconds(100);
         // Smoothly duck from the open-mic fallback level once the first measured
         // voice level replaces it.
         private static readonly TimeSpan InitialReferenceDuck = TimeSpan.FromSeconds(0.05);
@@ -50,6 +53,9 @@ namespace Ciribob.DCS.SimpleRadio.Standalone.Common.Audio.Providers
         private float _lastLinearGain;
         private float _duckStartGain;
         private float _duckBlend;
+        private TimeSpan _pendingVoiceReferenceElapsed;
+        private float _pendingVoiceReferenceRms;
+        private bool _hasPendingVoiceReference;
         private bool _hasMeasuredVoiceReference;
         private bool _hasRenderedGain;
         private bool _gainPrimed;
@@ -109,6 +115,12 @@ namespace Ciribob.DCS.SimpleRadio.Standalone.Common.Audio.Providers
             {
                 _station = station;
                 _ambientPreMic = station?.CreateAmbientPreMicEffect();
+                if (!_hasMeasuredVoiceReference)
+                {
+                    _hasPendingVoiceReference = false;
+                    _pendingVoiceReferenceElapsed = TimeSpan.Zero;
+                    _pendingVoiceReferenceRms = 0f;
+                }
             }
 
             var desiredType = station?.AmbientTrack;
@@ -159,14 +171,30 @@ namespace Ciribob.DCS.SimpleRadio.Standalone.Common.Audio.Providers
             {
                 if (!_hasMeasuredVoiceReference)
                 {
-                    _hasMeasuredVoiceReference = true;
-                    if (_hasRenderedGain && _lastLinearGain > 0f)
+                    if (!_hasPendingVoiceReference)
                     {
-                        _duckStartGain = _lastLinearGain;
-                        _duckBlend = 1f;
+                        _hasPendingVoiceReference = true;
+                        _pendingVoiceReferenceElapsed = TimeSpan.Zero;
+                        _pendingVoiceReferenceRms = voiceReferenceRms;
+                    }
+                    else
+                    {
+                        _pendingVoiceReferenceRms = Math.Max(_pendingVoiceReferenceRms, voiceReferenceRms);
                     }
 
-                    _smoothedVoiceReferenceRms = voiceReferenceRms;
+                    _pendingVoiceReferenceElapsed += frameDuration;
+                    if (_pendingVoiceReferenceElapsed >= InitialReferenceSettle)
+                    {
+                        _hasPendingVoiceReference = false;
+                        _hasMeasuredVoiceReference = true;
+                        if (_hasRenderedGain && _lastLinearGain > 0f)
+                        {
+                            _duckStartGain = _lastLinearGain;
+                            _duckBlend = 1f;
+                        }
+
+                        _smoothedVoiceReferenceRms = _pendingVoiceReferenceRms;
+                    }
                 }
                 else
                 {

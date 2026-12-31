@@ -55,12 +55,16 @@ public class AmbientProviderTests
             frameRms[i] = CalculateRms(buffer);
         }
 
-        // First speech frame starts ducking immediately, but does not jump to the target.
+        // The ~100 ms settle window keeps the fallback reference for the first frames.
         var targetRms = fallbackRms * measuredReference / AmbientProvider.DefaultVoiceReferenceRms;
-        Assert.IsTrue(frameRms[0] < fallbackRms * 0.9f,
-            $"Ambient did not start ducking: first={frameRms[0]}, fallback={fallbackRms}");
-        Assert.IsTrue(frameRms[0] > targetRms * 1.5f,
-            $"Ambient jumped straight to target: first={frameRms[0]}, target={targetRms}");
+        Assert.AreEqual(fallbackRms, frameRms[0], fallbackRms * 0.02f);
+        Assert.AreEqual(fallbackRms, frameRms[1], fallbackRms * 0.02f);
+
+        // Once settled, ducking starts smoothly, but does not jump to the target.
+        Assert.IsTrue(frameRms[2] < fallbackRms * 0.9f,
+            $"Ambient did not start ducking: first={frameRms[2]}, fallback={fallbackRms}");
+        Assert.IsTrue(frameRms[2] > targetRms * 1.5f,
+            $"Ambient jumped straight to target: first={frameRms[2]}, target={targetRms}");
 
         for (var i = 1; i < frameRms.Length; i++)
         {
@@ -69,10 +73,43 @@ public class AmbientProviderTests
         }
 
         // The ~100 ms duck reaches the measured reference well within the old half second.
-        Assert.AreEqual(targetRms, frameRms[5], targetRms * 0.1f,
-            $"Ambient had not settled after the duck: got={frameRms[5]}, target={targetRms}");
+        Assert.AreEqual(targetRms, frameRms[8], targetRms * 0.1f,
+            $"Ambient had not settled after the duck: got={frameRms[8]}, target={targetRms}");
         Assert.AreEqual(targetRms, frameRms[^1], targetRms * 0.02f,
             $"Ambient final level did not match measured reference: got={frameRms[^1]}, target={targetRms}");
+    }
+
+    [TestMethod]
+    public async Task Render_RisingFirstMeasurement_UsesSettledMaximumWithoutDip()
+    {
+        using var setup = new AmbientProviderSetup();
+        await setup.Provider.PrepareAsync(setup.Station);
+        var buffer = new float[FrameSamples];
+
+        setup.Provider.Render(setup.Station, setup.Ambient, 0f, buffer);
+        setup.Provider.Render(setup.Station, setup.Ambient, 0f, buffer);
+        var fallbackRms = CalculateRms(buffer);
+
+        var lowFirstFrame = 0.005f;
+        var settledReference = 0.04f;
+        var targetRms = fallbackRms * settledReference / AmbientProvider.DefaultVoiceReferenceRms;
+        var frameRms = new float[20];
+        for (var i = 0; i < frameRms.Length; i++)
+        {
+            setup.Provider.Render(setup.Station, setup.Ambient, i == 0 ? lowFirstFrame : settledReference, buffer);
+            frameRms[i] = CalculateRms(buffer);
+        }
+
+        Assert.AreEqual(fallbackRms, frameRms[0], fallbackRms * 0.02f);
+        Assert.AreEqual(fallbackRms, frameRms[1], fallbackRms * 0.02f);
+        for (var i = 2; i < frameRms.Length; i++)
+        {
+            Assert.IsTrue(frameRms[i] >= targetRms * 0.95f,
+                $"Ambient dipped below the settled target at frame {i}: got={frameRms[i]}, target={targetRms}");
+        }
+
+        Assert.AreEqual(targetRms, frameRms[^1], targetRms * 0.02f,
+            $"Ambient final level did not match the settled reference: got={frameRms[^1]}, target={targetRms}");
     }
 
     [TestMethod]

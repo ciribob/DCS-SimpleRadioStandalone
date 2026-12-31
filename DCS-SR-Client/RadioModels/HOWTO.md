@@ -5,6 +5,23 @@ Each json file in the list maps to a radio model.
 The name of the file is the preset name, mapped through the `model` entry in the lua.
 A blank or missing `model` entry is treated as the default ARC-210 radio; explicit `intercom` (or intercom-like modulation) uses the intercom model.
 
+Radio model files use schema version `2`:
+
+```json
+{
+    "version": 2
+}
+```
+
+Version 2 `txEffect` contains the radio's own effects only. Microphone processing belongs to the station's `voicePreMic` profile and must not be duplicated at the start of `txEffect`.
+
+Version 1 custom files are migrated in memory when loaded; the file on disk is not rewritten:
+- A leading legacy microphone filter stage (`highpass`, `peak`, `lowpass`) is removed from `txEffect` so it is not applied twice.
+- Missing `rxSensitivityDbm`/`rxNoiseFloorDbm` come from the same-name bundled model when available; otherwise they are derived from legacy `noiseGain` using `rxNoiseFloorDbm = noiseGain - 72.7` and `rxSensitivityDbm = rxNoiseFloorDbm + 10`.
+- A warning naming the migrated file is logged.
+
+Files with a version newer than `2` are skipped with an error.
+
 ## Receiver specification
 
 Each radio model defines its receiver sensitivity and input-referred noise floor in dBm:
@@ -25,7 +42,7 @@ noiseFloorDbm = 10 * log10(InnerNoise² / 50 / 0.001)
 sensitivityDbm = noiseFloorDbm + 10
 ```
 
-The `noiseGain` field is legacy and ignored by receiver noise calculations.
+The `noiseGain` field is legacy in version 2 files and ignored by receiver noise calculations. Version 1 files use it only as the migration fallback described above.
 
 ## Available effects
 ### Gain

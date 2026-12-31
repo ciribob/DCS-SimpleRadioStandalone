@@ -345,6 +345,8 @@ namespace Ciribob.DCS.SimpleRadio.Standalone.Common.Audio.Models
 
     public class RadioModelFactory
     {
+        public const int CurrentVersion = 2;
+
         private static readonly Logger Logger = LogManager.GetCurrentClassLogger();
         private static readonly RxRadioSpec DefaultRxSpec = new(
             DefaultRadioModels.DefaultSensitivityDbm,
@@ -352,28 +354,19 @@ namespace Ciribob.DCS.SimpleRadio.Standalone.Common.Audio.Models
         private static readonly RxRadioSpec DefaultIntercomRxSpec = new(
             DefaultRadioModels.DefaultIntercomSensitivityDbm,
             DefaultRadioModels.DefaultIntercomNoiseFloorDbm);
+        private readonly string _modelsFolder;
+        private readonly string _customFolder;
         private IReadOnlyDictionary<string, RadioModel> RadioModelTemplates { get; set; }
         private IReadOnlyDictionary<string, RxRadioSpec> RxSpecs { get; set; }
-        private string ModelsFolder
-        {
-            get
-            {
-                return Path.Combine(Directory.GetCurrentDirectory(), "RadioModels");
-            }
-        }
 
-        private string ModelsCustomFolder
-        {
-            get
-            {
-                return Path.Combine(Directory.GetCurrentDirectory(), "RadioModelsCustom");
-            }
-        }
+        public static RadioModelFactory Instance { get; } = new(
+            Path.Combine(Directory.GetCurrentDirectory(), "RadioModels"),
+            Path.Combine(Directory.GetCurrentDirectory(), "RadioModelsCustom"));
 
-        public static RadioModelFactory Instance { get; } = new();
-
-        private RadioModelFactory()
+        internal RadioModelFactory(string modelsFolder, string customFolder = null)
         {
+            _modelsFolder = modelsFolder;
+            _customFolder = customFolder;
             LoadTemplates();
         }
 
@@ -382,29 +375,110 @@ namespace Ciribob.DCS.SimpleRadio.Standalone.Common.Audio.Models
             return (name ?? string.Empty).Trim().ToLowerInvariant();
         }
 
+        private static bool TryGetExplicitRxSpec(RadioModel dto, out RxRadioSpec spec)
+        {
+            if (dto.RxSensitivityDbm is double sensitivity &&
+                dto.RxNoiseFloorDbm is double noiseFloor &&
+                double.IsFinite(sensitivity) &&
+                double.IsFinite(noiseFloor) &&
+                noiseFloor < sensitivity)
+            {
+                spec = new RxRadioSpec(sensitivity, noiseFloor);
+                return true;
+            }
+
+            spec = null;
+            return false;
+        }
+
         private static RxRadioSpec BuildRxSpec(string modelName, RadioModel dto)
         {
+            if (TryGetExplicitRxSpec(dto, out var spec))
+                return spec;
+
             if (dto.RxSensitivityDbm is double sensitivity &&
                 dto.RxNoiseFloorDbm is double noiseFloor &&
                 double.IsFinite(sensitivity) &&
                 double.IsFinite(noiseFloor))
             {
-                if (noiseFloor < sensitivity)
-                    return new RxRadioSpec(sensitivity, noiseFloor);
-
                 Logger.Warn(
                     $"Radio model \"{modelName}\" has rxNoiseFloorDbm ({noiseFloor}) >= rxSensitivityDbm ({sensitivity}); using default receiver specification.");
+            }
+            else
+            {
+                Logger.Warn(
+                    $"Radio model \"{modelName}\" is missing valid rxSensitivityDbm/rxNoiseFloorDbm; using default receiver specification.");
+            }
+
+            return DefaultRxSpec;
+        }
+
+        private static class V1
+        {
+            public const int Version = 1;
+            private const double NoiseFloorOffsetDb = -72.7;
+            private const double SensitivityMarginDb = 10;
+
+            public static void Migrate(RadioModel model, RadioModel sameNameCurrentTemplate)
+            {
+                var rxSpec = ResolveRxSpec(model, sameNameCurrentTemplate);
+                model.TxEffect = MigrateTxEffect(model.TxEffect);
+                model.RxSensitivityDbm = rxSpec.SensitivityDbm;
+                model.RxNoiseFloorDbm = rxSpec.NoiseFloorDbm;
+                model.Version = CurrentVersion;
+            }
+
+            private static RxRadioSpec ResolveRxSpec(RadioModel legacy, RadioModel sameNameCurrentTemplate)
+            {
+                if (TryGetExplicitRxSpec(legacy, out var explicitSpec))
+                    return explicitSpec;
+
+                if (sameNameCurrentTemplate != null &&
+                    TryGetExplicitRxSpec(sameNameCurrentTemplate, out var bundledSpec))
+                    return bundledSpec;
+
+                if (float.IsFinite(legacy.NoiseGain) && legacy.NoiseGain < 0f)
+                {
+                    var noiseFloorDbm = legacy.NoiseGain + NoiseFloorOffsetDb;
+                    return new RxRadioSpec(noiseFloorDbm + SensitivityMarginDb, noiseFloorDbm);
+                }
+
                 return DefaultRxSpec;
             }
 
-            Logger.Warn(
-                $"Radio model \"{modelName}\" is missing valid rxSensitivityDbm/rxNoiseFloorDbm; using default receiver specification.");
-            return DefaultRxSpec;
+            private static IEffect MigrateTxEffect(IEffect effect)
+            {
+                if (effect is ChainEffect chain &&
+                    chain.Effects.Length > 0 &&
+                    chain.Effects[0] is FiltersEffect firstStage &&
+                    IsLegacyMicrophoneFilterStage(firstStage))
+                {
+                    chain.Effects = chain.Effects.Length == 1
+                        ? Array.Empty<IEffect>()
+                        : chain.Effects[1..];
+                    return chain;
+                }
+
+                if (effect is FiltersEffect filters && IsLegacyMicrophoneFilterStage(filters))
+                    return new ChainEffect { Effects = Array.Empty<IEffect>() };
+
+                return effect;
+            }
+
+            private static bool IsLegacyMicrophoneFilterStage(FiltersEffect stage)
+            {
+                return stage.Filters is
+                [
+                    BiQuadHighPassFilter or FirstOrderHighPassFilter,
+                    BiQuadPeakingEQFilter,
+                    BiQuadLowPassFilter or FirstOrderLowPassFilter
+                ];
+            }
         }
 
         private void LoadTemplates()
         {
-            var modelsFolders = new List<string> { ModelsFolder, ModelsCustomFolder };
+            var modelsFolders = new[] { _modelsFolder, _customFolder };
             var loadedTemplates = new Dictionary<string, RadioModel>();
 
             var deserializerOptions = new JsonSerializerOptions
@@ -417,22 +491,48 @@ namespace Ciribob.DCS.SimpleRadio.Standalone.Common.Audio.Models
 
             foreach (var modelsFolder in modelsFolders)
             {
+                if (string.IsNullOrEmpty(modelsFolder) || !Directory.Exists(modelsFolder))
+                    continue;
+
                 try
                 {
                     var models = Directory.EnumerateFiles(modelsFolder, "*.json");
                     foreach (var modelFile in models)
                     {
                         var modelName = NormalizeName(Path.GetFileNameWithoutExtension(modelFile));
-                        using (var jsonFile = File.OpenRead(modelFile))
+                        using var jsonFile = File.OpenRead(modelFile);
+                        try
                         {
-                            try
+                            var model = JsonSerializer.Deserialize<RadioModel>(jsonFile, deserializerOptions);
+                            if (model == null)
+                                continue;
+
+                            if (model.Version > CurrentVersion)
                             {
-                                loadedTemplates[modelName] = JsonSerializer.Deserialize<RadioModel>(jsonFile, deserializerOptions);
+                                Logger.Error(
+                                    $"Radio preset file {modelFile} uses unsupported version {model.Version} (supported: {CurrentVersion}); skipping it.");
+                                continue;
                             }
-                            catch (Exception ex)
+
+                            if (model.Version == V1.Version)
                             {
-                                Logger.Error($"Unable to parse radio preset file {modelFile}", ex);
+                                loadedTemplates.TryGetValue(modelName, out var sameNameTemplate);
+                                V1.Migrate(model, sameNameTemplate);
+                                Logger.Warn(
+                                    $"Migrated legacy radio preset file {modelFile} from version 1 to {CurrentVersion} in memory.");
                             }
+                            else if (model.Version != CurrentVersion)
+                            {
+                                Logger.Error(
+                                    $"Radio preset file {modelFile} has unsupported version {model.Version} (supported: {CurrentVersion}); skipping it.");
+                                continue;
+                            }
+
+                            loadedTemplates[modelName] = model;
+                        }
+                        catch (Exception ex)
+                        {
+                            Logger.Error($"Unable to parse radio preset file {modelFile}", ex);
                         }
                     }
                 }
@@ -544,7 +644,7 @@ namespace Ciribob.DCS.SimpleRadio.Standalone.Common.Audio.Models
         // ARC-210 as default radio FX.
         public static Dto.RadioModel BuildArc210() => new()
         {
-            Version = 1,
+            Version = RadioModelFactory.CurrentVersion,
             NoiseGain = -33,
             RxSensitivityDbm = DefaultSensitivityDbm,
             RxNoiseFloorDbm = DefaultNoiseFloorDbm,
@@ -623,7 +723,7 @@ namespace Ciribob.DCS.SimpleRadio.Standalone.Common.Audio.Models
 
         public static Dto.RadioModel BuildIntercom() => new()
         {
-            Version = 1,
+            Version = RadioModelFactory.CurrentVersion,
             NoiseGain = -60,
             RxSensitivityDbm = DefaultIntercomSensitivityDbm,
             RxNoiseFloorDbm = DefaultIntercomNoiseFloorDbm,

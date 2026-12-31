@@ -15,9 +15,21 @@
           },
           {
             "$type": "peak",
+            "frequency": 1000,
+            "q": 1.2,
+            "gain": 8
+          },
+          {
+            "$type": "peak",
             "frequency": 2302,
             "q": 0.63,
             "gain": 13
+          },
+          {
+            "$type": "peak",
+            "frequency": 2600,
+            "q": 1.0,
+            "gain": -2
           },
           {
             "$type": "lowpass",

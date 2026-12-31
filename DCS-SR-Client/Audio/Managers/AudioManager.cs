@@ -39,7 +39,18 @@ namespace Ciribob.DCS.SimpleRadio.Standalone.Client.Audio.Managers;
 
 public class AudioManager : IHandle<SRClientUpdateMessage>, ITransmissionFrameSink
 {
+    private const ulong AmbientOffsetHashDomain = 0xA0761D6478BD642FUL;
+
     private static WaveFormat InputWaveFormat { get; } = WaveFormat.CreateIeeeFloatWaveFormat(Constants.MIC_SAMPLE_RATE, 1);
+
+    private static double GetAmbientOffset(Guid clientGuid)
+    {
+        // Use the top 53 hash bits (exact double significand) divided by 2^53 to get a
+        // uniform [0, 1) ambient start fraction, so different sender GUIDs start at
+        // different points in the loop.
+        return (clientGuid.DeterministicHash(AmbientOffsetHashDomain) >> 11) *
+            (1d / (1UL << 53));
+    }
     private static readonly Logger Logger = LogManager.GetCurrentClassLogger();
     private readonly AudioInputSingleton _audioInputSingleton = AudioInputSingleton.Instance;
     private readonly AudioOutputSingleton _audioOutputSingleton = AudioOutputSingleton.Instance;
@@ -239,7 +250,7 @@ public class AudioManager : IHandle<SRClientUpdateMessage>, ITransmissionFrameSi
 
     public void InitMicInput()
     {
-        _passThroughAudioProvider = new ClientAudioProvider(_ => this);
+        _passThroughAudioProvider = new ClientAudioProvider(GetAmbientOffset(_clientStateSingleton.Guid), _ => this);
         
         var device = (MMDevice)_audioInputSingleton.SelectedAudioInput.Value;
 
@@ -631,7 +642,8 @@ public class AudioManager : IHandle<SRClientUpdateMessage>, ITransmissionFrameSi
         // If we have recieved audio, create a new buffered audio and read it
         var client = _clientsBufferedAudio.GetOrAdd(audio.OriginalClientGuid, (guid) =>
         {
-            return new(id => 0 <= id && id < _radioMixers.Count ? _radioMixers[id] : null);
+            return new ClientAudioProvider(GetAmbientOffset(guid),
+                id => 0 <= id && id < _radioMixers.Count ? _radioMixers[id] : null);
         });
 
         client.AddClientAudioSamples(audio);

@@ -25,6 +25,7 @@ namespace Ciribob.DCS.SimpleRadio.Standalone.Common.Audio.Providers
         private const float ReferenceReleaseSeconds = 1.0f;
 
         private readonly WaveFormat _waveFormat;
+        private readonly double _normalizedAmbientOffset;
         private readonly GainEffect _gain = new();
         private readonly ProfileSettingsStore _profileStore;
         private CachedEffectProvider _cachedEffectProvider;
@@ -37,9 +38,20 @@ namespace Ciribob.DCS.SimpleRadio.Standalone.Common.Audio.Providers
         private bool _gainPrimed;
         private bool _disposed;
 
-        public AmbientProvider(WaveFormat waveFormat)
+        public AmbientProvider(WaveFormat waveFormat, double normalizedAmbientOffset)
         {
+            if (!double.IsFinite(normalizedAmbientOffset) ||
+                normalizedAmbientOffset < 0d ||
+                normalizedAmbientOffset >= 1d)
+            {
+                throw new ArgumentOutOfRangeException(
+                    nameof(normalizedAmbientOffset),
+                    normalizedAmbientOffset,
+                    "Ambient offset must be normalized to the range [0, 1).");
+            }
+
             _waveFormat = waveFormat;
+            _normalizedAmbientOffset = normalizedAmbientOffset;
             _gain.Configure(waveFormat);
 
             _profileStore = GlobalSettingsStore.Instance.ProfileSettingsStore;
@@ -178,6 +190,10 @@ namespace Ciribob.DCS.SimpleRadio.Standalone.Common.Audio.Providers
             {
                 _cachedEffectProvider = null;
             }
+
+            var trackLength = _cachedEffectProvider?.Effect?.AudioEffectFloat?.Length ?? 0;
+            if (trackLength > 0)
+                _cachedEffectProvider.Seek((int)(_normalizedAmbientOffset * trackLength));
 
             _currentType = desiredType;
         }

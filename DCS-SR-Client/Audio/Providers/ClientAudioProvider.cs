@@ -36,11 +36,11 @@ public sealed class ClientAudioProvider : AudioProvider, IDisposable
     private bool disposedValue;
 
     //   private readonly WaveFileWriter waveWriter;
-    public ClientAudioProvider(Func<int, ITransmissionFrameSink> receiverLocator)
+    public ClientAudioProvider(double ambientOffset, Func<int, ITransmissionFrameSink> receiverLocator)
     {
         var waveFormat = Constants.OutputWaveFormat;
         jitter = new(waveFormat);
-        ambientProvider = new AmbientProvider(waveFormat);
+        ambientProvider = new AmbientProvider(waveFormat, ambientOffset);
         voiceLevelTracker = new AudioLevelTracker(waveFormat.SampleRate, useVoiceActivity: true);
         this.receiverLocator = receiverLocator;
 

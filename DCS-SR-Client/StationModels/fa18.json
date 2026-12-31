@@ -1,7 +1,6 @@
 {
   "version": 1,
   "ambient": "fa18",
-  "ambientReferenceDb": -8,
   "voicePreMic": {
     "$type": "chain",
     "effects": [

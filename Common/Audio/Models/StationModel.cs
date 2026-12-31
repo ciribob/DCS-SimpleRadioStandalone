@@ -32,7 +32,7 @@ namespace Ciribob.DCS.SimpleRadio.Standalone.Common.Audio.Models
 
     public sealed class StationModel
     {
-        public const float DefaultAmbientReferenceDb = -8f;
+        public const float DefaultAmbientReferenceDb = -16.5f;
 
         private readonly Dto.IEffect _voicePreMic;
         private readonly Dto.IEffect _ambientPreMic;

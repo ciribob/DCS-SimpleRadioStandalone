@@ -1,7 +1,6 @@
 {
   "version": 1,
   "ambient": "spitfire",
-  "ambientReferenceDb": -8,
   "voicePreMic": {
     "$type": "chain",
     "effects": [

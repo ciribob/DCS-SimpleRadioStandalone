@@ -9,7 +9,7 @@ Unknown types fall back to a hardcoded modern-jet profile.
 {
     "version": 1,
     "ambient": "f16",
-    "ambientReferenceDb": -8,
+    "ambientReferenceDb": -16.5,
     "voicePreMic": {
         "$type": "chain",
         "effects": [
@@ -40,7 +40,7 @@ Unknown types fall back to a hardcoded modern-jet profile.
     "seats": {
         "0": {
             "ambient": "f16",
-            "ambientReferenceDb": -8,
+            "ambientReferenceDb": -16.5,
             "voicePreMic": { "$type": "chain", "effects": [] },
             "ambientPreMic": { "$type": "chain", "effects": [] }
         }
@@ -49,7 +49,7 @@ Unknown types fall back to a hardcoded modern-jet profile.
 ```
 
 - `ambient` is the ambient loop/track name.
-- `ambientReferenceDb` is the calibrated full-reference ambient level relative to speech, measured after `ambientPreMic`. It defaults to `-8` dB.
+- `ambientReferenceDb` is the calibrated full-reference ambient level relative to speech, measured after `ambientPreMic`. It defaults to `-16.5` dB.
 - Per-frame `ambient.gainOffsetdB` is an offset from the station reference; the final ambient level is capped at `0` dB relative to speech. Legacy `ambient.vol` is supported as a fallback (`0.15` maps to the station reference).
 - `voicePreMic` is applied to decoded voice before mixing with ambient.
 - `ambientPreMic` is applied to the ambient track before mixing with voice and before final level normalization.

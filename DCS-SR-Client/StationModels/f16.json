@@ -1,7 +1,6 @@
 {
   "version": 1,
   "ambient": "f16",
-  "ambientReferenceDb": -8,
   "voicePreMic": {
     "$type": "chain",
     "effects": [

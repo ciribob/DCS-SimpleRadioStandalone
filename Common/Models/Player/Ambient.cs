@@ -10,6 +10,8 @@ public class Ambient
     public const float LegacyBaselineVolume = 0.15f;
     public const float MinGainOffsetDb = -60f;
     public const float MaxGainOffsetDb = 40f;
+    public const float MinUserGainDb = -60f;
+    public const float MaxUserGainDb = 20f;
 
     //  public float pitch = 1.0f;
     public string abType = "";

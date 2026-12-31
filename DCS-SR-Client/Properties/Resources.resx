@@ -316,7 +316,7 @@
     <value>Enable Ambient Intercom Effects</value>
   </data>
   <data name="AmbientEffectVolume" xml:space="preserve">
-    <value>Ambient Cockpit Effect Volume</value>
+    <value>Ambient Cockpit Effect Gain Offset (dB)</value>
   </data>
   <data name="GameConnectionStatusLabel" xml:space="preserve">
     <value>Game</value>

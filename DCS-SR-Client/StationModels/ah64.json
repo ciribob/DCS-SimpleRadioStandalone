@@ -1,7 +1,7 @@
 {
   "version": 1,
   "ambient": "ah64",
-  "ambientReferenceDb": -8,
+  "ambientReferenceDb": 0,
   "voicePreMic": {
     "$type": "chain",
     "effects": [

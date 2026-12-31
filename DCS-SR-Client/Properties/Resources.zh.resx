@@ -316,7 +316,7 @@
     <value>机内通讯启用座舱环境音效</value>
   </data>
   <data name="AmbientEffectVolume" xml:space="preserve">
-    <value>座舱环境音效音量</value>
+    <value>座舱环境音效增益偏移（dB）</value>
   </data>
   <data name="GameConnectionStatusLabel" xml:space="preserve">
     <value>游戏</value>

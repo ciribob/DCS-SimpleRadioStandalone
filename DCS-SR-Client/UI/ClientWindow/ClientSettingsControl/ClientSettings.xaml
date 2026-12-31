@@ -1235,10 +1235,13 @@
                                    VerticalContentAlignment="Center"
                                    Content="{x:Static p:Resources.AmbientEffectVolume}" />
 
-                            <clientSettingsControl:BackgroundEffectVolumeControl
+                            <clientSettingsControl:GainDBControl
                                 Grid.Row="18"
                                 Grid.Column="1"
-                                VolumeValue="{Binding AmbientEffectVolume,Mode=TwoWay}" />
+                                Minimum="-60"
+                                Maximum="20"
+                                TickFrequency="5"
+                                GainDBValue="{Binding AmbientEffectGainDb, Mode=TwoWay}" />
 
                         </Grid>
                     </GroupBox>

@@ -1,5 +1,6 @@
 using System.Text.Json;
 using Ciribob.DCS.SimpleRadio.Standalone.Common.Models.Player;
+using Ciribob.DCS.SimpleRadio.Standalone.Common.Settings;
 using Microsoft.VisualStudio.TestTools.UnitTesting;
 
 namespace Ciribob.DCS.SimpleRadio.Standalone.Common.Tests.Audio.Models;
@@ -76,6 +77,17 @@ public class AmbientTests
 
         var decoded = JsonSerializer.Deserialize<Ambient>(json);
         Assert.AreEqual(ambient, decoded);
+    }
+
+    [TestMethod]
+    public void LegacyAmbientVolumeMigration_ConvertsLinearVolumeToGainDb()
+    {
+        Assert.AreEqual(0f, ProfileSettingsStore.LegacyAmbientVolumeToGainDb(1f), 0.001f);
+        Assert.AreEqual(6.0206f, ProfileSettingsStore.LegacyAmbientVolumeToGainDb(2f), 0.01f);
+        Assert.AreEqual(-60f, ProfileSettingsStore.LegacyAmbientVolumeToGainDb(0f), 0.001f);
+        Assert.AreEqual(-60f, ProfileSettingsStore.LegacyAmbientVolumeToGainDb(0.0001f), 0.001f);
+        Assert.AreEqual(20f, ProfileSettingsStore.LegacyAmbientVolumeToGainDb(1000f), 0.001f);
+        Assert.AreEqual(0f, ProfileSettingsStore.LegacyAmbientVolumeToGainDb(float.NaN), 0.001f);
     }
 
     [TestMethod]

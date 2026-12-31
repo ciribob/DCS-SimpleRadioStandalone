@@ -6,6 +6,7 @@ namespace Ciribob.DCS.SimpleRadio.Standalone.Common.Settings
 {
     public enum ProfileSettingsKeys
     {
+        Version,
         Radio1Channel,
         Radio2Channel,
         Radio3Channel,
@@ -58,7 +59,7 @@ namespace Ciribob.DCS.SimpleRadio.Standalone.Common.Settings
         IntercomTransmissionEndSelection,
         AMCollisionVolume,
         AmbientCockpitNoiseEffect,
-        AmbientCockpitNoiseEffectVolume,
+        AmbientCockpitNoiseEffectGainDb,
         AmbientCockpitIntercomNoiseEffect,
         DisableExpansionRadios,
         ServerPresetSelection,

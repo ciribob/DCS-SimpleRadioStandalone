@@ -32,7 +32,7 @@ namespace Ciribob.DCS.SimpleRadio.Standalone.Common.Audio.Providers
         private StationModel _station;
         private IAudioEffect _ambientPreMic;
         private string _currentType;
-        private double _effectGainLinear = 1.0;
+        private float _effectGainDb = 0f;
         private float _smoothedVoiceReferenceRms = DefaultVoiceReferenceRms;
         private float _processedAmbientRmsLinear;
         private bool _gainPrimed;
@@ -57,8 +57,8 @@ namespace Ciribob.DCS.SimpleRadio.Standalone.Common.Audio.Providers
             _profileStore = GlobalSettingsStore.Instance.ProfileSettingsStore;
             _profileStore.OnSettingChanged += OnProfileSettingChanged;
             OnProfileSettingChanged(_profileStore, new(
-                ProfileSettingsKeys.AmbientCockpitNoiseEffectVolume,
-                _profileStore.GetClientSettingFloat(ProfileSettingsKeys.AmbientCockpitNoiseEffectVolume)));
+                ProfileSettingsKeys.AmbientCockpitNoiseEffectGainDb,
+                _profileStore.GetClientSettingFloat(ProfileSettingsKeys.AmbientCockpitNoiseEffectGainDb)));
         }
 
         public WaveFormat WaveFormat => _waveFormat;
@@ -108,15 +108,12 @@ namespace Ciribob.DCS.SimpleRadio.Standalone.Common.Audio.Providers
             }
 
             var linearGain = 0f;
-            var userGainDb = _effectGainLinear > 0d
-                ? (float)Decibels.LinearToDecibels(_effectGainLinear)
-                : float.NaN;
             if (_smoothedVoiceReferenceRms > 0f &&
                 _processedAmbientRmsLinear > 1e-9f &&
                 ambient != null &&
                 ambient.TryGetTargetGainDb(
                     _station?.AmbientReferenceDb ?? StationModel.DefaultAmbientReferenceDb,
-                    userGainDb,
+                    _effectGainDb,
                     out var targetGainDb))
             {
                 // Normalize after ambientPreMic so station filtering does not change the
@@ -202,8 +199,8 @@ namespace Ciribob.DCS.SimpleRadio.Standalone.Common.Audio.Providers
         {
             switch (e.Key)
             {
-                case ProfileSettingsKeys.AmbientCockpitNoiseEffectVolume:
-                    _effectGainLinear = VolumeConversionHelper.ConvertRadioVolumeSlider((float)e.Value, true);
+                case ProfileSettingsKeys.AmbientCockpitNoiseEffectGainDb:
+                    _effectGainDb = Math.Clamp((float)e.Value, Ambient.MinUserGainDb, Ambient.MaxUserGainDb);
                     break;
             }
         }

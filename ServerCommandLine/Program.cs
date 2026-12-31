@@ -65,13 +65,15 @@ internal class Program : IHandle<SRSClientStatus>
 
     private static async Task ProcessArgsAsync(Options options)
     {
+        Console.WriteLine($"DCS-SRS Server Commandline {UpdaterChecker.FullVersion}");
+
         if (options.ConfigFile != null && options.ConfigFile.Trim().Length > 0)
             ServerSettingsStore.CFG_FILE_NAME = options.ConfigFile.Trim();
 
         _ = UpdaterChecker.Instance.CheckForUpdateAsync(ServerSettingsStore.Instance.GetServerSetting(ServerSettingsKeys.CHECK_FOR_BETA_UPDATES).BoolValue).ContinueWith((task) =>
         {
             if (task.Result.UpdateAvailable)
-                Console.WriteLine($"Update Available! Version {task.Result.Version}-{task.Result.Branch} @ {task.Result.Url}");
+                Console.WriteLine($"Update Available! Version {task.Result.Version?.ToFullString()} ({task.Result.Branch}) @ {task.Result.Url}");
         });
 
         Console.WriteLine($"Settings From Command Line: \n{options}");

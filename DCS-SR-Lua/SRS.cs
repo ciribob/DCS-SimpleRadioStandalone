@@ -48,7 +48,7 @@ namespace Ciribob.DCS.SimpleRadio.Standalone.Lua
                 UpdaterChecker.SetHostVersion(typeof(SRS).Assembly);
 
                 // push constants.
-                lua.Push(UpdaterChecker.VERSION);
+                lua.Push(UpdaterChecker.FullVersion);
                 lua.SetField(-2, "VERSION");
             }
             catch (Exception e)

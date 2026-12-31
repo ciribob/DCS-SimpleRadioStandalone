@@ -31,7 +31,7 @@ public partial class HomePage : ContentPage, IHandle<TCPClientStatusMessage>
 
         Address.Text = GlobalSettingsStore.Instance.GetClientSetting(GlobalSettingsKeys.LastServer)?.RawValue;
 
-        Version.Text = $"Version: {UpdaterChecker.VERSION}";
+        Version.Text = $"Version: {UpdaterChecker.FullVersion}";
     }
 
     public Task HandleAsync(TCPClientStatusMessage message, CancellationToken cancellationToken)

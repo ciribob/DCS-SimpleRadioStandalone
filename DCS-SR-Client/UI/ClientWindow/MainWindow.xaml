@@ -12,6 +12,7 @@
                       xmlns:clientSettingsControl="clr-namespace:Ciribob.DCS.SimpleRadio.Standalone.Client.UI.ClientWindow.ClientSettingsControl"
 
                       Title="{x:Static p:Resources.ClientWindowTitle}"
+                      TitleCharacterCasing="Normal"
                       Width="600"
                       Height="710"
                       d:DataContext="{d:DesignInstance clientWindow:MainWindowViewModel}"

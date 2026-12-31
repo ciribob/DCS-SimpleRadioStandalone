@@ -39,7 +39,8 @@ namespace Installer
             InitializeComponent();
 
             var assembly = Assembly.GetEntryAssembly();
-            var version = assembly?.GetName().Version?.ToString();
+            var version = assembly?.GetCustomAttribute<AssemblyInformationalVersionAttribute>()?.InformationalVersion
+                          ?? assembly?.GetName().Version?.ToString();
 
             Title = Properties.Resources.Title;
             intro.Content = Properties.Resources.intro + " v" + version;

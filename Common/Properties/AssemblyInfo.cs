@@ -36,6 +36,9 @@ using System.Runtime.InteropServices;
 // by using the '*' as shown below:
 // [assembly: AssemblyVersion("1.0.*")]
 
+// Common has GenerateAssemblyInfo=false, so this version stays fixed. The version shown in UI/logs
+// (UpdaterChecker.FullVersion) and sent over the wire (UpdaterChecker.ProtocolVersion) are read from
+// the entry/host assembly instead, so do not use Common's assembly version for either.
 [assembly: AssemblyVersion("1.0.0.5")]
 [assembly: AssemblyFileVersion("1.0.0.5")]
 

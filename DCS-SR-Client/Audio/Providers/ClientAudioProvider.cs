@@ -72,22 +72,25 @@ public sealed class ClientAudioProvider : AudioProvider, IDisposable
 
     public override void AddClientAudioSamples(ClientAudio audio)
     {
+        var station = ResolveStation(audio.ClientGuid, audio.OriginalClientGuid, audio.Ambient);
+        _ = ambientProvider.PrepareAsync(station);
+
         jitter.AddSamples(audio);
 
         LastUpdate = DateTime.Now.Ticks;
     }
 
-    private static StationModel ResolveStation(TransmissionDescriptor descriptor)
+    private static StationModel ResolveStation(Guid guid, Guid originalClientGuid, Ambient ambient)
     {
         var seat = 0;
-        var guid = descriptor.Guid != Guid.Empty ? descriptor.Guid : descriptor.OriginalClientGuid;
-        if (guid != Guid.Empty &&
-            ConnectedClientsSingleton.Instance.Clients.TryGetValue(guid, out var client))
+        var resolvedGuid = guid != Guid.Empty ? guid : originalClientGuid;
+        if (resolvedGuid != Guid.Empty &&
+            ConnectedClientsSingleton.Instance.Clients.TryGetValue(resolvedGuid, out var client))
         {
             seat = client.Seat;
         }
 
-        return StationModelFactory.Instance.Get(descriptor.Ambient?.abType ?? "", seat);
+        return StationModelFactory.Instance.Get(ambient?.abType ?? "", seat);
     }
 
     private void EnsureStation(StationModel station)
@@ -125,7 +128,7 @@ public sealed class ClientAudioProvider : AudioProvider, IDisposable
         
         // Preprocess phase - coherent across all receivers, this is what happened on the *sender* side
         // (ie what the mic picked up).
-        var station = ResolveStation(frame.Descriptor);
+        var station = ResolveStation(frame.Descriptor.Guid, frame.Descriptor.OriginalClientGuid, frame.Descriptor.Ambient);
         EnsureStation(station);
 
         using var processedVoice = new PooledArray<float>(frame.Voice.Length);

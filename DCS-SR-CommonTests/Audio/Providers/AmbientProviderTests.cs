@@ -1,6 +1,9 @@
 using System;
+using System.Diagnostics;
 using System.IO;
 using System.Text;
+using System.Threading;
+using System.Threading.Tasks;
 using Ciribob.DCS.SimpleRadio.Standalone.Common.Audio.Models;
 using Ciribob.DCS.SimpleRadio.Standalone.Common.Audio.Providers;
 using Ciribob.DCS.SimpleRadio.Standalone.Common.Models.Player;
@@ -16,9 +19,10 @@ public class AmbientProviderTests
     private const float AmbientAmplitude = 0.1f;
 
     [TestMethod]
-    public void Render_OpenMicWithoutSpeech_UsesFallbackAmbient()
+    public async Task Render_OpenMicWithoutSpeech_UsesFallbackAmbient()
     {
         using var setup = new AmbientProviderSetup();
+        await setup.Provider.PrepareAsync(setup.Station);
 
         var buffer = new float[FrameSamples];
         setup.Provider.Render(setup.Station, setup.Ambient, 0f, buffer);
@@ -32,9 +36,10 @@ public class AmbientProviderTests
     }
 
     [TestMethod]
-    public void Render_FirstMeasuredVoice_DucksSmoothlyToMeasuredReference()
+    public async Task Render_FirstMeasuredVoice_DucksSmoothlyToMeasuredReference()
     {
         using var setup = new AmbientProviderSetup();
+        await setup.Provider.PrepareAsync(setup.Station);
         var buffer = new float[FrameSamples];
 
         // Open mic before speech: the fallback reference supplies the ambient level.
@@ -70,15 +75,54 @@ public class AmbientProviderTests
             $"Ambient final level did not match measured reference: got={frameRms[^1]}, target={targetRms}");
     }
 
+    [TestMethod]
+    public async Task PrepareAsync_ReturnsSharedTaskAndCachesRms()
+    {
+        using var setup = new AmbientProviderSetup();
+
+        var first = setup.Provider.PrepareAsync(setup.Station);
+        var second = setup.Provider.PrepareAsync(setup.Station);
+
+        Assert.AreSame(first, second);
+        var rms = await first;
+        Assert.AreEqual(AmbientAmplitude, rms, 0.001f);
+    }
+
+    [TestMethod]
+    public async Task Render_WhilePreparationPending_DoesNotBlockAndStaysSilent()
+    {
+        using var setup = new AmbientProviderSetup(loaderDelayMs: 200);
+        var prepareTask = setup.Provider.PrepareAsync(setup.Station);
+        var buffer = new float[FrameSamples];
+
+        var started = Stopwatch.GetTimestamp();
+        setup.Provider.Render(setup.Station, setup.Ambient, 0f, buffer);
+        var elapsed = Stopwatch.GetElapsedTime(started);
+
+        Assert.IsFalse(prepareTask.IsCompleted);
+        Assert.IsTrue(elapsed < TimeSpan.FromMilliseconds(100),
+            $"Render blocked on ambient preparation: {elapsed}");
+        Assert.AreEqual(0f, CalculateRms(buffer), 1e-9f);
+
+        await prepareTask;
+        setup.Provider.Render(setup.Station, setup.Ambient, 0f, buffer);
+        Assert.IsTrue(CalculateRms(buffer) > 1e-4f,
+            $"Ambient did not render after preparation completed: {CalculateRms(buffer)}");
+    }
+
     private sealed class AmbientProviderSetup : IDisposable
     {
         private readonly CachedAudioEffectProvider.CachedEffectsLoaderDelegate _previousLoader;
 
-        public AmbientProviderSetup()
+        public AmbientProviderSetup(int loaderDelayMs = 0)
         {
             _previousLoader = CachedAudioEffectProvider.CachedEffectsLoader;
             CachedAudioEffectProvider.CachedEffectsLoader = _ =>
-                new MemoryStream(BuildConstantWav(AmbientAmplitude, Constants.OUTPUT_SAMPLE_RATE));
+            {
+                if (loaderDelayMs > 0)
+                    Thread.Sleep(loaderDelayMs);
+                return new MemoryStream(BuildConstantWav(AmbientAmplitude, Constants.OUTPUT_SAMPLE_RATE));
+            };
 
             try
             {

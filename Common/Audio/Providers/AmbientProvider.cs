@@ -6,7 +6,11 @@ using Ciribob.DCS.SimpleRadio.Standalone.Common.Settings;
 using NAudio.Effects;
 using NAudio.Utils;
 using NAudio.Wave;
+using NLog;
 using System;
+using System.Collections.Concurrent;
+using System.Threading;
+using System.Threading.Tasks;
 
 namespace Ciribob.DCS.SimpleRadio.Standalone.Common.Audio.Providers
 {
@@ -15,6 +19,10 @@ namespace Ciribob.DCS.SimpleRadio.Standalone.Common.Audio.Providers
     /// </summary>
     public sealed class AmbientProvider : IDisposable
     {
+        private static readonly Logger Logger = LogManager.GetCurrentClassLogger();
+        private static readonly ConcurrentDictionary<(StationModel Station, string Track), Lazy<Task<float>>>
+            ProcessedAmbientRmsTasks = new();
+
         // Typical decoded voice RMS (-22 dBFS). Used only while the sender has not
         // produced a measurable voice level, so open-mic ambient is still audible.
         internal static readonly float DefaultVoiceReferenceRms =
@@ -38,6 +46,7 @@ namespace Ciribob.DCS.SimpleRadio.Standalone.Common.Audio.Providers
         private float _effectGainDb = 0f;
         private float _smoothedVoiceReferenceRms = DefaultVoiceReferenceRms;
         private float _processedAmbientRmsLinear;
+        private Task<float> _processedAmbientRmsTask;
         private float _lastLinearGain;
         private float _duckStartGain;
         private float _duckBlend;
@@ -72,6 +81,18 @@ namespace Ciribob.DCS.SimpleRadio.Standalone.Common.Audio.Providers
         public WaveFormat WaveFormat => _waveFormat;
 
         /// <summary>
+        /// Starts measuring the station's processed ambient loop on a background thread,
+        /// or returns the already running/completed measurement for the same station and track.
+        /// </summary>
+        public Task<float> PrepareAsync(StationModel station)
+        {
+            if (station == null || string.IsNullOrEmpty(station.AmbientTrack))
+                return Task.FromResult(0f);
+
+            return GetProcessedAmbientRmsTask(station, station.AmbientTrack);
+        }
+
+        /// <summary>
         /// Fills <paramref name="destination"/> with the station's ambient loop scaled
         /// relative to <paramref name="voiceReferenceRms"/>. The loop is advanced even
         /// when muted.
@@ -92,7 +113,35 @@ namespace Ciribob.DCS.SimpleRadio.Standalone.Common.Audio.Providers
 
             var desiredType = station?.AmbientTrack;
             var trackChanged = desiredType != _currentType;
-            if (trackChanged)
+            if (stationChanged || trackChanged)
+            {
+                if (trackChanged)
+                    _currentType = desiredType;
+
+                if (string.IsNullOrEmpty(desiredType))
+                {
+                    _cachedEffectProvider = null;
+                    _processedAmbientRmsLinear = 0f;
+                    _processedAmbientRmsTask = null;
+                    return;
+                }
+
+                _processedAmbientRmsLinear = 0f;
+                _processedAmbientRmsTask = GetProcessedAmbientRmsTask(_station, desiredType);
+            }
+
+            if (_processedAmbientRmsTask != null)
+            {
+                if (!_processedAmbientRmsTask.IsCompleted)
+                    return;
+
+                _processedAmbientRmsLinear = _processedAmbientRmsTask.IsCompletedSuccessfully
+                    ? _processedAmbientRmsTask.Result
+                    : 0f;
+                _processedAmbientRmsTask = null;
+            }
+
+            if (_cachedEffectProvider == null)
                 LoadAmbient(desiredType);
 
             var currentProvider = _cachedEffectProvider;
@@ -101,9 +150,6 @@ namespace Ciribob.DCS.SimpleRadio.Standalone.Common.Audio.Providers
                 _processedAmbientRmsLinear = 0f;
                 return;
             }
-
-            if (stationChanged || trackChanged)
-                UpdateProcessedAmbientRms(currentProvider);
 
             var frameDuration = Constants.SamplesToTimeSpan(destination.Length, _waveFormat.SampleRate);
             if (voiceReferenceRms > 0f && float.IsFinite(voiceReferenceRms))
@@ -180,33 +226,43 @@ namespace Ciribob.DCS.SimpleRadio.Standalone.Common.Audio.Providers
             _gain.Process(destination.Slice(0, read));
         }
 
-        private void UpdateProcessedAmbientRms(CachedEffectProvider currentProvider)
+        private static Task<float> GetProcessedAmbientRmsTask(StationModel station, string track)
         {
-            _processedAmbientRmsLinear = 0f;
-            var source = currentProvider.Effect.AudioEffectFloat;
-            if (source == null || source.Length == 0)
-                return;
+            return ProcessedAmbientRmsTasks.GetOrAdd(
+                (station, track),
+                key => new Lazy<Task<float>>(
+                    () => Task.Run(() => MeasureProcessedAmbientRms(key.Station, key.Track)),
+                    LazyThreadSafetyMode.ExecutionAndPublication)).Value;
+        }
 
-            if (_ambientPreMic == null)
+        private static float MeasureProcessedAmbientRms(StationModel station, string track)
+        {
+            try
             {
-                _processedAmbientRmsLinear =
-                    (float)Decibels.DecibelsToLinear(currentProvider.Effect.RMS);
-                return;
+                var effect = CachedAudioEffectProvider.Instance.GetAmbientEffect(track);
+                var source = effect?.AudioEffectFloat;
+                if (source == null || source.Length == 0)
+                    return 0f;
+
+                // Measure one steady-state loop pass through a separate pre-mic instance so
+                // live playback state is untouched.
+                using var scratch = new PooledArray<float>(source.Length);
+                var measureEffect = station.CreateAmbientPreMicEffect();
+                source.AsSpan().CopyTo(scratch.Span);
+                measureEffect.Process(scratch.Span);
+                source.AsSpan().CopyTo(scratch.Span);
+                measureEffect.Process(scratch.Span);
+
+                var rmsDb = VolumeConversionHelper.CalculateRMS(scratch.Span);
+                return rmsDb <= -96.5
+                    ? 0f
+                    : (float)Decibels.DecibelsToLinear(rmsDb);
             }
-
-            // Measure one steady-state loop pass through a separate pre-mic instance so
-            // live playback state is untouched.
-            using var scratch = new PooledArray<float>(source.Length);
-            var measureEffect = _station.CreateAmbientPreMicEffect();
-            source.AsSpan().CopyTo(scratch.Span);
-            measureEffect.Process(scratch.Span);
-            source.AsSpan().CopyTo(scratch.Span);
-            measureEffect.Process(scratch.Span);
-
-            var rmsDb = VolumeConversionHelper.CalculateRMS(scratch.Span);
-            _processedAmbientRmsLinear = rmsDb <= -96.5
-                ? 0f
-                : (float)Decibels.DecibelsToLinear(rmsDb);
+            catch (Exception ex)
+            {
+                Logger.Error(ex, $"Unable to measure ambient \"{track}\"");
+                return 0f;
+            }
         }
 
         private void LoadAmbient(string desiredType)

@@ -69,9 +69,12 @@ public class AudioManager : IHandle<SRClientUpdateMessage>, ITransmissionFrameSi
 
     private readonly object lockObj = new();
 
+    private static readonly TimeSpan ClientTickErrorLogInterval = TimeSpan.FromSeconds(5);
+
     private OpusEncoder _encoder;
 
     private int _errorCount;
+    private long _lastClientTickErrorLogTimestamp;
 
     private MixingSampleProvider _finalMixdown;
 
@@ -629,7 +632,20 @@ public class AudioManager : IHandle<SRClientUpdateMessage>, ITransmissionFrameSi
         var clients = _clientsBufferedAudio;
         foreach (var client in clients)
         {
-            client.Value.Tick(duration);
+            try
+            {
+                client.Value.Tick(duration);
+            }
+            catch (Exception ex)
+            {
+                var now = Stopwatch.GetTimestamp();
+                if (_lastClientTickErrorLogTimestamp == 0 ||
+                    Stopwatch.GetElapsedTime(_lastClientTickErrorLogTimestamp, now) >= ClientTickErrorLogInterval)
+                {
+                    _lastClientTickErrorLogTimestamp = now;
+                    Logger.Error(ex, $"Audio processing failed for client {client.Key}");
+                }
+            }
         }
     }
 

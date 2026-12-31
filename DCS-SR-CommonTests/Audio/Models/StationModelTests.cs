@@ -88,6 +88,78 @@ public class StationModelTests
         }
     }
 
+    [TestMethod]
+    public void Get_InvalidEqualizerBandType_SkipsFileAndFallsBack()
+    {
+        var folder = Directory.CreateTempSubdirectory("srs-stations-").FullName;
+        try
+        {
+            File.WriteAllText(Path.Combine(folder, "badjet.json"), """
+            {
+              "version": 1,
+              "ambient": "bad_ambient",
+              "ambientReferenceDb": -6,
+              "ambientPreMic": {
+                "$type": "equalizer",
+                "bands": [
+                  { "type": "peak", "frequency": 1200, "q": 0.7, "gainDb": -9 }
+                ]
+              }
+            }
+            """);
+
+            var factory = new StationModelFactory(folder);
+            var model = factory.Get("badjet");
+
+            Assert.AreEqual("badjet", model.AmbientTrack);
+            Assert.AreEqual(StationModel.DefaultAmbientReferenceDb, model.AmbientReferenceDb);
+            Assert.IsNotNull(model.CreateVoicePreMicEffect());
+            Assert.IsNotNull(model.CreateAmbientPreMicEffect());
+        }
+        finally
+        {
+            Directory.Delete(folder, true);
+        }
+    }
+
+    [TestMethod]
+    public void Get_InvalidSeatEqualizerBandType_SkipsFileAndFallsBack()
+    {
+        var folder = Directory.CreateTempSubdirectory("srs-stations-").FullName;
+        try
+        {
+            File.WriteAllText(Path.Combine(folder, "badseat.json"), """
+            {
+              "version": 1,
+              "ambient": "seat_base",
+              "seats": {
+                "1": {
+                  "ambient": "seat_override",
+                  "voicePreMic": {
+                    "$type": "equalizer",
+                    "bands": [
+                      { "type": "peak", "frequency": 1200, "q": 0.7, "gainDb": -9 }
+                    ]
+                  }
+                }
+              }
+            }
+            """);
+
+            var factory = new StationModelFactory(folder);
+            var model = factory.Get("badseat", 1);
+
+            Assert.AreEqual("badseat", model.AmbientTrack);
+            Assert.AreEqual(StationModel.DefaultAmbientReferenceDb, model.AmbientReferenceDb);
+            Assert.IsNotNull(model.CreateVoicePreMicEffect());
+            Assert.IsNotNull(model.CreateAmbientPreMicEffect());
+        }
+        finally
+        {
+            Directory.Delete(folder, true);
+        }
+    }
+
     private static float ProcessSine(IAudioEffect effect, float frequency)
     {
         const int sampleRate = Constants.OUTPUT_SAMPLE_RATE;

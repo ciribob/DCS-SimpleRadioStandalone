@@ -61,6 +61,11 @@ namespace Ciribob.DCS.SimpleRadio.Standalone.Common.Audio.Models
             return CreateEffect(_ambientPreMic);
         }
 
+        internal static void ValidateEffect(Dto.IEffect effect)
+        {
+            _ = CreateEffect(effect);
+        }
+
         private static IAudioEffect CreateEffect(Dto.IEffect effect)
         {
             var audioEffect = effect?.ToAudioEffect() ?? new Ciribob.DCS.SimpleRadio.Standalone.Common.Audio.Effects.EffectChain
@@ -168,15 +173,36 @@ namespace Ciribob.DCS.SimpleRadio.Standalone.Common.Audio.Models
                         var model = JsonSerializer.Deserialize<Dto.StationModelDto>(stream, DeserializerOptions);
                         if (model == null)
                             continue;
+
+                        ValidateTemplate(model);
+
                         var name = Normalize(Path.GetFileNameWithoutExtension(modelFile));
                         if (!string.IsNullOrEmpty(name))
                             _templates[name] = model;
                     }
                     catch (Exception ex)
                     {
-                        Logger.Error($"Unable to parse station preset file {modelFile}", ex);
+                        Logger.Error($"Unable to parse or validate station preset file {modelFile}", ex);
                     }
                 }
+            }
+        }
+
+        private static void ValidateTemplate(Dto.StationModelDto model)
+        {
+            StationModel.ValidateEffect(model.VoicePreMic);
+            StationModel.ValidateEffect(model.AmbientPreMic);
+
+            if (model.Seats == null)
+                return;
+
+            foreach (var seatProfile in model.Seats.Values)
+            {
+                if (seatProfile == null)
+                    continue;
+
+                StationModel.ValidateEffect(seatProfile.VoicePreMic);
+                StationModel.ValidateEffect(seatProfile.AmbientPreMic);
             }
         }
 

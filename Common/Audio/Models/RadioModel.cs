@@ -416,8 +416,6 @@ namespace Ciribob.DCS.SimpleRadio.Standalone.Common.Audio.Models
         private static class V1
         {
             public const int Version = 1;
-            private const double NoiseFloorOffsetDb = -72.7;
-            private const double SensitivityMarginDb = 10;
 
             public static void Migrate(RadioModel model, RadioModel sameNameCurrentTemplate)
             {
@@ -436,12 +434,6 @@ namespace Ciribob.DCS.SimpleRadio.Standalone.Common.Audio.Models
                 if (sameNameCurrentTemplate != null &&
                     TryGetExplicitRxSpec(sameNameCurrentTemplate, out var bundledSpec))
                     return bundledSpec;
-
-                if (float.IsFinite(legacy.NoiseGain) && legacy.NoiseGain < 0f)
-                {
-                    var noiseFloorDbm = legacy.NoiseGain + NoiseFloorOffsetDb;
-                    return new RxRadioSpec(noiseFloorDbm + SensitivityMarginDb, noiseFloorDbm);
-                }
 
                 return DefaultRxSpec;
             }

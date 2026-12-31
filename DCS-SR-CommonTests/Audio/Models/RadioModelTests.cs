@@ -71,14 +71,14 @@ public class RadioModelTests
     }
 
     [TestMethod]
-    public void Load_CustomV1_RemovesLegacyMicrophoneStageAndMapsNoiseGain()
+    public void Load_CustomV1_RemovesLegacyMicrophoneStageAndUsesDefaultRxSpec()
     {
         using var models = new TempDirectory();
         using var custom = new TempDirectory();
         File.WriteAllText(Path.Combine(custom.Path, "legacy.json"), """
         {
           "version": 1,
-          "noiseGain": -33,
+          "noiseGain": -11,
           "txEffect": {
             "$type": "chain",
             "effects": [

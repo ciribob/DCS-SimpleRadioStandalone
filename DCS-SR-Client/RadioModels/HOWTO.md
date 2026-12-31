@@ -17,7 +17,7 @@ Version 2 `txEffect` contains the radio's own effects only. Microphone processin
 
 Version 1 custom files are migrated in memory when loaded; the file on disk is not rewritten:
 - A leading legacy microphone filter stage (`highpass`, `peak`, `lowpass`) is removed from `txEffect` so it is not applied twice.
-- Missing `rxSensitivityDbm`/`rxNoiseFloorDbm` come from the same-name bundled model when available; otherwise they are derived from legacy `noiseGain` using `rxNoiseFloorDbm = noiseGain - 72.7` and `rxSensitivityDbm = rxNoiseFloorDbm + 10`.
+- Missing `rxSensitivityDbm`/`rxNoiseFloorDbm` come from the same-name bundled model when available; otherwise the default ARC-210 receiver specification is used.
 - A warning naming the migrated file is logged.
 
 Files with a version newer than `2` are skipped with an error.
@@ -42,7 +42,7 @@ noiseFloorDbm = 10 * log10(InnerNoise² / 50 / 0.001)
 sensitivityDbm = noiseFloorDbm + 10
 ```
 
-The `noiseGain` field is legacy in version 2 files and ignored by receiver noise calculations. Version 1 files use it only as the migration fallback described above.
+The `noiseGain` field is legacy in version 2 files and ignored by receiver noise calculations. Version 1 files do not use it to derive receiver sensitivity or noise floor.
 
 ## Available effects
 ### Gain

@@ -15,14 +15,17 @@ namespace Ciribob.DCS.SimpleRadio.Standalone.Common.Audio.Providers
     /// </summary>
     public sealed class AmbientProvider : IDisposable
     {
-        // Typical decoded voice RMS (-22 dBFS). Used so ambient is audible from
-        // the first frames before enough speech has been measured to track.
-        private static readonly float DefaultVoiceReferenceRms =
+        // Typical decoded voice RMS (-22 dBFS). Used only while the sender has not
+        // produced a measurable voice level, so open-mic ambient is still audible.
+        internal static readonly float DefaultVoiceReferenceRms =
             (float)Decibels.DecibelsToLinear(-22d);
         // The voice tracker attacks quickly (20 ms) to follow syllables. Ambient gain
         // follows a slower reference so it tracks phrase loudness without pumping.
-        private const float ReferenceAttackSeconds = 0.25f;
-        private const float ReferenceReleaseSeconds = 1.0f;
+        private static readonly TimeSpan ReferenceAttack = TimeSpan.FromSeconds(0.25);
+        private static readonly TimeSpan ReferenceRelease = TimeSpan.FromSeconds(1.0);
+        // Smoothly duck from the open-mic fallback level once the first measured
+        // voice level replaces it.
+        private static readonly TimeSpan InitialReferenceDuck = TimeSpan.FromSeconds(0.05);
 
         private readonly WaveFormat _waveFormat;
         private readonly double _normalizedAmbientOffset;
@@ -35,6 +38,11 @@ namespace Ciribob.DCS.SimpleRadio.Standalone.Common.Audio.Providers
         private float _effectGainDb = 0f;
         private float _smoothedVoiceReferenceRms = DefaultVoiceReferenceRms;
         private float _processedAmbientRmsLinear;
+        private float _lastLinearGain;
+        private float _duckStartGain;
+        private float _duckBlend;
+        private bool _hasMeasuredVoiceReference;
+        private bool _hasRenderedGain;
         private bool _gainPrimed;
         private bool _disposed;
 
@@ -97,14 +105,28 @@ namespace Ciribob.DCS.SimpleRadio.Standalone.Common.Audio.Providers
             if (stationChanged || trackChanged)
                 UpdateProcessedAmbientRms(currentProvider);
 
+            var frameDuration = Constants.SamplesToTimeSpan(destination.Length, _waveFormat.SampleRate);
             if (voiceReferenceRms > 0f && float.IsFinite(voiceReferenceRms))
             {
-                var frameSeconds = destination.Length / (double)_waveFormat.SampleRate;
-                var timeConstant = voiceReferenceRms > _smoothedVoiceReferenceRms
-                    ? ReferenceAttackSeconds
-                    : ReferenceReleaseSeconds;
-                var coefficient = 1d - Math.Exp(-frameSeconds / timeConstant);
-                _smoothedVoiceReferenceRms += (float)((voiceReferenceRms - _smoothedVoiceReferenceRms) * coefficient);
+                if (!_hasMeasuredVoiceReference)
+                {
+                    _hasMeasuredVoiceReference = true;
+                    if (_hasRenderedGain && _lastLinearGain > 0f)
+                    {
+                        _duckStartGain = _lastLinearGain;
+                        _duckBlend = 1f;
+                    }
+
+                    _smoothedVoiceReferenceRms = voiceReferenceRms;
+                }
+                else
+                {
+                    var timeConstant = voiceReferenceRms > _smoothedVoiceReferenceRms
+                        ? ReferenceAttack
+                        : ReferenceRelease;
+                    var coefficient = 1d - Math.Exp(-frameDuration / timeConstant);
+                    _smoothedVoiceReferenceRms += (float)((voiceReferenceRms - _smoothedVoiceReferenceRms) * coefficient);
+                }
             }
 
             var linearGain = 0f;
@@ -123,7 +145,20 @@ namespace Ciribob.DCS.SimpleRadio.Standalone.Common.Audio.Providers
                 linearGain = (float)(targetAmbientRms / _processedAmbientRmsLinear);
             }
 
-            _gain.LinearGain = linearGain;
+            var renderedGain = linearGain;
+            if (_duckBlend > 0f)
+            {
+                var coefficient = 1d - Math.Exp(-frameDuration / InitialReferenceDuck);
+                _duckBlend += (float)(-_duckBlend * coefficient);
+                if (_duckBlend < 0.005f)
+                    _duckBlend = 0f;
+
+                renderedGain += (_duckStartGain - renderedGain) * _duckBlend;
+            }
+
+            _lastLinearGain = linearGain;
+            _hasRenderedGain = true;
+            _gain.LinearGain = renderedGain;
 
             if (!_gainPrimed)
             {

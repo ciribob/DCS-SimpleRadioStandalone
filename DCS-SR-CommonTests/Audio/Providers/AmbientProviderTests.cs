@@ -1,0 +1,142 @@
+using System;
+using System.IO;
+using System.Text;
+using Ciribob.DCS.SimpleRadio.Standalone.Common.Audio.Models;
+using Ciribob.DCS.SimpleRadio.Standalone.Common.Audio.Providers;
+using Ciribob.DCS.SimpleRadio.Standalone.Common.Models.Player;
+using Microsoft.VisualStudio.TestTools.UnitTesting;
+using NAudio.Utils;
+
+namespace Ciribob.DCS.SimpleRadio.Standalone.Common.Tests.Audio.Providers;
+
+[TestClass]
+public class AmbientProviderTests
+{
+    private const int FrameSamples = Constants.OUTPUT_SAMPLE_RATE / 25;
+    private const float AmbientAmplitude = 0.1f;
+
+    [TestMethod]
+    public void Render_OpenMicWithoutSpeech_UsesFallbackAmbient()
+    {
+        using var setup = new AmbientProviderSetup();
+
+        var buffer = new float[FrameSamples];
+        setup.Provider.Render(setup.Station, setup.Ambient, 0f, buffer);
+        var firstRms = CalculateRms(buffer);
+
+        setup.Provider.Render(setup.Station, setup.Ambient, 0f, buffer);
+        var steadyRms = CalculateRms(buffer);
+
+        Assert.IsTrue(steadyRms > 1e-4f, $"Ambient was silent during open mic: {steadyRms}");
+        Assert.AreEqual(firstRms, steadyRms, steadyRms * 0.1f);
+    }
+
+    [TestMethod]
+    public void Render_FirstMeasuredVoice_DucksSmoothlyToMeasuredReference()
+    {
+        using var setup = new AmbientProviderSetup();
+        var buffer = new float[FrameSamples];
+
+        // Open mic before speech: the fallback reference supplies the ambient level.
+        setup.Provider.Render(setup.Station, setup.Ambient, 0f, buffer);
+        setup.Provider.Render(setup.Station, setup.Ambient, 0f, buffer);
+        var fallbackRms = CalculateRms(buffer);
+
+        var measuredReference = (float)Decibels.DecibelsToLinear(-40d);
+        var frameRms = new float[20];
+        for (var i = 0; i < frameRms.Length; i++)
+        {
+            setup.Provider.Render(setup.Station, setup.Ambient, measuredReference, buffer);
+            frameRms[i] = CalculateRms(buffer);
+        }
+
+        // First speech frame starts ducking immediately, but does not jump to the target.
+        var targetRms = fallbackRms * measuredReference / AmbientProvider.DefaultVoiceReferenceRms;
+        Assert.IsTrue(frameRms[0] < fallbackRms * 0.9f,
+            $"Ambient did not start ducking: first={frameRms[0]}, fallback={fallbackRms}");
+        Assert.IsTrue(frameRms[0] > targetRms * 1.5f,
+            $"Ambient jumped straight to target: first={frameRms[0]}, target={targetRms}");
+
+        for (var i = 1; i < frameRms.Length; i++)
+        {
+            Assert.IsTrue(frameRms[i] <= frameRms[i - 1] + 1e-6f,
+                $"Ambient duck was not monotonic at frame {i}: {frameRms[i - 1]} -> {frameRms[i]}");
+        }
+
+        // The ~100 ms duck reaches the measured reference well within the old half second.
+        Assert.AreEqual(targetRms, frameRms[5], targetRms * 0.1f,
+            $"Ambient had not settled after the duck: got={frameRms[5]}, target={targetRms}");
+        Assert.AreEqual(targetRms, frameRms[^1], targetRms * 0.02f,
+            $"Ambient final level did not match measured reference: got={frameRms[^1]}, target={targetRms}");
+    }
+
+    private sealed class AmbientProviderSetup : IDisposable
+    {
+        private readonly CachedAudioEffectProvider.CachedEffectsLoaderDelegate _previousLoader;
+
+        public AmbientProviderSetup()
+        {
+            _previousLoader = CachedAudioEffectProvider.CachedEffectsLoader;
+            CachedAudioEffectProvider.CachedEffectsLoader = _ =>
+                new MemoryStream(BuildConstantWav(AmbientAmplitude, Constants.OUTPUT_SAMPLE_RATE));
+
+            try
+            {
+                var ambientName = "ambtest" + Guid.NewGuid().ToString("N");
+                Station = new StationModel(ambientName, null, null, -16.5f);
+                Ambient = new Ambient { abType = ambientName, GainOffsetDB = 0f };
+                Provider = new AmbientProvider(Constants.OutputWaveFormat, 0d);
+            }
+            catch
+            {
+                CachedAudioEffectProvider.CachedEffectsLoader = _previousLoader;
+                throw;
+            }
+        }
+
+        public StationModel Station { get; }
+        public Ambient Ambient { get; }
+        public AmbientProvider Provider { get; }
+
+        public void Dispose()
+        {
+            Provider.Dispose();
+            CachedAudioEffectProvider.CachedEffectsLoader = _previousLoader;
+        }
+    }
+
+    private static float CalculateRms(float[] samples)
+    {
+        var sum = 0d;
+        foreach (var sample in samples)
+            sum += (double)sample * sample;
+        return (float)Math.Sqrt(sum / samples.Length);
+    }
+
+    private static byte[] BuildConstantWav(float amplitude, int sampleCount)
+    {
+        using var stream = new MemoryStream();
+        using var writer = new BinaryWriter(stream, Encoding.ASCII, leaveOpen: true);
+        var sample = (short)Math.Round(amplitude * short.MaxValue);
+        var dataSize = sampleCount * sizeof(short);
+
+        writer.Write(Encoding.ASCII.GetBytes("RIFF"));
+        writer.Write(36 + dataSize);
+        writer.Write(Encoding.ASCII.GetBytes("WAVE"));
+        writer.Write(Encoding.ASCII.GetBytes("fmt "));
+        writer.Write(16);
+        writer.Write((short)1);
+        writer.Write((short)1);
+        writer.Write(Constants.OUTPUT_SAMPLE_RATE);
+        writer.Write(Constants.OUTPUT_SAMPLE_RATE * sizeof(short));
+        writer.Write((short)sizeof(short));
+        writer.Write((short)16);
+        writer.Write(Encoding.ASCII.GetBytes("data"));
+        writer.Write(dataSize);
+        for (var i = 0; i < sampleCount; i++)
+            writer.Write(sample);
+
+        writer.Flush();
+        return stream.ToArray();
+    }
+}

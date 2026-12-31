@@ -574,7 +574,7 @@ DCS In-game SRS Overlay</value>
     <value>LotATC</value>
   </data>
   <data name="IncomingAudioAGC" xml:space="preserve">
-    <value>Incoming Audio Automatic Gain Control</value>
+    <value>Transmission Output Automatic Gain Control</value>
   </data>
   <data name="MicDenoise" xml:space="preserve">
     <value>Microphone Noise Suppression </value>
@@ -586,7 +586,7 @@ DCS In-game SRS Overlay</value>
     <value>Microphone</value>
   </data>
   <data name="IncomingAudioHeader" xml:space="preserve">
-    <value>Incoming Audio</value>
+    <value>Transmission Output</value>
   </data>
   <data name="Minimisetotray" xml:space="preserve">
     <value>Minimise to tray</value>
@@ -1239,10 +1239,10 @@ Requires Tx or Rx Effects On</value>
     <value>Target Level ("loudness") (dBFS)</value>
   </data>
   <data name="IncomingAudioAGCMaxDBToolTip" xml:space="preserve">
-    <value>Amount of volume 'boost' the incoming audio gets. Recommended: 40dB</value>
+    <value>Amount of volume 'boost' the transmission output gets after radio effects. Recommended: 40dB</value>
   </data>
   <data name="IncomingAudioAGCTargetLevelToolTip" xml:space="preserve">
-    <value>How much amplitude the incoming audio will occupy.
+    <value>How much amplitude the transmission output audio will occupy.
 Recommended: -18 - -9</value>
   </data>
   <data name="IncomingAudioAGCAttack" xml:space="preserve">
@@ -1250,7 +1250,7 @@ Recommended: -18 - -9</value>
     <comment>Automatic gain control attack time</comment>
   </data>
   <data name="IncomingAudioAGCAttackToolTip" xml:space="preserve">
-    <value>How fast the gain is reduced when the incoming audio is above the target level. Lower values respond faster.
+    <value>How fast the gain is reduced when the transmission output is above the target level. Lower values respond faster.
 Recommended: 20 ms</value>
   </data>
   <data name="IncomingAudioAGCRelease" xml:space="preserve">
@@ -1258,7 +1258,7 @@ Recommended: 20 ms</value>
     <comment>Automatic gain control release time</comment>
   </data>
   <data name="IncomingAudioAGCReleaseToolTip" xml:space="preserve">
-    <value>How fast the gain recovers when the incoming audio is below the target level. Lower values bring the audio back up faster.
+    <value>How fast the gain recovers when the transmission output is below the target level. Lower values bring the audio back up faster.
 Recommended: 80 ms</value>
   </data>
   <data name="InstructorTab" xml:space="preserve">

@@ -19,6 +19,8 @@ namespace Ciribob.DCS.SimpleRadio.Standalone.Common.Audio.Providers
         // the first frames before enough speech has been measured to track.
         private static readonly float DefaultVoiceReferenceRms =
             (float)Decibels.DecibelsToLinear(-22d);
+        // The voice tracker attacks quickly (20 ms) to follow syllables. Ambient gain
+        // follows a slower reference so it tracks phrase loudness without pumping.
         private const float ReferenceAttackSeconds = 0.25f;
         private const float ReferenceReleaseSeconds = 1.0f;
 
@@ -30,7 +32,7 @@ namespace Ciribob.DCS.SimpleRadio.Standalone.Common.Audio.Providers
         private IAudioEffect _ambientPreMic;
         private string _currentType;
         private double _effectGainLinear = 1.0;
-        private float _voiceReferenceRms = DefaultVoiceReferenceRms;
+        private float _smoothedVoiceReferenceRms = DefaultVoiceReferenceRms;
         private float _processedAmbientRmsLinear;
         private bool _gainPrimed;
         private bool _disposed;
@@ -86,18 +88,18 @@ namespace Ciribob.DCS.SimpleRadio.Standalone.Common.Audio.Providers
             if (voiceReferenceRms > 0f && float.IsFinite(voiceReferenceRms))
             {
                 var frameSeconds = destination.Length / (double)_waveFormat.SampleRate;
-                var timeConstant = voiceReferenceRms > _voiceReferenceRms
+                var timeConstant = voiceReferenceRms > _smoothedVoiceReferenceRms
                     ? ReferenceAttackSeconds
                     : ReferenceReleaseSeconds;
                 var coefficient = 1d - Math.Exp(-frameSeconds / timeConstant);
-                _voiceReferenceRms += (float)((voiceReferenceRms - _voiceReferenceRms) * coefficient);
+                _smoothedVoiceReferenceRms += (float)((voiceReferenceRms - _smoothedVoiceReferenceRms) * coefficient);
             }
 
             var linearGain = 0f;
             var userGainDb = _effectGainLinear > 0d
                 ? (float)Decibels.LinearToDecibels(_effectGainLinear)
                 : float.NaN;
-            if (_voiceReferenceRms > 0f &&
+            if (_smoothedVoiceReferenceRms > 0f &&
                 _processedAmbientRmsLinear > 1e-9f &&
                 ambient != null &&
                 ambient.TryGetTargetGainDb(
@@ -107,7 +109,7 @@ namespace Ciribob.DCS.SimpleRadio.Standalone.Common.Audio.Providers
             {
                 // Normalize after ambientPreMic so station filtering does not change the
                 // calibrated speech-to-ambient ratio.
-                var targetAmbientRms = _voiceReferenceRms *
+                var targetAmbientRms = _smoothedVoiceReferenceRms *
                     Decibels.DecibelsToLinear(targetGainDb);
                 linearGain = (float)(targetAmbientRms / _processedAmbientRmsLinear);
             }

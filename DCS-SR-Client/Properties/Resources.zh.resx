@@ -577,7 +577,7 @@ https://github.com/ciribob/DCS-SimpleRadioStandalone/releases/latest</value>
     <value>LotATC</value>
   </data>
   <data name="IncomingAudioAGC" xml:space="preserve">
-    <value>接收音频自动增益控制</value>
+    <value>发射输出自动增益控制</value>
   </data>
   <data name="MicDenoise" xml:space="preserve">
     <value>麦克风噪音消除</value>
@@ -589,7 +589,7 @@ https://github.com/ciribob/DCS-SimpleRadioStandalone/releases/latest</value>
     <value>麦克风</value>
   </data>
   <data name="IncomingAudioHeader" xml:space="preserve">
-    <value>接收音频</value>
+    <value>发射输出</value>
   </data>
   <data name="Minimisetotray" xml:space="preserve">
     <value>最小化到任务栏</value>
@@ -1245,23 +1245,23 @@ https://github.com/ciribob/DCS-SimpleRadioStandalone/releases/latest</value>
     <value>目标音量（响度）</value>
   </data>
   <data name="IncomingAudioAGCMaxDBToolTip" xml:space="preserve">
-    <value>对接收音频的音量放大，推荐40dB</value>
+    <value>对电台效果后的发射输出的音量放大，推荐40dB</value>
   </data>
   <data name="IncomingAudioAGCTargetLevelToolTip" xml:space="preserve">
-    <value>接收音频可占据的振幅，推荐 -18 至 -9 dBFS</value>
+    <value>发射输出音频可占据的振幅，推荐 -18 至 -9 dBFS</value>
   </data>
   <data name="IncomingAudioAGCAttack" xml:space="preserve">
     <value>启动时间（毫秒）</value>
   </data>
   <data name="IncomingAudioAGCAttackToolTip" xml:space="preserve">
-    <value>当接收音频高于目标电平时增益降低的速度。数值越小响应越快。
+    <value>当发射输出高于目标电平时增益降低的速度。数值越小响应越快。
 推荐：20 毫秒</value>
   </data>
   <data name="IncomingAudioAGCRelease" xml:space="preserve">
     <value>释放时间（毫秒）</value>
   </data>
   <data name="IncomingAudioAGCReleaseToolTip" xml:space="preserve">
-    <value>当接收音频低于目标电平时增益恢复的速度。数值越小恢复越快。
+    <value>当发射输出低于目标电平时增益恢复的速度。数值越小恢复越快。
 推荐：80 毫秒</value>
   </data>
   <data name="InstructorTab" xml:space="preserve">

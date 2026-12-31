@@ -482,8 +482,8 @@ public class ClientSettingsViewModel : PropertyChangedBaseClass, IHandle<NewUnit
         }
     }
 
-    #region Automatic Gain Control (Incoming Audio)
-    public bool IncomingAudioAGC
+    #region Automatic Gain Control (Transmission Output)
+    public bool TransmissionOutputAGC
     {
         get => _globalSettings.GetClientSettingBool(GlobalSettingsKeys.IncomingAudioAGC);
         set
@@ -493,7 +493,7 @@ public class ClientSettingsViewModel : PropertyChangedBaseClass, IHandle<NewUnit
         }
     }
 
-    public int IncomingAudioAGCMaxDB
+    public int TransmissionOutputAGCMaxDB
     {
         get => _globalSettings.GetClientSettingInt(GlobalSettingsKeys.IncomingAudioAGCLevelMax);
         set
@@ -503,7 +503,7 @@ public class ClientSettingsViewModel : PropertyChangedBaseClass, IHandle<NewUnit
         }
     }
 
-    public int IncomingAudioAGCTarget
+    public int TransmissionOutputAGCTarget
     {
         get => _globalSettings.GetClientSettingInt(GlobalSettingsKeys.IncomingAudioAGCTarget);
         set
@@ -513,7 +513,7 @@ public class ClientSettingsViewModel : PropertyChangedBaseClass, IHandle<NewUnit
         }
     }
 
-    public int IncomingAudioAGCAttackMs
+    public int TransmissionOutputAGCAttackMs
     {
         get => _globalSettings.GetClientSettingInt(GlobalSettingsKeys.IncomingAudioAGCAttack);
         set
@@ -523,7 +523,7 @@ public class ClientSettingsViewModel : PropertyChangedBaseClass, IHandle<NewUnit
         }
     }
 
-    public int IncomingAudioAGCReleaseMs
+    public int TransmissionOutputAGCReleaseMs
     {
         get => _globalSettings.GetClientSettingInt(GlobalSettingsKeys.IncomingAudioAGCRelease);
         set
@@ -532,7 +532,7 @@ public class ClientSettingsViewModel : PropertyChangedBaseClass, IHandle<NewUnit
             NotifyPropertyChanged();
         }
     }
-#endregion Automatic Gain Control (Incoming Audio)
+#endregion Automatic Gain Control (Transmission Output)
 
     public bool PlayConnectionSounds
     {

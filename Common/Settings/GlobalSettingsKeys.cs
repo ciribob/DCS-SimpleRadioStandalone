@@ -44,16 +44,13 @@ namespace Ciribob.DCS.SimpleRadio.Standalone.Common.Settings
         DCSIncomingGameGUIUDP, // 5068
         DCSLOSIncomingUDP, //9085
 
-        // AGC,
-        // AGCTarget,
-        // AGCDecrement,
-        // AGCLevelMax,
-
         Denoise,
         DenoiseAttenuation,
+
+        // Legacy names kept for config compatibility; these control the
+        // transmission/radio-chain output AGC, not a receiver-side AGC.
         IncomingAudioAGC,
         IncomingAudioAGCTarget,
-        IncomingAudioAGCDecrement,
         IncomingAudioAGCLevelMax,
         IncomingAudioAGCAttack,
         IncomingAudioAGCRelease,

@@ -87,7 +87,6 @@ public class GlobalSettingsStore : ObservableSettingsStore<GlobalSettingsKeys>
 
         { GlobalSettingsKeys.IncomingAudioAGC.ToString(), "true" },
         { GlobalSettingsKeys.IncomingAudioAGCTarget.ToString(), "-8" },
-        { GlobalSettingsKeys.IncomingAudioAGCDecrement.ToString(), "-60" },
         { GlobalSettingsKeys.IncomingAudioAGCLevelMax.ToString(), "40" },
         { GlobalSettingsKeys.IncomingAudioAGCAttack.ToString(), "20" },
         { GlobalSettingsKeys.IncomingAudioAGCRelease.ToString(), "80" },

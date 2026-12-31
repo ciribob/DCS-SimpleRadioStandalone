@@ -444,7 +444,7 @@ public class TCPClientHandler : IHandle<DisconnectRequestMessage>, IHandle<UnitU
                                 break;
                             case NetworkMessage.MessageType.VERSION_MISMATCH:
                                 Logger.Error(
-                                    $"Version Mismatch Between Client ({UpdaterChecker.VERSION}) & Server ({serverMessage.Version}) - Disconnecting");
+                                    $"Version Mismatch Between Client ({UpdaterChecker.ProtocolVersion}) & Server ({serverMessage.Version}) - Disconnecting");
 
                                 //TODO handle this on the client
                                 ShowVersionMistmatchWarning(serverMessage.Version);
@@ -529,7 +529,7 @@ public class TCPClientHandler : IHandle<DisconnectRequestMessage>, IHandle<UnitU
         /*
         MessageBox.Show($"The SRS server you're connecting to is incompatible with this Client. " +
                         $"\n\nMake sure to always run the latest version of the SRS Server & Client" +
-                        $"\nClient Version: {UpdaterChecker.VERSION}",
+                        $"\nClient Version: {UpdaterChecker.FullVersion}",
                         "SRS Server Incompatible",
                         MessageBoxButton.OK,
                         MessageBoxImage.Error);
@@ -542,7 +542,7 @@ public class TCPClientHandler : IHandle<DisconnectRequestMessage>, IHandle<UnitU
         try
         {
             _lastSent = DateTime.Now.Ticks;
-            message.Version = UpdaterChecker.VERSION;
+            message.Version = UpdaterChecker.ProtocolVersion;
 
             var json = message.Encode();
 

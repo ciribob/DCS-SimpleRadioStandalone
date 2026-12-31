@@ -1,9 +1,12 @@
 ﻿using NLog;
+using NuGet.Versioning;
 using Octokit;
 using System;
+using System.Collections.Generic;
 using System.ComponentModel;
 using System.Diagnostics;
 using System.IO;
+using System.Linq;
 using System.Reflection;
 using System.Security.Principal;
 using System.Threading;
@@ -16,13 +19,18 @@ public class UpdaterChecker
     public static readonly string MINIMUM_PROTOCOL_VERSION = "1.9.0.0";
 
     // DCS loads lua-srs.dll as a native DLL, which has no entry assembly: it calls SetHostVersion instead.
-    public static string VERSION { get; private set; } =
-        Assembly.GetEntryAssembly()?.GetName().Version?.ToString() ?? "0.0.0.0";
+    // Full display version for UI and logs (e.g. 2.6.0.0-rc1), including any SemVer suffix.
+    public static string FullVersion { get; private set; } = AppVersion.FullVersion(Assembly.GetEntryAssembly());
+
+    // Numeric assembly version (e.g. 2.6.0.0) sent over the wire. Never include the prerelease suffix here:
+    // older clients and servers parse this with System.Version.
+    public static string ProtocolVersion { get; private set; } = AppVersion.WireProtocolVersion(Assembly.GetEntryAssembly());
 
     /// <summary>For a native host with no entry assembly: report this assembly's version instead.</summary>
     public static void SetHostVersion(Assembly hostAssembly)
     {
-        VERSION = hostAssembly.GetName().Version?.ToString() ?? VERSION;
+        FullVersion = AppVersion.FullVersion(hostAssembly);
+        ProtocolVersion = AppVersion.WireProtocolVersion(hostAssembly);
     }
 
     private static readonly Logger _logger = LogManager.GetCurrentClassLogger();
@@ -34,7 +42,7 @@ public class UpdaterChecker
 
     public async Task<UpdateResult> CheckForUpdateAsync(bool checkForBetaUpdates)
     {
-        var currentVersion = Version.Parse(VERSION);
+        var currentVersion = AppVersion.ParseVersion(FullVersion) ?? AppVersion.ParseVersion(AppVersion.Fallback);
 #if DEBUG
         return new()
         {
@@ -45,65 +53,55 @@ public class UpdaterChecker
         try
         {
             // Get all releases using the new static helper
-            var releases = await GitHubUpdater.GetAllReleasesAsync(null, VERSION);
+            var releases = await GitHubUpdater.GetAllReleasesAsync(null, ProtocolVersion);
 
-            var latestStableVersion = new Version();
-            Release latestStableRelease = null;
-            var latestBetaVersion = new Version();
-            Release latestBetaRelease = null;
-
-            // Retrieve last stable and beta branch release as tagged on GitHub
+            var candidates = new List<ReleaseCandidate<Release>>();
             foreach (var release in releases)
             {
-                Version releaseVersion;
-
-                if (Version.TryParse(release.TagName.Replace("v", ""), out releaseVersion))
-                {
-                    if (release.Prerelease && releaseVersion > latestBetaVersion)
-                    {
-                        latestBetaRelease = release;
-                        latestBetaVersion = releaseVersion;
-                    }
-                    else if (!release.Prerelease && releaseVersion > latestStableVersion)
-                    {
-                        latestStableRelease = release;
-                        latestStableVersion = releaseVersion;
-                    }
-                }
+                if (ReleaseSelector.TryParseRelease(release, release.TagName, release.Prerelease, out var candidate, release.Name))
+                    candidates.Add(candidate);
                 else
-                {
                     _logger.Warn($"Failed to parse GitHub release version {release.TagName}");
+            }
+
+            var latestStable = ReleaseSelector.SelectLatest(candidates, includePrerelease: false, includeAlpha: false);
+            var latestBeta = ReleaseSelector.SelectLatestPrerelease(candidates);
+
+            // Beta channel: offer whichever of the newest stable and newest prerelease is greatest by SemVer precedence
+            if (checkForBetaUpdates)
+            {
+                var newest = ReleaseSelector.SelectLatest(
+                    new[] { latestStable, latestBeta }.Where(candidate => candidate != null),
+                    includePrerelease: true, includeAlpha: true);
+
+                if (newest != null && newest.Version.CompareTo(currentVersion) > 0)
+                {
+                    var beta = newest.IsPrerelease;
+                    return new()
+                    {
+                        Beta = beta,
+                        Branch = beta ? "beta" : "stable",
+                        UpdateAvailable = true,
+                        Version = newest.Version,
+                        Url = newest.Release.HtmlUrl,
+                        Error = false
+                    };
                 }
             }
-
-            // Compare latest versions with currently running version depending on user branch choice
-            if (checkForBetaUpdates && latestBetaVersion > currentVersion)
-            {
-                return new()
-                {
-                    Beta = true,
-                    Branch = "beta",
-                    UpdateAvailable = true,
-                    Version = latestBetaVersion,
-                    Url = latestBetaRelease.HtmlUrl,
-                    Error = false
-                };
-            }
-
-            if (latestStableVersion > currentVersion)
+            else if (latestStable != null && latestStable.Version.CompareTo(currentVersion) > 0)
             {
                 return new()
                 {
                     Beta = false,
                     Branch = "stable",
                     UpdateAvailable = true,
-                    Version = latestStableVersion,
-                    Url = latestStableRelease.HtmlUrl,
+                    Version = latestStable.Version,
+                    Url = latestStable.Release.HtmlUrl,
                     Error = false
                 };
             }
 
-            if (checkForBetaUpdates && latestBetaVersion == currentVersion)
+            if (checkForBetaUpdates && latestBeta != null && latestBeta.Version.CompareTo(currentVersion) == 0)
             {
                 _logger.Warn($"Running latest beta version: {currentVersion}");
                 return new()
@@ -111,14 +109,13 @@ public class UpdaterChecker
                     Beta = true,
                     Branch = "beta",
                     UpdateAvailable = false,
-                    Version = latestBetaVersion,
-                    Url = latestBetaRelease.HtmlUrl,
+                    Version = latestBeta.Version,
+                    Url = latestBeta.Release.HtmlUrl,
                     Error = false
                 };
-               
             }
-            
-            if (latestStableVersion == currentVersion)
+
+            if (latestStable != null && latestStable.Version.CompareTo(currentVersion) == 0)
             {
                 _logger.Warn($"Running latest stable version: {currentVersion}");
                 return new()
@@ -126,26 +123,22 @@ public class UpdaterChecker
                     Beta = false,
                     Branch = "stable",
                     UpdateAvailable = false,
-                    Version = latestStableVersion,
-                    Url = latestStableRelease.HtmlUrl,
+                    Version = latestStable.Version,
+                    Url = latestStable.Release.HtmlUrl,
                     Error = false
                 };
-                
             }
-            else
+
+            _logger.Warn($"Running development version: {currentVersion}");
+            return new()
             {
-                _logger.Warn($"Running development version: {currentVersion}");
-                return new()
-                {
-                    Beta = false,
-                    Branch = "stable",
-                    UpdateAvailable = false,
-                    Version = latestStableVersion,
-                    Url = latestStableRelease.HtmlUrl,
-                    Error = false
-                };
-               
-            }
+                Beta = false,
+                Branch = "stable",
+                UpdateAvailable = false,
+                Version = latestStable?.Version,
+                Url = latestStable?.Release.HtmlUrl,
+                Error = false
+            };
         }
         catch (Exception ex)
         {
@@ -252,7 +245,7 @@ public struct UpdateResult
 {
     public bool UpdateAvailable { get; set; }
     public string Branch { get; set; }
-    public Version Version { get; set; }
+    public NuGetVersion Version { get; set; }
     public string Url { get; set; }
     public bool Beta { get; set; }
     public bool Error { get; set; }

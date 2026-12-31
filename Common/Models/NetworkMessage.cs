@@ -61,7 +61,7 @@ public class NetworkMessage
 
     public string Encode()
     {
-        Version = UpdaterChecker.VERSION;
+        Version = UpdaterChecker.ProtocolVersion;
         return JsonSerializer.Serialize(this, JsonSerializerSettings) + "\n";
     }
 }

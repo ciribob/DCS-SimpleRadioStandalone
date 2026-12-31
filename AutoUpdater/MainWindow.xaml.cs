@@ -101,55 +101,23 @@ public partial class MainWindow : Window
         var allowBeta = AllowBeta();
         var allowAlpha = AllowAlpha();
 
-        Release latestAlpha = null;
-        Release latestBeta = null;
-        Release latestStable = null;
-        
+        var candidates = new List<ReleaseCandidate<Release>>();
         foreach (var release in releases)
         {
-            if (release.Prerelease)
+            if (ReleaseSelector.TryParseRelease(release, release.TagName, release.Prerelease, out var candidate, release.Name))
             {
-                if (release.Name.ToLower().Contains("alpha") && latestAlpha == null)
-                {
-                    latestAlpha = release;
-                }
-
-                if (release.Name.ToLower().Contains("beta") && latestBeta == null)
-                {
-                    latestBeta = release;
-                }
-            }
-            else
-            {
-                if (latestStable == null)
-                {
-                    latestStable = release;
-                }
-            }
-
-            if (latestAlpha != null && latestBeta != null && latestStable != null)
-            {
-                break;
+                candidates.Add(candidate);
             }
         }
 
-        var lastStableVersion = new Version(latestStable?.TagName.Replace("v", "") ?? "0.0.0.0");
-        var lastBetaVersion = new Version(latestBeta?.TagName.Replace("v", "") ?? "0.0.0.0");
-        var lastAlphaVersion = new Version(latestAlpha?.TagName.Replace("v", "") ?? "0.0.0.0");
-        
-        if (allowAlpha && latestAlpha != null 
-                       && lastAlphaVersion > lastBetaVersion 
-            && lastAlphaVersion > lastStableVersion)
-        {
-            return latestAlpha;
-        }
-        //allowing alpha gives you beta if its newer
-        if ((allowBeta || allowAlpha) && latestBeta != null && lastBetaVersion > lastStableVersion)
-        {
-            return latestBeta;
-        }
-            
-        return latestStable;
+        // -alpha allows alpha, beta and rc prereleases, -beta allows beta and rc prereleases, default is stable only.
+        // Selection uses SemVer precedence rather than the order of GitHub's release list.
+        var releaseToUse = ReleaseSelector.SelectLatest(
+            candidates,
+            includePrerelease: allowBeta || allowAlpha,
+            includeAlpha: allowAlpha);
+
+        return releaseToUse?.Release;
     }
     
     private async Task<Uri> GetPathToLatestVersion()
@@ -210,13 +178,20 @@ public partial class MainWindow : Window
 
             if (path.Length > 0)
             {
-                var latestVersion = new Version(release.TagName.Replace("v", ""));
+                var latestVersion = AppVersion.ParseTag(release.TagName);
+                if (latestVersion == null)
+                {
+                    Status.Content = $"Invalid release version {release.TagName}.";
+                    return null;
+                }
+
                 var serverExe = Path.Combine(path, "Server", "SRS-Server.exe");
                 var useThisVersion = true;
                 if (Path.Exists(serverExe))
                 {
-                    var serverVersion = new Version(FileVersionInfo.GetVersionInfo(serverExe).FileVersion);
-                    useThisVersion = serverVersion < latestVersion;
+                    var versionInfo = FileVersionInfo.GetVersionInfo(serverExe);
+                    var serverVersion = AppVersion.ParseInstalledVersion(versionInfo.ProductVersion, versionInfo.FileVersion);
+                    useThisVersion = serverVersion == null || serverVersion.CompareTo(latestVersion) < 0;
                 }
 
                 if (useThisVersion) return new Uri(releaseAsset.BrowserDownloadUrl);

@@ -522,7 +522,7 @@ public class ServerSync : TcpServer, IHandle<ServerSettingsChangedMessage>
             MsgType = NetworkMessage.MessageType.SYNC,
             Clients = new List<SRClientBase>(_clients.Values),
             ServerSettings = _serverSettings.ToDictionary(),
-            Version = UpdaterChecker.VERSION
+            Version = UpdaterChecker.ProtocolVersion
         };
 
         session.Send(replyMessage.Encode());

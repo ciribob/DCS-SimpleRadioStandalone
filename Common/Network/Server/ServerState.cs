@@ -177,7 +177,7 @@ public class ServerState : IHandle<StartServerMessage>, IHandle<StopServerMessag
                 if (ServerSettingsStore.Instance.GetGeneralSetting(ServerSettingsKeys.CLIENT_EXPORT_ENABLED).BoolValue)
                 {
                     var data = new ClientListExport
-                        { Clients = _connectedClients.Values, ServerVersion = UpdaterChecker.VERSION };
+                        { Clients = _connectedClients.Values, ServerVersion = UpdaterChecker.ProtocolVersion };
                     var json = JsonSerializer.Serialize(data, new JsonSerializerOptions()
                     {
                         TypeInfoResolver = new DefaultJsonTypeInfoResolver()
@@ -218,7 +218,7 @@ public class ServerState : IHandle<StartServerMessage>, IHandle<StopServerMessag
                                     .IntValue);
 
                             var data = new ClientListExport
-                                { ServerVersion = UpdaterChecker.VERSION, Clients = new List<SRClientBase>() };
+                                { ServerVersion = UpdaterChecker.ProtocolVersion, Clients = new List<SRClientBase>() };
 
                             var firstSeatDict = new Dictionary<uint, SRClientBase>();
                             var secondSeatDict = new Dictionary<uint, SRClientBase>();

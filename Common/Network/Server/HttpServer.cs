@@ -154,7 +154,7 @@ public class HttpServer
             context.Request.Url.AbsolutePath == CLIENTS_LIST)
         {
             var data = new ClientListExport
-                { Clients = _connectedClients.Values, ServerVersion = UpdaterChecker.VERSION };
+                { Clients = _connectedClients.Values, ServerVersion = UpdaterChecker.ProtocolVersion };
             var json = JsonSerializer.Serialize(data, new JsonSerializerOptions()
             {
                 TypeInfoResolver = new DefaultJsonTypeInfoResolver()

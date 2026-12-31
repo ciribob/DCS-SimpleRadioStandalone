@@ -189,6 +189,11 @@
         "resolved": "6.2.1",
         "contentHash": "fTGNuJyzkgDc1TBEGXF+FMT4b6kB7gygkSN3dLei2Ziiwx/rugXA+OyyFWZ60P1G/+SzzSKiWHlQ4OklC8AgRg=="
       },
+      "NuGet.Versioning": {
+        "type": "Transitive",
+        "resolved": "8.0.1",
+        "contentHash": "wZgNkIgvMznTQ4LCD9CA8+XjvovmvgoqNzAGpacj8jX5MLRFHnrbtIht87dbecGgQLt/uCZ2FjT4hMSVuFpUcA=="
+      },
       "Octokit": {
         "type": "Transitive",
         "resolved": "14.0.0",
@@ -470,6 +475,7 @@
           "NAudio.SoundFile": "[3.4.0, )",
           "NAudio.Wasapi": "[3.4.0, )",
           "NLog": "[6.2.1, )",
+          "NuGet.Versioning": "[8.0.1, )",
           "Octokit": "[14.0.0, )",
           "SharpOpenNat": "[4.0.19, )",
           "ThomasLevesque.WeakEvent": "[4.1.0, )",

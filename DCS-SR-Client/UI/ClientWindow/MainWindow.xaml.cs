@@ -55,18 +55,18 @@ public partial class MainWindow : MetroWindow
         Left = _globalSettings.GetPositionSetting(GlobalSettingsKeys.ClientX).DoubleValue;
         Top = _globalSettings.GetPositionSetting(GlobalSettingsKeys.ClientY).DoubleValue;
 
-        Title = Title + " - " + UpdaterChecker.VERSION;
+        Title = Title + " - " + UpdaterChecker.FullVersion;
 
         if (_globalSettings.GetClientSettingBool(GlobalSettingsKeys.StartMinimised))
         {
             Hide();
             WindowState = WindowState.Minimized;
 
-            Logger.Info("Started DCS SRS Client " + UpdaterChecker.VERSION + " minimized");
+            Logger.Info("Started DCS SRS Client " + UpdaterChecker.FullVersion + " minimized");
         }
         else
         {
-            Logger.Info("Started DCS SRS Client " + UpdaterChecker.VERSION);
+            Logger.Info("Started DCS SRS Client " + UpdaterChecker.FullVersion);
         }
 
         DataContext = new MainWindowViewModel()

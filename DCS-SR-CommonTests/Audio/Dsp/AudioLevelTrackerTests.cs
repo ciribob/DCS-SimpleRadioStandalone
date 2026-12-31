@@ -106,6 +106,24 @@ public class AudioLevelTrackerTests
     }
 
     [TestMethod]
+    public void Process_WithLowFloor_TracksQuietVoice()
+    {
+        var quiet = GenerateTone(DefaultSampleRate, 1.0, 0.001f);
+        var defaultTracker = new AudioLevelTracker(DefaultSampleRate, useVoiceActivity: true);
+        var lowFloorTracker = new AudioLevelTracker(DefaultSampleRate, useVoiceActivity: true, minLevelDb: -90f);
+
+        defaultTracker.Process(quiet);
+        lowFloorTracker.Process(quiet);
+
+        Assert.IsFalse(defaultTracker.HasLevel);
+        Assert.AreEqual(0f, defaultTracker.RmsLinear);
+
+        var expectedRmsDb = 20f * MathF.Log10(0.001f / MathF.Sqrt(2f));
+        Assert.IsTrue(lowFloorTracker.HasLevel);
+        Assert.AreEqual(expectedRmsDb, lowFloorTracker.RmsDb, 0.5f);
+    }
+
+    [TestMethod]
     public void Reset_ClearsTrackedLevel()
     {
         var tracker = new AudioLevelTracker(DefaultSampleRate, useVoiceActivity: true);

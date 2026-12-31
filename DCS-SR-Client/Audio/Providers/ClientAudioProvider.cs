@@ -42,7 +42,7 @@ public sealed class ClientAudioProvider : AudioProvider, IDisposable
         var waveFormat = Constants.OutputWaveFormat;
         jitter = new(waveFormat);
         ambientProvider = new AmbientProvider(waveFormat, ambientOffset);
-        voiceLevelTracker = new AudioLevelTracker(waveFormat.SampleRate, useVoiceActivity: true);
+        voiceLevelTracker = new AudioLevelTracker(waveFormat.SampleRate, useVoiceActivity: true, minLevelDb: -90f);
         this.receiverLocator = receiverLocator;
 
         var profileStore = GlobalSettingsStore.Instance.ProfileSettingsStore;

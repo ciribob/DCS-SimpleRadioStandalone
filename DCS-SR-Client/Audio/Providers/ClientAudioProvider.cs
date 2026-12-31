@@ -33,6 +33,7 @@ public sealed class ClientAudioProvider : AudioProvider, IDisposable
     private bool ambientCockpitEffectEnabled = true;
 
     private bool ambientCockpitIntercomEffectEnabled = true;
+    private float radioEffectsRatio = 1.0f;
     private bool disposedValue;
 
     //   private readonly WaveFileWriter waveWriter;
@@ -50,6 +51,7 @@ public sealed class ClientAudioProvider : AudioProvider, IDisposable
         // Initial settings.
         OnProfileSettingChanged(profileStore, new(ProfileSettingsKeys.AmbientCockpitNoiseEffect, profileStore.GetClientSettingBool(ProfileSettingsKeys.AmbientCockpitNoiseEffect)));
         OnProfileSettingChanged(profileStore, new(ProfileSettingsKeys.AmbientCockpitIntercomNoiseEffect, profileStore.GetClientSettingBool(ProfileSettingsKeys.AmbientCockpitIntercomNoiseEffect)));
+        OnProfileSettingChanged(profileStore, new(ProfileSettingsKeys.RadioEffectsRatio, profileStore.GetClientSettingFloat(ProfileSettingsKeys.RadioEffectsRatio)));
     }
 
     private void OnProfileSettingChanged(object store, ProfileSettingsStore.SettingChangedEventArgs e)
@@ -61,6 +63,9 @@ public sealed class ClientAudioProvider : AudioProvider, IDisposable
                 break;
             case ProfileSettingsKeys.AmbientCockpitIntercomNoiseEffect:
                 ambientCockpitIntercomEffectEnabled = (bool)e.Value;
+                break;
+            case ProfileSettingsKeys.RadioEffectsRatio:
+                radioEffectsRatio = Math.Clamp((float)e.Value, 0f, 1f);
                 break;
         }
     }
@@ -125,7 +130,8 @@ public sealed class ClientAudioProvider : AudioProvider, IDisposable
 
         using var processedVoice = new PooledArray<float>(frame.Voice.Length);
         frame.Voice.Span.CopyTo(processedVoice.Span);
-        _voicePreMic.Process(processedVoice.Span);
+        if (radioEffectsRatio > 0f)
+            _voicePreMic.Process(processedVoice.Span);
 
         voiceLevelTracker.Process(processedVoice.Span);
 

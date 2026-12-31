@@ -51,7 +51,7 @@ DCS-SR-ExternalAudio.exe --file="C:\sounds\atis.ogg" --freqs=251.0 --modulations
 | `--ambient`, `--ambientVolume` | Cockpit sound in the background, such as `uh1`, and its volume. You need both, because the volume is 0 by default | none |
 | `--unitId` | ID of the unit that transmits. If it's an aircraft's, the crew hears intercom transmissions from it | 1000 |
 | `-R`, `--Record` | Whether players may record it | true |
-| `--model` | The radio it sounds like, such as `arc210` or `arc164` | |
+| `--model` | The radio it sounds like. SRS comes with `arc210`, and you can add [your own models](https://github.com/ciribob/DCS-SimpleRadioStandalone/blob/modernisation/phase1-tests/src/SRS.Audio/Files/RadioModels/HOWTO.md) | |
 | `--caching` | How many seconds are prepared ahead. Increase it if the sound stutters | 1 |
 | `-h`, `--minimise` | Minimises its window | false |
 

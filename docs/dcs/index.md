@@ -63,8 +63,8 @@ The guard receiver now only hears the modulation of its radio. On a HAVEQUICK ra
 
 A server can turn on two limits:
 
-- **Line of sight:** terrain between you and the other person weakens the signal and eventually blocks it. AM below 30 MHz (HF) isn't affected, because it travels beyond the horizon.
-- **Distance:** lower frequencies reach further. At 251 MHz, the maximum is about 380 km. The signal keeps its full strength for most of that distance, and becomes very faint beyond 85% of it.
+- **Line of sight:** terrain between you and the other person blocks the signal, and so does the horizon: the lower you both fly, the sooner. AM below 30 MHz (HF) isn't affected, because it travels beyond the horizon.
+- **Distance:** lower frequencies reach further. At 251 MHz, the maximum is about 300 km. The voice doesn't get quieter with distance. Noise covers it more and more instead.
 
 These limits don't apply to the intercom, MIDS or the server's [lobby frequencies](../server/settings.md#test-and-lobby-frequencies). They also don't apply to people without a position, such as those in [External AWACS Mode](../eam.md) without LotATC.
 

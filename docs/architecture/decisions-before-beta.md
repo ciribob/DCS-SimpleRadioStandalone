@@ -10,7 +10,7 @@ Everything marked *Agreed* in [changes-since-2.5.0.0.md](changes-since-2.5.0.0.m
 | | 2.5.0.0 | Now | # | Suggestion | Decision |
 |---|---|---|---|---|---|
 | D1 | A MIDS call starts and ends with the tones of a normal radio, unless you last sent on MIDS | No start tone, and the MIDS end tone | 44 | **Back** | Keep |
-| D2 | The microphone's noise suppression works in steps of 40 ms | Steps of 10 ms. The voice arrives 30 to 40 ms earlier, and the noise that is left can sound a little different | 82 | Keep, if it sounds right in the voice test | Keep |
+| D2 | The microphone's noise suppression works in steps of 40 ms | Steps of 10 ms. The voice arrives 30 to 40 ms earlier, and the noise that is left can sound a little different. (Since pull request 1062: 32 ms, with the suppression of NAudio) | 82 | Keep, if it sounds right in the voice test | Keep |
 | D3 | The incoming volume control works on what the sound device asks for, so voices click on some devices | Works on whole packets | 81 | Keep | Keep |
 | D4 | An unplugged headset stays silent until you reconnect | The default speakers take over, and the headset when it is back | 76, 196 | Keep | Keep |
 | D5 | HF and VHF sent together: VHF is heard through terrain | Terrain counts for VHF | 28 | Keep | Keep |

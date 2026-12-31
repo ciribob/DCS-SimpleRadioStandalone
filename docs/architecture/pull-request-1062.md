@@ -82,6 +82,7 @@ by 4 dB, the intercom by 3 dB and MIDS by 8 dB.
 | Intercom | -27 dB | -15 dB |
 | At the edge of the range: voice / pauses | -63 / -63 dB | -13 / -16 dB, so mostly noise |
 | Noise in the pauses, AM nearby | -37 dB | -26 dB |
+| Longest range at 251 MHz | 380 km | 300 km |
 | Speakers to microphone, on a virtual cable | 101 ms | 91 ms |
 | Microphone to mixer, without noise suppression | 59 ms | 59 ms |
 | Noise suppression of the microphone | 10 ms | 32 ms |

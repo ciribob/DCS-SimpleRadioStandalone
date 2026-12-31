@@ -86,7 +86,7 @@ Libraries and programs are in `src/`, their tests in `tests/`, everything else t
   protocol-breaking: update encode/decode tests and consider client/server compatibility.
   The full TCP control and UDP voice wire protocol is documented in `PROTOCOL.md`.
 - Audio constants live in `src/SRS.Protocol/Constants.cs`: 16 kHz mic, 48 kHz output, 40 ms frames,
-  50 ms jitter buffer, max 11 radios.
+  max 11 radios.
 - WPF apps use MahApps.Metro, NLog and Sentry. Their view models use CommunityToolkit.Mvvm and live in libraries
   that must not know a UI framework (`DependencyTests` checks this). Null checks are on in every library except `SRS.Audio` and in the Lua bridge, where a warning about null fails the build. `public_types.txt` in `SRS.Client.Tests` lists what the libraries promise to others: keep new types internal unless other programs need them.
 - Radio models are JSON under `src/SRS.Audio/Files/RadioModels/`,

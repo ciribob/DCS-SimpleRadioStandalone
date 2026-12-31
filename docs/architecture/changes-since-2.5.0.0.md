@@ -20,8 +20,6 @@ the rest hold for both. What 2.5.0.0 itself brought (radio export from GameGUI, 
 
 | What | # | How to compare |
 |---|---|---|
-| **Loudness of weak signals.** 2.5.0.0 applies range and terrain losses twice by accident, so the voice drops off much faster than the code meant: at 90% of the range it is at 1% (-40 dB), not 10% (-20 dB). The rewrite fixed that for a while, which made weak signals louder; it now has the same curve as 2.5.0.0, written down as `VoiceMath.VolumeAfterLoss`. `WeakSignalsAreAsLoudAsIn2410` compares it with the released code | 42 | Fly out to 80–100% of the range, and behind a ridge, with both versions. To change the drop-off, change that one function |
-| **Lost packets.** The next packet plays at once, which can cut words and play the end and start tones in the middle of a sentence. To be improved after the release, see [sound-compared-with-2.5.0.0.md](sound-compared-with-2.5.0.0.md) | 85, 86, 87 | Listen to somebody on bad Wi-Fi with both versions |
 | Fields meant to be left out of the messages to DCS are still sent | 58 | Decided: tools may use them by now |
 | `SERVER_IP` limits voice only, not TCP | 63 | Decided: not in this release |
 | The first automatic profile that fits an aircraft wins, not the longest: with `F-1` before `F-16`, an F-16 gets `F-1` | 121 | Decided |
@@ -38,7 +36,7 @@ the rest hold for both. What 2.5.0.0 itself brought (radio export from GameGUI, 
 ## The sound: pull request 1062
 
 Since 28 December 2026 the sound is that of gcask's rework. **[pull-request-1062.md](pull-request-1062.md) lists what is different, and comes before
-the rows about sound below.** Settings that are gone: noise suppression for received voices, sensitivity of voice detection, MP3 quality, HF Noise Gain.
+the rows about sound below.** Weak signals and lost packets, which were as in 2.5.0.0 on purpose until then (#42, #85 to #87), follow it as well. Settings that are gone: noise suppression for received voices, sensitivity of voice detection, MP3 quality, HF Noise Gain.
 Voice for radios that are switched off is no longer passed on by the server.
 
 ## What players hear

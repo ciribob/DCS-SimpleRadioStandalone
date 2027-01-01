@@ -133,11 +133,16 @@ public partial class MainWindow : MetroWindow
             if (arg.StartsWith("-host="))
             {
                 var address = arg.Replace("-host=", "");
+                if (address == "") return; // started from DCS without one
+
                 var context = ((MainWindowViewModel)DataContext);
 
                 Application.Current.Dispatcher.InvokeAsync(async Task () =>
                 {
                     await Task.Delay(2000);
+
+                    // DCS or the player was first, and ConnectAsync would end that
+                    if (context.IsConnected || !context.ConnectIsEnabled) return;
 
                     try
                     {

@@ -99,6 +99,8 @@ namespace Ciribob.DCS.SimpleRadio.Standalone.Common.Settings
 
         LastPresetsFolder,
         DISEntityID,
-        DarkMode
+        DarkMode,
+
+        DCSControlPanelUDP // 9042, only from this computer
     }
 }

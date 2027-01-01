@@ -2,6 +2,7 @@
 using System.ComponentModel;
 using System.Windows;
 using System.Windows.Threading;
+using Ciribob.DCS.SimpleRadio.Standalone.Client.Network.DCS.Models;
 using Ciribob.DCS.SimpleRadio.Standalone.Client.Singletons;
 using Ciribob.DCS.SimpleRadio.Standalone.Common.Settings;
 using MahApps.Metro.Controls;
@@ -31,73 +32,16 @@ public partial class RadioCapabilities : MetroWindow
 
     private void UpdateUI(object sender, EventArgs e)
     {
-        var radioInfo = ClientStateSingleton.Instance.DcsPlayerRadioInfo;
-
-        var profile = GlobalSettingsStore.Instance.ProfileSettingsStore;
-
         try
         {
-            if (radioInfo.IsCurrent())
-            {
-                Desc.Text = radioInfo.capabilities.desc;
+            var controls = AircraftControls.Of(ClientStateSingleton.Instance.DcsPlayerRadioInfo,
+                GlobalSettingsStore.Instance.ProfileSettingsStore);
 
-                if (radioInfo.capabilities.dcsPtt)
-                {
-                    DCSPTT.Content = Properties.Resources.OverlayAvailableCockpit;
-
-                    if (!profile.GetClientSettingBool(ProfileSettingsKeys.AllowDCSPTT))
-                        DCSPTT.Content += " " + Properties.Resources.OverlayDisabledSRS;
-                }
-                else
-                {
-                    DCSPTT.Content = Properties.Resources.OverlayNotAvailable;
-                }
-
-                if (radioInfo.capabilities.dcsRadioSwitch)
-                {
-                    DCSRadioSwitch.Content = Properties.Resources.OverlayAvailableCockpit;
-
-                    if (profile.GetClientSettingBool(ProfileSettingsKeys.AlwaysAllowHotasControls))
-                        DCSRadioSwitch.Content += " " + Properties.Resources.OverlayDisabledSRS;
-                }
-                else
-                {
-                    DCSRadioSwitch.Content = Properties.Resources.OverlayNotAvailable;
-                }
-
-                if (radioInfo.capabilities.dcsIFF)
-                {
-                    DCSIFF.Content = Properties.Resources.OverlayAvailableCockpit;
-
-                    if (profile.GetClientSettingBool(ProfileSettingsKeys.AlwaysAllowTransponderOverlay))
-                        DCSIFF.Content += " " + Properties.Resources.OverlayDisabledSRS;
-                }
-                else
-                {
-                    DCSIFF.Content = Properties.Resources.OverlayNotAvailable;
-                }
-
-                if (radioInfo.capabilities.intercomHotMic)
-                {
-                    IntercomHotMic.Content = Properties.Resources.OverlayAvailableCockpit;
-
-                    if (!profile.GetClientSettingBool(ProfileSettingsKeys.AllowDCSPTT) ||
-                        profile.GetClientSettingBool(ProfileSettingsKeys.AlwaysAllowHotasControls))
-                        IntercomHotMic.Content += " " + Properties.Resources.OverlayDisabledSRS;
-                }
-                else
-                {
-                    IntercomHotMic.Content = Properties.Resources.ValueNotAvailable;
-                }
-            }
-            else
-            {
-                Desc.Text = "";
-                DCSPTT.Content = Properties.Resources.ValueUnknown;
-                DCSRadioSwitch.Content = Properties.Resources.ValueUnknown;
-                DCSIFF.Content = Properties.Resources.ValueUnknown;
-                IntercomHotMic.Content = Properties.Resources.ValueUnknown;
-            }
+            Desc.Text = controls.Description;
+            DCSPTT.Content = controls.PTT;
+            DCSRadioSwitch.Content = controls.RadioSwitch;
+            DCSIFF.Content = controls.IFF;
+            IntercomHotMic.Content = controls.HotMic;
         }
         catch (Exception ex)
         {

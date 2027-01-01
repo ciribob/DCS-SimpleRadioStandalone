@@ -8,5 +8,6 @@ keyCommands = {
 {                                                          down = -9104, name = _("Overlay: minimum"),               category = _("SRS Overlay")},
 {                                                          down = -9105, name = _("Overlay: minimum with volume"),   category = _("SRS Overlay")},
 {                                                          down = -9106, name = _("Overlay: transmit / receive only"), category = _("SRS Overlay")},
+{                                                          down = -9107, name = _("Control panel: show / hide"),     category = _("SRS Control Panel")},
 },
 }

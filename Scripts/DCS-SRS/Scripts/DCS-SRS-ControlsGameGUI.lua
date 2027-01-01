@@ -19,6 +19,7 @@ local COMMANDS = {
     [-9104] = "minimum",
     [-9105] = "minimumWithVolume",
     [-9106] = "txrxOnly",
+    [-9107] = "controlPanel",
 }
 
 local PROFILE = 'DCS-SRS' -- also the name of our input layer

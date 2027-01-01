@@ -27,7 +27,8 @@ using LogManager = NLog.LogManager;
 
 namespace Ciribob.DCS.SimpleRadio.Standalone.Client.UI.ClientWindow.ClientSettingsControl;
 
-public class ClientSettingsViewModel : PropertyChangedBaseClass, IHandle<NewUnitEnteredMessage>
+public class ClientSettingsViewModel : PropertyChangedBaseClass, IHandle<NewUnitEnteredMessage>, IHandle<SelectProfileMessage>,
+    IHandle<SettingsChangedMessage>
 {
     private readonly GlobalSettingsStore _globalSettings = GlobalSettingsStore.Instance;
     private readonly Logger Logger = LogManager.GetCurrentClassLogger();
@@ -1072,6 +1073,19 @@ public class ClientSettingsViewModel : PropertyChangedBaseClass, IHandle<NewUnit
         get => _globalSettings.ProfileSettingsStore.ProfileNames;
     }
 
+
+    public Task HandleAsync(SelectProfileMessage message, CancellationToken cancellationToken)
+    {
+        if (message.Name != SelectedProfile && AvailableProfiles.Contains(message.Name)) SelectedProfile = message.Name;
+
+        return Task.CompletedTask;
+    }
+
+    public Task HandleAsync(SettingsChangedMessage message, CancellationToken cancellationToken)
+    {
+        NotifyPropertyChanged(""); // all of them
+        return Task.CompletedTask;
+    }
 
     public Task HandleAsync(NewUnitEnteredMessage message, CancellationToken cancellationToken)
     {

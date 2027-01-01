@@ -24,7 +24,7 @@ local function exportRadioAV8BNA(_data, SR)
     --    "ODU_Option_5_Text":"CD 0"
     -- }
 
-    --SR.log("UFC:\n"..SR.JSON:encode(_ufc).."\n\n")
+    --SR.log("UFC:\n"..net.lua2json(_ufc).."\n\n")
     local _ufcScratch = SR.getListIndicatorValue(5)
 
     --{
@@ -34,7 +34,7 @@ local function exportRadioAV8BNA(_data, SR)
     --    "ufc_right_position":"127.500"
     -- }
 
-    --SR.log("UFC Scratch:\n"..SR.JSON:encode(SR.getListIndicatorValue(5)).."\n\n")
+    --SR.log("UFC Scratch:\n"..net.lua2json(SR.getListIndicatorValue(5)).."\n\n")
 
     if SR.LastKnownUnitId ~= _data.unitId then
         _av8.radio1.guard = 0

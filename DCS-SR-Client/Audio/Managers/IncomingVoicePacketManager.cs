@@ -3,6 +3,7 @@ using Ciribob.DCS.SimpleRadio.Standalone.Client.Singletons;
 using Ciribob.DCS.SimpleRadio.Standalone.Common.Audio.Models;
 using Ciribob.DCS.SimpleRadio.Standalone.Common.Audio.Utility;
 using Ciribob.DCS.SimpleRadio.Standalone.Common.Helpers;
+using Ciribob.DCS.SimpleRadio.Standalone.Common.Itu;
 using Ciribob.DCS.SimpleRadio.Standalone.Common.Models;
 using Ciribob.DCS.SimpleRadio.Standalone.Common.Models.Player;
 using Ciribob.DCS.SimpleRadio.Standalone.Common.Network.Singletons;
@@ -400,8 +401,9 @@ namespace Ciribob.DCS.SimpleRadio.Standalone.Client.Audio.Managers
                     !myLatLng.IsValid() || !clientLatLng.IsValid())
                     return true;
 
-                // 1.0 or greater is total terrain loss. Smooth-earth diffraction is applied separately.
-                return transmittingClient.LineOfSightLoss < 1.0f;
+                // DCS terrain is continuous and decided by received power. LotATC still only answers yes/no,
+                // but only while its position source is the one in use.
+                return !Client.ShouldUseLotATCPosition() || transmittingClient.LotAtcLineOfSight != false;
             }
 
             return false;
@@ -427,8 +429,9 @@ namespace Ciribob.DCS.SimpleRadio.Standalone.Client.Audio.Managers
                 return true;
             }
 
-            var myLatLng = Client.PlayerCoaltionLocationMetadata.LngLngPosition;
-            var clientLatLng = transmittingClient.LatLngPosition;
+            var terrainResult = Client.ShouldUseLotATCPosition() ? null : transmittingClient.TerrainResult;
+            var myLatLng = terrainResult?.MyPosition ?? Client.PlayerCoaltionLocationMetadata.LngLngPosition;
+            var clientLatLng = terrainResult?.TheirPosition ?? transmittingClient.LatLngPosition;
             var hasValidPosition = myLatLng != null && clientLatLng != null &&
                                    myLatLng.IsValid() && clientLatLng.IsValid();
 
@@ -453,13 +456,21 @@ namespace Ciribob.DCS.SimpleRadio.Standalone.Client.Audio.Managers
             if (applyDiffraction && hasValidPosition)
             {
                 var groundDistance = RadioCalculator.CalculateGroundDistanceHaversine(myLatLng, clientLatLng);
-                var diffractionLossDb = ItuP526Diffraction.DiffractionLossDb(
-                    groundDistance,
-                    frequencyHz,
-                    clientLatLng.alt,
-                    myLatLng.alt);
 
-                receivePowerDbm -= diffractionLossDb;
+                if (terrainResult?.GroundPath is { } groundPath)
+                {
+                    receivePowerDbm -= P526TerrainDiffraction.LossDb(groundDistance, frequencyHz, groundPath);
+                }
+                else
+                {
+                    var seaShare = terrainResult is { IsClear: true } ? terrainResult.SeaShare : 0;
+                    receivePowerDbm -= P526TerrainDiffraction.ClearPathLossDb(
+                        groundDistance,
+                        frequencyHz,
+                        clientLatLng.alt,
+                        myLatLng.alt,
+                        seaShare);
+                }
             }
 
             return receivePowerDbm > sensitivityDbm;

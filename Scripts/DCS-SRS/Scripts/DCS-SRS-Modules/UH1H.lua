@@ -179,7 +179,7 @@ local function exportRadioUH1H(_data, SR)
     end
 
 
-    -- SR.log("ambient STATUS"..SR.JSON:encode(_data.ambient).."\n\n")
+    -- SR.log("ambient STATUS"..net.lua2json(_data.ambient).."\n\n")
 
     return _data
 

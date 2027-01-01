@@ -292,7 +292,7 @@ local function exportRadioA10C2(_data, SR)
         _data.ambient = {abType = 'a10' }
     end
 
-    -- SR.log("IFF STATUS"..SR.JSON:encode(_data.iff).."\n\n")
+    -- SR.log("IFF STATUS"..net.lua2json(_data.iff).."\n\n")
     return _data
 end
 

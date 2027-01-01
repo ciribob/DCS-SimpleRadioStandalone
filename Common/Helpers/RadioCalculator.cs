@@ -1,6 +1,7 @@
-﻿using System;
+using System;
 using Ciribob.DCS.SimpleRadio.Standalone.Common.Models.Player;
 using NAudio.Utils;
+using Ciribob.DCS.SimpleRadio.Standalone.Common.Itu;
 
 namespace Ciribob.DCS.SimpleRadio.Standalone.Common.Helpers;
 
@@ -42,7 +43,7 @@ public class RadioCalculator
 
     public static double CalculateGroundDistanceHaversine(LatLngPosition myLatLng, LatLngPosition clientLatLng)
     {
-        const double R = ItuP526Diffraction.EarthRadiusKm * 1e3; // meters
+        const double R = P526Diffraction.EarthRadiusKm * 1e3; // meters
         var φ1 = double.DegreesToRadians(myLatLng.lat);
         var φ2 = double.DegreesToRadians(clientLatLng.lat);
         var Δφ = double.DegreesToRadians(clientLatLng.lat - myLatLng.lat);

@@ -72,6 +72,9 @@ public class SRClientBase : PropertyChangedBaseClass
         set => _lineOfSightLoss = value;
     }
 
+    [JsonIgnore] public bool? LotAtcLineOfSight { get; set; }
+    [JsonIgnore] public TerrainLineOfSightResult TerrainResult { get; set; }
+
     [JsonIgnore]
     public string TransmittingFrequency
     {

@@ -490,6 +490,7 @@ local LOS_SEA_SHALLOW_WATER = 2
 
 local RIDGE_LINE_LENGTH = 15000
 local RIDGE_SHORTEST = 250
+local RIDGE_MIN_SAMPLE = RIDGE_SHORTEST / 2
 local RIDGE_MARGIN = 5
 local RIDGE_GROUND_SAMPLES = 8
 
@@ -523,6 +524,7 @@ local function findRidges(me, other, last)
     -- follows the curved path closely enough, while each piece stays at most
     -- RIDGE_LINE_LENGTH long.
     local function segmentHasLineOfSight(s1, y1, s2, y2)
+        if s2 <= s1 then return true end
         local lines = math.ceil((s2 - s1) / RIDGE_LINE_LENGTH)
         local a, ya = s1, y1
         for i = 1, lines do
@@ -552,7 +554,17 @@ local function findRidges(me, other, last)
         return math.min(myY + mySlope * s, otherY + otherSlope * (distance - s)) + RIDGE_MARGIN
     end
 
-    if last then
+    -- The fraction came from an earlier path. If the new path is shorter, the same
+    -- fraction can land very close to an endpoint. Also reject a cached value outside [0, 1].
+    local function validSeed(fraction)
+        if fraction < 0 or fraction > 1 then
+            return false
+        end
+        local s = fraction * distance
+        return s >= RIDGE_MIN_SAMPLE and s <= distance - RIDGE_MIN_SAMPLE
+    end
+
+    if last and validSeed(last.myRidge) and validSeed(last.theirRidge) then
         addGround(last.myRidge * distance)
         addGround(last.theirRidge * distance)
     else

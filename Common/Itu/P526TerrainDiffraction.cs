@@ -62,17 +62,19 @@ public static class P526TerrainDiffraction
         var covered = EdgeLossDb(distance, wavelength, SmoothEdge(distance, myHeight, otherHeight));
 
         var loss = hills + Math.Max(0, ground - covered);
-        if (path.Sea > 0)
-            loss -= path.Sea * SeaGainDb(distance, frequencyHz, otherHeight, myHeight);
+        var sea = double.IsFinite(path.Sea) ? Math.Clamp(path.Sea, 0, 1) : 0;
+        if (sea > 0)
+            loss -= sea * SeaGainDb(distance, frequencyHz, otherHeight, myHeight);
         return Math.Max(0, loss);
     }
 
     /// <summary>How much less smooth sea costs than smooth land. Practically nothing above 100 MHz or 100 m.</summary>
     public static double SeaGainDb(double distance, double frequencyHz, double otherHeight, double myHeight)
     {
-        return P526Diffraction.DiffractionLossDb(distance, frequencyHz, otherHeight, myHeight)
-               - P526Diffraction.DiffractionLossDb(distance, frequencyHz, otherHeight, myHeight,
-                   SeaRelativePermittivity, SeaConductivity);
+        var gain = P526Diffraction.DiffractionLossDb(distance, frequencyHz, otherHeight, myHeight)
+                   - P526Diffraction.DiffractionLossDb(distance, frequencyHz, otherHeight, myHeight,
+                       SeaRelativePermittivity, SeaConductivity);
+        return Math.Max(0, gain);
     }
 
     // Loss over one sharp edge, plus ITU's allowance

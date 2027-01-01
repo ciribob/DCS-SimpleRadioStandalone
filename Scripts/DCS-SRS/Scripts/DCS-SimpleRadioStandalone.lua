@@ -533,7 +533,11 @@ local function findRidges(me, other, last)
         return true
     end
 
-    if segmentHasLineOfSight(0, myY, distance, otherY) then return nil end
+    -- DCS is flat, so this one ray does not see the Earth's horizon; smooth-earth loss covers that.
+    -- Only terrain above the straight line needs the ridge search.
+    local directVisible = terrain.isVisible(me.x, myY, me.z, other.x, otherY, other.z)
+    losPause()
+    if directVisible then return nil end
 
     local mySlope, otherSlope = -math.huge, -math.huge
     local myRidge, theirRidge = 0.5, 0.5

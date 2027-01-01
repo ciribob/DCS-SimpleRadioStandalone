@@ -42,9 +42,6 @@ if not srs then
 	SRS.error("Couldnt load SRS.dll")
 end
 
-local JSON = loadfile("Scripts\\JSON.lua")()
-SRS.JSON = JSON
-
 SRS.UDPSendSocket = socket.udp()
 SRS.UDPSendSocket:settimeout(0)
 
@@ -88,7 +85,7 @@ SRS.sendUpdate = function(playerID)
 		slot = SR.getSlot(),
 	}
 
-	local _jsonUpdate = SRS.JSON:encode(_update).." \n"
+	local _jsonUpdate = net.lua2json(_update).." \n"
 	--SRS.log("Update -  Slot  ID:"..playerID.." Name: ".._update.name.." Side: ".._update.side)
 	socket.try(SRS.UDPSendSocket:sendto(_jsonUpdate, "127.0.0.1", 5068))
 end
@@ -124,7 +121,7 @@ end
 
 SRS.sendCommand = function(_message)
 
-    socket.try(SRS.UDPSendSocket:sendto(SRS.JSON:encode(_message).."\n", "127.0.0.1", 9040))
+    socket.try(SRS.UDPSendSocket:sendto(net.lua2json(_message).."\n", "127.0.0.1", 9040))
    
 end
 

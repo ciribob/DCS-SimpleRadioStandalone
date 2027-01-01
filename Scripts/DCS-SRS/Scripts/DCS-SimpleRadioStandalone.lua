@@ -98,9 +98,6 @@ SR.log("Loading SimpleRadio Standalone Export...")
 
 local socket = require("socket")
 
-local JSON = loadfile("Scripts\\JSON.lua")()
-SR.JSON = JSON
-
 -- lua-srs.dll reads the cockpit displays and parameters, because GameGUI's Export table can't
 local _cockpitLoaded, cockpit = pcall(require, "srs.cockpit")
 if not _cockpitLoaded then
@@ -469,9 +466,9 @@ function SR.exporter()
     _update.seat = SR.lastKnownSeat
 
     if SR.unicast then
-        socket.try(SR.UDPSendSocket:sendto(SR.JSON:encode(_update) .. " \n", "127.0.0.1", SR.RADIO_SEND_TO_PORT))
+        socket.try(SR.UDPSendSocket:sendto(net.lua2json(_update) .. " \n", "127.0.0.1", SR.RADIO_SEND_TO_PORT))
     else
-        socket.try(SR.UDPSendSocket:sendto(SR.JSON:encode(_update) .. " \n", "127.255.255.255", SR.RADIO_SEND_TO_PORT))
+        socket.try(SR.UDPSendSocket:sendto(net.lua2json(_update) .. " \n", "127.255.255.255", SR.RADIO_SEND_TO_PORT))
     end
 end
 
@@ -645,7 +642,7 @@ local function losSendResult(request, result)
         payload.seaShare = result.seaShare
     end
 
-    local byteData = SR.JSON:encode({ payload }) .. " \n"
+    local byteData = net.lua2json({ payload }) .. " \n"
     if SR.unicast then
         socket.try(SR.UDPSendSocket:sendto(byteData, "127.0.0.1", SR.LOS_SEND_TO_PORT))
     else
@@ -657,7 +654,7 @@ local function losDrainRequests()
     while true do
         local received = SR.UDPLosReceiveSocket:receive()
         if not received then return end
-        local decoded = SR.JSON:decode(received)
+        local decoded = net.json2lua(received)
         if decoded then
             for _, request in ipairs(decoded) do
                 if request.id and request.seq then

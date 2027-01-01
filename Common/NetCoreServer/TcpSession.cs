@@ -64,10 +64,17 @@ public class TcpSession : IDisposable
     /// </summary>
     public int OptionReceiveBufferSize { get; set; } = 8192;
 
+    // The receive buffer grows while reads fill it, but no further than this: a client that sends faster than it is
+    // read waits in the network stack, not in memory
+    private const int ReceiveBufferLimit = 64 * 1024;
+
     /// <summary>
     ///     Option: send buffer size
     /// </summary>
     public int OptionSendBufferSize { get; set; } = 8192;
+
+    // Largest send buffer a session holds on to once it has been emptied
+    private const int SendBufferKept = 128 * 1024;
 
     #region Connect/Disconnect session
 
@@ -83,6 +90,7 @@ public class TcpSession : IDisposable
     internal void Connect(Socket socket)
     {
         Socket = socket;
+        _disconnecting = 0;
 
         // Update the session socket disposed flag
         IsSocketDisposed = false;
@@ -129,8 +137,9 @@ public class TcpSession : IDisposable
         if (_sendBufferMain.IsEmpty)
             OnEmpty();
 
-        // Try to receive something from the client
-        TryReceive();
+        // Try to receive something from the client. Not on this thread, which is the one accepting connections: with
+        // data already there and more arriving, it would stay reading and nobody else would get in
+        ThreadPool.UnsafeQueueUserWorkItem(session => session.TryReceive(), this, false);
     }
 
     /// <summary>
@@ -139,7 +148,8 @@ public class TcpSession : IDisposable
     /// <returns>'true' if the section was successfully disconnected, 'false' if the section is already disconnected</returns>
     public virtual bool Disconnect()
     {
-        if (!IsConnected)
+        // two threads (the one reading and one cutting a slow client) can get here at once: only one goes on
+        if (!IsConnected || Interlocked.Exchange(ref _disconnecting, 1) != 0)
             return false;
 
         // Reset event args
@@ -211,6 +221,7 @@ public class TcpSession : IDisposable
     private bool _sending;
     private Buffer _sendBufferMain;
     private Buffer _sendBufferFlush;
+    private int _disconnecting;
     private SocketAsyncEventArgs _sendEventArg;
     private long _sendBufferFlushOffset;
 
@@ -407,24 +418,25 @@ public class TcpSession : IDisposable
         if (!IsConnected)
             return;
 
-        var process = true;
-
-        while (process)
+        try
         {
-            process = false;
-
-            try
-            {
-                // Async receive with the receive handler
-                _receiving = true;
-                _receiveEventArg.SetBuffer(_receiveBuffer.Data, 0, (int)_receiveBuffer.Capacity);
-                if (!Socket.ReceiveAsync(_receiveEventArg))
-                    process = ProcessReceive(_receiveEventArg);
-            }
-            catch (ObjectDisposedException)
-            {
-            }
+            // Async receive with the receive handler
+            _receiving = true;
+            _receiveEventArg.SetBuffer(_receiveBuffer.Data, 0, (int)_receiveBuffer.Capacity);
+            if (!Socket.ReceiveAsync(_receiveEventArg))
+                // the data was already there: take a turn behind the other work instead of looping here, or a client
+                // that sends without pause keeps a thread for itself
+                ThreadPool.UnsafeQueueUserWorkItem(session => session.CompleteReceive(), this, false);
         }
+        catch (ObjectDisposedException)
+        {
+        }
+    }
+
+    private void CompleteReceive()
+    {
+        if (ProcessReceive(_receiveEventArg))
+            TryReceive();
     }
 
     /// <summary>
@@ -558,8 +570,8 @@ public class TcpSession : IDisposable
             OnReceived(_receiveBuffer.Data, 0, size);
 
             // If the receive buffer is full increase its size
-            if (_receiveBuffer.Capacity == size)
-                _receiveBuffer.Reserve(2 * size);
+            if (_receiveBuffer.Capacity == size && size < ReceiveBufferLimit)
+                _receiveBuffer.Reserve(Math.Min(2 * size, ReceiveBufferLimit));
         }
 
         _receiving = false;
@@ -605,8 +617,11 @@ public class TcpSession : IDisposable
             // Successfully send the whole flush buffer
             if (_sendBufferFlushOffset == _sendBufferFlush.Size)
             {
-                // Clear the flush buffer
-                _sendBufferFlush.Clear();
+                // Clear the flush buffer; one that grew for a burst is dropped, or every session keeps its largest
+                if (_sendBufferFlush.Capacity > SendBufferKept)
+                    _sendBufferFlush = new Buffer();
+                else
+                    _sendBufferFlush.Clear();
                 _sendBufferFlushOffset = 0;
             }
 

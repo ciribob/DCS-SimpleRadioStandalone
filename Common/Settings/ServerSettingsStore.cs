@@ -86,9 +86,12 @@ public class ServerSettingsStore
     public List<string> GetAllSettings()
     {
         var list = new List<string>();
-        foreach (var section in _configuration)
-        foreach (var setting in section)
-            list.Add($"{setting.Name} = {setting.RawValue}");
+        lock (_lock)
+        {
+            foreach (var section in _configuration)
+            foreach (var setting in section)
+                list.Add($"{setting.Name} = {setting.RawValue}");
+        }
 
         return list;
     }
@@ -133,33 +136,42 @@ public class ServerSettingsStore
         SetSetting("External AWACS Mode Settings", key.ToString(), value);
     }
 
+    // Reading a missing setting adds it, and looking one up walks the list: everything that touches the list takes
+    // the lock, or a thread that reads while another adds gets "Collection was modified".
     private SharpConfig.Setting GetSetting(string section, string setting)
     {
-        if (!_configuration.Contains(section)) _configuration.Add(section);
-
-        if (!_configuration[section].Contains(setting))
+        lock (_lock)
         {
-            if (DefaultServerSettings.Defaults.ContainsKey(setting))
-                _configuration[section].Add(new SharpConfig.Setting(setting, DefaultServerSettings.Defaults[setting]));
-            else
-                _configuration[section].Add(new SharpConfig.Setting(setting, ""));
+            if (!_configuration.Contains(section)) _configuration.Add(section);
 
-            Save();
+            if (!_configuration[section].Contains(setting))
+            {
+                if (DefaultServerSettings.Defaults.ContainsKey(setting))
+                    _configuration[section]
+                        .Add(new SharpConfig.Setting(setting, DefaultServerSettings.Defaults[setting]));
+                else
+                    _configuration[section].Add(new SharpConfig.Setting(setting, ""));
+
+                Save();
+            }
+
+            return _configuration[section][setting];
         }
-
-        return _configuration[section][setting];
     }
 
     private void SetSetting(string section, string key, string setting)
     {
         if (setting == null) setting = "";
 
-        if (!_configuration.Contains(section)) _configuration.Add(section);
+        lock (_lock)
+        {
+            if (!_configuration.Contains(section)) _configuration.Add(section);
 
-        if (!_configuration[section].Contains(key))
-            _configuration[section].Add(new SharpConfig.Setting(key, setting));
-        else
-            _configuration[section][key].StringValue = setting;
+            if (!_configuration[section].Contains(key))
+                _configuration[section].Add(new SharpConfig.Setting(key, setting));
+            else
+                _configuration[section][key].StringValue = setting;
+        }
 
         Save();
     }
@@ -181,48 +193,58 @@ public class ServerSettingsStore
 
     public int GetServerPort()
     {
-        if (!_configuration.Contains("Server Settings"))
-            return GetServerSetting(ServerSettingsKeys.SERVER_PORT).IntValue;
-
-        // Migrate from old "port" setting value to new "SERVER_PORT" one
-        if (_configuration["Server Settings"].Contains("port"))
+        lock (_lock)
         {
-            var oldSetting = _configuration["Server Settings"]["port"];
-            if (!string.IsNullOrWhiteSpace(oldSetting.StringValue))
-            {
-                _logger.Info(
-                    $"Migrating old port value {oldSetting.StringValue} to current SERVER_PORT server setting");
+            if (!_configuration.Contains("Server Settings"))
+                return GetServerSetting(ServerSettingsKeys.SERVER_PORT).IntValue;
 
-                _configuration["Server Settings"][ServerSettingsKeys.SERVER_PORT.ToString()].StringValue =
-                    oldSetting.StringValue;
+            // Migrate from old "port" setting value to new "SERVER_PORT" one
+            if (_configuration["Server Settings"].Contains("port"))
+            {
+                var oldSetting = _configuration["Server Settings"]["port"];
+                if (!string.IsNullOrWhiteSpace(oldSetting.StringValue))
+                {
+                    _logger.Info(
+                        $"Migrating old port value {oldSetting.StringValue} to current SERVER_PORT server setting");
+
+                    _configuration["Server Settings"][ServerSettingsKeys.SERVER_PORT.ToString()].StringValue =
+                        oldSetting.StringValue;
+                }
+
+                _logger.Info("Removing old port value from server settings");
+
+                _configuration["Server Settings"].Remove(oldSetting);
+
+                Save();
             }
 
-            _logger.Info("Removing old port value from server settings");
-
-            _configuration["Server Settings"].Remove(oldSetting);
-
-            Save();
+            return GetServerSetting(ServerSettingsKeys.SERVER_PORT).IntValue;
         }
-
-        return GetServerSetting(ServerSettingsKeys.SERVER_PORT).IntValue;
     }
 
     public Dictionary<string, string> ToDictionary()
     {
-        if (!_configuration.Contains("General Settings")) _configuration.Add("General Settings");
+        Dictionary<string, string> settings;
 
-        var settings =
-            new Dictionary<string, string>(_configuration["General Settings"].SettingCount);
+        lock (_lock)
+        {
+            if (!_configuration.Contains("General Settings")) _configuration.Add("General Settings");
 
-        foreach (var setting in _configuration["General Settings"]) settings[setting.Name] = setting.StringValue;
+            settings = new Dictionary<string, string>(_configuration["General Settings"].SettingCount);
+
+            foreach (var setting in _configuration["General Settings"]) settings[setting.Name] = setting.StringValue;
+        }
 
         if (GetGeneralSetting(ServerSettingsKeys.SERVER_PRESETS_ENABLED).BoolValue)
         {
-            //load presets
-            if (_serverChannelPresetHelper == null)
+            lock (_lock)
             {
-                _serverChannelPresetHelper = new ServerChannelPresetHelper(Path.GetDirectoryName(CFG_FILE_NAME));
-                _serverChannelPresetHelper.LoadPresets();
+                //load presets
+                if (_serverChannelPresetHelper == null)
+                {
+                    _serverChannelPresetHelper = new ServerChannelPresetHelper(Path.GetDirectoryName(CFG_FILE_NAME));
+                    _serverChannelPresetHelper.LoadPresets();
+                }
             }
 
             //I apologise to the programming gods - but this keeps it backwards compatible :/
@@ -243,45 +265,48 @@ public class ServerSettingsStore
         
         if (GetGeneralSetting(ServerSettingsKeys.SERVER_EAM_RADIO_PRESET_ENABLED).BoolValue)
         {
-            //lazy init
-            if (_customRadios == null)
+            lock (_lock)
             {
-                _customRadios = new List<DCSRadioCustom>();
-
-                try
-                {
-                    var path = Path.Combine(Path.Combine(Path.GetDirectoryName(CFG_FILE_NAME), "Presets", AWACS_RADIOS_CUSTOM_FILE));
-
-                    if (File.Exists(path))
-                    {
-                        var customRadioText = File.ReadAllText(path);
-               
-                        _customRadios  = JsonSerializer.Deserialize<List<DCSRadioCustom>>(customRadioText,
-                            new JsonSerializerOptions()
-                            {
-                                AllowTrailingCommas = true,
-                                PropertyNameCaseInsensitive = true,
-                                ReadCommentHandling = JsonCommentHandling.Skip,
-                                IncludeFields = true,
-                            });
-
-                        if (_customRadios.Count != Constants.MAX_RADIOS)
-                        {
-                            _customRadios =  new List<DCSRadioCustom>();
-                            _logger.Error($"Custom Radios has {_customRadios.Count} custom radios and needs exactly {Constants.MAX_RADIOS}");
-                        }
-                    }
-                    else
-                    {
-                        _logger.Error($"Custom Radios file not found at {path}");
-                    }
-                }
-                catch (Exception ex)
+                //lazy init
+                if (_customRadios == null)
                 {
                     _customRadios = new List<DCSRadioCustom>();
-                    _logger.Error($"Unable to parse custom radio file. Error: {ex.Message}");
-                }
+
+                    try
+                    {
+                        var path = Path.Combine(Path.Combine(Path.GetDirectoryName(CFG_FILE_NAME), "Presets", AWACS_RADIOS_CUSTOM_FILE));
+
+                        if (File.Exists(path))
+                        {
+                            var customRadioText = File.ReadAllText(path);
                
+                            _customRadios  = JsonSerializer.Deserialize<List<DCSRadioCustom>>(customRadioText,
+                                new JsonSerializerOptions()
+                                {
+                                    AllowTrailingCommas = true,
+                                    PropertyNameCaseInsensitive = true,
+                                    ReadCommentHandling = JsonCommentHandling.Skip,
+                                    IncludeFields = true,
+                                });
+
+                            if (_customRadios.Count != Constants.MAX_RADIOS)
+                            {
+                                _customRadios =  new List<DCSRadioCustom>();
+                                _logger.Error($"Custom Radios has {_customRadios.Count} custom radios and needs exactly {Constants.MAX_RADIOS}");
+                            }
+                        }
+                        else
+                        {
+                            _logger.Error($"Custom Radios file not found at {path}");
+                        }
+                    }
+                    catch (Exception ex)
+                    {
+                        _customRadios = new List<DCSRadioCustom>();
+                        _logger.Error($"Unable to parse custom radio file. Error: {ex.Message}");
+                    }
+               
+                }
             }
             
             //I apologise to the programming gods - but this keeps it backwards compatible :/

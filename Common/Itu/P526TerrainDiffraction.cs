@@ -103,7 +103,14 @@ public static class P526TerrainDiffraction
         var theirs = HeightNeeded(distance, otherHeight, myHeight);
         if (mine > 0 && theirs > 0) return Math.Sqrt(2 * mine * theirs / distance);
 
-        // In sight of each other: the point where the ground comes closest to the line
+        // In sight of each other: the point where the ground comes closest to the line.
+        // The vector operations below evaluate this loop over the 31 interior points:
+        // for i = 1..31:
+        //   f = i / 32
+        //   u = f * (1 - f)
+        //   line = myHeight + f * (otherHeight - myHeight)
+        //   bulge = u * distance^2 / (2 * EarthRadius)
+        //   edge = max(edge, (bulge - line) * sqrt(2 / (u * distance)))
         Span<double> u = stackalloc double[SmoothGroundSamples];
         Span<double> term = stackalloc double[SmoothGroundSamples];
         Span<double> line = stackalloc double[SmoothGroundSamples];

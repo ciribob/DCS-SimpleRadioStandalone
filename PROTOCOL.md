@@ -777,12 +777,8 @@ Control messages are serialized with `System.Text.Json` using:
 `NetworkMessage.Encode()` overwrites `Version` with the running four-part protocol version and appends `"\n"`.
 That is why every transmitted message ends with LF.
 
-The following CLR members are local-only and are excluded from the wire format with `[JsonIgnore]`:
-
-- `SRClientBase`: `Muted`, `VoipPort`, `LineOfSightLoss`, `TransmittingFrequency`,
-  `LastTransmissionReceived`, `ClientSession`, `AllowRecordingStatus`;
-- `PlayerRadioInfoBase`: `LastUpdate`;
-- `Transponder`: `expansion`.
+The reference implementation may carry additional local-only members. Fields excluded from the
+wire format are not part of the protocol; receivers MUST NOT depend on them.
 
 `SRClientBase.Name` is replaced with `"---"` when set to an empty or null string. `RadioBase.Model`
 and `RadioBase.Name` are lower-cased, stripped of non-alphanumeric characters, and truncated to

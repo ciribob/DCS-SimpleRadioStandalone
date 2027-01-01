@@ -32,12 +32,13 @@ public class DCSLineOfSightHandler
     private readonly Dictionary<string, PendingTerrainRequest> _outstanding = new();
     private readonly TaskCompletionSource<bool> _listenerReady =
         new(TaskCreationOptions.RunContinuationsAsynchronously);
+    private readonly SemaphoreSlim _requestWake = new(0, 1);
     private UdpClient _dcsLOSListener;
     private UdpClient _dcsLOSSender;
     private long _sequence;
     private volatile bool _stop;
 
-    private static readonly TimeSpan SendTick = TimeSpan.FromMilliseconds(250);
+    private static readonly TimeSpan MaintenanceInterval = TimeSpan.FromSeconds(1);
 
     private sealed class PendingTerrainRequest
     {
@@ -153,12 +154,26 @@ public class DCSLineOfSightHandler
 
             try
             {
+                SignalRequestWake();
+
                 while (!_stop)
                 {
+                    bool signaled;
+                    try
+                    {
+                        signaled = await _requestWake.WaitAsync(MaintenanceInterval, _stopCts.Token);
+                    }
+                    catch (OperationCanceledException)
+                    {
+                        break;
+                    }
+
+                    if (!signaled)
+                        PruneMissingOutstanding();
+
                     var requests = new List<DCSLosCheckRequest>();
                     try
                     {
-                        PruneMissingOutstanding();
                         requests = GenerateDcsLosCheckRequests();
 
                         //Chunk client list into blocks of 10 to stay below 8000 ish UDP socket limit
@@ -181,15 +196,6 @@ public class DCSLineOfSightHandler
                     {
                         Logger.Error(e, "Exception Sending DCS LOS Request Message");
                         RemoveOutstanding(requests);
-                    }
-
-                    try
-                    {
-                        await Task.Delay(SendTick, _stopCts.Token);
-                    }
-                    catch (OperationCanceledException)
-                    {
-                        break;
                     }
                 }
             }
@@ -222,6 +228,7 @@ public class DCSLineOfSightHandler
 
         if (playerInfo == null) return;
 
+        var completedAny = false;
         foreach (var player in playerInfo)
         {
             PendingTerrainRequest request = null;
@@ -231,6 +238,7 @@ public class DCSLineOfSightHandler
                 {
                     _outstanding.Remove(player.id);
                     request = pending;
+                    completedAny = true;
                 }
             }
 
@@ -243,6 +251,21 @@ public class DCSLineOfSightHandler
                 player.clear,
                 player.clear ? null : new GroundPath(player.edge, player.myHeight, player.otherHeight, seaShare),
                 seaShare);
+        }
+
+        if (completedAny)
+            SignalRequestWake();
+    }
+
+    private void SignalRequestWake()
+    {
+        if (_requestWake.CurrentCount != 0) return;
+        try
+        {
+            _requestWake.Release();
+        }
+        catch (SemaphoreFullException)
+        {
         }
     }
 

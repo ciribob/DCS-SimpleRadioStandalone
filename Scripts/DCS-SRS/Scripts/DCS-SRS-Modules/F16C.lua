@@ -151,7 +151,7 @@ local function exportRadioF16C(_data, SR)
         _data.iff.mode4 = false
     end
 
-    -- SR.log("IFF STATUS"..SR.JSON:encode(_data.iff).."\n\n")
+    -- SR.log("IFF STATUS"..net.lua2json(_data.iff).."\n\n")
 
     if SR.getAmbientVolumeEngine()  > 10 then
         -- engine on

@@ -148,7 +148,7 @@ local function exportRadioM2000C(_data, SR)
         _data.iff.mode1 = -1
     end
     
-      --  SR.log(JSON:encode(_data.iff)..'\n\n')
+      --  SR.log(net.lua2json(_data.iff)..'\n\n')
 
     if SR.getAmbientVolumeEngine()  > 10 then
         -- engine on

@@ -591,7 +591,7 @@ local function findRidges(me, other, last)
     }
 end
 
-local function losSeaShareFallback(me, other)
+local function losSeaShare(me, other)
     local sea = 0
     for i = 1, LOS_SEA_SAMPLES do
         local s = (i - 0.5) / LOS_SEA_SAMPLES
@@ -605,8 +605,8 @@ local function losSeaShareFallback(me, other)
     return sea / LOS_SEA_SAMPLES
 end
 
-local function losFallbackResult(ridges, me, other)
-    local sea = losSeaShareFallback(me, other)
+local function losBuildResult(ridges, me, other)
+    local sea = losSeaShare(me, other)
     if not ridges then
         return { clear = true, sea = sea }
     end
@@ -704,7 +704,7 @@ function SR.readLOSSocket()
         end
 
         if coroutine.status(active.coroutine) == "dead" then
-            local result = losFallbackResult(ridges, active.me, active.other)
+            local result = losBuildResult(ridges, active.me, active.other)
             result.myRidge = ridges and ridges.myRidge or nil
             result.theirRidge = ridges and ridges.theirRidge or nil
             losComplete(active, result)

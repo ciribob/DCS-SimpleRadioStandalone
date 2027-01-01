@@ -203,24 +203,11 @@ public class DCSLineOfSightHandler
 
             if (request.ClientGuid != player.id) continue;
 
-            if (player.legacy)
-            {
-                client.TerrainLegacyResult = true;
-                client.TerrainIsClear = false;
-                client.TerrainGroundPath = null;
-                client.TerrainSeaShare = 0;
-                client.LineOfSightLoss = (float)player.los;
-            }
-            else
-            {
-                client.TerrainLegacyResult = false;
-                client.TerrainIsClear = player.clear;
-                client.TerrainGroundPath = player.clear
-                    ? null
-                    : new GroundPath(player.edge, player.myHeight, player.otherHeight, player.sea);
-                client.TerrainSeaShare = player.sea;
-                client.LineOfSightLoss = 0;
-            }
+            client.TerrainIsClear = player.clear;
+            client.TerrainGroundPath = player.clear
+                ? null
+                : new GroundPath(player.edge, player.myHeight, player.otherHeight, player.sea);
+            client.TerrainSeaShare = player.sea;
 
             client.TerrainMyPosition = request.MyPosition;
             client.TerrainTheirPosition = request.TheirPosition;

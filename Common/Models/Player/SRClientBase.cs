@@ -75,7 +75,6 @@ public class SRClientBase : PropertyChangedBaseClass
 
     [JsonIgnore] public bool? LotAtcLineOfSight { get; set; }
 
-    [JsonIgnore] public bool TerrainLegacyResult { get; set; }
     [JsonIgnore] public bool TerrainIsClear { get; set; }
     [JsonIgnore] public GroundPath? TerrainGroundPath { get; set; }
     [JsonIgnore] public double TerrainSeaShare { get; set; }

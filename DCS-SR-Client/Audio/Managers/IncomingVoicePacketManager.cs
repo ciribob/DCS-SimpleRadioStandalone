@@ -401,9 +401,6 @@ namespace Ciribob.DCS.SimpleRadio.Standalone.Client.Audio.Managers
                     !myLatLng.IsValid() || !clientLatLng.IsValid())
                     return true;
 
-                if (transmittingClient.TerrainLegacyResult)
-                    return transmittingClient.LineOfSightLoss < 1.0f;
-
                 // DCS terrain is continuous and decided by received power. LotATC still only answers yes/no.
                 return transmittingClient.LotAtcLineOfSight != false;
             }
@@ -464,9 +461,7 @@ namespace Ciribob.DCS.SimpleRadio.Standalone.Client.Audio.Managers
                     myLatLng.alt);
                 var freshTerrain = TerrainResultIsFresh(transmittingClient, myLatLng, clientLatLng);
 
-                if (freshTerrain &&
-                    !transmittingClient.TerrainLegacyResult &&
-                    transmittingClient.TerrainGroundPath is { } groundPath)
+                if (freshTerrain && transmittingClient.TerrainGroundPath is { } groundPath)
                 {
                     receivePowerDbm -= P526TerrainDiffraction.LossDb(groundDistance, frequencyHz, groundPath);
                 }
@@ -474,7 +469,6 @@ namespace Ciribob.DCS.SimpleRadio.Standalone.Client.Audio.Managers
                 {
                     receivePowerDbm -= smoothEarth;
                     if (freshTerrain &&
-                        !transmittingClient.TerrainLegacyResult &&
                         transmittingClient.TerrainIsClear && transmittingClient.TerrainSeaShare > 0)
                     {
                         receivePowerDbm -= transmittingClient.TerrainSeaShare *

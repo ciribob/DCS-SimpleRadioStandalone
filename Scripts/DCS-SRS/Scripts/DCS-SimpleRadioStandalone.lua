@@ -476,8 +476,7 @@ function SR.exporter()
 end
 
 
-local _losPending = {}
-local _losOrder = {}
+local _losQueue = {}
 local _losActive = nil
 local _losLastRidges = {}
 
@@ -488,10 +487,6 @@ local LOS_SEA_SAMPLES = 10
 -- Values of the mission-scripting land.SurfaceType enum; the hook terrain module exposes only the query.
 local LOS_SEA_WATER = 3
 local LOS_SEA_SHALLOW_WATER = 2
-
-local LOS_LEGACY_OFFSET = 20.0
-local LOS_LEGACY_OFFSET_MAX = 200.0
-local LOS_LEGACY_OFFSET_STEP = 20.0
 
 local RIDGE_LINE_LENGTH = 15000
 local RIDGE_SHORTEST = 250
@@ -504,46 +499,7 @@ local function losPause()
     end
 end
 
-local function losTerrainShape()
-    if terrain.getTerrainShpare then
-        return terrain.getTerrainShpare()
-    end
-    return "FLAT"
-end
-
-local function losNewModelSupported()
-    return losTerrainShape() ~= "SPHERE"
-end
-
--- Legacy antenna-raising check, used on round maps that the flat-map maths doesn't fit.
-local function losLegacyCheck(request)
-    local me = SR.lastKnownPos
-    local point = Export.LoGeoCoordinatesToLoCoordinates(request.lng, request.lat)
-    local myY, otherY = me.y + LOS_LEGACY_OFFSET, request.alt + LOS_LEGACY_OFFSET
-
-    local function visible(myOffset)
-        return terrain.isVisible(me.x, me.y + myOffset, me.z, point.x, request.alt + LOS_LEGACY_OFFSET, point.z)
-    end
-
-    if visible(LOS_LEGACY_OFFSET) then
-        return { legacy = true, los = 0.0 }
-    end
-
-    for offset = LOS_LEGACY_OFFSET + LOS_LEGACY_OFFSET_STEP,
-        LOS_LEGACY_OFFSET_MAX - LOS_LEGACY_OFFSET_STEP, LOS_LEGACY_OFFSET_STEP do
-        if visible(offset) then
-            return { legacy = true, los = offset / LOS_LEGACY_OFFSET_MAX }
-        end
-    end
-
-    if visible(LOS_LEGACY_OFFSET_MAX) then
-        return { legacy = true, los = 0.99 }
-    end
-
-    return { legacy = true, los = 1.0 }
-end
-
--- Point-sampling ridge search, used for flat maps.
+-- Point-sampling ridge search.
 local function losGroundHeight(x, z)
     local y = terrain.GetHeight(x, z)
     losPause()
@@ -667,10 +623,12 @@ local function losFallbackResult(ridges, me, other)
 end
 
 local function losSendResult(request, result)
-    local payload = { id = request.id, seq = request.seq, legacy = result.legacy or false, clear = result.clear or false }
-    if result.legacy then
-        payload.los = result.los
-    elseif result.clear then
+    local payload = {
+        id = request.id,
+        seq = request.seq,
+        clear = result.clear or false,
+    }
+    if result.clear then
         payload.sea = result.sea
     else
         payload.edge = result.edge
@@ -695,10 +653,7 @@ local function losDrainRequests()
         if decoded then
             for _, request in ipairs(decoded) do
                 if request.id and request.seq then
-                    if not _losPending[request.id] then
-                        _losOrder[#_losOrder + 1] = request.id
-                    end
-                    _losPending[request.id] = request
+                    _losQueue[#_losQueue + 1] = request
                 end
             end
         end
@@ -710,10 +665,6 @@ local function losStartActive(request)
     local me = { x = SR.lastKnownPos.x, y = SR.lastKnownPos.y, z = SR.lastKnownPos.z }
     local other = { x = point.x, y = request.alt, z = point.z }
 
-    if not losNewModelSupported() then
-        return { request = request, me = me, other = other, legacyResult = losLegacyCheck(request) }
-    end
-
     return {
         request = request,
         me = me,
@@ -721,19 +672,6 @@ local function losStartActive(request)
         usesRidges = true,
         coroutine = coroutine.create(function() return findRidges(me, other, _losLastRidges[request.id]) end),
     }
-end
-
-local function losStartNext()
-    while #_losOrder > 0 do
-        local id = table.remove(_losOrder, 1)
-        local request = _losPending[id]
-        if request then
-            _losPending[id] = nil
-            _losActive = losStartActive(request)
-            return true
-        end
-    end
-    return false
 end
 
 local function losComplete(active, result)
@@ -751,13 +689,11 @@ function SR.readLOSSocket()
     local frameStart = socket.gettime()
     losDrainRequests()
 
-    if not _losActive and not losStartNext() then return end
-    local active = _losActive
-
-    if active.legacyResult then
-        losComplete(active, active.legacyResult)
-        return
+    if not _losActive then
+        if #_losQueue == 0 then return end
+        _losActive = losStartActive(table.remove(_losQueue, 1))
     end
+    local active = _losActive
 
     while active.coroutine and socket.gettime() - frameStart < SR.LOS_FRAME_BUDGET do
         local ok, ridges = coroutine.resume(active.coroutine)
@@ -1138,8 +1074,7 @@ function SR.onSimulationStart()
     SR.LoadModsPlugins()
 
     _nextSend = 0
-    _losPending = {}
-    _losOrder = {}
+    _losQueue = {}
     _losActive = nil
     _losLastRidges = {}
     _running = true

@@ -71,7 +71,19 @@ reference run `dotnet restore --force-evaluate` and commit the updated lock file
 - WPF apps use Caliburn.Micro MVVM, MahApps.Metro, Fody `PropertyChanged`, NLog, SharpConfig,
   and Sentry. `SharedAudio` enables nullable + implicit usings; the other projects do not.
 - Radio models/presets are JSON under `DCS-SR-Client/RadioModels/` and `DCS-SR-Client/Presets/`,
-  selected by the `model` name in Lua. See `DCS-SR-Client/RadioModels/HOWTO.md`.
+  selected by the `model` name in Lua. See `DCS-SR-Client/RadioModels/HOWTO.md`. Lua-selected
+  `model` names are part of the in-sync Lua<->C# contract: renaming one is a two-sided edit in the
+  same change, not a compatibility concern.
+- The Lua scripts (`Scripts/`, the `DCS-SR-Lua/` bridge) and the C# applications ship and install
+  as one version and are assumed to be in sync. A Lua<->C# version mismatch is a broken install,
+  not a state to support. Shared contracts (bridge names/signatures, JSON fields, radio `model`
+  names, payloads) change atomically on both sides in the same change. Do not add compatibility
+  shims, fallback defaults, dual-format emitters, or legacy-counterpart branches on either side.
+  The version token substituted by `publish.ps1` exists to detect a mismatched install, not to
+  negotiate compatibility.
+- `DCS-SRS-Mobile/` is a standing experiment, not a shipping product. It is outside the solution
+  and the build/test/publish pipeline, and it is not a compatibility target. Do not modify it or
+  keep it in sync with protocol or feature changes unless explicitly asked.
 
 ## Conventions
 
@@ -87,9 +99,10 @@ reference run `dotnet restore --force-evaluate` and commit the updated lock file
 
 ## Guardrails for agents
 
-- The project puts a premium on backwards compatibility: existing clients, servers, Lua scripts,
-  and saved configs should keep working. Break them only for a considerable benefit, and call the
-  break out explicitly.
+- Backwards compatibility applies to the TCP/UDP wire protocol between released clients and
+  servers (which update independently) and to saved configs/radio model files. Break those only
+  for a considerable benefit, and call the break out explicitly. It does not apply between the
+  bundled Lua scripts and the C# apps they ship with, nor to `DCS-SRS-Mobile/`.
 - The full solution requires Windows. On other platforms build/test only the cross-platform projects.
 - Keep `ServerCommandLine`'s dependency graph Linux-compatible; verify its `linux-x64` publish when
   changing `Common`, `SharedAudio`, or package references.

@@ -8,8 +8,8 @@ namespace Ciribob.DCS.SimpleRadio.Standalone.Common.Itu;
 /// <param name="Edge">ITU's v times the square root of the wavelength. Below 0 for a clear path.</param>
 /// <param name="MyHeight">My antenna above the average ground, in metres</param>
 /// <param name="OtherHeight">Their antenna above the average ground, in metres</param>
-/// <param name="Sea">How much of the path is sea, 0 to 1</param>
-public readonly record struct GroundPath(double Edge, double MyHeight, double OtherHeight, double Sea);
+/// <param name="SeaShare">How much of the path is sea, 0 to 1</param>
+public readonly record struct GroundPath(double Edge, double MyHeight, double OtherHeight, double SeaShare);
 
 /// <summary>Delta-Bullington diffraction, ITU-R P.526-16 section 4.5.</summary>
 public static class P526TerrainDiffraction
@@ -62,9 +62,9 @@ public static class P526TerrainDiffraction
         var covered = EdgeLossDb(distance, wavelength, SmoothEdge(distance, myHeight, otherHeight));
 
         var loss = hills + Math.Max(0, ground - covered);
-        var sea = double.IsFinite(path.Sea) ? Math.Clamp(path.Sea, 0, 1) : 0;
-        if (sea > 0)
-            loss -= sea * SeaGainDb(distance, frequencyHz, otherHeight, myHeight);
+        var seaShare = double.IsFinite(path.SeaShare) ? Math.Clamp(path.SeaShare, 0, 1) : 0;
+        if (seaShare > 0)
+            loss -= seaShare * SeaGainDb(distance, frequencyHz, otherHeight, myHeight);
         return Math.Max(0, loss);
     }
 

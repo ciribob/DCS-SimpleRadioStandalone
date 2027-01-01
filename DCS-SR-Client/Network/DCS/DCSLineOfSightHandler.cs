@@ -182,9 +182,9 @@ public class DCSLineOfSightHandler
         });
     }
 
-    private static double ClampSea(double sea)
+    private static double ClampSeaShare(double seaShare)
     {
-        return double.IsFinite(sea) ? Math.Clamp(sea, 0, 1) : 0;
+        return double.IsFinite(seaShare) ? Math.Clamp(seaShare, 0, 1) : 0;
     }
 
     private void ProcessLosResults(byte[] bytes, Dictionary<long, PendingTerrainRequest> pending)
@@ -203,12 +203,12 @@ public class DCSLineOfSightHandler
 
             if (request.ClientGuid != player.id) continue;
 
-            var sea = ClampSea(player.sea);
+            var seaShare = ClampSeaShare(player.seaShare);
             client.TerrainIsClear = player.clear;
             client.TerrainGroundPath = player.clear
                 ? null
-                : new GroundPath(player.edge, player.myHeight, player.otherHeight, sea);
-            client.TerrainSeaShare = sea;
+                : new GroundPath(player.edge, player.myHeight, player.otherHeight, seaShare);
+            client.TerrainSeaShare = seaShare;
 
             client.TerrainMyPosition = request.MyPosition;
             client.TerrainTheirPosition = request.TheirPosition;

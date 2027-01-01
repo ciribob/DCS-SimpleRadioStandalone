@@ -604,23 +604,23 @@ local function findRidges(me, other, last)
 end
 
 local function losSeaShare(me, other)
-    local sea = 0
+    local seaSamples = 0
     for i = 1, LOS_SEA_SAMPLES do
         local s = (i - 0.5) / LOS_SEA_SAMPLES
         local x, z = me.x + (other.x - me.x) * s, me.z + (other.z - me.z) * s
         local surface = terrain.GetSurfaceType(x, z)
         local water = surface == LOS_SEA_WATER or surface == LOS_SEA_SHALLOW_WATER
         if water and math.abs(terrain.GetHeight(x, z)) < 1 then
-            sea = sea + 1
+            seaSamples = seaSamples + 1
         end
     end
-    return sea / LOS_SEA_SAMPLES
+    return seaSamples / LOS_SEA_SAMPLES
 end
 
 local function losBuildResult(ridges, me, other)
-    local sea = losSeaShare(me, other)
+    local seaShare = losSeaShare(me, other)
     if not ridges then
-        return { clear = true, sea = sea }
+        return { clear = true, seaShare = seaShare }
     end
 
     local dx, dz = other.x - me.x, other.z - me.z
@@ -630,7 +630,7 @@ local function losBuildResult(ridges, me, other)
         edge = math.sqrt(2 * ridges.mine * ridges.theirs / distance),
         myHeight = ridges.myHeight,
         otherHeight = ridges.theirHeight,
-        sea = sea,
+        seaShare = seaShare,
     }
 end
 
@@ -641,12 +641,12 @@ local function losSendResult(request, result)
         clear = result.clear or false,
     }
     if result.clear then
-        payload.sea = result.sea
+        payload.seaShare = result.seaShare
     else
         payload.edge = result.edge
         payload.myHeight = result.myHeight
         payload.otherHeight = result.otherHeight
-        payload.sea = result.sea
+        payload.seaShare = result.seaShare
     end
 
     local byteData = SR.JSON:encode({ payload }) .. " \n"

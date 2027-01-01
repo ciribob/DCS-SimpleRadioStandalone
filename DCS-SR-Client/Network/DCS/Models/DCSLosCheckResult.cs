@@ -8,7 +8,7 @@ public struct DCSLosCheckResult
     public double edge;
     public double myHeight;
     public double otherHeight;
-    public double sea;
+    public double seaShare;
 
     public override string ToString()
     {

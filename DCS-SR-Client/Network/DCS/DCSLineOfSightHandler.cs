@@ -39,6 +39,7 @@ public class DCSLineOfSightHandler
     private volatile bool _stop;
 
     private static readonly TimeSpan MaintenanceInterval = TimeSpan.FromSeconds(1);
+    private static readonly TimeSpan OutstandingTimeout = TimeSpan.FromSeconds(20);
 
     private sealed class PendingTerrainRequest
     {
@@ -46,10 +47,12 @@ public class DCSLineOfSightHandler
         {
             ClientGuid = clientGuid;
             Sequence = sequence;
+            SentAt = Environment.TickCount64;
         }
 
         public string ClientGuid { get; }
         public long Sequence { get; }
+        public long SentAt { get; }
     }
 
     public DCSLineOfSightHandler(string guid)
@@ -158,18 +161,16 @@ public class DCSLineOfSightHandler
 
                 while (!_stop)
                 {
-                    bool signaled;
                     try
                     {
-                        signaled = await _requestWake.WaitAsync(MaintenanceInterval, _stopCts.Token);
+                        await _requestWake.WaitAsync(MaintenanceInterval, _stopCts.Token);
                     }
                     catch (OperationCanceledException)
                     {
                         break;
                     }
 
-                    if (!signaled)
-                        PruneMissingOutstanding();
+                    PruneOutstanding();
 
                     var requests = new List<DCSLosCheckRequest>();
                     try
@@ -271,13 +272,18 @@ public class DCSLineOfSightHandler
         }
     }
 
-    private void PruneMissingOutstanding()
+    private void PruneOutstanding()
     {
         var clientIds = new HashSet<string>(_clients.Values.Select(client => client.ClientGuid));
+        var now = Environment.TickCount64;
         lock (_outstandingLock)
         {
-            var missing = _outstanding.Keys.Where(clientId => !clientIds.Contains(clientId)).ToList();
-            foreach (var clientId in missing)
+            var stale = _outstanding
+                .Where(entry => !clientIds.Contains(entry.Key) ||
+                                now - entry.Value.SentAt >= OutstandingTimeout.TotalMilliseconds)
+                .Select(entry => entry.Key)
+                .ToList();
+            foreach (var clientId in stale)
                 _outstanding.Remove(clientId);
         }
     }

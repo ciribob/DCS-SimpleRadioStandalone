@@ -662,7 +662,17 @@ local function losDrainRequests()
         if decoded then
             for _, request in ipairs(decoded) do
                 if request.id and request.seq then
-                    _losQueue[#_losQueue + 1] = request
+                    local replaced = false
+                    for i, queued in ipairs(_losQueue) do
+                        if queued.id == request.id then
+                            _losQueue[i] = request
+                            replaced = true
+                            break
+                        end
+                    end
+                    if not replaced then
+                        _losQueue[#_losQueue + 1] = request
+                    end
                 end
             end
         end

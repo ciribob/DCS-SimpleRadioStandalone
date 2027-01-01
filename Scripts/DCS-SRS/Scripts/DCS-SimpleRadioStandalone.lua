@@ -710,7 +710,7 @@ local function losComplete(active, result)
 end
 
 function SR.readLOSSocket()
-    local frameStart = socket.gettime()
+    local frameStart = DCS.getRealTime()
     losDrainRequests()
 
     if not _losActive then
@@ -719,7 +719,7 @@ function SR.readLOSSocket()
     end
     local active = _losActive
 
-    while active.coroutine and socket.gettime() - frameStart < SR.LOS_FRAME_BUDGET do
+    while active.coroutine and DCS.getRealTime() - frameStart < SR.LOS_FRAME_BUDGET do
         local ok, ridges = coroutine.resume(active.coroutine)
         if not ok then
             SR.error("Error checking LOS: " .. tostring(ridges))

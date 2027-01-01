@@ -232,28 +232,24 @@ public class DCSLineOfSightHandler
         var completedAny = false;
         foreach (var player in playerInfo)
         {
-            PendingTerrainRequest request = null;
             lock (_outstandingLock)
             {
-                if (_outstanding.TryGetValue(player.id, out var pending) && pending.Sequence == player.seq)
-                {
-                    _outstanding.Remove(player.id);
-                    request = pending;
-                    completedAny = true;
-                }
+                if (!_outstanding.TryGetValue(player.id, out var pending) || pending.Sequence != player.seq)
+                    continue;
+
+                _outstanding.Remove(player.id);
+                completedAny = true;
+                if (!_clients.TryGetValue(player.id, out var client) || pending.ClientGuid != player.id)
+                    continue;
+
+                var seaShare = ClampSeaShare(player.seaShare);
+                client.TerrainResult = new TerrainLineOfSightResult(
+                    player.clear,
+                    player.clear ? null : new GroundPath(player.edge, player.myHeight, player.otherHeight, seaShare),
+                    seaShare,
+                    player.myPosition,
+                    player.theirPosition);
             }
-
-            if (request == null) continue;
-            if (!_clients.TryGetValue(player.id, out var client)) continue;
-            if (request.ClientGuid != player.id) continue;
-
-            var seaShare = ClampSeaShare(player.seaShare);
-            client.TerrainResult = new TerrainLineOfSightResult(
-                player.clear,
-                player.clear ? null : new GroundPath(player.edge, player.myHeight, player.otherHeight, seaShare),
-                seaShare,
-                player.myPosition,
-                player.theirPosition);
         }
 
         if (completedAny)
@@ -298,6 +294,25 @@ public class DCSLineOfSightHandler
         }
     }
 
+    private void ForgetTerrainResult(SRClientBase client)
+    {
+        lock (_outstandingLock)
+        {
+            _outstanding.Remove(client.ClientGuid);
+            client.TerrainResult = null;
+        }
+    }
+
+    private void ForgetAllTerrainResults()
+    {
+        lock (_outstandingLock)
+        {
+            _outstanding.Clear();
+            foreach (var client in _clients.Values)
+                client.TerrainResult = null;
+        }
+    }
+
     private List<DCSLosCheckRequest> GenerateDcsLosCheckRequests()
     {
         var clients = _clients.Values.ToList();
@@ -308,7 +323,10 @@ public class DCSLineOfSightHandler
             || playerLocation == null
             || playerLocation.LngLngPosition == null
             || !playerLocation.LngLngPosition.IsValid())
+        {
+            ForgetAllTerrainResults();
             return requests;
+        }
 
         var coalitionSecurity = _serverSettings.GetSettingAsBool(ServerSettingsKeys.COALITION_AUDIO_SECURITY);
         var distanceEnabled = _serverSettings.GetSettingAsBool(ServerSettingsKeys.DISTANCE_ENABLED);
@@ -316,19 +334,20 @@ public class DCSLineOfSightHandler
 
         foreach (var client in clients)
         {
-            if (client.LatLngPosition == null
-                || !client.LatLngPosition.IsValid()
-                || client.ClientGuid == _guid)
+            if (client.ClientGuid == _guid)
                 continue;
 
-            lock (_outstandingLock)
+            if (client.LatLngPosition?.IsValid() != true)
             {
-                if (_outstanding.ContainsKey(client.ClientGuid))
-                    continue;
+                ForgetTerrainResult(client);
+                continue;
             }
 
             if (coalitionSecurity && client.Coalition != playerLocation.side)
+            {
+                ForgetTerrainResult(client);
                 continue;
+            }
 
             var latLng = client.LatLngPosition;
             if (distanceEnabled)
@@ -344,6 +363,15 @@ public class DCSLineOfSightHandler
                     P526TerrainDiffraction.SeaConductivity);
                 if (RadioCalculator.ReceivedPowerDbm(distance, frequency) - seaDiffraction <=
                     WorstCaseSensitivityDbm)
+                {
+                    ForgetTerrainResult(client);
+                    continue;
+                }
+            }
+
+            lock (_outstandingLock)
+            {
+                if (_outstanding.ContainsKey(client.ClientGuid))
                     continue;
             }
 

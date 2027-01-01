@@ -59,6 +59,9 @@ public class SRClientBase : PropertyChangedBaseClass
 
     [JsonIgnore] public IPEndPoint VoipPort { get; set; }
 
+    // Set by the server: the address of the TCP connection that registered this client
+    [JsonIgnore] public IPAddress ConnectionAddress { get; set; }
+
 
     [JsonIgnore]
     public float LineOfSightLoss

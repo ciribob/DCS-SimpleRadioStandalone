@@ -45,6 +45,9 @@ public enum ServerSettingsKeys
     SERVER_EAM_RADIO_PRESET = 36,
     ALLOW_INSTRUCTOR_MODE = 37,
     HTTP_SERVER_ADDRESS = 38,
+    GATEWAY_LOCAL_ONLY = 39,
+    EAM_COALITION_FROM_PASSWORD_ONLY = 40,
+    CHECK_CLIENT_ADDRESS = 41
 }
 
 public class DefaultServerSettings
@@ -88,5 +91,8 @@ public class DefaultServerSettings
         { ServerSettingsKeys.SERVER_EAM_RADIO_PRESET_ENABLED.ToString(), "false" },
         { ServerSettingsKeys.ALLOW_INSTRUCTOR_MODE.ToString(), "false" },
         { ServerSettingsKeys.HTTP_SERVER_ADDRESS.ToString(), "localhost" },
+        { ServerSettingsKeys.GATEWAY_LOCAL_ONLY.ToString(), "false" },
+        { ServerSettingsKeys.EAM_COALITION_FROM_PASSWORD_ONLY.ToString(), "false" },
+        { ServerSettingsKeys.CHECK_CLIENT_ADDRESS.ToString(), "false" },
     };
 }

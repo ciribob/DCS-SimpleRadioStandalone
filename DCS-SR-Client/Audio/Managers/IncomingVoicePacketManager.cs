@@ -429,8 +429,9 @@ namespace Ciribob.DCS.SimpleRadio.Standalone.Client.Audio.Managers
                 return true;
             }
 
-            var myLatLng = Client.PlayerCoaltionLocationMetadata.LngLngPosition;
-            var clientLatLng = transmittingClient.LatLngPosition;
+            var terrainResult = transmittingClient.TerrainResult;
+            var myLatLng = terrainResult?.MyPosition ?? Client.PlayerCoaltionLocationMetadata.LngLngPosition;
+            var clientLatLng = terrainResult?.TheirPosition ?? transmittingClient.LatLngPosition;
             var hasValidPosition = myLatLng != null && clientLatLng != null &&
                                    myLatLng.IsValid() && clientLatLng.IsValid();
 
@@ -455,7 +456,6 @@ namespace Ciribob.DCS.SimpleRadio.Standalone.Client.Audio.Managers
             if (applyDiffraction && hasValidPosition)
             {
                 var groundDistance = RadioCalculator.CalculateGroundDistanceHaversine(myLatLng, clientLatLng);
-                var terrainResult = transmittingClient.TerrainResult;
 
                 if (terrainResult?.GroundPath is { } groundPath)
                 {

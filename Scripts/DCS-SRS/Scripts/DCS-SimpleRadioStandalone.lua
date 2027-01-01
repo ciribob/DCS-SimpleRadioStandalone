@@ -633,6 +633,8 @@ local function losSendResult(request, result)
         id = request.id,
         seq = request.seq,
         clear = result.clear or false,
+        myPosition = result.myPosition,
+        theirPosition = result.theirPosition,
     }
     if result.clear then
         payload.seaShare = result.seaShare
@@ -666,10 +668,20 @@ local function losDrainRequests()
     end
 end
 
+local function losTargetPosition(request)
+    local object = Export.LoGetObjectById(request.unitId)
+    if object then
+        local position = object.Position
+        return { x = position.x, y = position.y, z = position.z }
+    end
+
+    local point = Export.LoGeoCoordinatesToLoCoordinates(request.position.lng, request.position.lat)
+    return { x = point.x, y = request.position.alt, z = point.z }
+end
+
 local function losStartActive(request)
-    local point = Export.LoGeoCoordinatesToLoCoordinates(request.lng, request.lat)
     local me = { x = SR.lastKnownPos.x, y = SR.lastKnownPos.y, z = SR.lastKnownPos.z }
-    local other = { x = point.x, y = request.alt, z = point.z }
+    local other = losTargetPosition(request)
 
     return {
         request = request,
@@ -687,6 +699,12 @@ local function losComplete(active, result)
             theirRidge = result.theirRidge,
         }
     end
+
+    local myGeo = Export.LoLoCoordinatesToGeoCoordinates(active.me.x, active.me.z)
+    local theirGeo = Export.LoLoCoordinatesToGeoCoordinates(active.other.x, active.other.z)
+    result.myPosition = { lat = myGeo.latitude, lng = myGeo.longitude, alt = active.me.y }
+    result.theirPosition = { lat = theirGeo.latitude, lng = theirGeo.longitude, alt = active.other.y }
+
     losSendResult(active.request, result)
 end
 

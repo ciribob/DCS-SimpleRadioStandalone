@@ -250,7 +250,9 @@ public class DCSLineOfSightHandler
             client.TerrainResult = new TerrainLineOfSightResult(
                 player.clear,
                 player.clear ? null : new GroundPath(player.edge, player.myHeight, player.otherHeight, seaShare),
-                seaShare);
+                seaShare,
+                player.myPosition,
+                player.theirPosition);
         }
 
         if (completedAny)
@@ -353,9 +355,8 @@ public class DCSLineOfSightHandler
             {
                 id = client.ClientGuid,
                 seq = seq,
-                lat = latLng.lat,
-                lng = latLng.lng,
-                alt = latLng.alt
+                unitId = client.RadioInfo?.unitId ?? 0,
+                position = latLng.DeepClone()
             });
         }
 

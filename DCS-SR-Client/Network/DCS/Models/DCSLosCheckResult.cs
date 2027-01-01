@@ -1,3 +1,5 @@
+using Ciribob.DCS.SimpleRadio.Standalone.Common.Models.Player;
+
 namespace Ciribob.DCS.SimpleRadio.Standalone.Client.Network.DCS.Models;
 
 public struct DCSLosCheckResult
@@ -9,6 +11,8 @@ public struct DCSLosCheckResult
     public double myHeight;
     public double otherHeight;
     public double seaShare;
+    public LatLngPosition myPosition;
+    public LatLngPosition theirPosition;
 
     public override string ToString()
     {

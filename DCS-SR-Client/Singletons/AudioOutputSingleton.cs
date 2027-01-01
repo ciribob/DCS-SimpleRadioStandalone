@@ -1,8 +1,10 @@
 ﻿using System;
 using System.Collections.Generic;
+using System.Collections.ObjectModel;
 using Ciribob.DCS.SimpleRadio.Standalone.Client.Properties;
 using Ciribob.DCS.SimpleRadio.Standalone.Client.UI.ClientWindow;
 using Ciribob.DCS.SimpleRadio.Standalone.Common.Audio.Utility;
+using Ciribob.DCS.SimpleRadio.Standalone.Common.Helpers;
 using Ciribob.DCS.SimpleRadio.Standalone.Common.Settings;
 using NAudio.CoreAudioApi;
 using NAudio.Dmo;
@@ -10,7 +12,7 @@ using NLog;
 
 namespace Ciribob.DCS.SimpleRadio.Standalone.Client.Singletons;
 
-public class AudioOutputSingleton
+public class AudioOutputSingleton : PropertyChangedBaseClass
 {
     private static readonly Logger Logger = LogManager.GetCurrentClassLogger();
 
@@ -41,7 +43,7 @@ public class AudioOutputSingleton
 
     private GlobalSettingsStore _globalSettings = GlobalSettingsStore.Instance;
 
-    public List<AudioDeviceListItem> OutputAudioDevices { get; }
+    public ObservableCollection<AudioDeviceListItem> OutputAudioDevices { get; }
 
     public AudioDeviceListItem SelectedAudioOutput
     {
@@ -59,10 +61,11 @@ public class AudioOutputSingleton
             }
 
             field = value;
+            NotifyPropertyChanged();
         }
     }
 
-    public List<AudioDeviceListItem> MicOutputAudioDevices { get; }
+    public ObservableCollection<AudioDeviceListItem> MicOutputAudioDevices { get; }
 
     public AudioDeviceListItem SelectedMicAudioOutput
     {
@@ -85,8 +88,15 @@ public class AudioOutputSingleton
 
     private AudioOutputSingleton()
     {
-        OutputAudioDevices = BuildNormalAudioOutputs();
-        MicOutputAudioDevices = BuildMicAudioOutputs();
+        OutputAudioDevices = new ObservableCollection<AudioDeviceListItem>(BuildNormalAudioOutputs());
+        MicOutputAudioDevices = new ObservableCollection<AudioDeviceListItem>(BuildMicAudioOutputs());
+    }
+
+    /// <summary>Looks for speakers that came or went. Only on the UI thread.</summary>
+    public void Refresh()
+    {
+        AudioDeviceList.Update(OutputAudioDevices, DataFlow.Render, SelectedAudioOutput);
+        AudioDeviceList.Update(MicOutputAudioDevices, DataFlow.Render, SelectedMicAudioOutput);
     }
 
     private List<AudioDeviceListItem> BuildNormalAudioOutputs()

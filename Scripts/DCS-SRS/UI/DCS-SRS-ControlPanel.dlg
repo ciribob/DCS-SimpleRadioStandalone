@@ -1,0 +1,1702 @@
+local bkg1 = {
+	center_bottom = "0x55636eff",
+	center_center = "0x3a4650ff",
+	center_top = "0x55636eff",
+	file = "$nil$",
+	insets = { bottom = 1, left = 1, right = 1, top = 1 },
+	left_bottom = "0x55636eff",
+	left_center = "0x55636eff",
+	left_top = "0x55636eff",
+	right_bottom = "0x55636eff",
+	right_center = "0x55636eff",
+	right_top = "0x55636eff",
+}
+local bkg2 = {
+	center_bottom = "0xffffffff",
+	center_center = "0x40596dff",
+	center_top = "0xffffffff",
+	file = "$nil$",
+	insets = { bottom = 1, left = 1, right = 1, top = 1 },
+	left_bottom = "0xffffffff",
+	left_center = "0xffffffff",
+	left_top = "0xffffffff",
+	right_bottom = "0xffffffff",
+	right_center = "0xffffffff",
+	right_top = "0xffffffff",
+}
+local text1 = {
+	color = "0xffffffff",
+	font = "DejaVuLGCSansCondensed-Bold.ttf",
+	fontSize = 18,
+	horzAlign = { offset = 0, type = "middle" },
+	vertAlign = { offset = 0, type = "middle" },
+}
+local bkg3 = {
+	center_bottom = "0xffffffff",
+	center_center = "0x5f7d94ff",
+	center_top = "0xffffffff",
+	file = "$nil$",
+	insets = { bottom = 1, left = 1, right = 1, top = 1 },
+	left_bottom = "0xffffffff",
+	left_center = "0xffffffff",
+	left_top = "0xffffffff",
+	right_bottom = "0xffffffff",
+	right_center = "0xffffffff",
+	right_top = "0xffffffff",
+}
+local bkg4 = {
+	center_bottom = "0x5f7d94ff",
+	center_center = "0x34495aff",
+	center_top = "0x5f7d94ff",
+	file = "$nil$",
+	insets = { bottom = 1, left = 1, right = 1, top = 1 },
+	left_bottom = "0x5f7d94ff",
+	left_center = "0x5f7d94ff",
+	left_top = "0x5f7d94ff",
+	right_bottom = "0x5f7d94ff",
+	right_center = "0x5f7d94ff",
+	right_top = "0x5f7d94ff",
+}
+local text2 = {
+	color = "0x8a98a3ff",
+	font = "DejaVuLGCSansCondensed-Bold.ttf",
+	fontSize = 16,
+	horzAlign = { offset = 0, type = "middle" },
+	vertAlign = { offset = 0, type = "middle" },
+}
+local disabled1 = { { bkg = bkg1, text = text2 } }
+local bkg5 = {
+	center_bottom = "0xffffffff",
+	center_center = "0x38985fff",
+	center_top = "0xffffffff",
+	file = "$nil$",
+	insets = { bottom = 1, left = 1, right = 1, top = 1 },
+	left_bottom = "0xffffffff",
+	left_center = "0xffffffff",
+	left_top = "0xffffffff",
+	right_bottom = "0xffffffff",
+	right_center = "0xffffffff",
+	right_top = "0xffffffff",
+}
+local text3 = {
+	color = "0xffffffff",
+	font = "DejaVuLGCSansCondensed-Bold.ttf",
+	fontSize = 16,
+	horzAlign = { offset = 0, type = "middle" },
+	vertAlign = { offset = 0, type = "middle" },
+}
+local bkg6 = {
+	center_bottom = "0xffffffff",
+	center_center = "0x4bd37bff",
+	center_top = "0xffffffff",
+	file = "$nil$",
+	insets = { bottom = 1, left = 1, right = 1, top = 1 },
+	left_bottom = "0xffffffff",
+	left_center = "0xffffffff",
+	left_top = "0xffffffff",
+	right_bottom = "0xffffffff",
+	right_center = "0xffffffff",
+	right_top = "0xffffffff",
+}
+local bkg7 = {
+	center_bottom = "0x4bd37bff",
+	center_center = "0x2e7d4fff",
+	center_top = "0x4bd37bff",
+	file = "$nil$",
+	insets = { bottom = 1, left = 1, right = 1, top = 1 },
+	left_bottom = "0x4bd37bff",
+	left_center = "0x4bd37bff",
+	left_top = "0x4bd37bff",
+	right_bottom = "0x4bd37bff",
+	right_center = "0x4bd37bff",
+	right_top = "0x4bd37bff",
+}
+local buttonSkin1 = {
+	params = { name = "buttonSkin" },
+	states = {
+		disabled = disabled1,
+		hover = { { bkg = bkg5, text = text3 } },
+		pressed = { { bkg = bkg6, text = text3 } },
+		released = { { bkg = bkg7, text = text3 } },
+	},
+}
+local text4 = {
+	color = "0xffffffff",
+	font = "DejaVuLGCSansCondensed-Bold.ttf",
+	fontSize = 15,
+	horzAlign = { offset = 0, type = "middle" },
+	vertAlign = { offset = 0, type = "middle" },
+}
+local buttonSkin2 = {
+	params = { name = "buttonSkin" },
+	states = {
+		disabled = {
+			{
+				bkg = bkg1,
+				text = {
+					color = "0x8a98a3ff",
+					font = "DejaVuLGCSansCondensed-Bold.ttf",
+					fontSize = 15,
+					horzAlign = { offset = 0, type = "middle" },
+					vertAlign = { offset = 0, type = "middle" },
+				},
+			},
+		},
+		hover = { { bkg = bkg2, text = text4 } },
+		pressed = { { bkg = bkg3, text = text4 } },
+		released = { { bkg = bkg4, text = text4 } },
+	},
+}
+local text5 = {
+	color = "0xffffffff",
+	font = "DejaVuLGCSansCondensed-Bold.ttf",
+	fontSize = 20,
+	horzAlign = { offset = 0, type = "middle" },
+	vertAlign = { offset = 0, type = "middle" },
+}
+local buttonSkin3 = {
+	params = { name = "buttonSkin" },
+	states = {
+		disabled = {
+			{
+				bkg = bkg1,
+				text = {
+					color = "0x8a98a3ff",
+					font = "DejaVuLGCSansCondensed-Bold.ttf",
+					fontSize = 20,
+					horzAlign = { offset = 0, type = "middle" },
+					vertAlign = { offset = 0, type = "middle" },
+				},
+			},
+		},
+		hover = { { bkg = bkg2, text = text5 } },
+		pressed = { { bkg = bkg3, text = text5 } },
+		released = { { bkg = bkg4, text = text5 } },
+	},
+}
+local comboListSkin_options1 = {
+	params = { maxSize = { vert = 38 }, name = "comboListSkin_options" },
+	skins = { listBox = { skinData = { params = { itemHeight = 32 } } } },
+	states = { released = { { text = { color = "0xffffffff", font = "DejaVuLGCSansCondensed.ttf", fontSize = 16 } } } },
+}
+local bkg8 = {
+	center_bottom = "0x3a4650ff",
+	center_center = "0x1c2833ff",
+	center_top = "0x3a4650ff",
+	file = "$nil$",
+	insets = { bottom = 1, left = 1, right = 1, top = 1 },
+	left_bottom = "0x3a4650ff",
+	left_center = "0x3a4650ff",
+	left_top = "0x3a4650ff",
+	right_bottom = "0x3a4650ff",
+	right_center = "0x3a4650ff",
+	right_top = "0x3a4650ff",
+}
+local states1 = {
+	released = {
+		{
+			text = {
+				color = "0x9fb4c4ff",
+				font = "DejaVuLGCSansCondensed.ttf",
+				fontSize = 14,
+				horzAlign = { offset = 0, type = "min" },
+				vertAlign = { offset = 0, type = "middle" },
+			},
+		},
+	},
+}
+local staticSkin1 = { params = { name = "staticSkin" }, states = states1 }
+local staticSkin2 = {
+	params = { name = "staticSkin" },
+	states = {
+		released = {
+			{
+				text = {
+					color = "0xffffffff",
+					font = "DejaVuLGCSansCondensed.ttf",
+					fontSize = 16,
+					horzAlign = { offset = 0, type = "middle" },
+					vertAlign = { offset = 0, type = "middle" },
+				},
+			},
+		},
+	},
+}
+local panelSkin1 = {
+	params = { name = "panelSkin" },
+	states = {
+		released = {
+			{
+				bkg = {
+					center_bottom = "0x243444ff",
+					center_center = "0x243444ff",
+					center_top = "0x243444ff",
+					file = "$nil$",
+					insets = { bottom = 1, left = 1, right = 1, top = 1 },
+					left_bottom = "0x243444ff",
+					left_center = "0x243444ff",
+					left_top = "0x243444ff",
+					right_bottom = "0x243444ff",
+					right_center = "0x243444ff",
+					right_top = "0x243444ff",
+				},
+			},
+		},
+	},
+}
+local staticSkin3 = {
+	params = { name = "staticSkin", textWrapping = true },
+	states = {
+		released = {
+			{
+				text = {
+					color = "0xffffffff",
+					font = "DejaVuLGCSansCondensed.ttf",
+					fontSize = 14,
+					horzAlign = { offset = 0, type = "min" },
+					vertAlign = { offset = 0, type = "middle" },
+				},
+			},
+		},
+	},
+}
+local staticSkin4 = { params = { name = "staticSkin", textWrapping = true }, states = states1 }
+local bkg9 = {
+	center_bottom = "0x1c2833ff",
+	center_center = "0x1c2833ff",
+	center_top = "0x1c2833ff",
+	file = "$nil$",
+	insets = { bottom = 1, left = 1, right = 1, top = 1 },
+	left_bottom = "0x1c2833ff",
+	left_center = "0x1c2833ff",
+	left_top = "0x1c2833ff",
+	right_bottom = "0x1c2833ff",
+	right_center = "0x1c2833ff",
+	right_top = "0x1c2833ff",
+}
+local text6 = {
+	color = "0xffffffff",
+	font = "DejaVuLGCSansCondensed.ttf",
+	fontSize = 14,
+	horzAlign = { offset = 8, type = "min" },
+	vertAlign = { offset = 0, type = "middle" },
+}
+local text7 = {
+	color = "0xffffffff",
+	font = "DejaVuLGCSansCondensed-Bold.ttf",
+	fontSize = 14,
+	horzAlign = { offset = 0, type = "middle" },
+	vertAlign = { offset = 0, type = "middle" },
+}
+local bkg10 = {
+	center_bottom = "0x5f7d94ff",
+	center_center = "0x1c2833ff",
+	center_top = "0x5f7d94ff",
+	file = "$nil$",
+	insets = { bottom = 1, left = 1, right = 1, top = 1 },
+	left_bottom = "0x5f7d94ff",
+	left_center = "0x5f7d94ff",
+	left_top = "0x5f7d94ff",
+	right_bottom = "0x5f7d94ff",
+	right_center = "0x5f7d94ff",
+	right_top = "0x5f7d94ff",
+}
+local disabled2 = {
+	{
+		bkg = {
+			center_bottom = "0x5f7d94ff",
+			center_center = "0x5f7d94ff",
+			center_top = "0x5f7d94ff",
+			file = "$nil$",
+			insets = { bottom = 1, left = 1, right = 1, top = 1 },
+			left_bottom = "0x5f7d94ff",
+			left_center = "0x5f7d94ff",
+			left_top = "0x5f7d94ff",
+			right_bottom = "0x5f7d94ff",
+			right_center = "0x5f7d94ff",
+			right_top = "0x5f7d94ff",
+		},
+	},
+}
+local disabled3 = {
+	{
+		bkg = {
+			center_bottom = "0x1c2833ff",
+			center_center = "0x1c2833ff",
+			center_top = "0x1c2833ff",
+			file = "$nil$",
+			insets = { bottom = 0, left = 0, right = 0, top = 0 },
+			left_bottom = "0x1c2833ff",
+			left_center = "0x1c2833ff",
+			left_top = "0x1c2833ff",
+			right_bottom = "0x1c2833ff",
+			right_center = "0x1c2833ff",
+			right_top = "0x1c2833ff",
+		},
+	},
+}
+local disabled4 = {
+	{
+		bkg = {
+			center_bottom = "0x00000000",
+			center_center = "0x00000000",
+			center_top = "0x00000000",
+			file = "$nil$",
+			insets = { bottom = 0, left = 0, right = 0, top = 0 },
+			left_bottom = "0x00000000",
+			left_center = "0x00000000",
+			left_top = "0x00000000",
+			right_bottom = "0x00000000",
+			right_center = "0x00000000",
+			right_top = "0x00000000",
+		},
+	},
+}
+local bkg11 = {
+	center_bottom = "0x8fb3ccff",
+	center_center = "0x3f5a70ff",
+	center_top = "0x8fb3ccff",
+	file = "$nil$",
+	insets = { bottom = 1, left = 1, right = 1, top = 1 },
+	left_bottom = "0x8fb3ccff",
+	left_center = "0x8fb3ccff",
+	left_top = "0x8fb3ccff",
+	right_bottom = "0x8fb3ccff",
+	right_center = "0x8fb3ccff",
+	right_top = "0x8fb3ccff",
+}
+local look1 = { bkg = bkg11, text = text3 }
+local hover1 = {
+	{
+		bkg = {
+			center_bottom = "0xffffffff",
+			center_center = "0x1c2833ff",
+			center_top = "0xffffffff",
+			file = "$nil$",
+			insets = { bottom = 1, left = 1, right = 1, top = 1 },
+			left_bottom = "0xffffffff",
+			left_center = "0xffffffff",
+			left_top = "0xffffffff",
+			right_bottom = "0xffffffff",
+			right_center = "0xffffffff",
+			right_top = "0xffffffff",
+		},
+		text = text3,
+	},
+	look1,
+}
+local tabGroupItemSkin1 = {
+	params = { name = "tabGroupItemSkin" },
+	states = {
+		disabled = {
+			{
+				bkg = bkg8,
+				text = {
+					color = "0x6d7b86ff",
+					font = "DejaVuLGCSansCondensed-Bold.ttf",
+					fontSize = 16,
+					horzAlign = { offset = 0, type = "middle" },
+					vertAlign = { offset = 0, type = "middle" },
+				},
+			},
+			{ bkg = bkg11, text = text2 },
+		},
+		hover = hover1,
+		pressed = hover1,
+		released = {
+			{
+				bkg = bkg10,
+				text = {
+					color = "0xc3d0daff",
+					font = "DejaVuLGCSansCondensed-Bold.ttf",
+					fontSize = 16,
+					horzAlign = { offset = 0, type = "middle" },
+					vertAlign = { offset = 0, type = "middle" },
+				},
+			},
+			look1,
+		},
+	},
+}
+local staticSkin5 = { params = { name = "staticSkin" }, states = { released = { { bkg = { center_center = "0x4bd37bff" } } } } }
+local staticSkin6 = {
+	params = { name = "staticSkin" },
+	states = {
+		released = {
+			{
+				text = {
+					color = "0xd5dfe6ff",
+					font = "DejaVuLGCSansCondensed.ttf",
+					fontSize = 15,
+					horzAlign = { offset = 0, type = "min" },
+					vertAlign = { offset = 0, type = "middle" },
+				},
+			},
+		},
+	},
+}
+
+dialog = {
+	children = {
+		pMain = {
+			children = {
+				bHelp = {
+					params = {
+						bounds = { h = 34, w = 34, x = 428, y = 8 },
+						enabled = true,
+						tabOrder = 0,
+						text = "?",
+						tooltip = "$capabilities",
+						visible = true,
+						zindex = 3,
+					},
+					skin = {
+						params = { name = "buttonSkin" },
+						states = {
+							disabled = {
+								{
+									bkg = bkg1,
+									text = {
+										color = "0x8a98a3ff",
+										font = "DejaVuLGCSansCondensed-Bold.ttf",
+										fontSize = 18,
+										horzAlign = { offset = 0, type = "middle" },
+										vertAlign = { offset = 0, type = "middle" },
+									},
+								},
+							},
+							hover = { { bkg = bkg2, text = text1 } },
+							pressed = { { bkg = bkg3, text = text1 } },
+							released = { { bkg = bkg4, text = text1 } },
+						},
+					},
+					type = "Button",
+				},
+				pConnection = {
+					children = {
+						bConnect = {
+							params = {
+								bounds = { h = 38, w = 132, x = 329, y = 22 },
+								enabled = true,
+								tabOrder = 2,
+								text = "$connect",
+								tooltip = "",
+								visible = true,
+								zindex = 14,
+							},
+							skin = buttonSkin1,
+							type = "Button",
+						},
+						bPaste = {
+							params = {
+								bounds = { h = 38, w = 132, x = 329, y = 64 },
+								enabled = true,
+								tabOrder = 4,
+								text = "$paste",
+								tooltip = "$pasteHint",
+								visible = true,
+								zindex = 16,
+							},
+							skin = buttonSkin2,
+							type = "Button",
+						},
+						bRefreshSound = {
+							params = {
+								bounds = { h = 36, w = 219, x = 17, y = 358 },
+								enabled = true,
+								tabOrder = 10,
+								text = "$refreshSound",
+								tooltip = "$refreshSoundHint",
+								visible = true,
+								zindex = 26,
+							},
+							skin = buttonSkin2,
+							type = "Button",
+						},
+						bRescanControllers = {
+							params = {
+								bounds = { h = 36, w = 219, x = 242, y = 358 },
+								enabled = true,
+								tabOrder = 310,
+								text = "$rescanControllers",
+								tooltip = "$rescanControllersHint",
+								visible = true,
+								zindex = 326,
+							},
+							skin = buttonSkin2,
+							type = "Button",
+						},
+						bVolumeDown = {
+							params = {
+								bounds = { h = 38, w = 44, x = 17, y = 312 },
+								enabled = true,
+								tabOrder = 7,
+								text = "−",
+								tooltip = "",
+								visible = true,
+								zindex = 22,
+							},
+							skin = buttonSkin3,
+							type = "Button",
+						},
+						bVolumeUp = {
+							params = {
+								bounds = { h = 38, w = 44, x = 335, y = 312 },
+								enabled = true,
+								tabOrder = 9,
+								text = "+",
+								tooltip = "",
+								visible = true,
+								zindex = 24,
+							},
+							skin = buttonSkin3,
+							type = "Button",
+						},
+						clMicrophone = {
+							params = {
+								bounds = { h = 38, w = 444, x = 17, y = 188 },
+								enabled = true,
+								tabOrder = 5,
+								text = "",
+								tooltip = "",
+								visible = true,
+								zindex = 18,
+							},
+							skin = comboListSkin_options1,
+							type = "ComboList",
+						},
+						clProfile = {
+							params = {
+								bounds = { h = 38, w = 444, x = 17, y = 126 },
+								enabled = true,
+								tabOrder = 5,
+								text = "",
+								tooltip = "",
+								visible = true,
+								zindex = 18,
+							},
+							skin = comboListSkin_options1,
+							type = "ComboList",
+						},
+						clServers = {
+							params = {
+								bounds = { h = 38, w = 300, x = 17, y = 64 },
+								enabled = true,
+								tabOrder = 3,
+								text = "",
+								tooltip = "",
+								visible = true,
+								zindex = 15,
+							},
+							skin = comboListSkin_options1,
+							type = "ComboList",
+						},
+						clSpeakers = {
+							params = {
+								bounds = { h = 38, w = 444, x = 17, y = 250 },
+								enabled = true,
+								tabOrder = 6,
+								text = "",
+								tooltip = "",
+								visible = true,
+								zindex = 20,
+							},
+							skin = comboListSkin_options1,
+							type = "ComboList",
+						},
+						eServer = {
+							params = {
+								acceptDecimalPoint = false,
+								bounds = { h = 38, w = 300, x = 17, y = 22 },
+								enabled = true,
+								multiline = false,
+								numeric = false,
+								password = false,
+								readOnly = false,
+								tabOrder = 1,
+								text = "",
+								textWrapping = false,
+								tooltip = "",
+								visible = true,
+								zindex = 13,
+							},
+							skin = {
+								params = { name = "editBoxNew", textOffset = { top = 8 } },
+								states = {
+									disabled = {
+										{
+											bkg = bkg8,
+											text = {
+												color = "0x9fb4c4ff",
+												font = "DejaVuLGCSansCondensed.ttf",
+												fontSize = 17,
+												horzAlign = { offset = 4, type = "min" },
+												vertAlign = { offset = 0, type = "middle" },
+											},
+										},
+									},
+									released = {
+										{
+											bkg = {
+												center_bottom = "0x5f7d94ff",
+												center_center = "0x10181fff",
+												center_top = "0x5f7d94ff",
+												file = "$nil$",
+												insets = { bottom = 1, left = 1, right = 1, top = 1 },
+												left_bottom = "0x5f7d94ff",
+												left_center = "0x5f7d94ff",
+												left_top = "0x5f7d94ff",
+												right_bottom = "0x5f7d94ff",
+												right_center = "0x5f7d94ff",
+												right_top = "0x5f7d94ff",
+											},
+											text = {
+												color = "0xffffffff",
+												font = "DejaVuLGCSansCondensed.ttf",
+												fontSize = 17,
+												horzAlign = { offset = 4, type = "min" },
+												vertAlign = { offset = 0, type = "middle" },
+											},
+										},
+									},
+								},
+							},
+							type = "EditBox",
+						},
+						hsVolume = {
+							params = {
+								bounds = { h = 30, w = 262, x = 67, y = 316 },
+								enabled = true,
+								pageStep = 5,
+								range = { max = 100, min = 0 },
+								step = 1,
+								tabOrder = 8,
+								text = "",
+								tooltip = "",
+								value = 51,
+								visible = true,
+								zindex = 23,
+							},
+							skin = { params = { name = "horzSliderSkin_options" } },
+							type = "HorzSlider",
+						},
+						sMicrophoneLabel = {
+							params = {
+								bounds = { h = 18, w = 290, x = 17, y = 170 },
+								enabled = true,
+								text = "$microphone",
+								tooltip = "",
+								visible = true,
+								zindex = 17,
+							},
+							skin = staticSkin1,
+							type = "Static",
+						},
+						sProfileLabel = {
+							params = {
+								bounds = { h = 18, w = 290, x = 17, y = 108 },
+								enabled = true,
+								text = "$profile",
+								tooltip = "",
+								visible = true,
+								zindex = 17,
+							},
+							skin = staticSkin1,
+							type = "Static",
+						},
+						sServerLabel = {
+							params = {
+								bounds = { h = 18, w = 290, x = 17, y = 4 },
+								enabled = true,
+								text = "$server",
+								tooltip = "",
+								visible = true,
+								zindex = 12,
+							},
+							skin = staticSkin1,
+							type = "Static",
+						},
+						sSpeakersLabel = {
+							params = {
+								bounds = { h = 18, w = 290, x = 17, y = 232 },
+								enabled = true,
+								text = "$speakers",
+								tooltip = "",
+								visible = true,
+								zindex = 19,
+							},
+							skin = staticSkin1,
+							type = "Static",
+						},
+						sVolume = {
+							params = {
+								bounds = { h = 38, w = 74, x = 387, y = 312 },
+								enabled = true,
+								text = "",
+								tooltip = "",
+								visible = true,
+								zindex = 25,
+							},
+							skin = staticSkin2,
+							type = "Static",
+						},
+						sVolumeLabel = {
+							params = {
+								bounds = { h = 18, w = 290, x = 17, y = 294 },
+								enabled = true,
+								text = "$volume",
+								tooltip = "",
+								visible = true,
+								zindex = 21,
+							},
+							skin = staticSkin1,
+							type = "Static",
+						},
+					},
+					params = {
+						bounds = { h = 396, w = 478, x = 1, y = 112 },
+						enabled = true,
+						text = "",
+						tooltip = "",
+						visible = true,
+						zindex = 201,
+					},
+					skin = panelSkin1,
+					type = "Panel",
+				},
+				pHelp = {
+					children = {
+						sDescription = {
+							params = {
+								bounds = { h = 60, w = 444, x = 17, y = 192 },
+								enabled = true,
+								text = "",
+								tooltip = "",
+								visible = true,
+								zindex = 30,
+							},
+							skin = {
+								params = { name = "staticSkin", textWrapping = true },
+								states = {
+									released = {
+										{
+											text = {
+												color = "0xd5dfe6ff",
+												font = "DejaVuLGCSansCondensed.ttf",
+												fontSize = 15,
+												horzAlign = { offset = 0, type = "min" },
+												vertAlign = { offset = 0, type = "min" },
+											},
+										},
+									},
+								},
+							},
+							type = "Static",
+						},
+						sHotMic = {
+							params = {
+								bounds = { h = 36, w = 274, x = 198, y = 36 },
+								enabled = true,
+								text = "",
+								tooltip = "",
+								visible = true,
+								zindex = 38,
+							},
+							skin = staticSkin3,
+							type = "Static",
+						},
+						sIFF = {
+							params = {
+								bounds = { h = 36, w = 274, x = 198, y = 72 },
+								enabled = true,
+								text = "",
+								tooltip = "",
+								visible = true,
+								zindex = 36,
+							},
+							skin = staticSkin3,
+							type = "Static",
+						},
+						sLabelHotMic = {
+							params = {
+								bounds = { h = 36, w = 180, x = 17, y = 36 },
+								enabled = true,
+								text = "$hotMic",
+								tooltip = "",
+								visible = true,
+								zindex = 37,
+							},
+							skin = staticSkin4,
+							type = "Static",
+						},
+						sLabelIFF = {
+							params = {
+								bounds = { h = 36, w = 180, x = 17, y = 72 },
+								enabled = true,
+								text = "$iff",
+								tooltip = "",
+								visible = true,
+								zindex = 35,
+							},
+							skin = staticSkin4,
+							type = "Static",
+						},
+						sLabelPTT = {
+							params = {
+								bounds = { h = 36, w = 180, x = 17, y = 144 },
+								enabled = true,
+								text = "$ptt",
+								tooltip = "",
+								visible = true,
+								zindex = 31,
+							},
+							skin = staticSkin4,
+							type = "Static",
+						},
+						sLabelRadioSwitch = {
+							params = {
+								bounds = { h = 36, w = 180, x = 17, y = 108 },
+								enabled = true,
+								text = "$radioSwitch",
+								tooltip = "",
+								visible = true,
+								zindex = 33,
+							},
+							skin = staticSkin4,
+							type = "Static",
+						},
+						sPTT = {
+							params = {
+								bounds = { h = 36, w = 274, x = 198, y = 144 },
+								enabled = true,
+								text = "",
+								tooltip = "",
+								visible = true,
+								zindex = 32,
+							},
+							skin = staticSkin3,
+							type = "Static",
+						},
+						sRadioSwitch = {
+							params = {
+								bounds = { h = 36, w = 274, x = 198, y = 108 },
+								enabled = true,
+								text = "",
+								tooltip = "",
+								visible = true,
+								zindex = 34,
+							},
+							skin = staticSkin3,
+							type = "Static",
+						},
+						sTitle = {
+							params = {
+								bounds = { h = 24, w = 444, x = 17, y = 4 },
+								enabled = true,
+								text = "$capabilities",
+								tooltip = "",
+								visible = true,
+								zindex = 29,
+							},
+							skin = {
+								params = { name = "staticSkin" },
+								states = {
+									released = {
+										{
+											text = {
+												color = "0xffffffff",
+												font = "DejaVuLGCSansCondensed-Bold.ttf",
+												fontSize = 16,
+												horzAlign = { offset = 0, type = "min" },
+												vertAlign = { offset = 0, type = "middle" },
+											},
+										},
+									},
+								},
+							},
+							type = "Static",
+						},
+					},
+					params = {
+						bounds = { h = 396, w = 478, x = 1, y = 112 },
+						enabled = true,
+						text = "",
+						tooltip = "",
+						visible = false,
+						zindex = 240,
+					},
+					skin = panelSkin1,
+					type = "Panel",
+				},
+				pSettings = {
+					children = {
+						sScope = {
+							params = {
+								bounds = { h = 18, w = 444, x = 17, y = 4 },
+								enabled = true,
+								text = "",
+								tooltip = "",
+								visible = true,
+								zindex = 203,
+							},
+							skin = staticSkin1,
+							type = "Static",
+						},
+						spList = {
+							children = {
+								bEffectDown = {
+									params = {
+										bounds = { h = 38, w = 44, x = 0, y = 484 },
+										enabled = true,
+										tabOrder = 7,
+										text = "−",
+										tooltip = "",
+										visible = true,
+										zindex = 629,
+									},
+									skin = buttonSkin3,
+									type = "Button",
+								},
+								bEffectUp = {
+									params = {
+										bounds = { h = 38, w = 44, x = 310, y = 484 },
+										enabled = true,
+										tabOrder = 9,
+										text = "+",
+										tooltip = "",
+										visible = true,
+										zindex = 631,
+									},
+									skin = buttonSkin3,
+									type = "Button",
+								},
+								bRow = {
+									params = {
+										bounds = { h = 34, w = 360, x = 0, y = 0 },
+										enabled = true,
+										tabOrder = 501,
+										text = "Setting",
+										tooltip = "",
+										visible = true,
+										zindex = 501,
+									},
+									skin = {
+										params = { name = "buttonSkin" },
+										states = {
+											disabled = {
+												{
+													bkg = bkg9,
+													text = {
+														color = "0x6d7b86ff",
+														font = "DejaVuLGCSansCondensed.ttf",
+														fontSize = 14,
+														horzAlign = { offset = 8, type = "min" },
+														vertAlign = { offset = 0, type = "middle" },
+													},
+												},
+											},
+											hover = {
+												{
+													bkg = {
+														center_bottom = "0x2a3a48ff",
+														center_center = "0x2a3a48ff",
+														center_top = "0x2a3a48ff",
+														file = "$nil$",
+														insets = { bottom = 1, left = 1, right = 1, top = 1 },
+														left_bottom = "0x2a3a48ff",
+														left_center = "0x2a3a48ff",
+														left_top = "0x2a3a48ff",
+														right_bottom = "0x2a3a48ff",
+														right_center = "0x2a3a48ff",
+														right_top = "0x2a3a48ff",
+													},
+													text = text6,
+												},
+											},
+											pressed = {
+												{
+													bkg = {
+														center_bottom = "0x3f5a70ff",
+														center_center = "0x3f5a70ff",
+														center_top = "0x3f5a70ff",
+														file = "$nil$",
+														insets = { bottom = 1, left = 1, right = 1, top = 1 },
+														left_bottom = "0x3f5a70ff",
+														left_center = "0x3f5a70ff",
+														left_top = "0x3f5a70ff",
+														right_bottom = "0x3f5a70ff",
+														right_center = "0x3f5a70ff",
+														right_top = "0x3f5a70ff",
+													},
+													text = text6,
+												},
+											},
+											released = {
+												{
+													bkg = bkg9,
+													text = {
+														color = "0xd5dfe6ff",
+														font = "DejaVuLGCSansCondensed.ttf",
+														fontSize = 14,
+														horzAlign = { offset = 8, type = "min" },
+														vertAlign = { offset = 0, type = "middle" },
+													},
+												},
+											},
+										},
+									},
+									type = "Button",
+								},
+								hsEffect = {
+									params = {
+										bounds = { h = 30, w = 254, x = 50, y = 488 },
+										enabled = true,
+										pageStep = 5,
+										range = { max = 100, min = 0 },
+										step = 1,
+										tabOrder = 8,
+										text = "",
+										tooltip = "",
+										value = 100,
+										visible = true,
+										zindex = 630,
+									},
+									skin = { params = { name = "horzSliderSkin_options" } },
+									type = "HorzSlider",
+								},
+								sEffect = {
+									params = {
+										bounds = { h = 38, w = 60, x = 362, y = 484 },
+										enabled = true,
+										text = "",
+										tooltip = "",
+										visible = true,
+										zindex = 632,
+									},
+									skin = staticSkin2,
+									type = "Static",
+								},
+								sEffectLabel = {
+									params = {
+										bounds = { h = 18, w = 290, x = 0, y = 462 },
+										enabled = true,
+										text = "$radioEffect",
+										tooltip = "",
+										visible = true,
+										zindex = 628,
+									},
+									skin = staticSkin1,
+									type = "Static",
+								},
+								tbRow = {
+									params = {
+										bounds = { h = 34, w = 60, x = 362, y = 0 },
+										enabled = true,
+										state = false,
+										tabOrder = 502,
+										text = "On",
+										tooltip = "",
+										visible = true,
+										zindex = 502,
+									},
+									skin = {
+										params = { name = "toggleButtonSkin" },
+										states = {
+											disabled = {
+												{
+													bkg = bkg8,
+													text = {
+														color = "0x6d7b86ff",
+														font = "DejaVuLGCSansCondensed-Bold.ttf",
+														fontSize = 14,
+														horzAlign = { offset = 0, type = "middle" },
+														vertAlign = { offset = 0, type = "middle" },
+													},
+												},
+												{
+													bkg = {
+														center_bottom = "0x3a4650ff",
+														center_center = "0x2f4a3cff",
+														center_top = "0x3a4650ff",
+														file = "$nil$",
+														insets = { bottom = 1, left = 1, right = 1, top = 1 },
+														left_bottom = "0x3a4650ff",
+														left_center = "0x3a4650ff",
+														left_top = "0x3a4650ff",
+														right_bottom = "0x3a4650ff",
+														right_center = "0x3a4650ff",
+														right_top = "0x3a4650ff",
+													},
+													text = {
+														color = "0x8a98a3ff",
+														font = "DejaVuLGCSansCondensed-Bold.ttf",
+														fontSize = 14,
+														horzAlign = { offset = 0, type = "middle" },
+														vertAlign = { offset = 0, type = "middle" },
+													},
+												},
+											},
+											hover = {
+												{
+													bkg = {
+														center_bottom = "0xffffffff",
+														center_center = "0x2a3a48ff",
+														center_top = "0xffffffff",
+														file = "$nil$",
+														insets = { bottom = 1, left = 1, right = 1, top = 1 },
+														left_bottom = "0xffffffff",
+														left_center = "0xffffffff",
+														left_top = "0xffffffff",
+														right_bottom = "0xffffffff",
+														right_center = "0xffffffff",
+														right_top = "0xffffffff",
+													},
+													text = text7,
+												},
+												{ bkg = bkg5, text = text7 },
+											},
+											pressed = { { bkg = bkg3, text = text7 }, { bkg = bkg6, text = text7 } },
+											released = {
+												{
+													bkg = bkg10,
+													text = {
+														color = "0xc3d0daff",
+														font = "DejaVuLGCSansCondensed-Bold.ttf",
+														fontSize = 14,
+														horzAlign = { offset = 0, type = "middle" },
+														vertAlign = { offset = 0, type = "middle" },
+													},
+												},
+												{ bkg = bkg7, text = text7 },
+											},
+										},
+									},
+									type = "ToggleButton",
+								},
+							},
+							params = {
+								bounds = { h = 366, w = 444, x = 17, y = 26 },
+								enabled = true,
+								horzMouseWheel = false,
+								tabOrder = 500,
+								text = "",
+								tooltip = "",
+								vertMouseWheel = true,
+								visible = true,
+								zindex = 500,
+							},
+							skin = {
+								params = {
+									horzScrollBarHeight = 0,
+									insets = { bottom = 0, left = 0, right = 0, top = 0 },
+									name = "scrollPaneSkin",
+									pixelsPerWheelClick = 38,
+									vertScrollBarWidth = 16,
+								},
+								skins = {
+									vertScrollBar = {
+										skinData = {
+											params = {
+												hasButtons = false,
+												insets = { bottom = 0, left = 0, right = 0, top = 0 },
+												maxSize = { horz = 16, vert = 0 },
+												minSize = { horz = 16, vert = 0 },
+											},
+											skins = {
+												thumb = {
+													skinData = {
+														params = {
+															maxSize = { horz = 16, vert = 0 },
+															minSize = { horz = 16, vert = 60 },
+														},
+														states = {
+															disabled = disabled2,
+															hover = {
+																{
+																	bkg = {
+																		center_bottom = "0x8fb3ccff",
+																		center_center = "0x8fb3ccff",
+																		center_top = "0x8fb3ccff",
+																		file = "$nil$",
+																		insets = {
+																			bottom = 1,
+																			left = 1,
+																			right = 1,
+																			top = 1,
+																		},
+																		left_bottom = "0x8fb3ccff",
+																		left_center = "0x8fb3ccff",
+																		left_top = "0x8fb3ccff",
+																		right_bottom = "0x8fb3ccff",
+																		right_center = "0x8fb3ccff",
+																		right_top = "0x8fb3ccff",
+																	},
+																},
+															},
+															pressed = {
+																{
+																	bkg = {
+																		center_bottom = "0xffffffff",
+																		center_center = "0xffffffff",
+																		center_top = "0xffffffff",
+																		file = "$nil$",
+																		insets = {
+																			bottom = 1,
+																			left = 1,
+																			right = 1,
+																			top = 1,
+																		},
+																		left_bottom = "0xffffffff",
+																		left_center = "0xffffffff",
+																		left_top = "0xffffffff",
+																		right_bottom = "0xffffffff",
+																		right_center = "0xffffffff",
+																		right_top = "0xffffffff",
+																	},
+																},
+															},
+															released = disabled2,
+														},
+													},
+												},
+											},
+											states = { disabled = disabled3, released = disabled3 },
+										},
+									},
+								},
+								states = { disabled = disabled4, released = disabled4 },
+							},
+							type = "ScrollPane",
+						},
+					},
+					params = {
+						bounds = { h = 396, w = 478, x = 1, y = 112 },
+						enabled = true,
+						text = "",
+						tooltip = "",
+						visible = false,
+						zindex = 202,
+					},
+					skin = panelSkin1,
+					type = "Panel",
+				},
+				pTabs = {
+					children = {
+						tabConnection = {
+							params = {
+								bounds = { h = 34, w = 222, x = 0, y = 0 },
+								enabled = true,
+								state = true,
+								text = "$tabConnection",
+								tooltip = "",
+								visible = true,
+								zindex = 234,
+							},
+							skin = tabGroupItemSkin1,
+							type = "TabGroupItem",
+						},
+						tabSettings = {
+							params = {
+								bounds = { h = 34, w = 222, x = 222, y = 0 },
+								enabled = true,
+								state = false,
+								text = "$tabSettings",
+								tooltip = "",
+								visible = true,
+								zindex = 237,
+							},
+							skin = tabGroupItemSkin1,
+							type = "TabGroupItem",
+						},
+					},
+					params = {
+						bounds = { h = 34, w = 444, x = 18, y = 76 },
+						enabled = true,
+						text = "",
+						tooltip = "",
+						visible = true,
+						zindex = 233,
+					},
+					skin = panelSkin1,
+					type = "Panel",
+				},
+				sDot = {
+					params = {
+						bounds = { h = 10, w = 10, x = 18, y = 20 },
+						enabled = true,
+						text = "",
+						tooltip = "",
+						visible = true,
+						zindex = 0,
+					},
+					skin = staticSkin5,
+					type = "Static",
+				},
+				sDotGame = {
+					params = {
+						bounds = { h = 10, w = 10, x = 128, y = 54 },
+						enabled = true,
+						text = "",
+						tooltip = "",
+						visible = true,
+						zindex = 6,
+					},
+					skin = staticSkin5,
+					type = "Static",
+				},
+				sDotLotATC = {
+					params = {
+						bounds = { h = 10, w = 10, x = 348, y = 54 },
+						enabled = true,
+						text = "",
+						tooltip = "",
+						visible = true,
+						zindex = 10,
+					},
+					skin = staticSkin5,
+					type = "Static",
+				},
+				sDotServer = {
+					params = {
+						bounds = { h = 10, w = 10, x = 18, y = 54 },
+						enabled = true,
+						text = "",
+						tooltip = "",
+						visible = true,
+						zindex = 4,
+					},
+					skin = staticSkin5,
+					type = "Static",
+				},
+				sDotVoIP = {
+					params = {
+						bounds = { h = 10, w = 10, x = 238, y = 54 },
+						enabled = true,
+						text = "",
+						tooltip = "",
+						visible = true,
+						zindex = 8,
+					},
+					skin = staticSkin5,
+					type = "Static",
+				},
+				sGame = {
+					params = {
+						bounds = { h = 22, w = 92, x = 144, y = 48 },
+						enabled = true,
+						text = "$game",
+						tooltip = "",
+						visible = true,
+						zindex = 7,
+					},
+					skin = staticSkin6,
+					type = "Static",
+				},
+				sLotATC = {
+					params = {
+						bounds = { h = 22, w = 92, x = 364, y = 48 },
+						enabled = true,
+						text = "LotATC",
+						tooltip = "",
+						visible = true,
+						zindex = 11,
+					},
+					skin = staticSkin6,
+					type = "Static",
+				},
+				sMessage = {
+					params = {
+						bounds = { h = 40, w = 444, x = 18, y = 509 },
+						enabled = true,
+						text = "",
+						tooltip = "",
+						visible = true,
+						zindex = 27,
+					},
+					skin = {
+						params = { name = "staticSkin", textWrapping = true },
+						states = {
+							released = {
+								{
+									text = {
+										color = "0xffc27aff",
+										font = "DejaVuLGCSansCondensed.ttf",
+										fontSize = 15,
+										horzAlign = { offset = 0, type = "min" },
+										vertAlign = { offset = 0, type = "middle" },
+									},
+								},
+							},
+						},
+					},
+					type = "Static",
+				},
+				sPlayers = {
+					params = {
+						bounds = { h = 22, w = 140, x = 276, y = 14 },
+						enabled = true,
+						text = "",
+						tooltip = "",
+						visible = true,
+						zindex = 2,
+					},
+					skin = {
+						params = { name = "staticSkin" },
+						states = {
+							released = {
+								{
+									text = {
+										color = "0x9fb4c4ff",
+										font = "DejaVuLGCSansCondensed.ttf",
+										fontSize = 15,
+										horzAlign = { offset = 0, type = "max" },
+										vertAlign = { offset = 0, type = "middle" },
+									},
+								},
+							},
+						},
+					},
+					type = "Static",
+				},
+				sServer = {
+					params = {
+						bounds = { h = 22, w = 92, x = 34, y = 48 },
+						enabled = true,
+						text = "$server",
+						tooltip = "",
+						visible = true,
+						zindex = 5,
+					},
+					skin = staticSkin6,
+					type = "Static",
+				},
+				sStatus = {
+					params = {
+						bounds = { h = 22, w = 238, x = 34, y = 14 },
+						enabled = true,
+						text = "$connected",
+						tooltip = "",
+						visible = true,
+						zindex = 1,
+					},
+					skin = staticSkin6,
+					type = "Static",
+				},
+				sVoIP = {
+					params = {
+						bounds = { h = 22, w = 92, x = 254, y = 48 },
+						enabled = true,
+						text = "$voip",
+						tooltip = "",
+						visible = true,
+						zindex = 9,
+					},
+					skin = staticSkin6,
+					type = "Static",
+				},
+			},
+			params = {
+				bounds = { h = 552, w = 480, x = 0, y = 0 },
+				enabled = true,
+				text = "",
+				tooltip = "",
+				visible = true,
+				zindex = 40,
+			},
+			skin = {
+				params = { name = "panelSkin" },
+				states = {
+					released = {
+						{
+							bkg = {
+								center_bottom = "0x000000ff",
+								center_center = "0x243444f5",
+								center_top = "0x000000ff",
+								file = "$nil$",
+								insets = { bottom = 1, left = 1, right = 1, top = 1 },
+								left_bottom = "0x000000ff",
+								left_center = "0x000000ff",
+								left_top = "0x000000ff",
+								right_bottom = "0x000000ff",
+								right_center = "0x000000ff",
+								right_top = "0x000000ff",
+							},
+						},
+					},
+				},
+			},
+			type = "Panel",
+		},
+		pNoVisible = {
+			children = {
+				bEnd = {
+					params = {
+						bounds = { h = 30, w = 60, x = 20, y = 40 },
+						enabled = true,
+						tabOrder = 12,
+						text = "",
+						tooltip = "",
+						visible = true,
+						zindex = 47,
+					},
+					skin = {
+						params = { name = "buttonSkin" },
+						states = {
+							disabled = disabled1,
+							hover = {
+								{
+									bkg = {
+										center_bottom = "0xffffffff",
+										center_center = "0xa4473fff",
+										center_top = "0xffffffff",
+										file = "$nil$",
+										insets = { bottom = 1, left = 1, right = 1, top = 1 },
+										left_bottom = "0xffffffff",
+										left_center = "0xffffffff",
+										left_top = "0xffffffff",
+										right_bottom = "0xffffffff",
+										right_center = "0xffffffff",
+										right_top = "0xffffffff",
+									},
+									text = text3,
+								},
+							},
+							pressed = {
+								{
+									bkg = {
+										center_bottom = "0xffffffff",
+										center_center = "0xe0796fff",
+										center_top = "0xffffffff",
+										file = "$nil$",
+										insets = { bottom = 1, left = 1, right = 1, top = 1 },
+										left_bottom = "0xffffffff",
+										left_center = "0xffffffff",
+										left_top = "0xffffffff",
+										right_bottom = "0xffffffff",
+										right_center = "0xffffffff",
+										right_top = "0xffffffff",
+									},
+									text = text3,
+								},
+							},
+							released = {
+								{
+									bkg = {
+										center_bottom = "0xe0796fff",
+										center_center = "0x8a3a33ff",
+										center_top = "0xe0796fff",
+										file = "$nil$",
+										insets = { bottom = 1, left = 1, right = 1, top = 1 },
+										left_bottom = "0xe0796fff",
+										left_center = "0xe0796fff",
+										left_top = "0xe0796fff",
+										right_bottom = "0xe0796fff",
+										right_center = "0xe0796fff",
+										right_top = "0xe0796fff",
+									},
+									text = text3,
+								},
+							},
+						},
+					},
+					type = "Button",
+				},
+				bGo = {
+					params = {
+						bounds = { h = 30, w = 60, x = 20, y = 0 },
+						enabled = true,
+						tabOrder = 11,
+						text = "",
+						tooltip = "",
+						visible = true,
+						zindex = 46,
+					},
+					skin = buttonSkin1,
+					type = "Button",
+				},
+				sBad = {
+					params = {
+						bounds = { h = 10, w = 10, x = 0, y = 36 },
+						enabled = true,
+						text = "",
+						tooltip = "",
+						visible = true,
+						zindex = 45,
+					},
+					skin = {
+						params = { name = "staticSkin" },
+						states = { released = { { bkg = { center_center = "0xe0594dff" } } } },
+					},
+					type = "Static",
+				},
+				sOff = {
+					params = {
+						bounds = { h = 10, w = 10, x = 0, y = 24 },
+						enabled = true,
+						text = "",
+						tooltip = "",
+						visible = true,
+						zindex = 44,
+					},
+					skin = {
+						params = { name = "staticSkin" },
+						states = { released = { { bkg = { center_center = "0x5b6a75ff" } } } },
+					},
+					type = "Static",
+				},
+				sOn = {
+					params = {
+						bounds = { h = 10, w = 10, x = 0, y = 0 },
+						enabled = true,
+						text = "",
+						tooltip = "",
+						visible = true,
+						zindex = 42,
+					},
+					skin = staticSkin5,
+					type = "Static",
+				},
+				sWaiting = {
+					params = {
+						bounds = { h = 10, w = 10, x = 0, y = 12 },
+						enabled = true,
+						text = "",
+						tooltip = "",
+						visible = true,
+						zindex = 43,
+					},
+					skin = {
+						params = { name = "staticSkin" },
+						states = { released = { { bkg = { center_center = "0xffb26bff" } } } },
+					},
+					type = "Static",
+				},
+			},
+			params = {
+				bounds = { h = 200, w = 200, x = 0, y = 0 },
+				enabled = true,
+				text = "",
+				tooltip = "",
+				visible = false,
+				zindex = 41,
+			},
+			skin = { params = { name = "panelSkin" } },
+			type = "Panel",
+		},
+	},
+	params = {
+		bounds = { h = 576, w = 480, x = 200, y = 200 },
+		draggable = true,
+		enabled = true,
+		hasCursor = true,
+		lockFlow = false,
+		modal = false,
+		offscreen = false,
+		overlay = false,
+		resizable = false,
+		text = "SRS",
+		zOrder = 130,
+	},
+	skin = { params = { headerHeight = 24, name = "windowSkin" } },
+	type = "Window",
+}

@@ -13,6 +13,7 @@ using System.Windows.Threading;
 using Caliburn.Micro;
 using Ciribob.DCS.SimpleRadio.Standalone.Client.Audio.Managers;
 using Ciribob.DCS.SimpleRadio.Standalone.Client.Network.DCS;
+using Ciribob.DCS.SimpleRadio.Standalone.Client.Network.DCS.Models;
 using Ciribob.DCS.SimpleRadio.Standalone.Client.Properties;
 using Ciribob.DCS.SimpleRadio.Standalone.Client.Settings.Favourites;
 using Ciribob.DCS.SimpleRadio.Standalone.Client.Singletons;
@@ -36,7 +37,7 @@ using LogManager = NLog.LogManager;
 
 namespace Ciribob.DCS.SimpleRadio.Standalone.Client.UI.ClientWindow;
 
-public class MainWindowViewModel : PropertyChangedBaseClass, IHandle<TCPClientStatusMessage>,
+public partial class MainWindowViewModel : PropertyChangedBaseClass, IHandle<TCPClientStatusMessage>,
     IHandle<VOIPStatusMessage>, IHandle<ProfileChangedMessage>, IHandle<EAMConnectedMessage>,
     IHandle<EAMDisconnectMessage>, IHandle<ServerSettingsUpdatedMessage>, IHandle<AutoConnectMessage>,
     IHandle<ToogleAwacsRadioOverlayMessage>, IHandle<ToggleSingleStackRadioOverlayMessage>
@@ -52,6 +53,7 @@ public class MainWindowViewModel : PropertyChangedBaseClass, IHandle<TCPClientSt
     private AudioPreview _audioPreview;
     private AwaRadioOverlayWindow _awacsRadioOverlay;
     private TCPClientHandler _client;
+    private bool _wasConnected; // a server answered, since the player asked to connect
 
     private ClientListWindow _clientListWindow;
     private DCSRadioSyncManager _dcsManager;
@@ -126,6 +128,8 @@ public class MainWindowViewModel : PropertyChangedBaseClass, IHandle<TCPClientSt
                 });
             }
         });
+
+        _controlPanel = new DCSControlPanelHandler(HandleControlPanel);
 
         DonateCommand = new DelegateCommand(() =>
         {
@@ -336,6 +340,8 @@ public class MainWindowViewModel : PropertyChangedBaseClass, IHandle<TCPClientSt
 
     public async Task HandleAsync(AutoConnectMessage message, CancellationToken cancellationToken)
     {
+        _offeredServer = message.Address;
+
         if (!_globalSettings.GetClientSettingBool(GlobalSettingsKeys.AutoConnect))
         {
             Logger.Info($"Ignoring auto connect message for {message.Address} as auto connect is not enabled");
@@ -434,6 +440,8 @@ public class MainWindowViewModel : PropertyChangedBaseClass, IHandle<TCPClientSt
                 ConnectIsEnabled = true;
                 //TODO dont let this trigger again
                 IsConnected = true;
+                _problem = ControlPanelProblem.None;
+                _wasConnected = true;
                 //connection sound
                 if (_globalSettings.GetClientSettingBool(GlobalSettingsKeys.PlayConnectionSounds))
                     try
@@ -457,6 +465,10 @@ public class MainWindowViewModel : PropertyChangedBaseClass, IHandle<TCPClientSt
             }
             else
             {
+                // it isn't a problem if the player asked for it: then Stop was called before
+                if (IsConnected)
+                    _problem = _wasConnected ? ControlPanelProblem.ConnectionLost : ControlPanelProblem.NoAnswer;
+
                 //disconnect sound
                 Stop(obj.Error);
             }
@@ -509,7 +521,8 @@ public class MainWindowViewModel : PropertyChangedBaseClass, IHandle<TCPClientSt
         ConnectedClientsSingleton.Instance.NotifyAll();
     }
 
-    public async Task ConnectAsync()
+    /// <param name="warn">False if nobody is there to read a message.</param>
+    public async Task ConnectAsync(bool warn = true)
     {
         if (IsConnected)
         {
@@ -524,7 +537,7 @@ public class MainWindowViewModel : PropertyChangedBaseClass, IHandle<TCPClientSt
             _audioPreview = null;
 
             IsConnected = true;
-            await ShowMicPassthroughWarningAsync();
+            if (warn) await ShowMicPassthroughWarningAsync();
 
             try
             {
@@ -558,34 +571,35 @@ public class MainWindowViewModel : PropertyChangedBaseClass, IHandle<TCPClientSt
                 else
                 {
                     //invalid ID
-                    await TaskDialog.ShowDialogAsync(new TaskDialogPage
-                    {
-                        Caption = "Host Name Error",
-                        Heading = "Invalid IP or Host Name!",
-                        Text = "Please check the IP address or host name you entered and try again.",
-                        Icon = TaskDialogIcon.Error,
-                        Buttons = [TaskDialogButton.OK]
-                    });
-
-                    IsConnected = false;
+                    await ShowInvalidAddressAsync();
+                    return;
                 }
             }
             catch (Exception ex) when (ex is SocketException || ex is ArgumentException)
             {
-                await TaskDialog.ShowDialogAsync(new TaskDialogPage
-                {
-                    Caption = "Host Name Error",
-                    Heading = "Invalid IP or Host Name!",
-                    Text = "Please check the IP address or host name you entered and try again.",
-                    Icon = TaskDialogIcon.Error,
-                    Buttons = [TaskDialogButton.OK]
-                });
-
-                IsConnected = false;
+                await ShowInvalidAddressAsync();
+                return;
             }
         }
 
         ConnectIsEnabled = true;
+    }
+
+    private async Task ShowInvalidAddressAsync()
+    {
+        // first, as the message waits for someone at the desktop
+        IsConnected = false;
+        ConnectIsEnabled = true;
+        _problem = ControlPanelProblem.InvalidAddress;
+
+        await TaskDialog.ShowDialogAsync(new TaskDialogPage
+        {
+            Caption = "Host Name Error",
+            Heading = "Invalid IP or Host Name!",
+            Text = "Please check the IP address or host name you entered and try again.",
+            Icon = TaskDialogIcon.Error,
+            Buttons = [TaskDialogButton.OK]
+        });
     }
 
     private void Stop(TCPClientStatusMessage.ErrorCode connectionError = TCPClientStatusMessage.ErrorCode.TIMEOUT)
@@ -601,6 +615,7 @@ public class MainWindowViewModel : PropertyChangedBaseClass, IHandle<TCPClientSt
             }
 
         IsConnected = false;
+        _wasConnected = false;
 
         try
         {
@@ -843,6 +858,8 @@ public class MainWindowViewModel : PropertyChangedBaseClass, IHandle<TCPClientSt
     {
         //stop timer
         _updateTimer?.Stop();
+
+        _controlPanel?.Stop();
 
         _client?.RequestDisconnectAsync();
         _client = null;

@@ -1,15 +1,17 @@
 ﻿using System;
 using System.Collections.Generic;
+using System.Collections.ObjectModel;
 using System.Linq;
 using Ciribob.DCS.SimpleRadio.Standalone.Client.Properties;
 using Ciribob.DCS.SimpleRadio.Standalone.Client.UI.ClientWindow;
+using Ciribob.DCS.SimpleRadio.Standalone.Common.Helpers;
 using Ciribob.DCS.SimpleRadio.Standalone.Common.Settings;
 using NAudio.CoreAudioApi;
 using NLog;
 
 namespace Ciribob.DCS.SimpleRadio.Standalone.Client.Singletons;
 
-public class AudioInputSingleton
+public class AudioInputSingleton : PropertyChangedBaseClass
 {
     private static readonly Logger Logger = LogManager.GetCurrentClassLogger();
 
@@ -39,7 +41,7 @@ public class AudioInputSingleton
 
     private GlobalSettingsStore _globalSettings = GlobalSettingsStore.Instance;
 
-    public List<AudioDeviceListItem> InputAudioDevices { get; }
+    public ObservableCollection<AudioDeviceListItem> InputAudioDevices { get; }
 
     public AudioDeviceListItem SelectedAudioInput
     {
@@ -63,6 +65,7 @@ public class AudioInputSingleton
             }
 
             field = value;
+            NotifyPropertyChanged();
         }
     }
 
@@ -71,7 +74,20 @@ public class AudioInputSingleton
 
     private AudioInputSingleton()
     {
-        InputAudioDevices = BuildAudioInputs();
+        InputAudioDevices = new ObservableCollection<AudioDeviceListItem>(BuildAudioInputs());
+    }
+
+    /// <summary>Looks for microphones that came or went. Only on the UI thread.</summary>
+    public void Refresh()
+    {
+        if (MicrophoneAvailable)
+            AudioDeviceList.Update(InputAudioDevices, DataFlow.Capture, SelectedAudioInput);
+        else
+            foreach (var input in BuildAudioInputs())
+                InputAudioDevices.Add(input);
+
+        // only now is the selected one in the list
+        NotifyPropertyChanged(nameof(SelectedAudioInput));
     }
 
     private List<AudioDeviceListItem> BuildAudioInputs()
@@ -92,6 +108,7 @@ public class AudioInputSingleton
         }
 
         Logger.Info("Audio Input - " + devices.Count + " audio input devices available, configuring as usual");
+        MicrophoneAvailable = true;
 
         inputs.Add(new AudioDeviceListItem
         {
@@ -125,8 +142,6 @@ public class AudioInputSingleton
             {
                 Logger.Error(ex, $"Audio Input - {item.DeviceFriendlyName}");
             }
-
-        MicrophoneAvailable = true;
 
         if (SelectedAudioInput == null)
         {

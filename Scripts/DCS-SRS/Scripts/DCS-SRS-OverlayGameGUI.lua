@@ -774,6 +774,15 @@ controls.actions = {
     txrxOnly = function() srsOverlay.setMode(_modes.txrx_only) end,
 }
 
+-- the SRS panel. The overlay works without it
+local panelLoaded, panel = base.pcall(base.dofile, lfs.writedir() .. [[Mods\Services\DCS-SRS\Scripts\DCS-SRS-ControlPanelGameGUI.lua]])
+if panelLoaded then
+    controls.actions.controlPanel = panel.toggle
+else
+    srsOverlay.error("Couldn't load the control panel: " .. base.tostring(panel))
+    panel = nil
+end
+
 srsOverlay.onSimulationStart = controls.rebuild
 srsOverlay.onSimulationStop = controls.remove
 
@@ -859,6 +868,9 @@ function srsOverlay.onSimulationFrame()
     end
 
     controls.frame()
+    if panel then
+        panel.frame()
+    end
 
     if srsOverlay.listen() then
 

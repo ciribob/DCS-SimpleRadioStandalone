@@ -81,6 +81,7 @@ public class GlobalSettingsStore : ObservableSettingsStore<GlobalSettingsKeys>
         { GlobalSettingsKeys.DCSIncomingGameGUIUDP.ToString(), "5068" },
         { GlobalSettingsKeys.DCSLOSIncomingUDP.ToString(), "9085" },
         { GlobalSettingsKeys.DCSAutoConnectUDP.ToString(), "5069" },
+        { GlobalSettingsKeys.DCSControlPanelUDP.ToString(), "9042" },
 
         { GlobalSettingsKeys.Denoise.ToString(), "true" },
         { GlobalSettingsKeys.DenoiseAttenuation.ToString(), "-30" },

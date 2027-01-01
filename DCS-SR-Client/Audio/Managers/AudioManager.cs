@@ -226,6 +226,18 @@ public class AudioManager : IHandle<SRClientUpdateMessage>, ITransmissionFrameSi
         }
     }
 
+    /// <summary>Throws if the device can't be used, as <see cref="StartEncoding" /> closes SRS then. Null for the default.</summary>
+    public static void CheckSpeakers(MMDevice device)
+    {
+        BuildPlayer(device, new SilenceProvider(WaveFormat.CreateIeeeFloatWaveFormat(Constants.OUTPUT_SAMPLE_RATE, 2))).Dispose();
+    }
+
+    /// <inheritdoc cref="CheckSpeakers" />
+    public static void CheckMicrophone(MMDevice device)
+    {
+        new CaptureProvider(device, InputWaveFormat).Dispose();
+    }
+
     private void InitMicPassthrough()
     {
         MMDevice micOutput = null;

@@ -561,23 +561,28 @@ local function findRidges(me, other, last)
         return losGroundHeight(me.x + dx * s / distance, me.z + dz * s / distance)
     end
 
-    local function clear(s1, y1, s2, y2)
+    -- DCS maps are flat, so one long terrain.isVisible ray would see straight through
+    -- the Earth's horizon. Check the segment in short pieces instead, lowering each
+    -- piece's endpoints by the curvature bulge at those distances. The raycast then
+    -- follows the curved path closely enough, while each piece stays at most
+    -- RIDGE_LINE_LENGTH long.
+    local function segmentHasLineOfSight(s1, y1, s2, y2)
         local lines = math.ceil((s2 - s1) / RIDGE_LINE_LENGTH)
         local a, ya = s1, y1
         for i = 1, lines do
             local b = s1 + (s2 - s1) * i / lines
             local yb = y1 + (y2 - y1) * i / lines
-            local visible = terrain.isVisible(
+            local pieceVisible = terrain.isVisible(
                     me.x + dx * a / distance, ya - bulge(a), me.z + dz * a / distance,
                     me.x + dx * b / distance, yb - bulge(b), me.z + dz * b / distance)
             losPause()
-            if not visible then return false end
+            if not pieceVisible then return false end
             a, ya = b, yb
         end
         return true
     end
 
-    if clear(0, myY, distance, otherY) then return nil end
+    if segmentHasLineOfSight(0, myY, distance, otherY) then return nil end
 
     local mySlope, otherSlope = -math.huge, -math.huge
     local myRidge, theirRidge = 0.5, 0.5
@@ -602,7 +607,7 @@ local function findRidges(me, other, last)
     while pieces[nextPiece] do
         local from, to = pieces[nextPiece][1], pieces[nextPiece][2]
         nextPiece = nextPiece + 1
-        if to - from > RIDGE_SHORTEST and not clear(from, limit(from), to, limit(to)) then
+        if to - from > RIDGE_SHORTEST and not segmentHasLineOfSight(from, limit(from), to, limit(to)) then
             local middle = (from + to) / 2
             addGround(middle)
             pieces[#pieces + 1] = { from, middle }
@@ -683,7 +688,7 @@ local function losSendResult(request, result)
 end
 
 local function losDrainRequests()
-    for _ = 1, 64 do
+    while true do
         local received = SR.UDPLosReceiveSocket:receive()
         if not received then return end
         local decoded = SR.JSON:decode(received)

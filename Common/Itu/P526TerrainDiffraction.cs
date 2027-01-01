@@ -112,19 +112,15 @@ public static class P526TerrainDiffraction
         //   bulge = u * distance^2 / (2 * EarthRadius)
         //   edge = max(edge, (bulge - line) * sqrt(2 / (u * distance)))
         Span<double> u = stackalloc double[SmoothGroundSamples];
-        Span<double> term = stackalloc double[SmoothGroundSamples];
-        Span<double> line = stackalloc double[SmoothGroundSamples];
+        Span<double> negLine = stackalloc double[SmoothGroundSamples];
         Span<double> factor = stackalloc double[SmoothGroundSamples];
         Span<double> value = stackalloc double[SmoothGroundSamples];
 
         TensorPrimitives.Multiply(SmoothGroundFractions, SmoothGroundComplements, u);
 
-        line.Fill(myHeight);
-        TensorPrimitives.Multiply(SmoothGroundFractions, otherHeight - myHeight, term);
-        TensorPrimitives.Add(line, term, line);
-
-        TensorPrimitives.Multiply(u, distance * distance / (2 * EarthRadius), value);
-        TensorPrimitives.Subtract(value, line, value);
+        negLine.Fill(-myHeight);
+        TensorPrimitives.FusedMultiplyAdd(SmoothGroundFractions, myHeight - otherHeight, negLine, negLine);
+        TensorPrimitives.FusedMultiplyAdd(u, distance * distance / (2 * EarthRadius), negLine, value);
 
         TensorPrimitives.Multiply(u, distance, factor);
         TensorPrimitives.Divide(SmoothGroundTwos, factor, factor);

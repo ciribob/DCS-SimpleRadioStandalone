@@ -63,7 +63,8 @@ public class InputDeviceManager : IDisposable
     private readonly DirectInput _directInput;
 
     private readonly GlobalSettingsStore _globalSettings = GlobalSettingsStore.Instance;
-    private readonly Dictionary<Guid, dynamic> _inputDevices = new();
+    // Replaced as a whole by a rescan, as the buttons are read on another thread meanwhile
+    private volatile Dictionary<Guid, dynamic> _inputDevices = new();
 
     private bool _detectPtt;
 
@@ -116,93 +117,100 @@ public class InputDeviceManager : IDisposable
 
         var deviceInstances = _directInput.GetDevices();
 
-        _inputDevices.Clear();
+        var inputDevices = new Dictionary<Guid, dynamic>();
 
-        if (allowXInput) _inputDevices.Add(XInputController.DeviceGuid, new XInputController());
+        if (allowXInput) inputDevices.Add(XInputController.DeviceGuid, new XInputController());
 
 
         foreach (var deviceInstance in deviceInstances)
-        {
-            //Workaround for Bad Devices that pretend to be joysticks
-            if (IsBlackListed(deviceInstance.ProductGuid))
+            try
             {
-                Logger.Info("Found but ignoring blacklist device  " + deviceInstance.ProductGuid + " Instance: " +
-                            deviceInstance.InstanceGuid + " " +
-                            deviceInstance.ProductName.Trim().Replace("\0", "") + " Type: " + deviceInstance.Type);
-                continue;
-            }
+                //Workaround for Bad Devices that pretend to be joysticks
+                if (IsBlackListed(deviceInstance.ProductGuid))
+                {
+                    Logger.Info("Found but ignoring blacklist device  " + deviceInstance.ProductGuid + " Instance: " +
+                                deviceInstance.InstanceGuid + " " +
+                                deviceInstance.ProductName.Trim().Replace("\0", "") + " Type: " + deviceInstance.Type);
+                    continue;
+                }
 
-            Logger.Info("Found Device ID:" + deviceInstance.ProductGuid +
-                        " " +
-                        deviceInstance.ProductName.Trim().Replace("\0", "") + " Usage: " +
-                        deviceInstance.UsagePage + " Type: " +
-                        deviceInstance.Type);
-            if (_inputDevices.ContainsKey(deviceInstance.InstanceGuid))
-            {
-                Logger.Info("Already have device:" + deviceInstance.ProductGuid +
+                Logger.Info("Found Device ID:" + deviceInstance.ProductGuid +
                             " " +
-                            deviceInstance.ProductName.Trim().Replace("\0", ""));
-                continue;
+                            deviceInstance.ProductName.Trim().Replace("\0", "") + " Usage: " +
+                            deviceInstance.UsagePage + " Type: " +
+                            deviceInstance.Type);
+                if (inputDevices.ContainsKey(deviceInstance.InstanceGuid))
+                {
+                    Logger.Info("Already have device:" + deviceInstance.ProductGuid +
+                                " " +
+                                deviceInstance.ProductName.Trim().Replace("\0", ""));
+                    continue;
+                }
+
+
+                if (deviceInstance.Type == DeviceType.Keyboard)
+                {
+                    Logger.Info("Adding Device ID:" + deviceInstance.ProductGuid +
+                                " " +
+                                deviceInstance.ProductName.Trim().Replace("\0", ""));
+                    var device = new Keyboard(_directInput);
+
+                    device.SetCooperativeLevel(WindowHelper.Handle,
+                        CooperativeLevel.Background | CooperativeLevel.NonExclusive);
+                    device.Acquire();
+
+                    inputDevices.Add(deviceInstance.InstanceGuid, device);
+                }
+                else if (deviceInstance.Type == DeviceType.Mouse)
+                {
+                    Logger.Info("Adding Device ID:" + deviceInstance.ProductGuid + " " +
+                                deviceInstance.ProductName.Trim().Replace("\0", ""));
+                    var device = new Mouse(_directInput);
+
+                    device.SetCooperativeLevel(WindowHelper.Handle,
+                        CooperativeLevel.Background | CooperativeLevel.NonExclusive);
+                    device.Acquire();
+
+                    inputDevices.Add(deviceInstance.InstanceGuid, device);
+                }
+                else if ((deviceInstance.Type >= DeviceType.Joystick &&
+                          deviceInstance.Type <= DeviceType.FirstPerson) ||
+                         IsWhiteListed(deviceInstance.ProductGuid))
+                {
+                    var device = new Joystick(_directInput, deviceInstance.InstanceGuid);
+
+                    Logger.Info("Adding ID:" + deviceInstance.ProductGuid + " " +
+                                deviceInstance.ProductName.Trim().Replace("\0", ""));
+
+                    device.SetCooperativeLevel(WindowHelper.Handle,
+                        CooperativeLevel.Background | CooperativeLevel.NonExclusive);
+                    device.Acquire();
+
+                    inputDevices.Add(deviceInstance.InstanceGuid, device);
+                }
+                else if (GlobalSettingsStore.Instance.GetClientSettingBool(GlobalSettingsKeys.ExpandControls))
+                {
+                    Logger.Info("Adding (Expanded Devices) ID:" + deviceInstance.ProductGuid + " " +
+                                deviceInstance.ProductName.Trim().Replace("\0", ""));
+
+                    var device = new Joystick(_directInput, deviceInstance.InstanceGuid);
+
+                    device.SetCooperativeLevel(WindowHelper.Handle,
+                        CooperativeLevel.Background | CooperativeLevel.NonExclusive);
+                    device.Acquire();
+
+                    inputDevices.Add(deviceInstance.InstanceGuid, device);
+
+                    Logger.Info("Added (Expanded Device) ID:" + deviceInstance.ProductGuid + " " +
+                                deviceInstance.ProductName.Trim().Replace("\0", ""));
+                }
             }
-
-
-            if (deviceInstance.Type == DeviceType.Keyboard)
+            catch (Exception e)
             {
-                Logger.Info("Adding Device ID:" + deviceInstance.ProductGuid +
-                            " " +
-                            deviceInstance.ProductName.Trim().Replace("\0", ""));
-                var device = new Keyboard(_directInput);
-
-                device.SetCooperativeLevel(WindowHelper.Handle,
-                    CooperativeLevel.Background | CooperativeLevel.NonExclusive);
-                device.Acquire();
-
-                _inputDevices.Add(deviceInstance.InstanceGuid, device);
+                Logger.Error(e, "Unable to use device " + deviceInstance.ProductName.Trim().Replace("\0", "") + ", leaving it out");
             }
-            else if (deviceInstance.Type == DeviceType.Mouse)
-            {
-                Logger.Info("Adding Device ID:" + deviceInstance.ProductGuid + " " +
-                            deviceInstance.ProductName.Trim().Replace("\0", ""));
-                var device = new Mouse(_directInput);
 
-                device.SetCooperativeLevel(WindowHelper.Handle,
-                    CooperativeLevel.Background | CooperativeLevel.NonExclusive);
-                device.Acquire();
-
-                _inputDevices.Add(deviceInstance.InstanceGuid, device);
-            }
-            else if ((deviceInstance.Type >= DeviceType.Joystick &&
-                      deviceInstance.Type <= DeviceType.FirstPerson) ||
-                     IsWhiteListed(deviceInstance.ProductGuid))
-            {
-                var device = new Joystick(_directInput, deviceInstance.InstanceGuid);
-
-                Logger.Info("Adding ID:" + deviceInstance.ProductGuid + " " +
-                            deviceInstance.ProductName.Trim().Replace("\0", ""));
-
-                device.SetCooperativeLevel(WindowHelper.Handle,
-                    CooperativeLevel.Background | CooperativeLevel.NonExclusive);
-                device.Acquire();
-
-                _inputDevices.Add(deviceInstance.InstanceGuid, device);
-            }
-            else if (GlobalSettingsStore.Instance.GetClientSettingBool(GlobalSettingsKeys.ExpandControls))
-            {
-                Logger.Info("Adding (Expanded Devices) ID:" + deviceInstance.ProductGuid + " " +
-                            deviceInstance.ProductName.Trim().Replace("\0", ""));
-
-                var device = new Joystick(_directInput, deviceInstance.InstanceGuid);
-
-                device.SetCooperativeLevel(WindowHelper.Handle,
-                    CooperativeLevel.Background | CooperativeLevel.NonExclusive);
-                device.Acquire();
-
-                _inputDevices.Add(deviceInstance.InstanceGuid, device);
-
-                Logger.Info("Added (Expanded Device) ID:" + deviceInstance.ProductGuid + " " +
-                            deviceInstance.ProductName.Trim().Replace("\0", ""));
-            }
-        }
+        _inputDevices = inputDevices;
     }
 
     private void LoadWhiteList()
@@ -323,7 +331,7 @@ public class InputDeviceManager : IDisposable
             {
                 await Task.Delay(TimeSpan.FromMilliseconds(100));
 
-                for (var i = 0; i < _inputDevices.Count; i++)
+                for (var i = 0; i < deviceList.Count; i++)
                 {
                     if (deviceList[i] == null || deviceList[i].IsDisposed) continue;
 
@@ -757,7 +765,8 @@ public class InputDeviceManager : IDisposable
             // ignored
         }
 
-        Application.Current.Dispatcher.Invoke(() =>
+        // Without waiting for OK, or no key would work until then, those of other devices included
+        Application.Current.Dispatcher.InvokeAsync(() =>
         {
             MessageBox.Show(
                 $"An error occurred while querying your {deviceName} input device.\nThis could for example be caused by unplugging " +

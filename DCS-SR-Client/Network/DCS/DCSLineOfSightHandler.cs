@@ -190,16 +190,11 @@ public class DCSLineOfSightHandler
 
         if (playerInfo == null) return;
 
-        var invalidClientIds = new HashSet<string>();
         foreach (var player in playerInfo)
         {
             if (!pending.Remove(player.seq, out var request)) continue;
 
-            if (!_clients.TryGetValue(player.id, out var client))
-            {
-                invalidClientIds.Add(player.id);
-                continue;
-            }
+            if (!_clients.TryGetValue(player.id, out var client)) continue;
 
             if (request.ClientGuid != player.id) continue;
 
@@ -213,16 +208,6 @@ public class DCSLineOfSightHandler
             client.TerrainTheirPosition = request.TheirPosition;
             client.TerrainResultTicks = DateTime.UtcNow.Ticks;
         }
-
-        if (invalidClientIds.Count == 0) return;
-
-        var keysToRemove = new List<long>();
-        foreach (var entry in pending)
-            if (invalidClientIds.Contains(entry.Value.ClientGuid))
-                keysToRemove.Add(entry.Key);
-
-        foreach (var key in keysToRemove)
-            pending.Remove(key);
     }
 
     private List<DCSLosCheckRequest> GenerateDcsLosCheckRequests(Dictionary<long, PendingTerrainRequest> pending)

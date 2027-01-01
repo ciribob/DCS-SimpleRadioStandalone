@@ -669,14 +669,13 @@ local function losStartActive(request)
         request = request,
         me = me,
         other = other,
-        usesRidges = true,
         coroutine = coroutine.create(function() return findRidges(me, other, _losLastRidges[request.id]) end),
     }
 end
 
 local function losComplete(active, result)
     _losActive = nil
-    if active.usesRidges and result and not result.clear then
+    if result and not result.clear then
         _losLastRidges[active.request.id] = {
             myRidge = result.myRidge,
             theirRidge = result.theirRidge,

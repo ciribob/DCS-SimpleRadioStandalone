@@ -28,26 +28,27 @@ public class DCSLineOfSightHandler
     private const double WorstCaseSensitivityDbm = -110;
     private readonly SyncedServerSettings _serverSettings = SyncedServerSettings.Instance;
     private readonly CancellationTokenSource _stopCts = new();
+    private readonly object _outstandingLock = new();
+    private readonly Dictionary<string, PendingTerrainRequest> _outstanding = new();
+    private readonly TaskCompletionSource<bool> _listenerReady =
+        new(TaskCreationOptions.RunContinuationsAsynchronously);
     private UdpClient _dcsLOSListener;
     private UdpClient _dcsLOSSender;
     private long _sequence;
     private volatile bool _stop;
 
-    private static readonly TimeSpan BatchTimeout = TimeSpan.FromSeconds(5);
-    private static readonly TimeSpan RefreshInterval = TimeSpan.FromSeconds(1);
+    private static readonly TimeSpan SendTick = TimeSpan.FromMilliseconds(250);
 
     private sealed class PendingTerrainRequest
     {
-        public PendingTerrainRequest(string clientGuid, LatLngPosition myPosition, LatLngPosition theirPosition)
+        public PendingTerrainRequest(string clientGuid, long sequence)
         {
             ClientGuid = clientGuid;
-            MyPosition = myPosition;
-            TheirPosition = theirPosition;
+            Sequence = sequence;
         }
 
         public string ClientGuid { get; }
-        public LatLngPosition MyPosition { get; }
-        public LatLngPosition TheirPosition { get; }
+        public long Sequence { get; }
     }
 
     public DCSLineOfSightHandler(string guid)
@@ -57,11 +58,11 @@ public class DCSLineOfSightHandler
 
     public void Start()
     {
-        StartDCSLOSLoop();
+        StartDCSLOSListener();
+        StartDCSLOSSender();
     }
 
-    // One loop owns both sockets: send a batch, wait for its results, then send the next batch.
-    private void StartDCSLOSLoop()
+    private void StartDCSLOSListener()
     {
         Task.Run(async () =>
         {
@@ -91,11 +92,7 @@ public class DCSLineOfSightHandler
 
             if (listener == null) return;
             _dcsLOSListener = listener;
-
-            using var sender = new UdpClient();
-            _dcsLOSSender = sender;
-            var host = new IPEndPoint(IPAddress.Loopback,
-                _globalSettings.GetNetworkSetting(GlobalSettingsKeys.DCSLOSOutgoingUDP));
+            _listenerReady.TrySetResult(true);
 
             try
             {
@@ -103,39 +100,12 @@ public class DCSLineOfSightHandler
                 {
                     try
                     {
-                        var pending = new Dictionary<long, PendingTerrainRequest>();
-                        var clientsList = GenerateDcsLosCheckRequests(pending);
-
-                        if (clientsList.Count > 0)
-                        {
-                            //Chunk client list into blocks of 10 to stay below 8000 ish UDP socket limit
-                            var splitList = clientsList.ChunkBy(10);
-                            foreach (var clientSubList in splitList)
-                            {
-                                var byteData =
-                                    Encoding.UTF8.GetBytes(JsonSerializer.Serialize(clientSubList, new JsonSerializerOptions()
-                                    {
-                                        IncludeFields = true,
-                                    }) + "\n");
-
-                                await sender.SendAsync(byteData, host, _stopCts.Token);
-                            }
-
-                            using var batchCts = CancellationTokenSource.CreateLinkedTokenSource(_stopCts.Token);
-                            batchCts.CancelAfter(BatchTimeout);
-                            try
-                            {
-                                while (pending.Count > 0)
-                                {
-                                    var result = await listener.ReceiveAsync(batchCts.Token);
-                                    ProcessLosResults(result.Buffer, pending);
-                                }
-                            }
-                            catch (OperationCanceledException) when (!_stop)
-                            {
-                                // Batch timed out. Late results will not match the next batch's sequence numbers.
-                            }
-                        }
+                        var result = await listener.ReceiveAsync(_stopCts.Token);
+                        ProcessLosResults(result.Buffer);
+                    }
+                    catch (OperationCanceledException) when (_stop)
+                    {
+                        break;
                     }
                     catch (Exception) when (_stop)
                     {
@@ -143,16 +113,7 @@ public class DCSLineOfSightHandler
                     }
                     catch (Exception e)
                     {
-                        Logger.Error(e, "Exception in DCS LOS request loop");
-                    }
-
-                    try
-                    {
-                        await Task.Delay(RefreshInterval, _stopCts.Token);
-                    }
-                    catch (OperationCanceledException)
-                    {
-                        break;
+                        Logger.Error(e, "Exception Handling DCS Los Result Message");
                     }
                 }
             }
@@ -167,6 +128,73 @@ public class DCSLineOfSightHandler
                     Logger.Error(e, "Exception stoping DCS LOS Result listener");
                 }
 
+                _dcsLOSListener = null;
+            }
+        });
+    }
+
+    private void StartDCSLOSSender()
+    {
+        Task.Run(async () =>
+        {
+            try
+            {
+                await _listenerReady.Task.WaitAsync(_stopCts.Token);
+            }
+            catch (Exception) when (_stop)
+            {
+                return;
+            }
+
+            using var sender = new UdpClient();
+            _dcsLOSSender = sender;
+            var host = new IPEndPoint(IPAddress.Loopback,
+                _globalSettings.GetNetworkSetting(GlobalSettingsKeys.DCSLOSOutgoingUDP));
+
+            try
+            {
+                while (!_stop)
+                {
+                    var requests = new List<DCSLosCheckRequest>();
+                    try
+                    {
+                        PruneMissingOutstanding();
+                        requests = GenerateDcsLosCheckRequests();
+
+                        //Chunk client list into blocks of 10 to stay below 8000 ish UDP socket limit
+                        foreach (var clientSubList in requests.ChunkBy(10))
+                        {
+                            var byteData =
+                                Encoding.UTF8.GetBytes(JsonSerializer.Serialize(clientSubList, new JsonSerializerOptions()
+                                {
+                                    IncludeFields = true,
+                                }) + "\n");
+
+                            await sender.SendAsync(byteData, host, _stopCts.Token);
+                        }
+                    }
+                    catch (Exception) when (_stop)
+                    {
+                        break;
+                    }
+                    catch (Exception e)
+                    {
+                        Logger.Error(e, "Exception Sending DCS LOS Request Message");
+                        RemoveOutstanding(requests);
+                    }
+
+                    try
+                    {
+                        await Task.Delay(SendTick, _stopCts.Token);
+                    }
+                    catch (OperationCanceledException)
+                    {
+                        break;
+                    }
+                }
+            }
+            finally
+            {
                 try
                 {
                     sender.Close();
@@ -176,7 +204,6 @@ public class DCSLineOfSightHandler
                     Logger.Error(e, "Exception stoping DCS LOS sender");
                 }
 
-                _dcsLOSListener = null;
                 _dcsLOSSender = null;
             }
         });
@@ -187,7 +214,7 @@ public class DCSLineOfSightHandler
         return double.IsFinite(seaShare) ? Math.Clamp(seaShare, 0, 1) : 0;
     }
 
-    private void ProcessLosResults(byte[] bytes, Dictionary<long, PendingTerrainRequest> pending)
+    private void ProcessLosResults(byte[] bytes)
     {
         var playerInfo =
             JsonSerializer.Deserialize<DCSLosCheckResult[]>(Encoding.UTF8.GetString(
@@ -197,26 +224,50 @@ public class DCSLineOfSightHandler
 
         foreach (var player in playerInfo)
         {
-            if (!pending.Remove(player.seq, out var request)) continue;
+            PendingTerrainRequest request = null;
+            lock (_outstandingLock)
+            {
+                if (_outstanding.TryGetValue(player.id, out var pending) && pending.Sequence == player.seq)
+                {
+                    _outstanding.Remove(player.id);
+                    request = pending;
+                }
+            }
 
+            if (request == null) continue;
             if (!_clients.TryGetValue(player.id, out var client)) continue;
-
             if (request.ClientGuid != player.id) continue;
 
             var seaShare = ClampSeaShare(player.seaShare);
-            client.TerrainIsClear = player.clear;
-            client.TerrainGroundPath = player.clear
-                ? null
-                : new GroundPath(player.edge, player.myHeight, player.otherHeight, seaShare);
-            client.TerrainSeaShare = seaShare;
-
-            client.TerrainMyPosition = request.MyPosition;
-            client.TerrainTheirPosition = request.TheirPosition;
-            client.TerrainResultTicks = DateTime.UtcNow.Ticks;
+            client.TerrainResult = new TerrainLineOfSightResult(
+                player.clear,
+                player.clear ? null : new GroundPath(player.edge, player.myHeight, player.otherHeight, seaShare),
+                seaShare);
         }
     }
 
-    private List<DCSLosCheckRequest> GenerateDcsLosCheckRequests(Dictionary<long, PendingTerrainRequest> pending)
+    private void PruneMissingOutstanding()
+    {
+        var clientIds = new HashSet<string>(_clients.Values.Select(client => client.ClientGuid));
+        lock (_outstandingLock)
+        {
+            var missing = _outstanding.Keys.Where(clientId => !clientIds.Contains(clientId)).ToList();
+            foreach (var clientId in missing)
+                _outstanding.Remove(clientId);
+        }
+    }
+
+    private void RemoveOutstanding(IEnumerable<DCSLosCheckRequest> requests)
+    {
+        lock (_outstandingLock)
+        {
+            foreach (var request in requests)
+                if (_outstanding.TryGetValue(request.id, out var pending) && pending.Sequence == request.seq)
+                    _outstanding.Remove(request.id);
+        }
+    }
+
+    private List<DCSLosCheckRequest> GenerateDcsLosCheckRequests()
     {
         var clients = _clients.Values.ToList();
         var requests = new List<DCSLosCheckRequest>();
@@ -239,6 +290,12 @@ public class DCSLineOfSightHandler
                 || client.ClientGuid == _guid)
                 continue;
 
+            lock (_outstandingLock)
+            {
+                if (_outstanding.ContainsKey(client.ClientGuid))
+                    continue;
+            }
+
             if (coalitionSecurity && client.Coalition != playerLocation.side)
                 continue;
 
@@ -260,10 +317,14 @@ public class DCSLineOfSightHandler
             }
 
             var seq = Interlocked.Increment(ref _sequence);
-            pending[seq] = new PendingTerrainRequest(
-                client.ClientGuid,
-                new LatLngPosition { lat = myPosition.lat, lng = myPosition.lng, alt = myPosition.alt },
-                new LatLngPosition { lat = latLng.lat, lng = latLng.lng, alt = latLng.alt });
+            var pending = new PendingTerrainRequest(client.ClientGuid, seq);
+
+            lock (_outstandingLock)
+            {
+                if (_outstanding.ContainsKey(client.ClientGuid))
+                    continue;
+                _outstanding[client.ClientGuid] = pending;
+            }
 
             requests.Add(new DCSLosCheckRequest
             {
@@ -282,6 +343,9 @@ public class DCSLineOfSightHandler
     {
         _stop = true;
         _stopCts.Cancel();
+        lock (_outstandingLock)
+            _outstanding.Clear();
+
         try
         {
             _dcsLOSListener?.Close();

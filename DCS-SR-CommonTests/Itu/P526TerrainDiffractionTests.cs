@@ -62,6 +62,15 @@ public class P526TerrainDiffractionTests
     }
 
     [TestMethod]
+    public void ClearSeaPath_HasLessLossThanClearLand()
+    {
+        var land = P526TerrainDiffraction.ClearPathLossDb(25_000, 30 * MHz, 30, 10, 0);
+        var sea = P526TerrainDiffraction.ClearPathLossDb(25_000, 30 * MHz, 30, 10, 1);
+
+        Assert.IsTrue(sea < land);
+    }
+
+    [TestMethod]
     public void SeaPath_HasLessLossThanLand()
     {
         var land = P526TerrainDiffraction.LossDb(30_000, 30 * MHz, new GroundPath(0.5, 30, 5, 0));

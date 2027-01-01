@@ -2,7 +2,6 @@
 using System.Net;
 using System.Text.Json.Serialization;
 using Ciribob.DCS.SimpleRadio.Standalone.Common.Helpers;
-using Ciribob.DCS.SimpleRadio.Standalone.Common.Itu;
 
 namespace Ciribob.DCS.SimpleRadio.Standalone.Common.Models.Player;
 
@@ -74,13 +73,7 @@ public class SRClientBase : PropertyChangedBaseClass
     }
 
     [JsonIgnore] public bool? LotAtcLineOfSight { get; set; }
-
-    [JsonIgnore] public bool TerrainIsClear { get; set; }
-    [JsonIgnore] public GroundPath? TerrainGroundPath { get; set; }
-    [JsonIgnore] public double TerrainSeaShare { get; set; }
-    [JsonIgnore] public LatLngPosition TerrainMyPosition { get; set; }
-    [JsonIgnore] public LatLngPosition TerrainTheirPosition { get; set; }
-    [JsonIgnore] public long TerrainResultTicks { get; set; }
+    [JsonIgnore] public TerrainLineOfSightResult TerrainResult { get; set; }
 
     [JsonIgnore]
     public string TransmittingFrequency

@@ -68,6 +68,16 @@ public static class P526TerrainDiffraction
         return Math.Max(0, loss);
     }
 
+    public static double ClearPathLossDb(double distance, double frequencyHz, double otherHeight, double myHeight,
+        double seaShare)
+    {
+        var loss = P526Diffraction.DiffractionLossDb(distance, frequencyHz, otherHeight, myHeight);
+        var share = double.IsFinite(seaShare) ? Math.Clamp(seaShare, 0, 1) : 0;
+        if (share > 0)
+            loss -= share * SeaGainDb(distance, frequencyHz, otherHeight, myHeight);
+        return Math.Max(0, loss);
+    }
+
     /// <summary>How much less smooth sea costs than smooth land. Practically nothing above 100 MHz or 100 m.</summary>
     public static double SeaGainDb(double distance, double frequencyHz, double otherHeight, double myHeight)
     {

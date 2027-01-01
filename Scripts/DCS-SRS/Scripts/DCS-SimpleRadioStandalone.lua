@@ -484,10 +484,6 @@ local LOS_EARTH = 2 * 6378100 * 4 / 3 -- twice the effective Earth radius, 4/3 f
 local LOS_ANTENNA = 3
 local LOS_SEA_SAMPLES = 10
 
--- Values of the mission-scripting land.SurfaceType enum; the hook terrain module exposes only the query.
-local LOS_SEA_WATER = 3
-local LOS_SEA_SHALLOW_WATER = 2
-
 local RIDGE_LINE_LENGTH = 15000
 local RIDGE_SHORTEST = 250
 local RIDGE_MIN_SAMPLE = RIDGE_SHORTEST / 2
@@ -608,9 +604,7 @@ local function losSeaShare(me, other)
     for i = 1, LOS_SEA_SAMPLES do
         local s = (i - 0.5) / LOS_SEA_SAMPLES
         local x, z = me.x + (other.x - me.x) * s, me.z + (other.z - me.z) * s
-        local surface = terrain.GetSurfaceType(x, z)
-        local water = surface == LOS_SEA_WATER or surface == LOS_SEA_SHALLOW_WATER
-        if water and math.abs(terrain.GetHeight(x, z)) < 1 then
+        if terrain.GetSurfaceType(x, z) == "sea" then
             seaSamples = seaSamples + 1
         end
     end
@@ -710,7 +704,7 @@ function SR.readLOSSocket()
         local ok, ridges = coroutine.resume(active.coroutine)
         if not ok then
             SR.error("Error checking LOS: " .. tostring(ridges))
-            _losActive = nil
+            losComplete(active, { clear = true, seaShare = 0 })
             return
         end
 

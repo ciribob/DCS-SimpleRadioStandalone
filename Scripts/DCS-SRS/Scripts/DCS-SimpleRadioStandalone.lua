@@ -733,7 +733,7 @@ function SR.readLOSSocket()
         local ok, ridges = coroutine.resume(active.coroutine)
         if not ok then
             SR.error("Error checking LOS: " .. tostring(ridges))
-            losComplete(active, { clear = true, seaShare = 0 })
+            _losActive = nil
             return
         end
 

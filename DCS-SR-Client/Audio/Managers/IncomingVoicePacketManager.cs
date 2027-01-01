@@ -429,7 +429,7 @@ namespace Ciribob.DCS.SimpleRadio.Standalone.Client.Audio.Managers
                 return true;
             }
 
-            var terrainResult = transmittingClient.TerrainResult;
+            var terrainResult = Client.ShouldUseLotATCPosition() ? null : transmittingClient.TerrainResult;
             var myLatLng = terrainResult?.MyPosition ?? Client.PlayerCoaltionLocationMetadata.LngLngPosition;
             var clientLatLng = terrainResult?.TheirPosition ?? transmittingClient.LatLngPosition;
             var hasValidPosition = myLatLng != null && clientLatLng != null &&

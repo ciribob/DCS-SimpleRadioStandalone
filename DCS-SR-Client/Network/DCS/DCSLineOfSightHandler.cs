@@ -229,6 +229,7 @@ public class DCSLineOfSightHandler
 
         if (playerInfo == null) return;
 
+        var useLotAtc = ClientStateSingleton.Instance.ShouldUseLotATCPosition();
         var completedAny = false;
         foreach (var player in playerInfo)
         {
@@ -241,6 +242,12 @@ public class DCSLineOfSightHandler
                 completedAny = true;
                 if (!_clients.TryGetValue(player.id, out var client) || pending.ClientGuid != player.id)
                     continue;
+
+                if (useLotAtc)
+                {
+                    client.TerrainResult = null;
+                    continue;
+                }
 
                 var seaShare = ClampSeaShare(player.seaShare);
                 client.TerrainResult = new TerrainLineOfSightResult(
@@ -318,6 +325,12 @@ public class DCSLineOfSightHandler
         var clients = _clients.Values.ToList();
         var requests = new List<DCSLosCheckRequest>();
         var playerLocation = ClientStateSingleton.Instance.PlayerCoaltionLocationMetadata;
+
+        if (ClientStateSingleton.Instance.ShouldUseLotATCPosition())
+        {
+            ForgetAllTerrainResults();
+            return requests;
+        }
 
         if (!_serverSettings.GetSettingAsBool(ServerSettingsKeys.LOS_ENABLED)
             || playerLocation == null

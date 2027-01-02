@@ -50,9 +50,7 @@ SR.RadioModels = {
 
 SR.RADIO_SEND_TO_PORT = 9084
 
-SR.unicast = true --DONT CHANGE THIS
-
-SR.SEND_INTERVAL = 0.2 -- seconds
+SR.MAX_SEND_INTERVAL = 0.25 -- seconds, maximum time between updates to SRS
 
 SR.lastKnownSeat = 0
 SR.lastKnownSlot = ''
@@ -272,6 +270,7 @@ function SR.exporter()
     end
     
     local _update
+    local _latLng = { lat = 0, lng = 0, alt = 0 }
     local _data = Export.LoGetSelfData()
 
     -- REMOVE
@@ -314,9 +313,7 @@ function SR.exporter()
         _update.unit = _data.Name
         _update.unitId = Export.LoGetPlayerPlaneId()
 
-        local _latLng = SR.exportPlayerLocation(_data)
-
-        _update.latLng = _latLng
+        _latLng = SR.exportPlayerLocation(_data)
 
         -- IFF_STATUS:  OFF = 0,  NORMAL = 1 , or IDENT = 2 (IDENT means Blink on LotATC)
         -- M1:-1 = off, any other number on
@@ -412,7 +409,6 @@ function SR.exporter()
             ptt = false,
             capabilities = { dcsPtt = false, dcsIFF = false, dcsRadioSwitch = false, intercomHotMic = false, desc = "" },
             simultaneousTransmissionControl = 1,
-            latLng = { lat = 0, lng = 0, alt = 0 },
             unitId = 100000001, -- pass through starting unit id here
             radios = {
                 --- Radio 0 is always intercom now -- disabled if AWACS panel isnt open
@@ -440,7 +436,7 @@ function SR.exporter()
 
         -- Use vehicle position if we have one
         if _data ~= nil then
-            _update.latLng = SR.exportPlayerLocation(_data)
+            _latLng = SR.exportPlayerLocation(_data)
         end
 
         SR.LastKnownUnitId = ""
@@ -449,11 +445,12 @@ function SR.exporter()
 
     _update.seat = SR.lastKnownSeat
 
-    if SR.unicast then
-        socket.try(SR.UDPSendSocket:sendto(net.lua2json(_update) .. " \n", "127.0.0.1", SR.RADIO_SEND_TO_PORT))
-    else
-        socket.try(SR.UDPSendSocket:sendto(net.lua2json(_update) .. " \n", "127.255.255.255", SR.RADIO_SEND_TO_PORT))
-    end
+    return _update, _latLng
+end
+
+function SR.sendUpdate(_update)
+    local _payload = net.lua2json(_update) .. " \n"
+    socket.try(SR.UDPSendSocket:sendto(_payload, "127.0.0.1", SR.RADIO_SEND_TO_PORT))
 end
 
 
@@ -792,7 +789,8 @@ end
 -- Mission callbacks
 
 local _running = false
-local _nextSend = 0
+local _lastSentState = nil
+local _lastSendTime = nil
 
 function SR.onSimulationStart()
     SR.onSimulationStop()
@@ -808,7 +806,8 @@ function SR.onSimulationStart()
     SR.exporters = {}
     SR.LoadModsPlugins()
 
-    _nextSend = 0
+    _lastSentState = nil
+    _lastSendTime = nil
     _running = true
 end
 
@@ -817,14 +816,25 @@ function SR.onSimulationFrame()
         return
     end
 
-    -- the tolerance stops rounding from delaying a send by a whole frame
-    local _now = DCS.getRealTime()
-    if _now > _nextSend - 0.01 then
-        _nextSend = _now + SR.SEND_INTERVAL
+    local _status, _update, _latLng = pcall(SR.exporter)
 
-        local _status, _result = pcall(SR.exporter)
-        if not _status then
-            SR.error('ERROR exporter SRS: ' .. SR.debugDump(_result))
+    if not _status then
+        SR.error('exporter SRS: ' .. SR.debugDump(_update))
+    else
+        local _stateJson = net.lua2json(_update)
+
+        local _now = DCS.getRealTime()
+        local _changed = _lastSentState == nil or _stateJson ~= _lastSentState
+        local _heartbeat = not _changed and _now - _lastSendTime >= SR.MAX_SEND_INTERVAL
+
+        if _changed or _heartbeat then
+            _update.latLng = _latLng
+            local _sent, _sendError = pcall(SR.sendUpdate, _update)
+            if not _sent then
+                SR.error('sending SRS update: ' .. SR.debugDump(_sendError))
+            end
+            _lastSentState = _stateJson
+            _lastSendTime = _now
         end
     end
 end
@@ -835,6 +845,8 @@ function SR.onSimulationStop()
     end
 
     _running = false
+    _lastSentState = nil
+    _lastSendTime = nil
 
     SR.UDPSendSocket:close()
 

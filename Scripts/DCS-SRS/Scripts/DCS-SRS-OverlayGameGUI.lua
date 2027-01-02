@@ -9,8 +9,6 @@ local base = _G
 package.path  = package.path..";.\\LuaSocket\\?.lua;"..'.\\Scripts\\?.lua;'.. '.\\Scripts\\UI\\?.lua;'
 package.cpath = package.cpath..";.\\LuaSocket\\?.dll;"
 
-local JSON = loadfile("Scripts\\JSON.lua")()
-
 module("srs_overlay")
 
 local require           = base.require
@@ -819,7 +817,7 @@ function srsOverlay.listen()
     --KNOWN BUG - Hitting Left Control + Windows Key + L causes lag
     -- Fix by disabling overlay or hitting L CNTRL + L SHIFT + L
         --if srsOverlay.getMode() ~= _modes.hidden then
-            local _decoded = JSON:decode(_received)
+            local _decoded = base.net.json2lua(_received)
 
           --srsOverlay.log(_received)
 

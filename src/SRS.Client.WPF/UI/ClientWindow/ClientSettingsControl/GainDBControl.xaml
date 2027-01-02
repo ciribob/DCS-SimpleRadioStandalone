@@ -15,12 +15,12 @@
                 SmallChange="5"
                 LargeChange="10"
                 IsSnapToTickEnabled="True"
-                TickFrequency="10"
+                TickFrequency="{Binding TickFrequency, RelativeSource={RelativeSource AncestorType=UserControl}}"
                 VerticalAlignment="Center"
                 VerticalContentAlignment="Center"
-                Maximum="60"
+                Maximum="{Binding Maximum, RelativeSource={RelativeSource AncestorType=UserControl}}"
                 Value="{Binding ElementName=GainDBSlider, Path=GainDBValue, Mode=TwoWay}"
-                Minimum="-100" />
+                Minimum="{Binding Minimum, RelativeSource={RelativeSource AncestorType=UserControl}}" />
         <Label FontSize="10" Content="{Binding ElementName=GainDBSlider, Path=GainDBValue}" ContentStringFormat="{}{0} dB" HorizontalAlignment="Center" />
     </StackPanel>
-</UserControl>
+</UserControl>

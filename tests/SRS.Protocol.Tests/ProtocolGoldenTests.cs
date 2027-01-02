@@ -26,7 +26,7 @@ public class ProtocolGoldenTests
     {
         var radio = new PlayerRadioData { unit = "UH-1H", unitId = 16777474 };
         radio.ambient.abType = "uh1";
-        radio.ambient.vol = 0.25f;
+        radio.ambient.GainOffsetDB = Ambient.FromLegacyVolume(0.25f);
         radio.iff.control = Transponder.IFFControlMode.OVERLAY;
         radio.iff.mode1 = 12;
         radio.iff.mode3 = 4321;

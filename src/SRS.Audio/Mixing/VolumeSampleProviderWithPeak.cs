@@ -44,8 +44,10 @@ internal class VolumeSampleProviderWithPeak : ISampleProvider
     {
         var samplesRead = _source.Read(buffer);
 
-        TensorPrimitives.Multiply(buffer, Volume, buffer);
-        var peak = TensorPrimitives.MaxMagnitudeNumber(buffer);
+        var read = buffer[..samplesRead];
+        TensorPrimitives.Multiply(read, Volume, read);
+        // it can be negative
+        var peak = samplesRead > 0 ? Math.Abs(TensorPrimitives.MaxMagnitudeNumber(read)) : 0f;
 
         _samplePeak(peak);
 

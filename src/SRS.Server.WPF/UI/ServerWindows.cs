@@ -21,7 +21,7 @@ public sealed class ServerWindows
         _server = server;
         var view = new MainView { DataContext = server };
         view.ClientsWanted += ShowClients;
-        Main = Create($"{Properties.Resources.TitleServer} - {SRSVersion.Current} - {server.Port}", view,
+        Main = Create($"{Properties.Resources.TitleServer} - {SRSVersion.Full} - {server.Port}", view,
             server.Refresh);
         Main.WindowStartupLocation = WindowStartupLocation.CenterScreen;
     }

@@ -1,4 +1,5 @@
 ﻿using System;
+using System.Text.Json;
 using System.Text.Json.Serialization;
 using SRS.Audio.Dsp;
 using SRS.Audio.Effects;
@@ -98,6 +99,7 @@ internal sealed class BiQuadNOrderHighPassFilter : BiQuadNOrderFilter
 [JsonDerivedType(typeof(CompressorEffect), typeDiscriminator: "compressor")]
 [JsonDerivedType(typeof(SidechainCompressorEffect), typeDiscriminator: "sidechainCompressor")]
 [JsonDerivedType(typeof(GainEffect), typeDiscriminator: "gain")]
+[JsonDerivedType(typeof(EqualizerEffect), typeDiscriminator: "equalizer")]
 
 [JsonDerivedType(typeof(CVSDEffect), typeDiscriminator: "cvsd")]
 internal abstract class IEffect
@@ -240,12 +242,56 @@ internal sealed class GainEffect : IEffect
     }
 }
 
+internal sealed class EqualizerBand
+{
+    public string Type { get; set; } = "peaking";
+    public float Frequency { get; set; }
+    public float Q { get; set; } = 0.707f;
+    public float GainDb { get; set; }
+    public float ShelfSlope { get; set; } = 1f;
+}
+
+internal sealed class EqualizerEffect : IEffect
+{
+    public required EqualizerBand[] Bands { get; set; }
+
+    public override NAudio.Effects.IAudioEffect ToAudioEffect()
+    {
+        var bands = new NAudio.Effects.EqualizerBand[Bands.Length];
+        for (var i = 0; i < Bands.Length; i++)
+        {
+            var band = Bands[i];
+            if (!Enum.TryParse<NAudio.Effects.EqualizerBandType>(band.Type, true, out var type))
+                throw new JsonException($"Unsupported equalizer band type \"{band.Type}\".");
+
+            bands[i] = new NAudio.Effects.EqualizerBand
+            {
+                Type = type,
+                Frequency = band.Frequency,
+                Q = band.Q > 0f ? band.Q : 0.707f,
+                GainDb = band.GainDb,
+                ShelfSlope = band.ShelfSlope
+            };
+        }
+
+        return new NAudio.Effects.Equalizer(bands);
+    }
+}
+
 internal class RadioModel
 {
     public required int Version { get; set; }
-    public required float NoiseGain { get; set; }
+
+    /// <summary>Only in files of version 1, and no longer used.</summary>
+    public float NoiseGain { get; set; }
+
     public required IEffect TxEffect { get; set; }
     public required IEffect RxEffect { get; set; }
     public IEffect EncryptionEffect { get; set; }
 
+    /// <summary>The weakest signal it receives.</summary>
+    public double? RxSensitivityDbm { get; set; }
+
+    /// <summary>Its own noise, as if it came from the antenna.</summary>
+    public double? RxNoiseFloorDbm { get; set; }
 }

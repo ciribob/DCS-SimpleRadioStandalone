@@ -8,13 +8,13 @@ AlwaysAllowHotasControls = True:  AlwaysAllowHotasControls=True -> True
 AlwaysAllowHotasControls = False:  AlwaysAllowHotasControls=False -> False
 AlwaysAllowTransponderOverlayControls = True:  AlwaysAllowTransponderOverlay=True -> True
 AlwaysAllowTransponderOverlayControls = False:  AlwaysAllowTransponderOverlay=False -> False
+AmbientEffectGainDb = 25:  AmbientCockpitNoiseGainDb=20 -> 20
+AmbientEffectGainDb = 150:  -> 20
+AmbientEffectGainDb = -5:  AmbientCockpitNoiseGainDb=-5 -> -5
 AmbientEffectIntercomToggle = True:  AmbientCockpitIntercomNoise=True -> True
 AmbientEffectIntercomToggle = False:  AmbientCockpitIntercomNoise=False -> False
 AmbientEffectToggle = False:  AmbientCockpitNoise=False -> False
 AmbientEffectToggle = True:  AmbientCockpitNoise=True -> True
-AmbientEffectVolume = 25:  AmbientCockpitNoiseVolume=0.25 -> 25
-AmbientEffectVolume = 150:  AmbientCockpitNoiseVolume=1.5 -> 150
-AmbientEffectVolume = -5:  AmbientCockpitNoiseVolume=-0.05 -> -5
 AutoConnectEnabled = False:  AutoConnect=False -> False
 AutoConnectEnabled = True:  AutoConnect=True -> True
 AutoConnectMismatchPrompt = False:  AutoConnectMismatchPrompt=False -> False

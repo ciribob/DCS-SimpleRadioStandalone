@@ -3,5 +3,6 @@
     <ItemGroup>
         <None Include="$(MSBuildThisFileDirectory)..\AudioEffects\*.wav" Link="AudioEffects\%(Filename)%(Extension)" CopyToOutputDirectory="PreserveNewest" Visible="false" />
         <None Include="$(MSBuildThisFileDirectory)..\RadioModels\*.json" Link="RadioModels\%(Filename)%(Extension)" CopyToOutputDirectory="PreserveNewest" Visible="false" />
+        <None Include="$(MSBuildThisFileDirectory)..\StationModels\*.json" Link="StationModels\%(Filename)%(Extension)" CopyToOutputDirectory="PreserveNewest" Visible="false" />
     </ItemGroup>
 </Project>

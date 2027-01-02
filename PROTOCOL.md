@@ -106,8 +106,10 @@ Section 7.
 
 ## 3. Protocol Versioning
 
-Every control message carries a `Version` member. Its value is the sender's build version as a
-dotted decimal string with one to four non-negative integer components, for example `"2.4.1.0"`.
+Every control message carries a `Version` member. Its value is the sender's protocol version as a
+dotted decimal string with one to four non-negative integer components, for example `"2.6.0.0"`.
+SRS senders always emit four components: three-part release versions are padded with a trailing
+`.0` (release `2.6.0-rc.1` sends `"2.6.0.0"`).
 
 The minimum accepted protocol version is **`1.9.0.0`**.
 
@@ -233,7 +235,7 @@ two entries; a real message always contains 11:
     "AllowRecord": true,
     "Seat": 1,
     "RadioInfo": {
-      "ambient": { "abType": "FA18", "vol": 0.5 },
+      "ambient": { "abType": "FA18", "vol": 0.112, "gainOffsetdB": -2.5 },
       "iff": { "control": 2, "mic": -1, "mode1": -1, "mode2": -1, "mode3": -1, "mode4": false, "status": 0 },
       "radios": [
         { "IntercomUnitId": 0, "Model": "", "Name": "", "enc": false, "encKey": 0, "freq": 1, "modulation": 2, "retransmit": false, "secFreq": 1 },
@@ -258,7 +260,7 @@ two entries; a real message always contains 11:
 
 | Member | Type | Meaning |
 | --- | --- | --- |
-| `ambient` | object | Ambient audio: `{ "abType": string, "vol": number }`. |
+| `ambient` | object | Ambient audio: `{ "abType": string, "vol": number, "gainOffsetdB"?: number }`. `gainOffsetdB` is an offset from the receiver station profile's ambient reference and takes precedence when present. Current DCS Lua senders emit `gainOffsetdB` directly. Legacy senders may provide only `vol`; it falls back to `20 * log10(vol / 0.15)` dB, clamped to `[-60, 40]`. Senders that also need compatibility with older clients should emit both fields. The final ambient level is capped at `0` dB relative to speech. |
 | `iff` | object | Transponder state (see below). |
 | `radios` | array | Exactly 11 radio objects. |
 | `unit` | string | DCS unit type, for example `FA-18C_hornet`. |
@@ -796,13 +798,13 @@ Control messages are serialized with `System.Text.Json` using:
   the code can't change it. `WireNamesTests` compares all names with those of 2.4.1.0;
 - no string-enum converter, so enums are emitted as numbers.
 
-`NetworkMessage.Encode()` overwrites `Version` with the running build version and appends `"\n"`.
+`NetworkMessage.Encode()` overwrites `Version` with the running four-part protocol version and appends `"\n"`.
 That is why every transmitted message ends with LF.
 
 The following is local-only and never on the wire. 2.4.1.0 leaves it out with `[JsonIgnore]`; now most of it is in classes
 of its own, `ServerClient` and `RemoteClient`, which are sent as the `ClientData` they extend:
 
-- about a client: `Muted`, `VoipPort`, `LineOfSightLoss`, `TransmittingFrequency`, `LastTransmissionReceived`,
+- about a client: `Muted`, `VoipPort`, `IsVisible`, `Terrain`, `TransmittingFrequency`, `LastTransmissionReceived`,
   `ClientSession`, `AllowRecordingStatus`;
 - `PlayerRadioData`: `LastUpdate`;
 - `Transponder`: `expansion`.

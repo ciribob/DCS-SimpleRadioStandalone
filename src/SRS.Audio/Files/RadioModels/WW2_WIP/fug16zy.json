@@ -1,29 +1,8 @@
 {
-  "version": 1,
+  "version": 2,
   "txEffect": {
     "$type": "chain",
     "effects": [
-      {
-        "$type": "filters",
-        "filters": [
-          {
-            "$type": "highpass",
-            "frequency": 1637,
-            "q": 0.17
-          },
-          {
-            "$type": "peak",
-            "frequency": 2052,
-            "q": 0.6,
-            "gain": 8
-          },
-          {
-            "$type": "lowpass",
-            "frequency": 3608,
-            "q": 0.15
-          }
-        ]
-      },
       {
         "$type": "saturation",
         "gain": 11,
@@ -72,16 +51,20 @@
     "filters": [
       {
         "$type": "highpass",
-        "frequency": 270
+        "frequency": 270,
+        "q": 0.707
       },
       {
         "$type": "lowpass",
-        "frequency": 4500
+        "frequency": 4500,
+        "q": 0.707
       }
     ]
   },
   "encryptionEffect": {
     "$type": "cvsd"
   },
+  "rxSensitivityDbm": -87,
+  "rxNoiseFloorDbm": -97,
   "noiseGain": -21
 }

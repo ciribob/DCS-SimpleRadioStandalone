@@ -7,6 +7,7 @@ using CommunityToolkit.Mvvm.Input;
 using SRS.Audio;
 using SRS.Audio.Effects;
 using SRS.Audio.Recording;
+using SRS.Protocol.Player;
 using SRS.Settings;
 
 namespace SRS.Client.ViewModels;
@@ -150,13 +151,13 @@ public sealed partial class SettingsViewModel
         set => SetProfile(s => s with { AmbientCockpitIntercomNoise = value });
     }
 
-    /// <summary>In percent of the normal volume.</summary>
-    public float AmbientEffectVolume
+    /// <summary>In dB.</summary>
+    public float AmbientEffectGainDb
     {
-        get => Percent(Profile.AmbientCockpitNoiseVolume, DefaultProfile.AmbientCockpitNoiseVolume);
+        get => Math.Clamp(Profile.AmbientCockpitNoiseGainDb, Ambient.MinUserGainDb, Ambient.MaxUserGainDb);
         set => SetProfile(s => s with
         {
-            AmbientCockpitNoiseVolume = FromPercent(value, DefaultProfile.AmbientCockpitNoiseVolume)
+            AmbientCockpitNoiseGainDb = Math.Clamp(value, Ambient.MinUserGainDb, Ambient.MaxUserGainDb)
         });
     }
 

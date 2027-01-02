@@ -129,8 +129,51 @@ internal class JsonIFilterConverter : JsonConverter<IFilter>
 
     public override void Write(Utf8JsonWriter writer, IFilter value, JsonSerializerOptions options)
     {
-        throw new NotImplementedException();
+        writer.WriteStartObject();
+
+        switch (value)
+        {
+            case FirstOrderLowPassFilter filter:
+                writer.WriteString("$type", "lowpass");
+                writer.WriteNumber("frequency", filter.Frequency);
+                break;
+            case FirstOrderHighPassFilter filter:
+                writer.WriteString("$type", "highpass");
+                writer.WriteNumber("frequency", filter.Frequency);
+                break;
+            case BiQuadLowPassFilter filter:
+                writer.WriteString("$type", "lowpass");
+                writer.WriteNumber("frequency", filter.Frequency);
+                writer.WriteNumber("q", filter.Q);
+                break;
+            case BiQuadHighPassFilter filter:
+                writer.WriteString("$type", "highpass");
+                writer.WriteNumber("frequency", filter.Frequency);
+                writer.WriteNumber("q", filter.Q);
+                break;
+            case BiQuadPeakingEQFilter filter:
+                writer.WriteString("$type", "peak");
+                writer.WriteNumber("frequency", filter.Frequency);
+                writer.WriteNumber("q", filter.Q);
+                writer.WriteNumber("gain", filter.Gain);
+                break;
+            case BiQuadNOrderLowPassFilter filter:
+                writer.WriteString("$type", "lowpass");
+                writer.WriteNumber("frequency", filter.Frequency);
+                writer.WriteNumber("order", filter.Order);
+                break;
+            case BiQuadNOrderHighPassFilter filter:
+                writer.WriteString("$type", "highpass");
+                writer.WriteNumber("frequency", filter.Frequency);
+                writer.WriteNumber("order", filter.Order);
+                break;
+            default:
+                throw new JsonException($"Unsupported filter type {value.GetType().Name}");
+        }
+
+        writer.WriteEndObject();
     }
+
 
     private static IFilter BuildFirstOrderFilter(string type, int frequency)
     {

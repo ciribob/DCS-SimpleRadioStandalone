@@ -41,6 +41,10 @@ The command line server and the libraries also build on Linux. `AGENTS.md` in th
 
 Each type of radio has a JSON file that defines its filters and noise. The `model` field in the [aircraft's script](aircraft-integration.md#the-fields-of-a-radio) selects it. To change how a radio sounds for you, put a file with the same name in a `RadioModelsCustom` folder next to the client. [HOWTO.md](https://github.com/ciribob/DCS-SimpleRadioStandalone/blob/modernisation/phase1-tests/src/SRS.Audio/Files/RadioModels/HOWTO.md) describes the format.
 
+What is around the microphone, the cockpit and the mask, is in a second kind of file, named after the cockpit sound of the aircraft. Put your own in `StationModelsCustom`. They have their own [HOWTO.md](https://github.com/ciribob/DCS-SimpleRadioStandalone/blob/modernisation/phase1-tests/src/SRS.Audio/Files/StationModels/HOWTO.md).
+
+Radio models for SRS 2.5 and older included the microphone. SRS leaves that part out when it loads them, and the file stays as it is.
+
 ## Branches
 
 - Development happens on **master**.

@@ -47,14 +47,14 @@ function exportRadioSpitfireLFMkIX (_data, SR)
         local _door = SR.getButtonPosition(138)
 
         if _door > 0.1 then 
-            _data.ambient = {vol = 0.35,  abType = 'spitfire' }
+            _data.ambient = {gainOffsetdB = 7.4,  abType = 'spitfire' }
         else
-            _data.ambient = {vol = 0.15,  abType = 'spitfire' }
+            _data.ambient = {gainOffsetdB = 0,  abType = 'spitfire' }
         end 
     
     else
         -- engine off
-        _data.ambient = {vol = 0, abType = 'spitfire' }
+        _data.ambient = {abType = 'spitfire' }
     end
 
     return _data;

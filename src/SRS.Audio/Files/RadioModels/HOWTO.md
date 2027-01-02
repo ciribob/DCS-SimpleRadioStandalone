@@ -3,6 +3,46 @@
 
 Each json file in the list maps to a radio model.
 The name of the file is the preset name, mapped through the `model` entry in the lua.
+A blank or missing `model` entry is treated as the default ARC-210 radio; explicit `intercom` (or intercom-like modulation) uses the intercom model.
+
+Radio model files use schema version `2`:
+
+```json
+{
+    "version": 2
+}
+```
+
+Version 2 `txEffect` contains the radio's own effects only. Microphone processing belongs to the station's `voicePreMic` profile and must not be duplicated at the start of `txEffect`.
+
+Version 1 custom files are migrated in memory when loaded; the file on disk is not rewritten:
+- A leading legacy microphone filter stage (`highpass`, `peak`, `lowpass`) is removed from `txEffect` so it is not applied twice.
+- Missing `rxSensitivityDbm`/`rxNoiseFloorDbm` come from the same-name bundled model when available; otherwise the default ARC-210 receiver specification is used.
+- A warning naming the migrated file is logged.
+
+Files with a version newer than `2` are skipped with an error.
+
+## Receiver specification
+
+Each radio model defines its receiver sensitivity and input-referred noise floor in dBm:
+
+```json
+{
+    "rxSensitivityDbm": -95.7,
+    "rxNoiseFloorDbm": -105.7
+}
+```
+
+Both values are RF input-referred dBm values. `rxNoiseFloorDbm` drives receiver self-noise; `rxSensitivityDbm` is the minimum signal threshold for reception. The noise floor must be below the sensitivity.
+
+The bundled values are derived from DCS radio presets. DCS `InnerNoise` is the RMS noise voltage into the 50 ohm input (`InputSD`), so:
+
+```text
+noiseFloorDbm = 10 * log10(InnerNoise² / 50 / 0.001)
+sensitivityDbm = noiseFloorDbm + 10
+```
+
+The `noiseGain` field is legacy in version 2 files and ignored by receiver noise calculations. Version 1 files do not use it to derive receiver sensitivity or noise floor.
 
 ## Available effects
 ### Gain
@@ -114,6 +154,24 @@ gain and threshold expressed in dB.
 ### Post gain
 DCS' `SoundFilters.Mic.postGain` setting is represented as a final `gain` effect at the end of the `txEffect` chain.
 It defaults to `0` when not needed.
+
+### Equalizer
+
+Applies a set of parametric equalizer bands.
+
+Available band types are `peaking`, `lowshelf`, `highshelf`, `lowpass`, `highpass`, `notch`, `bandpass`, and `allpass`.
+`q` defaults to 0.707 when omitted.
+
+```json
+{
+    "$type": "equalizer",
+    "bands": [
+        { "type": "highpass", "frequency": 40, "q": 0.707 },
+        { "type": "peaking", "frequency": 1200, "q": 0.7, "gainDb": -9 },
+        { "type": "lowpass", "frequency": 2500, "q": 0.707 }
+    ]
+}
+```
 
 ### Chain
 

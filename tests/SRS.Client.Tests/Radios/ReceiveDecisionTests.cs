@@ -14,8 +14,9 @@ namespace SRS.Client.Tests.Radios;
 [TestClass]
 public class ReceiveDecisionTests
 {
-    private static readonly ReceiveSettings Open = new(new List<double>(), false, false, false);
-    private static readonly ReceiveSettings Realistic = new(new List<double>(), false, true, true);
+    private static readonly ReceiveSettings Open = new(new List<double>(), false, false, false, _ => Sensitivity);
+    private static readonly ReceiveSettings Realistic = new(new List<double>(), false, true, true, _ => Sensitivity);
+    private const double Sensitivity = -95.7; // that of an ARC-210
 
     private static readonly LatLngPosition Batumi = new() { lat = 41.6, lng = 41.6, alt = 1000 };
     private static readonly LatLngPosition Kutaisi = new() { lat = 42.18, lng = 42.48, alt = 1000 }; // ~95 km
@@ -47,9 +48,15 @@ public class ReceiveDecisionTests
         };
     }
 
-    private static Transmitter Transmitter(LatLngPosition at, float losLoss = 0)
+    private static Transmitter Transmitter(LatLngPosition at, bool visible = true, GroundPath? hills = null)
     {
-        return new Transmitter(at, losLoss);
+        return new Transmitter(at, visible, hills == null ? null : new TerrainLineOfSight(hills, 0, null, null));
+    }
+
+    private static List<RadioReceivingPriority> Hear(Transmitter transmitter, ReceiveSettings settings, double freq = 251e6)
+    {
+        return ReceiveDecision.Decide(Packet(freq, Modulation.AM), Radios((freq, Modulation.AM)), High(Batumi), transmitter,
+            NoneBlocked, settings);
     }
 
     private static List<int> NoneBlocked => new();
@@ -90,19 +97,56 @@ public class ReceiveDecisionTests
     }
 
     [TestMethod]
-    public void OnlyTotalTerrainLossBlocks()
+    public void HillsWeakenTheSignalUntilNothingIsLeft()
     {
-        var radios = Radios((251e6, Modulation.AM));
-        double Power(float loss)
+        double? Power(GroundPath? hills)
         {
-            return ReceiveDecision.Decide(Packet(251e6, Modulation.AM), radios, High(Batumi),
-                Transmitter(High(Kutaisi), loss), NoneBlocked, Realistic).Single().ReceivedPowerDbm;
+            return Hear(Transmitter(High(Kutaisi), hills: hills), Realistic).SingleOrDefault()?.ReceivedPowerDbm;
         }
 
-        Assert.IsTrue(Power(0) is > Constants.RX_SENSITIVITY_DBM and < 0);
-        Assert.AreEqual(Power(0), Power(0.5f), "how much of it doesn't matter");
-        Assert.AreEqual(0, ReceiveDecision.Decide(Packet(251e6, Modulation.AM), radios, High(Batumi),
-            Transmitter(High(Kutaisi), 1.0f), NoneBlocked, Realistic).Count);
+        var clear = Power(null);
+        Assert.IsTrue(clear is > Sensitivity and < 0);
+        // a small ridge costs something, a mountain everything
+        var ridge = Power(new GroundPath(0.1, 5000, 5000, 0));
+        Assert.IsTrue(ridge < clear - 6 && ridge > Sensitivity, $"{ridge} instead of {clear}");
+        Assert.IsNull(Power(new GroundPath(30, 5000, 5000, 0)));
+        // lower frequencies get round it better
+        var mountain = Transmitter(High(Kutaisi), hills: new GroundPath(4, 5000, 5000, 0));
+        Assert.IsGreaterThan(Hear(mountain, Realistic).FirstOrDefault()?.ReceivedPowerDbm ?? -200,
+            Hear(mountain, Realistic, 35e6).Single().ReceivedPowerDbm);
+    }
+
+    [TestMethod]
+    public void WhatTheGameSawCountsWhereItLooked()
+    {
+        // they have moved out of range since, but the ground was only looked at from there
+        var then = new TerrainLineOfSight(null, 0, High(Batumi), High(Kutaisi));
+        Assert.HasCount(1, Hear(new Transmitter(FarAway, Terrain: then), Realistic));
+        Assert.IsEmpty(Hear(new Transmitter(High(Kutaisi), Terrain: then with { TheirPosition = FarAway }), Realistic));
+    }
+
+    [TestMethod]
+    public void AProgramThatCanOnlySayNoBlocks()
+    {
+        Assert.HasCount(1, Hear(Transmitter(High(Kutaisi)), Realistic));
+        Assert.IsEmpty(Hear(Transmitter(High(Kutaisi), false), Realistic));
+        Assert.HasCount(1, Hear(Transmitter(High(Kutaisi), false), Realistic with { LineOfSightEnabled = false }));
+    }
+
+    [TestMethod]
+    public void ABetterReceiverHearsMore()
+    {
+        var far = new LatLngPosition { lat = 41.6, lng = 46, alt = 10000 }; // 365 km
+        var distanceOnly = Realistic with { LineOfSightEnabled = false };
+        Assert.HasCount(1, Hear(Transmitter(far), distanceOnly));
+        Assert.IsEmpty(Hear(Transmitter(far), distanceOnly with { SensitivityOf = _ => -85 }));
+    }
+
+    [TestMethod]
+    public void NobodyAsksTheGameAboutThoseOutOfRange()
+    {
+        Assert.IsTrue(ReceiveDecision.MayBeInRange(Low(Batumi), Low(Kutaisi)));
+        Assert.IsFalse(ReceiveDecision.MayBeInRange(High(Batumi), FarAway));
     }
 
     [TestMethod]
@@ -139,7 +183,7 @@ public class ReceiveDecisionTests
     {
         var noPosition = new LatLngPosition();
         Assert.AreEqual(1, ReceiveDecision.Decide(Packet(251e6, Modulation.AM), Radios((251e6, Modulation.AM)),
-            noPosition, Transmitter(FarAway, 1.0f), NoneBlocked, Realistic).Count);
+            noPosition, Transmitter(FarAway, false), NoneBlocked, Realistic).Count);
     }
 
     [TestMethod]
@@ -147,7 +191,7 @@ public class ReceiveDecisionTests
     {
         var hf = 5e6;
         var result = ReceiveDecision.Decide(Packet(hf, Modulation.AM), Radios((hf, Modulation.AM)), Batumi,
-            Transmitter(Kutaisi, 1.0f), NoneBlocked, Realistic);
+            Transmitter(Kutaisi, false), NoneBlocked, Realistic);
         Assert.AreEqual(1, result.Count);
     }
 
@@ -157,7 +201,7 @@ public class ReceiveDecisionTests
         // the sender transmits on HF and VHF at once; terrain blocks only the VHF
         var packet = Packet(new[] { 5e6, 251e6 }, new[] { Modulation.AM, Modulation.AM }, new byte[] { 0, 0 });
         var result = ReceiveDecision.Decide(packet, Radios((251e6, Modulation.AM), (5e6, Modulation.AM)), Batumi,
-            Transmitter(Kutaisi, 1.0f), NoneBlocked, Realistic);
+            Transmitter(Kutaisi, false), NoneBlocked, Realistic);
 
         Assert.AreEqual(1, result.Count);
         Assert.AreEqual(5e6, result[0].Frequency);
@@ -194,7 +238,7 @@ public class ReceiveDecisionTests
     {
         var mids = 1030e6;
         var result = ReceiveDecision.Decide(Packet(mids, Modulation.MIDS), Radios((mids, Modulation.MIDS)), Batumi,
-            Transmitter(FarAway, 1.0f), NoneBlocked, Realistic);
+            Transmitter(FarAway, false), NoneBlocked, Realistic);
         Assert.AreEqual(1, result.Count);
     }
 

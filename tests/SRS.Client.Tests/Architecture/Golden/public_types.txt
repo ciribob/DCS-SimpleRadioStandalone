@@ -110,13 +110,16 @@ SRS.Protocol.NetworkMessage+MessageType
 SRS.Protocol.Player.AWACSRadioPreset
 SRS.Protocol.Player.Ambient
 SRS.Protocol.Player.ClientData
+SRS.Protocol.Player.GroundPath
 SRS.Protocol.Player.LatLngPosition
 SRS.Protocol.Player.Modulation
+SRS.Protocol.Player.ModulationExtensions
 SRS.Protocol.Player.PlayerRadioData
 SRS.Protocol.Player.RadioData
 SRS.Protocol.Player.Reception
 SRS.Protocol.Player.ServerPresetChannel
 SRS.Protocol.Player.Signal
+SRS.Protocol.Player.TerrainLineOfSight
 SRS.Protocol.Player.Transponder
 SRS.Protocol.Player.Transponder+IFFControlMode
 SRS.Protocol.Player.Transponder+IFFStatus

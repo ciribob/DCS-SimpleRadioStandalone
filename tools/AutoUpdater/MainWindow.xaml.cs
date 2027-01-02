@@ -103,58 +103,11 @@ public partial class MainWindow : Window
 
     private Release FindRightRelease(IReadOnlyList<Release> releases)
     {
-        var allowBeta = AllowBeta();
-        var allowAlpha = AllowAlpha();
-
-        Release latestAlpha = null;
-        Release latestBeta = null;
-        Release latestStable = null;
-        
-        foreach (var release in releases)
-        {
-            if (release.Prerelease)
-            {
-                if (release.Name.ToLower().Contains("alpha") && latestAlpha == null)
-                {
-                    latestAlpha = release;
-                }
-
-                if (release.Name.ToLower().Contains("beta") && latestBeta == null)
-                {
-                    latestBeta = release;
-                }
-            }
-            else
-            {
-                if (latestStable == null)
-                {
-                    latestStable = release;
-                }
-            }
-
-            if (latestAlpha != null && latestBeta != null && latestStable != null)
-            {
-                break;
-            }
-        }
-
-        var lastStableVersion = new Version(latestStable?.TagName.Replace("v", "") ?? "0.0.0.0");
-        var lastBetaVersion = new Version(latestBeta?.TagName.Replace("v", "") ?? "0.0.0.0");
-        var lastAlphaVersion = new Version(latestAlpha?.TagName.Replace("v", "") ?? "0.0.0.0");
-        
-        if (allowAlpha && latestAlpha != null 
-                       && lastAlphaVersion > lastBetaVersion 
-            && lastAlphaVersion > lastStableVersion)
-        {
-            return latestAlpha;
-        }
-        //allowing alpha gives you beta if its newer
-        if ((allowBeta || allowAlpha) && latestBeta != null && lastBetaVersion > lastStableVersion)
-        {
-            return latestBeta;
-        }
-            
-        return latestStable;
+        // -alpha allows alpha, beta and rc prereleases, -beta allows beta and rc prereleases, default is stable only
+        var newest = ReleaseChooser.Newest(
+            releases.Select(r => new PublishedRelease(r.TagName, r.Prerelease, r.HtmlUrl, r.Name)).ToList(),
+            AllowBeta(), AllowAlpha());
+        return newest is { } index ? releases[index] : null;
     }
     
     private async Task<Uri> GetPathToLatestVersion()
@@ -207,13 +160,14 @@ public partial class MainWindow : Window
 
             if (path.Length > 0)
             {
-                var latestVersion = new Version(release.TagName.Replace("v", ""));
+                var latestVersion = ReleaseChooser.ParseTag(release.TagName)!;
                 var serverExe = Path.Combine(path, "Server", "SRS-Server.exe");
                 var useThisVersion = true;
                 if (Path.Exists(serverExe))
                 {
-                    var serverVersion = new Version(FileVersionInfo.GetVersionInfo(serverExe).FileVersion);
-                    useThisVersion = serverVersion < latestVersion;
+                    var installed = FileVersionInfo.GetVersionInfo(serverExe);
+                    var serverVersion = ReleaseChooser.ParseInstalled(installed.ProductVersion, installed.FileVersion);
+                    useThisVersion = serverVersion == null || serverVersion < latestVersion;
                 }
 
                 if (useThisVersion) return new Uri(releaseAsset.BrowserDownloadUrl);

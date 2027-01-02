@@ -69,14 +69,14 @@ local function exportRadioAJS37(_data, SR)
         local _door = SR.getButtonPosition(10)
 
         if _door > 0.2 then
-            _data.ambient = {vol = 0.3,  abType = 'ajs37' }
+            _data.ambient = {gainOffsetdB = 6,  abType = 'ajs37' }
         else
-            _data.ambient = {vol = 0.15,  abType = 'ajs37' }
+            _data.ambient = {gainOffsetdB = 0,  abType = 'ajs37' }
         end
 
     else
         -- engine off
-        _data.ambient = {vol = 0, abType = 'ajs37' }
+        _data.ambient = {abType = 'ajs37' }
     end
 
     return _data

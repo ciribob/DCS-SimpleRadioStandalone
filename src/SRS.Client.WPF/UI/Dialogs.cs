@@ -132,7 +132,7 @@ public sealed class Dialogs : IClientDialogs
     public Task ShowIncompatibleServerAsync(string serverVersion)
     {
         return ShowAsync(ClientTexts.MsgIncompatible, ClientTexts.MsgIncompatibleHeading,
-            string.Format(ClientTexts.MsgIncompatibleText, SRSVersion.Current, serverVersion ?? ClientTexts.MsgUnknownVersion),
+            string.Format(ClientTexts.MsgIncompatibleText, SRSVersion.Full, serverVersion ?? ClientTexts.MsgUnknownVersion),
             TaskDialogIcon.Error);
     }
 

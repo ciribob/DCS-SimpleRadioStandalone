@@ -1,12 +1,12 @@
-﻿using System;
+using System;
 
-namespace SRS.Radios;
+namespace SRS.Radios.Itu;
 
 /// <summary>
 ///     Smooth-earth diffraction loss from ITU-R P.526-16 §3.2 (10 MHz and above).
 ///     Uses the §3.1.1 numerical calculation for over-horizon paths.
 /// </summary>
-internal static class ItuP526Diffraction
+internal static class P526Diffraction
 {
     public const double MinimumFrequencyMHz = 10.0;
 
@@ -22,6 +22,15 @@ internal static class ItuP526Diffraction
     // Avoid singular diffraction values for sea-level/missing altitude positions.
     public const double MinimumAntennaHeightMeters = 1.0;
 
+    /// <summary>Single knife-edge diffraction loss, ITU-R P.526-16 §4.1 equation (31).</summary>
+    public static double KnifeEdgeLossDb(double v)
+    {
+        if (v <= -0.78)
+            return 0;
+
+        return 6.9 + 20 * Math.Log10(Math.Sqrt((v - 0.1) * (v - 0.1) + 1) + v - 0.1);
+    }
+
     /// <summary>
     ///     Calculates spherical-earth diffraction loss in dB.
     /// </summary>
@@ -29,11 +38,15 @@ internal static class ItuP526Diffraction
     /// <param name="frequencyHz">Carrier frequency in Hz.</param>
     /// <param name="transmitterHeightMeters">Transmitting antenna height above the smooth earth surface.</param>
     /// <param name="receiverHeightMeters">Receiving antenna height above the smooth earth surface.</param>
+    /// <param name="permittivity">Relative permittivity of the ground or sea surface.</param>
+    /// <param name="conductivity">Conductivity of the ground or sea surface, in S/m.</param>
     public static double DiffractionLossDb(
         double distanceMeters,
         double frequencyHz,
         double transmitterHeightMeters,
-        double receiverHeightMeters)
+        double receiverHeightMeters,
+        double permittivity = GroundRelativePermittivity,
+        double conductivity = GroundConductivity)
     {
         if (!double.IsFinite(distanceMeters) || distanceMeters <= 0 ||
             !double.IsFinite(frequencyHz) || frequencyHz <= 0 ||
@@ -57,7 +70,7 @@ internal static class ItuP526Diffraction
         {
             // Over the horizon: use the §3.1.1 calculation directly.
             var overHorizonLoss = CalculateOverHorizonLossDb(
-                distanceKm, frequencyMHz, aeKm, h1Km * 1000.0, h2Km * 1000.0);
+                distanceKm, frequencyMHz, aeKm, h1Km * 1000.0, h2Km * 1000.0, permittivity, conductivity);
             return Math.Max(0, overHorizonLoss);
         }
 
@@ -87,7 +100,7 @@ internal static class ItuP526Diffraction
         var aemKm = 0.5 * Math.Pow(distanceKm / sumSqrtHeights, 2);
 
         var ah = CalculateOverHorizonLossDb(
-            distanceKm, frequencyMHz, aemKm, h1Km * 1000.0, h2Km * 1000.0);
+            distanceKm, frequencyMHz, aemKm, h1Km * 1000.0, h2Km * 1000.0, permittivity, conductivity);
 
         if (ah < 0)
             return 0;
@@ -103,10 +116,10 @@ internal static class ItuP526Diffraction
         double frequencyMHz,
         double aeKm,
         double h1Meters,
-        double h2Meters)
+        double h2Meters,
+        double epsilon,
+        double sigma)
     {
-        const double epsilon = GroundRelativePermittivity;
-        const double sigma = GroundConductivity;
         const bool verticalPolarization = true;
 
         // Eqs. (11a) and (12a): normalized surface admittance.

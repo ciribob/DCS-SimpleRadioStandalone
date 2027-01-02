@@ -6,6 +6,7 @@ using System.Text;
 using System.Text.Json;
 using System.Text.Json.Serialization;
 using System.Text.Json.Serialization.Metadata;
+using SRS.Protocol.Player;
 
 namespace SRS.Protocol.Tests;
 
@@ -47,6 +48,15 @@ public static class WireNames
         if (typeof(IEnumerable).IsAssignableFrom(type))
         {
             Add(lines, path + "[]", type.IsArray ? type.GetElementType()! : type.GetGenericArguments()[0], parents, requirePinned);
+            return;
+        }
+
+        if (type == typeof(Ambient))
+        {
+            // it has its own way to become JSON
+            var written = JsonSerializer.SerializeToElement(new Ambient { abType = "uh1", GainOffsetDB = 1 });
+            foreach (var property in written.EnumerateObject())
+                lines.Append($"{path}.{property.Name}: {property.Value.ValueKind}\n");
             return;
         }
 

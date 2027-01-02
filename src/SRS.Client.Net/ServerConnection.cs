@@ -392,7 +392,7 @@ public class ServerConnection
     private async Task RefuseServerAsync(string? serverVersion)
     {
         Logger.Error($"Server version {serverVersion ?? "unknown"} doesn't work with this client " +
-                     $"({SRSVersion.Current}, which needs {SRSVersion.MinimumProtocol}) - disconnecting");
+                     $"({SRSVersion.Protocol}, which needs {SRSVersion.MinimumProtocol}) - disconnecting");
         _ = RaiseAsync(IncompatibleServer, h => h(serverVersion ?? "unknown"));
         await RequestDisconnectAsync();
     }
@@ -419,7 +419,7 @@ public class ServerConnection
         try
         {
             _lastSent = MonotonicClock.Ticks;
-            message.Version = SRSVersion.Current;
+            message.Version = SRSVersion.Protocol;
 
             var json = message.Encode();
 

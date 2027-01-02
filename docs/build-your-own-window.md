@@ -202,7 +202,7 @@ Create an `InputDevices` with your `IInputBackend`, and a `KeyListener` with the
 
 ## Files
 
-- **What comes with SRS** (`AudioEffects`, `RadioModels`, `awacs-radios.json`) must be next to the program. The packages copy these files for you. In this repository, import `src/ProgramFiles.props` in the project, and reference `src/SharedAudio/SharedAudio.csproj` for the native libraries, as `tools/SRS.Sample.Headless` does. If a library is missing, the connection fails immediately and the log says which one.
+- **What comes with SRS** (`AudioEffects`, `RadioModels`, `StationModels`, `awacs-radios.json`) must be next to the program. The packages copy these files for you. In this repository, import `src/ProgramFiles.props` in the project, and reference `src/SharedAudio/SharedAudio.csproj` for the native libraries, as `tools/SRS.Sample.Headless` does. If a library is missing, the connection fails immediately and the log says which one.
 - **User files** (settings, profiles, favourites, presets) are stored in the current folder, as in every version of SRS.
 
 ## What the libraries don't include

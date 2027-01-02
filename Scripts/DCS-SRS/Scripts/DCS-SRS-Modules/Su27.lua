@@ -47,14 +47,14 @@ local function exportRadioSU27(_data, SR)
       --  local _door = SR.getButtonPosition(181)
 
       --  if _door > 0.2 then 
-            _data.ambient = {vol = 0.2,  abType = 'su27' }
+            _data.ambient = {gainOffsetdB = 2.5,  abType = 'su27' }
       --  else
-      --      _data.ambient = {vol = 0.2,  abType = 'su27' }
+      --      _data.ambient = {gainOffsetdB = 2.5,  abType = 'su27' }
      --   end 
     
     else
         -- engine off
-        _data.ambient = {vol = 0, abType = 'su27' }
+        _data.ambient = {abType = 'su27' }
     end
 
     return _data

@@ -214,10 +214,14 @@ public class VoiceRecordingTests
             {
                 ClientGuid = Guid(name), Name = name, Muted = random.Next(8) == 0,
                 LatLngPosition = RandomPosition(random),
-                LineOfSightLoss = random.Next(5) / 4f,
+                // a clear view, a ridge and a mountain
+                Terrain = new TerrainLineOfSight(random.Next(5) switch
+                {
+                    4 => new GroundPath(30, 1000, 1000, 0), 3 => new GroundPath(0.2, 1000, 1000, 0), _ => null
+                }, 0, null, null),
                 RadioInfo = random.Next(5) == 0
                     ? null
-                    : new PlayerRadioData { ambient = new Ambient { abType = name, vol = 0.5f } }
+                    : new PlayerRadioData { ambient = new Ambient { abType = name, GainOffsetDB = 10 } }
             });
         _voice.OtherClient(new RemoteClient
             { ClientGuid = Guid("Marker"), Name = "Marker", LatLngPosition = new LatLngPosition() });

@@ -45,11 +45,13 @@ In 2.5.0.0 and earlier, SRS connected even if **Auto Connect** was off, and igno
 |---|---|---|
 | Microphone Noise Suppression | On | Removes background noise, such as fans and keyboards, from your voice |
 
-## Incoming audio
+## Transmission output
+
+This is the sound of the other people's radios.
 
 | Setting | Default | What it does |
 |---|---|---|
-| Incoming Audio Automatic Gain Control | On | Evens out the volume of quiet and loud voices |
+| Transmission Output Automatic Gain Control | On | Evens out the volume of quiet and loud voices |
 | Max Gain (dB) | 40 | The most it can amplify a quiet voice |
 | Target Level | -8 dBFS | The volume it aims for. 0 is the loudest, and -18 to -9 is recommended |
 | Attack (ms) | 20 | How fast it turns down a loud voice. Lower is faster |
@@ -118,7 +120,7 @@ See [Recording](recording.md).
 | Enable Background Radio Effects | On | Adds background noise. **Noise Gain** adjusts it |
 | Enable Ambient Cockpit Effects | On | Plays the cockpit sound of the person who's talking |
 | Enable Ambient Intercom Effects | Off | Also plays cockpit sounds on the intercom |
-| Ambient Cockpit Effect Volume | 100% | How loud cockpit sounds are, compared with the voice |
+| Ambient Cockpit Effect Gain Offset (dB) | 0 | Makes cockpit sounds louder or quieter, from -60 to 20 dB. They are never louder than the voice |
 
 ## Audio
 

@@ -47,18 +47,18 @@ public partial class MainWindow : MetroWindow
         Left = _settings.Current.ClientX;
         Top = _settings.Current.ClientY;
 
-        Title = Title + " - " + SRSVersion.Current;
+        Title = Title + " - " + SRSVersion.Full;
 
         if (_settings.Current.StartMinimised)
         {
             Hide();
             WindowState = WindowState.Minimized;
 
-            Logger.Info("Started DCS SRS Client " + SRSVersion.Current + " minimized");
+            Logger.Info("Started DCS SRS Client " + SRSVersion.Full + " minimized");
         }
         else
         {
-            Logger.Info("Started DCS SRS Client " + SRSVersion.Current);
+            Logger.Info("Started DCS SRS Client " + SRSVersion.Full);
         }
 
         var dialogs = new Dialogs();

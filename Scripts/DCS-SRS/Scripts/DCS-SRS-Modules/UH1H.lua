@@ -168,18 +168,18 @@ local function exportRadioUH1H(_data, SR)
     if SR.getAmbientVolumeEngine()  > 10 then
         if _doorLeft >= 0 and _doorLeft < 0.5 then
             -- engine on and door closed
-            _data.ambient = {vol = 0.15,  abType = 'uh1' }
+            _data.ambient = {gainOffsetdB = 0,  abType = 'uh1' }
         else
             -- engine on and door open
-            _data.ambient = {vol = 0.35, abType = 'uh1' }
+            _data.ambient = {gainOffsetdB = 7.4, abType = 'uh1' }
         end
     else
         -- engine off
-        _data.ambient = {vol = 0, abType = 'uh1' }
+        _data.ambient = {abType = 'uh1' }
     end
 
 
-    -- SR.log("ambient STATUS"..SR.JSON:encode(_data.ambient).."\n\n")
+    -- SR.log("ambient STATUS"..net.lua2json(_data.ambient).."\n\n")
 
     return _data
 

@@ -12,6 +12,7 @@ public sealed class RadioSounds
 {
     private readonly Lazy<AudioEffectLibrary> _effects;
     private readonly Lazy<RadioModelFactory> _models = new(() => new RadioModelFactory());
+    private readonly Lazy<StationModelFactory> _stations = new(() => new StationModelFactory());
 
     /// <param name="loader">For platforms where the sounds aren't files.</param>
     public RadioSounds(AudioEffectLibrary.EffectLoader loader = null)
@@ -21,4 +22,5 @@ public sealed class RadioSounds
 
     public AudioEffectLibrary Effects => _effects.Value;
     internal RadioModelFactory Models => _models.Value;
+    internal StationModelFactory Stations => _stations.Value;
 }

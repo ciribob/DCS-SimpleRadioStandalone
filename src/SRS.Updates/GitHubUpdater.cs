@@ -16,7 +16,7 @@ public static class GitHubUpdater
     private static readonly string GitHubRepository = "DCS-SimpleRadioStandalone";
     private static readonly string GitHubUserAgent = $"{GitHubUsername}_{GitHubRepository}";
 
-    private static readonly string DefaultVersion = SRSVersion.Current;
+    private static readonly string DefaultVersion = SRSVersion.Protocol;
     private static readonly int DefaultMaxRetries = 3;
 
     public static async Task<T> ExecuteGitHubRequestWithRateLimitAsync<T>(

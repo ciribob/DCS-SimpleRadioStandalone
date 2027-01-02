@@ -73,7 +73,7 @@ internal sealed class ClientListExporter
             if (_settings.Current.ClientExportEnabled)
                 try
                 {
-                    var data = new ClientListExport { Clients = _clients.Values.ToList<ClientData>(), ServerVersion = SRSVersion.Current };
+                    var data = new ClientListExport { Clients = _clients.Values.ToList<ClientData>(), ServerVersion = SRSVersion.Protocol };
                     await File.WriteAllTextAsync(path, data.Encode(), new UTF8Encoding(false, true));
                 }
                 catch (Exception ex)

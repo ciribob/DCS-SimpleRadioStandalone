@@ -1,20 +1,26 @@
-﻿using System.Collections.Generic;
+﻿using System;
+using System.Collections.Generic;
+using System.Diagnostics.CodeAnalysis;
 using SRS.Protocol;
 using SRS.Protocol.Player;
+using SRS.Radios.Itu;
 using SRS.Radios.State;
 
 namespace SRS.Radios;
 
-/// <summary>The server settings the receive decision depends on.</summary>
+/// <summary>What the receive decision depends on besides the radios.</summary>
+/// <param name="SensitivityOf">The weakest signal a radio receives, in dBm.</param>
 public readonly record struct ReceiveSettings(
     IReadOnlyCollection<double> GlobalFrequencies,
     bool StrictEncryption,
     bool LineOfSightEnabled,
-    bool DistanceEnabled);
+    bool DistanceEnabled,
+    Func<Radio, double> SensitivityOf);
 
 /// <summary>Where a voice comes from.</summary>
-/// <param name="LineOfSightLoss">0 is a full line of sight, 1 none.</param>
-public sealed record Transmitter(LatLngPosition? Position, float LineOfSightLoss);
+/// <param name="IsVisible">False if a program that can only say yes or no says that they can't be seen.</param>
+/// <param name="Terrain">What the game says about the ground in between. Null if it didn't look yet.</param>
+public sealed record Transmitter(LatLngPosition? Position, bool IsVisible = true, TerrainLineOfSight? Terrain = null);
 
 /// <summary>
 ///     Which of our radios hear an incoming voice packet, in playback priority order. Knows nothing of sockets or sound.
@@ -50,7 +56,7 @@ public static class ReceiveDecision
                 out var state,
                 out var decryptable);
 
-            var power = globalFrequency ? RadioCalculator.DefaultReceivedPowerDbm : double.PositiveInfinity;
+            var power = globalFrequency ? Constants.DEFAULT_RECEIVED_POWER_DBM : double.PositiveInfinity;
 
             if (radio != null && state != null)
                 if (radio.modulation == Modulation.INTERCOM
@@ -58,8 +64,8 @@ public static class ReceiveDecision
                     || globalFrequency
                     || (HasLineOfSight(packet.Frequencies[i], (Modulation)packet.Modulations[i], myPosition,
                             transmitter, settings)
-                        && InRange(packet.Frequencies[i], (Modulation)packet.Modulations[i], myPosition, transmitter,
-                            settings, out power)
+                        && InRange(packet.Frequencies[i], (Modulation)packet.Modulations[i], settings.SensitivityOf(radio),
+                            myPosition, transmitter, settings, out power)
                         && !blockedRadios.Contains(state.ReceivedOn)))
                     priorities.Add(new RadioReceivingPriority
                     {
@@ -143,39 +149,64 @@ public static class ReceiveDecision
         return yScore - xScore;
     }
 
-    /// <summary>What the game says about terrain in between. That the earth is round is up to <see cref="InRange" />.</summary>
+    /// <summary>
+    ///     Whether a program that can only say yes or no says that they can be seen. Terrain in a game and the horizon weaken the
+    ///     signal, which is up to <see cref="InRange" />.
+    /// </summary>
     public static bool HasLineOfSight(double frequency, Modulation modulation, LatLngPosition myPosition,
         Transmitter? transmitter, ReceiveSettings settings)
     {
         if (IgnoresLineOfSight(frequency, modulation, settings)) return true;
         if (transmitter == null) return false;
-        if (!ArePlaced(myPosition, transmitter)) return true;
+        if (!ArePlaced(myPosition, transmitter.Position)) return true;
 
-        return transmitter.LineOfSightLoss < 1.0f; // 1.0 or greater  is TOTAL loss
+        return transmitter.IsVisible;
     }
 
     /// <summary>Whether enough of a signal is left to be received.</summary>
-    public static bool InRange(double frequency, Modulation modulation, LatLngPosition myPosition,
+    /// <param name="sensitivity">The weakest signal the radio receives, in dBm.</param>
+    public static bool InRange(double frequency, Modulation modulation, double sensitivity, LatLngPosition myPosition,
         Transmitter? transmitter, ReceiveSettings settings, out double power)
     {
-        power = RadioCalculator.DefaultReceivedPowerDbm;
-        var curvature = !IgnoresLineOfSight(frequency, modulation, settings);
-        if (!settings.DistanceEnabled && !curvature) return true;
+        power = Constants.DEFAULT_RECEIVED_POWER_DBM;
+        var diffraction = !IgnoresLineOfSight(frequency, modulation, settings);
+        if (!settings.DistanceEnabled && !diffraction) return true;
         if (transmitter == null) return !settings.DistanceEnabled;
 
         //No DCS Position - do we have LotATC Position?
-        if (!ArePlaced(myPosition, transmitter)) return true;
+        var terrain = transmitter.Terrain;
+        // where both were when the game looked: what it says is only right there
+        myPosition = terrain?.MyPosition ?? myPosition;
+        var position = terrain?.TheirPosition ?? transmitter.Position;
+        if (!ArePlaced(myPosition, position)) return true;
 
-        var position = transmitter.Position!;
         if (settings.DistanceEnabled)
             power = RadioCalculator.ReceivedPowerDbm(
                 RadioCalculator.CalculateDistanceHaversine(myPosition, position), frequency);
 
-        if (curvature)
-            power -= ItuP526Diffraction.DiffractionLossDb(
-                RadioCalculator.CalculateGroundDistance(myPosition, position), frequency, position.alt, myPosition.alt);
+        if (diffraction)
+        {
+            var distance = RadioCalculator.CalculateGroundDistance(myPosition, position);
+            power -= terrain?.Ground is { } ground
+                ? P526TerrainDiffraction.LossDb(distance, frequency, ground)
+                : P526TerrainDiffraction.ClearPathLossDb(distance, frequency, position.alt, myPosition.alt, terrain?.SeaShare ?? 0);
+        }
 
-        return power > Constants.RX_SENSITIVITY_DBM;
+        return power > sensitivity;
+    }
+
+    /// <summary>
+    ///     Whether a radio could receive anything at all from there: a better one than any, on the lowest frequency that terrain
+    ///     matters for, over nothing but sea.
+    /// </summary>
+    public static bool MayBeInRange(LatLngPosition myPosition, LatLngPosition position)
+    {
+        const double bestSensitivity = -110;
+        var distance = RadioCalculator.CalculateDistanceHaversine(myPosition, position);
+        const double frequency = RadioCalculator.HF_FREQUENCY_LOS_IGNORED;
+        return RadioCalculator.ReceivedPowerDbm(distance, frequency) - P526Diffraction.DiffractionLossDb(distance, frequency,
+            position.alt, myPosition.alt, P526TerrainDiffraction.SeaRelativePermittivity,
+            P526TerrainDiffraction.SeaConductivity) > bestSensitivity;
     }
 
     private static bool IgnoresLineOfSight(double frequency, Modulation modulation, ReceiveSettings settings)
@@ -186,9 +217,8 @@ public static class ReceiveDecision
                (modulation == Modulation.AM && frequency <= RadioCalculator.HF_FREQUENCY_LOS_IGNORED);
     }
 
-    private static bool ArePlaced(LatLngPosition? myPosition, Transmitter transmitter)
+    private static bool ArePlaced([NotNullWhen(true)] LatLngPosition? myPosition, [NotNullWhen(true)] LatLngPosition? position)
     {
-        return myPosition != null && transmitter.Position != null && myPosition.IsValid() &&
-               transmitter.Position.IsValid();
+        return myPosition != null && position != null && myPosition.IsValid() && position.IsValid();
     }
 }

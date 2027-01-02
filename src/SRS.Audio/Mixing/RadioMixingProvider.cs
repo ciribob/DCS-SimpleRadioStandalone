@@ -28,7 +28,7 @@ internal sealed class RadioMixingProvider : ISampleProvider, ITransmissionFrameS
     private readonly RadioToneProvider _tones;
 
     private readonly INoiseProvider _atmosphere =
-        new ITU_P372_18_NoiseProvider { SampleRate = Constants.OUTPUT_SAMPLE_RATE };
+        new P372NoiseProvider { SampleRate = Constants.OUTPUT_SAMPLE_RATE };
 
     private readonly INoiseProvider _deviceNoise =
         new RadioDeviceNoiseProvider { SampleRate = Constants.OUTPUT_SAMPLE_RATE };

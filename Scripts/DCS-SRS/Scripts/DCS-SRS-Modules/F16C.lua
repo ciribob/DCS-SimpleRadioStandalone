@@ -151,7 +151,7 @@ local function exportRadioF16C(_data, SR)
         _data.iff.mode4 = false
     end
 
-    -- SR.log("IFF STATUS"..SR.JSON:encode(_data.iff).."\n\n")
+    -- SR.log("IFF STATUS"..net.lua2json(_data.iff).."\n\n")
 
     if SR.getAmbientVolumeEngine()  > 10 then
         -- engine on
@@ -159,14 +159,14 @@ local function exportRadioF16C(_data, SR)
         local _door = SR.getButtonPosition(7)
 
         if _door > 0.1 then 
-            _data.ambient = {vol = 0.3,  abType = 'f16' }
+            _data.ambient = {gainOffsetdB = 6,  abType = 'f16' }
         else
-            _data.ambient = {vol = 0.15,  abType = 'f16' }
+            _data.ambient = {gainOffsetdB = 0,  abType = 'f16' }
         end 
     
     else
         -- engine off
-        _data.ambient = {vol = 0, abType = 'f16' }
+        _data.ambient = {abType = 'f16' }
     end
 
     return _data

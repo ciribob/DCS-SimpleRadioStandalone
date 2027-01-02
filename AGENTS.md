@@ -90,7 +90,13 @@ Libraries and programs are in `src/`, their tests in `tests/`, everything else t
 - WPF apps use MahApps.Metro, NLog and Sentry. Their view models use CommunityToolkit.Mvvm and live in libraries
   that must not know a UI framework (`DependencyTests` checks this). Null checks are on in every library except `SRS.Audio` and in the Lua bridge, where a warning about null fails the build. `public_types.txt` in `SRS.Client.Tests` lists what the libraries promise to others: keep new types internal unless other programs need them.
 - Radio models are JSON under `src/SRS.Audio/Files/RadioModels/`,
-  selected by the `model` name in Lua. See `src/SRS.Audio/Files/RadioModels/HOWTO.md`.
+  selected by the `model` name in Lua. See `src/SRS.Audio/Files/RadioModels/HOWTO.md`. The cockpits around the
+  microphones are in `StationModels/` beside it.
+- The Lua scripts (`Scripts/`, `src/SRS.DCS.Lua/`) and the C# programs ship and install as one version and are assumed to
+  be in sync. A Lua<->C# version mismatch is a broken install, not a state to support. Shared contracts (bridge names and
+  signatures, JSON fields, radio `model` names) change on both sides in the same change, without compatibility shims.
+- `DCS-SRS-Mobile/` is a standing experiment, not a shipping product or a compatibility target. Do not modify it unless
+  explicitly asked.
 
 A diagram and a tour are in `docs/architecture/overview.md`, the design and its reasons in `modernisation-plan.md` beside it. Log bugs in `known-bugs.md` and every
 noticeable change since 2.5.0.0 in `changes-since-2.5.0.0.md`, both in the same folder. **Behaviour stays that of 2.5.0.0 unless the maintainer decides otherwise.**
@@ -112,9 +118,9 @@ noticeable change since 2.5.0.0 in `changes-since-2.5.0.0.md`, both in the same 
 
 ## Guardrails for agents
 
-- The project puts a premium on backwards compatibility: existing clients, servers, Lua scripts,
-  and saved configs should keep working. Break them only for a considerable benefit, and call the
-  break out explicitly.
+- Backwards compatibility applies to the TCP/UDP wire protocol between released clients and servers (which update
+  independently) and to saved configs and radio model files. Break those only for a considerable benefit, and call the
+  break out explicitly. It does not apply between the bundled Lua scripts and the C# programs they ship with.
 - The full solution requires Windows. On other platforms build/test only the cross-platform projects.
 - Keep `SRS.Server.CommandLine`'s dependency graph Linux-compatible; verify its `linux-x64` publish when
   changing the `SRS.*` libraries or package references.

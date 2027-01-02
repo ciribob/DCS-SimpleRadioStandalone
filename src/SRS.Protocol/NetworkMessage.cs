@@ -64,7 +64,7 @@ public class NetworkMessage
 
     public string Encode()
     {
-        Version = SRSVersion.Current;
+        Version = SRSVersion.Protocol;
         return JsonSerializer.Serialize(this, EncodeInfo) + "\n";
     }
 }

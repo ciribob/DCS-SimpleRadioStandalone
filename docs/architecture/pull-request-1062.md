@@ -2,14 +2,14 @@
 
 gcask's [#1062](https://github.com/ciribob/DCS-SimpleRadioStandalone/pull/1062) reworks the sound of SRS, and
 [#1063](https://github.com/ciribob/DCS-SimpleRadioStandalone/pull/1063) has our fixes for it. Both were merged into master on
-29 December 2026. The maintainer decided that gcask's logic comes before that of the rebuild. This is what came over, up to `0e65b099` on
-master (with gcask's #1066 to #1068 of 30 December), and where the rebuild differs on purpose. Master is merged into this branch as well, but only to record that: its files have other
+29 December 2026. The maintainer decided that gcask's logic comes before that of the rebuild. This is what came over, up to `28792614` on
+master (with #1066 to #1068 of 30 December, and #1071 to #1074 of 31 December and 1 January), and where the rebuild differs on purpose. Master is merged into this branch as well, but only to record that: its files have other
 names and another structure here, so the changes were taken over by hand. The rebuild already had what
 [#1064](https://github.com/ciribob/DCS-SimpleRadioStandalone/pull/1064) fixes.
 
-The rebuild gives **exactly the same samples** as the library of master: in 13 of 14 cases for the sender (the other is in the table of differences
-below), 10 for the receiver (weak signals, interference between callers, HF, lobby frequencies), 24 radio models, 5 cockpits, and in the
-jitter buffer for 210 random connections with lost, late and broken
+The rebuild gives **exactly the same samples** as the library of master: in 13 of 14 cases for the radio of the sender (the other is in the table of differences
+below), 10 for the receiver (weak signals, interference between callers, HF, lobby frequencies), 27 radio models, 48 whole senders from the packets
+to a radio (12 cockpits, seats and settings on 4 kinds of radio), and in the jitter buffer for 210 random connections with lost, late and broken
 packets, pauses, jumps in the numbers and seven buffer sizes. What clients send over the network is unchanged.
 
 ## What came over
@@ -37,8 +37,7 @@ packets, pauses, jumps in the numbers and seven buffer sizes. What clients send 
   the length of the tone.
 - **Loudness follows faster** (30 December): the gain control no longer waits for something it takes for a voice, so noise is evened out as well. How fast
   it lowers and raises is in the settings now: 20 and 80 ms.
-- **Cockpit sounds** are relative to the voice: 0.35 in a script is 35% of how loud the sender talks. Before, it was a fraction of the recording,
-  whoever talked.
+- **Cockpit sounds** are relative to the voice, see below.
 - **Radio models:** the threshold of a saturation counts now, and each model has the `postGain` of DCS at its end. Models that players made themselves
   sound different if they use saturation.
 - **Going back to 2.5.0.0** leaves everyone almost silent: the new loudness has the name of the old one, and is next to nothing there.
@@ -61,6 +60,23 @@ packets, pauses, jumps in the numbers and seven buffer sizes. What clients send 
 - **HF noise** has no volume of its own any more.
 - **External Audio** sends with a timer of .NET, and waits 200 ms before it leaves.
 
+## Since 31 December 2026
+
+| | What changed | Where |
+|---|---|---|
+| Stations (#1071) | The microphone is no longer part of the radio. Each cockpit and seat has a model of its own: the mask or microphone, and what it picks up of the cockpit. Without one it is a modern jet | `StationModels`, `StationModelFactory`, `ClientAudioProvider` |
+| Cockpit sounds (#1071) | In dB from what is usual in that cockpit, measured after the microphone, and never louder than the voice. Not everybody's starts at the same place | `Ambient`, `AmbientProvider` |
+| Setting for it (#1071) | A slider from -60 to 20 dB. The old value is converted when a profile is opened, and removed from the file | `ProfileSettings.TakeOverAmbientVolume` |
+| Noise (#1071) | From the noise floor of each radio, and relative to how loud the voice is at the moment. It doesn't jump when a caller without a known distance talks | `ClientEffectsPipeline`, `RxRadioSpec` |
+| Range (#1071) | Each radio has its own sensitivity. An ARC-210 receives 5.7 dB less than before: about 580 km instead of 300 at 251 MHz | `ReceiveDecision`, `RadioModelFactory` |
+| Radio models (#1071) | Version 2 of the files. Those of version 1 that players made are converted in memory | `RadioModelFactory` |
+| Terrain (#1073) | DCS finds the highest ridges in between, and ITU-R P.526 says what they cost at that frequency. LotATC still says yes or no | `DCSLineOfSight`, `P526TerrainDiffraction` |
+| Versions (#1072) | `2.6.0-rc.1` for people, `2.6.0.0` for other programs | `SRSVersion`, `ReleaseChooser` |
+| Auto Connect (#1061) | The rebuild did this already | |
+
+The rebuild limits how many cockpits other players can make up (1000), as it does for their sounds. Terrain loss is the same as on master in 300,000 random
+places, to within 0.000000000001 dB.
+
 ## Where the rebuild still differs
 
 | On master | In the rebuild |
@@ -68,7 +84,7 @@ packets, pauses, jumps in the numbers and seven buffer sizes. What clients send 
 | A radio shows as sending although the microphone is gone | Only while the microphone works and the server answers |
 | MP3, FLAC and Ogg recordings lose up to half a second at the end (read, not run) | They don't |
 | With automatic gain control off, it still fades out over the first 0.09 s that somebody talks | It is off from the start |
-| A cockpit sound can have any volume | At most 10 times the voice, as a number that is far too large would silence the radio |
+| A recording loses its place by a moment if more sound arrives than time has passed (read, not run) | It doesn't |
 | Observable settings stores | Not needed: settings are snapshots here |
 
 ## What players notice, compared with 2.5.0.0
@@ -82,7 +98,7 @@ by 4 dB, the intercom by 3 dB and MIDS by 8 dB.
 | Intercom | -27 dB | -15 dB |
 | At the edge of the range: voice / pauses | -63 / -63 dB | -13 / -16 dB, so mostly noise |
 | Noise in the pauses, AM nearby | -37 dB | -26 dB |
-| Longest range at 251 MHz | 380 km | 300 km |
+| Longest range at 251 MHz | 380 km | 580 km, usually less because of the horizon |
 | Speakers to microphone, on a virtual cable | 101 ms | 91 ms |
 | Microphone to mixer, without noise suppression | 59 ms | 59 ms |
 | Noise suppression of the microphone | 10 ms | 32 ms |

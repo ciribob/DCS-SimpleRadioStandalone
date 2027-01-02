@@ -302,12 +302,18 @@ public sealed class ProfileStore : ISettingsStore<ProfileSettings>, IDisposable
     {
         private volatile IReadOnlyDictionary<InputBinding, InputDevice> _bindings;
 
-        public Profile(string name, SettingsFile file) : base(file, ProfileSettings.Map, new ProfileSettings())
+        public Profile(string name, SettingsFile file) : base(Prepare(file), ProfileSettings.Map, new ProfileSettings())
         {
             Name = name;
             _bindings = File.Read(f => Enum.GetValues<InputBinding>().Select(b => ReadBinding(f, b))
                 .OfType<InputDevice>().ToDictionary(d => d.InputBind));
             Flush();
+        }
+
+        private static SettingsFile Prepare(SettingsFile file)
+        {
+            file.Change(ProfileSettings.TakeOverAmbientVolume);
+            return file;
         }
 
         public string Name { get; }

@@ -19,13 +19,14 @@ public class RadioModelNamesTests
         Directory.CreateDirectory(folder);
         var file = Path.Combine(folder, "Test-Model.json");
         File.WriteAllText(file, """
-            { "version": 1, "noiseGain": -7,
+            { "version": 2, "rxSensitivityDbm": -70, "rxNoiseFloorDbm": -80,
               "txEffect": { "$type": "chain", "effects": [] }, "rxEffect": { "$type": "chain", "effects": [] } }
             """);
         try
         {
             var models = new RadioModelFactory();
-            Assert.AreEqual(-7f, models.LoadRxRadio(name)?.NoiseGain);
+            Assert.AreEqual(-70, models.GetRxSpec(name).SensitivityDbm);
+            Assert.IsNotNull(models.LoadRxRadio(name));
             Assert.IsNotNull(models.LoadTxRadio(name));
             Assert.IsNull(models.LoadTxRadio("another"));
         }

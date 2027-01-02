@@ -8,7 +8,6 @@ namespace SRS.Audio.Recording;
 // air.
 internal class AudioRecordingStreamHydrated : AudioRecordingStream
 {
-    private readonly float[] _deadSamples;
     private readonly CircularFloatBuffer _fullSamples;
 
     private readonly int _samplesPerMsec = Constants.OUTPUT_SAMPLE_RATE / 1000;
@@ -23,7 +22,6 @@ internal class AudioRecordingStreamHydrated : AudioRecordingStream
     public AudioRecordingStreamHydrated(int bufferSize, string tag)
     {
         _fullSamples = new CircularFloatBuffer(bufferSize);
-        _deadSamples = new float[bufferSize];
         Tag = tag;
     }
 
@@ -87,7 +85,7 @@ internal class AudioRecordingStreamHydrated : AudioRecordingStream
                 // to the current tick time.
 
                 var count = (int)(curTickTime - _curStreamTime) * _samplesPerMsec;
-                _fullSamples.Write(_deadSamples.AsSpan(0, count));
+                WriteSilence(count);
                 _curStreamTime = curTickTime;
             }
             else if (_prevSampleCount == 0)
@@ -110,7 +108,7 @@ internal class AudioRecordingStreamHydrated : AudioRecordingStream
                 // calls to this method.
 
                 var countDead = (int)(curTickTime - _prevTickTime) * _samplesPerMsec - curSampleCount;
-                if (countDead > 0) _fullSamples.Write(_deadSamples.AsSpan(0, countDead));
+                WriteSilence(countDead);
                 _fullSamples.Write(curSamples.AsSpan(0, curSampleCount));
                 _curStreamTime = curTickTime;
                 if (countDead < 0)
@@ -131,5 +129,16 @@ internal class AudioRecordingStreamHydrated : AudioRecordingStream
             _prevTickTime = curTickTime;
             _prevSampleCount = curSampleCount;
         }
+    }
+
+    // never more than fits, for example after the computer slept
+    private void WriteSilence(int count)
+    {
+        count = Math.Min(count, _fullSamples.MaxLength);
+        if (count <= 0) return;
+
+        using var silence = new PooledArray<float>(count);
+        silence.Span.Clear();
+        _fullSamples.Write(silence.Span);
     }
 }

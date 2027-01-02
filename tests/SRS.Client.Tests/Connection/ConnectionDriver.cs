@@ -82,7 +82,7 @@ internal sealed class ConnectionDriver : IDisposable
         // Encode always puts in the version of this program
         var version = message.Version;
         var json = message.Encode();
-        SendRaw(version == null ? json : json.Replace($"\"{SRSVersion.Current}\"", $"\"{version}\""));
+        SendRaw(version == null ? json : json.Replace($"\"{SRSVersion.Protocol}\"", $"\"{version}\""));
     }
 
     public void SendRaw(string text)

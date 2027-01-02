@@ -7,6 +7,7 @@ using NLog;
 using NLog.Config;
 using NLog.Targets;
 using NLog.Targets.Wrappers;
+using SRS.Protocol;
 using SRS.Server.Core;
 using SRS.Settings;
 using SRS.Updates;
@@ -28,6 +29,7 @@ internal static class Program
     {
         // first: the settings report lines they can't use
         SetupLogging();
+        Console.WriteLine($"DCS-SRS Server Commandline {SRSVersion.Full}");
 
         using var settings = new ServerSettingsStore(string.IsNullOrWhiteSpace(options.ConfigFile)
             ? ServerSettingsStore.DefaultFileName
@@ -36,7 +38,7 @@ internal static class Program
         _ = UpdaterChecker.CheckForUpdateAsync(settings.Current.CheckForBetaUpdates).ContinueWith(task =>
         {
             if (task.Result.UpdateAvailable)
-                Console.WriteLine($"Update Available! Version {task.Result.Version}-{task.Result.Branch} @ {task.Result.Url}");
+                Console.WriteLine($"Update Available! Version {task.Result.Version} ({task.Result.Branch}) @ {task.Result.Url}");
         });
 
         Console.WriteLine($"Settings From Command Line: \n{options}");

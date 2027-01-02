@@ -1,64 +1,106 @@
-﻿using System;
+using System;
 using System.Collections.Generic;
+using System.Linq;
 using NLog;
+using NuGet.Versioning;
 
 namespace SRS.Updates;
 
-/// <summary>A release as published, tagged with its version.</summary>
-internal readonly record struct PublishedRelease(string Tag, bool Prerelease, string Url);
+/// <summary>A release as published, tagged with its version, such as 2.6.0, 2.6.0-rc.1 or 2.5.0.1.</summary>
+/// <param name="Name">Its title. The alphas of older versions say so only there.</param>
+internal readonly record struct PublishedRelease(string Tag, bool Prerelease, string Url, string Name = "");
 
-/// <summary>Decides whether any published release is newer than the running version.</summary>
+/// <summary>Decides which published release is the newest for somebody, by the rules of semantic versioning.</summary>
 internal static class ReleaseChooser
 {
     private static readonly Logger Logger = LogManager.GetCurrentClassLogger();
 
-    public static UpdateResult Choose(Version current, IEnumerable<PublishedRelease> releases, bool betaAllowed)
+    /// <summary>What the client or server tells about updates.</summary>
+    public static UpdateResult Choose(NuGetVersion current, IEnumerable<PublishedRelease> releases, bool betaAllowed)
     {
-        var stable = (Version: new Version(), Url: (string?)null);
-        var beta = (Version: new Version(), Url: (string?)null);
-
-        foreach (var release in releases)
-        {
-            if (!Version.TryParse(release.Tag.Replace("v", ""), out var version))
-            {
-                Logger.Warn($"Failed to parse GitHub release version {release.Tag}");
-                continue;
-            }
-
-            if (release.Prerelease && version > beta.Version)
-                beta = (version, release.Url);
-            else if (!release.Prerelease && version > stable.Version)
-                stable = (version, release.Url);
-        }
+        var candidates = Parse(releases);
+        var stable = Newest(candidates.Where(candidate => !candidate.IsPrerelease));
+        var beta = Newest(candidates.Where(candidate => candidate.IsPrerelease));
 
         // the auto updater installs whichever is newest, so offer that
-        if (betaAllowed && beta.Version > current && beta.Version > stable.Version) return Result(beta, true, true);
-        if (stable.Version > current) return Result(stable, false, true);
+        var newest = betaAllowed ? Newest(candidates) : stable;
+        if (newest != null && newest.Version > current) return Result(newest, true);
 
-        if (betaAllowed && beta.Version == current)
+        if (betaAllowed && beta != null && beta.Version == current)
         {
             Logger.Warn($"Running latest beta version: {current}");
-            return Result(beta, true, false);
+            return Result(beta, false);
         }
 
         // nothing to compare with
-        if (stable.Url == null) return UpdateResult.Failed;
+        if (stable == null) return UpdateResult.Failed;
 
         Logger.Warn(stable.Version == current
             ? $"Running latest stable version: {current}"
             : $"Running development version: {current}");
-        return Result(stable, false, false);
+        return Result(stable, false);
     }
 
-    private static UpdateResult Result((Version Version, string? Url) release, bool beta, bool available)
+    /// <summary>What the auto updater installs.</summary>
+    /// <param name="betaAllowed">Betas and release candidates as well.</param>
+    /// <param name="alphaAllowed">Everything.</param>
+    /// <returns>Its place in the list, or null.</returns>
+    public static int? Newest(IReadOnlyList<PublishedRelease> releases, bool betaAllowed, bool alphaAllowed)
+    {
+        return Newest(Parse(releases).Where(candidate =>
+            !candidate.IsPrerelease || alphaAllowed || (betaAllowed && !candidate.IsAlpha)))?.Index;
+    }
+
+    /// <summary>With or without a v in front.</summary>
+    /// <returns>Null if it isn't a version.</returns>
+    public static NuGetVersion? ParseTag(string? tag)
+    {
+        tag = tag?.Trim() ?? "";
+        if (tag.Length > 1 && tag[0] is 'v' or 'V' && char.IsDigit(tag[1])) tag = tag[1..];
+        return NuGetVersion.TryParse(tag, out var version) ? version : null;
+    }
+
+    /// <param name="productVersion">The full version of a program.</param>
+    /// <param name="fileVersion">Its version in numbers, for when there is no other.</param>
+    public static NuGetVersion? ParseInstalled(string? productVersion, string? fileVersion)
+    {
+        return ParseTag(productVersion) ?? ParseTag(fileVersion);
+    }
+
+    private static List<Candidate> Parse(IEnumerable<PublishedRelease> releases)
+    {
+        var candidates = new List<Candidate>();
+        foreach (var (release, index) in releases.Select((release, index) => (release, index)))
+            if (ParseTag(release.Tag) is { } version)
+                candidates.Add(new Candidate(release, version, index));
+            else
+                Logger.Warn($"Failed to parse GitHub release version {release.Tag}");
+        return candidates;
+    }
+
+    private static Candidate? Newest(IEnumerable<Candidate> candidates)
+    {
+        return candidates.MaxBy(candidate => candidate.Version);
+    }
+
+    private static UpdateResult Result(Candidate release, bool available)
     {
         return new UpdateResult
         {
-            Beta = beta,
-            Branch = beta ? "beta" : "stable",
+            Beta = release.IsPrerelease,
+            Branch = release.IsPrerelease ? "beta" : "stable",
             UpdateAvailable = available,
-            Version = release.Version,
-            Url = release.Url
+            Version = release.Version.ToFullString(),
+            Url = release.Release.Url
         };
+    }
+
+    private sealed record Candidate(PublishedRelease Release, NuGetVersion Version, int Index)
+    {
+        // either is enough: a release candidate that isn't marked as one on GitHub must not reach everybody
+        public bool IsPrerelease => Version.IsPrerelease || Release.Prerelease;
+
+        public bool IsAlpha => IsPrerelease && Version.ReleaseLabels.Append(Release.Name)
+            .Any(text => text?.Contains("alpha", StringComparison.OrdinalIgnoreCase) == true);
     }
 }

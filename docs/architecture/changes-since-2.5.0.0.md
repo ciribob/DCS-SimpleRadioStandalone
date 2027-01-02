@@ -29,6 +29,9 @@ the rest hold for both. What 2.5.0.0 itself brought (radio export from GameGUI, 
 - The network protocol is unchanged. Older clients can use a new server and the other way round.
 - Compiled DIS Gateway builds 1.0.0.0 and 1.1.0.0 were run against the new server and work. (For 1.0.0.0, only DIS to SRS could be
   checked.) Its source needs changes to compile against this branch.
+- Clients send how loud their cockpit is in dB as well, in a new field. Older clients use the old one, which is still there.
+- Releases are numbered as `2.6.0-rc.1` or `2.6.0`. Other programs still get four numbers, such as `2.6.0.0`.
+- The scripts in DCS and the client have to be of the same version: what they say about terrain has changed.
 - Existing `server.cfg`, `global.cfg` and profile files are read as they are. The first time a file from an older version is
   changed, the original is kept next to it as `.old-format.bak`. Older versions can read the new files, except for the few values
   they never handled (#17, #18).
@@ -36,7 +39,7 @@ the rest hold for both. What 2.5.0.0 itself brought (radio export from GameGUI, 
 ## The sound: pull request 1062
 
 Since 28 December 2026 the sound is that of gcask's rework. **[pull-request-1062.md](pull-request-1062.md) lists what is different, and comes before
-the rows about sound below.** Weak signals and lost packets, which were as in 2.5.0.0 on purpose until then (#42, #85 to #87), follow it as well. Settings that are gone: noise suppression for received voices, sensitivity of voice detection, MP3 quality, HF Noise Gain.
+the rows about sound below.** Weak signals and lost packets, which were as in 2.5.0.0 on purpose until then (#42, #85 to #87), follow it as well. The volume of cockpit sounds is in dB now, and converted. Settings that are gone: noise suppression for received voices, sensitivity of voice detection, MP3 quality, HF Noise Gain.
 Voice for radios that are switched off is no longer passed on by the server.
 
 ## What players hear

@@ -125,7 +125,8 @@ They can use this build or 2.5.0.0. Do D1 with both if you can, because both hav
 | D2 | Talk with a fan or engine noise nearby | The voice sounds as in 2.5.0.0, and the hum fades | 82 | |
 | D3 | The other person is on Wi-Fi and talks for a minute without letting go, perhaps during a download. Do it with both versions | As in 2.5.0.0: it can cut words and play tones in the middle of a sentence, but not more often. If a hiccup delays the voice, the next transmission is on time again | 85, 86, 87 | |
 | D9 | Hot mic without voice activation in a Huey or Apache, for half an hour | The voice is as late at the end as at the start | 188 | |
-| D4 | **Weak signals:** line of sight and distance limits on. Fly out to 80–100% of the range, then behind a ridge. Do it with both versions | In 2.5.0.0 the voice fades. In the rebuild it stays about as loud, and noise covers it. Behind the horizon it is gone | 42 | |
+| D4 | **Weak signals:** line of sight and distance limits on. Fly out until you lose each other, then behind a ridge, and behind a mountain. Do it with master too | As on master: the voice stays about as loud and noise covers it. A ridge adds noise, a mountain or the horizon ends it. Within a few seconds after coming out again, it is back | 42 | |
+| D10 | **Cockpits:** listen to somebody in a Hornet, an F-16, an Apache (both seats), a Spitfire and an aircraft without a model of its own, engine on, canopy open and closed | Each has its own microphone. The cockpit follows how loud they talk, and is never louder than the voice | | |
 | D5 | Both talk at once on one frequency, then one on two radios together | As in 2.5.0.0 | | |
 | D6 | The other person pulls the network cable | They leave the list after about 45 s, and can come back | 2, 34 | |
 | D7 | Encryption with the same key, then different keys | Clear, then noise | | |

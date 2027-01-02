@@ -64,10 +64,10 @@ local function exportRadioHercules(_data, SR)
 
     if SR.getAmbientVolumeEngine()  > 10 then
         -- engine on
-        _data.ambient = {vol = 0.15,  abType = 'hercules' }
+        _data.ambient = {gainOffsetdB = 0,  abType = 'hercules' }
     else
         -- engine off
-        _data.ambient = {vol = 0, abType = 'hercules' }
+        _data.ambient = {abType = 'hercules' }
     end
 
     return _data;

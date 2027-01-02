@@ -59,7 +59,7 @@ public sealed class LotATCAdapter : IGameAdapter
         if (message?.los?.clientId != null)
         {
             if (_session.Clients.TryGetValue(message.los.clientId, out var client))
-                client.LineOfSightLoss = message.los.see ? 0 : 1;
+                client.IsVisible = message.los.see;
         }
         else if (message?.controller != null)
         {

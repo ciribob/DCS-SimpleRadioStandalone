@@ -58,7 +58,10 @@ public class WireNamesTests
             Muted = true, VoipPort = new IPEndPoint(IPAddress.Loopback, 5002), TransmittingFrequency = "251.000",
             LastTransmissionReceived = DateTime.UnixEpoch
         };
-        var remote = new RemoteClient(known) { Muted = true, LineOfSightLoss = 0.5f };
+        var remote = new RemoteClient(known) 
+        {
+            Muted = true, IsVisible = true, Terrain = new TerrainLineOfSight(null, 1, null, null)
+        };
         var plain = new ClientData { ClientGuid = "guid", Name = "Viper" };
 
         foreach (var client in new ClientData[] { known, remote })

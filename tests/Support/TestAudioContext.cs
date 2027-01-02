@@ -18,7 +18,7 @@ internal sealed class TestAudioContext : IClientAudioContext
     public RadioEffectOptions Effects { get; set; }
     public ReceivedVoiceOptions Voices { get; set; } = new();
     public RecordingOptions Recording { get; set; } = new();
-    public RadioSounds Sounds => Shared;
+    public RadioSounds Sounds { get; set; } = Shared;
 
     public bool TryGetClient(Guid guid, out ClientData client)
     {

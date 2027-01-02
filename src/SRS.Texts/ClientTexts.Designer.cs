@@ -150,7 +150,7 @@ namespace SRS.Texts {
         }
         
         /// <summary>
-        ///   Looks up a localized string similar to Ambient Cockpit Effect Volume.
+        ///   Looks up a localized string similar to Ambient Cockpit Effect Gain Offset (dB).
         /// </summary>
         public static string AmbientEffectVolume {
             get {
@@ -1063,7 +1063,7 @@ namespace SRS.Texts {
         }
         
         /// <summary>
-        ///   Looks up a localized string similar to Incoming Audio Automatic Gain Control.
+        ///   Looks up a localized string similar to Transmission Output Automatic Gain Control.
         /// </summary>
         public static string IncomingAudioAGC {
             get {
@@ -1081,7 +1081,7 @@ namespace SRS.Texts {
         }
         
         /// <summary>
-        ///   Looks up a localized string similar to How fast the gain is reduced when the incoming audio is above the target level. Lower values respond faster.
+        ///   Looks up a localized string similar to How fast the gain is reduced when the transmission output is above the target level. Lower values respond faster.
         ///Recommended: 20 ms.
         /// </summary>
         public static string IncomingAudioAGCAttackToolTip {
@@ -1100,7 +1100,7 @@ namespace SRS.Texts {
         }
         
         /// <summary>
-        ///   Looks up a localized string similar to Amount of volume &apos;boost&apos; the incoming audio gets. Recommended: 40dB.
+        ///   Looks up a localized string similar to Amount of volume &apos;boost&apos; the transmission output gets after radio effects. Recommended: 40dB.
         /// </summary>
         public static string IncomingAudioAGCMaxDBToolTip {
             get {
@@ -1118,7 +1118,7 @@ namespace SRS.Texts {
         }
         
         /// <summary>
-        ///   Looks up a localized string similar to How fast the gain recovers when the incoming audio is below the target level. Lower values bring the audio back up faster.
+        ///   Looks up a localized string similar to How fast the gain recovers when the transmission output is below the target level. Lower values bring the audio back up faster.
         ///Recommended: 80 ms.
         /// </summary>
         public static string IncomingAudioAGCReleaseToolTip {
@@ -1137,7 +1137,7 @@ namespace SRS.Texts {
         }
         
         /// <summary>
-        ///   Looks up a localized string similar to How much amplitude the incoming audio will occupy.
+        ///   Looks up a localized string similar to How much amplitude the transmission output audio will occupy.
         ///Recommended: -18 - -9.
         /// </summary>
         public static string IncomingAudioAGCTargetLevelToolTip {
@@ -1147,7 +1147,7 @@ namespace SRS.Texts {
         }
         
         /// <summary>
-        ///   Looks up a localized string similar to Incoming Audio.
+        ///   Looks up a localized string similar to Transmission Output.
         /// </summary>
         public static string IncomingAudioHeader {
             get {

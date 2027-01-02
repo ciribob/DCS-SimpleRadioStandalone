@@ -1,8 +1,10 @@
 using System;
 using System.Numerics.Tensors;
+using NAudio.Effects;
 using NLog;
 using SRS.Audio.Dsp;
 using SRS.Audio.Mixing;
+using SRS.Audio.RadioModels;
 using SRS.Protocol;
 using SRS.Protocol.Player;
 
@@ -14,6 +16,8 @@ namespace SRS.Audio.Receiving;
 /// </summary>
 internal sealed class ClientAudioProvider : IDisposable
 {
+    private const ulong AmbientOffsetHashDomain = 0xA0761D6478BD642FUL;
+
     private static readonly Logger Logger = LogManager.GetCurrentClassLogger();
     private readonly AmbientProvider _ambient;
     private readonly IClientAudioContext _context;
@@ -25,13 +29,17 @@ internal sealed class ClientAudioProvider : IDisposable
 
     private readonly Random _random = new();
     private readonly Func<int, ITransmissionFrameSink> _receivers;
-    private readonly SpeechRmsTracker _voiceLevel = new(Constants.OUTPUT_SAMPLE_RATE);
+    private readonly AudioLevelTracker _voiceLevel = new(Constants.OUTPUT_SAMPLE_RATE, useVoiceActivity: true, minLevelDb: -90f);
+    private StationModel _station;
+    private IAudioEffect _voicePreMic;
 
+    /// <param name="sender">Who it is.</param>
     /// <param name="receivers">Finds the radio with a number, or null.</param>
-    public ClientAudioProvider(IClientAudioContext context, Func<int, ITransmissionFrameSink> receivers)
+    public ClientAudioProvider(Guid sender, IClientAudioContext context, Func<int, ITransmissionFrameSink> receivers)
     {
         _context = context;
-        _ambient = new AmbientProvider(context);
+        // the top 53 bits are all that a double can hold
+        _ambient = new AmbientProvider(context, (sender.DeterministicHash(AmbientOffsetHashDomain) >> 11) * (1d / (1UL << 53)));
         _receivers = receivers;
     }
 
@@ -46,7 +54,15 @@ internal sealed class ClientAudioProvider : IDisposable
     /// <summary>From any thread.</summary>
     public void AddClientAudioSamples(ClientAudio audio)
     {
+        // so that it is ready when it is played
+        _ = StationOf(audio.ClientGuid, audio.OriginalClientGuid, audio.Ambient).MeasureAmbientAsync(_context.Sounds.Effects);
         _jitter.AddSamples(audio with { Ambient = audio.Ambient?.Copy() });
+    }
+
+    private StationModel StationOf(Guid guid, Guid originalGuid, Ambient ambient)
+    {
+        var seat = _context.TryGetClient(guid != Guid.Empty ? guid : originalGuid, out var client) ? client.Seat : 0;
+        return _context.Sounds.Stations.Get(ambient?.abType, seat);
     }
 
     /// <summary>Forgets what hasn't been played.</summary>
@@ -63,9 +79,13 @@ internal sealed class ClientAudioProvider : IDisposable
         if (frame.Voice.Length == 0) return;
 
         // what the microphone of the sender picked up, the same for all radios
+        var station = StationOf(frame.Descriptor.Guid, frame.Descriptor.OriginalClientGuid, frame.Descriptor.Ambient);
+        using var voice = new PooledArray<float>(frame.Voice.Length);
+        ApplyMicrophone(station, frame.Voice.Span, voice.Span);
+        _voiceLevel.Process(voice.Span);
+
         using var ambient = new PooledArray<float>(frame.Voice.Length);
-        _voiceLevel.Process(frame.Voice.Span);
-        _ambient.Render(frame.Descriptor.Ambient, _voiceLevel.RmsLinear, ambient.Span);
+        _ambient.Render(station, frame.Descriptor.Ambient, _voiceLevel.RmsLinear, ambient.Span);
 
         foreach (var receiver in frame.Descriptor.Receivers)
         {
@@ -81,7 +101,7 @@ internal sealed class ClientAudioProvider : IDisposable
             };
             try
             {
-                Fill(transmission.Audio.Span, receiver, frame.Voice.Span, ambient.Span);
+                Fill(transmission.Audio.Span, receiver, receiver.NoAudioEffects ? frame.Voice.Span : voice.Span, ambient.Span);
                 _pipelines[id] ??= new ClientTransmissionPipelineProvider(_context);
                 _pipelines[id].Process(transmission);
                 radio.AddTransmissionFrame(transmission);
@@ -91,6 +111,29 @@ internal sealed class ClientAudioProvider : IDisposable
                 Logger.Warn(e, $"Processing failure on {id}");
                 transmission.Dispose();
             }
+        }
+    }
+
+    private void ApplyMicrophone(StationModel station, ReadOnlySpan<float> voice, Span<float> result)
+    {
+        if (!ReferenceEquals(_station, station))
+        {
+            _station = station;
+            _voicePreMic = station.CreateVoicePreMicEffect();
+        }
+
+        voice.CopyTo(result);
+        var ratio = Math.Clamp(_context.Effects.EffectsRatio, 0f, 1f);
+        if (ratio >= 1f)
+        {
+            _voicePreMic.Process(result);
+        }
+        else if (ratio > 0f)
+        {
+            using var filtered = new PooledArray<float>(voice.Length);
+            voice.CopyTo(filtered.Span);
+            _voicePreMic.Process(filtered.Span);
+            WetDryBlend.Blend(voice, filtered.Span, ratio, result);
         }
     }
 
@@ -106,7 +149,7 @@ internal sealed class ClientAudioProvider : IDisposable
 
         // not on the intercom unless the player wants that, and never with MIDS
         var settings = _context.Effects;
-        if (settings.AmbientCockpitNoise && receiver.Modulation != Modulation.MIDS &&
+        if (!receiver.NoAudioEffects && settings.AmbientCockpitNoise && receiver.Modulation != Modulation.MIDS &&
             (receiver.Modulation != Modulation.INTERCOM || settings.AmbientCockpitIntercomNoise))
             TensorPrimitives.Add(voice, ambient, audio);
         else

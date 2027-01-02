@@ -20,6 +20,7 @@ public sealed class UDPListener : IDisposable
     private readonly Func<int> _port;
     private readonly Func<string, Task> _receive;
     private readonly CancellationTokenSource _stop = new();
+    private readonly TaskCompletionSource _opened = new(TaskCreationOptions.RunContinuationsAsynchronously);
     private bool _reported;
     private UdpClient? _socket;
 
@@ -30,6 +31,9 @@ public sealed class UDPListener : IDisposable
         _port = port;
         _receive = receive;
     }
+
+    /// <summary>Done when it can receive messages. Never, if it is disposed before.</summary>
+    public Task Opened => _opened.Task;
 
     /// <summary>The port is free again when this returns.</summary>
     public void Dispose()
@@ -77,6 +81,7 @@ public sealed class UDPListener : IDisposable
             try
             {
                 _socket = new UdpClient(new IPEndPoint(IPAddress.Any, port));
+                _opened.TrySetResult();
                 return true;
             }
             catch (Exception ex)

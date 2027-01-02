@@ -4,10 +4,12 @@ using NAudio.Dsp;
 namespace SRS.Audio.Dsp;
 
 /// <summary>
-/// Tracks a smoothed speech RMS level for a mono signal at a configurable sample rate.
+/// Tracks a smoothed RMS level for a mono signal at a configurable sample rate.
 /// Processing is sample-based and independent of caller block/frame sizes.
+/// Voice activity gating is optional: when enabled the tracker only follows
+/// detected speech; when disabled it follows any signal above the minimum level.
 /// </summary>
-internal sealed class SpeechRmsTracker
+internal sealed class AudioLevelTracker
 {
     private const float VadFrameMilliseconds = 20f;
 
@@ -20,9 +22,11 @@ internal sealed class SpeechRmsTracker
 
     private double _meanSquare;
     private float _rmsLinear;
+    private bool _hasLevel;
 
-    public SpeechRmsTracker(
+    public AudioLevelTracker(
         int sampleRate,
+        bool useVoiceActivity = false,
         float rmsWindowMs = 50f,
         float attackMs = 20f,
         float releaseMs = 1500f,
@@ -42,10 +46,13 @@ internal sealed class SpeechRmsTracker
         _minLevelLinear = (float)Math.Pow(10d, minLevelDb / 20d);
         _rmsCoefficient = (float)(1d - Math.Exp(-1d / (sampleRate * (rmsWindowMs / 1000d))));
 
-        _voiceActivity = new VoiceActivityDetector(sampleRate, VadFrameMilliseconds);
+        _voiceActivity = useVoiceActivity
+            ? new VoiceActivityDetector(sampleRate, VadFrameMilliseconds)
+            : null;
         _envelope = new EnvelopeFollower(attackMs, releaseMs, sampleRate);
 
-        PrimeVoiceActivity();
+        if (_voiceActivity != null)
+            PrimeVoiceActivity();
     }
 
     public int SampleRate => _sampleRate;
@@ -55,6 +62,8 @@ internal sealed class SpeechRmsTracker
     public float RmsDb => _rmsLinear > 0f
         ? Math.Max(20f * MathF.Log10(_rmsLinear), _minLevelDb)
         : _minLevelDb;
+
+    public bool HasLevel => _hasLevel;
 
     public void Process(ReadOnlySpan<float> samples)
     {
@@ -67,6 +76,7 @@ internal sealed class SpeechRmsTracker
         var voiceActivity = _voiceActivity;
         var envelope = _envelope;
         var level = _rmsLinear;
+        var hasLevel = _hasLevel;
 
         for (var i = 0; i < samples.Length; i++)
         {
@@ -74,22 +84,31 @@ internal sealed class SpeechRmsTracker
             var square = (double)sample * sample;
             meanSquare += coefficient * (square - meanSquare);
             var rms = MathF.Sqrt((float)Math.Max(0d, meanSquare));
-            var active = voiceActivity.Process(sample) && rms >= minLevel;
+            var voiceActive = voiceActivity == null || voiceActivity.Process(sample);
+            var active = voiceActive && rms >= minLevel;
             if (active)
+            {
                 level = envelope.ProcessRectified(rms);
+                hasLevel = true;
+            }
         }
 
         _meanSquare = meanSquare;
         _rmsLinear = level;
+        _hasLevel = hasLevel;
     }
 
     public void Reset()
     {
         _meanSquare = 0d;
         _rmsLinear = 0f;
+        _hasLevel = false;
         _envelope.Reset();
-        _voiceActivity.Reset();
-        PrimeVoiceActivity();
+        if (_voiceActivity != null)
+        {
+            _voiceActivity.Reset();
+            PrimeVoiceActivity();
+        }
     }
 
     private void PrimeVoiceActivity()

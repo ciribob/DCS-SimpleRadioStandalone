@@ -36,6 +36,7 @@
         <None Remove="Files\**" />
         <None Include="Files\AudioEffects\*.wav" Exclude="Files\AudioEffects\beep-*.wav" Pack="true" PackagePath="AudioEffects/" Visible="false" />
         <None Include="Files\RadioModels\*.json" Pack="true" PackagePath="RadioModels/" Visible="false" />
+        <None Include="Files\StationModels\*.json" Pack="true" PackagePath="StationModels/" Visible="false" />
         <None Update="SRS.Audio.targets" Pack="true" PackagePath="buildTransitive/;build/" />
     </ItemGroup>
 </Project>

@@ -48,7 +48,7 @@ public sealed class SRS
             SRSVersion.SetHost(typeof(SRS).Assembly);
 
             // push constants.
-            lua.Push(SRSVersion.Current);
+            lua.Push(SRSVersion.Full);
             lua.SetField(-2, "VERSION");
         }
         catch (Exception e)

@@ -91,7 +91,8 @@ public class ExternalAudioClient
             unitId = _options.UnitId,
             ambient = new Ambient
             {
-                abType = _options.AmbientCockpit.ToLowerInvariant().Trim(), vol = _options.AmbientCockpitVolume
+                abType = _options.AmbientCockpit.ToLowerInvariant().Trim(),
+                GainOffsetDB = _options.AmbientCockpitGainOffsetDb ?? Ambient.FromLegacyVolume(_options.AmbientCockpitVolume)
             }
         };
         radios.radios[1].freq = _frequencies[0];

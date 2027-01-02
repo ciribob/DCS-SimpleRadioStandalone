@@ -113,7 +113,7 @@ internal sealed class SessionAudioContext(ClientSession session) : IClientAudioC
             RadioBackgroundNoise = profile.RadioBackgroundNoise,
             NoiseGainDb = profile.NoiseGainDb,
             AmbientCockpitNoise = profile.AmbientCockpitNoise,
-            AmbientCockpitNoiseVolume = profile.AmbientCockpitNoiseVolume,
+            AmbientCockpitNoiseGainDb = profile.AmbientCockpitNoiseGainDb,
             AmbientCockpitIntercomNoise = profile.AmbientCockpitIntercomNoise,
             Balances = [.. Enumerable.Range(0, Constants.MAX_RADIOS).Select(profile.Balance)],
             RealisticRadioRxInterference = server.RealisticRadioRxInterference

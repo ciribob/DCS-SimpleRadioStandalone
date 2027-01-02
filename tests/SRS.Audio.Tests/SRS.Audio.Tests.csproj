@@ -18,5 +18,10 @@
         <!-- one cockpit is enough, all of them are large -->
         <None Include="../../src/SRS.Audio/Files/AudioEffects/Ambient/uh1.wav" Link="AudioEffects/Ambient/uh1.wav" CopyToOutputDirectory="PreserveNewest" />
     </ItemGroup>
+    <ItemGroup>
+        <!-- the default radios in the code have to be the same as these -->
+        <None Include="../../src/SRS.Audio/Files/RadioModels/arc210.json" Link="RadioModelReferences/arc210.json" CopyToOutputDirectory="PreserveNewest" />
+        <None Include="../../src/SRS.Audio/Files/RadioModels/WIP/intercom.json" Link="RadioModelReferences/intercom.json" CopyToOutputDirectory="PreserveNewest" />
+    </ItemGroup>
     <Import Project="../../src/ProgramFiles.props" />
 </Project>

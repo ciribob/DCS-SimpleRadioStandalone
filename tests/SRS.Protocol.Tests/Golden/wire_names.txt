@@ -4,7 +4,8 @@ server and clients.Client.Coalition: Int32
 server and clients.Client.AllowRecord: Boolean
 server and clients.Client.Seat: Int32
 server and clients.Client.RadioInfo.ambient.abType: String
-server and clients.Client.RadioInfo.ambient.vol: Single
+server and clients.Client.RadioInfo.ambient.vol: Number
+server and clients.Client.RadioInfo.ambient.gainOffsetdB: Number
 server and clients.Client.RadioInfo.iff.control: 0=COCKPIT, 1=OVERLAY, 2=DISABLED
 server and clients.Client.RadioInfo.iff.mic: Int32
 server and clients.Client.RadioInfo.iff.mode1: Int32
@@ -36,7 +37,8 @@ server and clients.Clients[].Coalition: Int32
 server and clients.Clients[].AllowRecord: Boolean
 server and clients.Clients[].Seat: Int32
 server and clients.Clients[].RadioInfo.ambient.abType: String
-server and clients.Clients[].RadioInfo.ambient.vol: Single
+server and clients.Clients[].RadioInfo.ambient.vol: Number
+server and clients.Clients[].RadioInfo.ambient.gainOffsetdB: Number
 server and clients.Clients[].RadioInfo.iff.control: 0=COCKPIT, 1=OVERLAY, 2=DISABLED
 server and clients.Clients[].RadioInfo.iff.mic: Int32
 server and clients.Clients[].RadioInfo.iff.mode1: Int32
@@ -71,7 +73,8 @@ client list for programs.Clients[].Coalition: Int32
 client list for programs.Clients[].AllowRecord: Boolean
 client list for programs.Clients[].Seat: Int32
 client list for programs.Clients[].RadioInfo.ambient.abType: String
-client list for programs.Clients[].RadioInfo.ambient.vol: Single
+client list for programs.Clients[].RadioInfo.ambient.vol: Number
+client list for programs.Clients[].RadioInfo.ambient.gainOffsetdB: Number
 client list for programs.Clients[].RadioInfo.iff.control: 0=COCKPIT, 1=OVERLAY, 2=DISABLED
 client list for programs.Clients[].RadioInfo.iff.mic: Int32
 client list for programs.Clients[].RadioInfo.iff.mode1: Int32
@@ -121,7 +124,8 @@ server presets.Name: String
 server presets.Frequency: Double
 
 radios from DCS.ambient.abType: String
-radios from DCS.ambient.vol: Single
+radios from DCS.ambient.vol: Number
+radios from DCS.ambient.gainOffsetdB: Number
 radios from DCS.capabilities.dcsPtt: Boolean
 radios from DCS.capabilities.dcsIFF: Boolean
 radios from DCS.capabilities.dcsRadioSwitch: Boolean
@@ -183,7 +187,8 @@ player from DCS.seat: Int32
 player from DCS.side: Int32
 
 state for programs.RadioInfo.ambient.abType: String
-state for programs.RadioInfo.ambient.vol: Single
+state for programs.RadioInfo.ambient.vol: Number
+state for programs.RadioInfo.ambient.gainOffsetdB: Number
 state for programs.RadioInfo.capabilities.dcsPtt: Boolean
 state for programs.RadioInfo.capabilities.dcsIFF: Boolean
 state for programs.RadioInfo.capabilities.dcsRadioSwitch: Boolean
@@ -241,12 +246,25 @@ state for programs.TunedClients[]: Int32
 state for programs.TransmitterNames: any names
 
 line of sight to DCS.id: String
-line of sight to DCS.lat: Double
-line of sight to DCS.lng: Double
-line of sight to DCS.alt: Double
+line of sight to DCS.seq: Int64
+line of sight to DCS.unitId: UInt32
+line of sight to DCS.position.alt: Double
+line of sight to DCS.position.lat: Double
+line of sight to DCS.position.lng: Double
 
 line of sight from DCS.id: String
-line of sight from DCS.los: Single
+line of sight from DCS.seq: Int64
+line of sight from DCS.clear: Boolean
+line of sight from DCS.edge: Double
+line of sight from DCS.myHeight: Double
+line of sight from DCS.otherHeight: Double
+line of sight from DCS.seaShare: Double
+line of sight from DCS.myPosition.alt: Double
+line of sight from DCS.myPosition.lat: Double
+line of sight from DCS.myPosition.lng: Double
+line of sight from DCS.theirPosition.alt: Double
+line of sight from DCS.theirPosition.lat: Double
+line of sight from DCS.theirPosition.lng: Double
 
 line of sight to LotATC.long1: Double
 line of sight to LotATC.lat1: Double

@@ -26,7 +26,6 @@ public class PlayerRadios
 
     public Ambient ambient = new()
     {
-        vol = 0.0f,
         abType = ""
     };
 
@@ -74,7 +73,6 @@ public class PlayerRadios
         latLng = new LatLngPosition();
         ambient = new Ambient
         {
-            vol = 1.0f,
             abType = ""
         };
         ptt = false;

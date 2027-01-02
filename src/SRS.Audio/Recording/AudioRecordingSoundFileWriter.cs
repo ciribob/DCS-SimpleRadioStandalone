@@ -69,7 +69,7 @@ internal sealed class AudioRecordingSoundFileWriter : AudioRecordingWriterBase
                 {
                     Title = tag,
                     TrackNumber = (i + 1).ToString(CultureInfo.InvariantCulture),
-                    Software = "SRS " + SRSVersion.Current,
+                    Software = "SRS " + SRSVersion.Full,
                     Date = now.ToUniversalTime().ToString("O", CultureInfo.InvariantCulture)
                 }
             }));

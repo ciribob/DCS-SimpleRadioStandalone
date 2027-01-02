@@ -37,7 +37,7 @@ public sealed class Microphone : IDisposable, ITransmissionFrameSink
         _session = session;
         _recording = recording;
         _send = send;
-        _own = new ClientAudioProvider(context, _ => this);
+        _own = new ClientAudioProvider(ShortGuid.Decode(session.Guid), context, _ => this);
         _denoiser.Configure(WaveFormat.CreateIeeeFloatWaveFormat(Constants.MIC_SAMPLE_RATE, 1));
     }
 

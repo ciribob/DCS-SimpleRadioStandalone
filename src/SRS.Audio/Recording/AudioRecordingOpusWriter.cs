@@ -26,7 +26,7 @@ internal class AudioRecordingOpusWriter : AudioRecordingWriterBase
         var sanitisedTime = string.Join("-", now.ToLocalTime().ToLongTimeString().Split(Path.GetInvalidFileNameChars()));
         var filePathBase = Path.Combine("Recordings", $"{sanitisedDate}-{sanitisedTime}");
 
-        var encodedBy = "SRS " + SRSVersion.Current;
+        var encodedBy = "SRS " + SRSVersion.Full;
         var trackTotal = Streams.Count.ToString();
         var dateStr = now.ToString("O", CultureInfo.InvariantCulture);
         for (var i = 0; i < Streams.Count; i++)

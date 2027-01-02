@@ -7,6 +7,7 @@ using NAudio.Effects;
 using NAudio.Wave;
 using NAudio.Wave.SampleProviders;
 using NLog;
+using SRS.Audio.Dsp;
 using SRS.Audio.Effects;
 using SRS.Audio.Noise;
 using SRS.Audio.RadioModels;
@@ -30,6 +31,16 @@ internal sealed class ClientEffectsPipeline
 
     private readonly GainEffect _gainEffect = new();
 
+    private readonly AudioLevelTracker _voiceLevel = new(
+        Constants.OUTPUT_SAMPLE_RATE,
+        useVoiceActivity: false,
+        rmsWindowMs: 50f,
+        attackMs: 20f,
+        releaseMs: 5000f,
+        minLevelDb: -60f);
+
+    private double _lastReceivedPowerDbm = Constants.DEFAULT_RECEIVED_POWER_DBM;
+
     public ClientEffectsPipeline(IClientAudioContext context)
     {
         _context = context;
@@ -42,6 +53,22 @@ internal sealed class ClientEffectsPipeline
     }
 
     private IDictionary<string, RxRadioModel> RxRadioModels { get; } = new Dictionary<string, RxRadioModel>();
+
+    private RxRadioModel ResolveEffectModel(string modelName, bool isIntercomLike, bool perRadioModel)
+    {
+        var key = isIntercomLike ? RadioModelFactory.Intercom
+            : perRadioModel ? RadioModelFactory.NormalizeName(modelName)
+            : string.Empty;
+        if (!RxRadioModels.TryGetValue(key, out var radioModel))
+        {
+            radioModel = key == RadioModelFactory.Intercom
+                ? _context.Sounds.Models.LoadRxOrDefaultIntercom(key)
+                : _context.Sounds.Models.LoadRxOrDefaultRadio(key);
+            RxRadioModels.Add(key, radioModel);
+        }
+
+        return radioModel;
+    }
 
     public int ProcessSegments(Span<float> audioOut, IReadOnlyList<TransmissionFrame> segments, ReadOnlySpan<float> ambientNoise, ReadOnlySpan<float> selfNoise, string modelName = null)
     {
@@ -92,13 +119,11 @@ internal sealed class ClientEffectsPipeline
             Mix(drySpan, capturedFMSegment.Audio.Span);
         }
 
-        //Get desire RadioModel
-        var desiredName = settings.PerRadioModelEffects && modelName != null ? modelName : string.Empty;
-        if (!RxRadioModels.TryGetValue(desiredName, out var radioModel))
-        {
-            radioModel = _context.Sounds.Models.LoadRxOrDefaultIntercom(desiredName);
-            RxRadioModels.Add(desiredName, radioModel);
-        }
+        // Resolve the receiver specification from the actual radio model,
+        // independent of whether per-radio effects are enabled.
+        var isIntercomLike = segments.Count > 0 && segments[0].Receiver.Modulation.IsIntercomLike();
+        var rxSpec = _context.Sounds.Models.GetRxSpec(isIntercomLike ? RadioModelFactory.Intercom : modelName);
+        var radioModel = ResolveEffectModel(modelName, isIntercomLike, settings.PerRadioModelEffects);
 
         // Increase noise volume based on SNR.
         var refPowerDbm = segments
@@ -107,15 +132,21 @@ internal sealed class ClientEffectsPipeline
             .DefaultIfEmpty(double.NaN)
             .Max();
 
+        if (double.IsFinite(refPowerDbm)) _lastReceivedPowerDbm = refPowerDbm;
+
         // the server can ask for no effects on its lobby frequencies: that is the voice as it is
         var withoutEffects = segments.Count > 0 && segments.All(s => s.Receiver.NoAudioEffects);
+
+        if (segments.Count > 0 && !withoutEffects) _voiceLevel.Process(drySpan);
+
+        var voiceReferenceRmsDb = _voiceLevel.HasLevel
+            ? _voiceLevel.RmsDb
+            : Math.Clamp(_context.Voices.IncomingAudioAGCTarget, -60, 0);
 
         var longestNoiseLength = Math.Max(ambientNoise.Length, selfNoise.Length);
         if (longestNoiseLength > 0 && !withoutEffects)
         {
-            // #TODO: Link to the AGC, compute per receiver over a long window.
-            var voiceReferenceRmsDb = Math.Clamp(_context.Voices.IncomingAudioAGCTarget, -60, 0); // dbFS, typ. speech
-            var noiseBaseGainDb = settings.NoiseGainDb + voiceReferenceRmsDb;
+            var noiseBaseGainDb = (double)settings.NoiseGainDb + voiceReferenceRmsDb;
 
             using var noiseBuffer = new PooledArray<float>(longestNoiseLength);
 
@@ -123,7 +154,7 @@ internal sealed class ClientEffectsPipeline
             {
                 var kTbDbm = ReceiverNoise.ThermalPowerDbm;
 
-                var ambientGainDb = noiseBaseGainDb + kTbDbm - (double.IsFinite(refPowerDbm) ? refPowerDbm : Constants.RX_SENSITIVITY_DBM);
+                var ambientGainDb = noiseBaseGainDb + kTbDbm - _lastReceivedPowerDbm;
                 var ambientLinearGain = (float)Decibels.DecibelsToLinear(ambientGainDb);
 
                 var adjustedAmbientNoise = noiseBuffer.Span.Slice(0, ambientNoise.Length);
@@ -133,18 +164,7 @@ internal sealed class ClientEffectsPipeline
 
             if (selfNoise.Length > 0)
             {
-                var selfAttenuationDb = radioModel.NoiseGain;
-                var attenuationDbm = -(refPowerDbm - Constants.RX_SENSITIVITY_DBM);
-                if (double.IsFinite(attenuationDbm))
-                {
-                    // Make sure we cannot 'gain' noise accidentally.
-                    attenuationDbm = Math.Min(0, attenuationDbm);
-
-                    // The previously set value acts as a floor - we cannot go below it.
-                    selfAttenuationDb = Math.Max((float)attenuationDbm, selfAttenuationDb);
-                }
-
-                var selfNoiseGainDb = noiseBaseGainDb + selfAttenuationDb;
+                var selfNoiseGainDb = noiseBaseGainDb + rxSpec.NoiseFloorDbm - _lastReceivedPowerDbm;
                 var adjustedSelfNoise = noiseBuffer.Span.Slice(0, selfNoise.Length);
                 var selfLinearGain = (float)Decibels.DecibelsToLinear(selfNoiseGainDb);
                 TensorPrimitives.Multiply(selfNoise, selfLinearGain, adjustedSelfNoise);
@@ -204,7 +224,7 @@ internal sealed class ClientEffectsPipeline
 
         // The carrier belongs to the radio that emitted this hop, not the original
         // creator of the audio, so a retransmission gets the retransmitter's error.
-        var hash = HashGuid(frame.Guid, emitterFrequencyErrorHashDomain);
+        var hash = frame.Guid.DeterministicHash(emitterFrequencyErrorHashDomain);
 
         // Box-Muller transform gives a center-weighted error population, bounded to
         // a realistic oscillator tolerance. Most transmitters are close to nominal,
@@ -219,25 +239,6 @@ internal sealed class ClientEffectsPipeline
         // once-per-second wrap.
         var errorHz = Math.Round(nominalFrequency * errorPpm * 1e-6, MidpointRounding.AwayFromZero);
         return nominalFrequency + errorHz;
-    }
-
-    private static ulong HashGuid(Guid guid, ulong domain)
-    {
-        Span<byte> bytes = stackalloc byte[16];
-        guid.TryWriteBytes(bytes);
-
-        var hash = 14695981039346656037UL ^ domain;
-        foreach (var value in bytes)
-        {
-            hash ^= value;
-            hash *= 1099511628211UL;
-        }
-
-        // SplitMix64 finalizer for good avalanche across all output bits.
-        hash += 0x9E3779B97F4A7C15UL;
-        hash = (hash ^ (hash >> 30)) * 0xBF58476D1CE4E5B9UL;
-        hash = (hash ^ (hash >> 27)) * 0x94D049BB133111EBUL;
-        return hash ^ (hash >> 31);
     }
 
     private static float EmitterModulationIndex(TransmissionFrame frame)

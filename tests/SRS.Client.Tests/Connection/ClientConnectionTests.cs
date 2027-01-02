@@ -39,7 +39,7 @@ public class ClientConnectionTests
 
         CollectionAssert.AreEquivalent(new[] { "Anna", "Ben" }, _client.Clients.Select(c => c.Name).ToArray());
         Assert.IsTrue(_client.Settings.LineOfSightEnabled);
-        Assert.AreEqual(SRSVersion.Current, _client.ServerVersion);
+        Assert.AreEqual(SRSVersion.Protocol, _client.ServerVersion);
         Assert.AreEqual("connected,client Anna,client Ben,settings", string.Join(",", _client.Events));
     }
 
@@ -316,7 +316,7 @@ public class ClientConnectionTests
         var sync = _client.Receive();
         Assert.AreEqual(MessageType.SYNC, sync.MsgType);
         Assert.AreEqual(Id("me"), sync.Client.ClientGuid);
-        Assert.AreEqual(SRSVersion.Current, sync.Version);
+        Assert.AreEqual(SRSVersion.Protocol, sync.Version);
         _client.WaitForEvent("connected");
     }
 

@@ -335,7 +335,7 @@ public class RadioRecordingTests
             case 3 when radio.modulation is Modulation.AM or Modulation.FM: radio.freq += 25000; break;
             case 4: message.iff.status = (Transponder.IFFStatus)random.Next(3); break;
             case 5: radio.enc = !radio.enc; break;
-            case 6: message.ambient.vol = random.Next(11) / 10f; break;
+            case 6: message.ambient.GainOffsetDB = Ambient.FromLegacyVolume(random.Next(11) / 10f); break;
         }
     }
 
@@ -363,7 +363,7 @@ public class RadioRecordingTests
             ["unit"] = $"{radios.unit}/{radios.unitId}/{radios.seat}/{radios.inAircraft}", ["ptt"] = $"{radios.ptt}",
             ["selected"] = $"{radios.selected}", ["control"] = $"{radios.control}", ["position"] = $"{radios.latLng}",
             ["simul"] = $"{radios.simultaneousTransmission}/{radios.simultaneousTransmissionControl}",
-            ["ambient"] = $"{radios.ambient.abType}/{radios.ambient.vol.ToString(CultureInfo.InvariantCulture)}",
+            ["ambient"] = $"{radios.ambient.abType}/{radios.ambient.GainOffsetDB?.ToString("0.###", CultureInfo.InvariantCulture)}",
             ["iff"] = JsonSerializer.Serialize(radios.iff, Json)
         };
         for (var i = 0; i < radios.radios.Length; i++)

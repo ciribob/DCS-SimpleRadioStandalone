@@ -12,7 +12,7 @@ namespace SRS.Adapters.DCS;
 /// </summary>
 internal sealed class DCSRadios
 {
-    [JsonPropertyName("ambient")] public Ambient Ambient { get; set; } = new() { vol = 0.0f, abType = "" };
+    [JsonPropertyName("ambient")] public Ambient Ambient { get; set; } = new();
 
     [JsonPropertyName("capabilities")] public DCSCapabilities Capabilities { get; set; }
 

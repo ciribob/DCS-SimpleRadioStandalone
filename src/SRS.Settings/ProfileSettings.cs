@@ -1,6 +1,8 @@
 ﻿using System;
 using System.Collections.Generic;
 using System.Collections.Immutable;
+using System.Globalization;
+using SRS.Protocol.Player;
 using SRS.Settings.Files;
 
 namespace SRS.Settings;
@@ -17,6 +19,8 @@ public sealed record ProfileSettings
 {
     private const string Section = "Client Settings";
     private const int Radios = 11; // the intercom and 10 radios
+    private const string AmbientGainKey = "AmbientCockpitNoiseEffectGainDb";
+    private const string AmbientVolumeKey = "AmbientCockpitNoiseEffectVolume";
 
     /// <summary>The names in the profile files.</summary>
     public static readonly SettingsMap<ProfileSettings> Map = CreateMap();
@@ -77,8 +81,8 @@ public sealed record ProfileSettings
     public float AmCollisionVolume { get; init; } = 1;
     public bool AmbientCockpitNoise { get; init; } = true;
 
-    /// <summary>Relative, as the volume it arrives with varies.</summary>
-    public float AmbientCockpitNoiseVolume { get; init; } = 1;
+    /// <summary>In dB, on top of how loud the sender says it is.</summary>
+    public float AmbientCockpitNoiseGainDb { get; init; }
 
     public bool AmbientCockpitIntercomNoise { get; init; }
 
@@ -93,6 +97,28 @@ public sealed record ProfileSettings
     public ProfileSettings WithBalance(int radio, float balance)
     {
         return Balance(radio) == balance ? this : this with { Balances = Balances.SetItem(radio, balance) };
+    }
+
+    /// <summary>
+    ///     Up to 2.5 the volume of the cockpit was a factor. Older versions add it again, so it only counts while the new value
+    ///     isn't there.
+    /// </summary>
+    internal static void TakeOverAmbientVolume(ConfigFile file)
+    {
+        if (file.Get(Section, AmbientVolumeKey) is not { } saved || file.Get(Section, AmbientGainKey) != null) return;
+
+        var gain = float.TryParse(saved, NumberStyles.Float, CultureInfo.InvariantCulture, out var volume) && float.IsFinite(volume)
+            ? GainOf(volume)
+            : 0f;
+        file.Set(Section, AmbientGainKey, gain.ToString(CultureInfo.InvariantCulture));
+        file.Remove(Section, AmbientVolumeKey);
+    }
+
+    private static float GainOf(float volume)
+    {
+        return volume <= 0f
+            ? Ambient.MinUserGainDb
+            : Math.Clamp((float)(20d * Math.Log10(volume)), Ambient.MinUserGainDb, Ambient.MaxUserGainDb);
     }
 
     private static SettingsMap<ProfileSettings> CreateMap()
@@ -150,8 +176,8 @@ public sealed record ProfileSettings
         m.Float(Section, "AMCollisionVolume", s => s.AmCollisionVolume, (s, v) => s with { AmCollisionVolume = v });
         m.Bool(Section, "AmbientCockpitNoiseEffect", s => s.AmbientCockpitNoise,
             (s, v) => s with { AmbientCockpitNoise = v });
-        m.Float(Section, "AmbientCockpitNoiseEffectVolume", s => s.AmbientCockpitNoiseVolume,
-            (s, v) => s with { AmbientCockpitNoiseVolume = v });
+        m.Float(Section, AmbientGainKey, s => s.AmbientCockpitNoiseGainDb,
+            (s, v) => s with { AmbientCockpitNoiseGainDb = v });
         m.Bool(Section, "AmbientCockpitIntercomNoiseEffect", s => s.AmbientCockpitIntercomNoise,
             (s, v) => s with { AmbientCockpitIntercomNoise = v });
 

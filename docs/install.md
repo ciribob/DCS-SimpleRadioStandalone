@@ -67,7 +67,7 @@ SRS no longer uses `Export.lua`. If an old version of SRS added a line to yours,
 
 ## Beta versions
 
-Turn on **Check for beta updates** in the [client settings](client/settings.md#miscellaneous), or run `SRS-AutoUpdater.exe -beta`.
+Turn on **Check for beta updates** in the [client settings](client/settings.md#miscellaneous), or run `SRS-AutoUpdater.exe -beta`. Their version has something after a hyphen, such as `2.6.0-rc.1`.
 
 ## Uninstall
 

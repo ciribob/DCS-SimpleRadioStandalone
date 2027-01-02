@@ -1,14 +1,12 @@
 ﻿using System;
 using System.Globalization;
 using SRS.Protocol.Player;
+using SRS.Radios.Itu;
 
 namespace SRS.Radios;
 
 public static class RadioCalculator
 {
-    /// <summary>What a radio receives while the server doesn't care about distance.</summary>
-    public const double DefaultReceivedPowerDbm = -60;
-
     public const double MHz = 1e6;
     public const double HF_FREQUENCY_LOS_IGNORED = 3e+7;
 
@@ -42,7 +40,7 @@ public static class RadioCalculator
     /// <summary>Along the surface of the earth, in m.</summary>
     public static double CalculateGroundDistance(LatLngPosition myLatLng, LatLngPosition clientLatLng)
     {
-        const double R = ItuP526Diffraction.EarthRadiusKm * 1e3; // meters
+        const double R = P526Diffraction.EarthRadiusKm * 1e3; // meters
         var φ1 = double.DegreesToRadians(myLatLng.lat);
         var φ2 = double.DegreesToRadians(clientLatLng.lat);
         var Δφ = double.DegreesToRadians(clientLatLng.lat - myLatLng.lat);

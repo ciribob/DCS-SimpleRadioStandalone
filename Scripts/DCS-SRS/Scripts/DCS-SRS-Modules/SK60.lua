@@ -50,14 +50,14 @@ local function exportRadioSK60(_data, SR)
         local _door = SR.getButtonPosition(38)
 
         if _door < 0.9 then 
-            _data.ambient = {vol = 0.3,  abType = 'sk60' }
+            _data.ambient = {gainOffsetdB = 6,  abType = 'sk60' }
         else
-            _data.ambient = {vol = 0.15,  abType = 'sk60' }
+            _data.ambient = {gainOffsetdB = 0,  abType = 'sk60' }
         end 
     
     else
         -- engine off
-        _data.ambient = {vol = 0, abType = 'sk60' }
+        _data.ambient = {abType = 'sk60' }
     end
 
     return _data

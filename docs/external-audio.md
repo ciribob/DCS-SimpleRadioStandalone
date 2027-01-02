@@ -48,7 +48,9 @@ DCS-SR-ExternalAudio.exe --file="C:\sounds\atis.ogg" --freqs=251.0 --modulations
 | `-v`, `--volume` | 0.0 to 1.0 | 1.0 |
 | `-L`, `--latitude`, `-O`, `--longitude` | Position of the transmitter, in degrees. It only matters if the server limits range or terrain | none |
 | `-A`, `--altitude` | Altitude in metres above sea level | 0 |
-| `--ambient`, `--ambientVolume` | Cockpit sound in the background, such as `uh1`, and its volume. You need both, because the volume is 0 by default | none |
+| `--ambient` | Cockpit sound in the background, such as `uh1`. You only hear it with one of the next two options | none |
+| `--ambientGainOffsetdB` | How much louder or quieter than usual it is, in dB. 0 is the usual volume of a cockpit | |
+| `--ambientVolume` | The same as a factor, for older scripts: 0.15 is the usual volume | 0 |
 | `--unitId` | ID of the unit that transmits. If it's an aircraft's, the crew hears intercom transmissions from it | 1000 |
 | `-R`, `--Record` | Whether players may record it | true |
 | `--model` | The radio it sounds like. SRS comes with `arc210`, and you can add [your own models](https://github.com/ciribob/DCS-SimpleRadioStandalone/blob/modernisation/phase1-tests/src/SRS.Audio/Files/RadioModels/HOWTO.md) | |

@@ -135,7 +135,9 @@
 97 GOT #98 Anna------------------ original=Anna------------------ unit=1 hops=1 audio=620009 on 243000000/AM/0
   PLAYED #98 from Anna------------------ original=Anna------------------ radio=7 243000000/AM key=0 decryptable=True volume=0.5 unit=1 power=-76.6 secondary=True plain=False ambient=Anna audio=620009
 98 GOT #99 Carl------------------ original=Carl------------------ unit=3 hops=0 audio=630009 on 251000400/AM/2, 251000400/AM/0, 30000000/AM/0
+  PLAYED #99 from Carl------------------ original=Carl------------------ radio=6 251000400/AM key=0 decryptable=True volume=0.75 unit=3 power=-76.8 secondary=False plain=False ambient= audio=630009
   PLAYED #99 from Carl------------------ original=Carl------------------ radio=1 30000000/AM key=0 decryptable=True volume=0.75 unit=3 power=-60 secondary=False plain=False ambient= audio=630009
+  PLAYED #99 from Carl------------------ original=Carl------------------ radio=8 251000400/AM key=2 decryptable=False volume=0.5 unit=3 power=-76.8 secondary=False plain=False ambient= audio=630009
 99 GOT #100 ME original=ME unit=2 hops=0 audio=640009 on 30000000/AM/1
   PLAYED #100 from ME original=ME radio=2 30000000/AM key=1 decryptable=True volume=1 unit=2 power=-60 secondary=False plain=False ambient= audio=640009
 100 GOT #101 Stranger-------------- original=Stranger-------------- unit=1 hops=2 audio=650009 on 251000400/AM/0, 30000000/AM/0
@@ -146,6 +148,7 @@
   PLAYED #104 from Carl------------------ original=Carl------------------ radio=2 30000000/AM key=1 decryptable=True volume=1 unit=2 power=-60 secondary=False plain=False ambient= audio=680009
 104 GOT #105 Anna------------------ original=Anna------------------ unit=3 hops=1 audio=690009 on 30000000/HAVEQUICK/2, 243000000/AM/0, 30000000/AM/0
   PLAYED #105 from Anna------------------ original=Anna------------------ radio=2 30000000/AM key=0 decryptable=True volume=0.25 unit=3 power=38 secondary=False plain=False ambient=Anna audio=690009
+  PLAYED #105 from Anna------------------ original=Anna------------------ radio=4 30000000/HAVEQUICK key=2 decryptable=False volume=0.25 unit=3 power=38 secondary=False plain=False ambient=Anna audio=690009
 105 GOT #106 ME original=ME unit=3 hops=1 audio=6A0009 on 30000000/AM/0, 243000000/AM/0, 100/INTERCOM/0
   PLAYED #106 from ME original=ME radio=2 30000000/AM key=0 decryptable=True volume=0.25 unit=3 power=-60 secondary=False plain=False ambient= audio=6A0009
 106 GOT #107 Carl------------------ original=Carl------------------ unit=2 hops=0 audio=6B0009 on 124800000/AM/0, 124800000/FM/2
@@ -157,6 +160,7 @@
   PLAYED #110 from Carl------------------ original=Carl------------------ radio=5 251000400/AM key=2 decryptable=True volume=1 unit=2 power=-87.4 secondary=False plain=False ambient=Carl audio=6E0009
 110 GOT #111 Dora------------------ original=Dora------------------ unit=1 hops=0 audio=6F0009 on 243000000/HAVEQUICK/2
 111 GOT #112 Anna------------------ original=Anna------------------ unit=2 hops=1 audio=700009 on 100/INTERCOM/0, 243000000/AM/2, 251000000/AM/0
+  PLAYED #112 from Anna------------------ original=Anna------------------ radio=5 251000000/AM key=0 decryptable=True volume=1 unit=2 power=19.6 secondary=False plain=False ambient=Anna audio=700009
 112 GOT #113 Dora------------------ original=Dora------------------ unit=2 hops=2 audio=710009 on 30000000/MIDS/1
 113 GOT #114 Dora------------------ original=Dora------------------ unit=3 hops=2 audio=720009 on 252000000/MIDS/1
 114 GOT #115 Anna------------------ original=Anna------------------ unit=2 hops=2 audio=730009 on 251000000/AM/0, 30000000/HAVEQUICK/1
@@ -236,11 +240,10 @@
 163 GOT #164 Anna------------------ original=Anna------------------ unit=1 hops=0 audio=A40009 on 100/INTERCOM/0
 164 GOT #165 Stranger-------------- original=Stranger-------------- unit=3 hops=0 audio=A50009 on 30000000/AM/2
 165 GOT #166 Dora------------------ original=Dora------------------ unit=2 hops=1 audio=A60009 on 251000000/AM/0, 251000400/HAVEQUICK/0
-  PLAYED #166 from Dora------------------ original=Dora------------------ radio=3 251000000/AM key=0 decryptable=True volume=0.75 unit=2 power=-83.2 secondary=False plain=False ambient=Dora audio=A60009
 166 GOT #167 Ben------------------- original=Ben------------------- unit=2 hops=0 audio=A70009 on 100/INTERCOM/0, 251000400/AM/0, 243000000/MIDS/0
 167 GOT #168 Dora------------------ original=Dora------------------ unit=1 hops=0 audio=A80009 on 100/INTERCOM/0, 243000000/MIDS/0, 5000000/MIDS/0
 168 GOT #169 Ben------------------- original=Ben------------------- unit=1 hops=2 audio=A90009 on 30000000/FM/1, 243000000/HAVEQUICK/0
-  PLAYED #169 from Ben------------------- original=Ben------------------- radio=6 243000000/HAVEQUICK key=0 decryptable=True volume=0 unit=1 power=-60 secondary=True plain=False ambient=Ben audio=A90009
+  PLAYED #169 from Ben------------------- original=Ben------------------- radio=6 243000000/HAVEQUICK key=0 decryptable=True volume=0 unit=1 power=-78 secondary=True plain=False ambient=Ben audio=A90009
 169 GOT #170 Dora------------------ original=Dora------------------ unit=1 hops=0 audio=AA0009 on 251000000/AM/0, 252000000/FM/0
 170 GOT #171 Dora------------------ original=Dora------------------ unit=2 hops=0 audio=AB0009 on 243000000/AM/0, 124800000/AM/0, 30000000/MIDS/0
   PLAYED #171 from Dora------------------ original=Dora------------------ radio=7 124800000/AM key=0 decryptable=True volume=1 unit=2 power=-60 secondary=False plain=False ambient= audio=AB0009
@@ -317,6 +320,7 @@
 226 GOT #227 Dora------------------ original=Dora------------------ unit=2 hops=1 audio=E30009 on 252000000/AM/0, 243000000/HAVEQUICK/0
 227 GOT #228 Carl------------------ original=Carl------------------ unit=3 hops=1 audio=E40009 on 251000000/HAVEQUICK/0, 100/INTERCOM/1, 243000000/HAVEQUICK/0
 228 GOT #229 Ben------------------- original=Ben------------------- unit=1 hops=2 audio=E50009 on 251000400/AM/0, 100/INTERCOM/2
+  PLAYED #229 from Ben------------------- original=Ben------------------- radio=4 251000400/AM key=0 decryptable=True volume=0.25 unit=1 power=19.6 secondary=False plain=False ambient= audio=E50009
 229 GOT #230 Anna------------------ original=Anna------------------ unit=1 hops=2 audio=E60009 on 252000000/FM/0, 124800000/FM/0, 30000000/HAVEQUICK/1
 230 GOT #231 Anna------------------ original=Anna------------------ unit=3 hops=0 audio=E70009 on 124800000/HAVEQUICK/0, 252000000/AM/0
 231 GOT #232 Carl------------------ original=Carl------------------ unit=2 hops=2 audio=E80009 on 5000000/AM/0, 252000000/MIDS/1, 30000000/AM/2
@@ -594,18 +598,15 @@
 414 GOT #415 Dora------------------ original=Dora------------------ unit=3 hops=2 audio=9F0109 on 100/INTERCOM/2
 415 GOT #416 Dora------------------ original=Dora------------------ unit=2 hops=1 audio=A00109 on 124800000/AM/1, 30000000/MIDS/1
 416 GOT #417 Ben------------------- original=Ben------------------- unit=1 hops=2 audio=A10109 on 251000000/MIDS/2, 251000400/AM/0, 124800000/AM/2
-  PLAYED #417 from Ben------------------- original=Ben------------------- radio=6 251000400/AM key=0 decryptable=True volume=0.75 unit=1 power=-83.2 secondary=False plain=False ambient=Ben audio=A10109
-  PLAYED #417 from Ben------------------- original=Ben------------------- radio=3 124800000/AM key=2 decryptable=False volume=0 unit=1 power=-77.1 secondary=False plain=False ambient=Ben audio=A10109
+  PLAYED #417 from Ben------------------- original=Ben------------------- radio=3 124800000/AM key=2 decryptable=False volume=0 unit=1 power=-93.2 secondary=False plain=False ambient=Ben audio=A10109
 417 GOT #418 Carl------------------ original=Carl------------------ unit=3 hops=0 audio=A20109 on 5000000/FM/0, 251000000/MIDS/0, 251000400/HAVEQUICK/2
   PLAYED #418 from Carl------------------ original=Carl------------------ radio=1 251000400/HAVEQUICK key=2 decryptable=False volume=0.25 unit=3 power=19.6 secondary=False plain=False ambient=Carl audio=A20109
 418 GOT #419 Ben------------------- original=Ben------------------- unit=2 hops=1 audio=A30109 on 251000400/HAVEQUICK/0, 100/INTERCOM/0, 252000000/HAVEQUICK/1
-  PLAYED #419 from Ben------------------- original=Ben------------------- radio=1 251000400/HAVEQUICK key=0 decryptable=True volume=0.25 unit=2 power=-83.2 secondary=False plain=False ambient=Ben audio=A30109
 419 GOT #420 Carl------------------ original=Carl------------------ unit=2 hops=1 audio=A40109 on 251000000/MIDS/1, 30000000/FM/0
 420 GOT #421 Dora------------------ original=Dora------------------ unit=1 hops=1 audio=A50109 on 30000000/MIDS/0, 100/INTERCOM/1, 30000000/AM/1
 421 GOT #422 Carl------------------ original=Carl------------------ unit=2 hops=0 audio=A60109 on 251000000/HAVEQUICK/0, 100/INTERCOM/1
   PLAYED #422 from Carl------------------ original=Carl------------------ radio=1 251000000/HAVEQUICK key=0 decryptable=True volume=0.25 unit=2 power=19.6 secondary=False plain=False ambient=Carl audio=A60109
 422 GOT #423 Ben------------------- original=Ben------------------- unit=1 hops=1 audio=A70109 on 5000000/AM/0, 243000000/AM/0
-  PLAYED #423 from Ben------------------- original=Ben------------------- radio=4 243000000/AM key=0 decryptable=True volume=0.5 unit=1 power=-82.9 secondary=False plain=False ambient=Ben audio=A70109
 423 GOT #424 Dora------------------ original=Dora------------------ unit=2 hops=1 audio=A80109 on 5000000/FM/0, 30000000/AM/0, 251000400/HAVEQUICK/2
   PLAYED #424 from Dora------------------ original=Dora------------------ radio=1 251000400/HAVEQUICK key=2 decryptable=False volume=0.25 unit=2 power=19.6 secondary=False plain=False ambient=Dora audio=A80109
 424 GOT #425 Dora------------------ original=Dora------------------ unit=1 hops=0 audio=A90109 on 252000000/HAVEQUICK/2
@@ -686,7 +687,6 @@
   PLAYED #472 from Carl------------------ original=Carl------------------ radio=1 124800000/AM key=0 decryptable=True volume=0.5 unit=3 power=-60 secondary=False plain=False ambient=Carl audio=D80109
   PLAYED #472 from Carl------------------ original=Carl------------------ radio=6 251000000/AM key=1 decryptable=False volume=0.25 unit=3 power=-60 secondary=False plain=False ambient=Carl audio=D80109
 472 GOT #473 Carl------------------ original=Carl------------------ unit=1 hops=0 audio=D90109 on 124800000/AM/0
-  PLAYED #473 from Carl------------------ original=Carl------------------ radio=3 124800000/AM key=0 decryptable=True volume=0.25 unit=1 power=-83.2 secondary=False plain=False ambient=Carl audio=D90109
 473 GOT #474 Dora------------------ original=Dora------------------ unit=2 hops=1 audio=DA0109 on 243000000/HAVEQUICK/0, 124800000/AM/2, 124800000/AM/1
   PLAYED #474 from Dora------------------ original=Dora------------------ radio=4 124800000/AM key=2 decryptable=False volume=0.75 unit=2 power=-81.9 secondary=False plain=False ambient=Dora audio=DA0109
 474 GOT #475 Ben------------------- original=Ben------------------- unit=2 hops=1 audio=DB0109 on 30000000/AM/0, 5000000/MIDS/0
@@ -725,7 +725,7 @@
 500 GOT #501 Carl------------------ original=Carl------------------ unit=3 hops=2 audio=F50109 on 251000400/HAVEQUICK/0, 5000000/MIDS/0, 30000000/MIDS/0
   PLAYED #501 from Carl------------------ original=Carl------------------ radio=6 30000000/MIDS key=0 decryptable=True volume=0.5 unit=3 power=Infinity secondary=False plain=False ambient=Carl audio=F50109
 501 GOT #502 Carl------------------ original=Carl------------------ unit=1 hops=2 audio=F60109 on 30000000/FM/0, 252000000/HAVEQUICK/2
-  PLAYED #502 from Carl------------------ original=Carl------------------ radio=4 252000000/HAVEQUICK key=2 decryptable=False volume=0 unit=1 power=-60 secondary=False plain=False ambient=Carl audio=F60109
+  PLAYED #502 from Carl------------------ original=Carl------------------ radio=4 252000000/HAVEQUICK key=2 decryptable=False volume=0 unit=1 power=-76 secondary=False plain=False ambient=Carl audio=F60109
 502 GOT #503 Ben------------------- original=Ben------------------- unit=2 hops=1 audio=F70109 on 252000000/HAVEQUICK/0, 30000000/MIDS/0
   PLAYED #503 from Ben------------------- original=Ben------------------- radio=6 30000000/MIDS key=0 decryptable=True volume=0.5 unit=2 power=Infinity secondary=False plain=False ambient=Ben audio=F70109
 503 GOT #504 Carl------------------ original=Carl------------------ unit=1 hops=1 audio=F80109 on 252000000/AM/2
@@ -756,9 +756,8 @@
 519 GOT #520 Stranger-------------- original=Stranger-------------- unit=2 hops=1 audio=080209 on 251000400/HAVEQUICK/0
 520 GOT #521 Ben------------------- original=Ben------------------- unit=3 hops=2 audio=090209 on 124800000/MIDS/0
 521 GOT #522 Carl------------------ original=Carl------------------ unit=3 hops=2 audio=0A0209 on 243000000/AM/2
-  PLAYED #522 from Carl------------------ original=Carl------------------ radio=9 243000000/AM key=2 decryptable=False volume=0.25 unit=3 power=-82.9 secondary=False plain=False ambient=Carl audio=0A0209
 522 GOT #523 Carl------------------ original=Carl------------------ unit=2 hops=2 audio=0B0209 on 252000000/MIDS/0, 243000000/HAVEQUICK/0, 124800000/AM/0
-  PLAYED #523 from Carl------------------ original=Carl------------------ radio=7 243000000/HAVEQUICK key=0 decryptable=True volume=0.25 unit=2 power=-82.9 secondary=True plain=False ambient=Carl audio=0B0209
+  PLAYED #523 from Carl------------------ original=Carl------------------ radio=6 124800000/AM key=0 decryptable=True volume=1 unit=2 power=-93.1 secondary=False plain=False ambient=Carl audio=0B0209
 523 GOT #524 Stranger-------------- original=Stranger-------------- unit=3 hops=0 audio=0C0209 on 251000400/AM/0, 251000000/HAVEQUICK/1
 524 GOT #525 Stranger-------------- original=Stranger-------------- unit=1 hops=0 audio=0D0209 on 30000000/AM/0, 251000400/HAVEQUICK/2, 243000000/AM/0
 525 GOT #526 Anna------------------ original=Anna------------------ unit=3 hops=2 audio=0E0209 on 243000000/AM/0, 251000400/HAVEQUICK/2, 100/INTERCOM/0
@@ -770,7 +769,7 @@
 529 GOT #530 Dora------------------ original=Dora------------------ unit=3 hops=2 audio=120209 on 252000000/AM/1, 251000000/AM/1
 530 GOT #531 Anna------------------ original=Anna------------------ unit=1 hops=0 audio=130209 on 5000000/FM/0, 251000400/AM/2, 251000400/AM/0
 531 GOT #532 Dora------------------ original=Dora------------------ unit=3 hops=2 audio=140209 on 251000000/HAVEQUICK/0
-  PLAYED #532 from Dora------------------ original=Dora------------------ radio=2 251000000/HAVEQUICK key=0 decryptable=False volume=0.75 unit=3 power=-60 secondary=False plain=False ambient=Dora audio=140209
+  PLAYED #532 from Dora------------------ original=Dora------------------ radio=2 251000000/HAVEQUICK key=0 decryptable=False volume=0.75 unit=3 power=-78.2 secondary=False plain=False ambient=Dora audio=140209
 532 GOT #533 Carl------------------ original=Carl------------------ unit=3 hops=2 audio=150209 on 30000000/AM/0, 30000000/AM/0, 5000000/AM/2
 533 GOT #534 Carl------------------ original=Carl------------------ unit=3 hops=2 audio=160209 on 252000000/AM/0, 5000000/HAVEQUICK/0, 243000000/FM/0
 534 GOT #535 Anna------------------ original=Anna------------------ unit=2 hops=2 audio=170209 on 124800000/FM/2, 252000000/MIDS/0
@@ -780,6 +779,7 @@
 538 GOT #539 Dora------------------ original=Dora------------------ unit=3 hops=1 audio=1B0209 on 124800000/AM/0
   PLAYED #539 from Dora------------------ original=Dora------------------ radio=6 124800000/AM key=0 decryptable=True volume=1 unit=3 power=25.6 secondary=False plain=False ambient=Dora audio=1B0209
 539 GOT #540 Anna------------------ original=Anna------------------ unit=2 hops=2 audio=1C0209 on 5000000/AM/0, 243000000/AM/2
+  PLAYED #540 from Anna------------------ original=Anna------------------ radio=6 243000000/AM key=2 decryptable=False volume=1 unit=2 power=-90.9 secondary=True plain=False ambient=Anna audio=1C0209
 540 GOT #541 Stranger-------------- original=Stranger-------------- unit=3 hops=1 audio=1D0209 on 251000000/AM/0, 124800000/AM/1
 541 GOT #542 Dora------------------ original=Dora------------------ unit=3 hops=2 audio=1E0209 on 100/INTERCOM/0
 542 GOT #543 Carl------------------ original=Carl------------------ unit=3 hops=0 audio=1F0209 on 251000400/FM/0, 100/INTERCOM/1, 30000000/MIDS/1
@@ -877,7 +877,6 @@ SENT #341 ME original=Anna------------------ unit=2 hops=2 audio=550109 on 100/I
 SENT #345 ME original=Ben------------------- unit=2 hops=1 audio=590109 on 124800000/AM/2, 251000400/HAVEQUICK/0
 SENT #350 ME original=Dora------------------ unit=2 hops=1 audio=5E0109 on 100/INTERCOM/0, 251000400/HAVEQUICK/0
 SENT #373 ME original=Ben------------------- unit=2 hops=1 audio=750109 on 252000000/AM/0, 100/MIDS/0, 243000000/AM/0
-SENT #419 ME original=Ben------------------- unit=2 hops=2 audio=A30109 on 124800000/AM/0, 243000000/MIDS/0
 SENT #422 ME original=Carl------------------ unit=2 hops=1 audio=A60109 on 124800000/AM/0, 243000000/MIDS/0
 SENT #448 ME original=Dora------------------ unit=3 hops=3 audio=C00109 on 251000000/FM/1, 100/AM/0, 100/MIDS/0
 SENT #454 ME original=Carl------------------ unit=2 hops=3 audio=C60109 on 243000000/AM/0, 251000400/MIDS/0

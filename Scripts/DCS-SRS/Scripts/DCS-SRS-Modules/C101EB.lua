@@ -125,14 +125,14 @@ local function exportRadioC101EB(_data, SR)
         local _doorRight = SR.getButtonPosition(301)
 
         if _doorLeft > 0.7 or _doorRight > 0.7 then 
-            _data.ambient = {vol = 0.3,  abType = 'c101' }
+            _data.ambient = {gainOffsetdB = 6,  abType = 'c101' }
         else
-            _data.ambient = {vol = 0.15,  abType = 'c101' }
+            _data.ambient = {gainOffsetdB = 0,  abType = 'c101' }
         end 
     
     else
         -- engine off
-        _data.ambient = {vol = 0, abType = 'c101' }
+        _data.ambient = {abType = 'c101' }
     end
 
     return _data;

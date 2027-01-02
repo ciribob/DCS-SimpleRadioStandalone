@@ -269,14 +269,14 @@ local function exportRadioAH64D(_data, SR)
         local _doorRight = SR.getButtonPosition(798)
 
         if _doorLeft > 0.3 or _doorRight > 0.3 then 
-            _data.ambient = {vol = 0.35,  abType = 'ah64' }
+            _data.ambient = {gainOffsetdB = 7.4,  abType = 'ah64' }
         else
-            _data.ambient = {vol = 0.15,  abType = 'ah64' }
+            _data.ambient = {gainOffsetdB = 0,  abType = 'ah64' }
         end 
     
     else
         -- engine off
-        _data.ambient = {vol = 0, abType = 'ah64' }
+        _data.ambient = {abType = 'ah64' }
     end
 
     for k,v in pairs(_iffSettings) do _data.iff[k] = v end -- IFF table overwrite

@@ -7,6 +7,7 @@ using System.Security.Principal;
 using System.Threading;
 using System.Threading.Tasks;
 using NLog;
+using NuGet.Versioning;
 using SRS.Protocol;
 
 namespace SRS.Updates;
@@ -19,23 +20,23 @@ public static class UpdaterChecker
 
     public static async Task<UpdateResult> CheckForUpdateAsync(bool checkForBetaUpdates)
     {
-        var currentVersion = Version.Parse(SRSVersion.Current);
+        var currentVersion = ReleaseChooser.ParseTag(SRSVersion.Full) ?? NuGetVersion.Parse(SRSVersion.Protocol);
 #if DEBUG
         return new()
         {
             Branch = "stable",
-            Version = currentVersion,
+            Version = SRSVersion.Full,
         };
 #else
         try
         {
             // GitHub can ask us to wait for up to an hour. Long enough for a slow connection: nothing waits for this
             using var enough = new CancellationTokenSource(MaximumWait);
-            var releases = await GitHubUpdater.GetAllReleasesAsync(null, SRSVersion.Current, cancellationToken: enough.Token)
+            var releases = await GitHubUpdater.GetAllReleasesAsync(null, SRSVersion.Protocol, cancellationToken: enough.Token)
                 .WaitAsync(enough.Token);
 
             return ReleaseChooser.Choose(currentVersion,
-                releases.Select(r => new PublishedRelease(r.TagName, r.Prerelease, r.HtmlUrl)), checkForBetaUpdates);
+                releases.Select(r => new PublishedRelease(r.TagName, r.Prerelease, r.HtmlUrl, r.Name)), checkForBetaUpdates);
         }
         catch (Exception ex)
         {
@@ -135,7 +136,8 @@ public struct UpdateResult
 {
     public bool UpdateAvailable { get; set; }
     public string Branch { get; set; }
-    public Version Version { get; set; }
+    /// <summary>Such as 2.6.0-rc.1.</summary>
+    public string? Version { get; set; }
     public string? Url { get; set; }
     public bool Beta { get; set; }
     public bool Error { get; set; }

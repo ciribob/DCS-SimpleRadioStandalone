@@ -25,7 +25,7 @@ public class NetworkMessageDecodeTests
     {
         var radio = new PlayerRadioData { unit = "UH-1H", unitId = unitId };
         radio.ambient.abType = "uh1";
-        radio.ambient.vol = 0.3f;
+        radio.ambient.GainOffsetDB = -6f;
         radio.iff.control = Transponder.IFFControlMode.COCKPIT;
         radio.iff.mode1 = 12;
         radio.iff.mode3 = 4321;

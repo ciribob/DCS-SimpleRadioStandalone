@@ -241,6 +241,7 @@ internal sealed class Installation
 
             DeleteDirectory(programPath + "\\Client\\AudioEffects\\Ambient");
             DeleteDirectory(programPath + "\\Client\\RadioModels");
+            DeleteDirectory(programPath + "\\Client\\StationModels");
             DeleteDirectory(programPath + "\\Client\\runtimes");
             DeleteFileIfExists(programPath + "\\Client\\awacs-radios.json");
             DeleteFileIfExists(programPath + "\\Client\\clientlog.txt");

@@ -95,5 +95,5 @@ Each fix would change what 2.5.0.0 does, so none is made yet.
 | 258 | After **Stop**, Instructor Mode still names the aircraft, and opening its list starts it again | **Decided and done:** the choice is cleared |
 | 259 | The LotATC export stops at about 155 players, because everybody goes into one UDP packet | Ask LotATC whether the list may be split |
 | 260 | A new gateway can't change somebody it added on a 2.5.0.0 server | Documented for authors. Work around it if a gateway needs it |
-| 261 | The updater only takes a beta whose release has "beta" in its **title**, but `release.yml` calls every release "Release x" | Put "beta" in the title of the beta by hand, or testers get the last stable version again |
+| 261 | The updater only takes a beta whose release has "beta" in its **title**, but `release.yml` calls every release "Release x" | **Fixed** on master (#1072): what counts is the version, such as `2.6.0-rc.1` |
 | 239 | A program that adds radios after joining isn't announced for up to 3 minutes. Not SRS itself | Fix, after the release |

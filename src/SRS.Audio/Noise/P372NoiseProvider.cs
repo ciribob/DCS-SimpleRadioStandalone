@@ -10,7 +10,7 @@ namespace SRS.Audio.Noise;
 
 // ITU-R P.372-18 7.1
 // Noise expressed as two half normal distributions, for the upper and lower deciles.
-internal class ITU_P372_18_NoiseProvider : INoiseProvider
+internal class P372NoiseProvider : INoiseProvider
 {
     public int SampleRate { get; init; }
 

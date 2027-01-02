@@ -200,7 +200,11 @@ local function exportRadioC130J30(_data, SR)
 
     _ambVolume = _ambVolume * ((_rampPos * _rampVolFactor) + 1)
 
-    _data.ambient = {vol = _ambVolume, abType = 'hercules' }
+    local _ambGainOffsetDb = nil
+    if _ambVolume > 0 then
+        _ambGainOffsetDb = 20 * math.log(_ambVolume / 0.15) / math.log(10)
+    end
+    _data.ambient = {gainOffsetdB = _ambGainOffsetDb, abType = 'hercules' }
 
     return _data
 end

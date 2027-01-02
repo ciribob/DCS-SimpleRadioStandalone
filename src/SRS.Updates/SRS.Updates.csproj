@@ -5,9 +5,11 @@
     </PropertyGroup>
     <ItemGroup>
         <InternalsVisibleTo Include="SRS.Client.Tests" />
+        <InternalsVisibleTo Include="SRS-AutoUpdater" />
     </ItemGroup>
     <ItemGroup>
         <PackageReference Include="NLog" />
+        <PackageReference Include="NuGet.Versioning" />
         <PackageReference Include="Octokit" />
     </ItemGroup>
     <ItemGroup>

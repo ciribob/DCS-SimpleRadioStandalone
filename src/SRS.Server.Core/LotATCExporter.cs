@@ -52,7 +52,7 @@ internal sealed class LotATCExporter(
 
     private ClientListExport Describe()
     {
-        var export = new ClientListExport { ServerVersion = SRSVersion.Current, Clients = [] };
+        var export = new ClientListExport { ServerVersion = SRSVersion.Protocol, Clients = [] };
         var firstSeats = new Dictionary<uint, PlayerRadioData>();
         var otherSeats = new Dictionary<uint, PlayerRadioData>();
 

@@ -258,7 +258,7 @@ public class ReceivedVoiceTests
             Context = new TestAudioContext(profile) { Voices = new ReceivedVoiceOptions { IncomingAudioAGC = agc } };
             Recording = new AudioRecordingManager(Context);
             _radio = new RadioMixingProvider(Radio, Context, Recording);
-            _voice = new ClientAudioProvider(Context, _ => _radio);
+            _voice = new ClientAudioProvider(SenderId, Context, _ => _radio);
         }
 
         public TestAudioContext Context { get; }

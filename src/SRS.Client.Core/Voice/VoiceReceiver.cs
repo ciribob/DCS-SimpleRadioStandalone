@@ -5,6 +5,7 @@ using System.Text;
 using System.Threading;
 using NLog;
 using SRS.Audio;
+using SRS.Audio.RadioModels;
 using SRS.Audio.Receiving;
 using SRS.Audio.ThirdParty.Speex;
 using SRS.Client.Net;
@@ -82,10 +83,10 @@ internal sealed class VoiceReceiver(
         if (transmitter is { Muted: true }) return; // neither played nor retransmitted
 
         var receiving = ReceiveDecision.Decide(packet, radios, session.Player.Side.LngLngPosition,
-            transmitter == null ? null : new Transmitter(transmitter.LatLngPosition, transmitter.LineOfSightLoss),
+            transmitter == null ? null : Place(transmitter),
             ReceiveDecision.BlockedRadios(radios, ptt.Radio, server.RealisticRadioTx),
             new ReceiveSettings(globalFrequencies, server.StrictRadioEncryption, server.LineOfSightEnabled,
-                server.DistanceLimitEnabled));
+                server.DistanceLimitEnabled, SensitivityOf));
         if (receiving.Count == 0) return;
 
         output.Play(new ClientAudio
@@ -103,6 +104,20 @@ internal sealed class VoiceReceiver(
         });
 
         Retransmit(packet, radios, receiving, server.RetransmissionNodeLimit, globalFrequencies);
+    }
+
+    /// <summary>Only what belongs to where our own position comes from counts.</summary>
+    private Transmitter Place(RemoteClient transmitter)
+    {
+        return session.Player.UsesPositionSource
+            ? new Transmitter(transmitter.LatLngPosition, transmitter.IsVisible != false)
+            : new Transmitter(transmitter.LatLngPosition, Terrain: transmitter.Terrain);
+    }
+
+    private double SensitivityOf(Radio radio)
+    {
+        return session.Sounds.Models
+            .GetRxSpec(radio.modulation.IsIntercomLike() ? RadioModelFactory.Intercom : radio.model).SensitivityDbm;
     }
 
     private static ClientAudioReceiver Describe(RadioReceivingPriority on, bool noEffects)

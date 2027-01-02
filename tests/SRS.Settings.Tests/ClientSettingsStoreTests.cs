@@ -344,6 +344,25 @@ public class ClientSettingsStoreTests
     }
 
     [TestMethod]
+    [DataRow("1", 0f)] // the default until 2.5.0.1
+    [DataRow("2", 6.0206f)]
+    [DataRow("0", -60f)]
+    [DataRow("0.0001", -60f)]
+    [DataRow("1000", 20f)]
+    [DataRow("loud", 0f)]
+    public void TheCockpitVolumeOfOlderVersionsIsConverted(string saved, float expected)
+    {
+        Write("default.cfg", $"[Client Settings]\nAmbientCockpitNoiseEffectVolume={saved}\n");
+        using (var store = NewStore()) Assert.AreEqual(expected, store.Profiles.Current.AmbientCockpitNoiseGainDb, 0.001f);
+        Assert.DoesNotContain("AmbientCockpitNoiseEffectVolume", Read("default.cfg"));
+
+        // an older version that is used again adds the old value, which mustn't replace the new one
+        using (var store = NewStore()) store.Profiles.Update(s => s with { AmbientCockpitNoiseGainDb = -12 });
+        Write("default.cfg", Read("default.cfg") + "AmbientCockpitNoiseEffectVolume=1\n");
+        using (var store = NewStore()) Assert.AreEqual(-12f, store.Profiles.Current.AmbientCockpitNoiseGainDb);
+    }
+
+    [TestMethod]
     [DataRow("14000", -8)] // the default until 2.5.0.0
     [DataRow("20000", -5)]
     [DataRow("1000", -31)]

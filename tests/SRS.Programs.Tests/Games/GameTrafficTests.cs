@@ -183,19 +183,66 @@ public class GameTrafficTests
         Assert.IsTrue(asked.All(json => json.EndsWith("\n")));
         var requests = asked.Select(json => JsonDocument.Parse(json).RootElement.EnumerateArray().ToList()).ToList();
         CollectionAssert.AreEquivalent(new[] { 10, 2 }, requests.Select(r => r.Count).ToList());
-        Assert.AreEqual("""{"id":"ID","lat":41.7,"lng":44.8,"alt":500}""",
-            requests[0][0].GetRawText().Replace(requests[0][0].GetProperty("id").GetString()!, "ID"));
+        Assert.AreEqual("""{"id":"ID","seq":1,"unitId":0,"position":{"alt":500,"lat":41.7,"lng":44.8}}""",
+            requests.SelectMany(r => r).Single(r => r.GetProperty("seq").GetInt64() == 1).GetRawText()
+                .Replace(requests[0][0].GetProperty("id").GetString()!, "ID"));
         CollectionAssert.AreEquivalent(Enumerable.Range(0, 12).Select(i => $"client-{i:00}-------------").ToList(),
             requests.SelectMany(r => r).Select(r => r.GetProperty("id").GetString()).ToList());
     }
 
     [TestMethod]
-    public void TheAnswerFromDCSSetsTheTerrainLoss()
+    public void DCSSaysWhatIsInBetween()
     {
         using var game = new GameDriver();
         var client = GameDriver.OtherClient("Anna", Tbilisi);
-        game.LineOfSight("""[{"id":"gone","los":1},{"id":"Anna------------------","los":0.25}]""", () => client.LineOfSightLoss > 0);
-        Assert.AreEqual(0.25f, client.LineOfSightLoss);
+        game.Player.Side.LngLngPosition = new LatLngPosition { lat = 42, lng = 42, alt = 100 };
+        GameDriver.Server("LOS_ENABLED", "true");
+
+        var first = Asked();
+        game.LineOfSight($$$"""
+            [{"id":"gone","seq":1,"clear":true},
+             {"id":"{{{client.ClientGuid}}}","seq":{{{first}}},"clear":false,"edge":1.5,"myHeight":20,"otherHeight":30,"seaShare":0.25,
+              "myPosition":{"lat":42,"lng":42,"alt":101},"theirPosition":{"lat":41.7,"lng":44.8,"alt":502}}]
+            """, () => client.Terrain != null);
+        Assert.AreEqual(new GroundPath(1.5, 20, 30, 0.25), client.Terrain!.Ground);
+        Assert.AreEqual(101, client.Terrain.MyPosition!.alt);
+        Assert.AreEqual(502, client.Terrain.TheirPosition!.alt);
+
+        // it asks again at once. An answer to an older question doesn't count
+        var second = Asked();
+        Assert.IsGreaterThan(first, second);
+        game.LineOfSight(Clear(second), () => client.Terrain.Ground == null);
+        var third = Asked();
+        client.Terrain = null;
+        for (var i = 0; i < 3; i++) game.LineOfSight(Clear(second), () => true);
+        Thread.Sleep(100);
+        Assert.IsNull(client.Terrain);
+        game.LineOfSight(Clear(third), () => client.Terrain != null);
+
+        // nothing old is left when it no longer matters
+        GameDriver.Server("LOS_ENABLED", "false");
+        Assert.IsTrue(SpinWait.SpinUntil(() => client.Terrain == null, 5000));
+
+        long Asked() => JsonDocument.Parse(GameDriver.Receive(game.DCSLineOfSight)).RootElement[0].GetProperty("seq").GetInt64();
+        string Clear(long number) => $$"""[{"id":"{{client.ClientGuid}}","seq":{{number}},"clear":true,"seaShare":1} ]""";
+    }
+
+    [TestMethod]
+    public void DCSIsNotAskedAboutThoseNobodyCouldHear()
+    {
+        using var game = new GameDriver();
+        game.Player.Side.LngLngPosition = new LatLngPosition { lat = 42, lng = 42, alt = 100 };
+        game.Player.Side.side = 2;
+        GameDriver.OtherClient("red", Tbilisi).Coalition = 1;
+        GameDriver.OtherClient("far", new LatLngPosition { lat = -40, lng = 10, alt = 100 }).Coalition = 2;
+        GameDriver.OtherClient("blue", new LatLngPosition { lat = 42.1, lng = 42.2, alt = 100 }).Coalition = 2;
+        GameDriver.Server("COALITION_AUDIO_SECURITY", "true");
+        GameDriver.Server("DISTANCE_ENABLED", "true");
+        GameDriver.Server("LOS_ENABLED", "true");
+
+        var asked = JsonDocument.Parse(GameDriver.Receive(game.DCSLineOfSight)).RootElement.EnumerateArray()
+            .Select(request => request.GetProperty("id").GetString()![..4]).ToList();
+        CollectionAssert.AreEqual(new[] { "blue" }, asked);
     }
 
     [TestMethod]
@@ -246,8 +293,8 @@ public class GameTrafficTests
             """{"long1":39,"lat1":45,"alt1":84,"lat2":41.7,"long2":44.8,"alt2":500,"clientId":"Anna------------------"}""" + "\n",
             GameDriver.Receive(game.LotATCLineOfSight));
 
-        game.LotATC("""{"los":{"clientId":"Anna------------------","see":false}}""", () => client.LineOfSightLoss == 1);
-        game.LotATC("""{"los":{"clientId":"Anna------------------","see":true}}""", () => client.LineOfSightLoss == 0);
+        game.LotATC("""{"los":{"clientId":"Anna------------------","see":false}}""", () => client.IsVisible == false);
+        game.LotATC("""{"los":{"clientId":"Anna------------------","see":true}}""", () => client.IsVisible == true);
     }
 
     [TestMethod]

@@ -90,8 +90,10 @@ public class RadioEffectsTests
         var context = new TestAudioContext(Quiet with { EffectsRatio = 0 });
         context.Effects = context.Effects with { RealisticRadioRxInterference = true };
         var audio = new float[BufferLength];
-        new ClientEffectsPipeline(context).ProcessSegments(audio,
-            [Caller(firstPower, 0.1f), Caller(secondPower, 0.3f)], [], []);
+        var pipeline = new ClientEffectsPipeline(context);
+        // effects that are off fade out at first
+        for (var i = 0; i < 10; i++)
+            pipeline.ProcessSegments(audio, [Caller(firstPower, 0.1f), Caller(secondPower, 0.3f)], [], []);
         Assert.AreEqual(firstPower > secondPower ? 0.1f : 0.3f, audio[100], 0.001f);
 
         TransmissionFrame Caller(double power, float level)
@@ -133,7 +135,7 @@ public class RadioEffectsTests
         double Noise(double power, double frequency = 251e6)
         {
             var context = new TestAudioContext(Quiet with { EffectsRatio = 0 });
-            var atmosphere = new ITU_P372_18_NoiseProvider { SampleRate = 48000 };
+            var atmosphere = new P372NoiseProvider { SampleRate = 48000 };
             var pipeline = new ClientEffectsPipeline(context);
             var noise = new float[BufferLength];
             var audio = new float[BufferLength];

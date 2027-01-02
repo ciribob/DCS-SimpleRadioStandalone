@@ -45,9 +45,9 @@ public class InstallationTests
     public void AnUpdateReplacesTheProgramsAndKeepsWhatIsTheUsers()
     {
         string[] kept = ["Server/server.cfg", "Server/banned.txt", "Client/global.cfg", "Client/F14.cfg", "Client/FavouriteServers.csv",
-            "Client/AN-ARC164.txt", "Client/RadioModelsCustom/mine.json"];
+            "Client/AN-ARC164.txt", "Client/RadioModelsCustom/mine.json", "Client/StationModelsCustom/mine.json"];
         string[] replaced = ["Server/SRS-Server.exe", "Server/file.txt", "SRS-AutoUpdater.exe", "Client/file.txt"];
-        string[] gone = ["Client/RadioModels/old.json", "Client/AudioEffects/Ambient/old.wav", "ExternalAudio/old.dll"];
+        string[] gone = ["Client/RadioModels/old.json", "Client/StationModels/old.json", "Client/AudioEffects/Ambient/old.wav", "ExternalAudio/old.dll"];
         foreach (var file in kept.Concat(replaced).Concat(gone)) Write(Path.Combine(_srs, file), "old");
 
         _installation.InstallProgram(_srs);

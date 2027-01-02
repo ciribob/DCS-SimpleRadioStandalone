@@ -33,6 +33,6 @@ public static class ClientLog
             LogManager.Configuration = config;
         }
 
-        LogManager.GetCurrentClassLogger().Info($"SRS Client {SRSVersion.Current}, arguments: {string.Join(' ', args)}");
+        LogManager.GetCurrentClassLogger().Info($"SRS Client {SRSVersion.Full}, arguments: {string.Join(' ', args)}");
     }
 }

@@ -40,7 +40,7 @@ public partial class App : Application
 
         MainWindow = new ServerWindows(_server).Main;
         MainWindow.Show();
-        LogManager.GetCurrentClassLogger().Info("DCS-SRS Server Running - " + SRSVersion.Current);
+        LogManager.GetCurrentClassLogger().Info("DCS-SRS Server Running - " + SRSVersion.Full);
 
         await _server.CheckForUpdateAsync();
     }

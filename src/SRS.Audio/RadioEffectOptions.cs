@@ -34,8 +34,8 @@ internal sealed record RadioEffectOptions
     // --- the cockpit behind the voice
     public bool AmbientCockpitNoise { get; init; } = true;
 
-    /// <summary>Relative, as the volume it arrives with varies.</summary>
-    public float AmbientCockpitNoiseVolume { get; init; } = 1;
+    /// <summary>In dB, on top of how loud the sender says it is.</summary>
+    public float AmbientCockpitNoiseGainDb { get; init; }
 
     public bool AmbientCockpitIntercomNoise { get; init; }
 

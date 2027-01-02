@@ -17,12 +17,15 @@ namespace SRS.Client.Core.Voice;
 public sealed class VoiceMixer : IVoiceOutput
 {
     private const int MaxSenders = 500;
+    private static readonly TimeSpan ErrorInterval = TimeSpan.FromSeconds(5);
+    private static readonly Logger Logger = LogManager.GetCurrentClassLogger();
     private readonly IClientAudioContext _context;
     private readonly MixingSampleProvider _mix;
     private readonly RadioMixingProvider[] _radios = new RadioMixingProvider[Constants.MAX_RADIOS];
     private readonly PanningSampleProvider[] _panned = new PanningSampleProvider[Constants.MAX_RADIOS];
     private readonly ConcurrentDictionary<Guid, ClientAudioProvider> _senders = new();
     private readonly VolumeSampleProviderWithPeak _volume;
+    private long _lastError;
 
     internal VoiceMixer(IClientAudioContext context, AudioRecordingManager recording)
     {
@@ -59,7 +62,7 @@ public sealed class VoiceMixer : IVoiceOutput
         if (!_senders.TryGetValue(audio.OriginalClientGuid, out var sender))
         {
             if (_senders.Count >= MaxSenders) RemoveLongestSilent();
-            sender = new ClientAudioProvider(_context, FindRadio);
+            sender = new ClientAudioProvider(audio.OriginalClientGuid, _context, FindRadio);
             _senders[audio.OriginalClientGuid] = sender;
         }
 
@@ -94,7 +97,19 @@ public sealed class VoiceMixer : IVoiceOutput
     /// <summary>Before every stretch of sound: everyone hands out as much, to all radios at once.</summary>
     private void Tick(TimeSpan duration)
     {
-        foreach (var sender in _senders.Values) sender.Tick(duration);
+        foreach (var sender in _senders)
+            try
+            {
+                sender.Value.Tick(duration);
+            }
+            catch (Exception ex)
+            {
+                // the others go on. It could happen for every buffer
+                if (MonotonicClock.Ticks - _lastError < ErrorInterval.Ticks) continue;
+                _lastError = MonotonicClock.Ticks;
+                Logger.Error(ex, $"Audio processing failed for client {sender.Key}");
+            }
+
         var effects = _context.Effects;
         for (var i = 0; i < _radios.Length; i++) _panned[i].Pan = Math.Clamp(effects.Balance(i), -1f, 1f);
     }

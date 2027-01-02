@@ -21,6 +21,7 @@ The client keeps its files in the folder it's started from, which is normally th
 | `Recordings\` | [Recordings](recording.md) |
 | `AudioEffects\` | Tones, and the cockpit sounds in `Ambient` |
 | `RadioModels\` | How each type of radio sounds. Put your own in `RadioModelsCustom\`, see [How a radio sounds](../developers/index.md#how-a-radio-sounds) |
+| `StationModels\` | How the microphone in each type of cockpit sounds. Put your own in `StationModelsCustom\` |
 
 To move SRS to another PC, copy the `.cfg` and `.csv` files, your channel lists and `awacs-radios-custom.json`.
 

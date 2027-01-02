@@ -35,6 +35,13 @@ internal class CachedEffectProvider : ISampleProvider
     public bool Active => Enabled && _effect is { Loaded: true, AudioEffectFloat.Length: > 0 };
 
 
+    /// <summary>Where to go on, from any number.</summary>
+    public void Seek(int sampleOffset)
+    {
+        var length = _effect.AudioEffectFloat?.Length ?? 0;
+        Position = length > 0 ? (sampleOffset % length + length) % length : 0;
+    }
+
     private int Position { get; set; } = 0;
 
 

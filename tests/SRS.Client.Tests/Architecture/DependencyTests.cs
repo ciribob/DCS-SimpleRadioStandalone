@@ -75,7 +75,8 @@ public class DependencyTests
     [TestMethod]
     public void UpdatesDependOnlyOnTheProtocol()
     {
-        AssertDependsOnlyOn(typeof(ReleaseChooser), "SRS.Updates", "SRS.Protocol", "NLog", "Octokit");
+        AssertDependsOnlyOn(typeof(ReleaseChooser), "SRS.Updates", "SRS.Protocol", "NLog", "NuGet.Versioning",
+            "Octokit");
     }
 
     [TestMethod]

@@ -82,6 +82,7 @@ All mods share the same global variables. Make your functions and variables `loc
 2. If needed, add
    - a **cockpit sound**: a WAV file with a lower-case name, 48 kHz, 16 bit, mono, in `src\SRS.Audio\Files\AudioEffects\Ambient`
    - a **radio model** in `src\SRS.Audio\Files\RadioModels`, and its name in `SR.RadioModels`
+   - a **station model** in `src\SRS.Audio\Files\StationModels`, if its cockpit or microphone should sound different from that of a modern jet
 3. Format it with [StyLua](https://github.com/JohnnyMorganz/StyLua) 2.1.0: `stylua .`
 4. Open a pull request on [GitHub](https://github.com/ciribob/DCS-SimpleRadioStandalone/pulls). Say what you tested in DCS: each radio, guard, push-to-talk and radio switch, and each seat.
 
@@ -176,7 +177,7 @@ Your script receives `_data`, already filled with sensible defaults, and returns
 | `intercomHotMic` | true while the hot mic is on |
 | `capabilities` | What [**?** in the overlay shows](#what--shows) |
 | `iff` | The transponder, see below |
-| `ambient` | `{ vol = 0.2, abType = "f15" }`: the cockpit sound that others hear. `abType` is the name of the sound file. It can contain letters, digits, `-` and `_` |
+| `ambient` | `{ gainOffsetdB = 0, abType = "f15" }`: the cockpit sound that others hear. `gainOffsetdB` is how much louder than usual it is, in dB, such as 7 with the canopy open. Leave it out while the engine is off. Scripts with the older `vol = 0.15` still work. `abType` is the name of the sound file. It can contain letters, digits, `-` and `_` |
 
 ### What ? shows
 

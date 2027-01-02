@@ -1,0 +1,72 @@
+{
+  "version": 1,
+  "ambient": "fa18",
+  "voicePreMic": {
+    "$type": "chain",
+    "effects": [
+      {
+        "$type": "filters",
+        "filters": [
+          {
+            "$type": "highpass",
+            "frequency": 1700,
+            "q": 0.53
+          },
+          {
+            "$type": "peak",
+            "frequency": 1000,
+            "q": 1.2,
+            "gain": 8
+          },
+          {
+            "$type": "peak",
+            "frequency": 2801,
+            "q": 0.5,
+            "gain": 5
+          },
+          {
+            "$type": "peak",
+            "frequency": 2600,
+            "q": 1.0,
+            "gain": -2
+          },
+          {
+            "$type": "lowpass",
+            "frequency": 5538,
+            "q": 0.707
+          }
+        ]
+      }
+    ]
+  },
+  "ambientPreMic": {
+    "$type": "chain",
+    "effects": [
+      {
+        "$type": "equalizer",
+        "bands": [
+          {
+            "type": "highpass",
+            "frequency": 40,
+            "q": 0.707
+          },
+          {
+            "type": "peaking",
+            "frequency": 1200,
+            "q": 0.7,
+            "gainDb": -9
+          },
+          {
+            "type": "lowpass",
+            "frequency": 2500,
+            "q": 0.707
+          }
+        ]
+      },
+      {
+        "$type": "gain",
+        "gain": -6
+      }
+    ]
+  }
+}

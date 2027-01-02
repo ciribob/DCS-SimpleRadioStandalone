@@ -31,6 +31,7 @@ Project("{2150E333-8FDC-42A3-9474-1A3956D46DE8}") = "Solution Items", "Solution 
 		Scripts\Hooks\DCS-SRS-hook.lua = Scripts\Hooks\DCS-SRS-hook.lua
 		Scripts\DCS-SRS\UI\DCS-SRS-Overlay.dlg = Scripts\DCS-SRS\UI\DCS-SRS-Overlay.dlg
 		Scripts\DCS-SRS\Scripts\DCS-SRS-OverlayGameGUI.lua = Scripts\DCS-SRS\Scripts\DCS-SRS-OverlayGameGUI.lua
+		Scripts\DCS-SRS\Scripts\DCS-SRS-LineOfSightHook.lua = Scripts\DCS-SRS\Scripts\DCS-SRS-LineOfSightHook.lua
 		Scripts\DCS-SRS\Scripts\DCS-SRSGameGUI.lua = Scripts\DCS-SRS\Scripts\DCS-SRSGameGUI.lua
 		Scripts\DCS-SRS\entry.lua = Scripts\DCS-SRS\entry.lua
 		global.json = global.json

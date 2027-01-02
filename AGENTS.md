@@ -94,6 +94,9 @@ reference run `dotnet restore --force-evaluate` and commit the updated lock file
 - Tests use MSTest (`[TestClass]` / `[TestMethod]`) in `DCS-SR-CommonTests`.
 - Lua is formatted with StyLua 2.1.0 (`.stylua.toml`: 4 spaces, double quotes). CI formats
   `Scripts/` after merges; run `stylua .` before submitting Lua changes.
+- In DCS Lua scripts, measure elapsed time and frame budgets with `DCS.getRealTime()`. It has
+  sub-millisecond resolution; LuaSocket's `socket.gettime()` does not provide enough resolution
+  in DCS.
 - Do not commit local config (`default.cfg`, `global.cfg`) or anything under `install-build/`.
 - Keep commit subjects short and imperative; PRs are squash-merged with the PR number.
 

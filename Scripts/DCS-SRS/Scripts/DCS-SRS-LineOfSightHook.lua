@@ -10,10 +10,8 @@ local terrain = require("terrain")
 
 local LOS = {}
 
-LOS.RECEIVE_PORT = 9086
-LOS.SEND_TO_PORT = 9085
+LOS.PORT = 9086
 LOS.FRAME_BUDGET = 0.001 -- seconds of simulation-frame time to spend on LOS checks
-LOS.unicast = true -- DONT CHANGE THIS
 
 function LOS.log(str)
     log.write("SRS-LOS", log.INFO, str)
@@ -34,8 +32,7 @@ if terrain ~= nil then
 end
 
 local _running = false
-local _sendSocket = nil
-local _receiveSocket = nil
+local _socket = nil
 local _queue = {}
 local _active = nil
 local _lastRidges = {}
@@ -212,7 +209,8 @@ local function losBuildResult(ridges, me, other)
     }
 end
 
-local function losSendResult(request, result)
+local function losSendResult(active, result)
+    local request = active.request
     local payload = {
         id = request.id,
         seq = request.seq,
@@ -230,16 +228,12 @@ local function losSendResult(request, result)
     end
 
     local byteData = net.lua2json({ payload }) .. " \n"
-    if LOS.unicast then
-        socket.try(_sendSocket:sendto(byteData, "127.0.0.1", LOS.SEND_TO_PORT))
-    else
-        socket.try(_sendSocket:sendto(byteData, "127.255.255.255", LOS.SEND_TO_PORT))
-    end
+    socket.try(_socket:sendto(byteData, active.ip, active.port))
 end
 
 local function losDrainRequests()
     while true do
-        local received = _receiveSocket:receive()
+        local received, ip, port = _socket:receivefrom()
         if not received then
             return
         end
@@ -247,16 +241,17 @@ local function losDrainRequests()
         if decoded then
             for _, request in ipairs(decoded) do
                 if request.id and request.seq then
+                    local entry = { request = request, ip = ip, port = port }
                     local replaced = false
                     for i, queued in ipairs(_queue) do
-                        if queued.id == request.id then
-                            _queue[i] = request
+                        if queued.request.id == request.id then
+                            _queue[i] = entry
                             replaced = true
                             break
                         end
                     end
                     if not replaced then
-                        _queue[#_queue + 1] = request
+                        _queue[#_queue + 1] = entry
                     end
                 end
             end
@@ -284,12 +279,15 @@ local function losOwnPosition()
     return { x = _lastKnownPos.x, y = _lastKnownPos.y, z = _lastKnownPos.z }
 end
 
-local function losStartActive(request)
+local function losStartActive(entry)
+    local request = entry.request
     local me = losOwnPosition()
     local other = losTargetPosition(request)
 
     return {
         request = request,
+        ip = entry.ip,
+        port = entry.port,
         me = me,
         other = other,
         coroutine = coroutine.create(function()
@@ -312,7 +310,7 @@ local function losComplete(active, result)
     result.myPosition = { lat = myGeo.latitude, lng = myGeo.longitude, alt = active.me.y }
     result.theirPosition = { lat = theirGeo.latitude, lng = theirGeo.longitude, alt = active.other.y }
 
-    losSendResult(active.request, result)
+    losSendResult(active, result)
 end
 
 local function readLOSSocket()
@@ -348,15 +346,14 @@ end
 function LOS.onSimulationStart()
     LOS.onSimulationStop()
 
-    _sendSocket = socket.udp()
-    _receiveSocket = socket.udp()
+    _socket = socket.udp()
 
     -- bind for listening for LOS info
-    local bound, bindError = _receiveSocket:setsockname("*", LOS.RECEIVE_PORT)
+    local bound, bindError = _socket:setsockname("127.0.0.1", LOS.PORT)
     if not bound then
         LOS.error("Can't listen for line of sight requests: " .. tostring(bindError))
     end
-    _receiveSocket:settimeout(0)
+    _socket:settimeout(0)
 
     _lastKnownPos = { x = 0, y = 0, z = 0 }
     _queue = {}
@@ -383,15 +380,11 @@ function LOS.onSimulationStop()
 
     _running = false
 
-    if _sendSocket then
-        _sendSocket:close()
-    end
-    if _receiveSocket then
-        _receiveSocket:close()
+    if _socket then
+        _socket:close()
     end
 
-    _sendSocket = nil
-    _receiveSocket = nil
+    _socket = nil
     _lastKnownPos = { x = 0, y = 0, z = 0 }
     _queue = {}
     _active = nil

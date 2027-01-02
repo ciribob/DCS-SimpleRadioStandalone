@@ -42,7 +42,6 @@ namespace Ciribob.DCS.SimpleRadio.Standalone.Common.Settings
         OutgoingDCSUDPInfo, //7080
         OutgoingDCSUDPOther, //7082
         DCSIncomingGameGUIUDP, // 5068
-        DCSLOSIncomingUDP, //9085
 
         Denoise,
         DenoiseAttenuation,

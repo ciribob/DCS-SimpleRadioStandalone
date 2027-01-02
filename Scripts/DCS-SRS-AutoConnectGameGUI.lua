@@ -36,8 +36,6 @@ SRSAuto.SRS_NUDGE_MESSAGE = "****** DCS IS BETTER WITH COMMS - USE SRS ******\\\
 
 -- DO NOT EDIT BELOW HERE --
 
-SRSAuto.unicast = true
-
 -- Utils --
 local HOST_PLAYER_ID = 1
 

@@ -30,13 +30,8 @@ public class DCSLineOfSightHandler
     private readonly CancellationTokenSource _stopCts = new();
     private readonly object _outstandingLock = new();
     private readonly Dictionary<string, PendingTerrainRequest> _outstanding = new();
-    private readonly TaskCompletionSource<bool> _listenerReady =
-        new(TaskCreationOptions.RunContinuationsAsynchronously);
     private readonly SemaphoreSlim _requestWake = new(0, 1);
-    private UdpClient _dcsLOSListener;
-    private UdpClient _dcsLOSSender;
     private long _sequence;
-    private volatile bool _stop;
 
     private static readonly TimeSpan MaintenanceInterval = TimeSpan.FromSeconds(1);
     private static readonly TimeSpan OutstandingTimeout = TimeSpan.FromSeconds(20);
@@ -62,158 +57,149 @@ public class DCSLineOfSightHandler
 
     public void Start()
     {
-        StartDCSLOSListener();
-        StartDCSLOSSender();
+        Task.Run(RunDCSLOSAsync);
     }
 
-    private void StartDCSLOSListener()
+    private async Task RunDCSLOSAsync()
     {
-        Task.Run(async () =>
+        UdpClient socket = null;
+        while (!_stopCts.IsCancellationRequested && socket == null)
         {
-            UdpClient listener = null;
-            while (!_stop && listener == null)
-            {
-                try
-                {
-                    var localEp = new IPEndPoint(IPAddress.Any,
-                        _globalSettings.GetNetworkSetting(GlobalSettingsKeys.DCSLOSIncomingUDP));
-                    listener = new UdpClient(localEp);
-                }
-                catch (Exception ex)
-                {
-                    Logger.Warn(ex,
-                        $"Unable to bind to the DCS LOS Listner Socket Port: {_globalSettings.GetNetworkSetting(GlobalSettingsKeys.DCSLOSIncomingUDP)}");
-                    try
-                    {
-                        await Task.Delay(TimeSpan.FromMilliseconds(500), _stopCts.Token);
-                    }
-                    catch (OperationCanceledException)
-                    {
-                        return;
-                    }
-                }
-            }
-
-            if (listener == null) return;
-            _dcsLOSListener = listener;
-            _listenerReady.TrySetResult(true);
-
             try
             {
-                while (!_stop)
-                {
-                    try
-                    {
-                        var result = await listener.ReceiveAsync(_stopCts.Token);
-                        ProcessLosResults(result.Buffer);
-                    }
-                    catch (OperationCanceledException) when (_stop)
-                    {
-                        break;
-                    }
-                    catch (Exception) when (_stop)
-                    {
-                        break;
-                    }
-                    catch (Exception e)
-                    {
-                        Logger.Error(e, "Exception Handling DCS Los Result Message");
-                    }
-                }
+                socket = new UdpClient(new IPEndPoint(IPAddress.Loopback, 0));
             }
-            finally
+            catch (Exception ex)
             {
+                Logger.Warn(ex, "Unable to bind to the DCS LOS Socket");
                 try
                 {
-                    listener.Close();
+                    await Task.Delay(TimeSpan.FromMilliseconds(500), _stopCts.Token);
                 }
-                catch (Exception e)
+                catch (OperationCanceledException)
                 {
-                    Logger.Error(e, "Exception stoping DCS LOS Result listener");
+                    return;
                 }
+            }
+        }
 
-                _dcsLOSListener = null;
+        if (socket == null) return;
+
+        using var stopRegistration = _stopCts.Token.Register(() =>
+        {
+            try
+            {
+                socket.Close();
+            }
+            catch (Exception)
+            {
+                // ignored
             }
         });
-    }
 
-    private void StartDCSLOSSender()
-    {
-        Task.Run(async () =>
+        var port = _globalSettings.GetNetworkSetting(GlobalSettingsKeys.DCSLOSOutgoingUDP);
+        var host = new IPEndPoint(IPAddress.Loopback, port);
+
+        try
+        {
+            var listener = ReceiveDCSLOSResultsAsync(socket, port);
+            var sender = SendDCSLOSRequestsAsync(socket, host);
+            await Task.WhenAll(listener, sender);
+        }
+        catch (Exception e) when (!_stopCts.IsCancellationRequested)
+        {
+            Logger.Error(e, "Exception in DCS LOS handler");
+        }
+        finally
         {
             try
             {
-                await _listenerReady.Task.WaitAsync(_stopCts.Token);
+                socket.Close();
             }
-            catch (Exception) when (_stop)
+            catch (Exception e)
             {
-                return;
+                Logger.Error(e, "Exception stopping DCS LOS socket");
             }
+        }
+    }
 
-            using var sender = new UdpClient();
-            _dcsLOSSender = sender;
-            var host = new IPEndPoint(IPAddress.Loopback,
-                _globalSettings.GetNetworkSetting(GlobalSettingsKeys.DCSLOSOutgoingUDP));
-
+    private async Task ReceiveDCSLOSResultsAsync(UdpClient socket, int expectedPort)
+    {
+        while (!_stopCts.IsCancellationRequested)
+        {
             try
             {
-                SignalRequestWake();
+                var result = await socket.ReceiveAsync(_stopCts.Token);
+                if (!IsExpectedLosEndpoint(result.RemoteEndPoint, expectedPort))
+                    continue;
+                ProcessLosResults(result.Buffer);
+            }
+            catch (OperationCanceledException) when (_stopCts.IsCancellationRequested)
+            {
+                break;
+            }
+            catch (Exception) when (_stopCts.IsCancellationRequested)
+            {
+                break;
+            }
+            catch (Exception e)
+            {
+                Logger.Error(e, "Exception Handling DCS Los Result Message");
+            }
+        }
+    }
 
-                while (!_stop)
+    private static bool IsExpectedLosEndpoint(IPEndPoint endpoint, int expectedPort)
+    {
+        return endpoint != null
+               && IPAddress.IsLoopback(endpoint.Address)
+               && endpoint.Port == expectedPort;
+    }
+
+    private async Task SendDCSLOSRequestsAsync(UdpClient socket, IPEndPoint host)
+    {
+        SignalRequestWake();
+
+        while (!_stopCts.IsCancellationRequested)
+        {
+            try
+            {
+                await _requestWake.WaitAsync(MaintenanceInterval, _stopCts.Token);
+            }
+            catch (OperationCanceledException)
+            {
+                break;
+            }
+
+            PruneOutstanding();
+
+            var requests = new List<DCSLosCheckRequest>();
+            try
+            {
+                requests = GenerateDcsLosCheckRequests();
+
+                //Chunk client list into blocks of 10 to stay below 8000 ish UDP socket limit
+                foreach (var clientSubList in requests.ChunkBy(10))
                 {
-                    try
-                    {
-                        await _requestWake.WaitAsync(MaintenanceInterval, _stopCts.Token);
-                    }
-                    catch (OperationCanceledException)
-                    {
-                        break;
-                    }
-
-                    PruneOutstanding();
-
-                    var requests = new List<DCSLosCheckRequest>();
-                    try
-                    {
-                        requests = GenerateDcsLosCheckRequests();
-
-                        //Chunk client list into blocks of 10 to stay below 8000 ish UDP socket limit
-                        foreach (var clientSubList in requests.ChunkBy(10))
+                    var byteData =
+                        Encoding.UTF8.GetBytes(JsonSerializer.Serialize(clientSubList, new JsonSerializerOptions()
                         {
-                            var byteData =
-                                Encoding.UTF8.GetBytes(JsonSerializer.Serialize(clientSubList, new JsonSerializerOptions()
-                                {
-                                    IncludeFields = true,
-                                }) + "\n");
+                            IncludeFields = true,
+                        }) + "\n");
 
-                            await sender.SendAsync(byteData, host, _stopCts.Token);
-                        }
-                    }
-                    catch (Exception) when (_stop)
-                    {
-                        break;
-                    }
-                    catch (Exception e)
-                    {
-                        Logger.Error(e, "Exception Sending DCS LOS Request Message");
-                        RemoveOutstanding(requests);
-                    }
+                    await socket.SendAsync(byteData, host, _stopCts.Token);
                 }
             }
-            finally
+            catch (Exception) when (_stopCts.IsCancellationRequested)
             {
-                try
-                {
-                    sender.Close();
-                }
-                catch (Exception e)
-                {
-                    Logger.Error(e, "Exception stoping DCS LOS sender");
-                }
-
-                _dcsLOSSender = null;
+                break;
             }
-        });
+            catch (Exception e)
+            {
+                Logger.Error(e, "Exception Sending DCS LOS Request Message");
+                RemoveOutstanding(requests);
+            }
+        }
     }
 
     private static double ClampSeaShare(double seaShare)
@@ -412,27 +398,8 @@ public class DCSLineOfSightHandler
 
     internal void Stop()
     {
-        _stop = true;
         _stopCts.Cancel();
         lock (_outstandingLock)
             _outstanding.Clear();
-
-        try
-        {
-            _dcsLOSListener?.Close();
-        }
-        catch (Exception)
-        {
-            // ignored
-        }
-
-        try
-        {
-            _dcsLOSSender?.Close();
-        }
-        catch (Exception)
-        {
-            // ignored
-        }
     }
 }

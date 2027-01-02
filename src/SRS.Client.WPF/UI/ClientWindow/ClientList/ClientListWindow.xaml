@@ -1,0 +1,66 @@
+<controls:MetroWindow x:Class="SRS.Client.WPF.UI.ClientWindow.ClientList.ClientListWindow"
+                      xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+                      xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+                      xmlns:controls="clr-namespace:MahApps.Metro.Controls;assembly=MahApps.Metro"
+                      xmlns:converters="clr-namespace:SRS.Client.WPF.Utils.ValueConverters"
+                      xmlns:p="clr-namespace:SRS.Texts;assembly=SRS.Texts"
+                      Title="{x:Static p:ClientTexts.ClientWindowTitle}"
+                      Width="400"
+                      MinHeight="500"
+                      MaxHeight="720"
+                      SizeToContent="Height"
+                      ResizeMode="NoResize">
+    <controls:MetroWindow.Resources>
+        <converters:BooleanTextConverter x:Key="Muted" True="{x:Static p:ClientTexts.ClientListMuted}" False="" />
+    </controls:MetroWindow.Resources>
+    <ListBox ItemsSource="{Binding Clients}" HorizontalContentAlignment="Stretch" Padding="5">
+        <ListBox.ItemTemplate>
+            <DataTemplate>
+                <Grid Margin="0,2">
+                    <Grid.ColumnDefinitions>
+                        <ColumnDefinition Width="5*" />
+                        <ColumnDefinition Width="1*" />
+                        <ColumnDefinition Width="1*" />
+                        <ColumnDefinition Width="1*" />
+                        <ColumnDefinition Width="1*" />
+                    </Grid.ColumnDefinitions>
+                    <TextBlock Grid.Column="0" HorizontalAlignment="Left"     
+                               VerticalAlignment="Center"  Text="{Binding Name}" />
+                    <TextBlock Grid.Column="1" HorizontalAlignment="Center"     
+                               VerticalAlignment="Center" Text="{Binding Recording}" />
+                    <Ellipse Width="12"
+                             Grid.Column="2"
+                             Height="12"
+                             Margin="2"
+                             HorizontalAlignment="Center"
+                             VerticalAlignment="Center"
+                             Stroke="Black">
+                        <Ellipse.Style>
+                            <Style TargetType="Ellipse">
+                                <Setter Property="Fill" Value="White" />
+                                <Style.Triggers>
+                                    <DataTrigger Binding="{Binding Coalition}" Value="1">
+                                        <Setter Property="Fill" Value="Red" />
+                                    </DataTrigger>
+                                    <DataTrigger Binding="{Binding Coalition}" Value="2">
+                                        <Setter Property="Fill" Value="Blue" />
+                                    </DataTrigger>
+                                </Style.Triggers>
+                            </Style>
+                        </Ellipse.Style>
+                    </Ellipse>
+                    <TextBlock Grid.Column="3"  
+                               Padding="5,0,5,0"
+                               HorizontalAlignment="Center"
+                               VerticalAlignment="Center" Text="{Binding IsMuted, Converter={StaticResource Muted}}" />
+                    <Button Grid.Column="4"
+                                  Command="{Binding ToggleMuteCommand}"
+                                  Content="{x:Static p:ClientTexts.ClientListToggleMute}"
+                                  ></Button>
+                </Grid>
+            </DataTemplate>
+        </ListBox.ItemTemplate>
+
+    </ListBox>
+
+</controls:MetroWindow>

@@ -1,0 +1,19 @@
+<Project Sdk="Microsoft.NET.Sdk">
+    <!-- The whole server: client sync, voice routing, HTTP API and exports. Programs around it only start, stop and show it. -->
+    <PropertyGroup>
+        <Description>A complete SRS server without a user interface.</Description>
+    </PropertyGroup>
+    <ItemGroup>
+        <InternalsVisibleTo Include="SRS.Server.Tests" />
+        <InternalsVisibleTo Include="SRS.Protocol.Tests" />
+    </ItemGroup>
+    <ItemGroup>
+        <PackageReference Include="Microsoft.Extensions.Hosting.Abstractions" />
+        <PackageReference Include="NLog" />
+        <PackageReference Include="SharpOpenNat" />
+    </ItemGroup>
+    <ItemGroup>
+        <ProjectReference Include="..\SRS.Protocol\SRS.Protocol.csproj" />
+        <ProjectReference Include="..\SRS.Settings\SRS.Settings.csproj" />
+    </ItemGroup>
+</Project>

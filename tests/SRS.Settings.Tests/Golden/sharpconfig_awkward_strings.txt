@@ -1,0 +1,113 @@
+value «Plain Name»
+  RawValue    file: K="Plain Name"
+              back: «Plain Name»
+  StringValue file: K="Plain Name"
+              back: «Plain Name»
+value «-=JTF=- Viper»
+  RawValue    file: K="-=JTF=- Viper"
+              back: «-=JTF=- Viper»
+  StringValue file: K="-=JTF=- Viper"
+              back: «-=JTF=- Viper»
+value «Name=With=Equals»
+  RawValue    file: K=Name=With=Equals
+              back: «Name=With=Equals»
+  StringValue file: K=Name=With=Equals
+              back: «Name=With=Equals»
+value «"Quoted" Pilot»
+  RawValue    file: K=""Quoted" Pilot"
+              back: «Quoted" Pilot»   LOST
+  StringValue file: K="Quoted" Pilot"
+              back: «Quoted" Pilot»   LOST
+value «Pilot "Maverick" Mitchell»
+  RawValue    file: K="Pilot "Maverick" Mitchell"
+              back: «Pilot "Maverick" Mitchell»
+  StringValue file: K="Pilot "Maverick" Mitchell"
+              back: «Pilot "Maverick" Mitchell»
+value «'Single' quotes»
+  RawValue    file: K="'Single' quotes"
+              back: «'Single' quotes»
+  StringValue file: K="'Single' quotes"
+              back: «'Single' quotes»
+value «Back\slash\Name»
+  RawValue    file: K=Back\slash\Name
+              back: «Back\slash\Name»
+  StringValue file: K=Back\slash\Name
+              back: «Back\slash\Name»
+value «{Braces} Squadron»
+  RawValue    file: K="{Braces} Squadron"
+              back: «{Braces} Squadron»
+  StringValue file: K="{Braces} Squadron"
+              back: «{Braces} Squadron»
+value «{JTF}»
+  RawValue    file: K={JTF}
+              back: «{JTF}»
+  StringValue THROWS InvalidOperationException
+value «{JTF} Viper {1}»
+  RawValue    file: K={JTF} Viper {1}
+              back: «{JTF} Viper {1}»
+  StringValue THROWS InvalidOperationException
+value «Comma, Separated»
+  RawValue    file: K="Comma, Separated"
+              back: «Comma, Separated»
+  StringValue file: K="Comma, Separated"
+              back: «Comma, Separated»
+value «Hash # comment?»
+  RawValue    file: K="Hash # comment?"
+              back: «Hash # comment?»
+  StringValue file: K="Hash # comment?"
+              back: «Hash # comment?»
+value «Semi ; colon»
+  RawValue    file: K="Semi ; colon"
+              back: «Semi ; colon»
+  StringValue file: K="Semi ; colon"
+              back: «Semi ; colon»
+value «[Section] like»
+  RawValue    file: K="[Section] like"
+              back: «[Section] like»
+  StringValue file: K="[Section] like"
+              back: «[Section] like»
+value «  leading and trailing spaces  »
+  RawValue    file: K="  leading and trailing spaces  "
+              back: «  leading and trailing spaces  »
+  StringValue file: K="  leading and trailing spaces  "
+              back: «  leading and trailing spaces  »
+value «Tab\tinside»
+  RawValue    file: K=Tab	inside
+              back: «Tab\tinside»
+  StringValue file: K=Tab	inside
+              back: «Tab\tinside»
+value «Ünïcödé Pïlöt 飞行员»
+  RawValue    file: K="Ünïcödé Pïlöt 飞行员"
+              back: «Ünïcödé Pïlöt 飞行员»
+  StringValue file: K="Ünïcödé Pïlöt 飞行员"
+              back: «Ünïcödé Pïlöt 飞行员»
+value «»
+  RawValue    file: K=
+              back: «»
+  StringValue file: K=
+              back: «»
+value «"»
+  RawValue    file: K="
+              back: «»   LOST
+  StringValue file: K=
+              back: «»   LOST
+value «=»
+  RawValue    file: K==
+              back: «=»
+  StringValue file: K==
+              back: «=»
+value «#»
+  RawValue    file: K="#"
+              back: «#»
+  StringValue file: K="#"
+              back: «#»
+value «a"b"c»
+  RawValue    file: K=a"b"c
+              back: «a"b"c»
+  StringValue file: K=a"b"c
+              back: «a"b"c»
+value «"Fully quoted"»
+  RawValue    file: K="Fully quoted"
+              back: «Fully quoted»   LOST
+  StringValue file: K="Fully quoted"
+              back: «Fully quoted»   LOST

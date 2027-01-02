@@ -13,3 +13,5 @@
 *.xaml text eol=crlf
 *.conf text eol=crlf
 *.lua text eol=crlf
+# run on Linux
+*.sh text eol=lf

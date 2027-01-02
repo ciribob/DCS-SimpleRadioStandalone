@@ -1,0 +1,10 @@
+<Project Sdk="Microsoft.NET.Sdk">
+    <!-- Settings files, compared with SharpConfig, which 2.4.1.0 reads them with -->
+    <ItemGroup>
+        <ProjectReference Include="../../src/SRS.Adapters.DCS/SRS.Adapters.DCS.csproj" />
+        <ProjectReference Include="../../src/SRS.Client.ViewModels/SRS.Client.ViewModels.csproj" />
+    </ItemGroup>
+    <ItemGroup>
+        <PackageReference Include="SharpConfig" />
+    </ItemGroup>
+</Project>

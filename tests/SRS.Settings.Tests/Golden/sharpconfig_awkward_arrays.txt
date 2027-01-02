@@ -1,0 +1,21 @@
+array [«default» | «Hornet» | «Viper»]
+  file: K={default,Hornet,Viper}
+  back: [«default» | «Hornet» | «Viper»]
+array [«My, Profile» | «Other»]
+  file: K={"My, Profile",Other}
+  back: [«My, Profile» | «Other»]
+array [«{braced}» | «}»]
+  file: K={{braced},}}
+  back: [«{braced}» | «}»]
+array [«"quoted"» | «x»]
+  file: K={quoted,x}
+  back: [«quoted» | «x»]   LOST
+array [«»]
+  file: K={}
+  back: []   LOST
+array []
+  file: K={}
+  back: []
+array [«  spaced  » | «-=JTF=-»]
+  file: K={"  spaced  ",-=JTF=-}
+  back: [«  spaced  » | «-=JTF=-»]

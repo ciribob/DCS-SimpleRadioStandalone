@@ -1,0 +1,46 @@
+Secure Coalition Radios: OFF -> ON, CoalitionAudioSecurity False -> True
+Secure Coalition Radios: ON -> OFF, CoalitionAudioSecurity True -> False
+Spectator Audio: ENABLED -> DISABLED, SpectatorsAudioDisabled False -> True
+Spectator Audio: DISABLED -> ENABLED, SpectatorsAudioDisabled True -> False
+Auto Export List: OFF -> ON, ClientExportEnabled False -> True
+Auto Export List: ON -> OFF, ClientExportEnabled True -> False
+Line of Sight: OFF -> ON, LineOfSightEnabled False -> True
+Line of Sight: ON -> OFF, LineOfSightEnabled True -> False
+Distance Limit: OFF -> ON, DistanceLimitEnabled False -> True
+Distance Limit: ON -> OFF, DistanceLimitEnabled True -> False
+IRL Radio Tx Behaviour: OFF -> ON, RealisticRadioTx False -> True
+IRL Radio Tx Behaviour: ON -> OFF, RealisticRadioTx True -> False
+IRL Radio Rx Behaviour: OFF -> ON, RealisticRadioRxInterference False -> True
+IRL Radio Rx Behaviour: ON -> OFF, RealisticRadioRxInterference True -> False
+Radio Expansion: OFF -> ON, RadioExpansion False -> True
+Radio Expansion: ON -> OFF, RadioExpansion True -> False
+Allow Radio Encryption: ON -> OFF, RadioEncryptionAllowed True -> False
+Allow Radio Encryption: OFF -> ON, RadioEncryptionAllowed False -> True
+Strict Radio Encryption: OFF -> ON, StrictRadioEncryption False -> True
+Strict Radio Encryption: ON -> OFF, StrictRadioEncryption True -> False
+Check for beta updates: OFF -> ON, CheckForBetaUpdates False -> True
+Check for beta updates: ON -> OFF, CheckForBetaUpdates True -> False
+External AWACS Mode (EAM): OFF -> ON, ExternalAWACSMode False -> True
+External AWACS Mode (EAM): ON -> OFF, ExternalAWACSMode True -> False
+EAM blue coal. password: '', enabled False, ExternalAWACSBluePassword  -> 1.5, x, then '1.5, x'
+EAM red coal. password: '', enabled False, ExternalAWACSRedPassword  -> 1.5, x, then '1.5, x'
+Test Frequencies AM (MHz): '247.2,120.3', enabled True, TestFrequencies 247.2,120.3 -> 1.5, x, then '1.5, x'
+Show Tuned/Client Count: ON -> OFF, ShowTunedCount True -> False
+Show Tuned/Client Count: OFF -> ON, ShowTunedCount False -> True
+Global Lobby Freq. AM (MHz): '248.22', enabled True, GlobalLobbyFrequencies 248.22 -> 1.5, x, then '1.5, x'
+Ignore Radio Effect on Global Freq: OFF -> ON, RadioEffectOverride False -> True
+Ignore Radio Effect on Global Freq: ON -> OFF, RadioEffectOverride True -> False
+LotATC Transponder Export: OFF -> ON, LotATCExportEnabled False -> True
+LotATC Transponder Export: ON -> OFF, LotATCExportEnabled True -> False
+Show Transmitter Name: OFF -> ON, ShowTransmitterName False -> True
+Show Transmitter Name: ON -> OFF, ShowTransmitterName True -> False
+Log Received Transmissions: OFF -> ON, TransmissionLogEnabled False -> True
+Log Received Transmissions: ON -> OFF, TransmissionLogEnabled True -> False
+Transmission Archive Time: 2 of 0 to 7, TransmissionLogRetention 2 -> 3
+Retransmit Hop/Node Count: 0 of 0 to 5, RetransmissionNodeLimit 0 -> 3
+Server Channel Presets: OFF -> ON, PresetsEnabled False -> True
+Server Channel Presets: ON -> OFF, PresetsEnabled True -> False
+Server Custom EAM Radio Preset: OFF -> ON, ExternalAWACSRadioPresetEnabled False -> True
+Server Custom EAM Radio Preset: ON -> OFF, ExternalAWACSRadioPresetEnabled True -> False
+Allow Instructor Mode: OFF -> ON, InstructorModeAllowed False -> True
+Allow Instructor Mode: ON -> OFF, InstructorModeAllowed True -> False

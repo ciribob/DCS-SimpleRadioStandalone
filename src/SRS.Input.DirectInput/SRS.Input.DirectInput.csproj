@@ -1,0 +1,14 @@
+<Project Sdk="Microsoft.NET.Sdk">
+    <!-- Keyboard, mouse, joysticks and Xbox controllers on Windows. -->
+    <PropertyGroup>
+        <Description>Keyboard, mouse, joysticks and Xbox controllers on Windows for SRS.</Description>
+    </PropertyGroup>
+    <ItemGroup>
+        <PackageReference Include="NLog" />
+        <PackageReference Include="SharpDX" />
+        <PackageReference Include="SharpDX.DirectInput" />
+        <PackageReference Include="SharpDX.XInput" />
+        <ProjectReference Include="..\SRS.Input\SRS.Input.csproj" />
+        <ProjectReference Include="..\SRS.Settings\SRS.Settings.csproj" />
+    </ItemGroup>
+</Project>

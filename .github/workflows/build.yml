@@ -15,6 +15,24 @@ jobs:
         cache-dependency-path: "**/packages.lock.json"
     - run: dotnet restore --locked-mode
     - run: dotnet test --configuration Release --runtime win-x64 --no-restore
+  tests-linux:
+    name: Tests (Linux)
+    runs-on: ubuntu-24.04
+    steps:
+    - uses: actions/checkout@v6
+    - uses: actions/setup-dotnet@v6
+      with:
+        global-json-file: global.json
+        cache: true
+        cache-dependency-path: "**/packages.lock.json"
+    # all but SRS.Programs.Tests, which needs Windows. One that fails doesn't stop the others
+    - run: |
+        failed=0
+        for project in Protocol Settings Audio Client Server; do
+          path="tests/SRS.$project.Tests/SRS.$project.Tests.csproj"
+          dotnet restore "$path" --locked-mode && dotnet test "$path" --configuration Release --no-restore || failed=1
+        done
+        exit $failed
   publish:
     name: publish
     runs-on: windows-2025

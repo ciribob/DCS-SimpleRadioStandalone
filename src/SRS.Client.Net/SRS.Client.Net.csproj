@@ -1,0 +1,13 @@
+<Project Sdk="Microsoft.NET.Sdk">
+    <!-- The connection to a server: joining it, who else is on it, its settings, and voice packets. -->
+    <PropertyGroup>
+        <Description>The connection to an SRS server: joining it, who else is on it, and voice packets. Also for programs that only send voice, and gateways.</Description>
+    </PropertyGroup>
+    <ItemGroup>
+        <PackageReference Include="NLog" />
+    </ItemGroup>
+    <ItemGroup>
+        <ProjectReference Include="..\SRS.Protocol\SRS.Protocol.csproj" />
+        <ProjectReference Include="..\SRS.Settings\SRS.Settings.csproj" />
+    </ItemGroup>
+</Project>

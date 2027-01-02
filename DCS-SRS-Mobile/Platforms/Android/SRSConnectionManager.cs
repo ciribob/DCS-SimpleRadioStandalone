@@ -151,7 +151,7 @@ public class SRSConnectionManager : IHandle<TCPClientStatusMessage>, IHandle<SRC
             _srsClientSyncHandler =
                 new TCPClientHandler(Guid, new SRClientBase()
                 {
-                     RadioInfo = ClientStateSingleton.Instance.DcsPlayerRadioInfo.ConvertToRadioBase(),
+                     RadioInfo = ClientStateSingleton.Instance.DcsPlayerRadioInfo.ToData(),
                      AllowRecord = true,
                      ClientGuid = ClientStateSingleton.Instance.ShortGUID,
                      Coalition = 1,
@@ -254,7 +254,7 @@ public class SRSConnectionManager : IHandle<TCPClientStatusMessage>, IHandle<SRC
         audioPlayer.Play();
 
         var buffer =
-            new float[Constants.OUTPUT_SAMPLE_RATE / 1000 * (int)Constants.OutputAudioDuration.TotalMilliseconds * 2 * 16];
+            new float[Constants.OUTPUT_SAMPLE_RATE / 1000 * Constants.OUTPUT_AUDIO_LENGTH_MS * 2 * 16];
 
         Java.Lang.Thread.CurrentThread().Priority = Java.Lang.Thread.MaxPriority;
         Process.GetCurrentProcess().PriorityClass = ProcessPriorityClass.High;

@@ -1,0 +1,119 @@
+﻿<clientWindow:OverlayWindow x:Class="SRS.Client.WPF.UI.ClientWindow.RadioOverlayWindow.RadioOverlayWindow"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:clientWindow="clr-namespace:SRS.Client.WPF.UI.ClientWindow"
+        xmlns:p="clr-namespace:SRS.Texts;assembly=SRS.Texts"
+        xmlns:radioOverlayWindow1="clr-namespace:SRS.Client.WPF.UI.ClientWindow.RadioOverlayWindow"
+        x:Name="RadioOverlayWin"
+        Title="DCS-SimpleRadio"
+        Width="170"
+        Height="355"
+        MinWidth="170"
+        MinHeight="355"
+        AllowsTransparency="True"
+        Background="#444"
+        LocationChanged="RadioOverlayWindow_OnLocationChanged"
+        Opacity="1.0"
+        ResizeMode="CanResizeWithGrip"
+        Style="{x:Null}"
+        Topmost="True"
+        WindowStyle="None">
+
+    <WrapPanel Name="ContainerPanel"
+               MouseLeftButtonDown="Content_MouseLeftButtonDown"
+               SizeChanged="Content_SizeChanged"
+               Style="{x:Null}">
+
+        <WrapPanel.LayoutTransform>
+            <ScaleTransform x:Name="ApplicationScaleTransform"
+                            CenterX="0"
+                            CenterY="0"
+                            ScaleX="{Binding ElementName=RadioOverlayWin,
+                                             Path=ScaleValue}"
+                            ScaleY="{Binding ElementName=RadioOverlayWin,
+                                             Path=ScaleValue}" />
+        </WrapPanel.LayoutTransform>
+
+        <TextBlock Name="ControlText"
+                   Width="118"
+                   Height="12"
+                   Margin="5,0,0,0"
+                   VerticalAlignment="Top"
+                   FontSize="10"
+                   Foreground="#E7E7E7"
+                   Padding="0"
+                   Text="{Binding Controls}" />
+        <Button Margin="0,0,0,0"
+                Click="Button_About"
+                Style="{StaticResource DarkStyle-Button}">
+            <Button.Content>
+                <Grid Width="10" Height="10">
+                    <TextBlock HorizontalAlignment="Center"
+                               VerticalAlignment="Center"
+                               FontWeight="Bold"
+                               FontSize="10"
+                               Padding="0"
+                               Text="?" />
+                </Grid>
+            </Button.Content>
+        </Button>
+        <Button Margin="0,0,0,0"
+                Click="Button_Minimise"
+                Style="{StaticResource DarkStyle-Button}">
+            <Button.Content>
+                <Grid Width="10" Height="10">
+                    <TextBlock HorizontalAlignment="Center"
+                               VerticalAlignment="Center"
+                               FontFamily="Marlett"
+                               FontSize="14"
+                               Padding="3.5,0,0,3"
+                               Text="0" />
+                </Grid>
+            </Button.Content>
+        </Button>
+
+        <Button Margin="2,0,0,0"
+                Click="Button_Close"
+                Style="{StaticResource DarkStyle-Button}">
+            <Button.Content>
+                <Grid Width="10" Height="10">
+                    <TextBlock HorizontalAlignment="Center"
+                               VerticalAlignment="Center"
+                               FontFamily="Marlett"
+                               FontSize="14"
+                               Padding="0,0,0,1"
+                               Text="r" />
+                </Grid>
+            </Button.Content>
+        </Button>
+
+
+        <radioOverlayWindow1:RadioControlGroup x:Name="Radio1" DataContext="{Binding Radios[0]}" />
+
+        <radioOverlayWindow1:RadioControlGroup x:Name="Radio2" DataContext="{Binding Radios[1]}" />
+
+        <radioOverlayWindow1:RadioControlGroup x:Name="Radio3" DataContext="{Binding Radios[2]}" />
+
+        <radioOverlayWindow1:RadioControlGroup x:Name="Radio4" DataContext="{Binding Radios[3]}" Visibility="Collapsed" />
+
+        <radioOverlayWindow1:RadioControlGroup x:Name="Radio5" DataContext="{Binding Radios[4]}" Visibility="Collapsed" />
+
+        <radioOverlayWindow1:IntercomControlGroup x:Name="Intercom" DataContext="{Binding Intercom}" />
+        <Separator Width="170" Margin="0 2" />
+        <radioOverlayWindow1:TransponderPanel x:Name="TransponderPanel" DataContext="{Binding Transponder}" />
+
+        <Separator Width="170" Margin="0 2" />
+
+        <Slider x:Name="WindowOpacitySlider"
+                Width="130"
+                Margin="10,2,0,0"
+                VerticalAlignment="Center"
+                Maximum="1.0"
+                Minimum="0.05"
+                Style="{x:Null}"
+                ToolTip="{x:Static p:ClientTexts.ToolTipOpacity}"
+                ValueChanged="Opacity_ValueChanged"
+                Value="1.0" />
+
+    </WrapPanel>
+</clientWindow:OverlayWindow>

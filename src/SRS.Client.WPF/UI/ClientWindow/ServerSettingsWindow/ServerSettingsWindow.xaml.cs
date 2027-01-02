@@ -1,0 +1,35 @@
+﻿using System;
+using System.ComponentModel;
+using System.Windows;
+using System.Windows.Threading;
+using MahApps.Metro.Controls;
+using SRS.Client.ViewModels;
+using SRS.Client.Core;
+
+namespace SRS.Client.WPF.UI.ClientWindow.ServerSettingsWindow;
+
+public partial class ServerSettingsWindow : MetroWindow
+{
+    private readonly DispatcherTimer _updateTimer = new() { Interval = TimeSpan.FromSeconds(1) };
+
+    public ServerSettingsWindow(ClientSession session)
+    {
+        InitializeComponent();
+
+        var settings = new ServerSettingsViewModel(session);
+        DataContext = settings;
+        _updateTimer.Tick += (_, _) => settings.Refresh();
+        _updateTimer.Start();
+    }
+
+    private void CloseButton_OnClick(object sender, RoutedEventArgs e)
+    {
+        Close();
+    }
+
+    protected override void OnClosing(CancelEventArgs e)
+    {
+        base.OnClosing(e);
+        _updateTimer.Stop();
+    }
+}

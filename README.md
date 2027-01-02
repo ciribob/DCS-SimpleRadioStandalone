@@ -3,6 +3,8 @@ An open source Stand alone Radio for DCS integrating with all clickable cockpits
 
 Read More Here: http://forums.eagle.ru/showthread.php?t=169387 
 
+Documentation: https://ciribob.github.io/DCS-SimpleRadioStandalone/
+
 Download: https://github.com/ciribob/DCS-SimpleRadioStandalone/releases/latest
 
 Donate if you want to so I can purchase Hardware for testing :) 

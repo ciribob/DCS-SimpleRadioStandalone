@@ -1,0 +1,27 @@
+<Project Sdk="Microsoft.NET.Sdk">
+    <!-- Decoding, effects, mixing and sound devices -->
+    <ItemGroup>
+        <Compile Include="../Support/FakeAudioBackend.cs" Link="Support/FakeAudioBackend.cs" />
+        <Compile Include="../Support/MemorySettings.cs" Link="Support/MemorySettings.cs" />
+        <Compile Include="../Support/TestAudioContext.cs" Link="Support/TestAudioContext.cs" />
+        <Compile Include="../Support/TestServer.cs" Link="Support/TestServer.cs" />
+    </ItemGroup>
+    <ItemGroup>
+        <ProjectReference Include="../../src/SRS.Audio/SRS.Audio.csproj" />
+        <ProjectReference Include="../../src/SRS.Audio.Devices.Wasapi/SRS.Audio.Devices.Wasapi.csproj" />
+        <ProjectReference Include="../../src/SRS.Server.Core/SRS.Server.Core.csproj" />
+    </ItemGroup>
+    <ItemGroup>
+        <None Include="../../src/SharedAudio/*.dll;../../src/SharedAudio/*.so" Link="%(Filename)%(Extension)" CopyToOutputDirectory="PreserveNewest" />
+    </ItemGroup>
+    <ItemGroup>
+        <!-- one cockpit is enough, all of them are large -->
+        <None Include="../../src/SRS.Audio/Files/AudioEffects/Ambient/uh1.wav" Link="AudioEffects/Ambient/uh1.wav" CopyToOutputDirectory="PreserveNewest" />
+    </ItemGroup>
+    <ItemGroup>
+        <!-- the default radios in the code have to be the same as these -->
+        <None Include="../../src/SRS.Audio/Files/RadioModels/arc210.json" Link="RadioModelReferences/arc210.json" CopyToOutputDirectory="PreserveNewest" />
+        <None Include="../../src/SRS.Audio/Files/RadioModels/WIP/intercom.json" Link="RadioModelReferences/intercom.json" CopyToOutputDirectory="PreserveNewest" />
+    </ItemGroup>
+    <Import Project="../../src/ProgramFiles.props" />
+</Project>

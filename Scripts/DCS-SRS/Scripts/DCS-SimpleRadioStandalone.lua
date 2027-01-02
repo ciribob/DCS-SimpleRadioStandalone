@@ -48,18 +48,12 @@ SR.RadioModels = {
     RSI_6K = "rsi6k",
 }
 
-SR.LOS_RECEIVE_PORT = 9086
-SR.LOS_SEND_TO_PORT = 9085
 SR.RADIO_SEND_TO_PORT = 9084
-
-
-SR.LOS_FRAME_BUDGET = 0.001 -- seconds of simulation-frame time to spend on LOS checks
 
 SR.unicast = true --DONT CHANGE THIS
 
 SR.SEND_INTERVAL = 0.2 -- seconds
 
-SR.lastKnownPos = { x = 0, y = 0, z = 0 }
 SR.lastKnownSeat = 0
 SR.lastKnownSlot = ''
 
@@ -102,12 +96,6 @@ local socket = require("socket")
 local _cockpitLoaded, cockpit = pcall(require, "srs.cockpit")
 if not _cockpitLoaded then
     SR.error("Can't read cockpit displays: " .. tostring(cockpit))
-end
-
-local terrain = require('terrain')
-
-if terrain ~= nil then
-    SR.debug("Loaded Terrain - SimpleRadio Standalone!")
 end
 
 SR.exporters = {}   -- exporter table. Filled when a mission starts
@@ -326,10 +314,9 @@ function SR.exporter()
         _update.unit = _data.Name
         _update.unitId = Export.LoGetPlayerPlaneId()
 
-        local _latLng,_point = SR.exportPlayerLocation(_data)
+        local _latLng = SR.exportPlayerLocation(_data)
 
         _update.latLng = _latLng
-        SR.lastKnownPos = _point
 
         -- IFF_STATUS:  OFF = 0,  NORMAL = 1 , or IDENT = 2 (IDENT means Blink on LotATC)
         -- M1:-1 = off, any other number on
@@ -451,12 +438,9 @@ function SR.exporter()
             _update = SR.runAircraftExporter(aircraftExporter, _update)
         end
 
-        -- Use vehicle position if we have one so when you join a vehicle you get LOS etc
+        -- Use vehicle position if we have one
         if _data ~= nil then
-            local _latLng,_point = SR.exportPlayerLocation(_data)
-
-            _update.latLng = _latLng
-            SR.lastKnownPos = _point
+            _update.latLng = SR.exportPlayerLocation(_data)
         end
 
         SR.LastKnownUnitId = ""
@@ -472,280 +456,6 @@ function SR.exporter()
     end
 end
 
-
-local _losQueue = {}
-local _losActive = nil
-local _losLastRidges = {}
-
-local LOS_EARTH = 2 * 6378100 * 4 / 3 -- twice the effective Earth radius, 4/3 for atmospheric refraction
-local LOS_ANTENNA = 3
-local LOS_SEA_SAMPLES = 10
-
-local RIDGE_LINE_LENGTH = 15000
-local RIDGE_SHORTEST = 250
-local RIDGE_MIN_SAMPLE = RIDGE_SHORTEST / 2
-local RIDGE_MARGIN = 5
-local RIDGE_GROUND_SAMPLES = 8
-
-local function losPause()
-    if coroutine.running() then
-        coroutine.yield()
-    end
-end
-
--- Point-sampling ridge search.
-local function losGroundHeight(x, z)
-    local y = terrain.GetHeight(x, z)
-    losPause()
-    return y
-end
-
-local function findRidges(me, other, last)
-    local dx, dz = other.x - me.x, other.z - me.z
-    local distance = math.sqrt(dx * dx + dz * dz)
-    if distance < RIDGE_SHORTEST then return nil end
-
-    local myY, otherY = me.y + LOS_ANTENNA, other.y + LOS_ANTENNA
-    local function bulge(s) return s * (distance - s) / LOS_EARTH end
-    local function groundAt(s)
-        return losGroundHeight(me.x + dx * s / distance, me.z + dz * s / distance)
-    end
-
-    -- DCS maps are flat, so one long terrain.isVisible ray would see straight through
-    -- the Earth's horizon. Check the segment in short pieces instead, lowering each
-    -- piece's endpoints by the curvature bulge at those distances. The raycast then
-    -- follows the curved path closely enough, while each piece stays at most
-    -- RIDGE_LINE_LENGTH long.
-    local function segmentHasLineOfSight(s1, y1, s2, y2)
-        if s2 <= s1 then return true end
-        local lines = math.ceil((s2 - s1) / RIDGE_LINE_LENGTH)
-        local a, ya = s1, y1
-        for i = 1, lines do
-            local b = s1 + (s2 - s1) * i / lines
-            local yb = y1 + (y2 - y1) * i / lines
-            local pieceVisible = terrain.isVisible(
-                    me.x + dx * a / distance, ya - bulge(a), me.z + dz * a / distance,
-                    me.x + dx * b / distance, yb - bulge(b), me.z + dz * b / distance)
-            losPause()
-            if not pieceVisible then return false end
-            a, ya = b, yb
-        end
-        return true
-    end
-
-    -- DCS is flat, so this one ray does not see the Earth's horizon; smooth-earth loss covers that.
-    -- Only terrain above the straight line needs the ridge search.
-    local directVisible = terrain.isVisible(me.x, myY, me.z, other.x, otherY, other.z)
-    losPause()
-    if directVisible then return nil end
-
-    local mySlope, otherSlope = -math.huge, -math.huge
-    local myRidge, theirRidge = 0.5, 0.5
-    local function addGround(s)
-        local y = groundAt(s) + bulge(s)
-        local fromMe, fromOther = (y - myY) / s, (y - otherY) / (distance - s)
-        if fromMe > mySlope then mySlope, myRidge = fromMe, s / distance end
-        if fromOther > otherSlope then otherSlope, theirRidge = fromOther, s / distance end
-    end
-    local function limit(s)
-        return math.min(myY + mySlope * s, otherY + otherSlope * (distance - s)) + RIDGE_MARGIN
-    end
-
-    -- The fraction came from an earlier path. If the new path is shorter, the same
-    -- fraction can land very close to an endpoint. Also reject a cached value outside [0, 1].
-    local function validSeed(fraction)
-        if fraction < 0 or fraction > 1 then
-            return false
-        end
-        local s = fraction * distance
-        return s >= RIDGE_MIN_SAMPLE and s <= distance - RIDGE_MIN_SAMPLE
-    end
-
-    if last and validSeed(last.myRidge) and validSeed(last.theirRidge) then
-        addGround(last.myRidge * distance)
-        addGround(last.theirRidge * distance)
-    else
-        addGround(distance / 2)
-    end
-
-    local pieces, nextPiece = { { 0, distance } }, 1
-    while pieces[nextPiece] do
-        local from, to = pieces[nextPiece][1], pieces[nextPiece][2]
-        nextPiece = nextPiece + 1
-        if to - from > RIDGE_SHORTEST and not segmentHasLineOfSight(from, limit(from), to, limit(to)) then
-            local middle = (from + to) / 2
-            addGround(middle)
-            pieces[#pieces + 1] = { from, middle }
-            pieces[#pieces + 1] = { middle, to }
-        end
-    end
-
-    local n, sumS, sumY, sumSS, sumSY, first, final = RIDGE_GROUND_SAMPLES, 0, 0, 0, 0, nil, nil
-    for i = 0, n - 1 do
-        local s = i / (n - 1)
-        local y = groundAt(s * distance)
-        first, final = first or y, y
-        sumS, sumY, sumSS, sumSY = sumS + s, sumY + y, sumSS + s * s, sumSY + s * y
-    end
-    local rise = (n * sumSY - sumS * sumY) / (n * sumSS - sumS * sumS)
-    local start = (sumY - rise * sumS) / n
-
-    return {
-        mine = math.max(0, otherY + otherSlope * distance - myY),
-        theirs = math.max(0, myY + mySlope * distance - otherY),
-        myRidge = myRidge,
-        theirRidge = theirRidge,
-        myHeight = myY - math.min(start, first),
-        theirHeight = otherY - math.min(start + rise, final),
-    }
-end
-
-local function losSeaShare(me, other)
-    local seaSamples = 0
-    for i = 1, LOS_SEA_SAMPLES do
-        local s = (i - 0.5) / LOS_SEA_SAMPLES
-        local x, z = me.x + (other.x - me.x) * s, me.z + (other.z - me.z) * s
-        if terrain.GetSurfaceType(x, z) == "sea" then
-            seaSamples = seaSamples + 1
-        end
-    end
-    return seaSamples / LOS_SEA_SAMPLES
-end
-
-local function losBuildResult(ridges, me, other)
-    local seaShare = losSeaShare(me, other)
-    if not ridges then
-        return { clear = true, seaShare = seaShare }
-    end
-
-    local dx, dz = other.x - me.x, other.z - me.z
-    local distance = math.max(1, math.sqrt(dx * dx + dz * dz))
-    return {
-        clear = false,
-        edge = math.sqrt(2 * ridges.mine * ridges.theirs / distance),
-        myHeight = ridges.myHeight,
-        otherHeight = ridges.theirHeight,
-        seaShare = seaShare,
-    }
-end
-
-local function losSendResult(request, result)
-    local payload = {
-        id = request.id,
-        seq = request.seq,
-        clear = result.clear or false,
-        myPosition = result.myPosition,
-        theirPosition = result.theirPosition,
-    }
-    if result.clear then
-        payload.seaShare = result.seaShare
-    else
-        payload.edge = result.edge
-        payload.myHeight = result.myHeight
-        payload.otherHeight = result.otherHeight
-        payload.seaShare = result.seaShare
-    end
-
-    local byteData = net.lua2json({ payload }) .. " \n"
-    if SR.unicast then
-        socket.try(SR.UDPSendSocket:sendto(byteData, "127.0.0.1", SR.LOS_SEND_TO_PORT))
-    else
-        socket.try(SR.UDPSendSocket:sendto(byteData, "127.255.255.255", SR.LOS_SEND_TO_PORT))
-    end
-end
-
-local function losDrainRequests()
-    while true do
-        local received = SR.UDPLosReceiveSocket:receive()
-        if not received then return end
-        local decoded = net.json2lua(received)
-        if decoded then
-            for _, request in ipairs(decoded) do
-                if request.id and request.seq then
-                    local replaced = false
-                    for i, queued in ipairs(_losQueue) do
-                        if queued.id == request.id then
-                            _losQueue[i] = request
-                            replaced = true
-                            break
-                        end
-                    end
-                    if not replaced then
-                        _losQueue[#_losQueue + 1] = request
-                    end
-                end
-            end
-        end
-    end
-end
-
-local function losTargetPosition(request)
-    local object = Export.LoGetObjectById(request.unitId)
-    if object then
-        local position = object.Position
-        return { x = position.x, y = position.y, z = position.z }
-    end
-
-    local point = Export.LoGeoCoordinatesToLoCoordinates(request.position.lng, request.position.lat)
-    return { x = point.x, y = request.position.alt, z = point.z }
-end
-
-local function losStartActive(request)
-    local me = { x = SR.lastKnownPos.x, y = SR.lastKnownPos.y, z = SR.lastKnownPos.z }
-    local other = losTargetPosition(request)
-
-    return {
-        request = request,
-        me = me,
-        other = other,
-        coroutine = coroutine.create(function() return findRidges(me, other, _losLastRidges[request.id]) end),
-    }
-end
-
-local function losComplete(active, result)
-    _losActive = nil
-    if result and not result.clear then
-        _losLastRidges[active.request.id] = {
-            myRidge = result.myRidge,
-            theirRidge = result.theirRidge,
-        }
-    end
-
-    local myGeo = Export.LoLoCoordinatesToGeoCoordinates(active.me.x, active.me.z)
-    local theirGeo = Export.LoLoCoordinatesToGeoCoordinates(active.other.x, active.other.z)
-    result.myPosition = { lat = myGeo.latitude, lng = myGeo.longitude, alt = active.me.y }
-    result.theirPosition = { lat = theirGeo.latitude, lng = theirGeo.longitude, alt = active.other.y }
-
-    losSendResult(active.request, result)
-end
-
-function SR.readLOSSocket()
-    local frameStart = DCS.getRealTime()
-    losDrainRequests()
-
-    if not _losActive then
-        if #_losQueue == 0 then return end
-        _losActive = losStartActive(table.remove(_losQueue, 1))
-    end
-    local active = _losActive
-
-    while active.coroutine and DCS.getRealTime() - frameStart < SR.LOS_FRAME_BUDGET do
-        local ok, ridges = coroutine.resume(active.coroutine)
-        if not ok then
-            SR.error("Error checking LOS: " .. tostring(ridges))
-            _losActive = nil
-            return
-        end
-
-        if coroutine.status(active.coroutine) == "dead" then
-            local result = losBuildResult(ridges, active.me, active.other)
-            result.myRidge = ridges and ridges.myRidge or nil
-            result.theirRidge = ridges and ridges.theirRidge or nil
-            losComplete(active, result)
-            return
-        end
-    end
-end
 
 --Coordinates convertion :
 --{latitude,longitude}  = LoLoCoordinatesToGeoCoordinates(x,z);
@@ -1089,15 +799,6 @@ function SR.onSimulationStart()
 
     SR.UDPSendSocket = socket.udp()
 
-    --bind for listening for LOS info
-    SR.UDPLosReceiveSocket = socket.udp()
-    local _bound, _bindError = SR.UDPLosReceiveSocket:setsockname("*", SR.LOS_RECEIVE_PORT)
-    if not _bound then
-        SR.error("Can't listen for line of sight requests: " .. tostring(_bindError))
-    end
-    SR.UDPLosReceiveSocket:settimeout(0) --receive timer was 0001
-
-    SR.lastKnownPos = { x = 0, y = 0, z = 0 }
     SR.LastKnownUnitId = ""
     SR.LastKnownUnitType = ""
     SR.specialOptions = {}
@@ -1108,9 +809,6 @@ function SR.onSimulationStart()
     SR.LoadModsPlugins()
 
     _nextSend = 0
-    _losQueue = {}
-    _losActive = nil
-    _losLastRidges = {}
     _running = true
 end
 
@@ -1119,17 +817,12 @@ function SR.onSimulationFrame()
         return
     end
 
-    local _status, _result = pcall(SR.readLOSSocket)
-    if not _status then
-        SR.error('ERROR readLOSSocket SRS: ' .. SR.debugDump(_result))
-    end
-
     -- the tolerance stops rounding from delaying a send by a whole frame
     local _now = DCS.getRealTime()
     if _now > _nextSend - 0.01 then
         _nextSend = _now + SR.SEND_INTERVAL
 
-        _status, _result = pcall(SR.exporter)
+        local _status, _result = pcall(SR.exporter)
         if not _status then
             SR.error('ERROR exporter SRS: ' .. SR.debugDump(_result))
         end
@@ -1144,13 +837,11 @@ function SR.onSimulationStop()
     _running = false
 
     SR.UDPSendSocket:close()
-    SR.UDPLosReceiveSocket:close()
 
     if _cockpitLoaded then
         cockpit.close()
     end
 end
-
 DCS.setUserCallbacks(SR)
 
 SR.log("Loaded SimpleRadio Standalone Export version: VersionPrefix")
